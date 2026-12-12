@@ -81,10 +81,10 @@ final class Forge1201MobFinalizeSpawnEvolutionAuditTest {
         assertEquals("BASE_SIGNATURE_SET_CHANGED", base.classification());
         assertEquals(
                 Forge1201MobFinalizeSpawnEvolutionAudit.SOURCE_BASE_DESCRIPTOR,
-                base.sourceDeclaredFinalizeSpawnMethods().getFirst().descriptor());
+                base.sourceDeclaredFinalizeSpawnMethods().get(0).descriptor());
         assertEquals(
                 Forge1201MobFinalizeSpawnEvolutionAudit.TARGET_BASE_DESCRIPTOR,
-                base.targetDeclaredFinalizeSpawnMethods().getFirst().descriptor());
+                base.targetDeclaredFinalizeSpawnMethods().get(0).descriptor());
 
         var inheritedOverride = byOwner.get("net/minecraft/world/entity/Zombie");
         assertEquals("OVERRIDE_PRESENT_BOTH_SAME_DECLARING_OWNER", inheritedOverride.classification());
@@ -102,7 +102,7 @@ final class Forge1201MobFinalizeSpawnEvolutionAuditTest {
 
         var staticHelper = byOwner.get("net/minecraft/world/entity/StaticHelperMob");
         assertEquals("INHERITS_MOB_BASE_BOTH", staticHelper.classification());
-        assertFalse(staticHelper.sourceDeclaredFinalizeSpawnMethods().getFirst().virtualInstanceMethod());
+        assertFalse(staticHelper.sourceDeclaredFinalizeSpawnMethods().get(0).virtualInstanceMethod());
         assertEquals(Forge1201MobFinalizeSpawnEvolutionAudit.MOB_OWNER,
                 staticHelper.sourceDispatchDeclaringOwner());
 

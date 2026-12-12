@@ -199,7 +199,7 @@ public final class Forge1201IntermediaryBridgeAudit {
             if (matches.size() != 1) {
                 return new SymbolResolution(SymbolStatus.SOURCE_AMBIGUOUS, List.of());
             }
-            return resolveTarget(matches.getFirst(), true);
+            return resolveTarget(matches.get(0), true);
         }
 
         public SymbolResolution resolveField(
@@ -216,7 +216,7 @@ public final class Forge1201IntermediaryBridgeAudit {
             if (matches.size() != 1) {
                 return new SymbolResolution(SymbolStatus.SOURCE_AMBIGUOUS, List.of());
             }
-            return resolveTarget(matches.getFirst(), false);
+            return resolveTarget(matches.get(0), false);
         }
 
         private SymbolResolution resolveTarget(TinyMember sourceMember, boolean method) {
@@ -245,7 +245,7 @@ public final class Forge1201IntermediaryBridgeAudit {
                 return new SymbolResolution(SymbolStatus.TARGET_AMBIGUOUS,
                         sameOwnerRows.stream().map(row -> candidate(sourceMember, row)).toList());
             }
-            TinyMember targetMember = sameOwnerRows.getFirst();
+            TinyMember targetMember = sameOwnerRows.get(0);
             SymbolCandidate result = candidate(sourceMember, targetMember);
             if (targetMember.descriptorIntermediary() == null) {
                 return new SymbolResolution(SymbolStatus.TARGET_DESCRIPTOR_UNRESOLVED, List.of(result));

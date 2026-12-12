@@ -41,10 +41,10 @@ class LegacyApiLibraries1122Test {
         assertTrue(jars.isEmpty());
         var units = LegacyApiLibraries1122.discover(mods, work, Set.of("example"), jars);
         assertEquals(1, units.size());
-        assertFalse(jars.getFirst().hasMods());
+        assertFalse(jars.get(0).hasMods());
         assertEquals("legacyconnector_relocated/sbs_1_12_2/test/library/Example",
                 SideBySide.of(units).mapClass(LegacyVersion.V1_12_2, "test/library/Example"));
-        try (var zip = new ZipFile(jars.getFirst().path.toFile())) {
+        try (var zip = new ZipFile(jars.get(0).path.toFile())) {
             assertEquals(1, zip.size());
             ClassNode node = new ClassNode();
             new ClassReader(zip.getInputStream(zip.getEntry("test/library/Example.class"))).accept(node, 0);
@@ -93,7 +93,7 @@ class LegacyApiLibraries1122Test {
         assertEquals(1, units.size());
         assertEquals("legacyconnector_relocated/sbs_1_12_2/test/publicapi/Type",
                 SideBySide.of(units).mapClass(LegacyVersion.V1_12_2, "test/publicapi/Type"));
-        try (var zip = new ZipFile(jars.getFirst().path.toFile())) {
+        try (var zip = new ZipFile(jars.get(0).path.toFile())) {
             assertNotNull(zip.getEntry("test/publicapi/Type.class"),
                     "classes in Forge-declared API packages must accompany the mod's entrypoint package");
         }
@@ -138,11 +138,11 @@ class LegacyApiLibraries1122Test {
             var jars = new ArrayList<LegacyJar>();
             var units = LegacyApiLibraries1122.discover(mods, dir.resolve("work"), Set.of("modernfoundry"), jars);
             assertEquals(1, units.size());
-            assertEquals("tconstruct", units.getFirst().modId());
+            assertEquals("tconstruct", units.get(0).modId());
             assertEquals("legacyconnector_relocated/sbs_1_12_2/slimeknights/tconstruct/TConstruct",
                     SideBySide.of(units).mapClass(LegacyVersion.V1_12_2, "slimeknights/tconstruct/TConstruct"));
 
-            try (var zip = new ZipFile(jars.getFirst().path.toFile())) {
+            try (var zip = new ZipFile(jars.get(0).path.toFile())) {
                 ClassNode node = new ClassNode();
                 new ClassReader(zip.getInputStream(zip.getEntry("slimeknights/tconstruct/TConstruct.class"))).accept(node, 0);
                 assertNull(node.visibleAnnotations, "the API copy must not announce a second FML mod");

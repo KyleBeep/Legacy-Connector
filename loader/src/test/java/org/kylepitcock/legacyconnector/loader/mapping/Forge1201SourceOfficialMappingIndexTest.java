@@ -44,34 +44,34 @@ final class Forge1201SourceOfficialMappingIndexTest {
 
         var classResult = index.resolveClass("net/minecraft/Entity");
         assertEquals(Forge1201SourceOfficialMappingIndex.Status.MAPPED_EXACT, classResult.status());
-        assertEquals("net/minecraft/Entity", classResult.candidates().getFirst().officialName());
+        assertEquals("net/minecraft/Entity", classResult.candidates().get(0).officialName());
 
         var objectMethod = index.resolveMethod(
                 "net/minecraft/Entity", "m_10_", "(Lnet/minecraft/Component;)V");
         assertEquals(Forge1201SourceOfficialMappingIndex.Status.MAPPED_EXACT, objectMethod.status());
-        assertEquals("doThing", objectMethod.candidates().getFirst().officialName());
+        assertEquals("doThing", objectMethod.candidates().get(0).officialName());
         assertEquals("(Lnet/minecraft/Component;)V",
-                objectMethod.candidates().getFirst().officialDescriptor());
-        assertEquals("(Lb;)V", objectMethod.candidates().getFirst().obfuscatedDescriptor());
+                objectMethod.candidates().get(0).officialDescriptor());
+        assertEquals("(Lb;)V", objectMethod.candidates().get(0).obfuscatedDescriptor());
 
         var primitiveOverload = index.resolveMethod("net/minecraft/Entity", "m_10_", "(J)V");
         assertEquals(Forge1201SourceOfficialMappingIndex.Status.MAPPED_EXACT, primitiveOverload.status());
-        assertEquals("n", primitiveOverload.candidates().getFirst().obfuscatedName());
+        assertEquals("n", primitiveOverload.candidates().get(0).obfuscatedName());
 
         var field = index.resolveField("net/minecraft/Entity", "f_20_");
         assertEquals(Forge1201SourceOfficialMappingIndex.Status.MAPPED_EXACT, field.status());
-        assertEquals("component", field.candidates().getFirst().officialName());
-        assertEquals("Lnet/minecraft/Component;", field.candidates().getFirst().officialDescriptor());
+        assertEquals("component", field.candidates().get(0).officialName());
+        assertEquals("Lnet/minecraft/Component;", field.candidates().get(0).officialDescriptor());
 
         var reverseMethod = index.findMethodsByOfficialIdentity(
                 "net/minecraft/Entity", "doThing", "(Lnet/minecraft/Component;)V");
         assertEquals(Forge1201SourceOfficialMappingIndex.Status.MAPPED_EXACT, reverseMethod.status());
-        assertEquals("m_10_", reverseMethod.candidates().getFirst().srgName());
+        assertEquals("m_10_", reverseMethod.candidates().get(0).srgName());
 
         var reverseField = index.findFieldsByOfficialIdentity(
                 "net/minecraft/Entity", "component", "Lnet/minecraft/Component;");
         assertEquals(Forge1201SourceOfficialMappingIndex.Status.MAPPED_EXACT, reverseField.status());
-        assertEquals("f_20_", reverseField.candidates().getFirst().srgName());
+        assertEquals("f_20_", reverseField.candidates().get(0).srgName());
 
         assertEquals(3, index.summary().mojangClassRows());
         assertTrue(index.summary().mojangMappingSha256().matches("[0-9a-f]{64}"));
@@ -120,7 +120,7 @@ final class Forge1201SourceOfficialMappingIndexTest {
         var external = index.resolveMethod(
                 "net/minecraft/Entity", "m_10_", "(Ljava/lang/String;)V");
         assertEquals(Forge1201SourceOfficialMappingIndex.Status.MAPPED_WITH_EXTERNAL_TYPES, external.status());
-        assertEquals("(Ljava/lang/String;)V", external.candidates().getFirst().officialDescriptor());
+        assertEquals("(Ljava/lang/String;)V", external.candidates().get(0).officialDescriptor());
     }
 
     private Path write(String name, String contents) throws Exception {

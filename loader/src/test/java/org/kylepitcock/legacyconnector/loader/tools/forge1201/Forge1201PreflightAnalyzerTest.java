@@ -290,7 +290,7 @@ final class Forge1201PreflightAnalyzerTest {
         assertEquals(1, verification.memberVerification().verifiedMethodReferences());
         assertTrue(verification.memberVerification().methodIssues().isEmpty());
         assertEquals(1, verification.memberVerification().verifiedMethods().size());
-        assertFalse(verification.memberVerification().verifiedMethods().getFirst().callSites().isEmpty());
+        assertFalse(verification.memberVerification().verifiedMethods().get(0).callSites().isEmpty());
 
         var manualAdapter = verification.classFindings().stream()
                 .filter(finding -> finding.sourceInternalName()
@@ -381,7 +381,7 @@ final class Forge1201PreflightAnalyzerTest {
                         == Forge1201PreflightAnalyzer.TargetApiClassStatus.NOT_CHECKED_NO_CONNECTOR_RUNTIME_OUTPUT));
         assertEquals(1, unchecked.memberVerification().methodIssues().size());
         assertEquals(Forge1201TargetApiVerifier.MemberStatus.NOT_CHECKED_NO_CONNECTOR_RUNTIME_OUTPUT,
-                unchecked.memberVerification().methodIssues().getFirst().status());
+                unchecked.memberVerification().methodIssues().get(0).status());
         assertTrue(unchecked.memberVerification().missingTargetClasses().isEmpty());
     }
 
@@ -434,12 +434,12 @@ final class Forge1201PreflightAnalyzerTest {
         assertEquals(Forge1201MixinAnalyzer.TargetIndexStatus.AVAILABLE,
                 result.mixinAnalysis().targetIndexStatus());
         assertEquals(1, result.mixinAnalysis().targets().size());
-        var target = result.mixinAnalysis().targets().getFirst();
+        var target = result.mixinAnalysis().targets().get(0);
         assertEquals("net/neoforged/fml/ModList", target.targetInternalName());
         assertEquals(Forge1201MixinAnalyzer.TargetStatus.TARGET_CLASS_PRESENT, target.status());
         assertEquals(1, result.mixinAnalysis().injectors().size());
         assertEquals("synthetic-context", result.mixinAnalysis().requestedRefmapContextKey());
-        assertEquals(1, result.mixinAnalysis().injectors().getFirst().slices().size());
+        assertEquals(1, result.mixinAnalysis().injectors().get(0).slices().size());
         var sliceRefmapLookup = result.mixinAnalysis().refmapLookups().stream()
                 .filter(value -> value.source() == Forge1201MixinAnalyzer.RefmapLookupSource.AT_TARGET
                         && value.sourceLocation().equals("slice[0].from.target"))
@@ -453,7 +453,7 @@ final class Forge1201PreflightAnalyzerTest {
         assertTrue(Forge1201PreflightAnalyzer.toText(result).contains("@Slice.from declared=true"));
         assertTrue(Forge1201PreflightAnalyzer.toText(result).contains("Mixin refmap lookup correlation"));
         assertEquals(1, result.mixinAnalysis().refmapResources().size());
-        var refmap = result.mixinAnalysis().refmapResources().getFirst();
+        var refmap = result.mixinAnalysis().refmapResources().get(0);
         assertEquals("sample.refmap.json", refmap.resourcePath());
         assertEquals(Forge1201MixinAnalyzer.RefmapResourceStatus.PARSED, refmap.status());
         assertEquals(List.of("synthetic-context"), refmap.contextKeys());
@@ -633,7 +633,7 @@ final class Forge1201PreflightAnalyzerTest {
         var result = Forge1201PreflightAnalyzer.analyze(sourceJar, List.of());
 
         assertEquals(1, result.nestedMixinAnalyses().size());
-        var nested = result.nestedMixinAnalyses().getFirst();
+        var nested = result.nestedMixinAnalyses().get(0);
         assertTrue(nested.archivePath().endsWith("META-INF/jarjar/sample-nested.jar"));
         assertEquals(1, nested.depth());
         assertEquals(Forge1201ArchiveGraph.ArchiveKind.LIBRARY_OR_UNRECOGNIZED, nested.archiveKind());
@@ -756,7 +756,7 @@ final class Forge1201PreflightAnalyzerTest {
         assertEquals(Forge1201PreflightAnalyzer.NeoForgeDefaultAtDisposition.EXPLICIT_ACCESS_TRANSFORMER_LIST_NOT_RESOLVED,
                 transformation.neoForgeDefaultAtDisposition());
         assertEquals(Forge1201CoremodAnalyzer.ScriptStatus.RESOURCE_PRESENT,
-                transformation.coremodMetadata().declarations().getFirst().scriptStatus());
+                transformation.coremodMetadata().declarations().get(0).scriptStatus());
     }
 
     @Test
@@ -784,7 +784,7 @@ final class Forge1201PreflightAnalyzerTest {
                 nested.coremodRegistryResourceStatus());
         assertEquals(Forge1201CoremodAnalyzer.ResultStatus.PARSED, nested.coremodMetadata().status());
         assertEquals(Forge1201CoremodAnalyzer.ScriptStatus.RESOURCE_PRESENT,
-                nested.coremodMetadata().declarations().getFirst().scriptStatus());
+                nested.coremodMetadata().declarations().get(0).scriptStatus());
         assertEquals(Forge1201PreflightAnalyzer.NestedResourceStatus.CAPTURED,
                 nested.accessTransformerResourceStatus());
         assertEquals(Forge1201AccessTransformerAnalyzer.ResultStatus.PARSED, nested.accessTransformers().status());

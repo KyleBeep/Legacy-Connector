@@ -124,7 +124,7 @@ final class PoseEnumMixin1201 implements Opcodes {
 
     private static AnnotationNode at(MethodNode method) {
         Object points = value(annotation(method.visibleAnnotations, MIXIN + "injection/Inject;"), "at");
-        return points instanceof List<?> list && list.size() == 1 && list.getFirst() instanceof AnnotationNode at ? at : null;
+        return points instanceof List<?> list && list.size() == 1 && list.get(0) instanceof AnnotationNode at ? at : null;
     }
 
     private static AnnotationNode annotation(List<AnnotationNode> annotations, String desc) {

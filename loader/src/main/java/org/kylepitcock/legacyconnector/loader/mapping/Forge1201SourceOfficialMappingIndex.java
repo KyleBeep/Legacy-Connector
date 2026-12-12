@@ -140,7 +140,7 @@ public final class Forge1201SourceOfficialMappingIndex {
             return new ClassResolution(Status.OWNER_AMBIGUOUS, List.of());
         }
 
-        String obfuscatedName = first.obfuscatedNames().getFirst();
+        String obfuscatedName = first.obfuscatedNames().get(0);
         List<String> officialNames = distinct(obfuscatedToOfficialClasses.getOrDefault(obfuscatedName, List.of()));
         if (officialNames.isEmpty()) return new ClassResolution(Status.OWNER_MISSING, List.of());
 
@@ -167,7 +167,7 @@ public final class Forge1201SourceOfficialMappingIndex {
             return new SelectorResolution(Status.MEMBER_AMBIGUOUS, List.of());
         }
 
-        Forge1201SrgObfuscatedBridgeAudit.Candidate mapped = first.candidates().getFirst();
+        Forge1201SrgObfuscatedBridgeAudit.Candidate mapped = first.candidates().get(0);
         ClassResolution owner = resolveObfuscatedClass(srgOwner, mapped.obfuscatedOwner());
         if (owner.status() != Status.MAPPED_EXACT) {
             return new SelectorResolution(owner.status(), List.of());
@@ -191,12 +191,12 @@ public final class Forge1201SourceOfficialMappingIndex {
             return new SelectorResolution(descriptor.status(), List.of());
         }
 
-        ClassCandidate classCandidate = owner.candidates().getFirst();
+        ClassCandidate classCandidate = owner.candidates().get(0);
         int externalCount = Math.max(mapped.externalDescriptorTypeCount(), descriptor.externalTypeCount());
         SelectorCandidate candidate = new SelectorCandidate(
                 srgOwner, srgName, srgDescriptor,
                 mapped.obfuscatedOwner(), mapped.obfuscatedName(), mapped.obfuscatedDescriptor(),
-                classCandidate.officialName(), methodRows.getFirst().officialName(),
+                classCandidate.officialName(), methodRows.get(0).officialName(),
                 descriptor.descriptor(), externalCount);
         return new SelectorResolution(
                 externalCount == 0 ? Status.MAPPED_EXACT : Status.MAPPED_WITH_EXTERNAL_TYPES,
@@ -218,7 +218,7 @@ public final class Forge1201SourceOfficialMappingIndex {
             return new SelectorResolution(Status.MEMBER_AMBIGUOUS, List.of());
         }
 
-        Forge1201SrgObfuscatedBridgeAudit.Candidate mapped = first.candidates().getFirst();
+        Forge1201SrgObfuscatedBridgeAudit.Candidate mapped = first.candidates().get(0);
         ClassResolution owner = resolveObfuscatedClass(srgOwner, mapped.obfuscatedOwner());
         if (owner.status() != Status.MAPPED_EXACT) {
             return new SelectorResolution(owner.status(), List.of());
@@ -242,7 +242,7 @@ public final class Forge1201SourceOfficialMappingIndex {
             return new SelectorResolution(descriptor.status(), List.of());
         }
 
-        ClassCandidate classCandidate = owner.candidates().getFirst();
+        ClassCandidate classCandidate = owner.candidates().get(0);
         int externalCount = Math.max(mapped.externalDescriptorTypeCount(), descriptor.externalTypeCount());
         SelectorCandidate candidate = new SelectorCandidate(
                 srgOwner, srgName, mapped.sourceDescriptor(),
@@ -270,7 +270,7 @@ public final class Forge1201SourceOfficialMappingIndex {
             }
             List<String> officialOwners = distinct(
                     obfuscatedToOfficialClasses.getOrDefault(selector.obfuscatedOwner(), List.of()));
-            if (officialOwners.size() != 1 || !officialOwners.getFirst().equals(officialOwner)) continue;
+            if (officialOwners.size() != 1 || !officialOwners.get(0).equals(officialOwner)) continue;
 
             MethodKey key = new MethodKey(
                     selector.obfuscatedOwner(), selector.obfuscatedName(), selector.obfuscatedDescriptor());
@@ -297,7 +297,7 @@ public final class Forge1201SourceOfficialMappingIndex {
                     || source.candidates().size() != 1) {
                 continue;
             }
-            Forge1201SrgObfuscatedBridgeAudit.Candidate mapped = source.candidates().getFirst();
+            Forge1201SrgObfuscatedBridgeAudit.Candidate mapped = source.candidates().get(0);
             int externalCount = Math.max(mapped.externalDescriptorTypeCount(), descriptor.externalTypeCount());
             matches.add(new SelectorCandidate(
                     selector.srgOwner(), selector.srgName(), selector.srgDescriptor(),
@@ -323,7 +323,7 @@ public final class Forge1201SourceOfficialMappingIndex {
             }
             List<String> officialOwners = distinct(
                     obfuscatedToOfficialClasses.getOrDefault(selector.obfuscatedOwner(), List.of()));
-            if (officialOwners.size() != 1 || !officialOwners.getFirst().equals(officialOwner)) continue;
+            if (officialOwners.size() != 1 || !officialOwners.get(0).equals(officialOwner)) continue;
 
             FieldKey key = new FieldKey(selector.obfuscatedOwner(), selector.obfuscatedName());
             List<FieldMapping> fieldRows = distinctFields(fields.getOrDefault(key, List.of()));
@@ -352,7 +352,7 @@ public final class Forge1201SourceOfficialMappingIndex {
                     || source.candidates().size() != 1) {
                 continue;
             }
-            Forge1201SrgObfuscatedBridgeAudit.Candidate mapped = source.candidates().getFirst();
+            Forge1201SrgObfuscatedBridgeAudit.Candidate mapped = source.candidates().get(0);
             int externalCount = Math.max(mapped.externalDescriptorTypeCount(), descriptor.externalTypeCount());
             matches.add(new SelectorCandidate(
                     selector.srgOwner(), selector.srgName(), selector.sourceDescriptor(),
@@ -373,7 +373,7 @@ public final class Forge1201SourceOfficialMappingIndex {
         if (unique.isEmpty()) return new SelectorResolution(Status.MEMBER_MISSING, List.of());
         if (unique.size() > 1) return new SelectorResolution(Status.MEMBER_AMBIGUOUS, unique);
         return new SelectorResolution(
-                unique.getFirst().externalDescriptorTypeCount() == 0
+                unique.get(0).externalDescriptorTypeCount() == 0
                         ? Status.MAPPED_EXACT : Status.MAPPED_WITH_EXTERNAL_TYPES,
                 unique);
     }
@@ -411,7 +411,7 @@ public final class Forge1201SourceOfficialMappingIndex {
             List<String> officialTypes = distinct(
                     obfuscatedToOfficialClasses.getOrDefault(obfuscatedType, List.of()));
             if (officialTypes.size() == 1) {
-                mapped.append('L').append(officialTypes.getFirst()).append(';');
+                mapped.append('L').append(officialTypes.get(0)).append(';');
             } else if (officialTypes.size() > 1) {
                 return new DescriptorResult(Status.DESCRIPTOR_AMBIGUOUS, null, externalTypes);
             } else if (srgToObfuscated.knowsObfuscatedClass(obfuscatedType)
@@ -657,7 +657,7 @@ public final class Forge1201SourceOfficialMappingIndex {
                 if (mapped.isEmpty() && type.startsWith("net.minecraft.")) {
                     throw new IOException("Unmapped Minecraft type in Mojang member descriptor: " + type);
                 }
-                String internalName = mapped.isEmpty() ? type.replace('.', '/') : mapped.getFirst();
+                String internalName = mapped.isEmpty() ? type.replace('.', '/') : mapped.get(0);
                 if (!validInternalName(internalName)) {
                     throw new IOException("Invalid type in Mojang member descriptor: " + type);
                 }

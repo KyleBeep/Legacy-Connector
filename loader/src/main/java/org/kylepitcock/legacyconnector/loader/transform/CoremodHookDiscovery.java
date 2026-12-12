@@ -51,7 +51,7 @@ public final class CoremodHookDiscovery {
             String next = added.get(at + 1);
             if (!next.matches("[ifd](mul|div|add|sub)|iand|ior|ixor")) return "";
             // Only record the simple proven shape: DUP, reference-argument loads, hook, operation. Other stack edits are not inferred.
-            boolean duplicate = !added.isEmpty() && added.getFirst().equals("dup")
+            boolean duplicate = !added.isEmpty() && added.get(0).equals("dup")
                     && added.subList(1, at).stream().allMatch(s -> s.matches("aload \\d+"));
             return duplicate ? next + "_dup" : next;
         }
@@ -191,19 +191,16 @@ public final class CoremodHookDiscovery {
             int op = insn.getOpcode();
             if (op < 0) continue;
             String name = OPCODES[op];
-            out.add(switch (insn) {
-                case VarInsnNode v -> name + " " + v.var;
-                case FieldInsnNode f -> name + " " + f.owner + "." + f.name + " " + f.desc;
-                case MethodInsnNode mi -> name + " " + mi.owner + "." + mi.name + mi.desc;
-                case TypeInsnNode t -> name + " " + t.desc;
-                case LdcInsnNode l -> name + " " + (l.cst instanceof String s ? "\"" + s + "\"" : String.valueOf(l.cst));
-                case IntInsnNode in -> name + " " + in.operand;
-                case IincInsnNode ii -> name + " " + ii.var + " " + ii.incr;
-                case JumpInsnNode jn -> name;
-                case InvokeDynamicInsnNode d -> name + " " + d.name + d.desc;
-                case MultiANewArrayInsnNode ma -> name + " " + ma.desc + " " + ma.dims;
-                default -> name;
-            });
+            out.add(insn instanceof VarInsnNode v ? name + " " + v.var
+                    : insn instanceof FieldInsnNode f ? name + " " + f.owner + "." + f.name + " " + f.desc
+                    : insn instanceof MethodInsnNode mi ? name + " " + mi.owner + "." + mi.name + mi.desc
+                    : insn instanceof TypeInsnNode t ? name + " " + t.desc
+                    : insn instanceof LdcInsnNode l ? name + " " + (l.cst instanceof String s ? "\"" + s + "\"" : String.valueOf(l.cst))
+                    : insn instanceof IntInsnNode in ? name + " " + in.operand
+                    : insn instanceof IincInsnNode ii ? name + " " + ii.var + " " + ii.incr
+                    : insn instanceof InvokeDynamicInsnNode d ? name + " " + d.name + d.desc
+                    : insn instanceof MultiANewArrayInsnNode ma ? name + " " + ma.desc + " " + ma.dims
+                    : name);
         }
         return out;
     }

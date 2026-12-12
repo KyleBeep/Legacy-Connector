@@ -41,39 +41,39 @@ final class Forge1201SrgObfuscatedBridgeAuditTest {
 
         assertEquals(Forge1201SrgObfuscatedBridgeAudit.Status.MAPPED_EXACT,
                 index.resolveClass("net/minecraft/Entity").status());
-        assertEquals("a", index.resolveClass("net/minecraft/Entity").obfuscatedNames().getFirst());
+        assertEquals("a", index.resolveClass("net/minecraft/Entity").obfuscatedNames().get(0));
 
         var intOverload = index.resolveMethod("net/minecraft/Entity", "m_10_", "(I)V");
         assertEquals(Forge1201SrgObfuscatedBridgeAudit.Status.MAPPED_EXACT, intOverload.status());
-        assertEquals("m", intOverload.candidates().getFirst().obfuscatedName());
+        assertEquals("m", intOverload.candidates().get(0).obfuscatedName());
 
         var longOverload = index.resolveMethod("net/minecraft/Entity", "m_10_", "(J)V");
         assertEquals(Forge1201SrgObfuscatedBridgeAudit.Status.MAPPED_EXACT, longOverload.status());
-        assertEquals("n", longOverload.candidates().getFirst().obfuscatedName());
+        assertEquals("n", longOverload.candidates().get(0).obfuscatedName());
 
         var nestedArray = index.resolveMethod(
                 "net/minecraft/Entity", "m_11_",
                 "(Lnet/minecraft/Component;[[Lnet/minecraft/Component$Inner;)V");
         assertEquals(Forge1201SrgObfuscatedBridgeAudit.Status.MAPPED_EXACT, nestedArray.status());
-        assertEquals("p", nestedArray.candidates().getFirst().obfuscatedName());
+        assertEquals("p", nestedArray.candidates().get(0).obfuscatedName());
         assertEquals("(Lnet/minecraft/Component;[[Lnet/minecraft/Component$Inner;)V",
-                nestedArray.candidates().getFirst().sourceDescriptor());
-        assertEquals("(Lb;[[Lc;)V", nestedArray.candidates().getFirst().obfuscatedDescriptor());
+                nestedArray.candidates().get(0).sourceDescriptor());
+        assertEquals("(Lb;[[Lc;)V", nestedArray.candidates().get(0).obfuscatedDescriptor());
 
         var reusedSrgToken = index.resolveMethod("net/minecraft/Other", "m_10_", "(I)V");
         assertEquals(Forge1201SrgObfuscatedBridgeAudit.Status.MAPPED_EXACT, reusedSrgToken.status());
-        assertEquals("r", reusedSrgToken.candidates().getFirst().obfuscatedName());
+        assertEquals("r", reusedSrgToken.candidates().get(0).obfuscatedName());
 
         var external = index.resolveMethod(
                 "net/minecraft/Entity", "m_12_", "(Ljava/lang/String;)V");
         assertEquals(Forge1201SrgObfuscatedBridgeAudit.Status.MAPPED_WITH_EXTERNAL_TYPES, external.status());
-        assertEquals("q", external.candidates().getFirst().obfuscatedName());
+        assertEquals("q", external.candidates().get(0).obfuscatedName());
 
         var field = index.resolveField("net/minecraft/Entity", "f_20_");
         assertEquals(Forge1201SrgObfuscatedBridgeAudit.Status.MAPPED_EXACT, field.status());
-        assertEquals("x", field.candidates().getFirst().obfuscatedName());
-        assertEquals("Lb;", field.candidates().getFirst().obfuscatedDescriptor());
-        assertEquals("Lnet/minecraft/Component;", field.candidates().getFirst().sourceDescriptor());
+        assertEquals("x", field.candidates().get(0).obfuscatedName());
+        assertEquals("Lb;", field.candidates().get(0).obfuscatedDescriptor());
+        assertEquals("Lnet/minecraft/Component;", field.candidates().get(0).sourceDescriptor());
 
         assertEquals(1, index.audit().methods().overloadedOwnerNameGroups());
     }

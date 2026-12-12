@@ -39,7 +39,7 @@ final class Forge1201CoremodAnalyzerTest {
         assertEquals(2, result.validDeclarationCount());
         assertEquals(1, result.missingScriptCount());
         assertEquals(0, result.malformedDeclarationCount());
-        assertEquals("alpha", result.declarations().getFirst().name());
+        assertEquals("alpha", result.declarations().get(0).name());
         assertEquals(Forge1201CoremodAnalyzer.ScriptStatus.RESOURCE_PRESENT,
                 result.declarations().stream().filter(value -> value.name().equals("alpha"))
                         .findFirst().orElseThrow().scriptStatus());
@@ -60,7 +60,7 @@ final class Forge1201CoremodAnalyzerTest {
         assertEquals(Forge1201CoremodAnalyzer.ResultStatus.PARTIALLY_PARSED, result.status());
         assertEquals(0, result.missingScriptCount());
         assertEquals(Forge1201CoremodAnalyzer.ScriptStatus.RESOURCE_NOT_INDEXED,
-                result.declarations().getFirst().scriptStatus());
+                result.declarations().get(0).scriptStatus());
     }
 
     @Test
@@ -75,7 +75,7 @@ final class Forge1201CoremodAnalyzerTest {
         assertEquals(Forge1201CoremodAnalyzer.ResultStatus.PARTIALLY_PARSED, result.status());
         assertEquals(0, result.missingScriptCount());
         assertEquals(Forge1201CoremodAnalyzer.ScriptStatus.RESOURCE_DUPLICATE_ENTRY,
-                result.declarations().getFirst().scriptStatus());
+                result.declarations().get(0).scriptStatus());
     }
 
     @Test

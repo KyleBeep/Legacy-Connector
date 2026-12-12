@@ -176,7 +176,7 @@ public final class BetaCombatProvenance implements Opcodes {
                     String query=query(call);if(query!=null){queryCount++;continue;}
                     var consumed=new LinkedHashSet<String>();
                     if(damage(call))consumed.addAll(withoutThis(receiver));
-                    boolean capture=call.name.equals("setVehicle")&&call.desc.equals("(L"+ENTITY+";)V")&&subtype(call.owner,ENTITY)&&args.size()==1&&args.getFirst().contains("T");
+                    boolean capture=call.name.equals("setVehicle")&&call.desc.equals("(L"+ENTITY+";)V")&&subtype(call.owner,ENTITY)&&args.size()==1&&args.get(0).contains("T");
                     if(capture){var victim=withoutThis(receiver);consumed.addAll(victim);captureVictims.computeIfAbsent(site.id(),ignored->new LinkedHashSet<>()).addAll(victim);}
                     if(projectile(call.owner))for(int a=0;a<args.size();a++)if(Type.getArgumentTypes(call.desc)[a].getSort()>=Type.BYTE&&Type.getArgumentTypes(call.desc)[a].getSort()<=Type.DOUBLE)for(var token:args.get(a))if(token.startsWith("a:"))consumed.add(token.substring(2));
                     var target=target(call,receiver);var summary=summaries.get(target);

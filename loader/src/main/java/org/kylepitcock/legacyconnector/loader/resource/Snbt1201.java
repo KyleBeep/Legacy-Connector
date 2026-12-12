@@ -210,45 +210,41 @@ final class Snbt1201 {
     }
 
     private static void write(Tag tag, StringBuilder b) {
-        switch (tag) {
-            case Str s -> quote(s.value(), b);
-            case Num n -> {
-                String v = n.value().stripTrailingZeros().toPlainString();
-                if (n.integral()) {
-                    b.append(n.value().toBigInteger()).append(switch (n.type()) { case 'b' -> "b"; case 's' -> "s"; case 'l' -> "L"; default -> ""; });
-                } else {
-                    b.append(v.contains(".") ? v : v + ".0").append(n.type() == 'f' ? "f" : "d");
-                }
+        if (tag instanceof Str s) {
+            quote(s.value(), b);
+        } else if (tag instanceof Num n) {
+            String v = n.value().stripTrailingZeros().toPlainString();
+            if (n.integral()) {
+                b.append(n.value().toBigInteger()).append(switch (n.type()) { case 'b' -> "b"; case 's' -> "s"; case 'l' -> "L"; default -> ""; });
+            } else {
+                b.append(v.contains(".") ? v : v + ".0").append(n.type() == 'f' ? "f" : "d");
             }
-            case ListTag l -> {
-                b.append('[');
-                for (int i = 0; i < l.items().size(); i++) {
-                    if (i > 0) b.append(',');
-                    write(l.items().get(i), b);
-                }
-                b.append(']');
+        } else if (tag instanceof ListTag l) {
+            b.append('[');
+            for (int i = 0; i < l.items().size(); i++) {
+                if (i > 0) b.append(',');
+                write(l.items().get(i), b);
             }
-            case ArrayTag a -> {
-                b.append('[').append(a.kind()).append(';');
-                for (int i = 0; i < a.values().size(); i++) {
-                    if (i > 0) b.append(',');
-                    write(a.values().get(i), b);
-                }
-                b.append(']');
+            b.append(']');
+        } else if (tag instanceof ArrayTag a) {
+            b.append('[').append(a.kind()).append(';');
+            for (int i = 0; i < a.values().size(); i++) {
+                if (i > 0) b.append(',');
+                write(a.values().get(i), b);
             }
-            case Compound c -> {
-                b.append('{');
-                boolean first = true;
-                for (Map.Entry<String, Tag> e : c.entries().entrySet()) {
-                    if (!first) b.append(',');
-                    first = false;
-                    if (e.getKey().matches("[A-Za-z0-9_.+-]+")) b.append(e.getKey());
-                    else quote(e.getKey(), b);
-                    b.append(':');
-                    write(e.getValue(), b);
-                }
-                b.append('}');
+            b.append(']');
+        } else if (tag instanceof Compound c) {
+            b.append('{');
+            boolean first = true;
+            for (Map.Entry<String, Tag> e : c.entries().entrySet()) {
+                if (!first) b.append(',');
+                first = false;
+                if (e.getKey().matches("[A-Za-z0-9_.+-]+")) b.append(e.getKey());
+                else quote(e.getKey(), b);
+                b.append(':');
+                write(e.getValue(), b);
             }
+            b.append('}');
         }
     }
 

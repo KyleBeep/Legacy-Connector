@@ -57,7 +57,7 @@ final class Forge1201ArchiveGraphTest {
         assertEquals("embedded-mod", nestedMod.jarJarArtifact());
         assertEquals("[2.0,3.0)", nestedMod.declaredVersionRange());
         assertEquals("2.1.0", nestedMod.declaredArtifactVersion());
-        assertEquals("embedded", nestedMod.mods().getFirst().modId());
+        assertEquals("embedded", nestedMod.mods().get(0).modId());
         assertTrue(nestedMod.sha256().matches("[0-9a-f]{64}"));
 
         var nestedLibrary = graph.archives().stream()
@@ -69,8 +69,8 @@ final class Forge1201ArchiveGraphTest {
                 .findFirst().orElseThrow();
         assertEquals(Forge1201ArchiveGraph.DependencyStatus.PROVIDER_PRESENT, dependency.status());
         assertEquals(Forge1201ArchiveGraph.VersionRangeStatus.MATCH, dependency.providerRangeStatus());
-        assertTrue(dependency.providerArchivePaths().getFirst().endsWith("embedded-mod.jar"));
-        assertEquals("2.1.0", dependency.providerVersions().getFirst());
+        assertTrue(dependency.providerArchivePaths().get(0).endsWith("embedded-mod.jar"));
+        assertEquals("2.1.0", dependency.providerVersions().get(0));
 
         var targetRange = graph.targetRangeFindings().stream()
                 .filter(finding -> finding.declaringModId().equals("alpha")).findFirst().orElseThrow();
@@ -114,13 +114,13 @@ final class Forge1201ArchiveGraphTest {
         var geckoEdge = edge(graph, "geckolib");
         assertEquals(Forge1201ArchiveGraph.DependencyStatus.TARGET_NATIVE_PROVIDER_CANDIDATE, geckoEdge.status());
         assertEquals(Forge1201ArchiveGraph.VersionRangeStatus.MATCH, geckoEdge.providerRangeStatus());
-        assertTrue(geckoEdge.providerArchivePaths().getFirst().endsWith("geckolib.jar"));
-        assertEquals("4.9.3", geckoEdge.providerVersions().getFirst());
+        assertTrue(geckoEdge.providerArchivePaths().get(0).endsWith("geckolib.jar"));
+        assertEquals("4.9.3", geckoEdge.providerVersions().get(0));
 
         var nestedEdge = edge(graph, "nesteddep");
         assertEquals(Forge1201ArchiveGraph.DependencyStatus.TARGET_NATIVE_PROVIDER_CANDIDATE, nestedEdge.status());
-        assertEquals("2.4.0", nestedEdge.providerVersions().getFirst());
-        assertTrue(nestedEdge.providerArchivePaths().getFirst().contains("provider-container.jar!/"));
+        assertEquals("2.4.0", nestedEdge.providerVersions().get(0));
+        assertTrue(nestedEdge.providerArchivePaths().get(0).contains("provider-container.jar!/"));
 
         assertEquals(Forge1201ArchiveGraph.DependencyStatus.REQUIRED_MISSING, edge(graph, "missing_required").status());
         assertEquals(Forge1201ArchiveGraph.DependencyStatus.OPTIONAL_MISSING, edge(graph, "missing_optional").status());
@@ -210,7 +210,7 @@ final class Forge1201ArchiveGraphTest {
         assertEquals(Forge1201ArchiveGraph.VersionRangeStatus.MATCH, dependency.providerRangeStatus());
         assertEquals(List.of("4.9.3"), dependency.providerVersions());
         assertEquals(1, dependency.providerArchivePaths().size());
-        assertTrue(dependency.providerArchivePaths().getFirst().endsWith("geckolib.jar"));
+        assertTrue(dependency.providerArchivePaths().get(0).endsWith("geckolib.jar"));
         assertTrue(graph.providers().stream().anyMatch(provider ->
                 provider.modId().equals("geckolib")
                         && provider.providerKind() == Forge1201ArchiveGraph.ProviderKind.SOURCE_NESTED
@@ -249,7 +249,7 @@ final class Forge1201ArchiveGraphTest {
                 dependency.status());
         assertEquals(Forge1201ArchiveGraph.VersionRangeStatus.OUTSIDE_RANGE, dependency.providerRangeStatus());
         assertEquals(List.of("5.1.0"), dependency.providerVersions());
-        assertTrue(dependency.providerArchivePaths().getFirst().endsWith("geckolib.jar"));
+        assertTrue(dependency.providerArchivePaths().get(0).endsWith("geckolib.jar"));
         assertTrue(graph.providers().stream().anyMatch(provider ->
                 provider.modId().equals("geckolib")
                         && provider.providerKind() == Forge1201ArchiveGraph.ProviderKind.SOURCE_NESTED

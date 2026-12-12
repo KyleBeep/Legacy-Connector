@@ -28,7 +28,7 @@ final class Forge1201TargetOfficialMappingIndexTest {
 
         assertEquals(Forge1201TargetOfficialMappingIndex.Status.MAPPED_EXACT, result.status());
         assertEquals(1, result.candidates().size());
-        var candidate = result.candidates().getFirst();
+        var candidate = result.candidates().get(0);
         assertEquals("net/minecraft/world/level/Level", candidate.officialOwner());
         assertEquals("getBlockState", candidate.officialName());
         assertEquals(
@@ -55,8 +55,8 @@ final class Forge1201TargetOfficialMappingIndexTest {
         assertEquals(Forge1201TargetOfficialMappingIndex.Status.MAPPED_WITH_EXTERNAL_TYPES,
                 external.status());
         assertEquals("(Ljava/lang/String;Lnet/minecraft/BlockPos;)V",
-                external.candidates().getFirst().officialDescriptor());
-        assertEquals(1, external.candidates().getFirst().externalDescriptorTypeCount());
+                external.candidates().get(0).officialDescriptor());
+        assertEquals(1, external.candidates().get(0).externalDescriptorTypeCount());
 
         var unresolved = index.resolveMethod("a", "n", "(LunmappedObfuscatedType;)V");
         assertEquals(Forge1201TargetOfficialMappingIndex.Status.DESCRIPTOR_UNRESOLVED, unresolved.status());
@@ -99,8 +99,8 @@ final class Forge1201TargetOfficialMappingIndexTest {
 
         var typed = index.resolveField("a", "f", "Lb;");
         assertEquals(Forge1201TargetOfficialMappingIndex.Status.MAPPED_EXACT, typed.status());
-        assertEquals("typedField", typed.candidates().getFirst().officialName());
-        assertEquals("Lnet/minecraft/BlockPos;", typed.candidates().getFirst().officialDescriptor());
+        assertEquals("typedField", typed.candidates().get(0).officialName());
+        assertEquals("Lnet/minecraft/BlockPos;", typed.candidates().get(0).officialDescriptor());
 
         var mismatch = index.resolveField("a", "f", "I");
         assertEquals(Forge1201TargetOfficialMappingIndex.Status.DESCRIPTOR_MISMATCH, mismatch.status());
@@ -108,7 +108,7 @@ final class Forge1201TargetOfficialMappingIndexTest {
         var descriptorless = index.resolveField("a", "g", "[Lb;");
         assertEquals(Forge1201TargetOfficialMappingIndex.Status.MAPPED_EXACT, descriptorless.status());
         assertEquals("[Lnet/minecraft/BlockPos;",
-                descriptorless.candidates().getFirst().officialDescriptor());
+                descriptorless.candidates().get(0).officialDescriptor());
     }
 
     @Test

@@ -123,7 +123,7 @@ class LegacyMixinConfigsTest implements Opcodes {
             LegacyJar jar = new LegacyJar(Path.of("phases.jar"));
             Map<String, byte[]> resources = files("early.json", cfg.toString());
             LegacyMixinConfigs.apply(jar, resources, Map.of(mx.name, mx, target.name, target), hierarchy(target));
-            JsonObject output = GSON.fromJson(new String(resources.get(jar.mixinConfigResources.getFirst()), StandardCharsets.UTF_8), JsonObject.class);
+            JsonObject output = GSON.fromJson(new String(resources.get(jar.mixinConfigResources.get(0)), StandardCharsets.UTF_8), JsonObject.class);
             if (phase.equals("@env(INIT)") || phase.equals("@env(PREINIT)")) assertFalse(output.has("target"));
             else assertEquals(phase, output.get("target").getAsString());
         }

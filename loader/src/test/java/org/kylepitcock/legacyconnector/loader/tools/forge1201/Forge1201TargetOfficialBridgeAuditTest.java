@@ -72,17 +72,17 @@ final class Forge1201TargetOfficialBridgeAuditTest {
                 .findFirst()
                 .orElseThrow();
         assertEquals("TARGET_COMPILE_CLASS_FOUND", classResult.status());
-        assertEquals("net/minecraft/Entity", classResult.candidates().getFirst().targetOfficialName());
+        assertEquals("net/minecraft/Entity", classResult.candidates().get(0).targetOfficialName());
 
-        var method = report.methods().getFirst();
+        var method = report.methods().get(0);
         assertEquals("MAPPED_EXACT", method.upstreamStatus());
         assertEquals("TARGET_API_MEMBER_FOUND_EXACT", method.status());
-        assertEquals("getBlockState", method.candidates().getFirst().targetOfficialName());
-        assertTrue(method.candidates().getFirst().hierarchyVisited().contains("net/minecraft/EntityApi"));
+        assertEquals("getBlockState", method.candidates().get(0).targetOfficialName());
+        assertTrue(method.candidates().get(0).hierarchyVisited().contains("net/minecraft/EntityApi"));
 
-        var field = report.fields().getFirst();
+        var field = report.fields().get(0);
         assertEquals("TARGET_API_MEMBER_FOUND_EXACT", field.status());
-        assertEquals("testField", field.candidates().getFirst().targetOfficialName());
+        assertEquals("testField", field.candidates().get(0).targetOfficialName());
         assertEquals(2, report.classCounts().get("TARGET_COMPILE_CLASS_FOUND"));
     }
 
@@ -120,12 +120,12 @@ final class Forge1201TargetOfficialBridgeAuditTest {
         });
 
         var method = Forge1201TargetOfficialBridgeAudit.audit(upstream, targetMappings, targetIndex)
-                .methods().getFirst();
+                .methods().get(0);
 
         assertEquals("MAPPED_WITH_EXTERNAL_TYPES", method.upstreamStatus());
         assertEquals("TARGET_API_MEMBER_FOUND_WITH_EXTERNAL_TYPES", method.status());
-        assertTrue(method.candidates().getFirst().upstreamExternalDescriptorTypeCount() > 0);
-        assertEquals(1, method.candidates().getFirst().targetExternalDescriptorTypeCount());
+        assertTrue(method.candidates().get(0).upstreamExternalDescriptorTypeCount() > 0);
+        assertEquals(1, method.candidates().get(0).targetExternalDescriptorTypeCount());
     }
 
     @Test
@@ -165,7 +165,7 @@ final class Forge1201TargetOfficialBridgeAuditTest {
         });
 
         var method = Forge1201TargetOfficialBridgeAudit.audit(upstream, targetMappings, targetIndex)
-                .methods().getFirst();
+                .methods().get(0);
 
         assertEquals("INTERMEDIARY_TARGET_AMBIGUOUS", method.upstreamStatus());
         assertEquals("INTERMEDIARY_TARGET_AMBIGUOUS", method.status());

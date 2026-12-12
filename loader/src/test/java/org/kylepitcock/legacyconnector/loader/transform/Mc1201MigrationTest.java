@@ -244,8 +244,8 @@ class Mc1201MigrationTest implements Opcodes {
         getter.instructions.add(new InsnNode(ARETURN));
 
         apply(legacy, hiding);
-        assertNotNull(find(legacy.methods.getFirst(), MIGRATE + "MigrateContext", "entityData"));
-        assertNull(find(hiding.methods.getFirst(), MIGRATE + "MigrateContext", "entityData"));
+        assertNotNull(find(legacy.methods.get(0), MIGRATE + "MigrateContext", "entityData"));
+        assertNull(find(hiding.methods.get(0), MIGRATE + "MigrateContext", "entityData"));
         assertNotNull(find(getter, MIGRATE + "MigrateContext", "getEntityData"));
     }
 

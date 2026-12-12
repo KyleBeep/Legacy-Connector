@@ -27,13 +27,7 @@ import java.util.stream.Stream;
 import java.util.zip.ZipEntry;
 import java.util.Locale;
 import java.util.zip.ZipFile;
-import net.neoforged.fml.ModLoadingIssue;
-import net.neoforged.fml.loading.FMLPaths;
-import net.neoforged.neoforgespi.ILaunchContext;
-import net.neoforged.neoforgespi.locating.IDiscoveryPipeline;
-import net.neoforged.neoforgespi.locating.IModFileCandidateLocator;
-import net.neoforged.neoforgespi.locating.IncompatibleFileReporting;
-import net.neoforged.neoforgespi.locating.ModFileDiscoveryAttributes;
+import net.minecraftforge.fml.loading.FMLPaths;
 import org.kylepitcock.legacyconnector.loader.shim.ClassInfo;
 import org.kylepitcock.legacyconnector.loader.shim.ShimIndex;
 import org.kylepitcock.legacyconnector.loader.synth.SynthDemand;
@@ -41,15 +35,72 @@ import org.kylepitcock.legacyconnector.loader.synth.SynthJarBuilder;
 import org.kylepitcock.legacyconnector.loader.transform.LegacyJarTransformer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import java.util.Optional;
+import net.minecraftforge.fml.loading.moddiscovery.AbstractJarFileModLocator;
+import net.minecraftforge.forgespi.locating.IModFile;
+import net.minecraftforge.forgespi.locating.ModFileLoadingException;
 
 /**
- * Entry point of the loader half, discovered by FML as an {@link IModFileCandidateLocator} service.
+ * Entry point of the loader half, discovered by Forge's FML as an {@code IModLocator} service.
  *
- * <p>Runs before the built-in mods-folder locator (higher priority), claims every legacy Forge jar in the mods
- * folder via {@link ILaunchContext#addLocated(Path)} so FML does not reject it as "made for an older Forge",
- * translates it into a cached NeoForge jar and submits that instead. The original jar is never modified.</p>
+ * <p>Finds every legacy Forge jar in the version folders, translates it into a cached jar and submits that instead.
+ * The original jar is never modified.</p>
  */
-public final class LegacyModLocator implements IModFileCandidateLocator {
+public final class LegacyModLocator extends AbstractJarFileModLocator {
+    /** Forge 1.20.1 port: runs the NeoForge-style push discovery ({@link #findCandidates}) and returns what it submitted. */
+    @Override
+    public List<ModFileOrException> scanMods() {
+        List<ModFileOrException> out = new ArrayList<>();
+        // shortcut: Forge 1.20.1's mods-folder locator does not consult this set, so a legacy jar left directly in mods/ is also seen by
+        // Forge (as a jar without mods.toml); upgrade if that shows up as an error screen (autoSortMods moves such jars on the first launch).
+        Set<Path> located = new HashSet<>();
+        Discovery discovery = new Discovery() {
+            @Override
+            public Optional<IModFile> addPath(Path path) {
+                ModFileOrException result = createMod(path);
+                out.add(result);
+                return Optional.ofNullable(result.file());
+            }
+
+            @Override
+            public void addIssue(LoadingIssue issue) {
+                String text = issue.text() + (issue.affectedPath() == null ? "" : " (" + issue.affectedPath().getFileName() + ")");
+                if (issue.error()) {
+                    LOG.error("Legacy Connector: {}", text, issue.cause());
+                    out.add(new ModFileOrException(null, new ModFileLoadingException(text)));
+                } else {
+                    // shortcut: Forge 1.20.1 locators have no warning screen, so warnings are only logged
+                    LOG.warn("Legacy Connector: {}", text);
+                }
+            }
+
+            @Override
+            public void addLocated(Path path) {
+                located.add(path);
+            }
+
+            @Override
+            public boolean isLocated(Path path) {
+                return located.contains(path);
+            }
+        };
+        findCandidates(discovery, discovery);
+        return out;
+    }
+
+    @Override
+    public Stream<Path> scanCandidates() {
+        return Stream.empty(); // unused: scanMods is overridden
+    }
+
+    @Override
+    public String name() {
+        return "legacyconnector";
+    }
+
+    @Override
+    public void initArguments(Map<String, ?> arguments) {}
+
     private static final Logger LOG = LoggerFactory.getLogger("Legacy Connector");
     /** Nested runtime (shim) mod inside the distributed loader jar. Absent in development. */
     static final String EMBEDDED_RUNTIME = "/META-INF/legacyconnector/runtime";
@@ -204,19 +255,19 @@ public final class LegacyModLocator implements IModFileCandidateLocator {
     private static void submitSplitPackages(
             SplitPackageResolver.Outcome split,
             List<Path> nativeModArchives,
-            ILaunchContext context,
-            IDiscoveryPipeline pipeline,
+            Discovery context,
+            Discovery pipeline,
             Set<Path> keep) {
         for (Path archive : nativeModArchives) context.addLocated(archive);
         if (split.sharedLibrary() != null) {
             LOG.info("Legacy Connector: {} packages shared by multiple mod jars were merged into {}",
                     split.sharedPackages().size(), split.sharedLibrary().getFileName());
             if (keep != null) keep.add(split.sharedLibrary());
-            pipeline.addPath(split.sharedLibrary(), ModFileDiscoveryAttributes.DEFAULT, IncompatibleFileReporting.ERROR);
+            pipeline.addPath(split.sharedLibrary());
         }
         for (Path path : split.jars()) {
             if (keep != null) keep.add(path);
-            pipeline.addPath(path, ModFileDiscoveryAttributes.DEFAULT, IncompatibleFileReporting.ERROR)
+            pipeline.addPath(path)
                     .ifPresent(file -> SingleArchiveResources.record(file, path));
         }
     }
@@ -310,13 +361,7 @@ public final class LegacyModLocator implements IModFileCandidateLocator {
         return LibraryBridges.forge1201On(modsDir);
     }
 
-    @Override
-    public int getPriority() {
-        return 100; // before ModsFolderLocator (0)
-    }
-
-    @Override
-    public void findCandidates(ILaunchContext context, IDiscoveryPipeline pipeline) {
+    void findCandidates(Discovery context, Discovery pipeline) {
         Path gameDir = FMLPaths.GAMEDIR.get();
         org.kylepitcock.legacyconnector.loader.transform.compat.MixinAdmissionPolicy.configure(gameDir);
         Path modsDir = FMLPaths.MODSDIR.get();
@@ -469,7 +514,7 @@ public final class LegacyModLocator implements IModFileCandidateLocator {
             if (legacy.isEmpty()) {
                 if (runtimeJar == null) return;
                 if (moduleConflicts.jars().isEmpty()) {
-                    pipeline.addPath(runtimeJar, ModFileDiscoveryAttributes.DEFAULT, IncompatibleFileReporting.ERROR);
+                    pipeline.addPath(runtimeJar);
                     return;
                 }
                 List<Path> moduleJars = new ArrayList<>();
@@ -480,7 +525,7 @@ public final class LegacyModLocator implements IModFileCandidateLocator {
                     submitSplitPackages(split, moduleConflicts.jars(), context, pipeline, null);
                 } catch (IOException e) {
                     LOG.error("Legacy Connector could not resolve packages shared with native mods", e);
-                    pipeline.addPath(runtimeJar, ModFileDiscoveryAttributes.DEFAULT, IncompatibleFileReporting.ERROR);
+                    pipeline.addPath(runtimeJar);
                 }
                 return;
             }
@@ -587,7 +632,7 @@ public final class LegacyModLocator implements IModFileCandidateLocator {
                         // A warning, not an error: FML shows its loading-warnings screen with a Proceed button; the mod is still loaded (it may work without the dependency).
                         // A dedicated server has no screen: the log line and the report section are what it gets.
                         if (client && owner != null) {
-                            pipeline.addIssue(ModLoadingIssue.warning(LegacyDependencies.issueKey(p),
+                            pipeline.addIssue(LoadingIssue.warning(LegacyDependencies.issueKey(p),
                                     LegacyDependencies.issueArgs(p, owner.version.id())).withAffectedPath(owner.path));
                         }
                         MISSING_DEPENDENCIES.computeIfAbsent(owner, k -> new ArrayList<>()).add(p.message());
@@ -627,7 +672,7 @@ public final class LegacyModLocator implements IModFileCandidateLocator {
                 if (q == null) continue;
                 String text = "{0} was left out because it failed to load on the previous launch (" + q.reason() + "). Delete .legacyconnector/quarantine.tsv to try it again.";
                 LOG.warn("Legacy Connector: {}", text.replace("{0}", jar.fileName()));
-                if ("CLIENT".equals(side())) pipeline.addIssue(ModLoadingIssue.warning(text, jar.fileName()));
+                if ("CLIENT".equals(side())) pipeline.addIssue(LoadingIssue.warning(text, jar.fileName()));
             }
             if (!nestedForge1201Mods.isEmpty()) {
                 LOG.info("Legacy Connector: Forge 1.20.1 facade event routing includes nested mod IDs: {}", nestedForge1201Mods);
@@ -848,7 +893,7 @@ public final class LegacyModLocator implements IModFileCandidateLocator {
                     }
                     LOG.error("Legacy Connector: failed to translate {}", jar.fileName(), e);
                     outcomes.put(jar, "translation failed: " + e);
-                    pipeline.addIssue(ModLoadingIssue.error("Legacy Connector could not translate " + jar.fileName())
+                    pipeline.addIssue(LoadingIssue.error("Legacy Connector could not translate " + jar.fileName())
                             .withAffectedPath(jar.path).withCause(e));
                     break;
                 }
@@ -865,14 +910,14 @@ public final class LegacyModLocator implements IModFileCandidateLocator {
                 if (e.getValue().isEmpty()) continue;
                 Path synthJar = buildSynthJar(cacheDir, e.getKey(), index, e.getValue());
                 keep.add(synthJar);
-                pipeline.addPath(synthJar, ModFileDiscoveryAttributes.DEFAULT, IncompatibleFileReporting.ERROR);
+                pipeline.addPath(synthJar);
             }
 
             SplitPackageResolver.Outcome split;
             boolean splitSubmitted = false;
             List<Path> splitInputs;
             if (moduleConflicts.jars().isEmpty() || runtimeJar == null) {
-                if (runtimeJar != null) pipeline.addPath(runtimeJar, ModFileDiscoveryAttributes.DEFAULT, IncompatibleFileReporting.ERROR);
+                if (runtimeJar != null) pipeline.addPath(runtimeJar);
                 splitInputs = translated;
                 split = SplitPackageResolver.resolve(splitInputs, cacheDir, ownerKeeping, Set.copyOf(proofScratch.values()));
             } else {
@@ -889,7 +934,7 @@ public final class LegacyModLocator implements IModFileCandidateLocator {
                     splitSubmitted = true;
                 } catch (IOException e) {
                     LOG.error("Legacy Connector could not resolve packages shared with native mods", e);
-                    pipeline.addPath(runtimeJar, ModFileDiscoveryAttributes.DEFAULT, IncompatibleFileReporting.ERROR);
+                    pipeline.addPath(runtimeJar);
                     splitInputs = translated;
                     split = SplitPackageResolver.resolve(splitInputs, cacheDir, ownerKeeping, Set.copyOf(proofScratch.values()));
                 }
@@ -902,9 +947,9 @@ public final class LegacyModLocator implements IModFileCandidateLocator {
                         if (org.kylepitcock.legacyconnector.loader.transform.CoremodEvidenceFile.write(coremodEvidence, staged.transformEvidence(), finalOwners, rebuiltCoremodTargets)
                                 && org.kylepitcock.legacyconnector.loader.transform.CoremodEvidenceFile.writeRequests(coremodRequests, staged.mixinRequests(), finalOwners)) {
                             var requestOwners = staged.mixinRequests().stream().map(r -> r.owner()).distinct().toList();
-                            if (requestOwners.size() != 1 || finalOwners.get(requestOwners.getFirst()) == null)
+                            if (requestOwners.size() != 1 || finalOwners.get(requestOwners.get(0)) == null)
                                 throw new IOException("ambiguous original coremod request owner");
-                            org.kylepitcock.legacyconnector.loader.transform.compat.ThaumcraftFixCoreEvidence.bindNotification(finalOwners.get(requestOwners.getFirst()));
+                            org.kylepitcock.legacyconnector.loader.transform.compat.ThaumcraftFixCoreEvidence.bindNotification(finalOwners.get(requestOwners.get(0)));
                             LoaderFlags.COREMOD_TRANSFORM_EVIDENCE.set(coremodEvidence.toAbsolutePath().normalize().toString());
                             LoaderFlags.COREMOD_MIXIN_REQUESTS.set(coremodRequests.toAbsolutePath().normalize().toString());
                         }
@@ -929,7 +974,7 @@ public final class LegacyModLocator implements IModFileCandidateLocator {
      * the hash of the set is recorded when the warning is emitted (client: the loading screen with a Continue button; server: the log).
      * {@code warnings.riskyMods = false} turns it off. Never fails startup.
      */
-    private static void warnRiskyMods(IDiscoveryPipeline pipeline, Path gameDir, Path modsDir, List<RiskyMods.Entry> risky) {
+    private static void warnRiskyMods(Discovery pipeline, Path gameDir, Path modsDir, List<RiskyMods.Entry> risky) {
         try {
             if (risky.isEmpty()) return;
             if ("false".equalsIgnoreCase(LibraryBridges.readConfig(modsDir).getProperty("warnings.riskyMods", "true").trim())) return;
@@ -956,7 +1001,7 @@ public final class LegacyModLocator implements IModFileCandidateLocator {
      * {@code warnings.optionalMods} (default on): names the legacy mods with features that need Pehkui or Curios when that mod is
      * not installed. A client shows it on FML's loading-warnings screen; a server only logs it.
      */
-    private static void warnOptionalMods(List<LegacyJar> jars, java.util.Set<String> modern, Path modsDir, IDiscoveryPipeline pipeline) {
+    private static void warnOptionalMods(List<LegacyJar> jars, java.util.Set<String> modern, Path modsDir, Discovery pipeline) {
         if ("false".equalsIgnoreCase(LibraryBridges.readConfig(modsDir).getProperty("warnings.optionalMods", "true").trim())) return;
         java.util.Set<OptionalModNeeds.Need> missing = java.util.EnumSet.noneOf(OptionalModNeeds.Need.class);
         if (!modern.contains("pehkui")) missing.add(OptionalModNeeds.Need.PEHKUI);
@@ -979,7 +1024,7 @@ public final class LegacyModLocator implements IModFileCandidateLocator {
         affected.forEach((need, names) -> {
             String list = String.join(", ", names);
             LOG.warn("Legacy Connector: {}", need.message().replace("{0}", list));
-            if ("CLIENT".equals(side())) pipeline.addIssue(ModLoadingIssue.warning(need.message(), list));
+            if ("CLIENT".equals(side())) pipeline.addIssue(LoadingIssue.warning(need.message(), list));
         });
     }
 
@@ -1379,7 +1424,7 @@ public final class LegacyModLocator implements IModFileCandidateLocator {
     /** "CLIENT" or "SERVER". Dist is read reflectively: its class is not on the loader's compile classpath. */
     private static String side() {
         try {
-            Object dist = net.neoforged.fml.loading.FMLLoader.class.getMethod("getDist").invoke(null);
+            Object dist = net.minecraftforge.fml.loading.FMLLoader.class.getMethod("getDist").invoke(null);
             return String.valueOf(dist).equals("CLIENT") ? "CLIENT" : "SERVER";
         } catch (ReflectiveOperationException | RuntimeException e) {
             return "CLIENT";

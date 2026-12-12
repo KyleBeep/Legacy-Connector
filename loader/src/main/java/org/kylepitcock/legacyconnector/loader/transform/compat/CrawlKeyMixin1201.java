@@ -45,7 +45,7 @@ public final class CrawlKeyMixin1201 implements Opcodes {
                 method.localVariables.removeIf(local -> local.index == 0);
                 for (var local : method.localVariables) local.index = 0;
             }
-            if (method.parameters != null) method.parameters.removeFirst();
+            if (method.parameters != null) method.parameters.remove(0);
             method.desc = "(" + CALLBACK + ")V";
             method.maxLocals = 1;
             return 1;

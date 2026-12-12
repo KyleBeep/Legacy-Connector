@@ -3,24 +3,25 @@ plugins {
 }
 
 // The loader runs on FML's SERVICE module layer, before Minecraft classes exist.
-// It may only depend on FML / modlauncher / ASM / Gson / SLF4J, all of which NeoForge ships.
+// It may only depend on FML / modlauncher / ASM / Gson / SLF4J, all of which Forge 1.20.1 ships.
 group = mod_group_id
 version = rootProject.version
 base.archivesName = 'legacyconnector-loader'
 
-java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+// Forge 1.20.1 port: Java 17 (the version Forge 1.20.1 requires)
+java.toolchain.languageVersion = JavaLanguageVersion.of(17)
 
-// Loader helper processes and test workers must use the same Java 21 toolchain as the compiled classes,
-// even when IntelliJ starts the Gradle daemon on Java 17.
 tasks.withType(JavaExec).configureEach {
-    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(17) }
 }
 tasks.withType(Test).configureEach {
-    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(17) }
 }
 
 repositories {
     mavenCentral()
+    maven { url = 'https://maven.minecraftforge.net/' }
+    maven { url = 'https://libraries.minecraft.net/'; content { includeGroup 'com.mojang' } }
     maven { url = 'https://maven.neoforged.net/releases' }
 }
 
@@ -49,9 +50,12 @@ configurations {
 }
 
 dependencies {
-    compileOnly("net.neoforged.fancymodloader:loader:4.0.45") { transitive = false }
-    compileOnly("cpw.mods:securejarhandler:3.0.8") { transitive = false }
-    compileOnly("cpw.mods:modlauncher:11.0.5") { transitive = false }
+    // Forge 1.20.1 (47.x) service layer
+    compileOnly("net.minecraftforge:fmlloader:1.20.1-47.4.0") { transitive = false }
+    compileOnly("net.minecraftforge:forgespi:7.0.1") { transitive = false }
+    compileOnly("cpw.mods:securejarhandler:2.1.10") { transitive = false }
+    compileOnly("cpw.mods:modlauncher:10.0.9") { transitive = false }
+    compileOnly("org.apache.maven:maven-artifact:3.8.5") { transitive = false }
     compileOnly "org.slf4j:slf4j-api:2.0.9"
     compileOnly "com.google.code.gson:gson:2.10.1"
     compileOnly "org.jetbrains:annotations:24.1.0"
@@ -103,6 +107,7 @@ dependencies {
     // The opt-in original-coremod fixture runs with the logging and utility APIs provided by the real game.
     testRuntimeOnly "org.apache.logging.log4j:log4j-api:2.22.1"
     testRuntimeOnly "com.google.guava:guava:33.0.0-jre"
+    testRuntimeOnly("com.mojang:logging:1.1.1") { transitive = false } // Forge's AbstractModProvider (LegacyModLocator's base) logs through it
     testRuntimeOnly "it.unimi.dsi:fastutil:8.5.12"
     testRuntimeOnly "org.apache.commons:commons-lang3:3.14.0"
 }
@@ -916,7 +921,8 @@ sourceSets.main.runtimeClasspath += files(betaMappingsDir).builtBy(genBetaMappin
 
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
-    options.release = 21
+    options.release = 17
+    options.compilerArgs += ['-Xmaxerrs', '5000']
 }
 
 test {

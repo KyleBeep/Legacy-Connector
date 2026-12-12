@@ -8,7 +8,7 @@ import java.util.Collections;
 import java.util.IdentityHashMap;
 import java.util.Set;
 import java.util.Map;
-import net.neoforged.neoforgespi.locating.IModFile;
+import net.minecraftforge.forgespi.locating.IModFile;
 
 /** Resource namespaces in the actual mounted filesystem of our single-path translated archives. */
 public final class SingleArchiveResources {
@@ -18,9 +18,7 @@ public final class SingleArchiveResources {
 
     static void record(IModFile file, Path path) {
         try {
-            var reader = file.getDiscoveryAttributes().reader();
-            // This reader constructs SecureJar directly from our single-path JarContents.
-            if (reader == null || !reader.getClass().getName().equals("net.neoforged.fml.loading.moddiscovery.readers.JarModsDotTomlModFileReader")) return;
+            // Forge 1.20.1 port: createMod builds the SecureJar straight from the path (NeoForge needed a reader check here)
             if (!Files.isRegularFile(path)) return;
             Path root = file.getSecureJar().getRootPath();
             if (!(root.getFileSystem() instanceof UnionFileSystem union) || union.getFilesystemFilter() != null) return;

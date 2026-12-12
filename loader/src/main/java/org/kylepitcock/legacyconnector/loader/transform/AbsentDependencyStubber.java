@@ -247,13 +247,11 @@ public final class AbsentDependencyStubber {
     }
 
     private static String missingIn(AbstractInsnNode insn, Hierarchy h) {
-        String found = switch (insn) {
-            case MethodInsnNode mi -> missing(h, mi.owner, Type.getMethodType(mi.desc));
-            case FieldInsnNode fi -> missing(h, fi.owner, Type.getType(fi.desc));
-            case TypeInsnNode ti -> missing(h, ti.desc, null);
-            case MultiANewArrayInsnNode ma -> missing(h, ma.desc, null);
-            default -> null;
-        };
+        String found = insn instanceof MethodInsnNode mi ? missing(h, mi.owner, Type.getMethodType(mi.desc))
+                : insn instanceof FieldInsnNode fi ? missing(h, fi.owner, Type.getType(fi.desc))
+                : insn instanceof TypeInsnNode ti ? missing(h, ti.desc, null)
+                : insn instanceof MultiANewArrayInsnNode ma ? missing(h, ma.desc, null)
+                : null;
         return found == null ? null : found.replace('/', '.');
     }
 

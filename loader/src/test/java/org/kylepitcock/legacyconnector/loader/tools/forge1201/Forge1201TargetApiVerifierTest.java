@@ -53,14 +53,14 @@ final class Forge1201TargetApiVerifierTest {
         assertEquals(1, result.verifiedMethodReferences());
         assertTrue(result.methodIssues().isEmpty());
         assertEquals(1, result.verifiedMethods().size());
-        var verifiedMethod = result.verifiedMethods().getFirst();
+        var verifiedMethod = result.verifiedMethods().get(0);
         assertEquals(List.of(TARGET_MOD, "net/neoforged/fml/Base"), verifiedMethod.hierarchyVisited());
         assertEquals(List.of(methodCallSite.display()), verifiedMethod.callSites());
         assertEquals(1, result.uniqueFieldReferences());
         assertEquals(1, result.verifiedFieldReferences());
         assertTrue(result.fieldIssues().isEmpty());
         assertEquals(1, result.verifiedFields().size());
-        assertEquals(List.of(TARGET_MOD), result.verifiedFields().getFirst().hierarchyVisited());
+        assertEquals(List.of(TARGET_MOD), result.verifiedFields().get(0).hierarchyVisited());
     }
 
     @Test
@@ -238,8 +238,8 @@ final class Forge1201TargetApiVerifierTest {
         assertEquals(0, result.verifiedMethodReferences());
         assertEquals(1, result.methodIssues().size());
         assertEquals(Forge1201TargetApiVerifier.MemberStatus.NOT_CHECKED_NO_CONNECTOR_RUNTIME_OUTPUT,
-                result.methodIssues().getFirst().status());
-        assertEquals(targetContext, result.methodIssues().getFirst().targetOwner());
+                result.methodIssues().get(0).status());
+        assertEquals(targetContext, result.methodIssues().get(0).targetOwner());
     }
 
     @Test
@@ -278,13 +278,13 @@ final class Forge1201TargetApiVerifierTest {
         assertEquals(2, result.candidateClassCount());
         assertEquals(2, result.verifiedClassCount());
         assertEquals(1, result.verifiedMethodReferences());
-        assertEquals(targetMethodDescriptor, result.verifiedMethods().getFirst().targetDescriptor());
+        assertEquals(targetMethodDescriptor, result.verifiedMethods().get(0).targetDescriptor());
         assertEquals("DEFERRED_REGISTER_REGISTER_RETURNS_DEFERRED_HOLDER",
-                result.verifiedMethods().getFirst().mappingRule());
+                result.verifiedMethods().get(0).mappingRule());
         assertEquals("Ljava/util/function/Supplier;",
-                result.verifiedFields().getFirst().targetDescriptor());
+                result.verifiedFields().get(0).targetDescriptor());
         assertEquals("CATALOG_FIELD_DESCRIPTOR_MAPPING",
-                result.verifiedFields().getFirst().mappingRule());
+                result.verifiedFields().get(0).mappingRule());
         assertTrue(result.methodIssues().isEmpty());
         assertTrue(result.fieldIssues().isEmpty());
     }
@@ -442,8 +442,8 @@ final class Forge1201TargetApiVerifierTest {
                                 missingOwner, "missing", "()V", 1)),
                         List.of(), List.of(callSite), List.of()));
         assertEquals(Forge1201TargetApiVerifier.MemberStatus.MISSING,
-                missingResult.methodIssues().getFirst().status());
-        assertEquals(List.of(callSite.display()), missingResult.methodIssues().getFirst().callSites());
+                missingResult.methodIssues().get(0).status());
+        assertEquals(List.of(callSite.display()), missingResult.methodIssues().get(0).callSites());
         assertEquals(Forge1201TargetApiVerifier.LookupStatus.MISSING,
                 missingIndex.lookupMethod(missingOwner, "missing", "()V").status());
     }
@@ -490,8 +490,8 @@ final class Forge1201TargetApiVerifierTest {
         assertEquals(1, result.verifiedFieldReferences());
         assertTrue(result.methodIssues().isEmpty());
         assertTrue(result.fieldIssues().isEmpty());
-        assertTrue(result.verifiedMethods().getFirst().callSites().isEmpty());
-        assertTrue(result.verifiedFields().getFirst().callSites().isEmpty());
+        assertTrue(result.verifiedMethods().get(0).callSites().isEmpty());
+        assertTrue(result.verifiedFields().get(0).callSites().isEmpty());
     }
 
     @Test
@@ -524,10 +524,10 @@ final class Forge1201TargetApiVerifierTest {
         assertEquals(1, result.verifiedFieldReferences());
         assertTrue(result.methodIssues().isEmpty());
         assertTrue(result.fieldIssues().isEmpty());
-        assertEquals(methodName, result.verifiedMethods().getFirst().targetName());
-        assertEquals(fieldName, result.verifiedFields().getFirst().targetName());
-        assertTrue(result.verifiedMethods().getFirst().mappingRule().contains("SRG_TO_MOJANG"));
-        assertTrue(result.verifiedFields().getFirst().mappingRule().contains("SRG_TO_MOJANG"));
+        assertEquals(methodName, result.verifiedMethods().get(0).targetName());
+        assertEquals(fieldName, result.verifiedFields().get(0).targetName());
+        assertTrue(result.verifiedMethods().get(0).mappingRule().contains("SRG_TO_MOJANG"));
+        assertTrue(result.verifiedFields().get(0).mappingRule().contains("SRG_TO_MOJANG"));
     }
 
     @Test
@@ -545,9 +545,9 @@ final class Forge1201TargetApiVerifierTest {
         assertEquals(0, result.verifiedMethodReferences());
         assertEquals(1, result.methodIssues().size());
         assertEquals(Forge1201TargetApiVerifier.MemberStatus.UNMAPPED_SOURCE_MEMBER_NAME,
-                result.methodIssues().getFirst().status());
+                result.methodIssues().get(0).status());
         assertEquals("SRG_TO_MOJANG_MAPPING_NOT_FOUND",
-                result.methodIssues().getFirst().mappingRule());
+                result.methodIssues().get(0).mappingRule());
     }
 
     @Test
@@ -588,10 +588,10 @@ final class Forge1201TargetApiVerifierTest {
         assertEquals(1, result.verifiedFieldReferences());
         assertTrue(result.methodIssues().isEmpty());
         assertTrue(result.fieldIssues().isEmpty());
-        assertEquals("onAddedToLevel", result.verifiedMethods().getFirst().targetName());
-        assertTrue(result.verifiedMethods().getFirst().mappingRule().contains("MC1201_MEMBER_NAME_MAPPING"));
-        assertEquals(holderDescriptor, result.verifiedFields().getFirst().targetDescriptor());
-        assertTrue(result.verifiedFields().getFirst().mappingRule().contains("MC1201_STATIC_FIELD_ADAPTER"));
+        assertEquals("onAddedToLevel", result.verifiedMethods().get(0).targetName());
+        assertTrue(result.verifiedMethods().get(0).mappingRule().contains("MC1201_MEMBER_NAME_MAPPING"));
+        assertEquals(holderDescriptor, result.verifiedFields().get(0).targetDescriptor());
+        assertTrue(result.verifiedFields().get(0).mappingRule().contains("MC1201_STATIC_FIELD_ADAPTER"));
     }
 
     @Test
@@ -635,10 +635,10 @@ final class Forge1201TargetApiVerifierTest {
 
         assertEquals(1, result.verifiedFieldReferences());
         assertTrue(result.fieldIssues().isEmpty());
-        assertEquals(helperOwner, result.verifiedFields().getFirst().targetOwner());
-        assertEquals("enchantmentRegistry", result.verifiedFields().getFirst().targetName());
-        assertEquals(helperDescriptor, result.verifiedFields().getFirst().targetDescriptor());
-        assertTrue(result.verifiedFields().getFirst().mappingRule().contains("MC1201_STATIC_FIELD_HELPER_ADAPTER"));
+        assertEquals(helperOwner, result.verifiedFields().get(0).targetOwner());
+        assertEquals("enchantmentRegistry", result.verifiedFields().get(0).targetName());
+        assertEquals(helperDescriptor, result.verifiedFields().get(0).targetDescriptor());
+        assertTrue(result.verifiedFields().get(0).mappingRule().contains("MC1201_STATIC_FIELD_HELPER_ADAPTER"));
     }
 
     @Test
@@ -655,8 +655,8 @@ final class Forge1201TargetApiVerifierTest {
         assertEquals(0, result.verifiedFieldReferences());
         assertEquals(1, result.fieldIssues().size());
         assertEquals(Forge1201TargetApiVerifier.MemberStatus.NOT_CHECKED_INSUFFICIENT_CALLSITE_CONTEXT,
-                result.fieldIssues().getFirst().status());
-        assertTrue(result.fieldIssues().getFirst().mappingRule()
+                result.fieldIssues().get(0).status());
+        assertTrue(result.fieldIssues().get(0).mappingRule()
                 .contains("MC1201_STATIC_FIELD_RULE_REQUIRES_GETSTATIC_CALLSITE_EVIDENCE"));
     }
 

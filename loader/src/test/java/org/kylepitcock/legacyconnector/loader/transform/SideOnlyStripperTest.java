@@ -62,7 +62,7 @@ class SideOnlyStripperTest implements Opcodes {
 
     private static byte[] sample() {
         ClassWriter cw = new ClassWriter(ClassWriter.COMPUTE_FRAMES);
-        cw.visit(V21, ACC_PUBLIC, OWNER, null, "java/lang/Object", null);
+        cw.visit(V17, ACC_PUBLIC, OWNER, null, "java/lang/Object", null);
         // client(): lambda$client$0 -> nested lambda$client$1 -> nested lambda$shared$2 (also used by keep())
         returnRunnable(method(cw, "client", true), "lambda$client$0");
         lambdaBody(cw, "lambda$client$0", "lambda$client$1");
@@ -208,7 +208,7 @@ class SideOnlyStripperTest implements Opcodes {
     @Test
     void creativeListingMethodsStayOnTheServer() {
         ClassWriter cw = new ClassWriter(0);
-        cw.visit(V21, ACC_PUBLIC, OWNER, null, "java/lang/Object", null);
+        cw.visit(V17, ACC_PUBLIC, OWNER, null, "java/lang/Object", null);
         for (String name : new String[] {"func_150895_a", "func_149666_a", "getSubItems", "other"}) {
             MethodVisitor mv = method(cw, name, true);
             mv.visitInsn(ACONST_NULL);
@@ -226,7 +226,7 @@ class SideOnlyStripperTest implements Opcodes {
     @Test
     void iconArrayReadBySubtypeListingKeepsItsFieldAndRegistrarOnTheServer() {
         ClassWriter cw = new ClassWriter(0);
-        cw.visit(V21, ACC_PUBLIC, OWNER, null, "java/lang/Object", null);
+        cw.visit(V17, ACC_PUBLIC, OWNER, null, "java/lang/Object", null);
         for (String f : new String[] {"icons", "unrelated"}) {
             var fv = cw.visitField(ACC_PUBLIC, f, "[Ljava/lang/Object;", null, null);
             var av = fv.visitAnnotation("Lcpw/mods/fml/relauncher/SideOnly;", true);

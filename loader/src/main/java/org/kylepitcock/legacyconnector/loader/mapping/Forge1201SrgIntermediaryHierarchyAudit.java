@@ -150,12 +150,12 @@ public final class Forge1201SrgIntermediaryHierarchyAudit {
         }
 
         Forge1201SourceOfficialMappingIndex.SelectorCandidate sourceCandidate =
-                sourceResolution.candidates().getFirst();
+                sourceResolution.candidates().get(0);
         Forge1201SourceOfficialMappingIndex.ClassResolution sourceOwnerResolution =
                 sourceMappings.resolveClass(srgOwner);
         if (sourceOwnerResolution.status() != Forge1201SourceOfficialMappingIndex.Status.MAPPED_EXACT
                 || sourceOwnerResolution.candidates().size() != 1
-                || !sourceOwnerResolution.candidates().getFirst().officialName()
+                || !sourceOwnerResolution.candidates().get(0).officialName()
                         .equals(sourceCandidate.officialOwner())) {
             return failed(caseId, srgOwner, srgName, srgDescriptor,
                     AuditStatus.SOURCE_MEMBER_MAPPING_NOT_UNIQUE, sourceResolution.status(),
@@ -211,7 +211,7 @@ public final class Forge1201SrgIntermediaryHierarchyAudit {
                                 + directOrRejected.directStatus());
             }
             TargetVerification directTarget = verifyTarget(
-                    srgOwner, directOrRejected.candidates().getFirst(), intermediaryBridge,
+                    srgOwner, directOrRejected.candidates().get(0), intermediaryBridge,
                     targetMappings, targetClasses);
             return new MethodAuditResult(
                     caseId, srgOwner, srgName, srgDescriptor,
@@ -264,7 +264,7 @@ public final class Forge1201SrgIntermediaryHierarchyAudit {
         }
 
         TargetVerification target = verifyTarget(
-                srgOwner, ownerAware.candidates().getFirst(), intermediaryBridge,
+                srgOwner, ownerAware.candidates().get(0), intermediaryBridge,
                 targetMappings, targetClasses);
         return new MethodAuditResult(
                 caseId, srgOwner, srgName, srgDescriptor,
@@ -337,7 +337,7 @@ public final class Forge1201SrgIntermediaryHierarchyAudit {
                         detail = "A matching source declaration has no unique SRG/Mojang mapping identity.";
                     } else {
                         Forge1201SourceOfficialMappingIndex.SelectorCandidate mappedDeclaration =
-                                reverse.candidates().getFirst();
+                                reverse.candidates().get(0);
                         if (!mappedDeclaration.srgName().equals(srgName)
                                 || !mappedDeclaration.srgDescriptor().equals(srgDescriptor)
                                 || !mappedDeclaration.officialOwner().equals(node.owner())
@@ -399,7 +399,7 @@ public final class Forge1201SrgIntermediaryHierarchyAudit {
                     null, null, null, null, List.of(),
                     "The target invocation class has no unique target official/Mojmap class mapping.");
         }
-        String targetInvocationOwner = invocationClassMapping.candidates().getFirst().officialName();
+        String targetInvocationOwner = invocationClassMapping.candidates().get(0).officialName();
 
         Forge1201SrgIntermediaryBridgeResolver.SymbolCandidate mappingCandidate =
                 ownerCandidate.mappingCandidate();
@@ -411,7 +411,7 @@ public final class Forge1201SrgIntermediaryHierarchyAudit {
                     targetInvocationOwner, null, null, null, List.of(),
                     "The target mapping/declaration owner has no unique target official/Mojmap class mapping.");
         }
-        String targetMappingOwner = mappingClassMapping.candidates().getFirst().officialName();
+        String targetMappingOwner = mappingClassMapping.candidates().get(0).officialName();
 
         Forge1201TargetOfficialMappingIndex.MethodResolution methodMapping =
                 targetMappings.resolveMethod(
@@ -427,7 +427,7 @@ public final class Forge1201SrgIntermediaryHierarchyAudit {
                             + methodMapping.status());
         }
         Forge1201TargetOfficialMappingIndex.MethodCandidate targetMethod =
-                methodMapping.candidates().getFirst();
+                methodMapping.candidates().get(0);
         if (!targetMethod.officialOwner().equals(targetMappingOwner)) {
             return targetFailure(AuditStatus.TARGET_METHOD_MAPPING_FAILED,
                     targetInvocationOwner, targetMappingOwner, targetMethod.officialName(),

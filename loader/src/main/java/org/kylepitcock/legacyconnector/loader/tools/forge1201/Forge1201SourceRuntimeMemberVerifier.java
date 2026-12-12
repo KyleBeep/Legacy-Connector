@@ -409,7 +409,7 @@ public final class Forge1201SourceRuntimeMemberVerifier {
                         + ": " + modules.stream().map(module -> module.descriptor().name()).toList());
             }
 
-            ModuleReader reader = modules.getFirst().open();
+            ModuleReader reader = modules.get(0).open();
             try {
                 Optional<InputStream> resource = reader.open(internalName + ".class");
                 if (resource.isEmpty()) {

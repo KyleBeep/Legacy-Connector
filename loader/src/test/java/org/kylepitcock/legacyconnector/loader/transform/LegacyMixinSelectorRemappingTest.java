@@ -44,7 +44,7 @@ class LegacyMixinSelectorRemappingTest {
         ClassNode output = new ClassNode();
         input.accept(new ClassRemapper(output, remapper));
 
-        AnnotationNode mappedInject = output.methods.getFirst().invisibleAnnotations.getFirst();
+        AnnotationNode mappedInject = output.methods.get(0).invisibleAnnotations.get(0);
         assertEquals("writeEntityToNBT(L" + SHIM + "net/minecraft/nbt/NBTTagCompound;)V", value(mappedInject, "method"));
         AnnotationNode mappedAt = (AnnotationNode) value(mappedInject, "at");
         assertEquals("L" + SHIM + "net/minecraft/entity/Entity;writeCustomNbt(L" + SHIM

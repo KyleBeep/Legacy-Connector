@@ -26,7 +26,7 @@ class CoremodEvidenceFileTest {
         assertFalse(Files.exists(output));
         assertTrue(CoremodEvidenceFile.write(output, List.of(evidence), owners, Set.of(target)));
         var lines = Files.readAllLines(output);
-        assertEquals("LC-COREMOD-EVIDENCE-1", lines.getFirst());
+        assertEquals("LC-COREMOD-EVIDENCE-1", lines.get(0));
         var fields = lines.get(1).split("\t");
         assertEquals(10, fields.length);
         assertEquals(sourceOut.toAbsolutePath().normalize().toString(), new String(Base64.getUrlDecoder().decode(fields[0])));
@@ -38,7 +38,7 @@ class CoremodEvidenceFileTest {
         assertTrue(CoremodEvidenceFile.writeRequests(requests,
                 List.of(new StagedMixinRegistrations.Request(source, "mixin/vanilla.json")), owners));
         var requestLines = Files.readAllLines(requests);
-        assertEquals("LC-COREMOD-REQUESTS-1", requestLines.getFirst());
+        assertEquals("LC-COREMOD-REQUESTS-1", requestLines.get(0));
         var row = requestLines.get(1).split("\t");
         assertEquals("mixin/vanilla.json", new String(Base64.getUrlDecoder().decode(row[1])));
         assertEquals(HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(Files.readAllBytes(sourceOut))), row[2]);

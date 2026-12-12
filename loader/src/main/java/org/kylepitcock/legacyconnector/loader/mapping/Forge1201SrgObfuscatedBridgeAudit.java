@@ -190,7 +190,7 @@ public final class Forge1201SrgObfuscatedBridgeAudit {
                     new OwnerName(srgOwner, srgName), List.of());
             List<Candidate> matches = new ArrayList<>();
             for (TsrgMethod row : rows) {
-                if (owner.obfuscatedNames().getFirst().equals(row.obfuscatedOwner())
+                if (owner.obfuscatedNames().get(0).equals(row.obfuscatedOwner())
                         && descriptor.descriptor().equals(row.obfuscatedDescriptor())) {
                     // Preserve the exact caller-supplied SRG descriptor after the forward match.
                     Candidate candidate = new Candidate(
@@ -221,11 +221,11 @@ public final class Forge1201SrgObfuscatedBridgeAudit {
                 return new Resolution(Status.AMBIGUOUS, List.of());
             }
             List<Candidate> matches = rows.stream()
-                    .filter(row -> owner.obfuscatedNames().getFirst().equals(row.obfuscatedOwner()))
+                    .filter(row -> owner.obfuscatedNames().get(0).equals(row.obfuscatedOwner()))
                     .distinct().toList();
             if (matches.isEmpty()) return new Resolution(Status.MISSING, List.of());
             if (matches.size() > 1) return new Resolution(Status.AMBIGUOUS, matches);
-            Candidate match = matches.getFirst();
+            Candidate match = matches.get(0);
             if (match.obfuscatedDescriptor() == null || match.sourceDescriptor() == null) {
                 return new Resolution(Status.DESCRIPTOR_UNRESOLVED, matches);
             }
@@ -310,7 +310,7 @@ public final class Forge1201SrgObfuscatedBridgeAudit {
                 continue;
             }
             ownerMappedMethodRows++;
-            String srgOwner = owners.getFirst();
+            String srgOwner = owners.get(0);
             OwnerName ownerName = new OwnerName(srgOwner, row.srgName());
             add(methodsByOwnerName, ownerName, row);
             DescriptorResult reverseDescriptor = normalizeDescriptor(
@@ -363,7 +363,7 @@ public final class Forge1201SrgObfuscatedBridgeAudit {
                         row.obfuscatedOwner(), row.obfuscatedName(), null, ownerStatus));
                 continue;
             }
-            String srgOwner = owners.getFirst();
+            String srgOwner = owners.get(0);
             List<TinyField> tinyMatches = distinctTinyFields(tinyFields.getOrDefault(
                     new FieldKey(row.obfuscatedOwner(), row.obfuscatedName()), List.of()));
             if (tinyMatches.isEmpty()) {
@@ -380,7 +380,7 @@ public final class Forge1201SrgObfuscatedBridgeAudit {
                 continue;
             }
             uniqueTinyFieldJoins++;
-            TinyField tiny = tinyMatches.getFirst();
+            TinyField tiny = tinyMatches.get(0);
             DescriptorResult sourceDescriptor = normalizeDescriptor(
                     tiny.descriptor(), obfuscatedToSrg, knownObfuscated);
             Status selectorStatus = !sourceDescriptor.resolved() ? Status.DESCRIPTOR_UNRESOLVED
@@ -550,7 +550,7 @@ public final class Forge1201SrgObfuscatedBridgeAudit {
             String type = descriptor.substring(index + 1, end);
             List<String> targets = distinct(classNames.getOrDefault(type, List.of()));
             if (targets.size() == 1) {
-                normalized.append('L').append(targets.getFirst()).append(';');
+                normalized.append('L').append(targets.get(0)).append(';');
             } else if (targets.size() > 1 || knownClasses.contains(type)
                     || type.startsWith("net/minecraft/") || type.indexOf('/') < 0) {
                 return new DescriptorResult(null, externalTypes, false);

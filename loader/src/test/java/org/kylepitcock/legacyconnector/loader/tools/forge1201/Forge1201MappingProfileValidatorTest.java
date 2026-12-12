@@ -25,14 +25,14 @@ final class Forge1201MappingProfileValidatorTest {
 
         assertEquals(Forge1201MappingProfileValidator.ProfileStatus.PROFILE_VALIDATED, finding.status());
         assertEquals("sample-profile", finding.profileId());
-        assertEquals("minecraft:forge-srg@1.20.1", finding.contextBindings().getFirst().namespaceId());
+        assertEquals("minecraft:forge-srg@1.20.1", finding.contextBindings().get(0).namespaceId());
         assertEquals(1, finding.artifacts().size());
         assertEquals(Forge1201MappingProfileValidator.ArtifactStatus.VERIFIED,
-                finding.artifacts().getFirst().status());
-        assertEquals(40, finding.artifacts().getFirst().actualUpstreamChecksum().length());
+                finding.artifacts().get(0).status());
+        assertEquals(40, finding.artifacts().get(0).actualUpstreamChecksum().length());
         assertEquals(1, finding.edges().size());
         assertEquals(Forge1201MappingProfileValidator.EdgeStatus.VERIFIED,
-                finding.edges().getFirst().status());
+                finding.edges().get(0).status());
         assertEquals(2, finding.contextPaths().size());
         assertTrue(finding.contextPaths().stream().allMatch(path -> path.completePathCount() == 1));
         assertNotNull(finding.profileSha256());
@@ -63,9 +63,9 @@ final class Forge1201MappingProfileValidatorTest {
         assertEquals(Forge1201MappingProfileValidator.ProfileStatus.PROFILE_ARTIFACT_DIGEST_MISMATCH,
                 finding.status());
         assertEquals(Forge1201MappingProfileValidator.ArtifactStatus.DIGEST_MISMATCH,
-                finding.artifacts().getFirst().status());
-        assertFalse(finding.artifacts().getFirst().expectedSha256()
-                .equalsIgnoreCase(finding.artifacts().getFirst().actualSha256()));
+                finding.artifacts().get(0).status());
+        assertFalse(finding.artifacts().get(0).expectedSha256()
+                .equalsIgnoreCase(finding.artifacts().get(0).actualSha256()));
     }
 
     @Test
@@ -74,9 +74,9 @@ final class Forge1201MappingProfileValidatorTest {
         var checksumFinding = Forge1201MappingProfileValidator.inspect(writeProfile(badUpstream));
         assertEquals(Forge1201MappingProfileValidator.ProfileStatus.PROFILE_ARTIFACT_DIGEST_MISMATCH,
                 checksumFinding.status());
-        assertNotNull(checksumFinding.artifacts().getFirst().actualUpstreamChecksum());
-        assertFalse(checksumFinding.artifacts().getFirst().actualUpstreamChecksum()
-                .equalsIgnoreCase(checksumFinding.artifacts().getFirst().upstreamChecksum().substring(5)));
+        assertNotNull(checksumFinding.artifacts().get(0).actualUpstreamChecksum());
+        assertFalse(checksumFinding.artifacts().get(0).actualUpstreamChecksum()
+                .equalsIgnoreCase(checksumFinding.artifacts().get(0).upstreamChecksum().substring(5)));
 
         String pendingLicense = validProfile().replace("\"reviewStatus\":\"REVIEWED\"",
                 "\"reviewStatus\":\"PENDING\"");
@@ -84,7 +84,7 @@ final class Forge1201MappingProfileValidatorTest {
         assertEquals(Forge1201MappingProfileValidator.ProfileStatus.PROFILE_LICENSE_REVIEW_REQUIRED,
                 licenseFinding.status());
         assertEquals(Forge1201MappingProfileValidator.ArtifactStatus.LICENSE_REVIEW_REQUIRED,
-                licenseFinding.artifacts().getFirst().status());
+                licenseFinding.artifacts().get(0).status());
     }
 
     @Test

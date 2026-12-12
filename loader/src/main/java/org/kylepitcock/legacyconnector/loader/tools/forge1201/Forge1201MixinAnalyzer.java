@@ -1492,7 +1492,7 @@ public final class Forge1201MixinAnalyzer {
                 .map(entry -> new RefmapLookupMatch(entry.referenceKey(), entry.mappedReferenceValue())).toList();
         if (matches.isEmpty()) return new RefmapLookupCandidate(kind, contextKey,
                 RefmapCandidateStatus.ENTRY_NOT_FOUND_PASSTHROUGH, null, matchRows);
-        RefmapEntryFinding match = matches.getFirst();
+        RefmapEntryFinding match = matches.get(0);
         RefmapCandidateStatus status = normalizedReference.equals(match.mappedReferenceValue())
                 ? RefmapCandidateStatus.EXPLICIT_IDENTITY_ENTRY : RefmapCandidateStatus.ENTRY_FOUND;
         return new RefmapLookupCandidate(kind, contextKey, status, match.mappedReferenceValue(), matchRows);

@@ -35,7 +35,7 @@ public final class BetaActorTargets implements Opcodes {
             // Compute only the new straight-line wrapper's frames, preserving every original method's existing frames.
             var shell=new ClassNode();shell.version=node.version;shell.access=node.access;shell.name=node.name;shell.superName=node.superName;shell.interfaces=new ArrayList<>(node.interfaces);shell.methods.add(wrapper);
             var writer=new ClassWriter(ClassWriter.COMPUTE_FRAMES|ClassWriter.COMPUTE_MAXS);shell.accept(writer);
-            var framed=new ClassNode();new ClassReader(writer.toByteArray()).accept(framed,0);node.methods.add(framed.methods.getFirst());count++;
+            var framed=new ClassNode();new ClassReader(writer.toByteArray()).accept(framed,0);node.methods.add(framed.methods.get(0));count++;
         }return count;
     }
     private static boolean alreadyScoped(MethodNode method){for(var insn:method.instructions)if(insn instanceof MethodInsnNode call&&call.owner.equals(HELPER)&&call.name.equals("enterTarget"))return true;return false;}

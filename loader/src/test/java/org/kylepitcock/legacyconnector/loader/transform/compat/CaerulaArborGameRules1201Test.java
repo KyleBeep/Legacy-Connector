@@ -27,7 +27,7 @@ class CaerulaArborGameRules1201Test implements Opcodes {
         assertFalse(CaerulaArborGameRules1201.accepts(Set.of("another_mod")));
         assertEquals(1, CaerulaArborGameRules1201.apply(main, Set.of("caerula_arbor")));
 
-        MethodNode constructor = main.methods.getFirst();
+        MethodNode constructor = main.methods.get(0);
         MethodInsnNode superCall = (MethodInsnNode) constructor.instructions.getFirst().getNext();
         FieldInsnNode gameRule = (FieldInsnNode) superCall.getNext();
         assertEquals(INVOKESPECIAL, superCall.getOpcode());

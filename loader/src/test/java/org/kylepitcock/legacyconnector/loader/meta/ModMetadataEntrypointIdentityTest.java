@@ -17,7 +17,7 @@ class ModMetadataEntrypointIdentityTest {
         String first=ModMetadataGenerator.entrypointName(old),second=ModMetadataGenerator.entrypointName(recent);
         assertNotEquals(first,second);assertNotEquals(first.substring(0,first.lastIndexOf('/')),second.substring(0,second.lastIndexOf('/')),"split-package resolution must not strip either generated entrypoint");
         var jar=new LegacyJar(Path.of("example.jar"));jar.version=LegacyVersion.V1_7_10;
-        for(var declaration:new LegacyModDecl[]{old,recent}){var node=new ClassNode();new ClassReader(ModMetadataGenerator.entrypointClass(jar,declaration)).accept(node,0);assertEquals(ModMetadataGenerator.entrypointName(declaration),node.name);assertEquals(declaration.fmlId(),node.visibleAnnotations.getFirst().values.get(1));}
+        for(var declaration:new LegacyModDecl[]{old,recent}){var node=new ClassNode();new ClassReader(ModMetadataGenerator.entrypointClass(jar,declaration)).accept(node,0);assertEquals(ModMetadataGenerator.entrypointName(declaration),node.name);assertEquals(declaration.fmlId(),node.visibleAnnotations.get(0).values.get(1));}
     }
     @Test void ordinaryEntrypointNameRemainsStable(){assertEquals("legacyconnector/generated/example/LegacyModEntrypoint",ModMetadataGenerator.entrypointName(declaration("Example",null)));}
 }

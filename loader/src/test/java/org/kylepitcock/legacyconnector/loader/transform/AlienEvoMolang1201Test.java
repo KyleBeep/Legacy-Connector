@@ -260,7 +260,7 @@ class AlienEvoMolang1201Test implements Opcodes {
         lambda.maxStack = 2;
 
         assertTrue(AlienEvoMolang1201.apply(node) >= 8);
-        assertTrue(node.fields.getFirst().signature.contains("L" + AlienEvoMolang1201.MATH_VALUE + ";"));
+        assertTrue(node.fields.get(0).signature.contains("L" + AlienEvoMolang1201.MATH_VALUE + ";"));
         assertEquals("(L" + AlienEvoMolang1201.MATH_VALUE + ";)L"
                 + AlienEvoMolang1201.MATH_VALUE + ";", negate.desc);
         assertEquals("(L" + AlienEvoMolang1201.MATH_VALUE + ";)L"

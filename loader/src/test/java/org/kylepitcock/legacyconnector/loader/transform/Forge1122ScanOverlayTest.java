@@ -41,7 +41,7 @@ class Forge1122ScanOverlayTest {
         byte[] source = Forge1122ScanOverlay.apply("1.12.2", block, emptyClass(block));
         var before = read(source);
         var after = read(source);
-        var m = after.methods.getFirst();
+        var m = after.methods.get(0);
         var extra = new InsnList();
         extra.add(new VarInsnNode(Opcodes.ALOAD, 1));
         extra.add(new VarInsnNode(Opcodes.ALOAD, 2));
@@ -49,13 +49,13 @@ class Forge1122ScanOverlayTest {
         m.instructions.insertBefore(m.instructions.getLast(), extra);
         var hooks = CoremodHookDiscovery.hooks(before, after);
         assertEquals(1, hooks.size());
-        assertTrue(hooks.getFirst().site().endsWith(")F#tail"));
+        assertTrue(hooks.get(0).site().endsWith(")F#tail"));
 
         String fire = "net/minecraft/block/BlockFire";
         source = Forge1122ScanOverlay.apply("1.12.2", fire, emptyClass(fire));
         before = read(source);
         after = read(source);
-        m = after.methods.getFirst();
+        m = after.methods.get(0);
         extra = new InsnList();
         extra.add(new VarInsnNode(Opcodes.ALOAD, 1));
         extra.add(new VarInsnNode(Opcodes.ALOAD, 2));
@@ -64,8 +64,8 @@ class Forge1122ScanOverlayTest {
         m.instructions.insertBefore(m.instructions.getLast(), extra);
         hooks = CoremodHookDiscovery.hooks(before, after);
         assertEquals(1, hooks.size());
-        assertEquals("iand", hooks.getFirst().combineOp());
-        assertTrue(hooks.getFirst().site().contains("#after:invokevirtual net/minecraft/block/Block.isFlammable"));
+        assertEquals("iand", hooks.get(0).combineOp());
+        assertTrue(hooks.get(0).site().contains("#after:invokevirtual net/minecraft/block/Block.isFlammable"));
     }
 
     @Test void recordsDuplicateBeforeCombiningAConsumedValue() {

@@ -49,9 +49,9 @@ class ThaumcraftFixCoreCaptureTest {
                 && e.transformer().equals("thecodex6824.thaumcraftfix.core.TransformerExecutor")
                 && e.className().equals(target.replace('/', '.'))).toList();
         assertEquals(1, matching.size());
-        assertEquals(LegacyCoreModTransformers.TransformEvidence.Status.CHANGED, matching.getFirst().status());
-        assertNotEquals(matching.getFirst().inputSha256(), matching.getFirst().outputSha256());
-        assertEquals(matching.getFirst().outputSha256(), matching.getFirst().finalRawSha256());
+        assertEquals(LegacyCoreModTransformers.TransformEvidence.Status.CHANGED, matching.get(0).status());
+        assertNotEquals(matching.get(0).inputSha256(), matching.get(0).outputSha256());
+        assertEquals(matching.get(0).outputSha256(), matching.get(0).finalRawSha256());
         assertSame(after, staged.apply(thaum.path, target, before));
         assertEquals(1, staged.transformEvidence().stream().filter(e -> e.className().equals(target.replace('/', '.'))).count());
         String aura = "thaumcraft/common/world/aura/AuraHandler";

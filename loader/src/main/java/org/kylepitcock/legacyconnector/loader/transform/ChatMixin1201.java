@@ -48,10 +48,10 @@ final class ChatMixin1201 implements Opcodes {
         for (AnnotationNode inject : annotations) {
             if (!INJECT.equals(inject.desc) || inject.values == null) continue;
             if (!(value(inject, "method") instanceof List<?> selectors) || selectors.size() != 1) continue;
-            if (!(value(inject, "at") instanceof List<?> at) || at.size() != 1 || !(at.getFirst() instanceof AnnotationNode point)) continue;
+            if (!(value(inject, "at") instanceof List<?> at) || at.size() != 1 || !(at.get(0) instanceof AnnotationNode point)) continue;
             if (!(value(point, "value") instanceof String kind) || !List.of("HEAD", "TAIL", "RETURN").contains(kind)
                     || value(inject, "slice") != null) continue;
-            Object selector = selectors.getFirst();
+            Object selector = selectors.get(0);
             boolean render = TARGET.equals(owner) && old.desc.equals(handler(RENDER))
                     && ("render".equals(selector) || ("render(" + RENDER + ")V").equals(selector));
             boolean message = TARGET.equals(owner) && old.desc.equals(handler(OLD_MESSAGE)) && ("addMessage(" + OLD_MESSAGE + ")V").equals(selector);

@@ -10,7 +10,7 @@ import org.objectweb.asm.Opcodes;
 class StagedMixinRegistrationsTest {
     @Test void capturesDirectRegistrationCallsAndRequiresAnActiveScope() throws Exception {
         ClassWriter writer = new ClassWriter(0);
-        writer.visit(Opcodes.V21, Opcodes.ACC_PUBLIC, "example/Registration", null, "java/lang/Object", null);
+        writer.visit(Opcodes.V17, Opcodes.ACC_PUBLIC, "example/Registration", null, "java/lang/Object", null);
         var method = writer.visitMethod(Opcodes.ACC_PUBLIC | Opcodes.ACC_STATIC, "queue", "()V", null, null);
         method.visitCode();
         method.visitLdcInsn("example.json");

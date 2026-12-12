@@ -95,13 +95,13 @@ final class Forge1201MixinAnalyzerTest {
         assertEquals(Forge1201MixinAnalyzer.RefmapContextBehavior.CONTEXT_TABLE_SELECTED, method.contextBehavior());
         assertEquals(Forge1201MixinAnalyzer.RefmapLookupStatus.ENTRY_NOT_FOUND_PASSTHROUGH, method.status());
         assertNull(method.mappedReferenceValue());
-        assertTrue(method.candidates().getFirst().matches().isEmpty());
+        assertTrue(method.candidates().get(0).matches().isEmpty());
         var at = present.refmapLookups().stream()
                 .filter(value -> value.source() == Forge1201MixinAnalyzer.RefmapLookupSource.AT_TARGET)
                 .findFirst().orElseThrow();
         assertEquals(atReference, at.rawReference());
         assertEquals(Forge1201MixinAnalyzer.RefmapLookupStatus.ENTRY_NOT_FOUND_PASSTHROUGH, at.status());
-        assertTrue(present.injectors().getFirst().injectionPoints().getFirst().remap());
+        assertTrue(present.injectors().get(0).injectionPoints().get(0).remap());
 
         var missingContext = Forge1201MixinAnalyzer.analyze(jar,
                 List.of(new Forge1201MixinAnalyzer.ConfigDeclaration(configPath,
@@ -114,7 +114,7 @@ final class Forge1201MixinAnalyzerTest {
                 fallback.contextBehavior());
         assertEquals(Forge1201MixinAnalyzer.RefmapLookupStatus.ENTRY_FOUND, fallback.status());
         assertEquals("baseTick()V", fallback.mappedReferenceValue());
-        assertEquals(Forge1201MixinAnalyzer.RefmapTableKind.BASE_MAPPINGS, fallback.candidates().getFirst().tableKind());
+        assertEquals(Forge1201MixinAnalyzer.RefmapTableKind.BASE_MAPPINGS, fallback.candidates().get(0).tableKind());
 
         var noContext = Forge1201MixinAnalyzer.analyze(jar,
                 List.of(new Forge1201MixinAnalyzer.ConfigDeclaration(configPath,
@@ -160,7 +160,7 @@ final class Forge1201MixinAnalyzerTest {
                         && "missing()V".equals(value.rawReference())).findFirst().orElseThrow();
         assertEquals(Forge1201MixinAnalyzer.RefmapLookupStatus.ENTRY_NOT_FOUND_PASSTHROUGH, missing.status());
         assertNull(missing.mappedReferenceValue());
-        assertTrue(missing.candidates().getFirst().matches().isEmpty());
+        assertTrue(missing.candidates().get(0).matches().isEmpty());
     }
 
     @Test
@@ -294,15 +294,15 @@ final class Forge1201MixinAnalyzerTest {
                 null, Map.of(), "not-supplied");
 
         assertEquals(2, result.configs().size());
-        assertEquals("com.example.CustomMapper", result.configs().getFirst().refmapWrapperClass());
+        assertEquals("com.example.CustomMapper", result.configs().get(0).refmapWrapperClass());
         assertEquals(Forge1201MixinAnalyzer.RefmapSelection.EXPLICIT_RESOURCE,
-                result.configs().getFirst().refmapSelection());
+                result.configs().get(0).refmapSelection());
         assertEquals(Forge1201MixinAnalyzer.ResourceStatus.PRESENT_VALID_JSON,
-                result.configs().getFirst().refmapStatus());
+                result.configs().get(0).refmapStatus());
 
         assertEquals(1, result.refmapResources().size(),
                 "Two configs sharing one path must share one parsed resource inventory.");
-        var resource = result.refmapResources().getFirst();
+        var resource = result.refmapResources().get(0);
         assertEquals("shared.refmap.json", resource.resourcePath());
         assertEquals(List.of("mixins.a.json", "mixins.b.json"), resource.configPaths());
         assertEquals(List.of(Forge1201MixinAnalyzer.RefmapResourceOrigin.EXPLICIT_CONFIG_FIELD),
@@ -318,12 +318,12 @@ final class Forge1201MixinAnalyzerTest {
         assertEquals(List.of("customMetadata"), resource.unknownTopLevelFields());
         assertEquals(3, resource.tables().size());
         assertEquals(Forge1201MixinAnalyzer.RefmapTableKind.BASE_MAPPINGS,
-                resource.tables().getFirst().kind());
-        assertEquals(2, resource.tables().getFirst().ownerBucketCount());
-        assertEquals(2, resource.tables().getFirst().entryCount());
+                resource.tables().get(0).kind());
+        assertEquals(2, resource.tables().get(0).ownerBucketCount());
+        assertEquals(2, resource.tables().get(0).entryCount());
         assertEquals(Forge1201MixinAnalyzer.RefmapTableKind.CONTEXT, resource.tables().get(1).kind());
         assertEquals("notch", resource.tables().get(1).contextKey());
-        assertEquals("La;b()V", resource.tables().get(1).entries().getFirst().mappedReferenceValue());
+        assertEquals("La;b()V", resource.tables().get(1).entries().get(0).mappedReferenceValue());
         assertEquals("searge", resource.tables().get(2).contextKey());
         assertTrue(resource.warnings().stream().anyMatch(warning -> warning.contains("Unknown top-level")));
 
@@ -372,7 +372,7 @@ final class Forge1201MixinAnalyzerTest {
         assertEquals(Forge1201MixinAnalyzer.ResourceStatus.NOT_DECLARED, pluginConfig.refmapStatus());
 
         assertEquals(1, result.refmapResources().size());
-        var resource = result.refmapResources().getFirst();
+        var resource = result.refmapResources().get(0);
         assertEquals(Forge1201MixinAnalyzer.RefmapResourceStatus.EMPTY, resource.status());
         assertEquals(List.of("mixins.default.json", "mixins.plugin.json"), resource.configPaths());
         assertEquals(List.of(
@@ -452,7 +452,7 @@ final class Forge1201MixinAnalyzerTest {
         assertTrue(result.refmapResources().subList(0, 8).stream().allMatch(resource ->
                 resource.status() == Forge1201MixinAnalyzer.RefmapResourceStatus.EMPTY
                         && resource.inflatedSizeBytes() == Forge1201MixinAnalyzer.MAX_REFMAP_BYTES));
-        var ninth = result.refmapResources().getLast();
+        var ninth = result.refmapResources().get(result.refmapResources().size() - 1);
         assertEquals(Forge1201MixinAnalyzer.RefmapResourceStatus.LIMIT_EXCEEDED, ninth.status());
         assertTrue(ninth.warnings().stream().anyMatch(warning ->
                 warning.contains("Aggregate refmap inflated-byte budget was exhausted")));
@@ -475,7 +475,7 @@ final class Forge1201MixinAnalyzerTest {
                         "mixins.oversized.json", Forge1201MixinAnalyzer.DiscoverySource.MANIFEST)),
                 null, Map.of(), "not-supplied");
 
-        var resource = result.refmapResources().getFirst();
+        var resource = result.refmapResources().get(0);
         assertEquals(Forge1201MixinAnalyzer.RefmapResourceStatus.LIMIT_EXCEEDED, resource.status());
         assertEquals(Forge1201MixinAnalyzer.MAX_REFMAP_BYTES + 1L, resource.inflatedSizeBytes());
         assertEquals(oversizedJson.getBytes(StandardCharsets.UTF_8).length, resource.declaredSizeBytes());
@@ -503,7 +503,7 @@ final class Forge1201MixinAnalyzerTest {
                         "mixins.deep.json", Forge1201MixinAnalyzer.DiscoverySource.MANIFEST)),
                 null, Map.of(), "not-supplied");
 
-        var resource = result.refmapResources().getFirst();
+        var resource = result.refmapResources().get(0);
         assertEquals(Forge1201MixinAnalyzer.RefmapResourceStatus.INVALID_JSON, resource.status());
         assertTrue(resource.warnings().stream().anyMatch(warning -> warning.contains("nesting exceeds")));
     }
@@ -529,12 +529,12 @@ final class Forge1201MixinAnalyzerTest {
                         "mixins.context-limit.json", Forge1201MixinAnalyzer.DiscoverySource.MANIFEST)),
                 null, Map.of(), "not-supplied");
 
-        var resource = result.refmapResources().getFirst();
+        var resource = result.refmapResources().get(0);
         assertEquals(Forge1201MixinAnalyzer.RefmapResourceStatus.LIMIT_EXCEEDED, resource.status());
         assertEquals(Forge1201MixinAnalyzer.MAX_REFMAP_CONTEXTS_PER_RESOURCE + 1, resource.contextKeys().size());
         assertEquals(Forge1201MixinAnalyzer.MAX_REFMAP_CONTEXTS_PER_RESOURCE, resource.tables().size());
-        assertEquals("ctx00", resource.tables().getFirst().contextKey());
-        assertEquals("ctx63", resource.tables().getLast().contextKey());
+        assertEquals("ctx00", resource.tables().get(0).contextKey());
+        assertEquals("ctx63", resource.tables().get(resource.tables().size() - 1).contextKey());
     }
 
     @Test
@@ -585,7 +585,7 @@ final class Forge1201MixinAnalyzerTest {
                 "synthetic-mc-class-map-v1");
 
         assertEquals(1, result.configs().size());
-        var configFinding = result.configs().getFirst();
+        var configFinding = result.configs().get(0);
         assertEquals(Forge1201MixinAnalyzer.ConfigStatus.PARSED, configFinding.status());
         assertEquals(List.of(
                 Forge1201MixinAnalyzer.DiscoverySource.MANIFEST,
@@ -615,7 +615,7 @@ final class Forge1201MixinAnalyzerTest {
                 target.selectorForm() == Forge1201MixinAnalyzer.TargetSelectorForm.CLASS_LITERAL));
         assertTrue(result.targets().stream().anyMatch(target ->
                 target.selectorForm() == Forge1201MixinAnalyzer.TargetSelectorForm.STRING_TARGET));
-        assertEquals("synthetic-mc-class-map-v1", result.targets().getFirst().mappingVersion());
+        assertEquals("synthetic-mc-class-map-v1", result.targets().get(0).mappingVersion());
         assertFalse(targetRequests.contains("com/example/Plugin"));
     }
 
@@ -761,8 +761,8 @@ final class Forge1201MixinAnalyzerTest {
         assertEquals(Forge1201MixinAnalyzer.InjectorAnnotationKind.INJECT, inject.annotationKind());
         assertEquals("(L" + SOURCE_ENTITY + ";I)V", inject.sourceMemberDescriptor());
         assertEquals(2, inject.targetSelectors().size());
-        assertEquals("tick", inject.targetSelectors().getFirst().memberName());
-        assertEquals("()V", inject.targetSelectors().getFirst().descriptor());
+        assertEquals("tick", inject.targetSelectors().get(0).memberName());
+        assertEquals("()V", inject.targetSelectors().get(0).descriptor());
         assertEquals("hurt", inject.targetSelectors().get(1).memberName());
         assertEquals(SOURCE_ENTITY, inject.targetSelectors().get(1).ownerInternalName());
         assertEquals("(D)Z", inject.targetSelectors().get(1).descriptor());
@@ -793,8 +793,8 @@ final class Forge1201MixinAnalyzerTest {
 
         var wildcard = result.injectors().stream()
                 .filter(finding -> finding.sourceMemberName().equals("modifyWildcard")).findFirst().orElseThrow();
-        assertEquals("tick", wildcard.targetSelectors().getFirst().memberName());
-        assertEquals("ANY", wildcard.targetSelectors().getFirst().quantifier());
+        assertEquals("tick", wildcard.targetSelectors().get(0).memberName());
+        assertEquals("ANY", wildcard.targetSelectors().get(0).quantifier());
         assertEquals(2, wildcard.index());
         assertEquals(Boolean.TRUE, wildcard.argsOnly());
 
@@ -840,7 +840,7 @@ final class Forge1201MixinAnalyzerTest {
         assertEquals(3, atHandler.sliceAnnotationCount());
         assertEquals(3, atHandler.slices().size());
 
-        var explicitSlice = atHandler.slices().getFirst();
+        var explicitSlice = atHandler.slices().get(0);
         assertEquals("segment", explicitSlice.id());
         assertEquals(Forge1201MixinAnalyzer.SliceFindingStatus.CAPTURED, explicitSlice.status());
         assertEquals(Forge1201MixinAnalyzer.SliceBoundaryStatus.EXPLICIT_AT_CAPTURED,
@@ -875,7 +875,7 @@ final class Forge1201MixinAnalyzerTest {
         assertEquals("TAIL", unsupportedSlice.to().at().value());
         assertTrue(new com.google.gson.Gson().toJson(result).contains("\"slices\""));
 
-        var fieldAt = atHandler.injectionPoints().getFirst();
+        var fieldAt = atHandler.injectionPoints().get(0);
         assertEquals("FIELD", fieldAt.value());
         assertEquals(Forge1201MixinAnalyzer.AtValueKind.BUILT_IN, fieldAt.valueKind());
         assertEquals("L" + SOURCE_ENTITY + ";health:D", fieldAt.rawTarget());
@@ -939,13 +939,13 @@ final class Forge1201MixinAnalyzerTest {
 
         var implicit = result.injectors().stream()
                 .filter(finding -> finding.sourceMemberName().equals("modifyImplicitConstant"))
-                .findFirst().orElseThrow().constants().getFirst();
+                .findFirst().orElseThrow().constants().get(0);
         assertFalse(implicit.declared());
         assertEquals(Forge1201MixinAnalyzer.ConstantFindingStatus.MATCH_HANDLER_RETURN_TYPE, implicit.status());
 
         var conflict = result.injectors().stream()
                 .filter(finding -> finding.sourceMemberName().equals("modifyConflictingConstant"))
-                .findFirst().orElseThrow().constants().getFirst();
+                .findFirst().orElseThrow().constants().get(0);
         assertEquals(Forge1201MixinAnalyzer.ConstantFindingStatus.CONFLICTING_DISCRIMINATORS, conflict.status());
     }
 
@@ -1350,7 +1350,7 @@ final class Forge1201MixinAnalyzerTest {
                 "no-member-mapping-supplied");
 
         assertEquals(Forge1201MixinAnalyzer.PluginStatus.MISSING_FROM_SOURCE_ARCHIVE,
-                result.configs().getFirst().pluginStatus());
+                result.configs().get(0).pluginStatus());
         var overwrite = result.memberAnnotations().stream()
                 .filter(finding -> finding.annotationKind() == Forge1201MixinAnalyzer.MemberAnnotationKind.OVERWRITE)
                 .findFirst().orElseThrow();
@@ -1403,9 +1403,9 @@ final class Forge1201MixinAnalyzerTest {
                 "mapping-not-provided");
 
         assertEquals(Forge1201MixinAnalyzer.MixinClassStatus.MISSING,
-                result.mixinClasses().getFirst().status());
+                result.mixinClasses().get(0).status());
         assertTrue(result.targets().isEmpty());
-        assertEquals(Forge1201MixinAnalyzer.ConfigStatus.PARSED, result.configs().getFirst().status());
+        assertEquals(Forge1201MixinAnalyzer.ConfigStatus.PARSED, result.configs().get(0).status());
     }
 
     @Test
@@ -1427,7 +1427,7 @@ final class Forge1201MixinAnalyzerTest {
                 "synthetic-mc-class-map-v1");
 
         assertEquals(1, result.targets().size());
-        var target = result.targets().getFirst();
+        var target = result.targets().get(0);
         assertFalse(target.remap());
         assertNull(target.targetInternalName());
         assertEquals(Forge1201MixinAnalyzer.TargetStatus.TARGET_REMAP_UNRESOLVED, target.status());
@@ -1454,8 +1454,8 @@ final class Forge1201MixinAnalyzerTest {
         assertEquals(Forge1201MixinAnalyzer.TargetIndexStatus.UNAVAILABLE_NO_TARGET_CLASSPATH,
                 result.targetIndexStatus());
         assertEquals(Forge1201MixinAnalyzer.TargetStatus.TARGET_INDEX_UNAVAILABLE,
-                result.targets().getFirst().status());
-        assertEquals(SOURCE_ENTITY, result.targets().getFirst().targetInternalName());
+                result.targets().get(0).status());
+        assertEquals(SOURCE_ENTITY, result.targets().get(0).targetInternalName());
     }
 
     @Test
@@ -1482,11 +1482,11 @@ final class Forge1201MixinAnalyzerTest {
                 "synthetic-mc-class-map-v1");
 
         assertEquals(Forge1201MixinAnalyzer.PluginStatus.MISSING_FROM_SOURCE_ARCHIVE,
-                result.configs().getFirst().pluginStatus());
+                result.configs().get(0).pluginStatus());
         assertEquals(Forge1201MixinAnalyzer.ResourceStatus.MISSING,
-                result.configs().getFirst().refmapStatus());
+                result.configs().get(0).refmapStatus());
         assertEquals(Forge1201MixinAnalyzer.TargetStatus.TARGET_CLASS_MISSING,
-                result.targets().getFirst().status());
+                result.targets().get(0).status());
     }
 
     private Forge1201MixinAnalyzer.ConfigFinding config(

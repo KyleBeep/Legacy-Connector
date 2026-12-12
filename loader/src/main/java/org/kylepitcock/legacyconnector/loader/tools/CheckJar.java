@@ -208,7 +208,7 @@ public final class CheckJar {
             Path coremodDir = coremodFlag.equalsIgnoreCase("true") ? Files.createTempDirectory("legacyconnector-check-coremods") : Path.of(coremodFlag).toAbsolutePath();
             // the shim's FML Loader (which a transformer asks whether a mod is loaded) reads the game directory
             try {
-                net.neoforged.fml.loading.FMLPaths.loadAbsolutePaths(coremodDir);
+                net.minecraftforge.fml.loading.FMLPaths.loadAbsolutePaths(coremodDir);
             } catch (RuntimeException | LinkageError e) {
                 System.out.println("  coremods: no game directory set up: " + e);
             }

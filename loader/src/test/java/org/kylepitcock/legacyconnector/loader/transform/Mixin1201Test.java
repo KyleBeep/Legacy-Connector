@@ -189,17 +189,17 @@ class Mixin1201Test implements Opcodes {
             MethodNode handler = new MethodNode(ACC_PRIVATE, "onRender", original, null, null);
             node.methods.add(handler);
             AnnotationNode annotation = inject(handler, injectType, "render", "", 0);
-            ((AnnotationNode) ((List<?>) annotation.values.get(3)).getFirst()).values = List.of("value", "HEAD");
+            ((AnnotationNode) ((List<?>) annotation.values.get(3)).get(0)).values = List.of("value", "HEAD");
             Mixin1201.apply(node, Map.of(), new Mc1201Hierarchy(), Mc1201Tables.get(), new Mixin1201.Stats());
         }
         // only ChatComponent gets an adapter (the other target is left to the generic injection repair)
         assertTrue(other.methods.stream().noneMatch(m -> m.name.startsWith("legacyconnector$chat$")));
         assertEquals(2, chat.methods.size());
-        MethodNode old = chat.methods.getFirst(), adapter = chat.methods.getLast();
+        MethodNode old = chat.methods.get(0), adapter = chat.methods.get(chat.methods.size() - 1);
         assertEquals(original, old.desc);
         assertTrue(old.invisibleAnnotations.isEmpty());
         assertEquals("(" + args + "Z" + callback + ")V", adapter.desc);
-        assertEquals(List.of("render(" + args + "Z)V"), adapter.invisibleAnnotations.getFirst().values.get(1));
+        assertEquals(List.of("render(" + args + "Z)V"), adapter.invisibleAnnotations.get(0).values.get(1));
         var call = (org.objectweb.asm.tree.MethodInsnNode) adapter.instructions.getLast().getPrevious();
         assertEquals(old.name, call.name);
         assertEquals(old.desc, call.desc);

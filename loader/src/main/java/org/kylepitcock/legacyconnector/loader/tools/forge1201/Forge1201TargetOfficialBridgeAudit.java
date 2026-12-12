@@ -161,7 +161,7 @@ public final class Forge1201TargetOfficialBridgeAudit {
         }
 
         String status = switch (finalClass.status()) {
-            case MAPPED_EXACT -> candidates.getFirst().targetClasspathStatus();
+            case MAPPED_EXACT -> candidates.get(0).targetClasspathStatus();
             case OWNER_MISSING -> "TARGET_OFFICIAL_CLASS_MISSING";
             case OWNER_AMBIGUOUS -> "TARGET_OFFICIAL_CLASS_AMBIGUOUS";
             default -> finalClass.status().name();
@@ -220,7 +220,7 @@ public final class Forge1201TargetOfficialBridgeAudit {
                 targetMappingStatus = resolution.status().name();
                 if (resolution.candidates().size() == 1
                         && isTargetMapped(resolution.status())) {
-                    var mapped = resolution.candidates().getFirst();
+                    var mapped = resolution.candidates().get(0);
                     targetOwner = mapped.officialOwner();
                     targetName = mapped.officialName();
                     targetDescriptor = mapped.officialDescriptor();
@@ -237,7 +237,7 @@ public final class Forge1201TargetOfficialBridgeAudit {
                 targetMappingStatus = resolution.status().name();
                 if (resolution.candidates().size() == 1
                         && isTargetMapped(resolution.status())) {
-                    var mapped = resolution.candidates().getFirst();
+                    var mapped = resolution.candidates().get(0);
                     targetOwner = mapped.officialOwner();
                     targetName = mapped.officialName();
                     targetDescriptor = mapped.officialDescriptor();
@@ -272,15 +272,15 @@ public final class Forge1201TargetOfficialBridgeAudit {
             if (candidates.size() != 1) {
                 status = "UPSTREAM_CANDIDATE_MULTIPLICITY_UNEXPECTED";
             } else {
-                status = candidates.getFirst().targetApiStatus();
+                status = candidates.get(0).targetApiStatus();
                 if ("NOT_CHECKED".equals(status)) {
-                    status = "TARGET_OFFICIAL_MAPPING_" + candidates.getFirst().targetOfficialMappingStatus();
+                    status = "TARGET_OFFICIAL_MAPPING_" + candidates.get(0).targetOfficialMappingStatus();
                 }
                 if (isTargetApiFound(status)
                         && (upstream.status()
                                 == Forge1201SrgIntermediaryBridgeResolver.SymbolStatus.MAPPED_WITH_EXTERNAL_TYPES
-                            || candidates.getFirst().upstreamExternalDescriptorTypeCount() > 0
-                            || candidates.getFirst().targetExternalDescriptorTypeCount() > 0)) {
+                            || candidates.get(0).upstreamExternalDescriptorTypeCount() > 0
+                            || candidates.get(0).targetExternalDescriptorTypeCount() > 0)) {
                     status = "TARGET_API_MEMBER_FOUND_WITH_EXTERNAL_TYPES";
                 }
             }

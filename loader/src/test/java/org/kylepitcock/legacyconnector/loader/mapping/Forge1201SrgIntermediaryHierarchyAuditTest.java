@@ -34,7 +34,7 @@ final class Forge1201SrgIntermediaryHierarchyAuditTest {
                 result.ownerAwareResolution().status());
         assertEquals("net/minecraft/Entity", result.sourceInvocationOfficialOwner());
         assertEquals("net/minecraft/EntityAccess", result.ownerAwareResolution()
-                .candidates().getFirst().mappingOfficialOwner());
+                .candidates().get(0).mappingOfficialOwner());
         assertEquals("net/minecraft/world/entity/Entity", result.targetInvocationOfficialOwner());
         assertEquals("net/minecraft/world/level/entity/EntityAccess", result.targetMappingOfficialOwner());
         assertTrue(result.sourceHierarchyVisited().contains("net/minecraft/EntityAccess"));
@@ -56,7 +56,7 @@ final class Forge1201SrgIntermediaryHierarchyAuditTest {
                 Forge1201SrgIntermediaryBridgeResolver.OwnerAwareStatus.MAPPED_EXACT,
                 result.ownerAwareResolution().status());
         assertEquals("net/minecraft/src/C_Entity_", result.ownerAwareResolution()
-                .candidates().getFirst().mappingSrgOwner());
+                .candidates().get(0).mappingSrgOwner());
         assertEquals(java.util.List.of("net/minecraft/Entity"), result.sourceHierarchyVisited());
     }
 

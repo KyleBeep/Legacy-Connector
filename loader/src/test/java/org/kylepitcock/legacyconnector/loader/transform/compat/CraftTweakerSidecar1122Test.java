@@ -50,7 +50,7 @@ class CraftTweakerSidecar1122Test implements Opcodes {
                 "java/lang/UnsupportedOperationException".equals(block.type)
                         && block.start == start && block.end == end && block.handler == handler));
         var handlerFrame = (org.objectweb.asm.tree.FrameNode) discovery.instructions.get(4);
-        assertEquals("java/lang/Throwable", handlerFrame.stack.getFirst());
+        assertEquals("java/lang/Throwable", handlerFrame.stack.get(0));
         assertEquals("warn", catching.name);
         assertEquals("(Ljava/lang/Object;Ljava/lang/Throwable;)V", catching.desc);
         boolean hasSkipMessage = false;
@@ -122,7 +122,7 @@ class CraftTweakerSidecar1122Test implements Opcodes {
         assertTrue(discovery.tryCatchBlocks.stream().anyMatch(block ->
                 "java/lang/UnsupportedOperationException".equals(block.type)));
         var handlerFrame = (org.objectweb.asm.tree.FrameNode) discovery.instructions.get(4);
-        assertEquals("java/lang/Throwable", handlerFrame.stack.getFirst());
+        assertEquals("java/lang/Throwable", handlerFrame.stack.get(0));
     }
 
 }

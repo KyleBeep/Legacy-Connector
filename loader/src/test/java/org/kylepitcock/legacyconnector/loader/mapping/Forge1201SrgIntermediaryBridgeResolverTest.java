@@ -44,15 +44,15 @@ final class Forge1201SrgIntermediaryBridgeResolverTest {
 
         var method = index.resolveMethod("net/minecraft/Entity", "m_10_", "(I)V");
         assertEquals(Forge1201SrgIntermediaryBridgeResolver.SymbolStatus.MAPPED_EXACT, method.status());
-        assertEquals("m", method.candidates().getFirst().sourceOfficialObfuscatedName());
-        assertEquals("z", method.candidates().getFirst().targetOfficialObfuscatedName());
-        assertEquals("c", method.candidates().getFirst().targetOfficialObfuscatedOwner());
+        assertEquals("m", method.candidates().get(0).sourceOfficialObfuscatedName());
+        assertEquals("z", method.candidates().get(0).targetOfficialObfuscatedName());
+        assertEquals("c", method.candidates().get(0).targetOfficialObfuscatedOwner());
 
         var field = index.resolveField("net/minecraft/Entity", "f_20_");
         assertEquals(Forge1201SrgIntermediaryBridgeResolver.SymbolStatus.MAPPED_EXACT, field.status());
-        assertEquals("x", field.candidates().getFirst().sourceOfficialObfuscatedName());
-        assertEquals("y", field.candidates().getFirst().targetOfficialObfuscatedName());
-        assertEquals("Ld;", field.candidates().getFirst().targetOfficialObfuscatedDescriptor());
+        assertEquals("x", field.candidates().get(0).sourceOfficialObfuscatedName());
+        assertEquals("y", field.candidates().get(0).targetOfficialObfuscatedName());
+        assertEquals("Ld;", field.candidates().get(0).targetOfficialObfuscatedDescriptor());
     }
 
     @Test
@@ -76,7 +76,7 @@ final class Forge1201SrgIntermediaryBridgeResolverTest {
         var index = Forge1201SrgIntermediaryBridgeResolver.readIndex(tsrg, sourceTiny, targetTiny);
         var result = index.resolveMethod("net/minecraft/Entity", "m_10_", "(Ljava/lang/String;)V");
         assertEquals(Forge1201SrgIntermediaryBridgeResolver.SymbolStatus.MAPPED_WITH_EXTERNAL_TYPES, result.status());
-        assertEquals(2, result.candidates().getFirst().externalDescriptorTypeCount());
+        assertEquals(2, result.candidates().get(0).externalDescriptorTypeCount());
     }
 
     @Test
@@ -212,7 +212,7 @@ final class Forge1201SrgIntermediaryBridgeResolverTest {
                 Forge1201SrgIntermediaryBridgeResolver.SymbolStatus.INTERMEDIARY_SOURCE_MISSING,
                 result.directStatus());
         assertEquals(1, result.candidates().size());
-        var candidate = result.candidates().getFirst();
+        var candidate = result.candidates().get(0);
         assertEquals("net/minecraft/src/C_Entity_", candidate.invocationSrgOwner());
         assertEquals("net/minecraft/world/entity/Entity", candidate.invocationOfficialOwner());
         assertEquals("net/minecraft/src/C_EntityAccess_", candidate.mappingSrgOwner());
@@ -241,7 +241,7 @@ final class Forge1201SrgIntermediaryBridgeResolverTest {
                 Forge1201SrgIntermediaryBridgeResolver.OwnerAwareStatus.MAPPED_VIA_INTERFACE_OWNER,
                 result.status());
         assertEquals(1, result.candidates().size());
-        assertEquals("net/minecraft/src/C_EntityAccess_", result.candidates().getFirst().mappingSrgOwner());
+        assertEquals("net/minecraft/src/C_EntityAccess_", result.candidates().get(0).mappingSrgOwner());
     }
 
     @Test
@@ -301,8 +301,8 @@ final class Forge1201SrgIntermediaryBridgeResolverTest {
                 direct.status());
         assertEquals(
                 Forge1201SrgIntermediaryBridgeResolver.HierarchyOwnerKind.DIRECT,
-                direct.candidates().getFirst().mappingOwnerKind());
-        assertEquals("net/minecraft/src/C_Entity_", direct.candidates().getFirst().mappingSrgOwner());
+                direct.candidates().get(0).mappingOwnerKind());
+        assertEquals("net/minecraft/src/C_Entity_", direct.candidates().get(0).mappingSrgOwner());
 
         var missingTargetIndex = readHierarchyFixture(false, true, false);
         var notEligible = missingTargetIndex.resolveMethodWithVerifiedHierarchy("m_10_", "(I)V", hierarchy);
@@ -336,7 +336,7 @@ final class Forge1201SrgIntermediaryBridgeResolverTest {
                 Forge1201SrgIntermediaryBridgeResolver.OwnerAwareStatus.UNRESOLVED_HIERARCHY_CANDIDATE,
                 result.status());
         assertEquals(1, result.candidates().size());
-        assertEquals("net/minecraft/src/C_EntityAccess_", result.candidates().getFirst().mappingSrgOwner());
+        assertEquals("net/minecraft/src/C_EntityAccess_", result.candidates().get(0).mappingSrgOwner());
     }
 
     @Test
@@ -356,7 +356,7 @@ final class Forge1201SrgIntermediaryBridgeResolverTest {
                 result.status());
         assertEquals(
                 Forge1201SrgIntermediaryBridgeResolver.HierarchyOwnerKind.SUPERCLASS,
-                result.candidates().getFirst().mappingOwnerKind());
+                result.candidates().get(0).mappingOwnerKind());
     }
 
 

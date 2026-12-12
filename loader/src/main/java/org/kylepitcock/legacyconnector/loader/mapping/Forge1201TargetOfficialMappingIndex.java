@@ -181,8 +181,8 @@ public final class Forge1201TargetOfficialMappingIndex {
                     obfuscatedOwner,
                     obfuscatedName,
                     obfuscatedDescriptor,
-                    owner.candidates().getFirst().officialName(),
-                    mapped.getFirst().name(),
+                    owner.candidates().get(0).officialName(),
+                    mapped.get(0).name(),
                     descriptor.descriptor(),
                     descriptor.externalTypeCount());
             return new MethodResolution(
@@ -233,7 +233,7 @@ public final class Forge1201TargetOfficialMappingIndex {
                     obfuscatedOwner,
                     obfuscatedName,
                     obfuscatedDescriptor,
-                    owner.candidates().getFirst().officialName(),
+                    owner.candidates().get(0).officialName(),
                     mappedNames.iterator().next(),
                     descriptor.descriptor(),
                     descriptor.externalTypeCount());
@@ -405,7 +405,7 @@ public final class Forge1201TargetOfficialMappingIndex {
             String obfuscatedType = matcher.group(1);
             List<String> names = classes.getOrDefault(obfuscatedType, List.of());
             if (names.size() == 1) {
-                mapped.append('L').append(names.getFirst()).append(';');
+                mapped.append('L').append(names.get(0)).append(';');
             } else if (names.size() > 1) {
                 mapped.append(matcher.group());
                 ambiguous = true;

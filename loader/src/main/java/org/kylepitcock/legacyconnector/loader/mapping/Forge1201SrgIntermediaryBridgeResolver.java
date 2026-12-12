@@ -134,7 +134,7 @@ public final class Forge1201SrgIntermediaryBridgeResolver {
             if (sourceClass.status() == Forge1201SrgObfuscatedBridgeAudit.Status.AMBIGUOUS) {
                 return new ClassResolution(ClassStatus.SRG_CLASS_AMBIGUOUS, srgClass, null, null, null);
             }
-            String sourceOfficial = sourceClass.obfuscatedNames().getFirst();
+            String sourceOfficial = sourceClass.obfuscatedNames().get(0);
             var cross = intermediary.resolveClass(sourceOfficial);
             if (cross.status() == Forge1201IntermediaryBridgeAudit.ClassStatus.SOURCE_CLASS_MISSING) {
                 return new ClassResolution(
@@ -153,7 +153,7 @@ public final class Forge1201SrgIntermediaryBridgeResolver {
         public SymbolResolution resolveMethod(String srgOwner, String srgName, String srgDescriptor) {
             var source = srg.resolveMethod(srgOwner, srgName, srgDescriptor);
             if (!isMapped(source.status())) return new SymbolResolution(mapSrgStatus(source.status()), List.of());
-            var row = source.candidates().getFirst();
+            var row = source.candidates().get(0);
             var cross = intermediary.resolveMethod(row.obfuscatedOwner(), row.obfuscatedName(), row.obfuscatedDescriptor());
             return compose(srgOwner, srgName, srgDescriptor, row, source.status(), cross);
         }
@@ -241,7 +241,7 @@ public final class Forge1201SrgIntermediaryBridgeResolver {
                     continue;
                 }
 
-                SymbolCandidate mapping = inherited.candidates().getFirst();
+                SymbolCandidate mapping = inherited.candidates().get(0);
                 OwnerAwareSymbolCandidate candidate = new OwnerAwareSymbolCandidate(
                         hierarchy.invocationSrgOwner(), hierarchy.invocationOfficialOwner(),
                         ancestor.srgOwner(), ancestor.officialOwner(), ancestor.kind(),
@@ -284,7 +284,7 @@ public final class Forge1201SrgIntermediaryBridgeResolver {
         public SymbolResolution resolveField(String srgOwner, String srgName) {
             var source = srg.resolveField(srgOwner, srgName);
             if (!isMapped(source.status())) return new SymbolResolution(mapSrgStatus(source.status()), List.of());
-            var row = source.candidates().getFirst();
+            var row = source.candidates().get(0);
             var cross = intermediary.resolveField(row.obfuscatedOwner(), row.obfuscatedName(), row.obfuscatedDescriptor());
             return compose(srgOwner, srgName, row.sourceDescriptor(), row, source.status(), cross);
         }

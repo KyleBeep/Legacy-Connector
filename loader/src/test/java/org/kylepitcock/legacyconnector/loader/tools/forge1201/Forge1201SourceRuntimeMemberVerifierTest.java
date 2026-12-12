@@ -169,10 +169,10 @@ final class Forge1201SourceRuntimeMemberVerifierTest {
         assertEquals(
                 org.kylepitcock.legacyconnector.loader.mapping.Forge1201SourceOfficialMappingIndex.Status.MAPPED_EXACT,
                 result.mappingStatus());
-        assertEquals("m_10_", result.mappedSelectors().getFirst().srgName());
+        assertEquals("m_10_", result.mappedSelectors().get(0).srgName());
         assertEquals(
                 Forge1201SourceRuntimeMemberVerifier.Status.SOURCE_RUNTIME_MEMBER_DECLARED_EXACT,
-                result.members().getFirst().status());
+                result.members().get(0).status());
     }
 
     @Test

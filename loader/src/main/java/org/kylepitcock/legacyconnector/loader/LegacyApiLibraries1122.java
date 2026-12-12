@@ -46,7 +46,7 @@ final class LegacyApiLibraries1122 {
             LOG.warn("Legacy Connector: {} is not a Forge 1.12.2 mod with an identifiable API package", path);
             return;
         }
-        String id = source.mods.getFirst().modernId();
+        String id = source.mods.get(0).modernId();
         String nativeId = LibraryBridges.alias(id);
         boolean duplicate = units.stream().anyMatch(u -> u.modId().equals(id))
                 || jars.stream().anyMatch(j -> j.version == source.version && j.mods.stream().anyMatch(m -> m.modernId().equals(id)));

@@ -861,7 +861,7 @@ public final class Forge1201MappingProfileValidator {
                         && edge.status() == EdgeStatus.IDENTITY_EXPLICIT_NOT_APPLIED) {
                     edgePath.add(edge.edgeId());
                     results.add(List.copyOf(edgePath));
-                    edgePath.removeLast();
+                    edgePath.remove(edgePath.size() - 1);
                     if (results.size() >= 2) return;
                 }
             }
@@ -888,7 +888,7 @@ public final class Forge1201MappingProfileValidator {
                         edges, visited, edgePath, results, searchSteps, searchLimitExceeded);
                 visited.remove(nextNode);
             }
-            edgePath.removeLast();
+            edgePath.remove(edgePath.size() - 1);
             if (results.size() >= 2) return;
         }
     }

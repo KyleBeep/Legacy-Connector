@@ -27,7 +27,7 @@ final class Forge1201AccessTransformerAnalyzerTest {
         assertEquals(Forge1201AccessTransformerAnalyzer.ResultStatus.PARSED, result.status());
         assertEquals(1, result.validDirectiveCount());
         assertEquals(Forge1201AccessTransformerAnalyzer.TargetKind.CLASS,
-                result.directives().getFirst().targetKind());
+                result.directives().get(0).targetKind());
     }
 
     @Test

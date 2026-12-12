@@ -100,8 +100,8 @@ public final class ThaumcraftFixCoreEvidence {
         var fixes = jars.stream().filter(j -> CORE.equals(j.coreModClass)).toList();
         var targets = jars.stream().filter(j -> j.mods.stream().anyMatch(m -> "thaumcraft".equalsIgnoreCase(m.legacyId))).toList();
         if (fixes.size() != 1 || targets.size() != 1) return site -> false;
-        var fix = fixes.getFirst().path;
-        var target = targets.getFirst().path;
+        var fix = fixes.get(0).path;
+        var target = targets.get(0).path;
         return site -> fix.equals(site.owner()) && target.equals(site.targetOwner())
                 && EXECUTOR.equals(site.transformer()) && TARGETS.contains(site.className());
     }

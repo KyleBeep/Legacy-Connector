@@ -39,7 +39,7 @@ class BetaActorTargetsTest implements Opcodes {
         for(String result:List.of("V","Z","J","D","Ljava/lang/Object;"))for(int access:List.of(ACC_PUBLIC,ACC_PUBLIC|ACC_STATIC)){
             var node=owner();var original=method("hit","(JDL"+LIVING+";I)"+result,access);original.visibleAnnotations=new ArrayList<>(List.of(new AnnotationNode("Lfixture/Marker;")));node.methods.add(original);
             assertEquals(1,BetaActorTargets.apply(node,hierarchy(),LegacyVersion.VB1_7_3));
-            var wrapper=node.methods.stream().filter(m->m.name.equals("hit")).findFirst().orElseThrow();assertEquals("Lfixture/Marker;",wrapper.visibleAnnotations.getFirst().desc);
+            var wrapper=node.methods.stream().filter(m->m.name.equals("hit")).findFirst().orElseThrow();assertEquals("Lfixture/Marker;",wrapper.visibleAnnotations.get(0).desc);
             new Analyzer<BasicValue>(new BasicInterpreter()).analyze(node.name,wrapper);
             assertEquals(2,java.util.stream.StreamSupport.stream(wrapper.instructions.spliterator(),false).filter(i->i instanceof MethodInsnNode call&&call.name.equals("close")).count());
             var writer=new ClassWriter(0);node.accept(writer);var loaded=new ClassNode();new ClassReader(writer.toByteArray()).accept(loaded,0);
