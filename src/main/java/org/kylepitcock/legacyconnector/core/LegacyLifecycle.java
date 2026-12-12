@@ -82,9 +82,20 @@ public final class LegacyLifecycle {
         if (ran || !event.getRegistryKey().location().equals(last)) return;
         ran = true;
         registrationOpen = true;
+        // Forge 1.20.1 locks each registry once its own RegisterEvent is over (NeoForge keeps all of them open for the whole window);
+        // legacy mods register into every registry from here, so the ones already done are reopened for the legacy loading only.
+        var reopened = new java.util.ArrayList<net.minecraftforge.registries.ForgeRegistry<?>>();
+        for (var key : net.minecraft.core.registries.BuiltInRegistries.REGISTRY.keySet()) {
+            net.minecraftforge.registries.ForgeRegistry<?> reg = net.minecraftforge.registries.RegistryManager.ACTIVE.getRegistry(key);
+            if (reg != null && reg.isLocked()) {
+                reg.unfreeze();
+                reopened.add(reg);
+            }
+        }
         try {
             runLoading();
         } finally {
+            for (var reg : reopened) reg.freeze();
             registrationOpen = false;
             int orphans = org.kylepitcock.legacyconnector.core.registry.LegacyRegistrar.discardOrphans();
             if (orphans > 0) LOG.warn("Discarded {} legacy registry object(s) that were created but never registered (failed or duplicate registrations)", orphans);

@@ -2,8 +2,8 @@ package org.kylepitcock.legacyconnector.core;
 
 import org.kylepitcock.legacyconnector.core.flags.Flags;
 import java.util.Arrays;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import net.minecraftforge.eventbus.api.IEventBus;
+import org.kylepitcock.legacyconnector.forge.compat.event.TickEvents.ServerTickEvent;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 

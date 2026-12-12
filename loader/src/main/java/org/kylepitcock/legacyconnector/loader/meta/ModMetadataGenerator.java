@@ -72,16 +72,14 @@ public final class ModMetadataGenerator {
                 dependency(sb, mod.fmlId(), target, required, dep.ordering());
             }
         }
-        for (String config : jar.mixinConfigResources) {
-            sb.append("[[mixins]]\nconfig=").append(q(config)).append("\n\n");
-        }
+        // shortcut: Forge 1.20.1 has no [[mixins]] in mods.toml (it reads the MixinConfigs manifest attribute), so legacy mixin configs are not applied; write the manifest entry when mixins are set up in the Forge build
         return sb.toString().getBytes(StandardCharsets.UTF_8);
     }
 
     private static void dependency(StringBuilder sb, String owner, String target, boolean required, String ordering) {
         sb.append("[[dependencies.").append(owner).append("]]\n");
         sb.append("modId=").append(q(target)).append('\n');
-        sb.append("type=").append(q(required ? "required" : "optional")).append('\n');
+        sb.append("mandatory=").append(required).append('\n'); // Forge 1.20.1 key (NeoForge: type)
         // Legacy version ranges compare against legacy version strings that rarely follow Maven ordering.
         sb.append("versionRange=\"*\"\n");
         sb.append("ordering=").append(q(ordering)).append('\n');
@@ -125,21 +123,19 @@ public final class ModMetadataGenerator {
         String name = entrypointName(mod);
         ClassWriter cw = new ClassWriter(ClassWriter.COMPUTE_MAXS);
         cw.visit(Opcodes.V17, Opcodes.ACC_PUBLIC | Opcodes.ACC_FINAL | Opcodes.ACC_SUPER, name, null, "java/lang/Object", null);
-        AnnotationVisitor av = cw.visitAnnotation("Lnet/neoforged/fml/common/Mod;", true);
+        AnnotationVisitor av = cw.visitAnnotation("Lnet/minecraftforge/fml/common/Mod;", true);
         av.visit("value", mod.fmlId());
         av.visitEnd();
 
-        MethodVisitor mv = cw.visitMethod(Opcodes.ACC_PUBLIC, "<init>", "(Lnet/neoforged/bus/api/IEventBus;Lnet/neoforged/fml/ModContainer;)V", null, null);
+        // Forge 1.20.1 constructs @Mod classes without arguments; the runtime reads the mod bus and container from the loading context
+        MethodVisitor mv = cw.visitMethod(Opcodes.ACC_PUBLIC, "<init>", "()V", null, null);
         mv.visitCode();
         mv.visitVarInsn(Opcodes.ALOAD, 0);
         mv.visitMethodInsn(Opcodes.INVOKESPECIAL, "java/lang/Object", "<init>", "()V", false);
         mv.visitLdcInsn(jar.version.id());
         mv.visitLdcInsn(mod.legacyId);
         mv.visitLdcInsn(mod.mainClass.replace('/', '.'));
-        mv.visitVarInsn(Opcodes.ALOAD, 1);
-        mv.visitVarInsn(Opcodes.ALOAD, 2);
-        mv.visitMethodInsn(Opcodes.INVOKESTATIC, BOOTSTRAP, "construct",
-                "(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lnet/neoforged/bus/api/IEventBus;Lnet/neoforged/fml/ModContainer;)V", false);
+        mv.visitMethodInsn(Opcodes.INVOKESTATIC, BOOTSTRAP, "construct", "(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V", false);
         mv.visitInsn(Opcodes.RETURN);
         mv.visitMaxs(0, 0);
         mv.visitEnd();

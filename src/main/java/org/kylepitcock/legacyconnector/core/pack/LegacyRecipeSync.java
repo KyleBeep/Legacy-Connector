@@ -4,10 +4,10 @@ import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.BooleanSupplier;
 import net.minecraft.server.MinecraftServer;
-import net.neoforged.bus.api.EventPriority;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.event.server.ServerStartedEvent;
-import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import net.minecraftforge.eventbus.api.EventPriority;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.event.server.ServerStartedEvent;
+import org.kylepitcock.legacyconnector.forge.compat.event.TickEvents.ServerTickEvent;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -36,7 +36,7 @@ public final class LegacyRecipeSync {
     public static void register(IEventBus gameBus) {
         // LOWEST: after the legacy FMLServerStartedEvent handlers ran (the server-start events are all past then).
         gameBus.addListener(EventPriority.LOWEST, (ServerStartedEvent e) -> check(e.getServer(), true));
-        gameBus.addListener(ServerTickEvent.Post.class, e -> {
+        gameBus.addListener((ServerTickEvent.Post e) -> {
             if (++ticks % CHECK_TICKS == 0) check(e.getServer(), false);
         });
     }

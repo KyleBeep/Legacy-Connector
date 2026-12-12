@@ -794,7 +794,9 @@ public final class LegacyJarTransformer {
             outResources.put(COREMOD_RESOURCE, (plugin + "\n" + version.id()).getBytes(java.nio.charset.StandardCharsets.UTF_8));
         }
         if (jar.hasMods()) {
-            outResources.put("META-INF/neoforge.mods.toml", ModMetadataGenerator.modsToml(jar));
+            outResources.put("META-INF/mods.toml", ModMetadataGenerator.modsToml(jar));
+            // Forge 1.20.1 skips a mod file's resources (assets, data) when it has no pack.mcmeta; 15 = the 1.20.1 pack format
+            outResources.putIfAbsent("pack.mcmeta", "{\"pack\":{\"description\":\"Legacy mod resources\",\"pack_format\":15}}".getBytes(java.nio.charset.StandardCharsets.UTF_8));
             outResources.put(ModMetadataGenerator.LEGACY_JSON, ModMetadataGenerator.legacyJson(jar));
             for (LegacyModDecl mod : jar.mods) {
                 outClasses.put(ModMetadataGenerator.entrypointName(mod) + ".class", ModMetadataGenerator.entrypointClass(jar, mod));

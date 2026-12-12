@@ -37,7 +37,8 @@ public class PlayerHurtEntityTrigger implements ICriterionTrigger<PlayerHurtEnti
             legacyconnector.v1_12_2.net.minecraft.entity.Entity entity,
             legacyconnector.v1_12_2.net.minecraft.util.DamageSource source, float dealt, float taken, boolean blocked) {
         var sp = player == null ? null : player.mcc$serverPlayer();
-        if (sp == null || source == null || entity == null || !(entity.mcc$modern() instanceof net.minecraft.world.entity.Entity e)) return;
+        if (sp == null || source == null || entity == null || entity.mcc$modern() == null) return;
+        net.minecraft.world.entity.Entity e = entity.mcc$modern();
         net.minecraft.advancements.CriteriaTriggers.PLAYER_HURT_ENTITY.trigger(sp, e, source.mcc$modern(sp.level()), dealt, taken, blocked);
     }
 

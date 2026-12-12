@@ -3,9 +3,9 @@ package org.kylepitcock.legacyconnector.core;
 import java.lang.reflect.Field;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.Util;
-import net.neoforged.bus.api.EventPriority;
-import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.event.server.ServerStartedEvent;
+import net.minecraftforge.eventbus.api.EventPriority;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.server.ServerStartedEvent;
 import org.kylepitcock.legacyconnector.core.flags.Flags;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -24,7 +24,7 @@ public final class SelfTestWatchdogGuard {
 
     public static void register() {
         if (!Flags.ENTITY_SELF_TEST.on()) return;
-        NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, (ServerStartedEvent e) -> start(e.getServer()));
+        MinecraftForge.EVENT_BUS.addListener(EventPriority.HIGHEST, (ServerStartedEvent e) -> start(e.getServer()));
     }
 
     private static void start(MinecraftServer server) {

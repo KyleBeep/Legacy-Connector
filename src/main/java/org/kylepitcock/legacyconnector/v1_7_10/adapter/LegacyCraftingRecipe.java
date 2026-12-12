@@ -1,29 +1,26 @@
 package org.kylepitcock.legacyconnector.v1_7_10.adapter;
 
-import com.mojang.serialization.Codec;
-import com.mojang.serialization.MapCodec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
+import com.google.gson.JsonObject;
 import java.util.concurrent.atomic.AtomicInteger;
 import legacyconnector.v1_7_10.net.minecraft.inventory.InventoryCrafting;
 import legacyconnector.v1_7_10.net.minecraft.item.crafting.IRecipe;
 import legacyconnector.v1_7_10.net.minecraft.world.World;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.inventory.CraftingContainer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.TransientCraftingContainer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CraftingBookCategory;
-import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.registries.DeferredHolder;
-import net.neoforged.neoforge.registries.DeferredRegister;
+import net.minecraftforge.registries.RegistryObject;
+import net.minecraftforge.registries.DeferredRegister;
 import org.kylepitcock.legacyconnector.v1_7_10.bridge.RecipeBridge;
 
 /**
@@ -32,20 +29,27 @@ import org.kylepitcock.legacyconnector.v1_7_10.bridge.RecipeBridge;
  */
 public final class LegacyCraftingRecipe implements CraftingRecipe {
     public static final DeferredRegister<RecipeSerializer<?>> REGISTER = DeferredRegister.create(Registries.RECIPE_SERIALIZER, "legacyconnector");
-    public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<LegacyCraftingRecipe>> SERIALIZER = REGISTER.register("legacy_recipe", Serializer::new);
+    public static final RegistryObject<RecipeSerializer<LegacyCraftingRecipe>> SERIALIZER = REGISTER.register("legacy_recipe", Serializer::new);
     private static final AtomicInteger FAILURES = new AtomicInteger();
 
+    private final ResourceLocation id;
     private final int index;
 
-    public LegacyCraftingRecipe(int index) {
+    public LegacyCraftingRecipe(ResourceLocation id, int index) {
+        this.id = id;
         this.index = index;
+    }
+
+    @Override
+    public ResourceLocation getId() {
+        return id;
     }
 
     private IRecipe legacy() {
         return RecipeBridge.custom(index);
     }
 
-    static InventoryCrafting view(CraftingInput input) {
+    static InventoryCrafting view(CraftingContainer input) {
         var menu = new AbstractContainerMenu(null, 0) {
             @Override
             public ItemStack quickMoveStack(Player player, int slot) {
@@ -57,9 +61,14 @@ public final class LegacyCraftingRecipe implements CraftingRecipe {
                 return true;
             }
         };
-        NonNullList<ItemStack> items = NonNullList.withSize(input.size(), ItemStack.EMPTY);
+        NonNullList<ItemStack> items = NonNullList.withSize(input.getContainerSize(), ItemStack.EMPTY);
         for (int i = 0; i < items.size(); i++) items.set(i, input.getItem(i));
-        return new InventoryCrafting(new TransientCraftingContainer(menu, input.width(), input.height(), items));
+        return new InventoryCrafting(new TransientCraftingContainer(menu, input.getWidth(), input.getHeight(), items));
+    }
+
+    static boolean isEmpty(CraftingContainer input) {
+        for (int i = 0; i < input.getContainerSize(); i++) if (!input.getItem(i).isEmpty()) return false;
+        return true;
     }
 
     static void failed(Throwable e) {
@@ -67,11 +76,11 @@ public final class LegacyCraftingRecipe implements CraftingRecipe {
     }
 
     @Override
-    public boolean matches(CraftingInput input, Level level) {
+    public boolean matches(CraftingContainer input, Level level) {
         IRecipe r = legacy();
         if (r == null) return false;
         // 1.7.10's CraftingManager never asked recipes about an empty grid, and some (Fisk's empty-gun and pizza box recipes) answer true for one
-        if (input.isEmpty()) return false;
+        if (isEmpty(input)) return false;
         try {
             return r.matches(view(input), World.mcc$wrap(level));
         } catch (RuntimeException | LinkageError e) {
@@ -81,7 +90,7 @@ public final class LegacyCraftingRecipe implements CraftingRecipe {
     }
 
     @Override
-    public ItemStack assemble(CraftingInput input, HolderLookup.Provider registries) {
+    public ItemStack assemble(CraftingContainer input, RegistryAccess registries) {
         IRecipe r = legacy();
         if (r == null) return ItemStack.EMPTY;
         try {
@@ -99,7 +108,7 @@ public final class LegacyCraftingRecipe implements CraftingRecipe {
     }
 
     @Override
-    public ItemStack getResultItem(HolderLookup.Provider registries) {
+    public ItemStack getResultItem(RegistryAccess registries) {
         IRecipe r = legacy();
         try {
             var out = r == null ? null : r.getRecipeOutput();
@@ -126,19 +135,19 @@ public final class LegacyCraftingRecipe implements CraftingRecipe {
     }
 
     private static final class Serializer implements RecipeSerializer<LegacyCraftingRecipe> {
-        private static final MapCodec<LegacyCraftingRecipe> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
-                Codec.INT.fieldOf("index").forGetter(r -> r.index)).apply(i, LegacyCraftingRecipe::new));
-        private static final StreamCodec<RegistryFriendlyByteBuf, LegacyCraftingRecipe> STREAM = StreamCodec.composite(ByteBufCodecs.VAR_INT, r -> r.index,
-                LegacyCraftingRecipe::new);
-
         @Override
-        public MapCodec<LegacyCraftingRecipe> codec() {
-            return CODEC;
+        public LegacyCraftingRecipe fromJson(ResourceLocation id, JsonObject json) {
+            return new LegacyCraftingRecipe(id, net.minecraft.util.GsonHelper.getAsInt(json, "index"));
         }
 
         @Override
-        public StreamCodec<RegistryFriendlyByteBuf, LegacyCraftingRecipe> streamCodec() {
-            return STREAM;
+        public LegacyCraftingRecipe fromNetwork(ResourceLocation id, FriendlyByteBuf buf) {
+            return new LegacyCraftingRecipe(id, buf.readVarInt());
+        }
+
+        @Override
+        public void toNetwork(FriendlyByteBuf buf, LegacyCraftingRecipe recipe) {
+            buf.writeVarInt(recipe.index);
         }
     }
 }

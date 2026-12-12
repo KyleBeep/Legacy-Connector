@@ -7,10 +7,9 @@ import java.util.Map;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
-import net.neoforged.neoforge.capabilities.BlockCapability;
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.capabilities.ICapabilityProvider;
-import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
+import org.kylepitcock.legacyconnector.forge.compat.capabilities.BlockCapability;
+import org.kylepitcock.legacyconnector.forge.compat.capabilities.Capabilities;
+import org.kylepitcock.legacyconnector.forge.compat.capabilities.RegisterCapabilitiesEvent;
 import org.kylepitcock.legacyconnector.api.LegacyApi;
 import org.kylepitcock.legacyconnector.api.LegacyCapabilities;
 import org.kylepitcock.legacyconnector.api.LegacyCapabilities.TileAdapter;
@@ -78,7 +77,7 @@ public final class CapabilityRules implements LegacyCapabilities {
 
     @SuppressWarnings("unchecked")
     private static <T> void register(RegisterCapabilitiesEvent event, BlockCapability<T, Direction> cap, List<Rule<?>> list) {
-        ICapabilityProvider<BlockEntity, Direction, T> provider = (be, side) -> {
+        java.util.function.BiFunction<BlockEntity, Direction, T> provider = (be, side) -> {
             var tile = Convert.tileOf(be).orElse(null);
             if (tile == null) return null;
             for (Rule<?> r : list) {
@@ -92,8 +91,7 @@ public final class CapabilityRules implements LegacyCapabilities {
         BlockEntityType<?> t1122 = TileEntityBridge1122.type();
         if (t1710 != null) event.registerBlockEntity(cap, t1710, provider);
         if (t1122 != null) event.registerBlockEntity(cap, t1122, provider);
-        BlockEntityType<?> tB173 = org.kylepitcock.legacyconnector.vb1_7_3.TileEntitiesB173.type();
-        if (tB173 != null) event.registerBlockEntity(cap, tB173, provider);
+        // shortcut: Beta 1.7.3 is not built for Forge 1.20.1; register its tile type here when the Beta module is ported
     }
 
     /**
@@ -102,7 +100,7 @@ public final class CapabilityRules implements LegacyCapabilities {
      */
     @SuppressWarnings("unchecked")
     private static <T> void registerInPlace(RegisterCapabilitiesEvent event, BlockCapability<T, Direction> cap, List<Rule<?>> list) {
-        ICapabilityProvider<BlockEntity, Direction, T> inPlace = (be, side) -> {
+        java.util.function.BiFunction<BlockEntity, Direction, T> inPlace = (be, side) -> {
             for (Rule<?> r : list) {
                 if (!r.matches(be)) continue;
                 T result = ((TileAdapter<T>) r.adapter).adapt(be, side, be);

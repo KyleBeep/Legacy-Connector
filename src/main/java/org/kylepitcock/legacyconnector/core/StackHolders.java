@@ -109,7 +109,7 @@ public final class StackHolders {
             diagnosed = true;
             try {
                 var owner = provider.createSerializationContext(net.minecraft.nbt.NbtOps.INSTANCE).owner(Registries.ENCHANTMENT).orElse(null);
-                var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
+                var server = net.minecraftforge.server.ServerLifecycleHooks.getCurrentServer();
                 StringBuilder sb = new StringBuilder("Saving a stack failed (" + failure.getMessage() + "); thread " + Thread.currentThread().getName()
                         + ", provider " + System.identityHashCode(provider) + " " + provider.getClass().getName()
                         + ", server access " + (server == null ? "none" : System.identityHashCode(server.registryAccess()))

@@ -5,10 +5,10 @@ import legacyconnector.v1_12_2.net.minecraftforge.energy.CapabilityEnergy;
 import legacyconnector.v1_12_2.net.minecraftforge.fluids.capability.CapabilityFluidHandler;
 import legacyconnector.v1_12_2.net.minecraftforge.items.CapabilityItemHandler;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
-import net.neoforged.neoforge.energy.IEnergyStorage;
-import net.neoforged.neoforge.items.IItemHandler;
+import org.kylepitcock.legacyconnector.forge.compat.capabilities.Capabilities;
+import org.kylepitcock.legacyconnector.forge.compat.capabilities.RegisterCapabilitiesEvent;
+import net.minecraftforge.energy.IEnergyStorage;
+import net.minecraftforge.items.IItemHandler;
 import org.kylepitcock.legacyconnector.api.internal.BuiltinAdapters;
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
@@ -124,7 +124,7 @@ public final class ItemCapabilities1122 {
     private record Items(ItemStack stack) implements IItemHandler {
         private IItemHandler live() {
             var h = Stacks1122.fromModern(stack).getCapability(CapabilityItemHandler.ITEM_HANDLER_CAPABILITY, null);
-            return h == null ? new net.neoforged.neoforge.items.ItemStackHandler(0) : BuiltinAdapters.wrapItems1122(h);
+            return h == null ? new net.minecraftforge.items.ItemStackHandler(0) : BuiltinAdapters.wrapItems1122(h);
         }
 
         @Override

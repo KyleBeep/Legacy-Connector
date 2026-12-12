@@ -11,16 +11,28 @@ import org.kylepitcock.legacyconnector.core.LegacyConfig;
 public final class Perf {
     private Perf() {}
 
+    /** The slot caches need the perf mixins (LegacySlot on Level/Block/Item/Entity). */
+    // shortcut: the Forge 1.20.1 build applies no mixins yet, so these caches stay off there and lookups take the map path; drop this once the perf mixins are ported.
+    private static final boolean SLOTS = slots();
+
+    private static boolean slots() {
+        try {
+            return LegacySlot.class.isAssignableFrom(net.minecraft.world.level.Level.class);
+        } catch (LinkageError e) {
+            return false;
+        }
+    }
+
     /** Legacy tile entities that never tick get no modern ticker (LevelChunk drops it). */
     public static final boolean STATIC_TILE_ENTITIES = read("staticTileEntities");
     /** BlockBridge.legacyBlock / legacyMeta answered from a field on the modern block / state, without the bridge's lock. */
-    public static final boolean BLOCK_LOOKUP_CACHE = read("blockLookupCache");
+    public static final boolean BLOCK_LOOKUP_CACHE = read("blockLookupCache") && SLOTS;
     /** ItemBridge.legacyOfModern answered from a field on the modern item (invalidated by a generation counter). */
-    public static final boolean ITEM_LOOKUP_CACHE = read("itemLookupCache");
+    public static final boolean ITEM_LOOKUP_CACHE = read("itemLookupCache") && SLOTS;
     /** World.mcc$wrap answered from a field on the level. */
-    public static final boolean WORLD_VIEW_CACHE = read("worldViewCache");
+    public static final boolean WORLD_VIEW_CACHE = read("worldViewCache") && SLOTS;
     /** EntityBridge.wrap answered from a field on the entity. */
-    public static final boolean ENTITY_VIEW_CACHE = read("entityViewCache");
+    public static final boolean ENTITY_VIEW_CACHE = read("entityViewCache") && SLOTS;
     /** Legacy block reads use a per-thread mutable position. */
     public static final boolean REUSE_BLOCK_POS = read("reuseBlockPos");
     /** LegacyHosts.overrides answered from a per-class cache without building a key or a lambda per call. */

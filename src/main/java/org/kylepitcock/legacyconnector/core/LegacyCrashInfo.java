@@ -2,7 +2,7 @@ package org.kylepitcock.legacyconnector.core;
 
 import java.nio.file.Path;
 import java.util.List;
-import net.neoforged.fml.CrashReportCallables;
+import net.minecraftforge.fml.CrashReportCallables;
 
 /**
  * Puts the layer into crash reports: a header that says translated legacy mods are running (so a crash in one is reported to
@@ -16,7 +16,7 @@ public final class LegacyCrashInfo {
     private LegacyCrashInfo() {}
 
     public static void register() {
-        CrashReportCallables.registerHeader(LegacyCrashInfo::header);
+        // shortcut: Forge 1.20.1 has no crash report header hook; the legacy mod list is only in the system details section
         CrashReportCallables.registerCrashCallable("Legacy Connector legacy mods", LegacyCrashInfo::describe, () -> !LegacyMods.isEmpty());
     }
 

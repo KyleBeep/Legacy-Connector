@@ -1,39 +1,54 @@
 package org.kylepitcock.legacyconnector.core.recipe;
 
-import com.mojang.serialization.MapCodec;
+import com.google.gson.JsonObject;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.world.item.crafting.CraftingInput;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.inventory.CraftingContainer;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.ShapedRecipe;
 import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.registries.DeferredHolder;
-import net.neoforged.neoforge.registries.DeferredRegister;
+import net.minecraftforge.registries.DeferredRegister;
+import net.minecraftforge.registries.RegistryObject;
 
-/** Vanilla shaped-recipe data and behavior, matching the authored orientation only. */
+/** Vanilla shaped-recipe data and behavior, matching the authored orientation only (vanilla also tries the mirrored pattern). */
 public final class StrictShapedRecipe extends ShapedRecipe {
     public static final DeferredRegister<RecipeSerializer<?>> REGISTER = DeferredRegister.create(Registries.RECIPE_SERIALIZER, "legacyconnector");
-    public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<StrictShapedRecipe>> SERIALIZER =
+    public static final RegistryObject<RecipeSerializer<StrictShapedRecipe>> SERIALIZER =
             REGISTER.register("strict_shaped", () -> new RecipeSerializer<>() {
-                @Override public MapCodec<StrictShapedRecipe> codec() { return CODEC; }
-                @Override public StreamCodec<RegistryFriendlyByteBuf, StrictShapedRecipe> streamCodec() { return STREAM; }
+                @Override public StrictShapedRecipe fromJson(ResourceLocation id, JsonObject json) {
+                    return new StrictShapedRecipe(RecipeSerializer.SHAPED_RECIPE.fromJson(id, json));
+                }
+                @Override public StrictShapedRecipe fromNetwork(ResourceLocation id, FriendlyByteBuf buf) {
+                    return new StrictShapedRecipe(RecipeSerializer.SHAPED_RECIPE.fromNetwork(id, buf));
+                }
+                @Override public void toNetwork(FriendlyByteBuf buf, StrictShapedRecipe recipe) {
+                    RecipeSerializer.SHAPED_RECIPE.toNetwork(buf, recipe);
+                }
             });
-    public static final MapCodec<StrictShapedRecipe> CODEC = RecipeSerializer.SHAPED_RECIPE.codec().xmap(StrictShapedRecipe::new, r -> r.delegate);
-    public static final StreamCodec<RegistryFriendlyByteBuf, StrictShapedRecipe> STREAM =
-            RecipeSerializer.SHAPED_RECIPE.streamCodec().map(StrictShapedRecipe::new, r -> r.delegate);
 
-    private final ShapedRecipe delegate;
-
-    public StrictShapedRecipe(ShapedRecipe delegate) {
-        super(delegate.getGroup(), delegate.category(), delegate.pattern, delegate.getResultItem(null), delegate.showNotification());
-        this.delegate = delegate;
+    public StrictShapedRecipe(ShapedRecipe from) {
+        super(from.getId(), from.getGroup(), from.category(), from.getWidth(), from.getHeight(), from.getIngredients(), from.getResultItem(null),
+                from.showNotification());
     }
 
-    @Override public boolean matches(CraftingInput input, Level level) {
-        if (input.width() != pattern.width() || input.height() != pattern.height()) return false;
-        for (int i = 0; i < pattern.ingredients().size(); i++) {
-            if (!pattern.ingredients().get(i).test(input.getItem(i))) return false;
+    @Override public boolean matches(CraftingContainer input, Level level) {
+        for (int x = 0; x <= input.getWidth() - getWidth(); x++) {
+            for (int y = 0; y <= input.getHeight() - getHeight(); y++) {
+                if (matchesAt(input, x, y)) return true;
+            }
+        }
+        return false;
+    }
+
+    private boolean matchesAt(CraftingContainer input, int dx, int dy) {
+        for (int x = 0; x < input.getWidth(); x++) {
+            for (int y = 0; y < input.getHeight(); y++) {
+                int px = x - dx, py = y - dy;
+                var stack = input.getItem(x + y * input.getWidth());
+                boolean inside = px >= 0 && py >= 0 && px < getWidth() && py < getHeight();
+                if (inside ? !getIngredients().get(px + py * getWidth()).test(stack) : !stack.isEmpty()) return false;
+            }
         }
         return true;
     }

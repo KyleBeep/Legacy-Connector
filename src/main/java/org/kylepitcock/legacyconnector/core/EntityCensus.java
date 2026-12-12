@@ -5,8 +5,8 @@ import java.util.HashMap;
 import java.util.Map;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
-import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import net.minecraftforge.common.MinecraftForge;
+import org.kylepitcock.legacyconnector.forge.compat.event.TickEvents.ServerTickEvent;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -30,12 +30,12 @@ public final class EntityCensus {
     public static void register() {
         if (!Flags.MEMORY_LOG.on() && Flags.SHOT_SCENARIO.get() == null
                 && !Flags.ENTITY_SELF_TEST.on()) return;
-        NeoForge.EVENT_BUS.addListener((ServerTickEvent.Post e) -> {
+        MinecraftForge.EVENT_BUS.addListener((ServerTickEvent.Post e) -> {
             if (++ticks % 600 != 0) return;
             int levels = 0, allEntities = 0, allChunks = 0;
             for (ServerLevel level : e.getServer().getAllLevels()) {
                 levels++;
-                allEntities += level.getEntities().getAll() instanceof Iterable<?> it ? count(it) : 0;
+                allEntities += count(level.getEntities().getAll());
                 allChunks += level.getChunkSource().getLoadedChunksCount();
             }
             LOG.info("Census: {} levels, {} entities, {} loaded chunks in all", levels, allEntities, allChunks);

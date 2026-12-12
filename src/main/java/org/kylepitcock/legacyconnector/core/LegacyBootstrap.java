@@ -8,8 +8,8 @@ import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.fml.ModContainer;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.fml.ModContainer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -24,6 +24,12 @@ public final class LegacyBootstrap {
     private static final Logger LOG = LoggerFactory.getLogger("Legacy Connector");
 
     private LegacyBootstrap() {}
+
+    /** Forge 1.20.1 entry: the generated {@code @Mod} class has no constructor arguments. */
+    public static void construct(String version, String legacyId, String mainClass) {
+        construct(version, legacyId, mainClass, net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext.get().getModEventBus(),
+                net.minecraftforge.fml.ModLoadingContext.get().getActiveContainer());
+    }
 
     public static void construct(String version, String legacyId, String mainClass, IEventBus modBus, ModContainer container) {
         JsonObject meta = readMetadata(container, legacyId);

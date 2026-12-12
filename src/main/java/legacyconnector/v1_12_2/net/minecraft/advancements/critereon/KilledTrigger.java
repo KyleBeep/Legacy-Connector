@@ -44,7 +44,8 @@ public class KilledTrigger implements ICriterionTrigger<KilledTrigger.Instance> 
     public void trigger(legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayerMP player,
             legacyconnector.v1_12_2.net.minecraft.entity.Entity entity, legacyconnector.v1_12_2.net.minecraft.util.DamageSource source) {
         var sp = player == null ? null : player.mcc$serverPlayer();
-        if (sp == null || entity == null || source == null || !(entity.mcc$modern() instanceof net.minecraft.world.entity.Entity e)) return;
+        if (sp == null || entity == null || source == null || entity.mcc$modern() == null) return;
+        net.minecraft.world.entity.Entity e = entity.mcc$modern();
         var trigger = "entity_killed_player".equals(id.getPath()) ? net.minecraft.advancements.CriteriaTriggers.ENTITY_KILLED_PLAYER
                 : net.minecraft.advancements.CriteriaTriggers.PLAYER_KILLED_ENTITY;
         trigger.trigger(sp, e, source.mcc$modern(sp.level()));

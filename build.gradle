@@ -41,6 +41,11 @@ sourceSets.main.java {
     }
 }
 sourceSets.main.resources.srcDirs = ['src/forge/resources']
+// the layer's own data tables (sound ids, mappings) from the NeoForge tree; its META-INF, mixin configs and 1.21 data/assets stay out
+// shortcut: src/main/resources assets/ and data/ are not ported yet (1.21 formats), add them once checked against 1.20.1
+processResources {
+    from('src/main/resources') { include 'legacyconnector/**' }
+}
 
 legacyForge {
     version = "${minecraft_version}-${forge_version}"

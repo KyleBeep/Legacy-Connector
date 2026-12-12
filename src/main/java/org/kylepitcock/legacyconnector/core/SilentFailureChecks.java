@@ -17,7 +17,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.attributes.DefaultAttributes;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.NeoForgeMod;
-import net.neoforged.neoforge.event.server.ServerStartedEvent;
+import net.minecraftforge.event.server.ServerStartedEvent;
 import org.kylepitcock.legacyconnector.core.network.LegacyPayload;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -147,7 +147,7 @@ public final class SilentFailureChecks {
      * {@code if (ForgeHooks.onLivingAttack(...)) return false}); mods that re-implement that method copy the test. With no handler it must be false.
      */
     private List<String> livingAttackHook() {
-        var level = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer().overworld();
+        var level = net.minecraftforge.server.ServerLifecycleHooks.getCurrentServer().overworld();
         var pig = EntityType.PIG.create(level);
         if (pig == null) return List.of("could not create a pig");
         var view = (legacyconnector.v1_7_10.net.minecraft.entity.EntityLivingBase) org.kylepitcock.legacyconnector.v1_7_10.bridge.EntityBridge.wrap(pig);
@@ -158,7 +158,7 @@ public final class SilentFailureChecks {
 
     /** 1.7.10 kept a dead entity (and its tracker entry) until the end of the tick; HBM's bullets send their teleport packet after an explosion killed them. */
     private List<String> trackerRemovedEntity() {
-        var level = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer().overworld();
+        var level = net.minecraftforge.server.ServerLifecycleHooks.getCurrentServer().overworld();
         var pig = EntityType.PIG.create(level);
         if (pig == null) return List.of("could not create a pig");
         // in the spawn chunk, which is loaded: chunk (0, 0) is not when the seed puts the spawn a few chunks away, and the check failed

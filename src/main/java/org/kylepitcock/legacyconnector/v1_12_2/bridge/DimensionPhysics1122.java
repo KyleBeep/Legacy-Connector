@@ -4,9 +4,9 @@ import java.lang.reflect.Method;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.Level;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
-import net.neoforged.neoforge.event.entity.living.LivingFallEvent;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.event.entity.EntityJoinLevelEvent;
+import net.minecraftforge.event.entity.living.LivingFallEvent;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -38,10 +38,10 @@ public final class DimensionPhysics1122 {
             if (e.getEntity() instanceof LivingEntity living && !e.getLevel().isClientSide) applyGravity(living, e.getLevel());
         });
         // a player changing dimension keeps the entity (no join event): its attribute is set for the new dimension
-        gameBus.addListener((net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerChangedDimensionEvent e) -> applyGravity(e.getEntity(), e.getEntity().level()));
-        gameBus.addListener((net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerRespawnEvent e) -> applyGravity(e.getEntity(), e.getEntity().level()));
+        gameBus.addListener((net.minecraftforge.event.entity.player.PlayerEvent.PlayerChangedDimensionEvent e) -> applyGravity(e.getEntity(), e.getEntity().level()));
+        gameBus.addListener((net.minecraftforge.event.entity.player.PlayerEvent.PlayerRespawnEvent e) -> applyGravity(e.getEntity(), e.getEntity().level()));
         // items and falling blocks have no gravity attribute (a fixed 0.04 in Entity.getDefaultGravity): the weaker gravity is given back after their tick
-        gameBus.addListener((net.neoforged.neoforge.event.tick.EntityTickEvent.Post e) -> {
+        gameBus.addListener((org.kylepitcock.legacyconnector.forge.compat.event.TickEvents.EntityTickEvent.Post e) -> {
             var entity = e.getEntity();
             if (!(entity instanceof net.minecraft.world.entity.item.ItemEntity) && !(entity instanceof net.minecraft.world.entity.item.FallingBlockEntity)) return;
             if (entity.onGround() || entity.isNoGravity() || entity.isInWater() || entity.isInLava()) return;
@@ -57,7 +57,7 @@ public final class DimensionPhysics1122 {
     }
 
     private static void applyGravity(LivingEntity living, Level level) {
-        var attribute = living.getAttribute(Attributes.GRAVITY);
+        var attribute = living.getAttribute(net.minecraftforge.common.ForgeMod.ENTITY_GRAVITY.get());
         if (attribute == null) return;
         Float reduction = number(level, Methods::gravity);
         if (reduction == null && attribute.getBaseValue() == NORMAL_GRAVITY) return; // nothing to change (all other dimensions)
