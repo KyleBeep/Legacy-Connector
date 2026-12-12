@@ -139,15 +139,14 @@
    "mod": "ProjectE",
    "reported_as": "ProjectE 1.7.10-PE1.10.1 (1.7.10)",
    "mc": "1.7.10",
-   "status": "partial",
+   "status": "works",
    "basis": "label",
    "details": "Some items have their EMC value, but absolutely nothing else is added. <img width=\"199\" height=\"94\" alt=\"Image\" src=\"https://github.com/user-attachments/assets/981f5f83-6a92-4f63-92c7-d497c57e5ecf\" /> <img width=\"362\" height=\"131\" alt=\"Image\" src=\"https://github.com/user-attachments/assets/c2bb0b20-ac50-4c77-b28e-b244db900f39\" />",
    "lc": "",
    "neoforge": "21.1.265",
    "link": "https://www.curseforge.com/minecraft/mc-mods/projecte/files/all?page=1&pageSize=20&version=1.7.10&showAlphaFiles=hide",
    "date": "2026-12-12",
-   "open": true,
-   "awaiting_retest": true
+   "open": true
   },
   {
    "issue": 113,
@@ -1312,8 +1311,7 @@
    "neoforge": "21.1.266",
    "link": "",
    "date": "2026-12-11",
-   "open": true,
-   "awaiting_retest": true
+   "open": true
   },
   {
    "issue": 325,
@@ -2403,8 +2401,7 @@
    "neoforge": "21.1.265",
    "link": "https://www.curseforge.com/minecraft/mc-mods/botania/files/8901969",
    "date": "2026-12-12",
-   "open": true,
-   "awaiting_retest": true
+   "open": true
   },
   {
    "issue": 515,
@@ -2472,9 +2469,9 @@
    "reported_as": "Aquatic Abyss 1.1.1 (1.7.10)",
    "mc": "1.7.10",
    "status": "partial",
-   "basis": "form",
+   "basis": "label",
    "details": "1.) Mobs from this spawn don't seem to naturally spawn within the ocean biomes, but work fine when spawned using spawn eggs. 2.) 1.7.10 Did not have water-logging in the same way that 1.13 update implemented, which means that even though the seaweed from this mod appears to be generating in the oceans, it either renders strangely with the water OR immediately breaks, causing a lot of drops to flo…",
-   "lc": "0fc7633",
+   "lc": "",
    "neoforge": "21.1.268",
    "link": "https://www.curseforge.com/minecraft/mc-mods/aquatic-abyss/download/2246032",
    "date": "2026-12-12",
