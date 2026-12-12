@@ -42,7 +42,7 @@ public final class RecipeSyncGuard {
     private static boolean sendable(RecipeHolder<?> holder, net.minecraft.core.RegistryAccess access) {
         try {
             var recipe = holder.value();
-            var buf = new net.minecraft.network.RegistryFriendlyByteBuf(io.netty.buffer.Unpooled.buffer(), access);
+            var buf = new net.minecraft.network.FriendlyByteBuf(io.netty.buffer.Unpooled.buffer(), access);
             try {
                 ((net.minecraft.network.codec.StreamCodec) recipe.getSerializer().streamCodec()).encode(buf, recipe);
             } finally {

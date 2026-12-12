@@ -9,7 +9,7 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.NoiseColumn;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.chunk.status.ChunkStatus;
+import net.minecraft.world.level.chunk.ChunkStatus;
 
 /**
  * What a legacy populator reads past the chunks its generation region covers. 1.7.10 generated the chunk a read touched; a modern region
@@ -45,7 +45,7 @@ public final class GenerationFarReads {
         if (pending != null) return pending;
         try {
             var holder = level.getChunkSource().chunkMap.getVisibleChunkIfPresent(ChunkPos.asLong(pos.getX() >> 4, pos.getZ() >> 4));
-            var chunk = holder == null ? null : holder.getChunkIfPresent(ChunkStatus.FULL);
+            var chunk = holder == null ? null : holder.getFullChunk();
             if (chunk != null) return chunk.getBlockState(pos);
             Cache cache = CACHE.get();
             if (cache.level != level) {

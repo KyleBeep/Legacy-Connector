@@ -28,7 +28,7 @@ public class ClientAdvancementManager {
         try {
             var f = net.minecraft.client.multiplayer.ClientAdvancements.class.getDeclaredField("progress");
             f.setAccessible(true);
-            var map = (Map<net.minecraft.advancements.AdvancementHolder, net.minecraft.advancements.AdvancementProgress>) f.get(modern);
+            var map = (Map<net.minecraft.advancements.Advancement, net.minecraft.advancements.AdvancementProgress>) f.get(modern);
             map.forEach((a, p) -> out.put(Advancement.mcc$of(a), new AdvancementProgress(p)));
         } catch (ReflectiveOperationException | RuntimeException e) {
             // no progress known
@@ -38,7 +38,7 @@ public class ClientAdvancementManager {
 
     public AdvancementList getAdvancementList() {
         var modern = modern();
-        return modern == null ? new AdvancementList() : new AdvancementList(modern.getTree());
+        return modern == null ? new AdvancementList() : new AdvancementList(modern.getAdvancements());
     }
 
     /** Opens a tab of the advancements screen (and tells the server when asked). */
@@ -57,32 +57,32 @@ public class ClientAdvancementManager {
         var tree = AdvancementList.mcc$listener(listener);
         modern.setListener(new net.minecraft.client.multiplayer.ClientAdvancements.Listener() {
             @Override
-            public void onUpdateAdvancementProgress(net.minecraft.advancements.AdvancementNode node, net.minecraft.advancements.AdvancementProgress progress) {
-                listener.onUpdateAdvancementProgress(Advancement.mcc$of(node.holder()), new AdvancementProgress(progress));
+            public void onUpdateAdvancementProgress(net.minecraft.advancements.Advancement node, net.minecraft.advancements.AdvancementProgress progress) {
+                listener.onUpdateAdvancementProgress(Advancement.mcc$of(node), new AdvancementProgress(progress));
             }
 
             @Override
-            public void onSelectedTabChanged(net.minecraft.advancements.AdvancementHolder advancement) {
+            public void onSelectedTabChanged(net.minecraft.advancements.Advancement advancement) {
                 listener.setSelectedTab(advancement == null ? null : Advancement.mcc$of(advancement));
             }
 
             @Override
-            public void onAddAdvancementRoot(net.minecraft.advancements.AdvancementNode node) {
+            public void onAddAdvancementRoot(net.minecraft.advancements.Advancement node) {
                 tree.onAddAdvancementRoot(node);
             }
 
             @Override
-            public void onRemoveAdvancementRoot(net.minecraft.advancements.AdvancementNode node) {
+            public void onRemoveAdvancementRoot(net.minecraft.advancements.Advancement node) {
                 tree.onRemoveAdvancementRoot(node);
             }
 
             @Override
-            public void onAddAdvancementTask(net.minecraft.advancements.AdvancementNode node) {
+            public void onAddAdvancementTask(net.minecraft.advancements.Advancement node) {
                 tree.onAddAdvancementTask(node);
             }
 
             @Override
-            public void onRemoveAdvancementTask(net.minecraft.advancements.AdvancementNode node) {
+            public void onRemoveAdvancementTask(net.minecraft.advancements.Advancement node) {
                 tree.onRemoveAdvancementTask(node);
             }
 

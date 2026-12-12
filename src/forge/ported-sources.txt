@@ -2580,7 +2580,6 @@ org/kylepitcock/legacyconnector/compat/waila/WailaBridge.java
 org/kylepitcock/legacyconnector/core/ArrivalUnstick.java
 org/kylepitcock/legacyconnector/core/DevConsoles.java
 org/kylepitcock/legacyconnector/core/Ids.java
-org/kylepitcock/legacyconnector/core/JoinPayloadSizeTest.java
 org/kylepitcock/legacyconnector/core/LegacyAbsorption.java
 org/kylepitcock/legacyconnector/core/LegacyConfig.java
 org/kylepitcock/legacyconnector/core/LegacyEnums.java

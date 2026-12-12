@@ -214,7 +214,7 @@ public final class MixedViews1122 {
     }
 
     /** Client: data manager values of a mixed view, from the server. */
-    private static void receive(LegacyPayload payload, net.neoforged.neoforge.network.handling.IPayloadContext context) {
+    private static void receive(LegacyPayload payload, org.kylepitcock.legacyconnector.forge.compat.network.IPayloadContext context) {
         context.enqueueWork(() -> {
             var level = context.player() == null ? null : context.player().level();
             if (level == null || !level.isClientSide()) return;

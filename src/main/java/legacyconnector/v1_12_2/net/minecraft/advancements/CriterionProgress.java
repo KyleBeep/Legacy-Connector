@@ -21,7 +21,6 @@ public class CriterionProgress {
     }
 
     public java.util.Date getObtained() {
-        var at = progress.getObtained();
-        return at == null ? null : java.util.Date.from(at);
+        return progress.getObtained();
     }
 }

@@ -9,7 +9,6 @@ import legacyconnector.v1_12_2.net.minecraft.inventory.Container;
 import legacyconnector.v1_12_2.net.minecraft.item.ItemStack;
 import legacyconnector.v1_12_2.net.minecraft.world.World;
 import legacyconnector.v1_12_2.net.minecraftforge.fml.common.network.IGuiHandler;
-import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.SimpleMenuProvider;
@@ -17,7 +16,7 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraftforge.fml.loading.FMLEnvironment;
 import net.minecraftforge.network.PacketDistributor;
-import net.neoforged.neoforge.network.handling.IPayloadContext;
+import org.kylepitcock.legacyconnector.forge.compat.network.IPayloadContext;
 import org.kylepitcock.legacyconnector.core.LegacyModRecord;
 import org.kylepitcock.legacyconnector.core.LegacyMods;
 import org.kylepitcock.legacyconnector.core.network.LegacyNetwork;
@@ -148,7 +147,7 @@ public final class GuiBridge1122 {
     }
 
     /** Client side of {@link MenuType} creation: rebuild the legacy GUI from the menu extra data. */
-    public static LegacyMenu1122 clientMenu(int windowId, Inventory inv, RegistryFriendlyByteBuf buf) {
+    public static LegacyMenu1122 clientMenu(int windowId, Inventory inv, net.minecraft.network.FriendlyByteBuf buf) {
         String modId = buf.readUtf();
         int id = buf.readVarInt();
         int x = buf.readInt(), y = buf.readInt(), z = buf.readInt();

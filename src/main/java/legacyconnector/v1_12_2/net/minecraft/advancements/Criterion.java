@@ -15,9 +15,9 @@ public class Criterion {
         this.criterionInstance = null;
     }
 
-    public static Criterion mcc$of(net.minecraft.advancements.Criterion<?> modern) {
+    public static Criterion mcc$of(net.minecraft.advancements.Criterion modern) {
         if (modern == null) return new Criterion();
-        var key = net.minecraft.core.registries.BuiltInRegistries.TRIGGER_TYPES.getKey(modern.trigger());
+        var key = modern.getTrigger() == null ? null : modern.getTrigger().getCriterion();
         var id = key == null ? new legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation("impossible")
                 : new legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation(key.getNamespace(), key.getPath());
         return new Criterion(new legacyconnector.v1_12_2.net.minecraft.advancements.critereon.AbstractCriterionInstance(id));

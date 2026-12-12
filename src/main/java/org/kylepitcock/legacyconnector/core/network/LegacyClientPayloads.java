@@ -2,7 +2,7 @@ package org.kylepitcock.legacyconnector.core.network;
 
 import java.util.function.Consumer;
 import java.util.function.Supplier;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import org.kylepitcock.legacyconnector.forge.compat.network.CustomPacketPayload;
 import net.minecraftforge.fml.loading.FMLEnvironment;
 
 /** Serverbound legacy packets use the current client connection, if there is one. */
@@ -22,7 +22,8 @@ public final class LegacyClientPayloads {
 
     private static final class Client {
         private static void send(CustomPacketPayload payload) {
-            dispatch(() -> net.minecraft.client.Minecraft.getInstance().getConnection(), listener -> listener.send(payload));
+            dispatch(() -> net.minecraft.client.Minecraft.getInstance().getConnection(),
+                    listener -> org.kylepitcock.legacyconnector.forge.compat.network.PacketDistributor.sendToServer(payload));
         }
     }
 }

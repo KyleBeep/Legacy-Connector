@@ -1198,7 +1198,7 @@ public final class EventBridge1710 {
     private static boolean legacyTerrain(net.minecraft.world.level.Level level, net.minecraft.world.level.chunk.ChunkAccess chunk) {
         return level instanceof net.minecraft.server.level.ServerLevel server
                 && org.kylepitcock.legacyconnector.v1_7_10.dimension.LegacyChunkGenerator.isLegacy(server)
-                && chunk.getPersistedStatus().isOrAfter(net.minecraft.world.level.chunk.status.ChunkStatus.NOISE);
+                && chunk.getStatus().isOrAfter(net.minecraft.world.level.chunk.ChunkStatus.NOISE);
     }
 
     private static void explosionDetonate(net.minecraftforge.event.level.ExplosionEvent.Detonate e) {

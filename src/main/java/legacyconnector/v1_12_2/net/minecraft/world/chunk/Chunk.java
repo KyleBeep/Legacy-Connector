@@ -363,7 +363,7 @@ public class Chunk implements legacyconnector.v1_12_2.net.minecraftforge.common.
         if (access == null) return terrainPopulated;
         long[] populating = POPULATING.get();
         if (populating != null && populating[0] == legacyconnector.v1_12_2.net.minecraft.util.math.ChunkPos.asLong(x, z)) return true;
-        return access.getPersistedStatus().isOrAfter(net.minecraft.world.level.chunk.status.ChunkStatus.FEATURES);
+        return access.getStatus().isOrAfter(net.minecraft.world.level.chunk.ChunkStatus.FEATURES);
     }
 
     public boolean wasTicked() {
@@ -424,7 +424,7 @@ public class Chunk implements legacyconnector.v1_12_2.net.minecraftforge.common.
                 if (UNLOADED_CLIENT_LEVELS.contains(level)) return false;
             }
             // Client cache slots can be replaced without a Forge ChunkEvent.Unload.
-            return level.getChunkSource().getChunk(x, z, net.minecraft.world.level.chunk.status.ChunkStatus.EMPTY, false) == access;
+            return level.getChunkSource().getChunk(x, z, net.minecraft.world.level.chunk.ChunkStatus.EMPTY, false) == access;
         }
         return true;
     }

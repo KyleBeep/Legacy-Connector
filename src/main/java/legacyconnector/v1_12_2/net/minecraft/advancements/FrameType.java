@@ -35,7 +35,7 @@ public enum FrameType {
         throw new IllegalArgumentException("Unknown frame type '" + name + "'");
     }
 
-    public static FrameType mcc$of(net.minecraft.advancements.AdvancementType type) {
+    public static FrameType mcc$of(net.minecraft.advancements.FrameType type) {
         return switch (type) {
             case CHALLENGE -> CHALLENGE;
             case GOAL -> GOAL;

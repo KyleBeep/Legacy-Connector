@@ -1,40 +1,30 @@
 package org.kylepitcock.legacyconnector.v1_12_2.adapter;
 
-import com.mojang.serialization.Codec;
-import com.mojang.serialization.MapCodec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.ArrayList;
+import com.google.gson.JsonObject;
 import java.util.List;
-import java.util.stream.Stream;
 import legacyconnector.v1_12_2.net.minecraft.inventory.Container;
 import legacyconnector.v1_12_2.net.minecraft.inventory.InventoryCrafting;
 import legacyconnector.v1_12_2.net.minecraft.item.crafting.IRecipe;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.GsonHelper;
+import net.minecraft.world.inventory.CraftingContainer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CraftingBookCategory;
-import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.ShapedRecipe;
-import net.minecraft.world.item.crafting.ShapedRecipePattern;
 import net.minecraft.world.item.crafting.ShapelessRecipe;
 import net.minecraft.world.level.Level;
 import net.minecraftforge.eventbus.api.IEventBus;
-import net.neoforged.neoforge.common.crafting.ICustomIngredient;
-import net.neoforged.neoforge.common.crafting.IngredientType;
-import net.neoforged.neoforge.registries.DeferredHolder;
 import net.minecraftforge.registries.DeferredRegister;
-import net.neoforged.neoforge.registries.NeoForgeRegistries;
+import net.minecraftforge.registries.RegistryObject;
 import org.kylepitcock.legacyconnector.v1_12_2.bridge.Registries1122;
 import org.kylepitcock.legacyconnector.v1_12_2.bridge.Stacks1122;
 import org.kylepitcock.legacyconnector.v1_12_2.bridge.WorldBridge1122;
-
 /**
  * 1.12.2 crafting recipes that a data pack recipe alone cannot express. A mod's SUBCLASS of the shaped or shapeless recipe classes with
  * its own matching or result (upgrade recipes that keep the input's NBT, upgrade kits that only fit one tier) is generated with the
@@ -44,12 +34,9 @@ import org.kylepitcock.legacyconnector.v1_12_2.bridge.WorldBridge1122;
 public final class LegacyRecipes1122 {
     private static final org.slf4j.Logger LOG = org.slf4j.LoggerFactory.getLogger("LegacyConnector/Recipes");
     private static final DeferredRegister<RecipeSerializer<?>> SERIALIZERS = DeferredRegister.create(Registries.RECIPE_SERIALIZER, "legacyconnector");
-    private static final DeferredRegister<IngredientType<?>> INGREDIENTS = DeferredRegister.create(NeoForgeRegistries.Keys.INGREDIENT_TYPES, "legacyconnector");
-    private static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<Shaped>> SHAPED = SERIALIZERS.register("legacy_shaped_1122", ShapedSerializer::new);
-    private static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<Shapeless>> SHAPELESS = SERIALIZERS.register("legacy_shapeless_1122", ShapelessSerializer::new);
-    private static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<Custom>> CUSTOM = SERIALIZERS.register("legacy_custom_1122", CustomSerializer::new);
-    private static final DeferredHolder<IngredientType<?>, IngredientType<ShownStacks>> SHOWN = INGREDIENTS.register("legacy_stacks",
-            () -> new IngredientType<>(ShownStacks.CODEC));
+    private static final RegistryObject<RecipeSerializer<Shaped>> SHAPED = SERIALIZERS.register("legacy_shaped_1122", ShapedSerializer::new);
+    private static final RegistryObject<RecipeSerializer<Shapeless>> SHAPELESS = SERIALIZERS.register("legacy_shapeless_1122", ShapelessSerializer::new);
+    private static final RegistryObject<RecipeSerializer<Custom>> CUSTOM = SERIALIZERS.register("legacy_custom_1122", CustomSerializer::new);
 
     private static int failures;
 
@@ -57,7 +44,6 @@ public final class LegacyRecipes1122 {
 
     public static void register(IEventBus modBus) {
         SERIALIZERS.register(modBus);
-        INGREDIENTS.register(modBus);
     }
 
     public static String shapedType() {
@@ -104,11 +90,11 @@ public final class LegacyRecipes1122 {
     }
 
     /** The grid as the legacy code expects it: a crafting table's 3x3 (or larger), the trimmed input in its upper left. */
-    private static InventoryCrafting grid(CraftingInput input) {
-        InventoryCrafting grid = new InventoryCrafting((Container) null, Math.max(3, input.width()), Math.max(3, input.height()));
-        for (int y = 0; y < input.height(); y++) {
-            for (int x = 0; x < input.width(); x++) {
-                grid.setInventorySlotContents(x + y * grid.getWidth(), Stacks1122.fromModern(input.getItem(x, y)));
+    private static InventoryCrafting grid(CraftingContainer input) {
+        InventoryCrafting grid = new InventoryCrafting((Container) null, Math.max(3, input.getWidth()), Math.max(3, input.getHeight()));
+        for (int y = 0; y < input.getHeight(); y++) {
+            for (int x = 0; x < input.getWidth(); x++) {
+                grid.setInventorySlotContents(x + y * grid.getWidth(), Stacks1122.fromModern(input.getItem(x + y * input.getWidth())));
             }
         }
         return grid;
@@ -118,7 +104,7 @@ public final class LegacyRecipes1122 {
         if (failures++ < 5 || failures % 500 == 0) LOG.warn("The 1.12.2 recipe {} failed ({} so far): {}", name, failures, e.toString());
     }
 
-    private static boolean matches(ResourceLocation name, CraftingInput input, Level level) {
+    private static boolean matches(ResourceLocation name, CraftingContainer input, Level level) {
         IRecipe r = legacy(name);
         if (r == null || input.isEmpty()) return false;
         try {
@@ -132,7 +118,7 @@ public final class LegacyRecipes1122 {
         }
     }
 
-    private static ItemStack assemble(ResourceLocation name, CraftingInput input) {
+    private static ItemStack assemble(ResourceLocation name, CraftingContainer input) {
         IRecipe r = legacy(name);
         if (r == null) return ItemStack.EMPTY;
         try {
@@ -145,24 +131,21 @@ public final class LegacyRecipes1122 {
     }
 
     private static final class Shaped extends ShapedRecipe {
-        private final ShapedRecipePattern pattern;
-        private final ItemStack base;
         private final ResourceLocation name;
 
-        Shaped(ShapedRecipePattern pattern, ItemStack base, ResourceLocation name) {
-            super("", CraftingBookCategory.MISC, pattern, base, false);
-            this.pattern = pattern;
-            this.base = base;
+        Shaped(ShapedRecipe from, ResourceLocation name) {
+            super(from.getId(), from.getGroup(), from.category(), from.getWidth(), from.getHeight(), from.getIngredients(),
+                    from.getResultItem(RegistryAccess.EMPTY));
             this.name = name;
         }
 
         @Override
-        public boolean matches(CraftingInput input, Level level) {
+        public boolean matches(CraftingContainer input, Level level) {
             return LegacyRecipes1122.matches(name, input, level);
         }
 
         @Override
-        public ItemStack assemble(CraftingInput input, HolderLookup.Provider registries) {
+        public ItemStack assemble(CraftingContainer input, RegistryAccess registries) {
             return LegacyRecipes1122.assemble(name, input);
         }
 
@@ -173,22 +156,20 @@ public final class LegacyRecipes1122 {
     }
 
     private static final class Shapeless extends ShapelessRecipe {
-        private final ItemStack base;
         private final ResourceLocation name;
 
-        Shapeless(List<Ingredient> ingredients, ItemStack base, ResourceLocation name) {
-            super("", CraftingBookCategory.MISC, base, NonNullList.copyOf(ingredients));
-            this.base = base;
+        Shapeless(ShapelessRecipe from, ResourceLocation name) {
+            super(from.getId(), from.getGroup(), from.category(), from.getResultItem(RegistryAccess.EMPTY), from.getIngredients());
             this.name = name;
         }
 
         @Override
-        public boolean matches(CraftingInput input, Level level) {
+        public boolean matches(CraftingContainer input, Level level) {
             return LegacyRecipes1122.matches(name, input, level);
         }
 
         @Override
-        public ItemStack assemble(CraftingInput input, HolderLookup.Provider registries) {
+        public ItemStack assemble(CraftingContainer input, RegistryAccess registries) {
             return LegacyRecipes1122.assemble(name, input);
         }
 
@@ -202,33 +183,33 @@ public final class LegacyRecipes1122 {
     private static final class Custom extends net.minecraft.world.item.crafting.CustomRecipe {
         private final ResourceLocation name;
 
-        Custom(ResourceLocation name) {
-            super(CraftingBookCategory.MISC);
+        Custom(ResourceLocation id, ResourceLocation name) {
+            super(id, CraftingBookCategory.MISC);
             this.name = name;
         }
 
         @Override
-        public boolean matches(CraftingInput input, Level level) {
+        public boolean matches(CraftingContainer input, Level level) {
             return LegacyRecipes1122.matches(name, input, level);
         }
 
         @Override
-        public ItemStack assemble(CraftingInput input, HolderLookup.Provider registries) {
+        public ItemStack assemble(CraftingContainer input, RegistryAccess registries) {
             return LegacyRecipes1122.assemble(name, input);
         }
 
         @Override
-        public NonNullList<ItemStack> getRemainingItems(CraftingInput input) {
+        public NonNullList<ItemStack> getRemainingItems(CraftingContainer input) {
             IRecipe r = legacy(name);
             if (r == null) return super.getRemainingItems(input);
             try {
                 InventoryCrafting grid = grid(input);
                 var left = r.getRemainingItems(grid);
-                NonNullList<ItemStack> out = NonNullList.withSize(input.size(), ItemStack.EMPTY);
-                for (int y = 0; y < input.height(); y++) {
-                    for (int x = 0; x < input.width(); x++) {
+                NonNullList<ItemStack> out = NonNullList.withSize(input.getContainerSize(), ItemStack.EMPTY);
+                for (int y = 0; y < input.getHeight(); y++) {
+                    for (int x = 0; x < input.getWidth(); x++) {
                         int slot = x + y * grid.getWidth();
-                        if (left != null && slot < left.size()) out.set(x + y * input.width(), Stacks1122.toModern(left.get(slot)).copy());
+                        if (left != null && slot < left.size()) out.set(x + y * input.getWidth(), Stacks1122.toModern(left.get(slot)).copy());
                     }
                 }
                 return out;
@@ -249,91 +230,64 @@ public final class LegacyRecipes1122 {
         }
     }
 
-    private static final class CustomSerializer implements RecipeSerializer<Custom> {
-        private static final MapCodec<Custom> CODEC = ResourceLocation.CODEC.fieldOf("legacy").xmap(Custom::new, r -> r.name);
-        private static final StreamCodec<RegistryFriendlyByteBuf, Custom> STREAM = StreamCodec.composite(ResourceLocation.STREAM_CODEC, r -> r.name, Custom::new);
+    private static ResourceLocation legacyName(JsonObject json) {
+        return new ResourceLocation(GsonHelper.getAsString(json, "legacy"));
+    }
 
-        @Override
-        public MapCodec<Custom> codec() {
-            return CODEC;
+    private static final class CustomSerializer implements RecipeSerializer<Custom> {
+        @Override public Custom fromJson(ResourceLocation id, JsonObject json) {
+            return new Custom(id, legacyName(json));
         }
 
-        @Override
-        public StreamCodec<RegistryFriendlyByteBuf, Custom> streamCodec() {
-            return STREAM;
+        @Override public Custom fromNetwork(ResourceLocation id, FriendlyByteBuf buf) {
+            return new Custom(id, buf.readResourceLocation());
+        }
+
+        @Override public void toNetwork(FriendlyByteBuf buf, Custom recipe) {
+            buf.writeResourceLocation(recipe.name);
         }
     }
 
+    /** Vanilla's shaped format plus the legacy recipe name ({@code "legacy"}). */
     private static final class ShapedSerializer implements RecipeSerializer<Shaped> {
-        private static final MapCodec<Shaped> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
-                ShapedRecipePattern.MAP_CODEC.forGetter(r -> r.pattern),
-                ItemStack.STRICT_CODEC.fieldOf("result").forGetter(r -> r.base),
-                ResourceLocation.CODEC.fieldOf("legacy").forGetter(r -> r.name)).apply(i, Shaped::new));
-        private static final StreamCodec<RegistryFriendlyByteBuf, Shaped> STREAM = StreamCodec.composite(
-                ShapedRecipePattern.STREAM_CODEC, r -> r.pattern, ItemStack.STREAM_CODEC, r -> r.base, ResourceLocation.STREAM_CODEC, r -> r.name,
-                Shaped::new);
-
-        @Override
-        public MapCodec<Shaped> codec() {
-            return CODEC;
+        @Override public Shaped fromJson(ResourceLocation id, JsonObject json) {
+            return new Shaped(RecipeSerializer.SHAPED_RECIPE.fromJson(id, json), legacyName(json));
         }
 
-        @Override
-        public StreamCodec<RegistryFriendlyByteBuf, Shaped> streamCodec() {
-            return STREAM;
+        @Override public Shaped fromNetwork(ResourceLocation id, FriendlyByteBuf buf) {
+            ShapedRecipe base = RecipeSerializer.SHAPED_RECIPE.fromNetwork(id, buf);
+            return new Shaped(base, buf.readResourceLocation());
+        }
+
+        @Override public void toNetwork(FriendlyByteBuf buf, Shaped recipe) {
+            RecipeSerializer.SHAPED_RECIPE.toNetwork(buf, recipe);
+            buf.writeResourceLocation(recipe.name);
         }
     }
 
     private static final class ShapelessSerializer implements RecipeSerializer<Shapeless> {
-        private static final MapCodec<Shapeless> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
-                Ingredient.CODEC_NONEMPTY.listOf().fieldOf("ingredients").forGetter(r -> (List<Ingredient>) r.getIngredients()),
-                ItemStack.STRICT_CODEC.fieldOf("result").forGetter(r -> r.base),
-                ResourceLocation.CODEC.fieldOf("legacy").forGetter(r -> r.name)).apply(i, Shapeless::new));
-        private static final StreamCodec<RegistryFriendlyByteBuf, Shapeless> STREAM = StreamCodec.composite(
-                Ingredient.CONTENTS_STREAM_CODEC.apply(ByteBufCodecs.list()), r -> (List<Ingredient>) r.getIngredients(),
-                ItemStack.STREAM_CODEC, r -> r.base, ResourceLocation.STREAM_CODEC, r -> r.name, Shapeless::new);
-
-        @Override
-        public MapCodec<Shapeless> codec() {
-            return CODEC;
+        @Override public Shapeless fromJson(ResourceLocation id, JsonObject json) {
+            return new Shapeless(RecipeSerializer.SHAPELESS_RECIPE.fromJson(id, json), legacyName(json));
         }
 
-        @Override
-        public StreamCodec<RegistryFriendlyByteBuf, Shapeless> streamCodec() {
-            return STREAM;
+        @Override public Shapeless fromNetwork(ResourceLocation id, FriendlyByteBuf buf) {
+            ShapelessRecipe base = RecipeSerializer.SHAPELESS_RECIPE.fromNetwork(id, buf);
+            return new Shapeless(base, buf.readResourceLocation());
+        }
+
+        @Override public void toNetwork(FriendlyByteBuf buf, Shapeless recipe) {
+            RecipeSerializer.SHAPELESS_RECIPE.toNetwork(buf, recipe);
+            buf.writeResourceLocation(recipe.name);
         }
     }
 
-    /** Matches by item, as a 1.12 stack ingredient did (NBT ignored); shows the registered stacks with their NBT. */
-    public record ShownStacks(List<ItemStack> stacks) implements ICustomIngredient {
-        static final MapCodec<ShownStacks> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
-                Codec.list(ItemStack.STRICT_CODEC).fieldOf("stacks").forGetter(ShownStacks::stacks)).apply(i, ShownStacks::new));
+    /** Matches by item, as a 1.12 stack ingredient did (NBT ignored), and shows the registered stacks with their NBT: vanilla 1.20.1's own stack ingredient does both. */
+    public static final class ShownStacks {
+        private ShownStacks() {}
 
+        // shortcut: the NBT shown in viewers is lost when the ingredient goes through JSON (data pack); upgrade to a Forge IIngredientSerializer if that matters
         public static Ingredient of(List<ItemStack> stacks) {
-            return new ShownStacks(new ArrayList<>(stacks)).toVanilla();
-        }
-
-        @Override
-        public boolean test(ItemStack stack) {
-            for (ItemStack s : stacks) {
-                if (stack.is(s.getItem())) return true;
-            }
-            return false;
-        }
-
-        @Override
-        public Stream<ItemStack> getItems() {
-            return stacks.stream();
-        }
-
-        @Override
-        public boolean isSimple() {
-            return true;
-        }
-
-        @Override
-        public IngredientType<?> getType() {
-            return SHOWN.get();
+            return Ingredient.of(stacks.stream());
         }
     }
 }

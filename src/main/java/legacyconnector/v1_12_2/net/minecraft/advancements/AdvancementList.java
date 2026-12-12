@@ -12,17 +12,17 @@ import legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation;
  * (Created by area R2b for the client advancement manager.)
  */
 public class AdvancementList {
-    private final net.minecraft.advancements.AdvancementTree tree;
+    private final net.minecraft.advancements.AdvancementList tree;
 
     public AdvancementList() {
-        this(new net.minecraft.advancements.AdvancementTree());
+        this(new net.minecraft.advancements.AdvancementList());
     }
 
-    public AdvancementList(net.minecraft.advancements.AdvancementTree tree) {
+    public AdvancementList(net.minecraft.advancements.AdvancementList tree) {
         this.tree = tree;
     }
 
-    public net.minecraft.advancements.AdvancementTree mcc$modern() {
+    public net.minecraft.advancements.AdvancementList mcc$modern() {
         return tree;
     }
 
@@ -33,13 +33,13 @@ public class AdvancementList {
 
     public Iterable<Advancement> getAdvancements() {
         List<Advancement> out = new ArrayList<>();
-        for (var node : tree.nodes()) out.add(Advancement.mcc$of(node.holder()));
+        for (var node : tree.getAllAdvancements()) out.add(Advancement.mcc$of(node));
         return out;
     }
 
     public Advancement getAdvancement(ResourceLocation id) {
         var node = id == null ? null : tree.get(id.mcc$modern());
-        return node == null ? null : Advancement.mcc$of(node.holder());
+        return node == null ? null : Advancement.mcc$of(node);
     }
 
     /** 1.12's bulk loader of builders: the game's advancements are data-driven, so a list built by hand takes nothing. */
@@ -55,26 +55,26 @@ public class AdvancementList {
     }
 
     /** A legacy listener as the game's tree listener (not a 1.12 method). */
-    public static net.minecraft.advancements.AdvancementTree.Listener mcc$listener(Listener l) {
-        return new net.minecraft.advancements.AdvancementTree.Listener() {
+    public static net.minecraft.advancements.AdvancementList.Listener mcc$listener(Listener l) {
+        return new net.minecraft.advancements.AdvancementList.Listener() {
             @Override
-            public void onAddAdvancementRoot(net.minecraft.advancements.AdvancementNode node) {
-                l.rootAdvancementAdded(Advancement.mcc$of(node.holder()));
+            public void onAddAdvancementRoot(net.minecraft.advancements.Advancement node) {
+                l.rootAdvancementAdded(Advancement.mcc$of(node));
             }
 
             @Override
-            public void onRemoveAdvancementRoot(net.minecraft.advancements.AdvancementNode node) {
-                l.rootAdvancementRemoved(Advancement.mcc$of(node.holder()));
+            public void onRemoveAdvancementRoot(net.minecraft.advancements.Advancement node) {
+                l.rootAdvancementRemoved(Advancement.mcc$of(node));
             }
 
             @Override
-            public void onAddAdvancementTask(net.minecraft.advancements.AdvancementNode node) {
-                l.nonRootAdvancementAdded(Advancement.mcc$of(node.holder()));
+            public void onAddAdvancementTask(net.minecraft.advancements.Advancement node) {
+                l.nonRootAdvancementAdded(Advancement.mcc$of(node));
             }
 
             @Override
-            public void onRemoveAdvancementTask(net.minecraft.advancements.AdvancementNode node) {
-                l.nonRootAdvancementRemoved(Advancement.mcc$of(node.holder()));
+            public void onRemoveAdvancementTask(net.minecraft.advancements.Advancement node) {
+                l.nonRootAdvancementRemoved(Advancement.mcc$of(node));
             }
 
             @Override
@@ -85,18 +85,18 @@ public class AdvancementList {
     }
 
     private static final class Roots extends AbstractSet<Advancement> {
-        private final net.minecraft.advancements.AdvancementTree tree;
-        private final Set<net.minecraft.advancements.AdvancementNode> roots;
+        private final net.minecraft.advancements.AdvancementList tree;
+        private final Set<net.minecraft.advancements.Advancement> roots;
 
         @SuppressWarnings("unchecked")
-        Roots(net.minecraft.advancements.AdvancementTree tree) {
+        Roots(net.minecraft.advancements.AdvancementList tree) {
             this.tree = tree;
-            this.roots = (Set<net.minecraft.advancements.AdvancementNode>) tree.roots();
+            this.roots = (Set<net.minecraft.advancements.Advancement>) tree.getRoots();
         }
 
         @Override
         public Iterator<Advancement> iterator() {
-            Iterator<net.minecraft.advancements.AdvancementNode> it = roots.iterator();
+            Iterator<net.minecraft.advancements.Advancement> it = roots.iterator();
             return new Iterator<>() {
                 @Override
                 public boolean hasNext() {
@@ -105,7 +105,7 @@ public class AdvancementList {
 
                 @Override
                 public Advancement next() {
-                    return Advancement.mcc$of(it.next().holder());
+                    return Advancement.mcc$of(it.next());
                 }
 
                 @Override
@@ -122,7 +122,7 @@ public class AdvancementList {
 
         @Override
         public boolean add(Advancement advancement) {
-            var node = advancement == null ? null : tree.get(advancement.mcc$modern().id());
+            var node = advancement == null ? null : tree.get(advancement.mcc$modern().getId());
             return node != null && roots.add(node);
         }
 

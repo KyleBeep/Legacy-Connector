@@ -3,8 +3,8 @@ package org.kylepitcock.legacyconnector.core.network;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BiConsumer;
-import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
-import net.neoforged.neoforge.network.handling.IPayloadContext;
+import org.kylepitcock.legacyconnector.forge.compat.network.IPayloadContext;
+import org.kylepitcock.legacyconnector.forge.compat.network.Payloads;
 import org.slf4j.LoggerFactory;
 
 /** Routes {@link LegacyPayload}s to the legacy family that owns the channel. */
@@ -20,9 +20,12 @@ public final class LegacyNetwork {
             LoggerFactory.getLogger("LegacyConnector/network").error("Two receivers registered for legacy payload family {}; the earlier one no longer gets its packets", version);
     }
 
-    public static void onRegisterPayloads(RegisterPayloadHandlersEvent event) {
-        // optional(): vanilla clients and servers without the layer can still connect.
-        event.registrar("1").optional().playBidirectional(LegacyPayload.TYPE, LegacyPayload.CODEC, LegacyNetwork::receive);
+    private static boolean registered;
+
+    public static synchronized void register() {
+        if (registered) return;
+        registered = true;
+        Payloads.register(LegacyPayload.class, LegacyPayload::write, LegacyPayload::read, LegacyNetwork::receive);
     }
 
     private static void receive(LegacyPayload payload, IPayloadContext context) {

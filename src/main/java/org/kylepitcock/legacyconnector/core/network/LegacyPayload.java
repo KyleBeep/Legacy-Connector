@@ -1,23 +1,23 @@
 package org.kylepitcock.legacyconnector.core.network;
 
-import io.netty.buffer.ByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
+import org.kylepitcock.legacyconnector.forge.compat.network.CustomPacketPayload;
 
-/**
- * Carrier for every legacy network message: which legacy family and channel it belongs to, the legacy
- * discriminator, and the raw bytes the legacy message serialized itself into.
- */
+/** One legacy packet: the family (version), the legacy channel, its discriminator and the raw bytes. */
 public record LegacyPayload(String version, String channel, int discriminator, byte[] data) implements CustomPacketPayload {
-    public static final Type<LegacyPayload> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath("legacyconnector", "legacy"));
-    public static final StreamCodec<ByteBuf, LegacyPayload> CODEC = StreamCodec.composite(
-            ByteBufCodecs.STRING_UTF8, LegacyPayload::version,
-            ByteBufCodecs.STRING_UTF8, LegacyPayload::channel,
-            ByteBufCodecs.VAR_INT, LegacyPayload::discriminator,
-            ByteBufCodecs.BYTE_ARRAY, LegacyPayload::data,
-            LegacyPayload::new);
+    public static final Type<LegacyPayload> TYPE = new Type<>(new ResourceLocation("legacyconnector", "legacy"));
+
+    public void write(FriendlyByteBuf buf) {
+        buf.writeUtf(version);
+        buf.writeUtf(channel);
+        buf.writeVarInt(discriminator);
+        buf.writeByteArray(data);
+    }
+
+    public static LegacyPayload read(FriendlyByteBuf buf) {
+        return new LegacyPayload(buf.readUtf(), buf.readUtf(), buf.readVarInt(), buf.readByteArray());
+    }
 
     @Override
     public Type<? extends CustomPacketPayload> type() {
