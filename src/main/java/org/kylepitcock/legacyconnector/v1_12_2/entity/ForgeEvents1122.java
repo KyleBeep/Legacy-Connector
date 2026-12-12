@@ -113,7 +113,7 @@ public final class ForgeEvents1122 {
             EntityPlayer p = player(e.getEntity());
             if (p == null) return;
             var modern = e.getEntity();
-            var hit = modern.pick(modern.blockInteractionRange(), 1.0F, e.getItemStack().is(net.minecraft.world.item.Items.BUCKET));
+            var hit = modern.pick(modern.getBlockReach(), 1.0F, e.getItemStack().is(net.minecraft.world.item.Items.BUCKET));
             var event = new FillBucketEvent(p, Stacks1122.view(e.getItemStack()), WorldBridge1122.wrap(e.getLevel()),
                     hit.getType() == net.minecraft.world.phys.HitResult.Type.MISS ? null : legacyconnector.v1_12_2.net.minecraft.util.math.RayTraceResult.mcc$of(hit));
             if (post(event)) {

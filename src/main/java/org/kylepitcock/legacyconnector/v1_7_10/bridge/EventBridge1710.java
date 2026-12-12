@@ -245,7 +245,7 @@ public final class EventBridge1710 {
             var level = e.getLevel();
             boolean empty = bucket == net.minecraft.world.item.Items.BUCKET;
             var from = player.getEyePosition();
-            var to = from.add(player.getViewVector(1.0F).scale(player.blockInteractionRange()));
+            var to = from.add(player.getViewVector(1.0F).scale(player.getBlockReach()));
             var hit = level.clip(new net.minecraft.world.level.ClipContext(from, to, net.minecraft.world.level.ClipContext.Block.OUTLINE,
                     empty ? net.minecraft.world.level.ClipContext.Fluid.SOURCE_ONLY : net.minecraft.world.level.ClipContext.Fluid.NONE, player));
             if (hit.getType() != net.minecraft.world.phys.HitResult.Type.BLOCK) return;

@@ -36,12 +36,12 @@ public class RandomValueRange {
     public static java.util.Optional<RandomValueRange> mcc$view(net.minecraft.world.level.storage.loot.providers.number.NumberProvider provider,
             net.minecraft.world.level.storage.loot.LootPool modernPool) {
         if (provider instanceof net.minecraft.world.level.storage.loot.providers.number.ConstantValue c) {
-            return java.util.Optional.of(new RandomValueRange(c.value(), c.value(), provider, modernPool));
+            return java.util.Optional.of(new RandomValueRange(c.value, c.value, provider, modernPool));
         }
         if (provider instanceof net.minecraft.world.level.storage.loot.providers.number.UniformGenerator u
-                && u.min() instanceof net.minecraft.world.level.storage.loot.providers.number.ConstantValue min
-                && u.max() instanceof net.minecraft.world.level.storage.loot.providers.number.ConstantValue max) {
-            return java.util.Optional.of(new RandomValueRange(min.value(), max.value(), provider, modernPool));
+                && u.min instanceof net.minecraft.world.level.storage.loot.providers.number.ConstantValue min
+                && u.max instanceof net.minecraft.world.level.storage.loot.providers.number.ConstantValue max) {
+            return java.util.Optional.of(new RandomValueRange(min.value, max.value, provider, modernPool));
         }
         return java.util.Optional.empty();
     }

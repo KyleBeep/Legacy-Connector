@@ -67,10 +67,10 @@ public class LegacyMobHost extends PathfinderMob implements LegacyLivingHost, IE
      * {@code isImmuneToFire} (Witchery's Elle, sent into a lava pool) gets no path into lava and stutters at its edge, so such a mob treats them as plain ground.
      */
     @Override
-    public float getPathfindingMalus(net.minecraft.world.level.pathfinder.PathType type) {
+    public float getPathfindingMalus(net.minecraft.world.level.pathfinder.BlockPathTypes type) {
         float malus = super.getPathfindingMalus(type);
-        if (malus != 0.0F && legacy != null && legacy.isImmuneToFire && (type == net.minecraft.world.level.pathfinder.PathType.LAVA
-                || type == net.minecraft.world.level.pathfinder.PathType.DANGER_FIRE || type == net.minecraft.world.level.pathfinder.PathType.DAMAGE_FIRE)) return 0.0F;
+        if (malus != 0.0F && legacy != null && legacy.isImmuneToFire && (type == net.minecraft.world.level.pathfinder.BlockPathTypes.LAVA
+                || type == net.minecraft.world.level.pathfinder.BlockPathTypes.DANGER_FIRE || type == net.minecraft.world.level.pathfinder.BlockPathTypes.DAMAGE_FIRE)) return 0.0F;
         return malus;
     }
 

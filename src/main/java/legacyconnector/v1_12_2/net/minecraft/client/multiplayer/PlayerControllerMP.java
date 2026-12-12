@@ -75,7 +75,7 @@ public class PlayerControllerMP {
 
     public float getBlockReachDistance() {
         var p = net.minecraft.client.Minecraft.getInstance().player;
-        return p == null ? 4.5F : (float) p.blockInteractionRange();
+        return p == null ? 4.5F : (float) p.getBlockReach();
     }
 
     public boolean getIsHittingBlock() {

@@ -175,7 +175,7 @@ public final class DragonApiEvents {
     /** The face the player clicked to place at {@code pos} (NeoForge's event does not carry it): the look ray, else top. */
     private static int side(net.minecraft.world.entity.player.Player player, net.minecraft.core.BlockPos pos) {
         try {
-            if (player.pick(player.blockInteractionRange(), 1.0F, false) instanceof net.minecraft.world.phys.BlockHitResult hit
+            if (player.pick(player.getBlockReach(), 1.0F, false) instanceof net.minecraft.world.phys.BlockHitResult hit
                     && hit.getType() == net.minecraft.world.phys.HitResult.Type.BLOCK
                     && (hit.getBlockPos().equals(pos) || hit.getBlockPos().relative(hit.getDirection()).equals(pos))) {
                 return hit.getDirection().get3DDataValue();

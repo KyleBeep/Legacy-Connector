@@ -68,12 +68,12 @@ public class PlayerInteractionManager {
     /** The player's block reach (the modern block interaction range attribute; 5 for a detached manager, as Forge's default). */
     public double getBlockReachDistance() {
         var sp = mcc$player();
-        return sp != null ? sp.blockInteractionRange() : mcc$reach;
+        return sp != null ? sp.getBlockReach() : mcc$reach;
     }
 
     public void setBlockReachDistance(double distance) {
         var sp = mcc$player();
-        var attribute = sp == null ? null : sp.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.BLOCK_INTERACTION_RANGE);
+        var attribute = sp == null ? null : sp.getAttribute(net.minecraftforge.common.ForgeMod.BLOCK_REACH.get());
         if (attribute != null) attribute.setBaseValue(distance);
         else mcc$reach = distance;
     }

@@ -42,7 +42,7 @@ public class NBTTagCompound extends NBTBase {
     public static NBTBase readNBT(byte id, String key, java.io.DataInput input, int depth, NBTSizeTracker sizeTracker) throws java.io.IOException {
         if (id == 0) return new NBTTagEnd();
         var type = net.minecraft.nbt.TagTypes.getType(id);
-        var accounter = sizeTracker == null ? net.minecraft.nbt.NbtAccounter.unlimitedHeap() : sizeTracker.mcc$accounter();
+        var accounter = sizeTracker == null ? net.minecraft.nbt.NbtAccounter.UNLIMITED : sizeTracker.mcc$accounter();
         return NBTBase.mcc$wrap(type.load(input, accounter), null);
     }
 

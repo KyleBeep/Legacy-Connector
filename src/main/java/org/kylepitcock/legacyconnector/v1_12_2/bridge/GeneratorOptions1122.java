@@ -65,7 +65,7 @@ public final class GeneratorOptions1122 {
             // the level.dat on disk was written before the settings were known (dedicated server, a world made by an earlier build)
             Path dat = root.resolve("level.dat");
             if (Files.isRegularFile(dat)) {
-                CompoundTag tag = NbtIo.readCompressed(dat, NbtAccounter.unlimitedHeap());
+                CompoundTag tag = NbtIo.readCompressed(dat, NbtAccounter.UNLIMITED);
                 if (patch(tag, root)) NbtIo.writeCompressed(tag, dat);
             }
         } catch (IOException e) {

@@ -17,7 +17,7 @@ import net.minecraft.nbt.NbtIo;
 /** NBT file/stream IO (the format did not change between 1.12.2 and 1.21). */
 public class CompressedStreamTools {
     public static NBTTagCompound readCompressed(InputStream in) throws IOException {
-        return new NBTTagCompound(NbtIo.readCompressed(in, NbtAccounter.unlimitedHeap()));
+        return new NBTTagCompound(NbtIo.readCompressed(in, NbtAccounter.UNLIMITED));
     }
 
     public static void writeCompressed(NBTTagCompound tag, OutputStream out) throws IOException {
@@ -44,7 +44,7 @@ public class CompressedStreamTools {
 
     /** The size limit is the modern reader's: legacy callers passed {@link NBTSizeTracker#INFINITE} or a 2 MB limit. */
     public static NBTTagCompound read(DataInput in, NBTSizeTracker tracker) throws IOException {
-        return new NBTTagCompound(NbtIo.read(in, tracker == null ? NbtAccounter.unlimitedHeap() : tracker.mcc$accounter()));
+        return new NBTTagCompound(NbtIo.read(in, tracker == null ? NbtAccounter.UNLIMITED : tracker.mcc$accounter()));
     }
 
     /** 1.12.2's {@code writeTag} (SRG func_150663_a): a tag of any type, id byte then (for non-end tags) an empty name and the payload. */
@@ -62,7 +62,7 @@ public class CompressedStreamTools {
         byte id = in.readByte();
         if (id == 0) return new NBTTagEnd();
         in.readUTF();
-        net.minecraft.nbt.NbtAccounter accounter = tracker == null ? NbtAccounter.unlimitedHeap() : tracker.mcc$accounter();
+        net.minecraft.nbt.NbtAccounter accounter = tracker == null ? NbtAccounter.UNLIMITED : tracker.mcc$accounter();
         return NBTBase.mcc$wrap(net.minecraft.nbt.TagTypes.getType(id).load(in, accounter), null);
     }
 

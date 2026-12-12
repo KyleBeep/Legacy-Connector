@@ -988,7 +988,7 @@ public class LegacyBlockAdapter extends net.minecraft.world.level.block.Block {
     private VoxelShape targetedPart(net.minecraft.world.level.Level level, BlockPos pos, net.minecraft.world.entity.player.Player player) {
         var eye = player.getEyePosition();
         var look = player.getViewVector(1.0F);
-        double reach = player.blockInteractionRange() + 1.0;
+        double reach = player.getBlockReach() + 1.0;
         var from = legacyconnector.v1_7_10.net.minecraft.util.Vec3.createVectorHelper(eye.x, eye.y, eye.z);
         var to = legacyconnector.v1_7_10.net.minecraft.util.Vec3.createVectorHelper(eye.x + look.x * reach, eye.y + look.y * reach, eye.z + look.z * reach);
         synchronized (legacy) {
