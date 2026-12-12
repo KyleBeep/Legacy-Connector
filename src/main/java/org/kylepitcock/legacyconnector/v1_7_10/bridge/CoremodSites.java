@@ -1264,11 +1264,11 @@ public final class CoremodSites {
     }
 
     /** Server side wiring of the sites that are not a place in code: the tick length goes to the game's tick rate manager (which tells the clients too). */
-    public static void register(net.neoforged.bus.api.IEventBus gameBus) {
+    public static void register(net.minecraftforge.eventbus.api.IEventBus gameBus) {
         if (LISTED.isEmpty()) return;
         reportOnStart(gameBus);
         if (ENTITY_REMOVED.listed()) {
-            gameBus.addListener((net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent e) -> {
+            gameBus.addListener((net.minecraftforge.event.entity.EntityLeaveLevelEvent e) -> {
                 net.minecraft.world.entity.Entity entity = e.getEntity();
                 // 1.7.10 removed entities that died, were discarded or logged out through this method; a chunk unload went another way
                 net.minecraft.world.entity.Entity.RemovalReason reason = entity.getRemovalReason();
@@ -1306,7 +1306,7 @@ public final class CoremodSites {
             });
         }
         if (FARMLAND_TRAMPLE.listed()) {
-            gameBus.addListener((net.neoforged.neoforge.event.level.BlockEvent.FarmlandTrampleEvent e) -> {
+            gameBus.addListener((net.minecraftforge.event.level.BlockEvent.FarmlandTrampleEvent e) -> {
                 if (!(e.getLevel() instanceof net.minecraft.world.level.Level level) || !FARMLAND_TRAMPLE.active()) return;
                 // the hook decides and turns the farmland to dirt itself, as the call it replaced did
                 e.setCanceled(true);
@@ -1330,7 +1330,7 @@ public final class CoremodSites {
         }
         if (BOW_DRAW_TIME.listed()) {
             // the draw time scales the charge the game computed against its 20 ticks
-            gameBus.addListener((net.neoforged.neoforge.event.entity.player.ArrowLooseEvent e) -> {
+            gameBus.addListener((net.minecraftforge.event.entity.player.ArrowLooseEvent e) -> {
                 if (!BOW_DRAW_TIME.active()) return;
                 float ticks = ((Number) BOW_DRAW_TIME.modify(0, 20.0F, EntityBridge.wrap(e.getEntity()))).floatValue();
                 if (ticks > 0.0F && ticks != 20.0F) e.setCharge(Math.max(0, Math.round(e.getCharge() * 20.0F / ticks)));
@@ -1347,16 +1347,16 @@ public final class CoremodSites {
     private static boolean reporting;
 
     /** Asks for the report line when the server starts (once, whichever version's bridge comes first). */
-    public static synchronized void reportOnStart(net.neoforged.bus.api.IEventBus gameBus) {
+    public static synchronized void reportOnStart(net.minecraftforge.eventbus.api.IEventBus gameBus) {
         if (reporting || LISTED.isEmpty()) return;
         reporting = true;
-        gameBus.addListener((net.neoforged.neoforge.event.server.ServerStartingEvent e) -> report());
+        gameBus.addListener((net.minecraftforge.event.server.ServerStartingEvent e) -> report());
     }
 
     /** One line: how many of the listed hooks have a place here. */
     private static void report() {
         if (!ready()) return;
-        if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) Client.RENDER_PRE.listed(); // registers the client places too (their class initialises on first use)
+        if (net.minecraftforge.fml.loading.FMLEnvironment.dist.isClient()) Client.RENDER_PRE.listed(); // registers the client places too (their class initialises on first use)
         Map<String, Boolean> replayed = new HashMap<>();
         int sites = 0;
         for (Site s : SITES) {

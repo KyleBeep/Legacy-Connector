@@ -1174,7 +1174,7 @@ public final class ItemBridge {
      */
     public static void syncEnchantments(ItemStack legacy, boolean stored) {
         try {
-            var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
+            var server = net.minecraftforge.server.ServerLifecycleHooks.getCurrentServer();
             if (legacy == null || server == null) return;
             NBTTagCompound tag = legacy.getTagCompound();
             String key = stored ? "StoredEnchantments" : "ench";

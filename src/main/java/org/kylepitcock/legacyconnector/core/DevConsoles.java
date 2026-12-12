@@ -1,7 +1,7 @@
 package org.kylepitcock.legacyconnector.core;
 
 import java.util.Map;
-import net.neoforged.bus.api.IEventBus;
+import net.minecraftforge.eventbus.api.IEventBus;
 
 /**
  * Entry points of the developer script consoles ({@link DevScript}, {@code ServerScript}, {@code ServerDevScript},

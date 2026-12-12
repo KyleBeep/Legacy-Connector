@@ -164,7 +164,7 @@ public final class Colors1122 {
         return set.toArray(new net.minecraft.world.level.ItemLike[0]);
     }
 
-    static void onBlockColors(net.neoforged.neoforge.client.event.RegisterColorHandlersEvent.Block event) {
+    static void onBlockColors(net.minecraftforge.client.event.RegisterColorHandlersEvent.Block event) {
         // before the legacy event: a mod that wraps the game's handler there (Mystcraft's grass) needs it taken now, or the "original"
         // looked up later is its own wrapper, which then calls itself until the stack overflows
         gameBlockColors = event.getBlockColors();
@@ -183,7 +183,7 @@ public final class Colors1122 {
         blocksOpen = true;
     }
 
-    static void onItemColors(net.neoforged.neoforge.client.event.RegisterColorHandlersEvent.Item event) {
+    static void onItemColors(net.minecraftforge.client.event.RegisterColorHandlersEvent.Item event) {
         try {
             legacyconnector.v1_12_2.net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(
                     new legacyconnector.v1_12_2.net.minecraftforge.client.event.ColorHandlerEvent.Item(ITEMS, BLOCKS));

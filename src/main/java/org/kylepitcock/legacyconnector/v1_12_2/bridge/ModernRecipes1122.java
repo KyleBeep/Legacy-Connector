@@ -23,7 +23,7 @@ public final class ModernRecipes1122 extends IForgeRegistryEntry.Impl<IRecipe> i
     }
 
     static synchronized IRecipe iterated() {
-        if (net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer() == null) return null;
+        if (net.minecraftforge.server.ServerLifecycleHooks.getCurrentServer() == null) return null;
         if (instance == null) instance = new ModernRecipes1122();
         return instance;
     }

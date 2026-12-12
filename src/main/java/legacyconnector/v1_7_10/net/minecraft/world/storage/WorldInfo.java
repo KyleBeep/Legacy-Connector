@@ -51,7 +51,7 @@ public class WorldInfo {
             saved().setInteger("GameType", type.getID());
             return;
         }
-        var current = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
+        var current = net.minecraftforge.server.ServerLifecycleHooks.getCurrentServer();
         if (current != null) current.setDefaultGameType(net.minecraft.world.level.GameType.byId(type.getID()));
     }
 
@@ -220,7 +220,7 @@ public class WorldInfo {
 
     public legacyconnector.v1_7_10.net.minecraft.world.WorldSettings.GameType getGameType() {
         if (saved() != null) return legacyconnector.v1_7_10.net.minecraft.world.WorldSettings.GameType.getByID(saved().getInteger("GameType"));
-        var current = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
+        var current = net.minecraftforge.server.ServerLifecycleHooks.getCurrentServer();
         if (current != null) return legacyconnector.v1_7_10.net.minecraft.world.WorldSettings.GameType.getByID(current.getDefaultGameType().getId());
         return legacyconnector.v1_7_10.net.minecraft.world.WorldSettings.GameType.SURVIVAL;
     }
@@ -281,7 +281,7 @@ public class WorldInfo {
     /** The bytes the world's save folder takes on disk (counted at most every ten seconds); a detached info reports its saved {@code SizeOnDisk}. */
     public long getSizeOnDisk() {
         if (saved() != null) return saved().getLong("SizeOnDisk");
-        var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
+        var server = net.minecraftforge.server.ServerLifecycleHooks.getCurrentServer();
         if (server == null) return 0L;
         long now = System.currentTimeMillis();
         if (now - mcc$sizeAt < 10_000L) return mcc$size;

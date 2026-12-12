@@ -34,7 +34,7 @@ public final class VanillaRecipes1710 {
 
     /** The vanilla recipes as legacy recipe objects (empty until a server's recipe manager holds them). */
     public static List<IRecipe> views() {
-        var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
+        var server = net.minecraftforge.server.ServerLifecycleHooks.getCurrentServer();
         if (server == null) return List.of();
         var manager = server.getRecipeManager();
         Object key = manager;

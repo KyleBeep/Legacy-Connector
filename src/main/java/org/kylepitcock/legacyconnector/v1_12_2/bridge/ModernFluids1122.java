@@ -19,7 +19,7 @@ import net.neoforged.neoforge.capabilities.Capabilities;
 public final class ModernFluids1122 {
     private ModernFluids1122() {}
 
-    public static net.neoforged.neoforge.fluids.capability.IFluidHandler modern(BlockEntity be, EnumFacing side) {
+    public static net.minecraftforge.fluids.capability.IFluidHandler modern(BlockEntity be, EnumFacing side) {
         Level level = be.getLevel();
         if (level == null || be.isRemoved()) return null;
         return level.getCapability(Capabilities.FluidHandler.BLOCK, be.getBlockPos(), side == null ? null : side.mcc$modern());
@@ -39,9 +39,9 @@ public final class ModernFluids1122 {
         return modern(be, side) == null ? null : (T) new Legacy(be, side);
     }
 
-    private static net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction action(boolean execute) {
-        return execute ? net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE
-                : net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.SIMULATE;
+    private static net.minecraftforge.fluids.capability.IFluidHandler.FluidAction action(boolean execute) {
+        return execute ? net.minecraftforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE
+                : net.minecraftforge.fluids.capability.IFluidHandler.FluidAction.SIMULATE;
     }
 
     private record Legacy(BlockEntity be, EnumFacing side) implements IFluidHandler {

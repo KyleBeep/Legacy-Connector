@@ -25,8 +25,8 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.RegistryLayer;
 import net.minecraft.tags.TagNetworkSerialization;
 import net.minecraft.world.item.crafting.RecipeHolder;
-import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.event.server.ServerStartedEvent;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.server.ServerStartedEvent;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -163,7 +163,7 @@ public final class JoinPayloadSizeTest {
 
         // NeoForge registry id sync (one payload per synced registry)
         try {
-            for (var p : net.neoforged.neoforge.registries.RegistryManager.generateRegistryPackets(false)) {
+            for (var p : net.minecraftforge.registries.RegistryManager.generateRegistryPackets(false)) {
                 rows.add(measure("neoforge FrozenRegistry " + p.registryName(), (StreamCodec) net.neoforged.neoforge.network.payload.FrozenRegistryPayload.STREAM_CODEC,
                         new FriendlyByteBuf(Unpooled.buffer()), p));
             }

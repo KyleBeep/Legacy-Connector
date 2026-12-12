@@ -58,7 +58,7 @@ public final class HostedVanillaDraw {
     }
 
     /** Apart from the outer class: verifying code that uses the client level as a level loads it, which a dedicated server refuses. */
-    @net.neoforged.api.distmarker.OnlyIn(net.neoforged.api.distmarker.Dist.CLIENT)
+    @net.minecraftforge.api.distmarker.OnlyIn(net.minecraftforge.api.distmarker.Dist.CLIENT)
     private static final class Crystals {
         private static EndCrystal crystal;
 

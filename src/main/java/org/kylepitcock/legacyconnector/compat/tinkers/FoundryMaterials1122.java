@@ -9,7 +9,7 @@ import java.util.function.Supplier;
 import legacyconnector.v1_12_2.net.minecraftforge.fml.common.ModContainer;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.PackType;
-import net.neoforged.fml.ModList;
+import net.minecraftforge.fml.ModList;
 import org.kylepitcock.legacyconnector.core.pack.GeneratedPack;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

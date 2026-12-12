@@ -416,7 +416,7 @@ public final class Models1122 {
     }
 
     /** The legacy (actual, extended) state of a block position, computed in {@code getModelData}. */
-    static final net.neoforged.neoforge.client.model.data.ModelProperty<IBlockState> LEGACY_STATE = new net.neoforged.neoforge.client.model.data.ModelProperty<>();
+    static final net.minecraftforge.client.model.data.ModelProperty<IBlockState> LEGACY_STATE = new net.minecraftforge.client.model.data.ModelProperty<>();
 
     /** A mod's legacy model as a modern one. */
     public static final class ModernView implements BakedModel {
@@ -438,7 +438,7 @@ public final class Models1122 {
 
         @Override
         public List<net.minecraft.client.renderer.block.model.BakedQuad> getQuads(BlockState state, net.minecraft.core.Direction side, RandomSource rand,
-                net.neoforged.neoforge.client.model.data.ModelData data, net.minecraft.client.renderer.RenderType renderType) {
+                net.minecraftforge.client.model.data.ModelData data, net.minecraft.client.renderer.RenderType renderType) {
             return quads(state, side, rand, renderType, data == null ? null : data.get(LEGACY_STATE));
         }
 
@@ -448,8 +448,8 @@ public final class Models1122 {
          * model only the stored state, so the legacy state is worked out here, where the position is known, and travels as model data.
          */
         @Override
-        public net.neoforged.neoforge.client.model.data.ModelData getModelData(net.minecraft.world.level.BlockAndTintGetter level,
-                net.minecraft.core.BlockPos pos, BlockState state, net.neoforged.neoforge.client.model.data.ModelData modelData) {
+        public net.minecraftforge.client.model.data.ModelData getModelData(net.minecraft.world.level.BlockAndTintGetter level,
+                net.minecraft.core.BlockPos pos, BlockState state, net.minecraftforge.client.model.data.ModelData modelData) {
             if (state == null || !(state.getBlock() instanceof Legacy1122Block)) return modelData;
             try {
                 IBlockState base = StatesBridge1122.toLegacy(state);
@@ -492,8 +492,8 @@ public final class Models1122 {
          * bakery model bakes cutout quads only). The modern default takes the layer from the model's own json, which a model a mod made in code lacks.
          */
         @Override
-        public net.neoforged.neoforge.client.ChunkRenderTypeSet getRenderTypes(BlockState state, RandomSource rand,
-                net.neoforged.neoforge.client.model.data.ModelData data) {
+        public net.minecraftforge.client.ChunkRenderTypeSet getRenderTypes(BlockState state, RandomSource rand,
+                net.minecraftforge.client.model.data.ModelData data) {
             if (state != null && state.getBlock() instanceof Legacy1122Block) {
                 try {
                     IBlockState given = data == null ? null : data.get(LEGACY_STATE);
@@ -512,7 +512,7 @@ public final class Models1122 {
                         }
                         // only the solid layer (the default): the render type the block's own model json gave stays
                         if (!types.isEmpty() && !(types.size() == 1 && types.get(0) == net.minecraft.client.renderer.RenderType.solid())) {
-                            return net.neoforged.neoforge.client.ChunkRenderTypeSet.of(types.toArray(new net.minecraft.client.renderer.RenderType[0]));
+                            return net.minecraftforge.client.ChunkRenderTypeSet.of(types.toArray(new net.minecraft.client.renderer.RenderType[0]));
                         }
                     }
                 } catch (RuntimeException | LinkageError e) {

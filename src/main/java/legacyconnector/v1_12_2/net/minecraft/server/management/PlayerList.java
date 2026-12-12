@@ -36,7 +36,7 @@ public class PlayerList {
 
     private static java.lang.reflect.Field mcc$allowCommandsField() {
         try {
-            return net.neoforged.fml.util.ObfuscationReflectionHelper.findField(net.minecraft.server.players.PlayerList.class, "allowCommandsForAll");
+            return net.minecraftforge.fml.util.ObfuscationReflectionHelper.findField(net.minecraft.server.players.PlayerList.class, "allowCommandsForAll");
         } catch (RuntimeException e) {
             return null;
         }
@@ -69,7 +69,7 @@ public class PlayerList {
     }
 
     private static net.minecraft.server.players.PlayerList modern() {
-        var s = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
+        var s = net.minecraftforge.server.ServerLifecycleHooks.getCurrentServer();
         return s == null ? null : s.getPlayerList();
     }
 
@@ -162,7 +162,7 @@ public class PlayerList {
      * edit offline players' data). Its saved data is not loaded: {@code readPlayerDataFromFile} does that.
      */
     public EntityPlayerMP createPlayerForUser(GameProfile profile) {
-        var s = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
+        var s = net.minecraftforge.server.ServerLifecycleHooks.getCurrentServer();
         if (s == null || profile == null) return null;
         var sp = new net.minecraft.server.level.ServerPlayer(s, s.overworld(), profile, net.minecraft.server.level.ClientInformation.createDefault());
         return view(sp);

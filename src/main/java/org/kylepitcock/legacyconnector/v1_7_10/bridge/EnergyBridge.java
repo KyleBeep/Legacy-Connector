@@ -10,7 +10,7 @@ import legacyconnector.v1_7_10.net.minecraftforge.common.util.ForgeDirection;
 import net.minecraft.core.Direction;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
-import net.neoforged.neoforge.energy.IEnergyStorage;
+import net.minecraftforge.energy.IEnergyStorage;
 
 /**
  * CoFH RF API -> NeoForge Energy capability (1 RF = 1 FE). Legacy RF tiles and items expose {@code IEnergyStorage},

@@ -163,9 +163,9 @@ public final class MixedViews1122 {
         }
     }
 
-    public static void register(net.neoforged.bus.api.IEventBus game) {
+    public static void register(net.minecraftforge.eventbus.api.IEventBus game) {
         LegacyNetwork.registerReceiver(FAMILY, MixedViews1122::receive);
-        game.addListener((net.neoforged.neoforge.event.entity.EntityJoinLevelEvent e) -> view(e.getEntity(), true));
+        game.addListener((net.minecraftforge.event.entity.EntityJoinLevelEvent e) -> view(e.getEntity(), true));
         game.addListener((net.neoforged.neoforge.event.tick.EntityTickEvent.Post e) -> {
             if (!any) return;
             var modern = e.getEntity();
@@ -178,11 +178,11 @@ public final class MixedViews1122 {
             if (!modern.level().isClientSide()) {
                 CompoundTag data = DataSync1122.changed(v);
                 if (data != null) {
-                    net.neoforged.neoforge.network.PacketDistributor.sendToPlayersTrackingEntity(modern, payload(modern, data));
+                    net.minecraftforge.network.PacketDistributor.sendToPlayersTrackingEntity(modern, payload(modern, data));
                 }
             }
         });
-        game.addListener((net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.EntityInteract e) -> {
+        game.addListener((net.minecraftforge.event.entity.player.PlayerInteractEvent.EntityInteract e) -> {
             Entity v = view(e.getTarget(), false);
             if (v == null || !(v instanceof EntityLiving living)) return;
             if (!(EntityBridge1122.wrap(e.getEntity()) instanceof EntityPlayer player)) return;
@@ -193,16 +193,16 @@ public final class MixedViews1122 {
                 e.setCanceled(true);
             }
         });
-        game.addListener((net.neoforged.neoforge.event.entity.player.PlayerEvent.StartTracking e) -> {
+        game.addListener((net.minecraftforge.event.entity.player.PlayerEvent.StartTracking e) -> {
             if (!(e.getEntity() instanceof net.minecraft.server.level.ServerPlayer sp)) return;
             Entity v = view(e.getTarget(), false);
             if (v == null) return;
             CompoundTag data = DataSync1122.encode(v);
-            if (data != null) net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(sp, payload(e.getTarget(), data));
+            if (data != null) net.minecraftforge.network.PacketDistributor.sendToPlayer(sp, payload(e.getTarget(), data));
         });
-        game.addListener((net.neoforged.neoforge.event.level.LevelEvent.Save e) -> saveAll());
-        game.addListener((net.neoforged.neoforge.event.server.ServerStoppingEvent e) -> saveAll());
-        game.addListener((net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent e) -> {
+        game.addListener((net.minecraftforge.event.level.LevelEvent.Save e) -> saveAll());
+        game.addListener((net.minecraftforge.event.server.ServerStoppingEvent e) -> saveAll());
+        game.addListener((net.minecraftforge.event.entity.EntityLeaveLevelEvent e) -> {
             if (e.getLevel().isClientSide()) return;
             Entity v = VIEWS.get(e.getEntity());
             if (v != null) save(e.getEntity(), v);

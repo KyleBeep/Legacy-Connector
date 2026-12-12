@@ -192,7 +192,7 @@ public final class Achievements1710 {
     }
 
     public static void register() {
-        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent e) -> {
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener((net.minecraftforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent e) -> {
             if (!(e.getEntity() instanceof ServerPlayer sp)) return;
             var tag = sp.getPersistentData();
             if (!tag.contains("legacyconnector_achievements", 9)) return;

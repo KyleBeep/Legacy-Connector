@@ -38,7 +38,7 @@ public final class SavedDataFiles {
         String token = clean.substring(0, end);
         Boolean known = MODERN_PREFIX.get(token);
         if (known != null) return known;
-        if (net.neoforged.fml.ModList.get() == null) return false;
+        if (net.minecraftforge.fml.ModList.get() == null) return false;
         boolean shared = LegacyMods.sharedWithModernMod(token);
         MODERN_PREFIX.put(token, shared);
         return shared;

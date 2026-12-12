@@ -111,6 +111,6 @@ public final class JdkCompat {
 
     /** The game directory, for {@code Minecraft.getMinecraftDir()} calls on a dedicated server (the client class cannot load there). */
     public static java.io.File gameDir() {
-        return net.neoforged.fml.loading.FMLPaths.GAMEDIR.get().toFile();
+        return net.minecraftforge.fml.loading.FMLPaths.GAMEDIR.get().toFile();
     }
 }

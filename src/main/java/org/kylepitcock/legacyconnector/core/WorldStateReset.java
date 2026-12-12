@@ -2,9 +2,9 @@ package org.kylepitcock.legacyconnector.core;
 
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
-import net.neoforged.bus.api.EventPriority;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.fml.loading.FMLEnvironment;
+import net.minecraftforge.eventbus.api.EventPriority;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.fml.loading.FMLEnvironment;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -46,7 +46,7 @@ public final class WorldStateReset {
 
     /** Hooks the stop and logout events. */
     public static void register(IEventBus game) {
-        game.addListener(EventPriority.LOWEST, net.neoforged.neoforge.event.server.ServerStoppedEvent.class, e -> runAll(ON_SERVER_STOPPED));
+        game.addListener(EventPriority.LOWEST, net.minecraftforge.event.server.ServerStoppedEvent.class, e -> runAll(ON_SERVER_STOPPED));
         if (FMLEnvironment.dist.isClient()) ClientHook.register(game);
     }
 
@@ -73,7 +73,7 @@ public final class WorldStateReset {
     /** Client-only event classes stay out of this class's linkage on a server. */
     private static final class ClientHook {
         static void register(IEventBus game) {
-            game.addListener(EventPriority.LOWEST, net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingOut.class, e -> runAll(ON_CLIENT_LOGOUT));
+            game.addListener(EventPriority.LOWEST, net.minecraftforge.client.event.ClientPlayerNetworkEvent.LoggingOut.class, e -> runAll(ON_CLIENT_LOGOUT));
         }
     }
 }

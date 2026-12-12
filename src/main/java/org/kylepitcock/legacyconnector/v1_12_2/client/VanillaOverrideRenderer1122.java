@@ -12,7 +12,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.minecraftforge.client.event.EntityRenderersEvent;
 import org.kylepitcock.legacyconnector.v1_12_2.bridge.ClientRegistrations1122;
 import org.kylepitcock.legacyconnector.v1_12_2.bridge.EntityBridge1122;
 import org.kylepitcock.legacyconnector.v1_12_2.entity.VanillaEntities1122;

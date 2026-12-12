@@ -102,7 +102,7 @@ public class ForgeHooks {
     /** False when a mod stops the entity from changing dimension. */
     public static boolean onTravelToDimension(Entity entity, int dimension) {
         if (entity == null || entity.mcc$modern() == null) return true;
-        var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
+        var server = net.minecraftforge.server.ServerLifecycleHooks.getCurrentServer();
         var level = server == null ? null : legacyconnector.v1_12_2.net.minecraftforge.common.DimensionManager.mcc$level(dimension);
         return level == null || CommonHooks.onTravelToDimension(entity.mcc$modern(), level.dimension());
     }
@@ -360,7 +360,7 @@ public class ForgeHooks {
         var living = mcc$living(entity);
         if (living != null) {
             CommonHooks.onLivingChangeTarget(living, mcc$living(target),
-                    net.neoforged.neoforge.event.entity.living.LivingChangeTargetEvent.LivingTargetType.MOB_TARGET);
+                    net.minecraftforge.event.entity.living.LivingChangeTargetEvent.LivingTargetType.MOB_TARGET);
         }
     }
 
@@ -426,9 +426,9 @@ public class ForgeHooks {
             mcc$bus().post(event);
             return event;
         }
-        var modern = net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.LeftClickBlock(p,
+        var modern = net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(new net.minecraftforge.event.entity.player.PlayerInteractEvent.LeftClickBlock(p,
                 pos(pos), face == null ? net.minecraft.core.Direction.UP : face.mcc$modern(),
-                net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.LeftClickBlock.Action.START));
+                net.minecraftforge.event.entity.player.PlayerInteractEvent.LeftClickBlock.Action.START));
         if (modern.isCanceled()) {
             event.setCanceled(true);
         } else {

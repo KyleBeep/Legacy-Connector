@@ -3,8 +3,8 @@ package org.kylepitcock.legacyconnector.client;
 import java.util.Map;
 import java.util.WeakHashMap;
 import net.minecraft.client.gui.screens.Screen;
-import net.neoforged.neoforge.client.event.ScreenEvent;
-import net.neoforged.neoforge.common.NeoForge;
+import net.minecraftforge.client.event.ScreenEvent;
+import net.minecraftforge.common.MinecraftForge;
 
 /**
  * Legacy games ran a screen's init again when the window was resized, so mods placed their buttons anew. Some modern screens (world

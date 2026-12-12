@@ -182,8 +182,8 @@ public class ForgeEventFactory {
     public static boolean doPlayerHarvestCheck(EntityPlayer player, IBlockState state, boolean success) {
         var p = player(player);
         if (p == null || state == null) return success;
-        var event = new net.neoforged.neoforge.event.entity.player.PlayerEvent.HarvestCheck(p, state(state), p.level(), p.blockPosition(), success);
-        return net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(event).canHarvest();
+        var event = new net.minecraftforge.event.entity.player.PlayerEvent.HarvestCheck(p, state(state), p.level(), p.blockPosition(), success);
+        return net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(event).canHarvest();
     }
 
     /** The burn time mods give the stack (-1: the item's own). */
@@ -213,12 +213,12 @@ public class ForgeEventFactory {
 
     // ---- area F: placement and spawn events
 
-    private static net.neoforged.neoforge.common.util.BlockSnapshot mcc$modernSnapshot(legacyconnector.v1_12_2.net.minecraftforge.common.util.BlockSnapshot snapshot) {
+    private static net.minecraftforge.common.util.BlockSnapshot mcc$modernSnapshot(legacyconnector.v1_12_2.net.minecraftforge.common.util.BlockSnapshot snapshot) {
         if (snapshot == null) return null;
         if (snapshot.mcc$modern != null) return snapshot.mcc$modern;
         var world = snapshot.getWorld();
         var level = world == null ? null : world.mcc$level();
-        return level == null ? null : net.neoforged.neoforge.common.util.BlockSnapshot.create(level.dimension(), level, pos(snapshot.getPos()), snapshot.getFlag());
+        return level == null ? null : net.minecraftforge.common.util.BlockSnapshot.create(level.dimension(), level, pos(snapshot.getPos()), snapshot.getFlag());
     }
 
     /** The placement event for a block a player placed (canceled when a mod canceled the placement). */
@@ -241,7 +241,7 @@ public class ForgeEventFactory {
         var world = first.getWorld();
         var placedAgainst = world == null ? null : world.getBlockState(first.getPos().offset(direction.getOpposite()));
         var event = new legacyconnector.v1_12_2.net.minecraftforge.event.world.BlockEvent.MultiPlaceEvent(blockSnapshots, placedAgainst, player, hand);
-        var modern = new java.util.ArrayList<net.neoforged.neoforge.common.util.BlockSnapshot>();
+        var modern = new java.util.ArrayList<net.minecraftforge.common.util.BlockSnapshot>();
         for (var s : blockSnapshots) {
             var m = mcc$modernSnapshot(s);
             if (m != null) modern.add(m);
@@ -282,9 +282,9 @@ public class ForgeEventFactory {
         if (mob == null || !(level instanceof net.minecraft.world.level.ServerLevelAccessor accessor)) {
             return legacyconnector.v1_12_2.net.minecraftforge.fml.common.eventhandler.Event.Result.DEFAULT;
         }
-        var event = new net.neoforged.neoforge.event.entity.living.MobSpawnEvent.PositionCheck(mob, accessor,
+        var event = new net.minecraftforge.event.entity.living.MobSpawnEvent.PositionCheck(mob, accessor,
                 spawner ? net.minecraft.world.entity.MobSpawnType.SPAWNER : net.minecraft.world.entity.MobSpawnType.NATURAL, null);
-        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(event);
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(event);
         return switch (event.getResult()) {
             case SUCCEED -> legacyconnector.v1_12_2.net.minecraftforge.fml.common.eventhandler.Event.Result.ALLOW;
             case FAIL -> legacyconnector.v1_12_2.net.minecraftforge.fml.common.eventhandler.Event.Result.DENY;
@@ -338,7 +338,7 @@ public class ForgeEventFactory {
         if (mob == null || !(level instanceof net.minecraft.world.level.ServerLevelAccessor accessor)) return false;
         var event = new net.neoforged.neoforge.event.entity.living.FinalizeSpawnEvent(mob, accessor, x, y, z,
                 mcc$difficulty(accessor, mob.blockPosition()), net.minecraft.world.entity.MobSpawnType.NATURAL, null, null);
-        return net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(event).isCanceled();
+        return net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(event).isCanceled();
     }
 
     /** Whether mods force (ALLOW), forbid (DENY) or leave to the mob (DEFAULT) its despawning. */
@@ -348,7 +348,7 @@ public class ForgeEventFactory {
         if (mob == null || !(mob.level() instanceof net.minecraft.server.level.ServerLevel level)) {
             return legacyconnector.v1_12_2.net.minecraftforge.fml.common.eventhandler.Event.Result.DEFAULT;
         }
-        var event = net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.entity.living.MobDespawnEvent(mob, level));
+        var event = net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(new net.neoforged.neoforge.event.entity.living.MobDespawnEvent(mob, level));
         return switch (event.getResult()) {
             case ALLOW -> legacyconnector.v1_12_2.net.minecraftforge.fml.common.eventhandler.Event.Result.ALLOW;
             case DENY -> legacyconnector.v1_12_2.net.minecraftforge.fml.common.eventhandler.Event.Result.DENY;
@@ -447,7 +447,7 @@ public class ForgeEventFactory {
         var event = new net.neoforged.neoforge.event.entity.living.FinalizeSpawnEvent(mob, accessor, x, y, z,
                 mcc$difficulty(accessor, mob.blockPosition()),
                 spawner != null ? net.minecraft.world.entity.MobSpawnType.SPAWNER : net.minecraft.world.entity.MobSpawnType.NATURAL, null, null);
-        return net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(event).isCanceled();
+        return net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(event).isCanceled();
     }
 
     /**

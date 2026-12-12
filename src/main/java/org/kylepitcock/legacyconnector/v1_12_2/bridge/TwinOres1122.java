@@ -97,7 +97,7 @@ public final class TwinOres1122 {
     }
 
     /** An item entity of the stone ore's item appearing where the variant was just mined is the variant's. */
-    private static void onJoin(net.neoforged.neoforge.event.entity.EntityJoinLevelEvent event) {
+    private static void onJoin(net.minecraftforge.event.entity.EntityJoinLevelEvent event) {
         if (REMOVED.isEmpty() || event.loadedFromDisk() || !(event.getEntity() instanceof net.minecraft.world.entity.item.ItemEntity entity)) return;
         var twin = ITEMS.get(entity.getItem().getItem());
         if (!(twin instanceof net.minecraft.world.item.BlockItem item)) return;
@@ -110,7 +110,7 @@ public final class TwinOres1122 {
     public static synchronized void register() {
         if (!listening) {
             listening = true;
-            net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(TwinOres1122::onJoin);
+            net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(TwinOres1122::onJoin);
         }
         var entries = oreEntries();
         for (Block block : BlockBridge1122.modBlocks()) {

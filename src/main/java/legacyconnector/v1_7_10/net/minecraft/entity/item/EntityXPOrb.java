@@ -94,7 +94,7 @@ public class EntityXPOrb extends Entity {
 
     private static java.lang.reflect.Field find() {
         try {
-            return net.neoforged.fml.util.ObfuscationReflectionHelper.findField(ExperienceOrb.class, "value");
+            return net.minecraftforge.fml.util.ObfuscationReflectionHelper.findField(ExperienceOrb.class, "value");
         } catch (RuntimeException e) {
             return null;
         }

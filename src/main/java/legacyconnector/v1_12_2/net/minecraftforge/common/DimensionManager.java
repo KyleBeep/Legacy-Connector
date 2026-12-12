@@ -45,7 +45,7 @@ public class DimensionManager {
     }
 
     public static synchronized Integer[] getIDs() {
-        var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
+        var server = net.minecraftforge.server.ServerLifecycleHooks.getCurrentServer();
         if (server == null) return new Integer[0];
         var loaded = new java.util.TreeSet<Integer>();
         for (var level : server.getAllLevels()) {
@@ -111,7 +111,7 @@ public class DimensionManager {
         Integer known = MODERN_IDS.get(key);
         if (known != null) return known;
         // a stable id across restarts when possible: the levels the server has, in key order
-        var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
+        var server = net.minecraftforge.server.ServerLifecycleHooks.getCurrentServer();
         if (server != null) {
             java.util.List<net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level>> keys = new java.util.ArrayList<>(server.levelKeys());
             keys.sort(java.util.Comparator.comparing(k -> k.location().toString()));
@@ -136,7 +136,7 @@ public class DimensionManager {
 
     /** A loaded modern level, without causing a registered dimension to load. */
     public static net.minecraft.server.level.ServerLevel mcc$loadedLevel(int id) {
-        var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
+        var server = net.minecraftforge.server.ServerLifecycleHooks.getCurrentServer();
         if (server == null) return null;
         if (id == 0) return server.overworld();
         for (var level : server.getAllLevels()) {
@@ -159,7 +159,7 @@ public class DimensionManager {
     public static net.minecraft.server.level.ServerLevel mcc$level(int id) {
         var loaded = mcc$loadedLevel(id);
         if (loaded != null) return loaded;
-        var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
+        var server = net.minecraftforge.server.ServerLifecycleHooks.getCurrentServer();
         if (server == null) return null;
         // a dimension a mod registered while the server runs (Galacticraft's planets, at server start): its world is made on first use
         return org.kylepitcock.legacyconnector.v1_12_2.dimension.RuntimeDimensions1122.getOrCreate(server, id);
@@ -176,7 +176,7 @@ public class DimensionManager {
     }
 
     public static legacyconnector.v1_12_2.net.minecraft.world.WorldServer[] getWorlds() {
-        var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
+        var server = net.minecraftforge.server.ServerLifecycleHooks.getCurrentServer();
         if (server == null) return new legacyconnector.v1_12_2.net.minecraft.world.WorldServer[0];
         java.util.List<legacyconnector.v1_12_2.net.minecraft.world.WorldServer> out = new java.util.ArrayList<>();
         for (var level : server.getAllLevels()) {
@@ -219,7 +219,7 @@ public class DimensionManager {
     }
 
     public static java.io.File getCurrentSaveRootDirectory() {
-        var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
+        var server = net.minecraftforge.server.ServerLifecycleHooks.getCurrentServer();
         return server == null ? null : server.getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT).toFile();
     }
 

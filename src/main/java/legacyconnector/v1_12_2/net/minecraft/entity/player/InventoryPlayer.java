@@ -136,7 +136,7 @@ public class InventoryPlayer implements IInventory {
 
     private static java.lang.reflect.Field mcc$timesChangedField() {
         try {
-            return net.neoforged.fml.util.ObfuscationReflectionHelper.findField(Inventory.class, "timesChanged");
+            return net.minecraftforge.fml.util.ObfuscationReflectionHelper.findField(Inventory.class, "timesChanged");
         } catch (RuntimeException e) {
             return null;
         }

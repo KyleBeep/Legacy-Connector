@@ -119,11 +119,11 @@ public class LegacyHostedScreen extends AbstractContainerScreen<LegacyMenu> {
         }
         // the legacy GUI draws its own slots and knows nothing of the drag: show what each slot will hold, as the modern screen does
         if (held != null && draggedOver.size() > 1) renderDragSplit(graphics);
-        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.client.event.ContainerScreenEvent.Render.Background(this, graphics, mouseX, mouseY));
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(new net.minecraftforge.client.event.ContainerScreenEvent.Render.Background(this, graphics, mouseX, mouseY));
         graphics.pose().pushPose();
         graphics.pose().translate(leftPos, topPos, 0.0F);
         try {
-            net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.client.event.ContainerScreenEvent.Render.Foreground(this, graphics, mouseX, mouseY));
+            net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(new net.minecraftforge.client.event.ContainerScreenEvent.Render.Foreground(this, graphics, mouseX, mouseY));
         } finally {
             graphics.pose().popPose();
         }

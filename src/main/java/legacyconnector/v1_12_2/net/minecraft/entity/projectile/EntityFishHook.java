@@ -115,7 +115,7 @@ public class EntityFishHook extends Entity {
 
     private static java.lang.reflect.Field mcc$stateField() {
         try {
-            return net.neoforged.fml.util.ObfuscationReflectionHelper.findField(net.minecraft.world.entity.projectile.FishingHook.class, "currentState");
+            return net.minecraftforge.fml.util.ObfuscationReflectionHelper.findField(net.minecraft.world.entity.projectile.FishingHook.class, "currentState");
         } catch (RuntimeException e) {
             return null;
         }

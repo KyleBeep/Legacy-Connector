@@ -181,7 +181,7 @@ public final class LiveStacks1122 {
      * thread forgetting the client's stacks while the render thread compared two of them made drawn bows flicker to their standby model.
      */
     public static void flushAll() {
-        flushAll(net.neoforged.fml.util.thread.EffectiveSide.get().isClient() ? CLIENT : SERVER);
+        flushAll(net.minecraftforge.fml.util.thread.EffectiveSide.get().isClient() ? CLIENT : SERVER);
     }
 
     private static void flushAll(Map<Object, Map<Object, Entry>> map) {
@@ -195,7 +195,7 @@ public final class LiveStacks1122 {
     }
 
     /** Flushes each side at the end of each of its level ticks. */
-    public static void register(net.neoforged.bus.api.IEventBus game) {
+    public static void register(net.minecraftforge.eventbus.api.IEventBus game) {
         game.addListener((net.neoforged.neoforge.event.tick.LevelTickEvent.Post e) -> flushAll(e.getLevel().isClientSide() ? CLIENT : SERVER));
     }
 }

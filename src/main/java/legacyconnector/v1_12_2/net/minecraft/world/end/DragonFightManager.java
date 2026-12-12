@@ -198,7 +198,7 @@ public class DragonFightManager {
 
     private static java.lang.reflect.Field mcc$barField() {
         try {
-            return net.neoforged.fml.util.ObfuscationReflectionHelper.findField(net.minecraft.world.level.dimension.end.EndDragonFight.class, "dragonEvent");
+            return net.minecraftforge.fml.util.ObfuscationReflectionHelper.findField(net.minecraft.world.level.dimension.end.EndDragonFight.class, "dragonEvent");
         } catch (RuntimeException e) {
             return null;
         }

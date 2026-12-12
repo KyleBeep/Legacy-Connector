@@ -2,8 +2,8 @@ package org.kylepitcock.legacyconnector.core.problems;
 
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
-import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.event.RegisterCommandsEvent;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.RegisterCommandsEvent;
 
 /**
  * {@code /legacyconnector problems}: the summary of {@link LegacyProblems} in chat. Available to everyone (it only reports). The

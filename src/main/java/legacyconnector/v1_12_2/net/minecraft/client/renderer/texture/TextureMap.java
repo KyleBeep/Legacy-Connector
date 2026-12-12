@@ -14,7 +14,7 @@ import org.kylepitcock.legacyconnector.v1_12_2.client.Sprites1122;
  * (registered sprites become atlas sources, see {@link Sprites1122}); after it is built every sprite held here is synchronized with
  * its modern counterpart. Binding {@link #LOCATION_BLOCKS_TEXTURE} binds the modern block atlas.
  */
-@net.neoforged.api.distmarker.OnlyIn(net.neoforged.api.distmarker.Dist.CLIENT)
+@net.minecraftforge.api.distmarker.OnlyIn(net.minecraftforge.api.distmarker.Dist.CLIENT)
 public class TextureMap extends AbstractTexture implements ITickableTextureObject {
     public static final ResourceLocation LOCATION_MISSING_TEXTURE = new ResourceLocation("missingno");
     public static final ResourceLocation LOCATION_BLOCKS_TEXTURE = new ResourceLocation("textures/atlas/blocks.png");

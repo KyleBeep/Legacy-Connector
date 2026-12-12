@@ -8,8 +8,8 @@ import legacyconnector.v1_7_10.net.minecraft.world.ChunkPosition;
 import legacyconnector.v1_7_10.net.minecraft.world.gen.structure.MapGenStructure;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
-import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.event.CommandEvent;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.CommandEvent;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 

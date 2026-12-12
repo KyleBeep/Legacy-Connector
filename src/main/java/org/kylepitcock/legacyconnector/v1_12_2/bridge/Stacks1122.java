@@ -398,7 +398,7 @@ public final class Stacks1122 {
         var patch = stack.getComponentsPatch();
         if (patch.isEmpty()) return;
         try {
-            var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
+            var server = net.minecraftforge.server.ServerLifecycleHooks.getCurrentServer();
             if (server == null) return;
             var ops = net.minecraft.resources.RegistryOps.create(net.minecraft.nbt.NbtOps.INSTANCE, server.registryAccess());
             var encoded = net.minecraft.core.component.DataComponentPatch.CODEC.encodeStart(ops, patch).result();
@@ -417,7 +417,7 @@ public final class Stacks1122 {
         if (saved == null) return;
         data.remove(COMPONENTS);
         try {
-            var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
+            var server = net.minecraftforge.server.ServerLifecycleHooks.getCurrentServer();
             if (server == null) return;
             var ops = net.minecraft.resources.RegistryOps.create(net.minecraft.nbt.NbtOps.INSTANCE, server.registryAccess());
             net.minecraft.core.component.DataComponentPatch.CODEC.parse(ops, saved).result().ifPresent(out::applyComponents);

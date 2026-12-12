@@ -1,7 +1,7 @@
 package org.kylepitcock.legacyconnector.compat.tinkers;
 
 import java.nio.file.Files;
-import net.neoforged.fml.ModList;
+import net.minecraftforge.fml.ModList;
 
 /**
  * Which 1.21.1 Tinkers' Construct is installed: Modern Foundry (mod id {@code modernfoundry}) or Neo Tinkers' (mod id {@code tconstruct}).

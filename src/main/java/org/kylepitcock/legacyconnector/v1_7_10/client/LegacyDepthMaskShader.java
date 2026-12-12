@@ -5,7 +5,7 @@ import java.io.IOException;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.resources.ResourceLocation;
-import net.neoforged.neoforge.client.event.RegisterShadersEvent;
+import net.minecraftforge.client.event.RegisterShadersEvent;
 
 /** Alpha-tested depth-only GUI primitives need the fixed-function test after texture and vertex color. */
 final class LegacyDepthMaskShader {

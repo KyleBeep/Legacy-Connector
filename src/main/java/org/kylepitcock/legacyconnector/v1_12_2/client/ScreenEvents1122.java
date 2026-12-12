@@ -17,8 +17,8 @@ import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.network.chat.Component;
-import net.neoforged.neoforge.client.event.ScreenEvent;
-import net.neoforged.neoforge.common.NeoForge;
+import net.minecraftforge.client.event.ScreenEvent;
+import net.minecraftforge.common.MinecraftForge;
 import org.kylepitcock.legacyconnector.v1_7_10.client.RenderContext;
 
 /**
@@ -140,7 +140,7 @@ public final class ScreenEvents1122 {
      * LWJGL 2's getEventButton() kept answering the last event after the game's input loop: code drawing its own button asks it from the render tick
      * (Galacticraft's Space Race Manager button on the pause screen). The press or release is kept until the frame after it has been drawn.
      */
-    private static void onButtonForPolling(net.neoforged.neoforge.client.event.InputEvent.MouseButton.Pre e) {
+    private static void onButtonForPolling(net.minecraftforge.client.event.InputEvent.MouseButton.Pre e) {
         legacyconnector.v1_7_10.org.lwjgl.input.Mouse.mcc$setEvent(e.getButton(), e.getAction() != org.lwjgl.glfw.GLFW.GLFW_RELEASE);
         polledButton = true;
     }

@@ -160,7 +160,7 @@ public final class VanillaFlattening {
     }
 
     private static java.nio.file.Path blockTableFile() {
-        return net.neoforged.fml.loading.FMLPaths.GAMEDIR.get().resolve(".legacyconnector").resolve("vanilla-blocks-" + dataVersion() + ".txt");
+        return net.minecraftforge.fml.loading.FMLPaths.GAMEDIR.get().resolve(".legacyconnector").resolve("vanilla-blocks-" + dataVersion() + ".txt");
     }
 
     /**
@@ -354,7 +354,7 @@ public final class VanillaFlattening {
     private static boolean saveHookRegistered;
 
     private static java.nio.file.Path fixedFile() {
-        return net.neoforged.fml.loading.FMLPaths.GAMEDIR.get().resolve(".legacyconnector").resolve("vanilla-items-" + dataVersion() + ".txt");
+        return net.minecraftforge.fml.loading.FMLPaths.GAMEDIR.get().resolve(".legacyconnector").resolve("vanilla-items-" + dataVersion() + ".txt");
     }
 
     private static void loadFixed() {

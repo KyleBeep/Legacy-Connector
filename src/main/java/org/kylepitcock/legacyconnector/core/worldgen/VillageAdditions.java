@@ -59,11 +59,11 @@ public final class VillageAdditions {
         if (!SOURCES.contains(source)) SOURCES.add(source);
         if (!listening) {
             listening = true;
-            net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(VillageAdditions::describe);
+            net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(VillageAdditions::describe);
         }
     }
 
-    private static void describe(net.neoforged.neoforge.event.server.ServerAboutToStartEvent event) {
+    private static void describe(net.minecraftforge.event.server.ServerAboutToStartEvent event) {
         if (!anything()) return;
         if (!org.kylepitcock.legacyconnector.core.LegacyConfig.villageLegacyBuildings()) {
             LOG.info("Legacy village buildings are switched off (villages.legacyBuildings=false)");

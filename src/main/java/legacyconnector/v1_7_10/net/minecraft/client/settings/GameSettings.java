@@ -18,7 +18,7 @@ public class GameSettings {
     public int thirdPersonView;
 
     public static int mcc$get$thirdPersonView(GameSettings s) {
-        if (!net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) return 0;
+        if (!net.minecraftforge.fml.loading.FMLEnvironment.dist.isClient()) return 0;
         try {
             return Client.thirdPersonView();
         } catch (RuntimeException | LinkageError e) {
@@ -27,7 +27,7 @@ public class GameSettings {
     }
 
     public static void mcc$set$thirdPersonView(GameSettings s, int v) {
-        if (!net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) return;
+        if (!net.minecraftforge.fml.loading.FMLEnvironment.dist.isClient()) return;
         try {
             Client.setThirdPersonView(v);
         } catch (RuntimeException | LinkageError ignored) {
@@ -35,7 +35,7 @@ public class GameSettings {
     }
 
     /** Client-only camera access in its own class so a dedicated server never loads {@code CameraType} while verifying {@link GameSettings}. */
-    @net.neoforged.api.distmarker.OnlyIn(net.neoforged.api.distmarker.Dist.CLIENT)
+    @net.minecraftforge.api.distmarker.OnlyIn(net.minecraftforge.api.distmarker.Dist.CLIENT)
     private static final class Client {
         static int thirdPersonView() {
             return switch (modern().getCameraType()) {
@@ -60,7 +60,7 @@ public class GameSettings {
     public float mouseSensitivity;
 
     public static float mcc$get$mouseSensitivity(GameSettings s) {
-        if (!net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) return 0.5F;
+        if (!net.minecraftforge.fml.loading.FMLEnvironment.dist.isClient()) return 0.5F;
         try {
             return modern().sensitivity().get().floatValue();
         } catch (RuntimeException | LinkageError e) {
@@ -69,7 +69,7 @@ public class GameSettings {
     }
 
     public static void mcc$set$mouseSensitivity(GameSettings s, float v) {
-        if (!net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) return;
+        if (!net.minecraftforge.fml.loading.FMLEnvironment.dist.isClient()) return;
         try {
             modern().sensitivity().set((double) v);
         } catch (RuntimeException | LinkageError ignored) {
@@ -81,7 +81,7 @@ public class GameSettings {
     public boolean invertMouse;
 
     public static boolean mcc$get$invertMouse(GameSettings s) {
-        if (!net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) return false;
+        if (!net.minecraftforge.fml.loading.FMLEnvironment.dist.isClient()) return false;
         try {
             return modern().invertYMouse().get();
         } catch (RuntimeException | LinkageError e) {
@@ -90,7 +90,7 @@ public class GameSettings {
     }
 
     public static void mcc$set$invertMouse(GameSettings s, boolean v) {
-        if (!net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) return;
+        if (!net.minecraftforge.fml.loading.FMLEnvironment.dist.isClient()) return;
         try {
             modern().invertYMouse().set(v);
         } catch (RuntimeException | LinkageError ignored) {
@@ -178,12 +178,12 @@ public class GameSettings {
     public legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayer.EnumChatVisibility chatVisibility;
 
     public static legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayer.EnumChatVisibility mcc$get$chatVisibility(GameSettings s) {
-        if (!net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) return legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayer.EnumChatVisibility.FULL;
+        if (!net.minecraftforge.fml.loading.FMLEnvironment.dist.isClient()) return legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayer.EnumChatVisibility.FULL;
         return legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayer.EnumChatVisibility.mcc$of(modern().chatVisibility().get());
     }
 
     public static void mcc$set$chatVisibility(GameSettings s, legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayer.EnumChatVisibility v) {
-        if (v != null && net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) modern().chatVisibility().set(v.mcc$modern());
+        if (v != null && net.minecraftforge.fml.loading.FMLEnvironment.dist.isClient()) modern().chatVisibility().set(v.mcc$modern());
     }
 
     /**

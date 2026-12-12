@@ -10,7 +10,7 @@ public class MouseHelper {
 
     /** Captures the mouse again for playing (no screen open). */
     public void grabMouseCursor() {
-        if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) Client.grabMouseCursor();
+        if (net.minecraftforge.fml.loading.FMLEnvironment.dist.isClient()) Client.grabMouseCursor();
         mcc$resetCursor();
     }
 
@@ -19,12 +19,12 @@ public class MouseHelper {
      * radial, held on the focus key).
      */
     public void ungrabMouseCursor() {
-        if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) Client.ungrabMouseCursor();
+        if (net.minecraftforge.fml.loading.FMLEnvironment.dist.isClient()) Client.ungrabMouseCursor();
         mcc$resetCursor();
     }
 
     public void mouseXYChange() {
-        if (!net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) return;
+        if (!net.minecraftforge.fml.loading.FMLEnvironment.dist.isClient()) return;
         try {
             if (Client.updateFromMouse(this)) {
                 mcc$markConsumed(org.kylepitcock.legacyconnector.v1_7_10.client.ClientEvents1710.currentFrame());
@@ -36,7 +36,7 @@ public class MouseHelper {
     }
 
     /** Client-only Minecraft/MouseHandler access in its own class so a dedicated server never loads {@code Minecraft} while verifying {@link MouseHelper}. */
-    @net.neoforged.api.distmarker.OnlyIn(net.neoforged.api.distmarker.Dist.CLIENT)
+    @net.minecraftforge.api.distmarker.OnlyIn(net.minecraftforge.api.distmarker.Dist.CLIENT)
     private static final class Client {
         static void grabMouseCursor() {
             var mc = net.minecraft.client.Minecraft.getInstance();

@@ -4,8 +4,8 @@ import org.kylepitcock.legacyconnector.core.flags.Flags;
 import legacyconnector.v1_7_10.cpw.mods.fml.common.eventhandler.EventBus;
 import legacyconnector.v1_7_10.cpw.mods.fml.relauncher.Side;
 import legacyconnector.v1_7_10.net.minecraft.server.MinecraftServer;
-import net.neoforged.fml.loading.FMLEnvironment;
-import net.neoforged.neoforge.server.ServerLifecycleHooks;
+import net.minecraftforge.fml.loading.FMLEnvironment;
+import net.minecraftforge.server.ServerLifecycleHooks;
 
 public class FMLCommonHandler {
     private static final FMLCommonHandler INSTANCE = new FMLCommonHandler();
@@ -82,17 +82,17 @@ public class FMLCommonHandler {
 
     /** FML 2.x {@code getMinecraftRootDirectory()}: the game directory the mods keep their config and data in (the layer's run directory). */
     public java.io.File getMinecraftRootDirectory() {
-        return net.neoforged.fml.loading.FMLPaths.GAMEDIR.get().toFile();
+        return net.minecraftforge.fml.loading.FMLPaths.GAMEDIR.get().toFile();
     }
 
     /** The directory that holds the running world's folder (mods append {@code getFolderName()}): saves/ on a client, the game directory on a server. */
     public java.io.File getSavesDirectory() {
-        var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
+        var server = net.minecraftforge.server.ServerLifecycleHooks.getCurrentServer();
         if (server != null) {
             var parent = server.getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT).toAbsolutePath().normalize().getParent();
             if (parent != null) return parent.toFile();
         }
-        return net.neoforged.fml.loading.FMLPaths.GAMEDIR.get().resolve("saves").toFile();
+        return net.minecraftforge.fml.loading.FMLPaths.GAMEDIR.get().resolve("saves").toFile();
     }
 
     /** Crash report sections of mods are not part of the modern crash report: only logged when asked for. */

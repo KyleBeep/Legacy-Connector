@@ -16,7 +16,7 @@ public class SoundSystem {
     }
 
     private static boolean client() {
-        return net.neoforged.fml.loading.FMLEnvironment.dist.isClient();
+        return net.minecraftforge.fml.loading.FMLEnvironment.dist.isClient();
     }
 
     private static URL resource(String filename) {

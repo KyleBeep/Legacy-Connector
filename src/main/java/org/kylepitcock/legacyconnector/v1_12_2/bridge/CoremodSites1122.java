@@ -709,7 +709,7 @@ public final class CoremodSites1122 {
     }
 
     /** Wiring of the places that are an event of the modern game. */
-    public static void register(net.neoforged.bus.api.IEventBus gameBus) {
+    public static void register(net.minecraftforge.eventbus.api.IEventBus gameBus) {
         if (!CoremodSites.any()) return;
         CoremodSites.reportOnStart(gameBus);
         if (ENTITY_TICK.listed()) gameBus.addListener((net.neoforged.neoforge.event.tick.EntityTickEvent.Pre e) -> {

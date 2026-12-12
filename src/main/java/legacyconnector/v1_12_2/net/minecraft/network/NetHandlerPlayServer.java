@@ -28,7 +28,7 @@ public class NetHandlerPlayServer implements legacyconnector.v1_12_2.net.minecra
     public int lastPositionUpdate;
 
     public static int mcc$get$networkTickCount(NetHandlerPlayServer h) {
-        var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
+        var server = net.minecraftforge.server.ServerLifecycleHooks.getCurrentServer();
         return server == null ? 0 : server.getTickCount();
     }
 
@@ -164,6 +164,6 @@ public class NetHandlerPlayServer implements legacyconnector.v1_12_2.net.minecra
      */
     public void update() {
         var p = player == null ? null : player.mcc$serverPlayer();
-        if (p != null && p.connection != null && p instanceof net.neoforged.neoforge.common.util.FakePlayer) p.connection.tick();
+        if (p != null && p.connection != null && p instanceof net.minecraftforge.common.util.FakePlayer) p.connection.tick();
     }
 }

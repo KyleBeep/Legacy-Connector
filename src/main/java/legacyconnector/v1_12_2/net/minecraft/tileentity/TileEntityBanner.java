@@ -143,7 +143,7 @@ public class TileEntityBanner extends TileEntity implements org.kylepitcock.lega
         try {
             net.minecraft.world.level.block.entity.BannerBlockEntity target = mcc$banner;
             var level = target.getLevel();
-            var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
+            var server = net.minecraftforge.server.ServerLifecycleHooks.getCurrentServer();
             net.minecraft.core.HolderLookup.Provider lookup = level != null ? level.registryAccess() : server != null ? server.registryAccess() : null;
             if (lookup == null) return;
             var registry = lookup.lookupOrThrow(net.minecraft.core.registries.Registries.BANNER_PATTERN);

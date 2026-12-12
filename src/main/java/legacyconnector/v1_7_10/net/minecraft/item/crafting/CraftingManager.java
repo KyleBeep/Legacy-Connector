@@ -114,11 +114,11 @@ public class CraftingManager {
      * the client's container holds without a world; vanilla 1.7.10 recipes never read the world).
      */
     private static net.minecraft.world.level.Level mcc$anyLevel() {
-        if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) {
+        if (net.minecraftforge.fml.loading.FMLEnvironment.dist.isClient()) {
             var level = ClientAccess.level();
             if (level != null) return level;
         }
-        var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
+        var server = net.minecraftforge.server.ServerLifecycleHooks.getCurrentServer();
         return server == null ? null : server.overworld();
     }
 

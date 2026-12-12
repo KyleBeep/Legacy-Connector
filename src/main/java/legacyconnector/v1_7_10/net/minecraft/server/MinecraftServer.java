@@ -11,7 +11,7 @@ import legacyconnector.v1_7_10.net.minecraft.util.IChatComponent;
 import legacyconnector.v1_7_10.net.minecraft.world.World;
 import legacyconnector.v1_7_10.net.minecraft.world.WorldServer;
 import net.minecraft.server.level.ServerLevel;
-import net.neoforged.neoforge.server.ServerLifecycleHooks;
+import net.minecraftforge.server.ServerLifecycleHooks;
 import org.kylepitcock.legacyconnector.v1_7_10.bridge.DimensionBridge;
 
 /** View over the running modern server. */
@@ -107,7 +107,7 @@ public class MinecraftServer implements ICommandSender, Runnable {
 
     public java.io.File getFile(String name) {
         // before the server exists (mods asked during preInit, as FML had created the server by then) the game directory is the same folder
-        return new java.io.File(mcc$server == null ? net.neoforged.fml.loading.FMLPaths.GAMEDIR.get().toFile() : mcc$server.getServerDirectory().toAbsolutePath().toFile(), name);
+        return new java.io.File(mcc$server == null ? net.minecraftforge.fml.loading.FMLPaths.GAMEDIR.get().toFile() : mcc$server.getServerDirectory().toAbsolutePath().toFile(), name);
     }
 
     /** The game's directory (the server directory; the client's game directory in single player). */
@@ -158,7 +158,7 @@ public class MinecraftServer implements ICommandSender, Runnable {
 
     public boolean isDedicatedServer() {
         // a mod asking before the server exists (preInit) gets the answer of the distribution it runs on
-        return mcc$server == null ? net.neoforged.fml.loading.FMLEnvironment.dist.isDedicatedServer() : mcc$server.isDedicatedServer();
+        return mcc$server == null ? net.minecraftforge.fml.loading.FMLEnvironment.dist.isDedicatedServer() : mcc$server.isDedicatedServer();
     }
 
     public int getCurrentPlayerCount() {

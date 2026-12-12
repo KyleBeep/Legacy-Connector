@@ -2,7 +2,7 @@ package org.kylepitcock.legacyconnector.compat.groovyscript;
 
 import java.lang.reflect.Field;
 import java.util.List;
-import net.neoforged.fml.ModList;
+import net.minecraftforge.fml.ModList;
 import org.kylepitcock.legacyconnector.compat.jdk.ReflectionCompat;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

@@ -78,7 +78,7 @@ public class LegacyMobLayer1122<T extends LivingEntity, M extends EntityModel<T>
 
     /** Adds the layer to the modern renderer of every vanilla mob that has a 1.12 class. */
     @SuppressWarnings({"unchecked", "rawtypes"})
-    static void addTo(net.neoforged.neoforge.client.event.EntityRenderersEvent.AddLayers event) {
+    static void addTo(net.minecraftforge.client.event.EntityRenderersEvent.AddLayers event) {
         for (EntityType<?> type : BuiltInRegistries.ENTITY_TYPE) {
             if (type == EntityType.PLAYER) continue;
             String name = VanillaEntities1122.mcc$legacyNameOf(type);

@@ -6,8 +6,8 @@ import legacyconnector.v1_7_10.net.minecraftforge.client.event.GuiOpenEvent;
 import legacyconnector.v1_7_10.net.minecraftforge.client.event.GuiScreenEvent;
 import legacyconnector.v1_7_10.net.minecraftforge.common.MinecraftForge;
 import net.minecraft.client.gui.screens.TitleScreen;
-import net.neoforged.neoforge.client.event.ScreenEvent;
-import net.neoforged.neoforge.common.NeoForge;
+import net.minecraftforge.client.event.ScreenEvent;
+import net.minecraftforge.common.MinecraftForge;
 
 /**
  * Feeds screen events to the legacy Forge bus: GuiOpenEvent for the title screen (seen as a {@link GuiMainMenu}), the sound options and

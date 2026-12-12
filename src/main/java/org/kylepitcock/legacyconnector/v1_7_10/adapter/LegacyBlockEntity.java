@@ -200,10 +200,10 @@ public class LegacyBlockEntity extends BlockEntity implements org.kylepitcock.le
     private static synchronized void listenForSaves() {
         if (listening) return;
         listening = true;
-        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.level.LevelEvent.Save e) -> {
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener((net.minecraftforge.event.level.LevelEvent.Save e) -> {
             if (e.getLevel() instanceof net.minecraft.server.level.ServerLevel sl) markChunksUnsaved(sl);
         });
-        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.level.ChunkEvent.Unload e) -> {
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener((net.minecraftforge.event.level.ChunkEvent.Unload e) -> {
             if (e.getChunk() instanceof net.minecraft.world.level.chunk.LevelChunk chunk && !chunk.getLevel().isClientSide) {
                 for (BlockEntity be : chunk.getBlockEntities().values()) {
                     if (be instanceof LegacyBlockEntity host && host.legacy != null) {
@@ -529,7 +529,7 @@ public class LegacyBlockEntity extends BlockEntity implements org.kylepitcock.le
     private static void listenForDescriptions() {
         if (listeningForDescriptions) return;
         listeningForDescriptions = true;
-        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.level.ChunkEvent.Load event) -> {
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener((net.minecraftforge.event.level.ChunkEvent.Load event) -> {
             if (!event.getLevel().isClientSide() || !(event.getChunk() instanceof net.minecraft.world.level.chunk.LevelChunk chunk)) return;
             for (BlockEntity be : new java.util.ArrayList<>(chunk.getBlockEntities().values())) {
                 if (be instanceof LegacyBlockEntity host) host.deliverPendingDescription();

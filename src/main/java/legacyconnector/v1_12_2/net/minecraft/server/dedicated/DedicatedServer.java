@@ -14,7 +14,7 @@ public class DedicatedServer extends legacyconnector.v1_12_2.net.minecraft.serve
     }
 
     private static net.minecraft.server.MinecraftServer mcc$server() {
-        return net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
+        return net.minecraftforge.server.ServerLifecycleHooks.getCurrentServer();
     }
 
     /** {@code server.properties} of the server directory (read once). */
@@ -22,7 +22,7 @@ public class DedicatedServer extends legacyconnector.v1_12_2.net.minecraft.serve
         if (mcc$settings == null) {
             var m = mcc$server();
             // the server directory is the empty path: as a File parent that would mean the file system root
-            java.io.File dir = m == null ? net.neoforged.fml.loading.FMLPaths.GAMEDIR.get().toFile() : m.getServerDirectory().toAbsolutePath().toFile();
+            java.io.File dir = m == null ? net.minecraftforge.fml.loading.FMLPaths.GAMEDIR.get().toFile() : m.getServerDirectory().toAbsolutePath().toFile();
             mcc$settings = new PropertyManager(new java.io.File(dir, "server.properties"));
         }
         return mcc$settings;

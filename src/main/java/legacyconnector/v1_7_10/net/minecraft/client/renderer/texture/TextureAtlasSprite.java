@@ -209,7 +209,7 @@ public class TextureAtlasSprite implements IIcon {
     // ------------------------------------------------------------------ IIcon
 
     private float[] uv() {
-        return net.neoforged.fml.loading.FMLEnvironment.dist.isClient()
+        return net.minecraftforge.fml.loading.FMLEnvironment.dist.isClient()
                 ? AtlasUV.of(org.kylepitcock.legacyconnector.v1_7_10.client.DeepSprites.sprite(iconName)) : null;
     }
 

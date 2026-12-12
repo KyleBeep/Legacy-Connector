@@ -4,7 +4,7 @@ import java.lang.reflect.Method;
 import legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntity;
 import legacyconnector.v1_7_10.net.minecraftforge.common.util.ForgeDirection;
 import net.minecraft.core.Direction;
-import net.neoforged.neoforge.energy.IEnergyStorage;
+import net.minecraftforge.energy.IEnergyStorage;
 import org.kylepitcock.legacyconnector.api.internal.EnergyRates;
 import org.kylepitcock.legacyconnector.core.LegacyConfig;
 

@@ -104,7 +104,7 @@ public class LegacyBiomeSource1122 extends BiomeSource {
     private BiomeProvider provider() {
         BiomeProvider p = provider;
         if (p == null) {
-            var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
+            var server = net.minecraftforge.server.ServerLifecycleHooks.getCurrentServer();
             var level = server == null ? null : Dimensions1122.level(server, dimension);
             if (level == null) return null;
             try {

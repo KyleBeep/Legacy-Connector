@@ -177,7 +177,7 @@ public final class CraftingStations {
         return PACKAGES.computeIfAbsent(pkg, p -> {
             List<String> out = new ArrayList<>();
             try {
-                for (var info : net.neoforged.fml.ModList.get().getModFiles()) {
+                for (var info : net.minecraftforge.fml.ModList.get().getModFiles()) {
                     java.nio.file.Path dir = info.getFile().findResource(p.replace('.', '/'));
                     if (!java.nio.file.Files.isDirectory(dir)) continue;
                     try (var files = java.nio.file.Files.list(dir)) {
@@ -358,7 +358,7 @@ public final class CraftingStations {
 
     private static byte[] modFileBytes(String path) {
         try {
-            for (var info : net.neoforged.fml.ModList.get().getModFiles()) {
+            for (var info : net.minecraftforge.fml.ModList.get().getModFiles()) {
                 java.nio.file.Path p = info.getFile().findResource(path);
                 if (java.nio.file.Files.isRegularFile(p)) {
                     fromModFiles++;

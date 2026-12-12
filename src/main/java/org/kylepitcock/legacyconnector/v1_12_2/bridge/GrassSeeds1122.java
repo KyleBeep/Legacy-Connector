@@ -28,7 +28,7 @@ public final class GrassSeeds1122 {
         SEEDS.add(new Seed(seed.copy(), weight));
         if (!listening) {
             listening = true;
-            net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(BlockDropsEvent.class, GrassSeeds1122::onDrops);
+            net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(BlockDropsEvent.class, GrassSeeds1122::onDrops);
         }
     }
 

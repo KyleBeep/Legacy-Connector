@@ -2,8 +2,8 @@ package org.kylepitcock.legacyconnector.v1_7_10.client;
 
 import net.minecraft.client.model.VillagerModel;
 import net.minecraft.world.entity.npc.Villager;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.client.event.RenderLivingEvent;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.client.event.RenderLivingEvent;
 import org.kylepitcock.legacyconnector.v1_7_10.bridge.VillagerBridge;
 
 /**

@@ -41,7 +41,7 @@ public class EntityZombieVillager extends EntityZombie {
 
     private static java.lang.reflect.Method mcc$startConvertingMethod() {
         try {
-            return net.neoforged.fml.util.ObfuscationReflectionHelper.findMethod(
+            return net.minecraftforge.fml.util.ObfuscationReflectionHelper.findMethod(
                     net.minecraft.world.entity.monster.ZombieVillager.class, "startConverting", java.util.UUID.class, int.class);
         } catch (RuntimeException e) {
             return null;
@@ -50,7 +50,7 @@ public class EntityZombieVillager extends EntityZombie {
 
     private static java.lang.reflect.Field mcc$starterField() {
         try {
-            return net.neoforged.fml.util.ObfuscationReflectionHelper.findField(net.minecraft.world.entity.monster.ZombieVillager.class, "conversionStarter");
+            return net.minecraftforge.fml.util.ObfuscationReflectionHelper.findField(net.minecraft.world.entity.monster.ZombieVillager.class, "conversionStarter");
         } catch (RuntimeException e) {
             return null;
         }

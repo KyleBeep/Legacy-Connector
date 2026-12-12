@@ -18,7 +18,7 @@ import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.repository.Pack;
 import net.minecraft.server.packs.repository.PackSource;
 import net.minecraft.server.packs.resources.IoSupplier;
-import net.neoforged.neoforge.event.AddPackFindersEvent;
+import net.minecraftforge.event.AddPackFindersEvent;
 
 /** Serves runtime resource packs registered by 1.12 mods through the normal modern resource stack. */
 public final class LegacyRuntimePacks1122 extends AbstractPackResources {

@@ -356,7 +356,7 @@ public class EntityPlayerMP extends EntityPlayer implements legacyconnector.v1_1
         var sp = mcc$serverPlayer();
         net.minecraft.world.phys.Vec3 v = null;
         try {
-            if (sp != null) v = net.neoforged.fml.util.ObfuscationReflectionHelper.getPrivateValue(net.minecraft.server.level.ServerPlayer.class, sp, "enteredNetherPosition");
+            if (sp != null) v = net.minecraftforge.fml.util.ObfuscationReflectionHelper.getPrivateValue(net.minecraft.server.level.ServerPlayer.class, sp, "enteredNetherPosition");
         } catch (RuntimeException e) {
             v = null;
         }

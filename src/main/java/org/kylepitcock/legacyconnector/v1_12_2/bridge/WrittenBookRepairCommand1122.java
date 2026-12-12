@@ -5,14 +5,14 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.CustomData;
-import net.neoforged.neoforge.event.RegisterCommandsEvent;
+import net.minecraftforge.event.RegisterCommandsEvent;
 
 /** Explicit, reversible recovery for a held book whose legacy data was kept. */
 public final class WrittenBookRepairCommand1122 {
     private static final String MARKER = "legacyconnector:repaired_written_book";
     private WrittenBookRepairCommand1122() {}
 
-    public static void register(net.neoforged.bus.api.IEventBus bus) {
+    public static void register(net.minecraftforge.eventbus.api.IEventBus bus) {
         bus.addListener((RegisterCommandsEvent e) -> e.getDispatcher().register(Commands.literal("legacyconnector")
                 .then(Commands.literal("book")
                         .then(Commands.literal("repair").executes(c -> run(c.getSource(), false)))

@@ -34,7 +34,7 @@ public class MapStorage {
 
     private static DimensionDataStorage serverStorage(ISaveHandler handler) {
         if (handler == null) return null;
-        var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
+        var server = net.minecraftforge.server.ServerLifecycleHooks.getCurrentServer();
         var overworld = server == null ? null : server.overworld();
         if (overworld == null) return null;
         // only the save handler of the server's world (a client world's handler points nowhere)

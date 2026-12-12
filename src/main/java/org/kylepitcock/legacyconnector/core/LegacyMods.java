@@ -56,7 +56,7 @@ public final class LegacyMods {
     }
 
     static synchronized void add(LegacyModRecord mod) {
-        if (mod.flag("clientSideOnly") && net.neoforged.fml.loading.FMLEnvironment.dist.isDedicatedServer()) {
+        if (mod.flag("clientSideOnly") && net.minecraftforge.fml.loading.FMLEnvironment.dist.isDedicatedServer()) {
             org.apache.logging.log4j.LogManager.getLogger("LegacyConnector").info("Skipping the client-only legacy mod {} on a dedicated server", mod.legacyId);
             return;
         }
@@ -329,7 +329,7 @@ public final class LegacyMods {
      */
     public static synchronized boolean sharedWithModernMod(String id) {
         try {
-            var list = net.neoforged.fml.ModList.get();
+            var list = net.minecraftforge.fml.ModList.get();
             if (list == null || !list.isLoaded(id)) return false;
         } catch (RuntimeException | LinkageError e) {
             return false;

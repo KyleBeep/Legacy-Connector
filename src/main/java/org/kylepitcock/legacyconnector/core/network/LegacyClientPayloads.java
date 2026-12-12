@@ -3,7 +3,7 @@ package org.kylepitcock.legacyconnector.core.network;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.neoforged.fml.loading.FMLEnvironment;
+import net.minecraftforge.fml.loading.FMLEnvironment;
 
 /** Serverbound legacy packets use the current client connection, if there is one. */
 public final class LegacyClientPayloads {

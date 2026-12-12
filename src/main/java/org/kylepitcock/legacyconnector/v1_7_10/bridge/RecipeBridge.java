@@ -404,7 +404,7 @@ public final class RecipeBridge {
     public static Replacement replacementOf(Object source) {
         ResourceLocation id = idOf.get(source);
         if (id == null) return null;
-        var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
+        var server = net.minecraftforge.server.ServerLifecycleHooks.getCurrentServer();
         if (server == null) return null;
         var manager = server.getRecipeManager();
         if (replacementsOwner != manager) {

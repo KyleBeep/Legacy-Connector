@@ -16,11 +16,11 @@ public enum KeyModifier {
     }
 
     /** NeoForge's modifier of the same name; resolved on use, because that class is client-only and a dedicated server may still load this one (a mod's key tracker). */
-    public net.neoforged.neoforge.client.settings.KeyModifier mcc$modern() {
-        return net.neoforged.neoforge.client.settings.KeyModifier.valueOf(name());
+    public net.minecraftforge.client.settings.KeyModifier mcc$modern() {
+        return net.minecraftforge.client.settings.KeyModifier.valueOf(name());
     }
 
-    public static KeyModifier mcc$of(net.neoforged.neoforge.client.settings.KeyModifier modern) {
+    public static KeyModifier mcc$of(net.minecraftforge.client.settings.KeyModifier modern) {
         for (KeyModifier k : values()) if (k.name().equals(modern.name())) return k;
         return NONE;
     }

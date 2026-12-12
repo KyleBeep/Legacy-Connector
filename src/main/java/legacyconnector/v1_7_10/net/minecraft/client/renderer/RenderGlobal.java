@@ -112,7 +112,7 @@ public class RenderGlobal {
 
         private static java.lang.reflect.Field find() {
             try {
-                return net.neoforged.fml.util.ObfuscationReflectionHelper.findField(net.minecraft.client.renderer.LevelRenderer.class, "ticks");
+                return net.minecraftforge.fml.util.ObfuscationReflectionHelper.findField(net.minecraft.client.renderer.LevelRenderer.class, "ticks");
             } catch (RuntimeException e) {
                 return null;
             }

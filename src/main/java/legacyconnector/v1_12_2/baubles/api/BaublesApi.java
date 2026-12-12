@@ -11,7 +11,7 @@ import org.kylepitcock.legacyconnector.compat.curios.CuriosBaubles1122;
 public class BaublesApi {
     /** Without Curios the bridge class cannot link: no Baubles slots (callers get null, as with a Baubles-less player). */
     private static boolean curios() {
-        return net.neoforged.fml.ModList.get().isLoaded("curios");
+        return net.minecraftforge.fml.ModList.get().isLoaded("curios");
     }
 
     public static IBaublesItemHandler getBaublesHandler(EntityPlayer player) {

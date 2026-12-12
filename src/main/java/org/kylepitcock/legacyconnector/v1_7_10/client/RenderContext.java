@@ -2035,7 +2035,7 @@ public final class RenderContext {
 
     private static java.lang.reflect.Field outlineSourceField() {
         try {
-            return net.neoforged.fml.util.ObfuscationReflectionHelper.findField(net.minecraft.client.renderer.OutlineBufferSource.class, "bufferSource");
+            return net.minecraftforge.fml.util.ObfuscationReflectionHelper.findField(net.minecraft.client.renderer.OutlineBufferSource.class, "bufferSource");
         } catch (RuntimeException e) {
             return null;
         }

@@ -5,8 +5,8 @@ import legacyconnector.v1_12_2.net.minecraftforge.client.event.TextureStitchEven
 import legacyconnector.v1_12_2.net.minecraftforge.common.MinecraftForge;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.server.packs.PackType;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.TextureAtlasStitchedEvent;
 import org.kylepitcock.legacyconnector.core.LegacyMods;
 import org.kylepitcock.legacyconnector.core.pack.GeneratedPack;
@@ -89,7 +89,7 @@ public final class Client1122 {
             }
         });
         modBus.addListener(Client1122::onRegisterRenderers);
-        modBus.addListener((net.neoforged.neoforge.client.event.RegisterDimensionSpecialEffectsEvent e) ->
+        modBus.addListener((net.minecraftforge.client.event.RegisterDimensionSpecialEffectsEvent e) ->
                 e.register(org.kylepitcock.legacyconnector.v1_12_2.dimension.Dimensions1122.EFFECTS, new LegacyDimensionEffects1122()));
         // layers mods add to the legacy player renderers run on the modern ones
         modBus.addListener((EntityRenderersEvent.AddLayers e) -> {
@@ -97,10 +97,10 @@ public final class Client1122 {
             // and those added to vanilla mobs' renderers on the modern mob renderers
             if (present()) LegacyMobLayer1122.addTo(e);
         });
-        modBus.addListener((net.neoforged.neoforge.client.event.RegisterColorHandlersEvent.Block e) -> {
+        modBus.addListener((net.minecraftforge.client.event.RegisterColorHandlersEvent.Block e) -> {
             if (present()) Colors1122.onBlockColors(e);
         });
-        modBus.addListener((net.neoforged.neoforge.client.event.RegisterColorHandlersEvent.Item e) -> {
+        modBus.addListener((net.minecraftforge.client.event.RegisterColorHandlersEvent.Item e) -> {
             if (present()) Colors1122.onItemColors(e);
             if (present()) Fluids1122.onItemColors(e);
         });
@@ -112,7 +112,7 @@ public final class Client1122 {
         // items whose model is built in (a mod's TileEntityItemStackRenderer or registerTESRItemStack): drawn by the legacy renderer
         modBus.addListener((net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent e) -> {
             if (!present()) return;
-            var ext = new net.neoforged.neoforge.client.extensions.common.IClientItemExtensions() {
+            var ext = new net.minecraftforge.client.extensions.common.IClientItemExtensions() {
                 private LegacyItemStackRenderer1122 renderer;
 
                 @Override
@@ -126,15 +126,15 @@ public final class Client1122 {
                 if (!variants.isEmpty()) e.registerItem(ext, variants.toArray(new net.minecraft.world.item.Item[0]));
             }
         });
-        modBus.addListener((net.neoforged.fml.event.lifecycle.FMLClientSetupEvent e) -> e.enqueueWork(() -> {
+        modBus.addListener((net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent e) -> e.enqueueWork(() -> {
             if (present()) Fluids1122.setRenderLayers();
         }));
         modBus.addListener(Client1122::onModifyBaking);
         // the models of states beyond the metadata are blockstate variants baked on their own (rotation with uvlock)
-        modBus.addListener((net.neoforged.neoforge.client.event.ModelEvent.RegisterGeometryLoaders e) ->
+        modBus.addListener((net.minecraftforge.client.event.ModelEvent.RegisterGeometryLoaders e) ->
                 e.register(VariantModel1122.ID, VariantModel1122.Loader.INSTANCE));
         // model predicates of mod items (Item.addPropertyOverride)
-        modBus.addListener((net.neoforged.fml.event.lifecycle.FMLClientSetupEvent e) -> e.enqueueWork(() -> {
+        modBus.addListener((net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent e) -> e.enqueueWork(() -> {
             if (present()) ItemProperties1122.register();
         }));
         // status icons of mod potions (the modern effect sprites do not exist for them)
@@ -142,7 +142,7 @@ public final class Client1122 {
             if (present()) EffectIcons1122.register(e);
         });
         // plain model locations mods asked ModelLoaderRegistry for are baked as standalone models
-        modBus.addListener((net.neoforged.neoforge.client.event.ModelEvent.RegisterAdditional e) -> {
+        modBus.addListener((net.minecraftforge.client.event.ModelEvent.RegisterAdditional e) -> {
             if (!present()) return;
             for (var model : org.kylepitcock.legacyconnector.v1_12_2.Assets1122.collidingItemModels().values()) {
                 e.register(net.minecraft.client.resources.model.ModelResourceLocation.standalone(model));
@@ -172,12 +172,12 @@ public final class Client1122 {
         modBus.addListener(ClientEvents1122::onSoundEngineLoad);
         ClientCommands1122.register();
         // 1.12 told its resource reload listeners again after every resource reload
-        modBus.addListener((net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent e) -> e.registerReloadListener(
+        modBus.addListener((net.minecraftforge.client.event.RegisterClientReloadListenersEvent e) -> e.registerReloadListener(
                 (net.minecraft.server.packs.resources.ResourceManagerReloadListener) manager -> {
                     if (legacyconnector.v1_12_2.net.minecraft.client.Minecraft.getMinecraft().getResourceManager()
                             instanceof legacyconnector.v1_12_2.net.minecraft.client.resources.SimpleReloadableResourceManager m) m.mcc$reloaded();
                 }));
-        modBus.addListener((net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent e) -> {
+        modBus.addListener((net.minecraftforge.client.event.RegisterKeyMappingsEvent e) -> {
             for (Object key : legacyconnector.v1_12_2.net.minecraft.client.settings.KeyBinding.mcc$modernMappings()) {
                 try {
                     e.register((net.minecraft.client.KeyMapping) key);
@@ -189,7 +189,7 @@ public final class Client1122 {
     }
 
     /** ModelBakeEvent: mods look up and replace baked models by legacy location. */
-    private static void onModifyBaking(net.neoforged.neoforge.client.event.ModelEvent.ModifyBakingResult event) {
+    private static void onModifyBaking(net.minecraftforge.client.event.ModelEvent.ModifyBakingResult event) {
         if (!present()) return;
         Models1122.invalidate();
         CustomModels1122.setBaking(event.getModels());

@@ -17,7 +17,7 @@ import net.neoforged.neoforge.capabilities.Capabilities;
 public final class ModernItems1122 {
     private ModernItems1122() {}
 
-    public static net.neoforged.neoforge.items.IItemHandler modern(BlockEntity be, EnumFacing side) {
+    public static net.minecraftforge.items.IItemHandler modern(BlockEntity be, EnumFacing side) {
         Level level = be.getLevel();
         if (level == null || be.isRemoved()) return null;
         return level.getCapability(Capabilities.ItemHandler.BLOCK, be.getBlockPos(), side == null ? null : side.mcc$modern());
@@ -38,9 +38,9 @@ public final class ModernItems1122 {
     }
 
     private record Legacy(BlockEntity be, EnumFacing side) implements IItemHandler {
-        private net.neoforged.neoforge.items.IItemHandler live() {
+        private net.minecraftforge.items.IItemHandler live() {
             var h = modern(be, side);
-            return h == null ? new net.neoforged.neoforge.items.ItemStackHandler(0) : h;
+            return h == null ? new net.minecraftforge.items.ItemStackHandler(0) : h;
         }
 
         @Override

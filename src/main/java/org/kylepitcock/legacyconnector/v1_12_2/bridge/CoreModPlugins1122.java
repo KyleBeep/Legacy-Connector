@@ -16,7 +16,7 @@ import java.util.Set;
 import legacyconnector.v1_12_2.net.minecraftforge.fml.common.DummyModContainer;
 import legacyconnector.v1_12_2.net.minecraftforge.fml.common.Loader;
 import legacyconnector.v1_12_2.net.minecraftforge.fml.common.ModContainer;
-import net.neoforged.fml.loading.FMLPaths;
+import net.minecraftforge.fml.loading.FMLPaths;
 import org.kylepitcock.legacyconnector.compat.jdk.ResourceCompat;
 import org.kylepitcock.legacyconnector.core.LegacyMods;
 import org.slf4j.Logger;

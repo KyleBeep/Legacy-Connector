@@ -103,7 +103,7 @@ public class TextureAtlasSprite {
 
     private void ensure() {
         // a dedicated server has no atlas: the sprite keeps whatever the mod set on it
-        if (!mcc$pinned && mcc$modern == null && maxU == 0.0F && maxV == 0.0F && net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) {
+        if (!mcc$pinned && mcc$modern == null && maxU == 0.0F && maxV == 0.0F && net.minecraftforge.fml.loading.FMLEnvironment.dist.isClient()) {
             Client.lookUp(this);
         }
     }
@@ -334,7 +334,7 @@ public class TextureAtlasSprite {
     }
 
     /** Everything that touches the modern atlas: in a class of its own, so the sprite verifies and loads on a dedicated server. */
-    @net.neoforged.api.distmarker.OnlyIn(net.neoforged.api.distmarker.Dist.CLIENT)
+    @net.minecraftforge.api.distmarker.OnlyIn(net.minecraftforge.api.distmarker.Dist.CLIENT)
     private static final class Client {
         static void sync(TextureAtlasSprite self, net.minecraft.client.renderer.texture.TextureAtlasSprite modern) {
             if (modern == null) return;

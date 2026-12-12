@@ -39,7 +39,7 @@ public class WorldServer extends World implements legacyconnector.v1_12_2.net.mi
 
     private static legacyconnector.v1_12_2.net.minecraft.world.storage.loot.LootTableManager newLootTable() {
         var m = legacyconnector.v1_12_2.net.minecraft.world.storage.loot.LootTableManager.mcc$of(
-                net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer());
+                net.minecraftforge.server.ServerLifecycleHooks.getCurrentServer());
         return m != null ? m : new legacyconnector.v1_12_2.net.minecraft.world.storage.loot.LootTableManager(null);
     }
 

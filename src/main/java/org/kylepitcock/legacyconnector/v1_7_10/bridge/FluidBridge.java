@@ -25,13 +25,13 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
-import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
-import net.neoforged.neoforge.common.NeoForgeMod;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.FluidType;
-import net.neoforged.neoforge.fluids.capability.IFluidHandlerItem;
-import net.neoforged.neoforge.fluids.capability.templates.FluidHandlerItemStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
+import net.minecraftforge.client.extensions.common.IClientFluidTypeExtensions;
+import net.minecraftforge.common.ForgeMod;
+import net.minecraftforge.fluids.FluidStack;
+import net.minecraftforge.fluids.FluidType;
+import net.minecraftforge.fluids.capability.IFluidHandlerItem;
+import net.minecraftforge.fluids.capability.templates.FluidHandlerItemStack;
+import net.minecraftforge.fluids.capability.IFluidHandler.FluidAction;
 import org.kylepitcock.legacyconnector.core.Ids;
 import org.kylepitcock.legacyconnector.core.registry.LegacyRegistrar;
 import org.slf4j.Logger;
@@ -217,9 +217,9 @@ public final class FluidBridge {
         }
 
         private legacyconnector.v1_7_10.net.minecraft.util.IIcon icon(boolean still) {
-            if (!net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) return null;
+            if (!net.minecraftforge.fml.loading.FMLEnvironment.dist.isClient()) return null;
             try {
-                var ext = net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions.of(modern);
+                var ext = net.minecraftforge.client.extensions.common.IClientFluidTypeExtensions.of(modern);
                 ResourceLocation tex = still ? ext.getStillTexture() : ext.getFlowingTexture();
                 return tex == null ? null : legacyconnector.v1_7_10.net.minecraft.client.renderer.texture.TextureAtlasSprite.makeAtlasSprite(tex.toString());
             } catch (RuntimeException | LinkageError e) {
@@ -229,9 +229,9 @@ public final class FluidBridge {
 
         @Override
         public int getColor() {
-            if (!net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) return 0xFFFFFF;
+            if (!net.minecraftforge.fml.loading.FMLEnvironment.dist.isClient()) return 0xFFFFFF;
             try {
-                return net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions.of(modern).getTintColor() & 0xFFFFFF;
+                return net.minecraftforge.client.extensions.common.IClientFluidTypeExtensions.of(modern).getTintColor() & 0xFFFFFF;
             } catch (RuntimeException | LinkageError e) {
                 return 0xFFFFFF;
             }
@@ -256,7 +256,7 @@ public final class FluidBridge {
      * item with a NeoForge fluid handler) answer through their capability instead, so a legacy tank (Traincraft's tankers, BuildCraft's
      * tanks) fills from and into them as it does from a bucket a legacy mod registered. Legacy fluid-container items are left to the registry.
      */
-    private static net.neoforged.neoforge.fluids.capability.IFluidHandlerItem containerHandler(legacyconnector.v1_7_10.net.minecraft.item.ItemStack container) {
+    private static net.minecraftforge.fluids.capability.IFluidHandlerItem containerHandler(legacyconnector.v1_7_10.net.minecraft.item.ItemStack container) {
         if (container == null || container.getItem() == null || container.getItem() instanceof IFluidContainerItem) return null;
         var modern = container.mcc$modern();
         if (modern == null || modern.isEmpty()) return null;
@@ -290,7 +290,7 @@ public final class FluidBridge {
         if (handler == null || modern.isEmpty() || handler.getTanks() < 1) return null;
         int capacity = handler.getTankCapacity(0);
         if (capacity <= 0 || modern.getAmount() < capacity) return null;
-        if (handler.fill(modern.copyWithAmount(capacity), net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE) != capacity) return null;
+        if (handler.fill(modern.copyWithAmount(capacity), net.minecraftforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE) != capacity) return null;
         return legacyconnector.v1_7_10.net.minecraft.item.ItemStack.mcc$wrap(handler.getContainer());
     }
 
@@ -299,7 +299,7 @@ public final class FluidBridge {
         var handler = containerHandler(container);
         if (handler == null || handler.getTanks() < 1) return null;
         var held = handler.getFluidInTank(0);
-        if (held.isEmpty() || handler.drain(held, net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE).isEmpty()) return null;
+        if (held.isEmpty() || handler.drain(held, net.minecraftforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE).isEmpty()) return null;
         var rest = handler.getContainer();
         return rest.isEmpty() ? null : legacyconnector.v1_7_10.net.minecraft.item.ItemStack.mcc$wrap(rest);
     }
@@ -319,7 +319,7 @@ public final class FluidBridge {
     }
 
     /** The NeoForge fluid handler of a legacy Forge {@code IFluidHandler} tile entity seen from {@code side} (public API adapter), or null. */
-    public static net.neoforged.neoforge.fluids.capability.IFluidHandler forTile(Object legacy, Direction side) {
+    public static net.minecraftforge.fluids.capability.IFluidHandler forTile(Object legacy, Direction side) {
         var liquids = org.kylepitcock.legacyconnector.v1_6_4.bridge.Liquids164.forTile(legacy, side);   // 1.5.2 / 1.6.4 ITankContainer
         if (liquids != null) return liquids;
         var early = org.kylepitcock.legacyconnector.v1_6_4.bridge.Liquids125.forTile(legacy, side);   // 1.2.x ILiquidContainer
@@ -333,7 +333,7 @@ public final class FluidBridge {
     }
 
     /** A tile that is itself a Forge {@code IFluidTank} (and no IFluidHandler): one tank, every side. */
-    private record TankHandler(legacyconnector.v1_7_10.net.minecraftforge.fluids.IFluidTank tank) implements net.neoforged.neoforge.fluids.capability.IFluidHandler {
+    private record TankHandler(legacyconnector.v1_7_10.net.minecraftforge.fluids.IFluidTank tank) implements net.minecraftforge.fluids.capability.IFluidHandler {
         @Override
         public int getTanks() {
             return 1;
@@ -374,7 +374,7 @@ public final class FluidBridge {
         }
     }
 
-    private record TileHandler(IFluidHandler tile, ForgeDirection from) implements net.neoforged.neoforge.fluids.capability.IFluidHandler {
+    private record TileHandler(IFluidHandler tile, ForgeDirection from) implements net.minecraftforge.fluids.capability.IFluidHandler {
         @Override
         public int getTanks() {
             FluidTankInfo[] info = tile.getTankInfo(from);

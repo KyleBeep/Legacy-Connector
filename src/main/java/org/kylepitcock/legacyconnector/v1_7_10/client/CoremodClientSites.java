@@ -2,11 +2,11 @@ package org.kylepitcock.legacyconnector.v1_7_10.client;
 
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.player.LocalPlayer;
-import net.neoforged.bus.api.IEventBus;
+import net.minecraftforge.eventbus.api.IEventBus;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
-import net.neoforged.neoforge.client.event.InputEvent;
-import net.neoforged.neoforge.client.event.MovementInputUpdateEvent;
-import net.neoforged.neoforge.client.event.ScreenEvent;
+import net.minecraftforge.client.event.InputEvent;
+import net.minecraftforge.client.event.MovementInputUpdateEvent;
+import net.minecraftforge.client.event.ScreenEvent;
 import org.kylepitcock.legacyconnector.v1_7_10.bridge.CoremodSites;
 import org.kylepitcock.legacyconnector.v1_7_10.bridge.EntityBridge;
 
@@ -32,7 +32,7 @@ public final class CoremodClientSites {
                 }
             });
         }
-        if (CoremodSites.Client.FIRST_PERSON_ARM.listed()) gameBus.addListener(net.neoforged.bus.api.EventPriority.LOW, CoremodClientSites::onRenderArm);
+        if (CoremodSites.Client.FIRST_PERSON_ARM.listed()) gameBus.addListener(net.minecraftforge.eventbus.api.EventPriority.LOW, CoremodClientSites::onRenderArm);
         if (CoremodSites.Client.GAME_STARTED.listed()) {
             gameBus.addListener((ClientTickEvent.Post e) -> {
                 // 1.7.10's startGame, last thing: the first tick on which the mods' classes can be called
@@ -52,7 +52,7 @@ public final class CoremodClientSites {
     }
 
     /** {@link CoremodSites.Client#FIRST_PERSON_ARM}: the main arm of the local player, drawn by the hook in the legacy render context at the arm's pose. */
-    private static void onRenderArm(net.neoforged.neoforge.client.event.RenderArmEvent e) {
+    private static void onRenderArm(net.minecraftforge.client.event.RenderArmEvent e) {
         var player = e.getPlayer();
         if (e.isCanceled() || handFailures > 5 || player != net.minecraft.client.Minecraft.getInstance().player || e.getArm() != player.getMainArm()
                 || !CoremodSites.Client.FIRST_PERSON_ARM.active()) return;
@@ -89,7 +89,7 @@ public final class CoremodClientSites {
     }
 
     /** The world-space places drawn from {@code RenderLevelStageEvent}: hooks that ran at the start of the particle pass. */
-    public static void worldStage(net.neoforged.neoforge.client.event.RenderLevelStageEvent e) {
+    public static void worldStage(net.minecraftforge.client.event.RenderLevelStageEvent e) {
         if (!CoremodSites.Client.BEFORE_PARTICLES.active() || handFailures > 5) return;
         var buffers = net.minecraft.client.Minecraft.getInstance().renderBuffers().bufferSource();
         var pose = new com.mojang.blaze3d.vertex.PoseStack();
@@ -154,7 +154,7 @@ public final class CoremodClientSites {
         }
     }
 
-    private static void onFogColor(net.neoforged.neoforge.client.event.ViewportEvent.ComputeFogColor e) {
+    private static void onFogColor(net.minecraftforge.client.event.ViewportEvent.ComputeFogColor e) {
         net.minecraft.world.level.Level level = net.minecraft.client.Minecraft.getInstance().level;
         if (level == null) return;
         net.minecraft.world.phys.Vec3 fog = CoremodSites.Client.colorHook(CoremodSites.Client.FOG_COLOR_HOOK, level);
@@ -168,7 +168,7 @@ public final class CoremodClientSites {
     private static int cameraFailures;
 
     /** {@link CoremodSites.Client#CAMERA_END}: the rotations the hook draws are taken as roll, yaw and pitch of the camera. */
-    private static void onCameraAngles(net.neoforged.neoforge.client.event.ViewportEvent.ComputeCameraAngles e) {
+    private static void onCameraAngles(net.minecraftforge.client.event.ViewportEvent.ComputeCameraAngles e) {
         if (!CoremodSites.Client.CAMERA_END.active() || cameraFailures > 5 || e.getCamera().getEntity() != net.minecraft.client.Minecraft.getInstance().player) return;
         com.mojang.blaze3d.vertex.PoseStack scratch = new com.mojang.blaze3d.vertex.PoseStack();
         RenderContext.beginWorld(scratch, null, 0, net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY);

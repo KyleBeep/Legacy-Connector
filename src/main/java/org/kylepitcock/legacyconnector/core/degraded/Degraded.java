@@ -236,7 +236,7 @@ public final class Degraded {
         Path p = fileOverride;
         if (p != null) return p;
         try {
-            return net.neoforged.fml.loading.FMLPaths.GAMEDIR.get().resolve("logs").resolve(FILE);
+            return net.minecraftforge.fml.loading.FMLPaths.GAMEDIR.get().resolve("logs").resolve(FILE);
         } catch (Throwable t) {
             return null;
         }

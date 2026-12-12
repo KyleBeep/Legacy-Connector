@@ -29,8 +29,8 @@ public final class ModViews {
 
     /** A Forge 1.20.1 mod: a real NeoForge mod after the in-place remap, so its container, class loader and instance are the ordinary ones. */
     private record InPlaceView(String id) implements LegacyMod {
-        private java.util.Optional<net.neoforged.fml.ModContainer> container() {
-            return net.neoforged.fml.ModList.get().getModContainerById(id).map(c -> (net.neoforged.fml.ModContainer) c);
+        private java.util.Optional<net.minecraftforge.fml.ModContainer> container() {
+            return net.minecraftforge.fml.ModList.get().getModContainerById(id).map(c -> (net.minecraftforge.fml.ModContainer) c);
         }
 
         @Override
@@ -71,9 +71,9 @@ public final class ModViews {
 
         @SuppressWarnings("unchecked")
         private Optional<Class<?>> mainClass() {
-            return container().filter(c -> c instanceof net.neoforged.fml.javafmlmod.FMLModContainer).flatMap(c -> {
+            return container().filter(c -> c instanceof net.minecraftforge.fml.javafmlmod.FMLModContainer).flatMap(c -> {
                 try {
-                    var f = net.neoforged.fml.javafmlmod.FMLModContainer.class.getDeclaredField("modClasses");
+                    var f = net.minecraftforge.fml.javafmlmod.FMLModContainer.class.getDeclaredField("modClasses");
                     f.setAccessible(true);
                     var classes = (java.util.List<Class<?>>) f.get(c);
                     return classes.isEmpty() ? Optional.<Class<?>>empty() : Optional.<Class<?>>of(classes.get(0));

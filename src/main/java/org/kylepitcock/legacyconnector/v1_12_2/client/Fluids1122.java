@@ -11,9 +11,9 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.material.FluidState;
-import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
+import net.minecraftforge.client.extensions.common.IClientFluidTypeExtensions;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
-import net.neoforged.neoforge.fluids.FluidStack;
+import net.minecraftforge.fluids.FluidStack;
 import org.kylepitcock.legacyconnector.v1_7_10.client.LegacyFog;
 import org.kylepitcock.legacyconnector.v1_12_2.bridge.FluidBridge1122;
 
@@ -55,9 +55,9 @@ public final class Fluids1122 {
     }
 
     /** The bucket tint: the fluid's colour on the fluid layer. */
-    public static void onItemColors(net.neoforged.neoforge.client.event.RegisterColorHandlersEvent.Item event) {
+    public static void onItemColors(net.minecraftforge.client.event.RegisterColorHandlersEvent.Item event) {
         var buckets = FluidBridge1122.generatedBuckets().keySet().toArray(new net.minecraft.world.item.Item[0]);
-        if (buckets.length > 0) event.register(new net.neoforged.neoforge.client.model.DynamicFluidContainerModel.Colors(), buckets);
+        if (buckets.length > 0) event.register(new net.minecraftforge.client.model.DynamicFluidContainerModel.Colors(), buckets);
     }
 
     /** Adds the fluids' textures to the block atlas and writes the generated buckets' item models. */

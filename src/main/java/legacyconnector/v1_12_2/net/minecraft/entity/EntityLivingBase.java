@@ -239,7 +239,7 @@ public abstract class EntityLivingBase extends Entity {
 
     private static java.lang.reflect.Method mcc$findActuallyHurt() {
         try {
-            return net.neoforged.fml.util.ObfuscationReflectionHelper.findMethod(LivingEntity.class, "actuallyHurt",
+            return net.minecraftforge.fml.util.ObfuscationReflectionHelper.findMethod(LivingEntity.class, "actuallyHurt",
                     net.minecraft.world.damagesource.DamageSource.class, float.class);
         } catch (RuntimeException e) {
             return null;
@@ -248,7 +248,7 @@ public abstract class EntityLivingBase extends Entity {
 
     private static java.lang.reflect.Field mcc$findDamageContainers() {
         try {
-            return net.neoforged.fml.util.ObfuscationReflectionHelper.findField(LivingEntity.class, "damageContainers");
+            return net.minecraftforge.fml.util.ObfuscationReflectionHelper.findField(LivingEntity.class, "damageContainers");
         } catch (RuntimeException e) {
             return null;
         }
@@ -256,7 +256,7 @@ public abstract class EntityLivingBase extends Entity {
 
     private static java.lang.reflect.Method mcc$findTotem() {
         try {
-            return net.neoforged.fml.util.ObfuscationReflectionHelper.findMethod(LivingEntity.class, "checkTotemDeathProtection",
+            return net.minecraftforge.fml.util.ObfuscationReflectionHelper.findMethod(LivingEntity.class, "checkTotemDeathProtection",
                     net.minecraft.world.damagesource.DamageSource.class);
         } catch (RuntimeException e) {
             return null;
@@ -939,7 +939,7 @@ public abstract class EntityLivingBase extends Entity {
 
     private static java.lang.reflect.Field mcc$revengeField() {
         try {
-            return net.neoforged.fml.util.ObfuscationReflectionHelper.findField(net.minecraft.world.entity.LivingEntity.class, "lastHurtByMobTimestamp");
+            return net.minecraftforge.fml.util.ObfuscationReflectionHelper.findField(net.minecraft.world.entity.LivingEntity.class, "lastHurtByMobTimestamp");
         } catch (RuntimeException e) {
             return null;
         }

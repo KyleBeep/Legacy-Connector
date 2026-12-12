@@ -53,7 +53,7 @@ import org.apache.commons.lang3.tuple.Pair;
  * Mekanism) extend these classes and read the structures directly. Blockstates that just name an .obj file are drawn by NeoForge's own
  * OBJ loader instead (see {@code ObjAssets1122}).
  */
-@net.neoforged.api.distmarker.OnlyIn(net.neoforged.api.distmarker.Dist.CLIENT)
+@net.minecraftforge.api.distmarker.OnlyIn(net.minecraftforge.api.distmarker.Dist.CLIENT)
 public class OBJModel implements IModel {
     private final Set<ResourceLocation> textures = new HashSet<>();
     private final MaterialLibrary matLib;
@@ -868,7 +868,7 @@ public class OBJModel implements IModel {
 
     // ------------------------------------------------------------------ baked
 
-    @net.neoforged.api.distmarker.OnlyIn(net.neoforged.api.distmarker.Dist.CLIENT)
+    @net.minecraftforge.api.distmarker.OnlyIn(net.minecraftforge.api.distmarker.Dist.CLIENT)
     public class OBJBakedModel implements IBakedModel {
         private final OBJModel model;
         private IModelState state;

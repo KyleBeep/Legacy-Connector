@@ -48,7 +48,7 @@ public class LootTableManager {
 
     public LootTable getLootTableFromLocation(ResourceLocation location) {
         if (location == null) return LootTable.EMPTY_LOOT_TABLE;
-        var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
+        var server = net.minecraftforge.server.ServerLifecycleHooks.getCurrentServer();
         if (server == null) {
             // no registry to ask yet: a mod's own table is read from its jar (Firmalife copies pools of its tables into vanilla ones)
             LootTable own = org.kylepitcock.legacyconnector.v1_12_2.bridge.LootTables1122.parse(location.toString());

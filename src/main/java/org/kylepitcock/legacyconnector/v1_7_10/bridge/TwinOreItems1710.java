@@ -64,8 +64,8 @@ public final class TwinOreItems1710 {
             }
         }
         if (TWINS.isEmpty()) return;
-        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(TwinOreItems1710::onBreak);
-        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(TwinOreItems1710::onJoin);
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(TwinOreItems1710::onBreak);
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(TwinOreItems1710::onJoin);
         LOG.info("1.7.10 deepslate ore items: {}", TWINS.size());
     }
 
@@ -107,7 +107,7 @@ public final class TwinOreItems1710 {
         }
     }
 
-    private static void onBreak(net.neoforged.neoforge.event.level.BlockEvent.BreakEvent event) {
+    private static void onBreak(net.minecraftforge.event.level.BlockEvent.BreakEvent event) {
         if (!(event.getState().getBlock() instanceof LegacyBlockAdapter a) || !a.isDeepVariant()
                 || !(event.getLevel() instanceof net.minecraft.world.level.Level level)) return;
         long now = level.getGameTime();
@@ -116,7 +116,7 @@ public final class TwinOreItems1710 {
     }
 
     /** The legacy drop code only knows the ore's own item: that item appearing where the variant was just mined is the variant's. */
-    private static void onJoin(net.neoforged.neoforge.event.entity.EntityJoinLevelEvent event) {
+    private static void onJoin(net.minecraftforge.event.entity.EntityJoinLevelEvent event) {
         if (BROKEN.isEmpty() || event.loadedFromDisk() || !(event.getEntity() instanceof net.minecraft.world.entity.item.ItemEntity entity)) return;
         var twin = twinStack(entity.getItem());
         if (twin == null) return;

@@ -32,12 +32,12 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
-import net.neoforged.neoforge.common.SoundAction;
-import net.neoforged.neoforge.common.SoundActions;
+import net.minecraftforge.common.SoundAction;
+import net.minecraftforge.common.SoundActions;
 import net.neoforged.neoforge.fluids.BaseFlowingFluid;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.FluidType;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import net.minecraftforge.fluids.FluidStack;
+import net.minecraftforge.fluids.FluidType;
+import net.minecraftforge.fluids.capability.IFluidHandler;
 import org.kylepitcock.legacyconnector.core.Ids;
 import org.kylepitcock.legacyconnector.core.registry.LegacyRegistrar;
 import org.kylepitcock.legacyconnector.v1_12_2.adapter.Legacy1122BucketItem;
@@ -235,7 +235,7 @@ public final class FluidBridge1122 {
     /** Entities inside a water-like fluid, with where they were a tick before: a player's own motion is not known on the server, its positions are. */
     private static final Map<net.minecraft.world.entity.Entity, net.minecraft.world.phys.Vec3> SWIMMERS = java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
 
-    public static void register(net.neoforged.bus.api.IEventBus game) {
+    public static void register(net.minecraftforge.eventbus.api.IEventBus game) {
         game.addListener(FluidBridge1122::onEntityTick);
     }
 
@@ -484,14 +484,14 @@ public final class FluidBridge1122 {
             });
         }
         if (!generated.isEmpty()) {
-            event.registerItem(Capabilities.FluidHandler.ITEM, (stack, ctx) -> new net.neoforged.neoforge.fluids.capability.wrappers.FluidBucketWrapper(stack),
+            event.registerItem(Capabilities.FluidHandler.ITEM, (stack, ctx) -> new net.minecraftforge.fluids.capability.wrappers.FluidBucketWrapper(stack),
                     generated.toArray(new net.minecraft.world.item.Item[0]));
         }
         own.forEach((item, name) -> event.registerItem(Capabilities.FluidHandler.ITEM, (stack, ctx) -> new OwnBucket(stack, name), item));
     }
 
     /** A mod's own filled bucket without a legacy fluid capability: a bucket of its fluid, emptied into the vanilla bucket. */
-    private static final class OwnBucket implements net.neoforged.neoforge.fluids.capability.IFluidHandlerItem {
+    private static final class OwnBucket implements net.minecraftforge.fluids.capability.IFluidHandlerItem {
         private net.minecraft.world.item.ItemStack container;
         private final String name;
 
@@ -561,7 +561,7 @@ public final class FluidBridge1122 {
     }
 
     /** The fluid handler of an item stack, looked up on every call so it reads and writes the stack's live data. */
-    public static net.neoforged.neoforge.fluids.capability.IFluidHandlerItem forStack(net.minecraft.world.item.ItemStack stack) {
+    public static net.minecraftforge.fluids.capability.IFluidHandlerItem forStack(net.minecraft.world.item.ItemStack stack) {
         return new StackHandler(stack);
     }
 
@@ -620,7 +620,7 @@ public final class FluidBridge1122 {
     }
 
     /** An item's handler: the legacy provider is asked again on each call (it keeps its state in the stack's NBT). */
-    private static final class StackHandler extends Handler implements net.neoforged.neoforge.fluids.capability.IFluidHandlerItem {
+    private static final class StackHandler extends Handler implements net.minecraftforge.fluids.capability.IFluidHandlerItem {
         private final net.minecraft.world.item.ItemStack stack;
 
         StackHandler(net.minecraft.world.item.ItemStack stack) {

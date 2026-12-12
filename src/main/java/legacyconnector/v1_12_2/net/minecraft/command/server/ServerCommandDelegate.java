@@ -36,7 +36,7 @@ public abstract class ServerCommandDelegate extends CommandBase {
 
     @Override
     public void execute(MinecraftServer server, ICommandSender sender, String[] args) throws CommandException {
-        var m = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
+        var m = net.minecraftforge.server.ServerLifecycleHooks.getCurrentServer();
         if (m == null) return;
         String line = name + (args.length == 0 ? "" : " " + String.join(" ", args));
         var entity = sender == null ? null : sender.getCommandSenderEntity();

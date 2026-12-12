@@ -39,17 +39,17 @@ import legacyconnector.v1_7_10.net.minecraftforge.event.world.WorldEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.LevelAccessor;
-import net.neoforged.bus.api.IEventBus;
+import net.minecraftforge.eventbus.api.IEventBus;
 import net.neoforged.neoforge.common.util.TriState;
-import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
+import net.minecraftforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.entity.player.ItemEntityPickupEvent;
-import net.neoforged.neoforge.event.level.LevelEvent;
-import net.neoforged.neoforge.event.server.ServerAboutToStartEvent;
-import net.neoforged.neoforge.event.server.ServerStartedEvent;
-import net.neoforged.neoforge.event.server.ServerStartingEvent;
-import net.neoforged.neoforge.event.server.ServerStoppedEvent;
-import net.neoforged.neoforge.event.server.ServerStoppingEvent;
+import net.minecraftforge.event.level.LevelEvent;
+import net.minecraftforge.event.server.ServerAboutToStartEvent;
+import net.minecraftforge.event.server.ServerStartedEvent;
+import net.minecraftforge.event.server.ServerStartingEvent;
+import net.minecraftforge.event.server.ServerStoppedEvent;
+import net.minecraftforge.event.server.ServerStoppingEvent;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
@@ -118,8 +118,8 @@ public final class EventBridge1710 {
 
     public static void register(IEventBus gameBus) {
         // the legacy ore names learn the modern ore blocks once the tags are there
-        gameBus.addListener(net.neoforged.bus.api.EventPriority.LOW,
-                (net.neoforged.neoforge.event.TagsUpdatedEvent e) -> OreDictBridge.publishModernOres());
+        gameBus.addListener(net.minecraftforge.eventbus.api.EventPriority.LOW,
+                (net.minecraftforge.event.TagsUpdatedEvent e) -> OreDictBridge.publishModernOres());
         // ---- FML bus: ticks
         gameBus.addListener((ServerTickEvent.Pre e) -> {
             if (wants(fml(), TickEvent.ServerTickEvent.class)) fml().post(new TickEvent.ServerTickEvent(TickEvent.Phase.START));
@@ -138,14 +138,14 @@ public final class EventBridge1710 {
         });
 
         // ---- Forge bus: player data files (Thaumcraft keeps research in <uuid>.thaum next to the player's .dat)
-        gameBus.addListener((net.neoforged.neoforge.event.entity.player.PlayerEvent.LoadFromFile e) -> {
+        gameBus.addListener((net.minecraftforge.event.entity.player.PlayerEvent.LoadFromFile e) -> {
             LOADED_FROM_FILE.add(e.getPlayerUUID());
             if (wants(forge(), legacyconnector.v1_7_10.net.minecraftforge.event.entity.player.PlayerEvent.LoadFromFile.class)) {
                 forge().post(new legacyconnector.v1_7_10.net.minecraftforge.event.entity.player.PlayerEvent.LoadFromFile(player(e.getEntity()),
                         e.getPlayerDirectory(), e.getPlayerUUID()));
             }
         });
-        gameBus.addListener((net.neoforged.neoforge.event.entity.player.PlayerEvent.SaveToFile e) -> {
+        gameBus.addListener((net.minecraftforge.event.entity.player.PlayerEvent.SaveToFile e) -> {
             if (wants(forge(), legacyconnector.v1_7_10.net.minecraftforge.event.entity.player.PlayerEvent.SaveToFile.class)) {
                 forge().post(new legacyconnector.v1_7_10.net.minecraftforge.event.entity.player.PlayerEvent.SaveToFile(player(e.getEntity()),
                         e.getPlayerDirectory(), e.getPlayerUUID()));
@@ -153,7 +153,7 @@ public final class EventBridge1710 {
         });
 
         // ---- FML bus: players
-        gameBus.addListener((net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent e) -> {
+        gameBus.addListener((net.minecraftforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent e) -> {
             // The single-player host's data comes from level.dat, which fires no LoadFromFile; Forge 1.7.10 fired it for the host
             // too, and mods load their own player files there (Thaumcraft's research and starting entries).
             if (!LOADED_FROM_FILE.remove(e.getEntity().getStringUUID()) && e.getEntity() instanceof net.minecraft.server.level.ServerPlayer sp
@@ -177,7 +177,7 @@ public final class EventBridge1710 {
             if (wants(fml(), PlayerEvent.PlayerLoggedInEvent.class)) fml().post(new PlayerEvent.PlayerLoggedInEvent(player(e.getEntity())));
             notifyFailures(e.getEntity());
         });
-        gameBus.addListener((net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent e) -> {
+        gameBus.addListener((net.minecraftforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent e) -> {
             if (wants(fml(), PlayerEvent.PlayerLoggedOutEvent.class)) fml().post(new PlayerEvent.PlayerLoggedOutEvent(player(e.getEntity())));
             if (e.getEntity() instanceof net.minecraft.server.level.ServerPlayer sp && sp.connection != null
                     && wants(fml(), legacyconnector.v1_7_10.cpw.mods.fml.common.network.FMLNetworkEvent.ServerDisconnectionFromClientEvent.class)) {
@@ -186,15 +186,15 @@ public final class EventBridge1710 {
                         legacyconnector.v1_7_10.net.minecraft.network.NetworkManager.mcc$of(sp.connection.getConnection())));
             }
         });
-        gameBus.addListener((net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerRespawnEvent e) -> {
+        gameBus.addListener((net.minecraftforge.event.entity.player.PlayerEvent.PlayerRespawnEvent e) -> {
             if (wants(fml(), PlayerEvent.PlayerRespawnEvent.class)) fml().post(new PlayerEvent.PlayerRespawnEvent(player(e.getEntity())));
         });
-        gameBus.addListener((net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerChangedDimensionEvent e) -> {
+        gameBus.addListener((net.minecraftforge.event.entity.player.PlayerEvent.PlayerChangedDimensionEvent e) -> {
             if (wants(fml(), PlayerEvent.PlayerChangedDimensionEvent.class)) {
                 fml().post(new PlayerEvent.PlayerChangedDimensionEvent(player(e.getEntity()), WorldProvider.dimensionId(e.getFrom()), WorldProvider.dimensionId(e.getTo())));
             }
         });
-        gameBus.addListener((net.neoforged.neoforge.event.entity.player.PlayerEvent.ItemCraftedEvent e) -> {
+        gameBus.addListener((net.minecraftforge.event.entity.player.PlayerEvent.ItemCraftedEvent e) -> {
             if (wants(fml(), PlayerEvent.ItemCraftedEvent.class)) {
                 // Legacy handlers (Grimoire of Gaia's ICraftingHandler) read the grid: hand them the real crafting container.
                 legacyconnector.v1_7_10.net.minecraft.inventory.IInventory matrix = e.getInventory() instanceof net.minecraft.world.inventory.CraftingContainer cc
@@ -202,7 +202,7 @@ public final class EventBridge1710 {
                 fml().post(new PlayerEvent.ItemCraftedEvent(player(e.getEntity()), ItemStack.mcc$wrap(e.getCrafting()), matrix));
             }
         });
-        gameBus.addListener((net.neoforged.neoforge.event.entity.player.PlayerEvent.ItemSmeltedEvent e) -> {
+        gameBus.addListener((net.minecraftforge.event.entity.player.PlayerEvent.ItemSmeltedEvent e) -> {
             if (wants(fml(), PlayerEvent.ItemSmeltedEvent.class)) {
                 fml().post(new PlayerEvent.ItemSmeltedEvent(player(e.getEntity()), ItemStack.mcc$wrap(e.getSmelting())));
             }
@@ -214,7 +214,7 @@ public final class EventBridge1710 {
         });
 
         // ---- Forge bus: interaction
-        gameBus.addListener((net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickBlock e) -> {
+        gameBus.addListener((net.minecraftforge.event.entity.player.PlayerInteractEvent.RightClickBlock e) -> {
             if (!wants(forge(), PlayerInteractEvent.class)) return;
             var p = e.getPos();
             PlayerInteractEvent legacy = new PlayerInteractEvent(player(e.getEntity()), PlayerInteractEvent.Action.RIGHT_CLICK_BLOCK,
@@ -224,7 +224,7 @@ public final class EventBridge1710 {
             e.setUseBlock(tri(legacy.useBlock));
             e.setUseItem(tri(legacy.useItem));
         });
-        gameBus.addListener((net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickItem e) -> {
+        gameBus.addListener((net.minecraftforge.event.entity.player.PlayerInteractEvent.RightClickItem e) -> {
             if (!wants(forge(), PlayerInteractEvent.class)) return;
             var p = e.getEntity().blockPosition();
             PlayerInteractEvent legacy = new PlayerInteractEvent(player(e.getEntity()), PlayerInteractEvent.Action.RIGHT_CLICK_AIR,
@@ -233,7 +233,7 @@ public final class EventBridge1710 {
             if (legacy.isCanceled() || legacy.useItem == Event.Result.DENY) e.setCanceled(true);
         });
         // 1.7.10 fired RIGHT_CLICK_AIR on the client for an empty hand too (Fisk's Heroes shoots Spider-Man's web lines on it)
-        gameBus.addListener((net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickEmpty e) -> {
+        gameBus.addListener((net.minecraftforge.event.entity.player.PlayerInteractEvent.RightClickEmpty e) -> {
             if (e.getHand() != net.minecraft.world.InteractionHand.MAIN_HAND || !wants(forge(), PlayerInteractEvent.class)) return;
             var p = e.getEntity().blockPosition();
             forge().post(new PlayerInteractEvent(player(e.getEntity()), PlayerInteractEvent.Action.RIGHT_CLICK_AIR,
@@ -241,7 +241,7 @@ public final class EventBridge1710 {
         });
         // 1.7.10's ItemBucket posted FillBucketEvent for every bucket use (Aether II lights its portal with a water bucket on glowstone);
         // 1.21.1 has no such event, so a vanilla bucket's right click asks the legacy handlers with the block the bucket would hit
-        gameBus.addListener((net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickItem e) -> {
+        gameBus.addListener((net.minecraftforge.event.entity.player.PlayerInteractEvent.RightClickItem e) -> {
             if (!(e.getItemStack().getItem() instanceof net.minecraft.world.item.BucketItem bucket)
                     || !wants(forge(), legacyconnector.v1_7_10.net.minecraftforge.event.entity.player.FillBucketEvent.class)) return;
             var player = e.getEntity();
@@ -272,7 +272,7 @@ public final class EventBridge1710 {
                 }
             }
         });
-        gameBus.addListener((net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.LeftClickBlock e) -> {
+        gameBus.addListener((net.minecraftforge.event.entity.player.PlayerInteractEvent.LeftClickBlock e) -> {
             if (!wants(forge(), PlayerInteractEvent.class)) return;
             var p = e.getPos();
             PlayerInteractEvent legacy = new PlayerInteractEvent(player(e.getEntity()), PlayerInteractEvent.Action.LEFT_CLICK_BLOCK,
@@ -282,7 +282,7 @@ public final class EventBridge1710 {
         });
 
         // ---- Forge bus: blocks and worlds
-        gameBus.addListener((net.neoforged.neoforge.event.level.BlockEvent.BreakEvent e) -> {
+        gameBus.addListener((net.minecraftforge.event.level.BlockEvent.BreakEvent e) -> {
             BlockEvent.BreakEvent pending = legacyconnector.v1_7_10.net.minecraftforge.common.ForgeHooks.mcc$takePendingBreak();
             if (!wants(forge(), BlockEvent.BreakEvent.class)) return;
             var p = e.getPos();
@@ -298,7 +298,7 @@ public final class EventBridge1710 {
         });
         // Forge's Item.onBlockStartBreak (NeoForge dropped the hook): after the break event, true cancels the break. Thaumcraft's elemental
         // axe fells the tree, the shovel and the crusher dig areas, Tinkers' hammers... Blocks legacy code breaks itself are no new start.
-        gameBus.addListener(net.neoforged.bus.api.EventPriority.LOWEST, (net.neoforged.neoforge.event.level.BlockEvent.BreakEvent e) -> {
+        gameBus.addListener(net.minecraftforge.eventbus.api.EventPriority.LOWEST, (net.minecraftforge.event.level.BlockEvent.BreakEvent e) -> {
             if (e.isCanceled() || START_BREAK.get() || legacyconnector.v1_7_10.net.minecraftforge.common.ForgeHooks.mcc$inLegacyBreak()
                     || !(e.getPlayer() instanceof net.minecraft.server.level.ServerPlayer sp)) return;
             var stack = sp.getMainHandItem();
@@ -311,7 +311,7 @@ public final class EventBridge1710 {
                 START_BREAK.set(false);
             }
         });
-        gameBus.addListener((net.neoforged.neoforge.event.level.BlockEvent.EntityPlaceEvent e) -> {
+        gameBus.addListener((net.minecraftforge.event.level.BlockEvent.EntityPlaceEvent e) -> {
             if (!wants(forge(), BlockEvent.PlaceEvent.class) || !(e.getEntity() instanceof net.minecraft.world.entity.player.Player pl)) return;
             var p = e.getPos();
             BlockEvent.PlaceEvent legacy = new BlockEvent.PlaceEvent(p.getX(), p.getY(), p.getZ(), World.mcc$wrap(e.getLevel()),
@@ -360,7 +360,7 @@ public final class EventBridge1710 {
         });
         // Bone meal, as 1.7.10's ItemDye.applyBonemeal: the legacy BonemealEvent first (handlers grow the block and answer ALLOW),
         // then a legacy IGrowable block (Thaumcraft's greatwood/silverwood saplings) is fertilized directly.
-        gameBus.addListener((net.neoforged.neoforge.event.entity.player.BonemealEvent e) -> {
+        gameBus.addListener((net.minecraftforge.event.entity.player.BonemealEvent e) -> {
             var block = BlockBridge.legacyBlock(e.getState());
             var p = e.getPos();
             World world = World.mcc$wrap(e.getLevel());
@@ -391,7 +391,7 @@ public final class EventBridge1710 {
                 e.setCanceled(true);
             }
         });
-        gameBus.addListener((net.neoforged.neoforge.event.entity.player.PlayerEvent.BreakSpeed e) -> {
+        gameBus.addListener((net.minecraftforge.event.entity.player.PlayerEvent.BreakSpeed e) -> {
             if (!wants(forge(), legacyconnector.v1_7_10.net.minecraftforge.event.entity.player.PlayerEvent.BreakSpeed.class)) return;
             var pos = e.getPosition().orElse(net.minecraft.core.BlockPos.ZERO);
             var legacy = new legacyconnector.v1_7_10.net.minecraftforge.event.entity.player.PlayerEvent.BreakSpeed(player(e.getEntity()),
@@ -402,7 +402,7 @@ public final class EventBridge1710 {
         // 1.7.10's ItemBow.onItemRightClick posted ArrowNockEvent before it looked for arrows; the modern counterpart is NeoForge's
         // ArrowNockEvent from BowItem.use (also before the ammo check). Not the item-use Start event: a handler that draws the bow itself
         // calls setItemInUse, which starts the use again and would re-post the legacy event forever (#225).
-        gameBus.addListener((net.neoforged.neoforge.event.entity.player.ArrowNockEvent e) -> {
+        gameBus.addListener((net.minecraftforge.event.entity.player.ArrowNockEvent e) -> {
             if (!wants(forge(), legacyconnector.v1_7_10.net.minecraftforge.event.entity.player.ArrowNockEvent.class)) return;
             var p = e.getEntity();
             var legacy = new legacyconnector.v1_7_10.net.minecraftforge.event.entity.player.ArrowNockEvent(player(p), ItemStack.mcc$wrap(e.getBow()));
@@ -411,13 +411,13 @@ public final class EventBridge1710 {
             if (out == null) out = net.minecraft.world.item.ItemStack.EMPTY;
             e.setAction(p.isUsingItem() ? net.minecraft.world.InteractionResultHolder.consume(out) : net.minecraft.world.InteractionResultHolder.fail(out));
         });
-        gameBus.addListener((net.neoforged.neoforge.event.entity.player.ArrowLooseEvent e) -> {
+        gameBus.addListener((net.minecraftforge.event.entity.player.ArrowLooseEvent e) -> {
             Integer charge = LOOSE_CHARGE.get();
             if (charge == null) return;
             LOOSE_CHARGE.remove();
             e.setCharge(charge);
         });
-        gameBus.addListener((net.neoforged.neoforge.event.level.BlockEvent.BlockToolModificationEvent e) -> {
+        gameBus.addListener((net.minecraftforge.event.level.BlockEvent.BlockToolModificationEvent e) -> {
             if (e.getItemAbility() != net.neoforged.neoforge.common.ItemAbilities.HOE_TILL || e.isSimulated() || e.getPlayer() == null
                     || !(e.getLevel() instanceof net.minecraft.world.level.Level level)
                     || !wants(forge(), legacyconnector.v1_7_10.net.minecraftforge.event.entity.player.UseHoeEvent.class)) return;
@@ -426,7 +426,7 @@ public final class EventBridge1710 {
                     ItemStack.mcc$wrap(e.getHeldItemStack()), World.mcc$wrap(level), p.getX(), p.getY(), p.getZ());
             if (forge().post(legacy)) e.setCanceled(true);
         });
-        gameBus.addListener((net.neoforged.neoforge.event.entity.EntityTeleportEvent.EnderEntity e) -> {
+        gameBus.addListener((net.minecraftforge.event.entity.EntityTeleportEvent.EnderEntity e) -> {
             if (!wants(forge(), legacyconnector.v1_7_10.net.minecraftforge.event.entity.living.EnderTeleportEvent.class)) return;
             var legacy = new legacyconnector.v1_7_10.net.minecraftforge.event.entity.living.EnderTeleportEvent((EntityLivingBase) EntityBridge.wrap(e.getEntityLiving()),
                     e.getTargetX(), e.getTargetY(), e.getTargetZ(), 0.0F);
@@ -438,13 +438,13 @@ public final class EventBridge1710 {
                 e.setTargetZ(legacy.targetZ);
             }
         });
-        gameBus.addListener((net.neoforged.neoforge.event.ServerChatEvent e) -> {
+        gameBus.addListener((net.minecraftforge.event.ServerChatEvent e) -> {
             if (!wants(forge(), legacyconnector.v1_7_10.net.minecraftforge.event.ServerChatEvent.class)) return;
             var legacy = new legacyconnector.v1_7_10.net.minecraftforge.event.ServerChatEvent(
                     (legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayerMP) EntityBridge.wrap(e.getPlayer()), e.getRawText(), null);
             if (forge().post(legacy)) e.setCanceled(true);
         });
-        gameBus.addListener((net.neoforged.neoforge.event.entity.item.ItemTossEvent e) -> {
+        gameBus.addListener((net.minecraftforge.event.entity.item.ItemTossEvent e) -> {
             if (!wants(forge(), legacyconnector.v1_7_10.net.minecraftforge.event.entity.item.ItemTossEvent.class)) return;
             var legacy = new legacyconnector.v1_7_10.net.minecraftforge.event.entity.item.ItemTossEvent((EntityItem) EntityBridge.wrap(e.getEntity()), player(e.getPlayer()));
             if (forge().post(legacy)) e.setCanceled(true);
@@ -457,7 +457,7 @@ public final class EventBridge1710 {
             if (forge().post(legacy) || legacy.getResult() == Event.Result.DENY) e.setCanPickup(net.neoforged.neoforge.common.util.TriState.FALSE);
             else if (legacy.getResult() == Event.Result.ALLOW) e.setCanPickup(net.neoforged.neoforge.common.util.TriState.TRUE);
         });
-        gameBus.addListener((net.neoforged.neoforge.event.AnvilUpdateEvent e) -> {
+        gameBus.addListener((net.minecraftforge.event.AnvilUpdateEvent e) -> {
             if (!wants(forge(), legacyconnector.v1_7_10.net.minecraftforge.event.AnvilUpdateEvent.class)) return;
             var legacy = new legacyconnector.v1_7_10.net.minecraftforge.event.AnvilUpdateEvent(ItemStack.mcc$wrap(e.getLeft()), ItemStack.mcc$wrap(e.getRight()),
                     e.getName(), (int) e.getCost());
@@ -469,7 +469,7 @@ public final class EventBridge1710 {
                 e.setMaterialCost(legacy.materialCost);
             }
         });
-        gameBus.addListener((net.neoforged.neoforge.event.level.ChunkEvent.Load e) -> {
+        gameBus.addListener((net.minecraftforge.event.level.ChunkEvent.Load e) -> {
             if (!wants(forge(), legacyconnector.v1_7_10.net.minecraftforge.event.world.ChunkEvent.Load.class) || !(e.getLevel() instanceof net.minecraft.world.level.Level level)) return;
             // the chunk is not fetchable yet while its load event runs: chest views must not fill loot tables (setChanged would wait for it)
             legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntityChest.MCC_CHUNK_LOADING.set(Boolean.TRUE);
@@ -480,7 +480,7 @@ public final class EventBridge1710 {
                 legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntityChest.MCC_CHUNK_LOADING.set(Boolean.FALSE);
             }
         });
-        gameBus.addListener((net.neoforged.neoforge.event.level.ChunkEvent.Unload e) -> {
+        gameBus.addListener((net.minecraftforge.event.level.ChunkEvent.Unload e) -> {
             if (!wants(forge(), legacyconnector.v1_7_10.net.minecraftforge.event.world.ChunkEvent.Unload.class) || !(e.getLevel() instanceof net.minecraft.world.level.Level level)) return;
             var event = new legacyconnector.v1_7_10.net.minecraftforge.event.world.ChunkEvent.Unload(new legacyconnector.v1_7_10.net.minecraft.world.chunk.Chunk(World.mcc$wrap(level), e.getChunk()));
             TerrainEvents1710.exclusive(() -> forge().post(event));
@@ -497,14 +497,14 @@ public final class EventBridge1710 {
             if (event.getResult() == Event.Result.DENY) e.setCanceled(true);
         });
         // like Save: hook the modern event only once a 1.7.10 mod listens (other mods, ByePregen and C2ME among them, look for ChunkDataEvent listeners)
-        forge().mcc$whenListened(legacyconnector.v1_7_10.net.minecraftforge.event.world.ChunkDataEvent.Load.class, () -> gameBus.addListener((net.neoforged.neoforge.event.level.ChunkDataEvent.Load e) -> {
+        forge().mcc$whenListened(legacyconnector.v1_7_10.net.minecraftforge.event.world.ChunkDataEvent.Load.class, () -> gameBus.addListener((net.minecraftforge.event.level.ChunkDataEvent.Load e) -> {
             if (!wants(forge(), legacyconnector.v1_7_10.net.minecraftforge.event.world.ChunkDataEvent.Load.class) || !(e.getLevel() instanceof net.minecraft.world.level.Level level)) return;
             forge().post(new legacyconnector.v1_7_10.net.minecraftforge.event.world.ChunkDataEvent.Load(
                     new legacyconnector.v1_7_10.net.minecraft.world.chunk.Chunk(World.mcc$wrap(level), e.getChunk()),
                     new legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound(e.getData())));
         }));
         // a modern ChunkDataEvent.Save listener makes C2ME turn off optimizations: only hook it once a 1.7.10 mod listens
-        forge().mcc$whenListened(legacyconnector.v1_7_10.net.minecraftforge.event.world.ChunkDataEvent.Save.class, () -> gameBus.addListener((net.neoforged.neoforge.event.level.ChunkDataEvent.Save e) -> {
+        forge().mcc$whenListened(legacyconnector.v1_7_10.net.minecraftforge.event.world.ChunkDataEvent.Save.class, () -> gameBus.addListener((net.minecraftforge.event.level.ChunkDataEvent.Save e) -> {
             if (!wants(forge(), legacyconnector.v1_7_10.net.minecraftforge.event.world.ChunkDataEvent.Save.class) || !(e.getLevel() instanceof net.minecraft.world.level.Level level)
                     // a chunk still generating never got its load event, but one a legacy provider made is a whole chunk to its mod
                     || !(e.getChunk() instanceof net.minecraft.world.level.chunk.LevelChunk) && !legacyTerrain(level, e.getChunk())) return;
@@ -512,23 +512,23 @@ public final class EventBridge1710 {
                     new legacyconnector.v1_7_10.net.minecraft.world.chunk.Chunk(World.mcc$wrap(level), e.getChunk()),
                     new legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound(e.getData())));
         }));
-        gameBus.addListener((net.neoforged.neoforge.event.level.ExplosionEvent.Start e) -> {
+        gameBus.addListener((net.minecraftforge.event.level.ExplosionEvent.Start e) -> {
             if (!wants(forge(), legacyconnector.v1_7_10.net.minecraftforge.event.world.ExplosionEvent.Start.class)) return;
             World world = World.mcc$wrap(e.getLevel());
             if (forge().post(new legacyconnector.v1_7_10.net.minecraftforge.event.world.ExplosionEvent.Start(world, legacyExplosion(world, e.getExplosion())))) {
                 e.setCanceled(true);
             }
         });
-        gameBus.addListener((net.neoforged.neoforge.event.level.ExplosionEvent.Detonate e) -> explosionDetonate(e));
-        gameBus.addListener((net.neoforged.neoforge.event.entity.living.MobSpawnEvent.PositionCheck e) -> {
+        gameBus.addListener((net.minecraftforge.event.level.ExplosionEvent.Detonate e) -> explosionDetonate(e));
+        gameBus.addListener((net.minecraftforge.event.entity.living.MobSpawnEvent.PositionCheck e) -> {
             if (!wants(forge(), legacyconnector.v1_7_10.net.minecraftforge.event.entity.living.LivingSpawnEvent.CheckSpawn.class)) return;
             var legacy = new legacyconnector.v1_7_10.net.minecraftforge.event.entity.living.LivingSpawnEvent.CheckSpawn(
                     (EntityLivingBase) EntityBridge.wrap(e.getEntity()), World.mcc$wrap(e.getLevel()), (float) e.getX(), (float) e.getY(), (float) e.getZ());
             forge().post(legacy);
-            if (legacy.getResult() == Event.Result.ALLOW) e.setResult(net.neoforged.neoforge.event.entity.living.MobSpawnEvent.PositionCheck.Result.SUCCEED);
-            else if (legacy.getResult() == Event.Result.DENY) e.setResult(net.neoforged.neoforge.event.entity.living.MobSpawnEvent.PositionCheck.Result.FAIL);
+            if (legacy.getResult() == Event.Result.ALLOW) e.setResult(net.minecraftforge.event.entity.living.MobSpawnEvent.PositionCheck.Result.SUCCEED);
+            else if (legacy.getResult() == Event.Result.DENY) e.setResult(net.minecraftforge.event.entity.living.MobSpawnEvent.PositionCheck.Result.FAIL);
         });
-        gameBus.addListener((net.neoforged.neoforge.client.event.ComputeFovModifierEvent e) -> {
+        gameBus.addListener((net.minecraftforge.client.event.ComputeFovModifierEvent e) -> {
             if (!wants(forge(), legacyconnector.v1_7_10.net.minecraftforge.client.event.FOVUpdateEvent.class)) return;
             if (!(player(e.getPlayer()) instanceof legacyconnector.v1_7_10.net.minecraft.client.entity.EntityPlayerSP)) return;
             var legacy = new legacyconnector.v1_7_10.net.minecraftforge.client.event.FOVUpdateEvent(player(e.getPlayer()) instanceof legacyconnector.v1_7_10.net.minecraft.client.entity.EntityPlayerSP sp ? sp : null, e.getFovModifier());
@@ -584,14 +584,14 @@ public final class EventBridge1710 {
         // Forge's ISpecialArmor: worn pieces that absorb damage by their own rules (ProjectE's matter armour: 80% less damage, none from
         // lava, drowning or mobs) take their share before the modern armour maths runs on what is left.
         gameBus.addListener((LivingIncomingDamageEvent e) -> specialArmor(e));
-        gameBus.addListener((net.neoforged.neoforge.event.entity.living.LivingDamageEvent.Post e) -> wearLegacyArmor(e));
-        gameBus.addListener((net.neoforged.neoforge.event.entity.living.LivingDeathEvent e) -> {
+        gameBus.addListener((net.minecraftforge.event.entity.living.LivingDamageEvent.Post e) -> wearLegacyArmor(e));
+        gameBus.addListener((net.minecraftforge.event.entity.living.LivingDeathEvent e) -> {
             if (!wants(forge(), LivingDeathEvent.class)) return;
             if (forge().post(new LivingDeathEvent((EntityLivingBase) EntityBridge.wrap(e.getEntity()), legacySource(e.getSource())))) e.setCanceled(true);
         });
         // a mob a mod moved into a proxy world (worldObj = its own WorldServer subclass, MineFactory's grinder) drops its loot and experience
         // there: the proxy's spawnEntityInWorld receives them, as the 1.7.10 death code spawned them through the entity's worldObj
-        gameBus.addListener(net.neoforged.bus.api.EventPriority.HIGHEST, (net.neoforged.neoforge.event.entity.living.LivingDropsEvent e) -> {
+        gameBus.addListener(net.minecraftforge.eventbus.api.EventPriority.HIGHEST, (net.minecraftforge.event.entity.living.LivingDropsEvent e) -> {
             var view = EntityBridge.knownView(e.getEntity());
             if (view == null || view.mcc$worldProxy == null) return;
             var proxy = view.mcc$worldProxy;
@@ -600,14 +600,14 @@ public final class EventBridge1710 {
             }
             e.setCanceled(true);
         });
-        gameBus.addListener(net.neoforged.bus.api.EventPriority.HIGHEST, (net.neoforged.neoforge.event.entity.living.LivingExperienceDropEvent e) -> {
+        gameBus.addListener(net.minecraftforge.eventbus.api.EventPriority.HIGHEST, (net.minecraftforge.event.entity.living.LivingExperienceDropEvent e) -> {
             var view = EntityBridge.knownView(e.getEntity());
             if (view == null || view.mcc$worldProxy == null || e.getDroppedExperience() <= 0) return;
             var m = e.getEntity();
             view.mcc$worldProxy.spawnEntityInWorld(new legacyconnector.v1_7_10.net.minecraft.entity.item.EntityXPOrb(view.mcc$worldProxy, m.getX(), m.getY(), m.getZ(), e.getDroppedExperience()));
             e.setDroppedExperience(0);
         });
-        gameBus.addListener((net.neoforged.neoforge.event.entity.living.LivingDropsEvent e) -> {
+        gameBus.addListener((net.minecraftforge.event.entity.living.LivingDropsEvent e) -> {
             if (!wants(forge(), LivingDropsEvent.class)) return;
             ArrayList<EntityItem> drops = new ArrayList<>();
             for (var item : e.getDrops()) if (EntityBridge.wrap(item) instanceof EntityItem legacyItem) drops.add(legacyItem);
@@ -623,43 +623,43 @@ public final class EventBridge1710 {
                 if (item != null && item.mcc$entity() instanceof net.minecraft.world.entity.item.ItemEntity modern) e.getDrops().add(modern);
             }
         });
-        gameBus.addListener((net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent.Start e) -> {
+        gameBus.addListener((net.minecraftforge.event.entity.living.LivingEntityUseItemEvent.Start e) -> {
             var legacy = playerUse(e, 0);
             if (legacy != null && forge().post(legacy)) e.setCanceled(true);
         });
-        gameBus.addListener((net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent.Tick e) -> {
+        gameBus.addListener((net.minecraftforge.event.entity.living.LivingEntityUseItemEvent.Tick e) -> {
             var legacy = playerUse(e, 1);
             if (legacy != null && forge().post(legacy)) e.setCanceled(true);
         });
-        gameBus.addListener((net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent.Stop e) -> {
+        gameBus.addListener((net.minecraftforge.event.entity.living.LivingEntityUseItemEvent.Stop e) -> {
             var legacy = playerUse(e, 2);
             if (legacy != null && forge().post(legacy)) e.setCanceled(true);
         });
-        gameBus.addListener((net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent.Finish e) -> {
+        gameBus.addListener((net.minecraftforge.event.entity.living.LivingEntityUseItemEvent.Finish e) -> {
             var legacy = playerUse(e, 3);
             if (legacy != null) forge().post(legacy);
         });
         // 1.7.10 posted Watch after the chunk packet was sent and mods send their tile entities' data from it (IC2's initial data):
         // NeoForge's Watch fires while the chunk is only queued (the client does not know it yet), its Sent fires right after the packet.
-        gameBus.addListener((net.neoforged.neoforge.event.level.ChunkWatchEvent.Sent e) -> {
+        gameBus.addListener((net.minecraftforge.event.level.ChunkWatchEvent.Sent e) -> {
             if (!wants(forge(), legacyconnector.v1_7_10.net.minecraftforge.event.world.ChunkWatchEvent.Watch.class)) return;
             if (!(EntityBridge.wrap(e.getPlayer()) instanceof legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayerMP player)) return;
             forge().post(new legacyconnector.v1_7_10.net.minecraftforge.event.world.ChunkWatchEvent.Watch(
                     new legacyconnector.v1_7_10.net.minecraft.world.ChunkCoordIntPair(e.getPos().x, e.getPos().z), player));
         });
-        gameBus.addListener((net.neoforged.neoforge.event.level.ChunkWatchEvent.UnWatch e) -> {
+        gameBus.addListener((net.minecraftforge.event.level.ChunkWatchEvent.UnWatch e) -> {
             if (!wants(forge(), legacyconnector.v1_7_10.net.minecraftforge.event.world.ChunkWatchEvent.UnWatch.class)) return;
             if (!(EntityBridge.wrap(e.getPlayer()) instanceof legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayerMP player)) return;
             forge().post(new legacyconnector.v1_7_10.net.minecraftforge.event.world.ChunkWatchEvent.UnWatch(
                     new legacyconnector.v1_7_10.net.minecraft.world.ChunkCoordIntPair(e.getPos().x, e.getPos().z), player));
         });
-        gameBus.addListener((net.neoforged.neoforge.event.entity.player.PlayerEvent.Clone e) -> {
+        gameBus.addListener((net.minecraftforge.event.entity.player.PlayerEvent.Clone e) -> {
             if (!wants(forge(), legacyconnector.v1_7_10.net.minecraftforge.event.entity.player.PlayerEvent.Clone.class)) return;
             if (!(EntityBridge.wrap(e.getEntity()) instanceof legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayer now)) return;
             if (!(EntityBridge.wrap(e.getOriginal()) instanceof legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayer before)) return;
             forge().post(new legacyconnector.v1_7_10.net.minecraftforge.event.entity.player.PlayerEvent.Clone(now, before, e.isWasDeath()));
         });
-        gameBus.addListener((net.neoforged.neoforge.event.entity.living.LivingDropsEvent e) -> {
+        gameBus.addListener((net.minecraftforge.event.entity.living.LivingDropsEvent e) -> {
             if (!(e.getEntity() instanceof net.minecraft.world.entity.player.Player)) return;
             if (!wants(forge(), legacyconnector.v1_7_10.net.minecraftforge.event.entity.player.PlayerDropsEvent.class)) return;
             if (!(EntityBridge.wrap(e.getEntity()) instanceof legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayer player)) return;
@@ -675,12 +675,12 @@ public final class EventBridge1710 {
                 if (item != null && item.mcc$entity() instanceof net.minecraft.world.entity.item.ItemEntity modern) e.getDrops().add(modern);
             }
         });
-        gameBus.addListener((net.neoforged.neoforge.event.entity.player.PlayerDestroyItemEvent e) -> {
+        gameBus.addListener((net.minecraftforge.event.entity.player.PlayerDestroyItemEvent e) -> {
             if (!wants(forge(), legacyconnector.v1_7_10.net.minecraftforge.event.entity.player.PlayerDestroyItemEvent.class)) return;
             if (!(EntityBridge.wrap(e.getEntity()) instanceof legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayer player)) return;
             forge().post(new legacyconnector.v1_7_10.net.minecraftforge.event.entity.player.PlayerDestroyItemEvent(player, ItemStack.mcc$wrap(e.getOriginal())));
         });
-        gameBus.addListener((net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.EntityInteract e) -> {
+        gameBus.addListener((net.minecraftforge.event.entity.player.PlayerInteractEvent.EntityInteract e) -> {
             var held = e.getItemStack();
             // Legacy shears shear entities through their own itemInteractionForEntity; this is for the vanilla shears.
             if (!(held.getItem() instanceof net.minecraft.world.item.ShearsItem) || e.getLevel().isClientSide()) return;
@@ -712,24 +712,24 @@ public final class EventBridge1710 {
                 org.slf4j.LoggerFactory.getLogger("LegacyConnector/Shears").warn("Shearing {} failed: {}", e.getTarget(), ex.toString());
             }
         });
-        gameBus.addListener((net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.EntityInteract e) -> {
+        gameBus.addListener((net.minecraftforge.event.entity.player.PlayerInteractEvent.EntityInteract e) -> {
             if (!wants(forge(), EntityInteractEvent.class)) return;
             if (forge().post(new EntityInteractEvent(player(e.getEntity()), EntityBridge.wrap(e.getTarget())))) e.setCanceled(true);
         });
-        gameBus.addListener((net.neoforged.neoforge.event.entity.living.LivingFallEvent e) -> {
+        gameBus.addListener((net.minecraftforge.event.entity.living.LivingFallEvent e) -> {
             if (!wants(forge(), LivingFallEvent.class)) return;
             LivingFallEvent legacy = new LivingFallEvent((EntityLivingBase) EntityBridge.wrap(e.getEntity()), e.getDistance());
             if (forge().post(legacy)) e.setCanceled(true);
             else e.setDistance(legacy.distance);
         });
-        gameBus.addListener((net.neoforged.neoforge.event.entity.living.LivingEvent.LivingJumpEvent e) -> {
+        gameBus.addListener((net.minecraftforge.event.entity.living.LivingEvent.LivingJumpEvent e) -> {
             if (!wants(forge(), LivingEvent.LivingJumpEvent.class)) return;
             if (EntityBridge.wrap(e.getEntity()) instanceof EntityLivingBase living) {
                 forge().post(new LivingEvent.LivingJumpEvent(living));
             }
         });
 
-        gameBus.addListener((net.neoforged.neoforge.event.entity.living.LivingHealEvent e) -> {
+        gameBus.addListener((net.minecraftforge.event.entity.living.LivingHealEvent e) -> {
             if (!wants(forge(), legacyconnector.v1_7_10.net.minecraftforge.event.entity.living.LivingHealEvent.class)) return;
             var legacy = new legacyconnector.v1_7_10.net.minecraftforge.event.entity.living.LivingHealEvent((EntityLivingBase) EntityBridge.wrap(e.getEntity()), e.getAmount());
             if (forge().post(legacy)) e.setCanceled(true);
@@ -818,7 +818,7 @@ public final class EventBridge1710 {
 
     /** The legacy PlayerUseItemEvent (kind 0 start, 1 tick, 2 stop, 3 finish) for a player using an item, or null when nothing listens. */
     private static legacyconnector.v1_7_10.net.minecraftforge.event.entity.player.PlayerUseItemEvent playerUse(
-            net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent e, int kind) {
+            net.minecraftforge.event.entity.living.LivingEntityUseItemEvent e, int kind) {
         if (!(e.getEntity() instanceof net.minecraft.world.entity.player.Player)) return null;
         Class<? extends legacyconnector.v1_7_10.net.minecraftforge.event.entity.player.PlayerUseItemEvent> type = switch (kind) {
             case 0 -> legacyconnector.v1_7_10.net.minecraftforge.event.entity.player.PlayerUseItemEvent.Start.class;
@@ -995,7 +995,7 @@ public final class EventBridge1710 {
     private static net.minecraft.network.Connection pendingConnection() {
         try {
             java.lang.reflect.Field f = pendingConnectionField;
-            if (f == null) pendingConnectionField = f = net.neoforged.fml.util.ObfuscationReflectionHelper.findField(net.minecraft.client.Minecraft.class, "pendingConnection");
+            if (f == null) pendingConnectionField = f = net.minecraftforge.fml.util.ObfuscationReflectionHelper.findField(net.minecraft.client.Minecraft.class, "pendingConnection");
             return (net.minecraft.network.Connection) f.get(net.minecraft.client.Minecraft.getInstance());
         } catch (RuntimeException | ReflectiveOperationException e) {
             return null;
@@ -1014,21 +1014,21 @@ public final class EventBridge1710 {
     public static void registerClient(IEventBus gameBus) {
         // 1.7.10 posted ClientConnectedToServerEvent when the connection opened, before the first world: a client level that loads
         // first (joining a world inside a Mystcraft age) must see it too (Mystcraft creates its client-side storage there).
-        gameBus.addListener(net.neoforged.bus.api.EventPriority.HIGHEST, (LevelEvent.Load e) -> {
+        gameBus.addListener(net.minecraftforge.eventbus.api.EventPriority.HIGHEST, (LevelEvent.Load e) -> {
             if (!e.getLevel().isClientSide()) return;
             var listener = net.minecraft.client.Minecraft.getInstance().getConnection();
             // Joining directly into a world: the client level is built while handling the login packet, before the player (and so
             // getConnection()) exists; the connection being set up is Minecraft's pending one.
             postClientConnected(listener != null ? listener.getConnection() : pendingConnection());
         });
-        gameBus.addListener((net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingIn e) -> {
+        gameBus.addListener((net.minecraftforge.client.event.ClientPlayerNetworkEvent.LoggingIn e) -> {
             var manager = legacyconnector.v1_7_10.net.minecraft.network.NetworkManager.mcc$of(e.getConnection());
             postClientConnected(e.getConnection());
             FmlChannelBridge.fireHandshake(legacyconnector.v1_7_10.cpw.mods.fml.relauncher.Side.CLIENT,
                     legacyconnector.v1_7_10.cpw.mods.fml.common.network.handshake.NetworkDispatcher.get(manager),
                     legacyconnector.v1_7_10.net.minecraft.client.network.NetHandlerPlayClient.INSTANCE);
         });
-        gameBus.addListener((net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingOut e) -> {
+        gameBus.addListener((net.minecraftforge.client.event.ClientPlayerNetworkEvent.LoggingOut e) -> {
             connectedPostedFor = null;
             legacyconnector.v1_7_10.net.minecraft.client.network.NetHandlerPlayClient.mcc$connectionClosed();
             if (!wants(fml(), legacyconnector.v1_7_10.cpw.mods.fml.common.network.FMLNetworkEvent.ClientDisconnectionFromServerEvent.class)) return;
@@ -1042,7 +1042,7 @@ public final class EventBridge1710 {
         org.kylepitcock.legacyconnector.v1_7_10.client.LegacyHorizon.register(gameBus);
         org.kylepitcock.legacyconnector.v1_7_10.client.ClientEvents1710.register(gameBus);
         org.kylepitcock.legacyconnector.v1_7_10.client.LegacyVillagerHat.register(gameBus);
-        gameBus.addListener((net.neoforged.neoforge.client.event.ViewportEvent.ComputeFogColor e) -> {
+        gameBus.addListener((net.minecraftforge.client.event.ViewportEvent.ComputeFogColor e) -> {
             if (!wants(forge(), legacyconnector.v1_7_10.net.minecraftforge.client.event.EntityViewRenderEvent.FogColors.class)) return;
             if (!(EntityBridge.wrap(e.getCamera().getEntity()) instanceof EntityLivingBase living)) return;
             var legacy = new legacyconnector.v1_7_10.net.minecraftforge.client.event.EntityViewRenderEvent.FogColors(living, e.getPartialTick(),
@@ -1054,7 +1054,7 @@ public final class EventBridge1710 {
         });
         // 1.7.10 fired these from its input loop while no screen was open, after updating the key bindings (as InputEvent.Key
         // and MouseButton.Post fire here): mods handle their key bindings in them (Fisk's Heroes' suit abilities)
-        gameBus.addListener((net.neoforged.neoforge.client.event.InputEvent.Key e) -> {
+        gameBus.addListener((net.minecraftforge.client.event.InputEvent.Key e) -> {
             if (e.getAction() == org.lwjgl.glfw.GLFW.GLFW_REPEAT || net.minecraft.client.Minecraft.getInstance().screen != null) return;
             legacyconnector.v1_7_10.org.lwjgl.input.Keyboard.mcc$setEvent(org.kylepitcock.legacyconnector.v1_7_10.client.KeyCodes.fromGlfw(e.getKey()),
                     e.getAction() == org.lwjgl.glfw.GLFW.GLFW_PRESS, '\0');
@@ -1064,7 +1064,7 @@ public final class EventBridge1710 {
                 fml().post(new legacyconnector.v1_7_10.cpw.mods.fml.common.gameevent.InputEvent.KeyInputEvent());
             }
         });
-        gameBus.addListener((net.neoforged.neoforge.client.event.InputEvent.MouseButton.Post e) -> {
+        gameBus.addListener((net.minecraftforge.client.event.InputEvent.MouseButton.Post e) -> {
             if (net.minecraft.client.Minecraft.getInstance().screen != null) return;
             legacyconnector.v1_7_10.org.lwjgl.input.Mouse.mcc$setEvent(e.getButton(), e.getAction() != 0);
             try {
@@ -1075,14 +1075,14 @@ public final class EventBridge1710 {
                 legacyconnector.v1_7_10.org.lwjgl.input.Mouse.mcc$setEvent(-1, false);
             }
         });
-        gameBus.addListener((net.neoforged.neoforge.client.event.InputEvent.MouseScrollingEvent e) -> {
+        gameBus.addListener((net.minecraftforge.client.event.InputEvent.MouseScrollingEvent e) -> {
             if (!wants(forge(), legacyconnector.v1_7_10.net.minecraftforge.client.event.MouseEvent.class)) return;
             if (!mouseEventsInGame()) return;
             var event = new legacyconnector.v1_7_10.net.minecraftforge.client.event.MouseEvent((int) e.getMouseX(), (int) e.getMouseY(), 0, 0,
                     (int) Math.signum(e.getScrollDeltaY()) * 120, -1, false);
             if (forge().post(event)) e.setCanceled(true);
         });
-        gameBus.addListener((net.neoforged.neoforge.client.event.InputEvent.MouseButton.Pre e) -> {
+        gameBus.addListener((net.minecraftforge.client.event.InputEvent.MouseButton.Pre e) -> {
             if (!wants(forge(), legacyconnector.v1_7_10.net.minecraftforge.client.event.MouseEvent.class)) return;
             if (!mouseEventsInGame()) return;
             var mouse = net.minecraft.client.Minecraft.getInstance().mouseHandler;
@@ -1095,7 +1095,7 @@ public final class EventBridge1710 {
                 legacyconnector.v1_7_10.org.lwjgl.input.Mouse.mcc$setEvent(-1, false);
             }
         });
-        gameBus.addListener((net.neoforged.neoforge.client.event.RenderPlayerEvent.Pre e) -> {
+        gameBus.addListener((net.minecraftforge.client.event.RenderPlayerEvent.Pre e) -> {
             if (org.kylepitcock.legacyconnector.v1_7_10.client.LegacyPlayerRendererOverride.registered(e.getEntity()) != null && !e.isCanceled()) {
                 // a mod replaced the player renderer: it draws every player (JBRA), the modern draw is skipped when it did
                 double[] mine = legacyRenderPos(e.getPoseStack(), e.getEntity(), e.getPartialTick());
@@ -1131,7 +1131,7 @@ public final class EventBridge1710 {
                 viewerShiftY = 0;
             }
         });
-        gameBus.addListener((net.neoforged.neoforge.client.event.RenderPlayerEvent.Post e) -> {
+        gameBus.addListener((net.minecraftforge.client.event.RenderPlayerEvent.Post e) -> {
             if (!wants(forge(), legacyconnector.v1_7_10.net.minecraftforge.client.event.RenderPlayerEvent.Post.class)) return;
             if (!(EntityBridge.wrap(e.getEntity()) instanceof legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayer player)) return;
             float partial = e.getPartialTick();
@@ -1149,13 +1149,13 @@ public final class EventBridge1710 {
             }
         });
         // (every living entity drawn, every frame: nothing is computed or wrapped unless a legacy listener wants the event)
-        gameBus.addListener((net.neoforged.neoforge.client.event.RenderLivingEvent.Pre<?, ?> e) -> {
+        gameBus.addListener((net.minecraftforge.client.event.RenderLivingEvent.Pre<?, ?> e) -> {
             if (!wants(forge(), legacyconnector.v1_7_10.net.minecraftforge.client.event.RenderLivingEvent.Pre.class)) return;
             double[] at = legacyRenderPos(e.getPoseStack(), e.getEntity(), e.getPartialTick());
             var legacy = livingRenderEvent(e.getEntity(), true, at);
             if (legacy != null && postInWorld(legacy, e.getPoseStack(), e.getMultiBufferSource(), e.getPackedLight(), at)) e.setCanceled(true);
         });
-        gameBus.addListener((net.neoforged.neoforge.client.event.RenderLivingEvent.Post<?, ?> e) -> {
+        gameBus.addListener((net.minecraftforge.client.event.RenderLivingEvent.Post<?, ?> e) -> {
             if (!wants(forge(), legacyconnector.v1_7_10.net.minecraftforge.client.event.RenderLivingEvent.Post.class)) return;
             double[] at = legacyRenderPos(e.getPoseStack(), e.getEntity(), e.getPartialTick());
             var legacy = livingRenderEvent(e.getEntity(), false, at);
@@ -1167,7 +1167,7 @@ public final class EventBridge1710 {
         gameBus.addListener((net.neoforged.neoforge.client.event.ClientTickEvent.Post e) -> {
             if (wants(fml(), TickEvent.ClientTickEvent.class)) fml().post(new TickEvent.ClientTickEvent(TickEvent.Phase.END));
         });
-        gameBus.addListener((net.neoforged.neoforge.event.entity.player.ItemTooltipEvent e) -> {
+        gameBus.addListener((net.minecraftforge.event.entity.player.ItemTooltipEvent e) -> {
             if (!wants(forge(), ItemTooltipEvent.class) || e.getItemStack().isEmpty()) return;
             // the creative search index builds tooltips with no player; 1.7.10 handlers read event.entityPlayer.worldObj unguarded
             net.minecraft.world.entity.player.Player tipPlayer = e.getEntity() != null ? e.getEntity() : org.kylepitcock.legacyconnector.v1_7_10.client.ClientGui.localPlayer();
@@ -1201,7 +1201,7 @@ public final class EventBridge1710 {
                 && chunk.getPersistedStatus().isOrAfter(net.minecraft.world.level.chunk.status.ChunkStatus.NOISE);
     }
 
-    private static void explosionDetonate(net.neoforged.neoforge.event.level.ExplosionEvent.Detonate e) {
+    private static void explosionDetonate(net.minecraftforge.event.level.ExplosionEvent.Detonate e) {
         if (!wants(forge(), legacyconnector.v1_7_10.net.minecraftforge.event.world.ExplosionEvent.Detonate.class)) return;
         World world = World.mcc$wrap(e.getLevel());
         var explosion = legacyExplosion(world, e.getExplosion());
@@ -1335,7 +1335,7 @@ public final class EventBridge1710 {
     /** The loader's once-per-mod-set summary of risky translated mods ({@code RiskyMods}), shown in chat instead of FML's loading screen. */
     private static void showRiskNotice(net.minecraft.world.entity.player.Player player) {
         try {
-            java.nio.file.Path f = net.neoforged.fml.loading.FMLPaths.GAMEDIR.get().resolve(".legacyconnector").resolve("pending-risk-notice.txt");
+            java.nio.file.Path f = net.minecraftforge.fml.loading.FMLPaths.GAMEDIR.get().resolve(".legacyconnector").resolve("pending-risk-notice.txt");
             if (!java.nio.file.Files.isRegularFile(f)) return;
             String text = java.nio.file.Files.readString(f, java.nio.charset.StandardCharsets.UTF_8);
             java.nio.file.Files.deleteIfExists(f);
@@ -1357,7 +1357,7 @@ public final class EventBridge1710 {
      * (IC2's bronze, Thaumcraft's thaumium) never lost durability. {@code ISpecialArmor} pieces take theirs in {@link #specialArmor}
      * (Forge's {@code damageArmor} of the piece).
      */
-    private static void wearLegacyArmor(net.neoforged.neoforge.event.entity.living.LivingDamageEvent.Post e) {
+    private static void wearLegacyArmor(net.minecraftforge.event.entity.living.LivingDamageEvent.Post e) {
         if (!(e.getEntity() instanceof net.minecraft.world.entity.player.Player player) || player.level().isClientSide()) return;
         var source = e.getSource();
         if (source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_ARMOR) || e.getOriginalDamage() <= 0.0F) return;

@@ -47,7 +47,7 @@ public class FurnaceRecipes {
             Map.Entry<?, ?> e = (Map.Entry<?, ?>) o;
             if (!func_151397_a(input, (ItemStack) e.getKey())) continue;
             // a vanilla entry: once a server runs the recipe manager decides (a data pack may have removed or changed it)
-            if (vanilla.contains(e.getKey()) && net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer() != null) return mcc$modernResult(input);
+            if (vanilla.contains(e.getKey()) && net.minecraftforge.server.ServerLifecycleHooks.getCurrentServer() != null) return mcc$modernResult(input);
             // a data pack or KubeJS changed or removed the translated recipe: the recipe manager decides
             if (RecipeBridge.replacementOf(e.getKey()) != null) return mcc$modernResult(input);
             return (ItemStack) e.getValue();
@@ -65,7 +65,7 @@ public class FurnaceRecipes {
      */
     private static ItemStack mcc$modernResult(ItemStack input) {
         if (input == null || input.getItem() == null) return null;
-        var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
+        var server = net.minecraftforge.server.ServerLifecycleHooks.getCurrentServer();
         if (server == null) return null;
         var level = server.overworld();
         if (level == null) return null;

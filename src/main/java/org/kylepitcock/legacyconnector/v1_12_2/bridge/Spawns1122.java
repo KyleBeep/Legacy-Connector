@@ -207,10 +207,10 @@ public final class Spawns1122 {
      * into biome modifiers like the rest.
      */
     public static void register() {
-        var bus = net.neoforged.neoforge.common.NeoForge.EVENT_BUS;
+        var bus = net.minecraftforge.common.MinecraftForge.EVENT_BUS;
         // after the legacy FMLServerStartingEvent handlers (posted from ServerStartingEvent)
-        bus.addListener((net.neoforged.neoforge.event.server.ServerStartedEvent e) -> late = null);
-        bus.addListener((net.neoforged.neoforge.event.level.LevelEvent.PotentialSpawns e) -> {
+        bus.addListener((net.minecraftforge.event.server.ServerStartedEvent e) -> late = null);
+        bus.addListener((net.minecraftforge.event.level.LevelEvent.PotentialSpawns e) -> {
             var map = late;
             if (map == null) late = map = computeLate();
             if (map.isEmpty()) return;

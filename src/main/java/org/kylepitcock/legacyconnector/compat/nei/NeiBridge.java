@@ -11,7 +11,7 @@ import legacyconnector.v1_7_10.codechicken.nei.recipe.IUsageHandler;
 import legacyconnector.v1_7_10.codechicken.nei.recipe.TemplateRecipeHandler;
 import legacyconnector.v1_7_10.net.minecraft.item.ItemStack;
 import net.minecraft.resources.ResourceLocation;
-import net.neoforged.fml.ModList;
+import net.minecraftforge.fml.ModList;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -31,7 +31,7 @@ public final class NeiBridge {
      * A slot of a legacy recipe: position in the handler's area and the modern stacks it cycles through. A fluid slot (NEI had none; the
      * layer's own handlers of fluid machines add them through {@link FluidSlots}) holds fluids and no stacks.
      */
-    public record Slot(int x, int y, List<net.minecraft.world.item.ItemStack> stacks, List<net.neoforged.neoforge.fluids.FluidStack> fluids) {
+    public record Slot(int x, int y, List<net.minecraft.world.item.ItemStack> stacks, List<net.minecraftforge.fluids.FluidStack> fluids) {
         public Slot(int x, int y, List<net.minecraft.world.item.ItemStack> stacks) {
             this(x, y, stacks, List.of());
         }
@@ -52,18 +52,18 @@ public final class NeiBridge {
      * fluid on the modern side.
      */
     public static Slot fluidSlot(Object legacy, int x, int y) {
-        net.neoforged.neoforge.fluids.FluidStack modern = modernFluid(legacy);
+        net.minecraftforge.fluids.FluidStack modern = modernFluid(legacy);
         return modern.isEmpty() ? null : new Slot(x, y, List.of(), List.of(modern));
     }
 
-    public static net.neoforged.neoforge.fluids.FluidStack modernFluid(Object legacy) {
+    public static net.minecraftforge.fluids.FluidStack modernFluid(Object legacy) {
         try {
             legacyconnector.v1_7_10.net.minecraftforge.fluids.FluidStack fluid = null;
             if (legacy instanceof legacyconnector.v1_7_10.net.minecraftforge.fluids.FluidStack f) fluid = f;
             else if (legacy instanceof legacyconnector.v1_6_4.net.minecraftforge.liquids.LiquidStack l) fluid = org.kylepitcock.legacyconnector.v1_6_4.bridge.Liquids164.toFluid(l);
-            return fluid == null ? net.neoforged.neoforge.fluids.FluidStack.EMPTY : org.kylepitcock.legacyconnector.v1_7_10.bridge.FluidBridge.toModern(fluid);
+            return fluid == null ? net.minecraftforge.fluids.FluidStack.EMPTY : org.kylepitcock.legacyconnector.v1_7_10.bridge.FluidBridge.toModern(fluid);
         } catch (RuntimeException | LinkageError e) {
-            return net.neoforged.neoforge.fluids.FluidStack.EMPTY;
+            return net.minecraftforge.fluids.FluidStack.EMPTY;
         }
     }
 
@@ -567,7 +567,7 @@ public final class NeiBridge {
      * NEI's lookup of a FLUID ({@code loadCraftingRecipes("liquid", FluidStack)} / {@code loadUsageRecipes("liquid", FluidStack)}), which fluid machines'
      * handlers (Thermal Expansion's transposer, crucible...) answer: JEI asks it when the focus is a fluid, so "uses" of a fluid find them.
      */
-    public static List<Recipe> lookupFluid(TemplateRecipeHandler handler, net.neoforged.neoforge.fluids.FluidStack fluid, boolean usage) {
+    public static List<Recipe> lookupFluid(TemplateRecipeHandler handler, net.minecraftforge.fluids.FluidStack fluid, boolean usage) {
         if (fluid == null || fluid.isEmpty()) return List.of();
         String key = handler.getClass().getName() + (usage ? "|use|" : "|make|") + net.minecraft.core.registries.BuiltInRegistries.FLUID.getKey(fluid.getFluid());
         List<Recipe> cached = FLUID_LOOKUPS.get(key);

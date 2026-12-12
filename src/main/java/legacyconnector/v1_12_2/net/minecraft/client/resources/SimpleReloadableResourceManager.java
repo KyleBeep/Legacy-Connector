@@ -95,14 +95,14 @@ public class SimpleReloadableResourceManager implements IReloadableResourceManag
                 org.slf4j.LoggerFactory.getLogger("LegacyConnector/Client").warn("A resource reload listener ({}) failed", listener.getClass().getName(), e);
             }
         };
-        if (!net.neoforged.fml.loading.FMLEnvironment.dist.isClient() || com.mojang.blaze3d.systems.RenderSystem.isOnRenderThread()) run.run();
+        if (!net.minecraftforge.fml.loading.FMLEnvironment.dist.isClient() || com.mojang.blaze3d.systems.RenderSystem.isOnRenderThread()) run.run();
         else com.mojang.blaze3d.systems.RenderSystem.recordRenderCall(run::run);
     }
 
     @Override
     public Set<String> getResourceDomains() {
         Set<String> out = new java.util.TreeSet<>();
-        for (var info : net.neoforged.fml.ModList.get().getMods()) out.add(info.getModId());
+        for (var info : net.minecraftforge.fml.ModList.get().getMods()) out.add(info.getModId());
         out.add("minecraft");
         return out;
     }
@@ -150,7 +150,7 @@ public class SimpleReloadableResourceManager implements IReloadableResourceManag
                 if (first) return out;
             }
         }
-        if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) Client.find(location, out, first);
+        if (net.minecraftforge.fml.loading.FMLEnvironment.dist.isClient()) Client.find(location, out, first);
         return out;
     }
 
@@ -159,13 +159,13 @@ public class SimpleReloadableResourceManager implements IReloadableResourceManag
 
     /** Cache only the proven archive namespace filter, never resource data or pack results. */
     private record ArchiveIndex(
-            List<net.neoforged.neoforgespi.language.IModFileInfo> files,
-            java.util.concurrent.ConcurrentMap<String, List<net.neoforged.neoforgespi.language.IModFileInfo>> namespaces) {}
+            List<net.minecraftforge.forgespi.language.IModFileInfo> files,
+            java.util.concurrent.ConcurrentMap<String, List<net.minecraftforge.forgespi.language.IModFileInfo>> namespaces) {}
 
     private static volatile ArchiveIndex ARCHIVE_INDEX;
 
-    private static List<net.neoforged.neoforgespi.language.IModFileInfo> archivesForNamespace(String namespace) {
-        var files = net.neoforged.fml.ModList.get().getModFiles();
+    private static List<net.minecraftforge.forgespi.language.IModFileInfo> archivesForNamespace(String namespace) {
+        var files = net.minecraftforge.fml.ModList.get().getModFiles();
         ArchiveIndex index = ARCHIVE_INDEX;
         if (index == null || !sameFiles(index.files(), files)) {
             index = new ArchiveIndex(List.copyOf(files), new java.util.concurrent.ConcurrentHashMap<>());
@@ -176,8 +176,8 @@ public class SimpleReloadableResourceManager implements IReloadableResourceManag
                 .filter(file -> archiveMayContain(file.getFile(), name)).toList());
     }
 
-    private static boolean sameFiles(List<net.neoforged.neoforgespi.language.IModFileInfo> a,
-            List<net.neoforged.neoforgespi.language.IModFileInfo> b) {
+    private static boolean sameFiles(List<net.minecraftforge.forgespi.language.IModFileInfo> a,
+            List<net.minecraftforge.forgespi.language.IModFileInfo> b) {
         if (a.size() != b.size()) return false;
         for (int i = 0; i < a.size(); i++) if (a.get(i) != b.get(i)) return false;
         return true;

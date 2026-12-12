@@ -140,7 +140,7 @@ public class ForgeChunkManager {
     }
 
     static {
-        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.server.ServerStartedEvent e) -> {
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener((net.minecraftforge.event.server.ServerStartedEvent e) -> {
             for (ServerLevel level : e.getServer().getAllLevels()) {
                 try {
                     restoreTickets(level);
@@ -150,7 +150,7 @@ public class ForgeChunkManager {
             }
         });
         // the tickets and their mod data are written from the live objects on every save of the level
-        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.level.LevelEvent.Save e) -> {
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener((net.minecraftforge.event.level.LevelEvent.Save e) -> {
             if (e.getLevel() instanceof ServerLevel level && FORCED.containsKey(level)) markDirty(level);
         });
         // perf.releaseUnloadedLevels: as Forge's unloadWorld, the tickets of an unloaded level go with it (they hold its world)

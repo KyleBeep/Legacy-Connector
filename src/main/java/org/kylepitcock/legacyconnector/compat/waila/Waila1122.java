@@ -3,7 +3,7 @@ package org.kylepitcock.legacyconnector.compat.waila;
 import legacyconnector.v1_12_2.mcp.mobius.waila.api.IWailaPlugin;
 import legacyconnector.v1_12_2.mcp.mobius.waila.api.WailaPlugin;
 import legacyconnector.v1_12_2.mcp.mobius.waila.api.impl.ModuleRegistrar;
-import net.neoforged.fml.ModList;
+import net.minecraftforge.fml.ModList;
 import org.objectweb.asm.Type;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

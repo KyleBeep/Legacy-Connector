@@ -85,11 +85,11 @@ public abstract class EntityPlayer extends EntityLivingBase implements legacycon
 
     private static Player mcc$fakeFor(World world, GameProfile profile) {
         if (world != null && world.mcc$fullLevel() instanceof net.minecraft.server.level.ServerLevel s) {
-            return net.neoforged.neoforge.common.util.FakePlayerFactory.get(s, profile);
+            return net.minecraftforge.common.util.FakePlayerFactory.get(s, profile);
         }
         // A client level has no fake players: use the integrated server's overworld when there is one.
-        net.minecraft.server.MinecraftServer server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
-        if (server != null) return net.neoforged.neoforge.common.util.FakePlayerFactory.get(server.overworld(), profile);
+        net.minecraft.server.MinecraftServer server = net.minecraftforge.server.ServerLifecycleHooks.getCurrentServer();
+        if (server != null) return net.minecraftforge.common.util.FakePlayerFactory.get(server.overworld(), profile);
         throw new IllegalStateException("Cannot create a stand-in player without a server");
     }
 
@@ -110,7 +110,7 @@ public abstract class EntityPlayer extends EntityLivingBase implements legacycon
         // A player that cannot host a menu (a fake player) keeps the container the mod assigned, as the 1.7.10 field did.
         if (p.mcc$unhostedContainer != null) return p.mcc$unhostedContainer;
         // A container screen the client built itself from a mod's own packet (IC2's GUIs) is the open container until the server's menu id arrives.
-        if (p.mcc$player().level().isClientSide && net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) {
+        if (p.mcc$player().level().isClientSide && net.minecraftforge.fml.loading.FMLEnvironment.dist.isClient()) {
             var detached = org.kylepitcock.legacyconnector.v1_7_10.client.ClientGui.detachedContainer(p.mcc$player());
             if (detached != null) return detached;
         }
@@ -121,7 +121,7 @@ public abstract class EntityPlayer extends EntityLivingBase implements legacycon
         // Legacy code assigned this when opening containers by hand (FML's openGui went through the GUI bridge): the server hosts it in a menu.
         if (p instanceof EntityPlayerMP mp && mp.mcc$entity() instanceof net.minecraft.server.level.ServerPlayer sp) {
             org.kylepitcock.legacyconnector.v1_7_10.bridge.GuiBridge.openManual(sp, mp.currentWindowId, c);
-            mp.mcc$unhostedContainer = sp instanceof net.neoforged.neoforge.common.util.FakePlayer
+            mp.mcc$unhostedContainer = sp instanceof net.minecraftforge.common.util.FakePlayer
                     && c != null && !(c instanceof legacyconnector.v1_7_10.net.minecraft.inventory.ContainerPlayer) ? c : null;
         }
     }
@@ -345,7 +345,7 @@ public abstract class EntityPlayer extends EntityLivingBase implements legacycon
 
     /** Whether this player may be hurt by {@code other} (the server's player-versus-player setting). */
     public boolean canAttackPlayer(EntityPlayer other) {
-        var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
+        var server = net.minecraftforge.server.ServerLifecycleHooks.getCurrentServer();
         return server == null || server.isPvpAllowed();
     }
 
@@ -540,8 +540,8 @@ public abstract class EntityPlayer extends EntityLivingBase implements legacycon
         if (mcc$player() instanceof net.minecraft.server.level.ServerPlayer sp) {
             // the advancement announces itself (toast and chat); one without an advancement (a vanilla step, a late registration) gets a notice
             if (org.kylepitcock.legacyconnector.v1_7_10.bridge.Achievements1710.award(sp, achievement)) return;
-            if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient() && sp.getServer() != null && sp.getServer().isSingleplayer()
-                    || net.neoforged.fml.loading.FMLEnvironment.dist.isClient() && org.kylepitcock.legacyconnector.v1_7_10.client.LegacyToasts.isLocal(sp.getUUID())) {
+            if (net.minecraftforge.fml.loading.FMLEnvironment.dist.isClient() && sp.getServer() != null && sp.getServer().isSingleplayer()
+                    || net.minecraftforge.fml.loading.FMLEnvironment.dist.isClient() && org.kylepitcock.legacyconnector.v1_7_10.client.LegacyToasts.isLocal(sp.getUUID())) {
                 org.kylepitcock.legacyconnector.v1_7_10.client.LegacyToasts.achievement(name);
             } else {
                 sp.sendSystemMessage(net.minecraft.network.chat.Component.literal("Achievement get! " + name));

@@ -49,7 +49,7 @@ public final class LegacyDimensions {
 
     /** The provider of a mod dimension's level (null before the level exists). */
     public static WorldProvider provider(int dimension) {
-        var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
+        var server = net.minecraftforge.server.ServerLifecycleHooks.getCurrentServer();
         if (server == null) return null;
         // dimension 0: the overworld of a world created with a mod's world type that has its own chunk generator (LegacyWorldPresets);
         // dimension 1: the End of a mod that replaced its provider (ReplacedEnd)

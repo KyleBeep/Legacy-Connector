@@ -28,15 +28,15 @@ public class UsernameCache {
     public static String getLastKnownUsername(UUID uuid) {
         if (uuid == null) return null;
         String name = MAP.get(uuid);
-        return name != null ? name : net.neoforged.neoforge.common.UsernameCache.getLastKnownUsername(uuid);
+        return name != null ? name : net.minecraftforge.common.UsernameCache.getLastKnownUsername(uuid);
     }
 
     public static boolean containsUUID(UUID uuid) {
-        return uuid != null && (MAP.containsKey(uuid) || net.neoforged.neoforge.common.UsernameCache.containsUUID(uuid));
+        return uuid != null && (MAP.containsKey(uuid) || net.minecraftforge.common.UsernameCache.containsUUID(uuid));
     }
 
     public static Map<UUID, String> getMap() {
-        Map<UUID, String> all = new HashMap<>(net.neoforged.neoforge.common.UsernameCache.getMap());
+        Map<UUID, String> all = new HashMap<>(net.minecraftforge.common.UsernameCache.getMap());
         all.putAll(MAP);
         return Collections.unmodifiableMap(all);
     }

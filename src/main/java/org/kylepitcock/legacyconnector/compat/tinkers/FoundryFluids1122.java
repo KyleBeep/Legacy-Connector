@@ -8,7 +8,7 @@ import legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation;
 import legacyconnector.v1_12_2.net.minecraftforge.fluids.Fluid;
 import legacyconnector.v1_12_2.net.minecraftforge.fluids.FluidRegistry;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.neoforged.fml.ModList;
+import net.minecraftforge.fml.ModList;
 import org.kylepitcock.legacyconnector.v1_12_2.bridge.FluidBridge1122;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

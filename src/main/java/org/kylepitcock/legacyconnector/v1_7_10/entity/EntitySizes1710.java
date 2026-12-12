@@ -4,7 +4,7 @@ import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
 import net.minecraft.world.entity.Entity;
-import net.neoforged.fml.ModList;
+import net.minecraftforge.fml.ModList;
 
 /**
  * Optional Pehkui bridge for 1.7.10 {@code Entity.setSize(width, height)} and player {@code eyeHeight} writes. The class that links Pehkui's API is

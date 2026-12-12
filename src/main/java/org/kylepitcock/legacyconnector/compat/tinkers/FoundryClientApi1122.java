@@ -1,6 +1,6 @@
 package org.kylepitcock.legacyconnector.compat.tinkers;
 
-import net.neoforged.fml.loading.FMLEnvironment;
+import net.minecraftforge.fml.loading.FMLEnvironment;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 

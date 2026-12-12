@@ -10,7 +10,7 @@ import legacyconnector.v1_12_2.net.minecraft.util.EnumFacing;
 import net.minecraft.core.Direction;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
-import net.neoforged.neoforge.energy.IEnergyStorage;
+import net.minecraftforge.energy.IEnergyStorage;
 import org.kylepitcock.legacyconnector.api.internal.BuiltinAdapters;
 
 /**
