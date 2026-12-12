@@ -20,7 +20,7 @@ public abstract class BowItemLegacyLooseMixin {
     @Inject(method = "releaseUsing", at = @At("HEAD"), cancellable = true)
     private void legacyconnector$legacyArrowLoose(ItemStack stack, Level level, LivingEntity entity, int timeLeft, CallbackInfo ci) {
         if (!(entity instanceof Player player)) return;
-        int charge = ((BowItem) (Object) this).getUseDuration(stack, entity) - timeLeft;
+        int charge = ((BowItem) (Object) this).getUseDuration(stack) - timeLeft;
         if (org.kylepitcock.legacyconnector.v1_7_10.bridge.EventBridge1710.mcc$arrowLoose(stack, player, charge)) ci.cancel();
     }
 }

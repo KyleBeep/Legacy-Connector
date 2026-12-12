@@ -69,6 +69,14 @@ legacyForge {
         }
     }
 
+    // shortcut: no refmap (the mixin annotation processor is not in the Gradle cache), so these mixins only apply in the
+    // mojmap dev runs; add 'org.spongepowered:mixin:0.8.5:processor' as annotationProcessor before shipping a reobfuscated jar
+    // shortcut: CollisionContextOfNullMixin, CollisionGetterHookMixin and SignalGetterHookMixin stay out of the config: Mixin 0.8.5
+    // cannot @Inject into interfaces; move them to the implementing classes if a 1.12.2 coremod site needs them
+    mixin {
+        config 'legacyconnector.forge.mixins.json'
+    }
+
     mods {
         "${mod_id}" {
             sourceSet(sourceSets.main)

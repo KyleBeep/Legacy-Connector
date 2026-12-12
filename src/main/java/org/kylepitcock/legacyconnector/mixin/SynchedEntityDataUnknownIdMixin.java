@@ -18,13 +18,13 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 public abstract class SynchedEntityDataUnknownIdMixin {
     @Shadow
     @Final
-    private SynchedEntityData.DataItem<?>[] itemsById;
+    private it.unimi.dsi.fastutil.ints.Int2ObjectMap<SynchedEntityData.DataItem<?>> itemsById;
 
     @ModifyVariable(method = "assignValues", at = @At("HEAD"), argsOnly = true, require = 0)
     private List<SynchedEntityData.DataValue<?>> legacyconnector$dropUnknownIds(List<SynchedEntityData.DataValue<?>> entries) {
         boolean ok = true;
         for (SynchedEntityData.DataValue<?> v : entries) {
-            if (v.id() < 0 || v.id() >= itemsById.length || itemsById[v.id()] == null) {
+            if (!itemsById.containsKey(v.id())) {
                 ok = false;
                 break;
             }
@@ -32,7 +32,7 @@ public abstract class SynchedEntityDataUnknownIdMixin {
         if (ok) return entries;
         List<SynchedEntityData.DataValue<?>> known = new ArrayList<>(entries.size());
         for (SynchedEntityData.DataValue<?> v : entries) {
-            if (v.id() >= 0 && v.id() < itemsById.length && itemsById[v.id()] != null) known.add(v);
+            if (itemsById.containsKey(v.id())) known.add(v);
         }
         return known;
     }

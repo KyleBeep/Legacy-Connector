@@ -25,7 +25,7 @@ abstract class OversizedCraftingMenuMixin {
         if (!(menu.getSlot(0) instanceof ResultSlot slot) || !(slot.container instanceof ResultContainer result)) return null;
         var recipe = result.getRecipeUsed();
         if (recipe == null) return null;
-        return recipe.value() instanceof OversizedCraftingRecipe.Shaped || recipe.value() instanceof OversizedCraftingRecipe.Shapeless ? slot : null;
+        return recipe instanceof OversizedCraftingRecipe.Shaped || recipe instanceof OversizedCraftingRecipe.Shapeless ? slot : null;
     }
 
     @Inject(method = "moveItemStackTo", at = @At("RETURN"), cancellable = true)

@@ -20,7 +20,7 @@ import org.kylepitcock.legacyconnector.mixinplugin.CoremodHook;
 @Mixin(BeaconBlockEntity.class)
 public abstract class BeaconEffectsHookMixin {
     @Inject(method = "applyEffects", at = @At("HEAD"), require = 0)
-    private static void legacyconnector$coremodBeaconEffects(Level level, BlockPos pos, int beaconLevel, Holder<MobEffect> primary, Holder<MobEffect> secondary,
+    private static void legacyconnector$coremodBeaconEffects(Level level, BlockPos pos, int beaconLevel, MobEffect primary, MobEffect secondary,
             CallbackInfo ci) {
         if (CoremodSites1122.BEACON_EFFECTS.listed()) CoremodSites1122.beaconEffects(level, pos, beaconLevel, primary, secondary);
     }

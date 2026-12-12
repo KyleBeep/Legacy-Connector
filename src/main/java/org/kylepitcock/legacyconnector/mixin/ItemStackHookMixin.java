@@ -27,6 +27,6 @@ public abstract class ItemStackHookMixin {
 
     @Inject(method = "useOn", at = @At("RETURN"), require = 0)
     private void legacyconnector$coremodItemUsed(UseOnContext context, CallbackInfoReturnable<InteractionResult> cir) {
-        if (CoremodSites.ITEM_USED.listed() && cir.getReturnValue().indicateItemUse()) CoremodSites.itemUsed((ItemStack) (Object) this, context);
+        if (CoremodSites.ITEM_USED.listed() && cir.getReturnValue().consumesAction()) CoremodSites.itemUsed((ItemStack) (Object) this, context);
     }
 }

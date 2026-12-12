@@ -29,7 +29,7 @@ public abstract class LivingEntityTravelMixin {
      */
     @Inject(method = "setSprinting", at = @At("HEAD"), cancellable = true, require = 0)
     private void legacyconnector$coremodSprint(boolean sprinting, CallbackInfo ci) {
-        if (sprinting && net.neoforged.fml.loading.FMLEnvironment.dist.isClient() && org.kylepitcock.legacyconnector.v1_7_10.bridge.CoremodSites.Client.SPRINT.listed()
+        if (sprinting && net.minecraftforge.fml.loading.FMLEnvironment.dist.isClient() && org.kylepitcock.legacyconnector.v1_7_10.bridge.CoremodSites.Client.SPRINT.listed()
                 && org.kylepitcock.legacyconnector.v1_7_10.bridge.CoremodSites.Client.sprintCancelled((LivingEntity) (Object) this, true)) {
             ci.cancel();
         }

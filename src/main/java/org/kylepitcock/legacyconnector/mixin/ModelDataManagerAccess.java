@@ -1,7 +1,7 @@
 package org.kylepitcock.legacyconnector.mixin;
 
 import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.client.model.data.ModelDataManager;
+import net.minecraftforge.client.model.data.ModelDataManager;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
 
