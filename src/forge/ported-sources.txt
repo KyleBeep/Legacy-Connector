@@ -1,0 +1,2 @@
+# Forge 1.20.1 port: files under src/main/java that already compile on Forge 1.20.1, one Ant pattern per line
+# (e.g. org/kylepitcock/legacyconnector/api/**). Only these join the build; the rest is still NeoForge code.
