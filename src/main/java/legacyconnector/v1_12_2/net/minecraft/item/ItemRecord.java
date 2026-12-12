@@ -51,4 +51,23 @@ public class ItemRecord extends Item {
     public EnumRarity getRarity(ItemStack stack) {
         return EnumRarity.RARE;
     }
+
+    /** Puts a mod's disc into an empty vanilla jukebox and starts its song (1.20.1 jukeboxes only take RecordItem themselves). */
+    @Override
+    public legacyconnector.v1_12_2.net.minecraft.util.EnumActionResult onItemUse(legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer player,
+            legacyconnector.v1_12_2.net.minecraft.world.World world, legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos pos,
+            legacyconnector.v1_12_2.net.minecraft.util.EnumHand hand, legacyconnector.v1_12_2.net.minecraft.util.EnumFacing facing, float hitX, float hitY, float hitZ) {
+        var level = world.mcc$level();
+        var at = pos.mcc$modern();
+        if (level == null || !(level.getBlockEntity(at) instanceof net.minecraft.world.level.block.entity.JukeboxBlockEntity jukebox) || !jukebox.getFirstItem().isEmpty()) {
+            return legacyconnector.v1_12_2.net.minecraft.util.EnumActionResult.PASS;
+        }
+        if (world.isRemote) return legacyconnector.v1_12_2.net.minecraft.util.EnumActionResult.SUCCESS;
+        ItemStack held = player.getHeldItem(hand);
+        jukebox.setRecordWithoutPlaying(org.kylepitcock.legacyconnector.v1_12_2.bridge.Stacks1122.toModern(held).copyWithCount(1));
+        level.setBlock(at, level.getBlockState(at).setValue(net.minecraft.world.level.block.JukeboxBlock.HAS_RECORD, true), 3);
+        if (sound != null && sound.mcc$event() != null) org.kylepitcock.legacyconnector.v1_7_10.bridge.Records1710.playLoose(level, at, sound.mcc$event());
+        held.shrink(1);
+        return legacyconnector.v1_12_2.net.minecraft.util.EnumActionResult.SUCCESS;
+    }
 }

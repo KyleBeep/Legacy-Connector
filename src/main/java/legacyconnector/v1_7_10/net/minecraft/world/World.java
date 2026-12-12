@@ -1838,6 +1838,7 @@ public class World implements IBlockAccess {
     }
 
     public void playAuxSFXAtEntity(EntityPlayer player, int type, int x, int y, int z, int data) {
+        if (type == 1005 && data == 0) org.kylepitcock.legacyconnector.v1_7_10.bridge.Records1710.stopLoose(lvl(), pos(x, y, z));
         int[] modern = org.kylepitcock.legacyconnector.v1_7_10.bridge.LevelEvents1710.toModern(lvl(), type, data);
         if (modern == null) return;
         lvl().levelEvent(player == null ? null : player.mcc$player(), modern[0], pos(x, y, z), modern[1]);

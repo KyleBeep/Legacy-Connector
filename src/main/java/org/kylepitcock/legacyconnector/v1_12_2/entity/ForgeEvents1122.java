@@ -58,15 +58,27 @@ public final class ForgeEvents1122 {
                 : legacyconnector.v1_12_2.net.minecraft.util.EnumHand.MAIN_HAND;
     }
 
+    /** Players a mod let sleep (result OK): the vanilla time check allows them until they wake. */
+    private static final java.util.Set<java.util.UUID> FORCED_SLEEP = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
     public static void register(net.minecraftforge.eventbus.api.IEventBus game) {
+        game.addListener((net.minecraftforge.event.entity.player.SleepingTimeCheckEvent e) -> {
+            if (FORCED_SLEEP.contains(e.getEntity().getUUID())) e.setResult(net.minecraftforge.eventbus.api.Event.Result.ALLOW);
+        });
+        game.addListener((net.minecraftforge.event.entity.player.PlayerWakeUpEvent e) -> FORCED_SLEEP.remove(e.getEntity().getUUID()));
         game.addListener((net.minecraftforge.event.entity.player.PlayerSleepInBedEvent e) -> {
             EntityPlayer p = player(e.getEntity());
             if (p == null) return;
             var event = new PlayerSleepInBedEvent(p, BlockPos.mcc$of(e.getPos()));
             post(event);
             var r = event.getResultStatus();
+            FORCED_SLEEP.remove(e.getEntity().getUUID());
             if (r == null) return;
-            if (r == legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer.SleepResult.OK) return; // shortcut: Forge 1.20.1 cannot force a sleep the vanilla checks refuse
+            if (r == legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer.SleepResult.OK) {
+                // Forge 1.20.1 has no "force sleep" result: the time check is waived; the bed-distance and monster checks still apply
+                FORCED_SLEEP.add(e.getEntity().getUUID());
+                return;
+            }
             e.setResult(switch (r) {
                 case NOT_POSSIBLE_HERE -> net.minecraft.world.entity.player.Player.BedSleepingProblem.NOT_POSSIBLE_HERE;
                 case NOT_POSSIBLE_NOW -> net.minecraft.world.entity.player.Player.BedSleepingProblem.NOT_POSSIBLE_NOW;

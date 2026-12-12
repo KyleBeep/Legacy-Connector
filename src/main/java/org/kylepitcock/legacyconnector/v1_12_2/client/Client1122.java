@@ -193,9 +193,15 @@ public final class Client1122 {
         if (!present()) return;
         Models1122.invalidate();
         CustomModels1122.setBaking(event.getModels());
-        // shortcut: 1.20.1's ModifyBakingResult has no texture getter, so sprites come from the blocks atlas object, which may not be uploaded yet; hook ModelBakery if mod-baked quads show the missing texture.
-        var atlas = net.minecraft.client.Minecraft.getInstance().getTextureAtlas(TextureAtlas.LOCATION_BLOCKS);
-        Sprites1122.setBaking(atlas::apply);
+        var textureGetter = VariantModel1122.bakingSprites;
+        VariantModel1122.bakingSprites = null; // a getter from an earlier reload must not leak into the next
+        if (textureGetter != null) {
+            Sprites1122.setBaking(id -> textureGetter.apply(new net.minecraft.client.resources.model.Material(TextureAtlas.LOCATION_BLOCKS, id)));
+        } else {
+            // shortcut: no legacy variant model was baked this reload, so sprites come from the live blocks atlas (last reload's); stale only for sprites new in this reload.
+            var atlas = net.minecraft.client.Minecraft.getInstance().getTextureAtlas(TextureAtlas.LOCATION_BLOCKS);
+            Sprites1122.setBaking(atlas::apply);
+        }
         try {
             CustomModels1122.bakeInto(event.getModels());
         } catch (RuntimeException | LinkageError e) {

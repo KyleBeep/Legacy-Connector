@@ -33,7 +33,6 @@ public final class FiskHeroesHooks {
     private static MethodHandle stepSound;
     private static java.lang.reflect.Field tickrateMspt;
     private static int failures;
-    private static float lastTickrate = 20.0F;
 
     private FiskHeroesHooks() {}
 
@@ -55,11 +54,7 @@ public final class FiskHeroesHooks {
         try {
             long mspt = tickrateMspt.getLong(null);
             if (mspt <= 0) return;
-            float rate = Math.max(1.0F, Math.min(100.0F, 1000.0F / mspt));
-            if (Math.abs(rate - lastTickrate) > 0.01F) {
-                lastTickrate = rate;
-                // shortcut: 1.20.1 has no tick rate manager, so the hero tick-rate change is ignored; add a server tick mixin if it matters.
-            }
+            org.kylepitcock.legacyconnector.v1_7_10.bridge.CoremodSites.stretchTick(server, mspt);
         } catch (ReflectiveOperationException | RuntimeException e) {
             if (failures++ < 3) LOG.warn("Fisk's Heroes' tick rate hook failed", e);
         }

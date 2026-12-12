@@ -147,6 +147,18 @@ public final class ItemCallbacks {
      * mods answer by target or by a mode they switch at run time (a weapon that "slays everything" in one mode). The registered
      * modifier was that method's answer at registration, so the bonus is the difference to the answer now.
      */
+    /**
+     * 1.20.1 items have no {@code getAttackDamageBonus}: a melee hit with a legacy weapon gets its {@code getDamageVsEntity} bonus here,
+     * before armour, never below zero damage.
+     */
+    public static void addAttackDamageBonus(net.minecraftforge.event.entity.living.LivingHurtEvent e) {
+        var source = e.getSource();
+        if (!(source.getEntity() instanceof net.minecraft.world.entity.LivingEntity attacker) || source.getDirectEntity() != attacker) return;
+        if (!(attacker.getMainHandItem().getItem() instanceof LegacyItemHolder holder) || !(holder.legacyItem() instanceof Item legacy)) return;
+        float bonus = attackDamageBonus(legacy, e.getEntity(), source);
+        if (bonus != 0.0F) e.setAmount(Math.max(0.0F, e.getAmount() + bonus));
+    }
+
     static float attackDamageBonus(Item legacy, Entity target, net.minecraft.world.damagesource.DamageSource source) {
         int form = DAMAGE_OVERRIDE.get(legacy.getClass());
         if (form == 0) return 0.0F;

@@ -95,7 +95,12 @@ public final class ClientEvents1122 {
         bus.addListener(ClientEvents1122::onStreamingSource);
         bus.addListener((org.kylepitcock.legacyconnector.forge.compat.event.TickEvents.ClientTickEvent.Post e) -> tickMusic());
         bus.addListener((org.kylepitcock.legacyconnector.forge.compat.event.TickEvents.ClientTickEvent.Post e) -> postPushOut());
-        // shortcut: Forge 1.20.1 has no SelectMusicEvent, so vanilla music may overlap a legacy track; add a MusicManager mixin if reported.
+        // Forge 1.20.1 has no SelectMusicEvent: drop vanilla's music sounds (plain SimpleSoundInstance; legacy ones are a subclass) while a mod's ticker owns the music
+        bus.addListener((net.minecraftforge.client.event.sound.PlaySoundEvent e) -> {
+            var s = e.getSound();
+            if (s != null && s.getClass() == net.minecraft.client.resources.sounds.SimpleSoundInstance.class
+                    && s.getSource() == net.minecraft.sounds.SoundSource.MUSIC && replacedMusic() != null) e.setSound(null);
+        });
     }
 
     /**

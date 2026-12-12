@@ -70,8 +70,8 @@ public class ItemRecord extends Item {
         if (world.getBlock(x, y, z) != legacyconnector.v1_7_10.net.minecraft.init.Blocks.jukebox || world.getBlockMetadata(x, y, z) != 0) return false;
         if (world.isRemote) return true;
         legacyconnector.v1_7_10.net.minecraft.block.BlockJukebox.mcc$insert(world, x, y, z, stack);
-        String sound = getRecordResource("records." + recordName).toString();
-        world.playSoundEffect(x + 0.5D, y + 0.5D, z + 0.5D, sound, 4.0F, 1.0F);
+        org.kylepitcock.legacyconnector.v1_7_10.bridge.Records1710.playLoose(world.mcc$level(), new net.minecraft.core.BlockPos(x, y, z),
+                org.kylepitcock.legacyconnector.v1_7_10.bridge.SoundBridge.sound(getRecordResource("records." + recordName).toString()));
         stack.mcc$setCount(stack.mcc$count() - 1);
         return true;
     }

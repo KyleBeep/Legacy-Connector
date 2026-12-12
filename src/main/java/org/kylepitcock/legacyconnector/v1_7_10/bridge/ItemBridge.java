@@ -702,7 +702,6 @@ public final class ItemBridge {
                     "legacy_armor_" + armor.armorType, armor.damageReduceAmount, net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADDITION);
             addArmorAttributeModifiers(item, armor.armorType, slot);
         }
-        // shortcut: 1.20.1 has no jukeboxPlayable property (records are RecordItem subclasses); legacy records do not play in a jukebox yet
         if (item.hasContainerItem() && item.getContainerItem() != null && item.getContainerItem().mcc$variants.containsKey(0)) {
             p.craftRemainder(item.getContainerItem().mcc$variants.get(0));
         }

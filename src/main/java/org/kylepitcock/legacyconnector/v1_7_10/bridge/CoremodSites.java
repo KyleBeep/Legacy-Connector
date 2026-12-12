@@ -678,6 +678,15 @@ public final class CoremodSites {
         return next - 1.0F + ((Number) STEP_DISTANCE.modify(1, EntityBridge.wrap(entity), 1)).floatValue();
     }
 
+    /**
+     * 1.20.1 has no tick rate manager: the server loop waits for {@code nextTickTime}, which it has already moved 50 ms ahead when the tick event
+     * runs, so moving it by the difference makes this tick last {@code millis} (1-100 ticks per second). Only the server slows down; the client
+     * keeps interpolating at 20 per second, as on a lagging server.
+     */
+    public static void stretchTick(net.minecraft.server.MinecraftServer server, long millis) {
+        server.nextTickTime += Math.max(10L, Math.min(1000L, millis)) - 50L;
+    }
+
     public static void itemTick(net.minecraft.world.item.ItemStack stack, net.minecraft.world.entity.Entity entity, int slot, boolean held) {
         if (ITEM_TICK.active()) ITEM_TICK.fire(legacyconnector.v1_7_10.net.minecraft.item.ItemStack.mcc$wrap(stack), EntityBridge.wrap(entity), slot, held);
     }
@@ -1280,16 +1289,10 @@ public final class CoremodSites {
             if (e.getEntity() instanceof net.minecraft.world.entity.projectile.AbstractArrow && ARROW_TICK.active()) ARROW_TICK.fire(EntityBridge.wrap(e.getEntity()));
         });
         if (TICK_MILLIS.listed()) {
-            float[] last = {20.0F};
             gameBus.addListener((org.kylepitcock.legacyconnector.forge.compat.event.TickEvents.ServerTickEvent.Post e) -> {
                 if (!TICK_MILLIS.active()) return;
                 long millis = ((Number) TICK_MILLIS.modify(0, 50L)).longValue();
-                if (millis <= 0) return;
-                float rate = Math.max(1.0F, Math.min(100.0F, 1000.0F / millis));
-                if (Math.abs(rate - last[0]) > 0.01F) { // only changes are applied, so /tick rate keeps working while the mods ask for the normal length
-                    last[0] = rate;
-                    // shortcut: 1.20.1 has no tick rate manager, so a legacy tick-rate change is ignored; add a server tick mixin if a mod depends on it.
-                }
+                if (millis > 0) stretchTick(e.getServer(), millis);
             });
         }
         if (PLAYER_DAMAGE.listed()) {

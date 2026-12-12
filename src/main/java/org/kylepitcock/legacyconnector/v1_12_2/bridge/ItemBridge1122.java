@@ -355,7 +355,6 @@ public final class ItemBridge1122 {
         int maxDamage = maxDamage(item);
         if (damageable(item) && maxDamage > 0) p.durability(maxDamage + 1); // 1.12 broke at damage > max (max + 1 uses), the modern game at damage >= max
         else p.stacksTo(Math.max(1, Math.min(99, stackLimit(item))));
-        // shortcut: 1.20.1 jukeboxes only take RecordItem subclasses; mod discs are plain items here until a disc host item exists
         if (item instanceof legacyconnector.v1_12_2.net.minecraft.item.ItemFood food) {
             // Construction can precede a mod's other registrations; never query subclass callbacks with an empty stack here.
             var b = new net.minecraft.world.food.FoodProperties.Builder()

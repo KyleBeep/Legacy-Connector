@@ -25,11 +25,18 @@ import net.minecraftforge.client.model.geometry.IUnbakedGeometry;
  * root transform turns the geometry but not the texture coordinates, so uvlocked variants (most stairs) drew with turned textures.
  */
 public record VariantModel1122(ResourceLocation model, int x, int y, boolean uvlock) implements IUnbakedGeometry<VariantModel1122> {
+    /**
+     * The sprite getter of the reload being baked (the new atlases' stitch result: right UVs before upload). 1.20.1's ModifyBakingResult
+     * has none, so it is taken from the first bake of this loader; null until one ran.
+     */
+    static volatile Function<Material, TextureAtlasSprite> bakingSprites;
+
     public static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath("legacyconnector", "variant1122");
 
     @Override
     public BakedModel bake(IGeometryBakingContext context, ModelBaker baker, Function<Material, TextureAtlasSprite> spriteGetter, ModelState modelState,
             ItemOverrides overrides, ResourceLocation modelLocation) {
+        bakingSprites = spriteGetter;
         BlockModelRotation rotation = BlockModelRotation.by(x, y);
         if (rotation == null) rotation = BlockModelRotation.X0_Y0;
         return baker.bake(model, new Variant(model, rotation.getRotation(), uvlock, 1), spriteGetter);

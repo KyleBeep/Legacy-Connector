@@ -1958,11 +1958,13 @@ public class World implements IBlockAccess {
             // 1.12's record event carried the disc's item id (0 stops); the modern one carries the jukebox song's registry id and stops with 1011.
             // Passed through, the item id named an unrelated song (id 0, the first song, is "11").
             if (data == 0) {
+                org.kylepitcock.legacyconnector.v1_7_10.bridge.Records1710.stopLoose(live, modern(pos));
                 live.levelEvent(except, 1011, modern(pos), 0);
                 return;
             }
             int song = org.kylepitcock.legacyconnector.v1_12_2.bridge.Records1122.songId(live, data);
             if (song >= 0) live.levelEvent(except, 1010, modern(pos), song);
+            else org.kylepitcock.legacyconnector.v1_12_2.bridge.Records1122.playLoose(live, modern(pos), data);
             return;
         }
         // 1.12 played door, trapdoor and gate sounds as level events; modern dropped them (and reuses 1011 to stop a record)
