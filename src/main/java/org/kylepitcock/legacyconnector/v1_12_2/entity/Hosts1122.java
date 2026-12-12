@@ -138,7 +138,7 @@ public final class Hosts1122 {
             ResourceLocation eggId = ResourceLocation.fromNamespaceAndPath(id.getNamespace(), id.getPath() + "_spawn_egg");
             if (BuiltInRegistries.ITEM.containsKey(eggId)) return;
             // named as 1.12's one spawn egg item was: "Spawn <entity name>" (the mod's own translation of the entity), not an item key no lang file has
-            var item = new net.neoforged.neoforge.common.DeferredSpawnEggItem(() -> (EntityType) type, egg.primaryColor, egg.secondaryColor,
+            var item = new net.minecraftforge.common.ForgeSpawnEggItem(() -> (EntityType) type, egg.primaryColor, egg.secondaryColor,
                     org.kylepitcock.legacyconnector.core.host.HostProperties.item()) {
                 @Override
                 public net.minecraft.network.chat.Component getName(net.minecraft.world.item.ItemStack stack) {
@@ -399,17 +399,17 @@ public final class Hosts1122 {
      * Spawn rules of legacy mobs: on the ground, monsters in the dark, others on a solid block (1.7.10/1.12 mobs checked light and the
      * block below in getCanSpawnHere). Without a placement NeoForge lets them spawn anywhere, inside blocks and in the air.
      */
-    public static void onSpawnPlacements(net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent event) {
+    public static void onSpawnPlacements(net.minecraftforge.event.entity.SpawnPlacementRegisterEvent event) {
         for (EntityType<?> type : allTypes()) {
             Info i = BY_TYPE.get(type);
             if (i == null || i.kind() == Kind.ENTITY) continue;
             boolean monster = i.kind() == Kind.MONSTER;
             @SuppressWarnings({"unchecked", "rawtypes"})
             EntityType<? extends net.minecraft.world.entity.Mob> mobType = (EntityType) type;
-            event.register(mobType, net.minecraft.world.entity.SpawnPlacementTypes.ON_GROUND, net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+            event.register(mobType, net.minecraft.world.entity.SpawnPlacements.Type.ON_GROUND, net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                     (t, level, reason, pos, random) -> (!monster || level.getDifficulty() != net.minecraft.world.Difficulty.PEACEFUL)
                             && net.minecraft.world.entity.Mob.checkMobSpawnRules(t, level, reason, pos, random),
-                    net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent.Operation.REPLACE);
+                    net.minecraftforge.event.entity.SpawnPlacementRegisterEvent.Operation.REPLACE);
         }
     }
 

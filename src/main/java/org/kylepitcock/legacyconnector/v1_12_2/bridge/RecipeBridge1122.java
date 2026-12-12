@@ -244,11 +244,9 @@ public final class RecipeBridge1122 {
         if (ing instanceof legacyconnector.v1_12_2.net.minecraftforge.common.crafting.IngredientNBT nbt && nbt.mcc$stack() != null) {
             // an exact stack with NBT (potions, enchanted books...): a data component ingredient, so only that variant matches
             var modern = Stacks1122.toModern(nbt.mcc$stack());
-            if (!modern.isEmpty() && !modern.getComponentsPatch().isEmpty()) {
+            if (!modern.isEmpty() && modern.hasTag()) {
                 try {
-                    var ops = RegistryOps.create(JsonOps.INSTANCE, RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY));
-                    return net.minecraft.world.item.crafting.Ingredient.CODEC.encodeStart(ops,
-                            net.neoforged.neoforge.common.crafting.DataComponentIngredient.of(false, modern)).getOrThrow();
+                    return net.minecraftforge.common.crafting.PartialNBTIngredient.of(modern.getItem(), modern.getTag()).toJson();
                 } catch (RuntimeException e) {
                     // fall through to the plain item
                 }

@@ -59,15 +59,15 @@ public final class ForgeEvents1122 {
     }
 
     public static void register(net.minecraftforge.eventbus.api.IEventBus game) {
-        game.addListener((net.neoforged.neoforge.event.entity.player.CanPlayerSleepEvent e) -> {
+        game.addListener((net.minecraftforge.event.entity.player.PlayerSleepInBedEvent e) -> {
             EntityPlayer p = player(e.getEntity());
             if (p == null) return;
             var event = new PlayerSleepInBedEvent(p, BlockPos.mcc$of(e.getPos()));
             post(event);
             var r = event.getResultStatus();
             if (r == null) return;
-            e.setProblem(switch (r) {
-                case OK -> null;
+            if (r == legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer.SleepResult.OK) return; // shortcut: Forge 1.20.1 cannot force a sleep the vanilla checks refuse
+            e.setResult(switch (r) {
                 case NOT_POSSIBLE_HERE -> net.minecraft.world.entity.player.Player.BedSleepingProblem.NOT_POSSIBLE_HERE;
                 case NOT_POSSIBLE_NOW -> net.minecraft.world.entity.player.Player.BedSleepingProblem.NOT_POSSIBLE_NOW;
                 case TOO_FAR_AWAY -> net.minecraft.world.entity.player.Player.BedSleepingProblem.TOO_FAR_AWAY;
@@ -250,7 +250,7 @@ public final class ForgeEvents1122 {
             if (event.getResult() == Event.Result.ALLOW) e.setResult(net.minecraftforge.event.entity.living.MobSpawnEvent.PositionCheck.Result.SUCCEED);
             else if (event.getResult() == Event.Result.DENY) e.setResult(net.minecraftforge.event.entity.living.MobSpawnEvent.PositionCheck.Result.FAIL);
         });
-        game.addListener((net.neoforged.neoforge.event.entity.living.FinalizeSpawnEvent e) -> {
+        game.addListener((net.minecraftforge.event.entity.living.MobSpawnEvent.FinalizeSpawn e) -> {
             // Forge 1.12's performWorldGenSpawning calls onInitialSpawn directly, without posting SpecialSpawn.
             if (e.getSpawnType() == net.minecraft.world.entity.MobSpawnType.CHUNK_GENERATION) return;
             if (!wants(legacyconnector.v1_12_2.net.minecraftforge.event.entity.living.LivingSpawnEvent.SpecialSpawn.class)) return;
@@ -259,13 +259,13 @@ public final class ForgeEvents1122 {
                     (float) e.getX(), (float) e.getY(), (float) e.getZ(), null);
             if (post(event)) e.setCanceled(true);
         });
-        game.addListener((net.neoforged.neoforge.event.entity.living.MobDespawnEvent e) -> {
+        game.addListener((net.minecraftforge.event.entity.living.MobSpawnEvent.AllowDespawn e) -> {
             if (!wants(legacyconnector.v1_12_2.net.minecraftforge.event.entity.living.LivingSpawnEvent.AllowDespawn.class)) return;
             if (!(entity(e.getEntity()) instanceof legacyconnector.v1_12_2.net.minecraft.entity.EntityLiving mob)) return;
             var event = new legacyconnector.v1_12_2.net.minecraftforge.event.entity.living.LivingSpawnEvent.AllowDespawn(mob);
             post(event);
-            if (event.getResult() == Event.Result.ALLOW) e.setResult(net.neoforged.neoforge.event.entity.living.MobDespawnEvent.Result.ALLOW);
-            else if (event.getResult() == Event.Result.DENY) e.setResult(net.neoforged.neoforge.event.entity.living.MobDespawnEvent.Result.DENY);
+            if (event.getResult() == Event.Result.ALLOW) e.setResult(net.minecraftforge.eventbus.api.Event.Result.ALLOW);
+            else if (event.getResult() == Event.Result.DENY) e.setResult(net.minecraftforge.eventbus.api.Event.Result.DENY);
         });
         game.addListener((net.minecraftforge.event.PlayLevelSoundEvent.AtEntity e) -> {
             if (e.getSound() == null || !wants(legacyconnector.v1_12_2.net.minecraftforge.event.entity.PlaySoundAtEntityEvent.class)) return;
@@ -376,28 +376,26 @@ public final class ForgeEvents1122 {
                 e.setChild(child instanceof net.minecraft.world.entity.AgeableMob m ? m : null);
             }
         });
-        game.addListener((net.neoforged.neoforge.event.entity.player.CanContinueSleepingEvent e) -> {
-            if (!(e.getEntity() instanceof net.minecraft.world.entity.player.Player modern)) return;
-            boolean time = wants(legacyconnector.v1_12_2.net.minecraftforge.event.entity.player.SleepingTimeCheckEvent.class);
-            boolean location = wants(legacyconnector.v1_12_2.net.minecraftforge.event.entity.player.SleepingLocationCheckEvent.class);
-            if (!time && !location) return;
+        // Forge 1.20.1 asks the same two questions 1.12 did, in two events
+        game.addListener((net.minecraftforge.event.entity.player.SleepingLocationCheckEvent e) -> {
+            if (!(e.getEntity() instanceof net.minecraft.world.entity.player.Player modern)
+                    || !wants(legacyconnector.v1_12_2.net.minecraftforge.event.entity.player.SleepingLocationCheckEvent.class)) return;
             EntityPlayer p = player(modern);
             if (p == null) return;
-            var pos = modern.getSleepingPos().map(BlockPos::mcc$of).orElse(null);
-            if (location) {
-                var where = new legacyconnector.v1_12_2.net.minecraftforge.event.entity.player.SleepingLocationCheckEvent(p, pos);
-                post(where);
-                if (where.getResult() == Event.Result.DENY) {
-                    e.setContinueSleeping(false);
-                    return;
-                }
-                if (where.getResult() == Event.Result.ALLOW) e.setContinueSleeping(true);
-            }
-            if (!time) return;
-            var event = new legacyconnector.v1_12_2.net.minecraftforge.event.entity.player.SleepingTimeCheckEvent(p, pos);
+            var where = new legacyconnector.v1_12_2.net.minecraftforge.event.entity.player.SleepingLocationCheckEvent(p, BlockPos.mcc$of(e.getSleepingLocation()));
+            post(where);
+            if (where.getResult() == Event.Result.DENY) e.setResult(net.minecraftforge.eventbus.api.Event.Result.DENY);
+            else if (where.getResult() == Event.Result.ALLOW) e.setResult(net.minecraftforge.eventbus.api.Event.Result.ALLOW);
+        });
+        game.addListener((net.minecraftforge.event.entity.player.SleepingTimeCheckEvent e) -> {
+            if (!wants(legacyconnector.v1_12_2.net.minecraftforge.event.entity.player.SleepingTimeCheckEvent.class)) return;
+            EntityPlayer p = player(e.getEntity());
+            if (p == null) return;
+            var event = new legacyconnector.v1_12_2.net.minecraftforge.event.entity.player.SleepingTimeCheckEvent(p,
+                    e.getSleepingLocation().map(BlockPos::mcc$of).orElse(null));
             post(event);
-            if (event.getResult() == Event.Result.ALLOW) e.setContinueSleeping(true);
-            else if (event.getResult() == Event.Result.DENY) e.setContinueSleeping(false);
+            if (event.getResult() == Event.Result.ALLOW) e.setResult(net.minecraftforge.eventbus.api.Event.Result.ALLOW);
+            else if (event.getResult() == Event.Result.DENY) e.setResult(net.minecraftforge.eventbus.api.Event.Result.DENY);
         });
         game.addListener((net.minecraftforge.event.entity.player.PlayerInteractEvent.EntityInteract e) -> {
             if (!(e.getTarget() instanceof net.minecraft.world.entity.vehicle.AbstractMinecart)

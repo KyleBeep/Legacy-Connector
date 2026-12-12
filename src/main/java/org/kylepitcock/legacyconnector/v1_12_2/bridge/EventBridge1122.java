@@ -209,9 +209,8 @@ public final class EventBridge1122 {
                 : legacyconnector.v1_12_2.net.minecraft.util.EnumHand.MAIN_HAND;
     }
 
-    private static net.neoforged.neoforge.common.util.TriState tri(Event.Result r) {
-        return r == Event.Result.ALLOW ? net.neoforged.neoforge.common.util.TriState.TRUE
-                : r == Event.Result.DENY ? net.neoforged.neoforge.common.util.TriState.FALSE : net.neoforged.neoforge.common.util.TriState.DEFAULT;
+    private static net.minecraftforge.eventbus.api.Event.Result tri(Event.Result r) {
+        return r == Event.Result.ALLOW ? net.minecraftforge.eventbus.api.Event.Result.ALLOW : r == Event.Result.DENY ? net.minecraftforge.eventbus.api.Event.Result.DENY : net.minecraftforge.eventbus.api.Event.Result.DEFAULT;
     }
 
     private static net.minecraft.world.InteractionResult result(legacyconnector.v1_12_2.net.minecraft.util.EnumActionResult r) {
@@ -221,44 +220,30 @@ public final class EventBridge1122 {
 
     private static void registerLiving(IEventBus bus) {
         // 1.12.2 posted LivingAttackEvent and then LivingHurtEvent before armour, LivingDamageEvent after it
-        bus.addListener((net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent e) -> {
-            boolean attack = wants(legacyconnector.v1_12_2.net.minecraftforge.event.entity.living.LivingAttackEvent.class);
-            boolean hurt = wants(legacyconnector.v1_12_2.net.minecraftforge.event.entity.living.LivingHurtEvent.class);
-            if (!attack && !hurt) return;
+        // Forge 1.20.1 keeps 1.12's order: LivingAttackEvent before the hurt cooldown, LivingHurtEvent before armour, LivingDamageEvent after it
+        bus.addListener((net.minecraftforge.event.entity.living.LivingAttackEvent e) -> {
+            if (!wants(legacyconnector.v1_12_2.net.minecraftforge.event.entity.living.LivingAttackEvent.class)) return;
+            var entity = living(e.getEntity());
+            if (entity != null && post(new legacyconnector.v1_12_2.net.minecraftforge.event.entity.living.LivingAttackEvent(entity,
+                    legacyconnector.v1_12_2.net.minecraft.util.DamageSource.mcc$of(e.getSource()), e.getAmount()))) e.setCanceled(true);
+        });
+        bus.addListener((net.minecraftforge.event.entity.living.LivingHurtEvent e) -> {
+            if (!wants(legacyconnector.v1_12_2.net.minecraftforge.event.entity.living.LivingHurtEvent.class)) return;
             var entity = living(e.getEntity());
             if (entity == null) return;
-            var source = legacyconnector.v1_12_2.net.minecraft.util.DamageSource.mcc$of(e.getSource());
-            if (attack && post(new legacyconnector.v1_12_2.net.minecraftforge.event.entity.living.LivingAttackEvent(entity, source, e.getAmount()))) {
-                e.setCanceled(true);
-                return;
-            }
-            if (hurt) {
-                // 1.12 posted LivingHurtEvent in damageEntity: after the hurt cooldown, before armour; canceling it dealt no damage but the hit still
-                // counted (hurt animation, knockback, cooldown). Posted here (before the cooldown) a cancel refused the whole attack: Techguns
-                // cancels it for its NPCs and applies the damage with its own armour system, so melee never hurt them. The modern armour step
-                // (inside actuallyHurt, after the cooldown) runs this reduction function first, which is where the legacy event is posted.
-                e.addReductionModifier(net.neoforged.neoforge.common.damagesource.DamageContainer.Reduction.ARMOR, (container, reduction) -> {
-                    float before = container.getNewDamage();
-                    var event = new legacyconnector.v1_12_2.net.minecraftforge.event.entity.living.LivingHurtEvent(entity, source, before);
-                    if (post(event)) return before; // no damage left (armour takes all of it)
-                    float after = event.getAmount();
-                    if (after == before) return reduction;
-                    if (after <= 0.0F) return before;
-                    // a changed amount: the armour's share scales with it
-                    container.setNewDamage(after);
-                    return before > 0.0F ? reduction * (after / before) : 0.0F;
-                });
-            }
+            var event = new legacyconnector.v1_12_2.net.minecraftforge.event.entity.living.LivingHurtEvent(entity,
+                    legacyconnector.v1_12_2.net.minecraft.util.DamageSource.mcc$of(e.getSource()), e.getAmount());
+            if (post(event)) e.setCanceled(true);
+            else e.setAmount(event.getAmount());
         });
-        bus.addListener((net.minecraftforge.event.entity.living.LivingDamageEvent.Pre e) -> {
+        bus.addListener((net.minecraftforge.event.entity.living.LivingDamageEvent e) -> {
             if (!wants(legacyconnector.v1_12_2.net.minecraftforge.event.entity.living.LivingDamageEvent.class)) return;
             var entity = living(e.getEntity());
             if (entity == null) return;
             var event = new legacyconnector.v1_12_2.net.minecraftforge.event.entity.living.LivingDamageEvent(entity,
-                    legacyconnector.v1_12_2.net.minecraft.util.DamageSource.mcc$of(e.getSource()), e.getNewDamage());
-            // the modern event can no longer be canceled here: a canceled legacy one deals no damage
-            if (post(event)) e.setNewDamage(0);
-            else e.setNewDamage(event.getAmount());
+                    legacyconnector.v1_12_2.net.minecraft.util.DamageSource.mcc$of(e.getSource()), e.getAmount());
+            if (post(event)) e.setCanceled(true);
+            else e.setAmount(event.getAmount());
         });
         bus.addListener((net.minecraftforge.event.entity.living.LivingDeathEvent e) -> {
             if (!wants(legacyconnector.v1_12_2.net.minecraftforge.event.entity.living.LivingDeathEvent.class)) return;
@@ -424,7 +409,7 @@ public final class EventBridge1122 {
                     legacyState, player(e.getPlayer()));
             if (post(event)) e.setCanceled(true);
         });
-        bus.addListener((net.neoforged.neoforge.event.level.BlockDropsEvent e) -> {
+        bus.addListener((org.kylepitcock.legacyconnector.forge.compat.event.BlockDropsEvent e) -> {
             if (!wants(legacyconnector.v1_12_2.net.minecraftforge.event.world.BlockEvent.HarvestDropsEvent.class)) return;
             harvestDrops(e);
         });
@@ -434,7 +419,7 @@ public final class EventBridge1122 {
      * HarvestDropsEvent over the modern drops: the legacy list holds the dropped stacks; if handlers change it (or lower the drop
      * chance) the item entities are rebuilt from it at the block.
      */
-    private static void harvestDrops(net.neoforged.neoforge.event.level.BlockDropsEvent e) {
+    private static void harvestDrops(org.kylepitcock.legacyconnector.forge.compat.event.BlockDropsEvent e) {
         var level = e.getLevel();
         java.util.List<legacyconnector.v1_12_2.net.minecraft.item.ItemStack> drops = new java.util.ArrayList<>();
         for (var entity : e.getDrops()) drops.add(Stacks1122.fromModern(entity.getItem()));
@@ -444,9 +429,8 @@ public final class EventBridge1122 {
         int fortune = 0;
         boolean silk = false;
         if (!e.getTool().isEmpty()) {
-            var enchantments = level.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT);
-            fortune = e.getTool().getEnchantmentLevel(enchantments.getHolderOrThrow(net.minecraft.world.item.enchantment.Enchantments.FORTUNE));
-            silk = e.getTool().getEnchantmentLevel(enchantments.getHolderOrThrow(net.minecraft.world.item.enchantment.Enchantments.SILK_TOUCH)) > 0;
+            fortune = e.getTool().getEnchantmentLevel(net.minecraft.world.item.enchantment.Enchantments.BLOCK_FORTUNE);
+            silk = e.getTool().getEnchantmentLevel(net.minecraft.world.item.enchantment.Enchantments.SILK_TOUCH) > 0;
         }
         var legacyState = StatesBridge1122.toLegacy(e.getState());
         if (legacyState == null) return; // a block 1.12 never had: no legacy handler knows it (and none expects a null state)

@@ -67,7 +67,7 @@ public class SoundType {
         if (mcc$modern != null) return mcc$modern;
         var converted = mcc$converted;
         if (converted == null) {
-            converted = new net.neoforged.neoforge.common.util.DeferredSoundType(volume, pitch, () -> mcc$event(breakSound, net.minecraft.sounds.SoundEvents.STONE_BREAK),
+            converted = new net.minecraftforge.common.util.ForgeSoundType(volume, pitch, () -> mcc$event(breakSound, net.minecraft.sounds.SoundEvents.STONE_BREAK),
                     () -> mcc$event(stepSound, net.minecraft.sounds.SoundEvents.STONE_STEP), () -> mcc$event(placeSound, net.minecraft.sounds.SoundEvents.STONE_PLACE),
                     () -> mcc$event(hitSound, net.minecraft.sounds.SoundEvents.STONE_HIT), () -> mcc$event(fallSound, net.minecraft.sounds.SoundEvents.STONE_FALL));
             mcc$converted = converted;

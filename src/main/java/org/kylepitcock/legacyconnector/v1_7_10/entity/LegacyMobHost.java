@@ -21,7 +21,7 @@ import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.entity.IEntityWithComplexSpawn;
+import net.minecraftforge.entity.IEntityAdditionalSpawnData;
 import org.kylepitcock.legacyconnector.v1_7_10.bridge.EntityBridge;
 import org.kylepitcock.legacyconnector.v1_7_10.bridge.SoundBridge;
 
@@ -30,7 +30,7 @@ import org.kylepitcock.legacyconnector.v1_7_10.bridge.SoundBridge;
  * movement/look/jump control, attributes, equipment, combat and despawning; the legacy object's overrides run in
  * their place (tick -> onUpdate, aiStep -> onLivingUpdate, AI step -> updateAITasks / updateEntityActionState, ...).
  */
-public class LegacyMobHost extends PathfinderMob implements LegacyLivingHost, IEntityWithComplexSpawn,
+public class LegacyMobHost extends PathfinderMob implements LegacyLivingHost, IEntityAdditionalSpawnData,
         net.minecraft.world.entity.monster.RangedAttackMob {
     static final EntityDataAccessor<CompoundTag> WATCHER = SynchedEntityData.defineId(LegacyMobHost.class, EntityDataSerializers.COMPOUND_TAG);
 
@@ -92,9 +92,9 @@ public class LegacyMobHost extends PathfinderMob implements LegacyLivingHost, IE
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {
-        super.defineSynchedData(builder);
-        builder.define(WATCHER, new CompoundTag());
+    protected void defineSynchedData() {
+        super.defineSynchedData();
+        this.entityData.define(WATCHER, new CompoundTag());
     }
 
     @Override
@@ -336,16 +336,7 @@ public class LegacyMobHost extends PathfinderMob implements LegacyLivingHost, IE
     public void mcc$superActuallyHurt(DamageSource source, float amount) {
         // legacy code calls damageEntity directly (Thaumcraft's taintacles wither away): NeoForge's actuallyHurt reads
         // the damage container that only hurt() pushes
-        if (!damageContainers.isEmpty()) {
-            super.actuallyHurt(source, amount);
-            return;
-        }
-        damageContainers.push(new net.neoforged.neoforge.common.damagesource.DamageContainer(source, amount));
-        try {
-            super.actuallyHurt(source, amount);
-        } finally {
-            damageContainers.pop();
-        }
+        super.actuallyHurt(source, amount);
     }
 
     @Override
@@ -815,6 +806,11 @@ public class LegacyMobHost extends PathfinderMob implements LegacyLivingHost, IE
                 LegacyHosts.nbtFailure(this, "reading", e);
             }
         }
+    }
+
+    @Override
+    public net.minecraft.network.protocol.Packet<net.minecraft.network.protocol.game.ClientGamePacketListener> getAddEntityPacket() {
+        return net.minecraftforge.network.NetworkHooks.getEntitySpawningPacket(this); // Forge sends writeSpawnData only through this packet
     }
 
     @Override

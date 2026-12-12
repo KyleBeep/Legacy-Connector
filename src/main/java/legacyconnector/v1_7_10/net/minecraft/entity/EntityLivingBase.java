@@ -799,8 +799,7 @@ public abstract class EntityLivingBase extends Entity {
     /** Forge: removes every effect {@code stack} cures (milk cures all vanilla effects). */
     public void curePotionEffects(ItemStack stack) {
         if (!(mcc$entity instanceof LivingEntity l) || l.level().isClientSide()) return;
-        var cure = legacyconnector.v1_7_10.net.minecraft.potion.PotionEffect.mcc$cureFor(stack);
-        if (cure != null) l.removeEffectsCuredBy(cure);
+        if (stack != null && stack.getItem() != null) l.curePotionEffects(stack.mcc$modern());
     }
 
     /** Whether the effect can be applied (the undead are immune to regeneration and poison). */

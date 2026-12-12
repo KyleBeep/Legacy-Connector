@@ -334,7 +334,7 @@ public abstract class EntityPlayer extends EntityLivingBase implements legacycon
             return;
         }
         var copy = using.copy();
-        var result = net.neoforged.neoforge.event.EventHooks.onItemUseFinish(p, copy, p.getUseItemRemainingTicks(), using.finishUsingItem(p.level(), p));
+        var result = net.minecraftforge.event.ForgeEventFactory.onItemUseFinish(p, copy, p.getUseItemRemainingTicks(), using.finishUsingItem(p.level(), p));
         if (result != using) p.setItemInHand(hand, result);
         p.stopUsingItem();
     }

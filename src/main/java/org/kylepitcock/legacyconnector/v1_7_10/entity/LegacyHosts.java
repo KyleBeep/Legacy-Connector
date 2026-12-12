@@ -466,17 +466,17 @@ public final class LegacyHosts {
      * {@code checkSpawnRules}): vanilla's darkness rule on top of it kept every monster that overrides that method from ever spawning in
      * light (mods' NPCs, glowing creatures, whole lit dimensions). Without a placement NeoForge lets them spawn inside blocks and in the air.
      */
-    public static void onSpawnPlacements(net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent event) {
+    public static void onSpawnPlacements(net.minecraftforge.event.entity.SpawnPlacementRegisterEvent event) {
         for (EntityType<?> type : allTypes()) {
             Info i = BY_TYPE.get(type);
             if (i == null || i.kind() == Kind.ENTITY) continue;
             boolean monster = i.kind() == Kind.MONSTER;
             @SuppressWarnings({"unchecked", "rawtypes"})
             EntityType<? extends net.minecraft.world.entity.Mob> mobType = (EntityType) type;
-            event.register(mobType, net.minecraft.world.entity.SpawnPlacementTypes.ON_GROUND, net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+            event.register(mobType, net.minecraft.world.entity.SpawnPlacements.Type.ON_GROUND, net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                     (t, level, reason, pos, random) -> (!monster || level.getDifficulty() != net.minecraft.world.Difficulty.PEACEFUL)
                             && net.minecraft.world.entity.Mob.checkMobSpawnRules(t, level, reason, pos, random),
-                    net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent.Operation.REPLACE);
+                    net.minecraftforge.event.entity.SpawnPlacementRegisterEvent.Operation.REPLACE);
         }
     }
 

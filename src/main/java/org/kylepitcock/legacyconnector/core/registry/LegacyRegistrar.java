@@ -27,6 +27,16 @@ public final class LegacyRegistrar {
         return Registry.register(registry, id, value);
     }
 
+    /** Forge-only registries (fluid types) are no vanilla Registry; same duplicate rule. */
+    public static <T> T register(net.minecraftforge.registries.IForgeRegistry<T> registry, ResourceLocation id, T value) {
+        if (registry.containsKey(id)) {
+            org.slf4j.LoggerFactory.getLogger("Legacy Connector").warn("Duplicate legacy registration of {} in {}; keeping the first", id, registry.getRegistryName());
+            return registry.getValue(id);
+        }
+        registry.register(id, value);
+        return value;
+    }
+
     /**
      * Blocks/items a legacy mod constructed but never got registered (the mod failed half-way, or registered a
      * duplicate name) still own an "intrusive holder", and 1.21 refuses to freeze a registry with orphans. Drop the

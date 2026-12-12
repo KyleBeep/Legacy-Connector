@@ -34,7 +34,7 @@ import org.kylepitcock.legacyconnector.forge.compat.capabilities.Capabilities;
 import org.kylepitcock.legacyconnector.forge.compat.capabilities.RegisterCapabilitiesEvent;
 import net.minecraftforge.common.SoundAction;
 import net.minecraftforge.common.SoundActions;
-import net.neoforged.neoforge.fluids.BaseFlowingFluid;
+import net.minecraftforge.fluids.ForgeFlowingFluid;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.FluidType;
 import net.minecraftforge.fluids.capability.IFluidHandler;
@@ -52,7 +52,7 @@ import org.slf4j.LoggerFactory;
  *     <li>every legacy fluid gets a {@link FluidType} (density, viscosity, temperature, luminosity, gaseousness, sounds, name, and on the client
  *     its still/flowing textures and colour: {@code client.Fluids1122});</li>
  *     <li>a fluid whose block is a fluid block ({@code BlockFluidBase} or a mod's {@code BlockLiquid}) gets a source and a flowing
- *     {@link BaseFlowingFluid}, and its block ({@link Legacy1122FluidBlock}) holds their states, so rendering, swimming, pushing and buckets go
+ *     {@link ForgeFlowingFluid}, and its block ({@link Legacy1122FluidBlock}) holds their states, so rendering, swimming, pushing and buckets go
  *     through vanilla code; the legacy block keeps flowing by its own ticks (the modern fluid never ticks), so mods' flow rules, displacement
  *     and {@code onEntityCollision} effects still run. Fluids without a block get a source-only fluid for tanks and pipes;</li>
  *     <li>a fluid with a block or a universal bucket ({@code FluidRegistry.addBucketForFluid}) gets a bucket: the mod's own filled bucket
@@ -119,14 +119,14 @@ public final class FluidBridge1122 {
                     ResourceLocation id = ResourceLocation.fromNamespaceAndPath(namespace, path);
                     if (BuiltInRegistries.FLUID.containsKey(id)) id = ResourceLocation.fromNamespaceAndPath("legacyconnector", "f1122_" + id.getNamespace() + "_" + id.getPath());
                     LegacyFluidType type = new LegacyFluidType(name, legacy);
-                    LegacyRegistrar.register(net.neoforged.neoforge.registries.NeoForgeRegistries.FLUID_TYPES, id, type);
+                    LegacyRegistrar.register(net.minecraftforge.registries.ForgeRegistries.FLUID_TYPES.get(), id, type);
                     TYPES.put(type, name);
                     if (isWaterLike(legacy)) WATER_LIKE.add(type);
                     else if (isLavaLike(legacy)) LAVA_LIKE.add(type);
                     var modernBlock = block == null ? null : BlockBridge1122.modern(block);
                     if (modernBlock instanceof Legacy1122FluidBlock fluidBlock && fluidBlock.mcc$fluid() == null) {
                         Binding binding = new Binding(fluidBlock);
-                        BaseFlowingFluid.Properties props = new BaseFlowingFluid.Properties(() -> type, () -> binding.source, () -> binding.flowing)
+                        ForgeFlowingFluid.Properties props = new ForgeFlowingFluid.Properties(() -> type, () -> binding.source, () -> binding.flowing)
                                 .bucket(() -> bucketOrAir(name));
                         binding.source = new LegacySource(props, binding);
                         binding.flowing = new LegacyFlowing(props, binding);
@@ -742,8 +742,8 @@ public final class FluidBridge1122 {
      */
     private static final class Binding {
         final Legacy1122FluidBlock block;
-        BaseFlowingFluid source;
-        BaseFlowingFluid flowing;
+        ForgeFlowingFluid source;
+        ForgeFlowingFluid flowing;
         final FluidState[] byMeta = new FluidState[16];
         int sourceMeta;
 
@@ -828,7 +828,7 @@ public final class FluidBridge1122 {
      * The source and flowing fluid of a legacy fluid block: the legacy block flows by its own ticks, so the modern fluid never ticks or
      * spreads, and no modern fluid replaces it (1.12's liquids did not flow into each other's blocks either).
      */
-    private static final class LegacySource extends BaseFlowingFluid.Source {
+    private static final class LegacySource extends ForgeFlowingFluid.Source {
         private final Binding binding;
 
         LegacySource(Properties properties, Binding binding) {
@@ -865,7 +865,7 @@ public final class FluidBridge1122 {
         }
     }
 
-    private static final class LegacyFlowing extends BaseFlowingFluid.Flowing {
+    private static final class LegacyFlowing extends ForgeFlowingFluid.Flowing {
         private final Binding binding;
 
         LegacyFlowing(Properties properties, Binding binding) {

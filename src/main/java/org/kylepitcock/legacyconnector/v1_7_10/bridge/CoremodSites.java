@@ -1293,7 +1293,7 @@ public final class CoremodSites {
             });
         }
         if (PLAYER_DAMAGE.listed()) {
-            gameBus.addListener((net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent e) -> {
+            gameBus.addListener((net.minecraftforge.event.entity.living.LivingHurtEvent e) -> {
                 if (!(e.getEntity() instanceof net.minecraft.world.entity.player.Player player) || !PLAYER_DAMAGE.active()) return;
                 float amount = e.getAmount();
                 float changed = ((Number) PLAYER_DAMAGE.modify(2, EntityBridge.wrap(player), EventBridge1710.legacySource(e.getSource()), amount)).floatValue();
@@ -1316,10 +1316,10 @@ public final class CoremodSites {
             });
         }
         if (FAR_DESPAWN.listed()) {
-            gameBus.addListener((net.neoforged.neoforge.event.entity.living.MobDespawnEvent e) -> {
+            gameBus.addListener((net.minecraftforge.event.entity.living.MobSpawnEvent.AllowDespawn e) -> {
                 if (!FAR_DESPAWN.active()) return;
                 if (Boolean.FALSE.equals(FAR_DESPAWN.replace(Boolean.TRUE, EntityBridge.wrap(e.getEntity())))) {
-                    e.setResult(net.neoforged.neoforge.event.entity.living.MobDespawnEvent.Result.DENY);
+                    e.setResult(net.minecraftforge.eventbus.api.Event.Result.DENY);
                 }
             });
         }
@@ -1337,9 +1337,10 @@ public final class CoremodSites {
             });
         }
         if (IN_BED.listed()) {
-            gameBus.addListener((net.neoforged.neoforge.event.entity.player.CanContinueSleepingEvent e) -> {
-                if (e.mayContinueSleeping() || !(e.getEntity() instanceof net.minecraft.world.entity.player.Player player) || !IN_BED.active()) return;
-                if (IN_BED.cancels(EntityBridge.wrap(player))) e.setContinueSleeping(true);
+            gameBus.addListener((net.minecraftforge.event.entity.player.SleepingLocationCheckEvent e) -> {
+                // shortcut: forces the bed check only; the vanilla time check is a separate Forge event this hook does not touch
+                if (!(e.getEntity() instanceof net.minecraft.world.entity.player.Player player) || !IN_BED.active()) return;
+                if (IN_BED.cancels(EntityBridge.wrap(player))) e.setResult(net.minecraftforge.eventbus.api.Event.Result.ALLOW);
             });
         }
     }

@@ -18,5 +18,7 @@ public final class LegacyConnectorForge {
         org.kylepitcock.legacyconnector.forge.compat.event.TickEvents.install();
         org.kylepitcock.legacyconnector.forge.compat.capabilities.RegisterCapabilitiesEvent.install();
         org.kylepitcock.legacyconnector.core.network.LegacyNetwork.register();
+        org.kylepitcock.legacyconnector.forge.compat.event.BlockDropsEvent.install(
+                net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext.get().getModEventBus());
     }
 }

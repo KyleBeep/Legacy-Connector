@@ -6,7 +6,7 @@ import java.util.concurrent.ThreadLocalRandom;
 import legacyconnector.v1_12_2.net.minecraft.item.ItemStack;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.level.block.Blocks;
-import net.neoforged.neoforge.event.level.BlockDropsEvent;
+import org.kylepitcock.legacyconnector.forge.compat.event.BlockDropsEvent;
 
 /**
  * Forge 1.12's grass seed list ({@code MinecraftForge.addGrassSeed}): broken tall grass dropped, one time in eight, a seed picked by
@@ -34,7 +34,7 @@ public final class GrassSeeds1122 {
 
     private static void onDrops(BlockDropsEvent event) {
         var state = event.getState();
-        if (!state.is(Blocks.SHORT_GRASS) && !state.is(Blocks.FERN)) return;
+        if (!state.is(Blocks.GRASS) && !state.is(Blocks.FERN)) return;
         if (event.getTool().canPerformAction(net.minecraftforge.common.ToolActions.SHEARS_DIG)) return; // shears take the grass itself
         var random = ThreadLocalRandom.current();
         if (random.nextInt(8) != 0) return;

@@ -4,8 +4,6 @@ import legacyconnector.v1_7_10.net.minecraft.item.ItemStack;
 import legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
-import net.neoforged.neoforge.common.EffectCure;
-import net.neoforged.neoforge.common.EffectCures;
 import org.kylepitcock.legacyconnector.v1_7_10.bridge.PotionBridge;
 
 /**
@@ -178,14 +176,6 @@ public class PotionEffect {
         mcc$apply();
     }
 
-    /** The modern cure an item stands for: milk for the milk bucket, otherwise one per item. */
-    public static EffectCure mcc$cureFor(ItemStack stack) {
-        if (stack == null || stack.getItem() == null) return null;
-        if (stack.getItem() == legacyconnector.v1_7_10.net.minecraft.init.Items.milk_bucket) return EffectCures.MILK;
-        var key = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.mcc$modern().getItem());
-        return EffectCure.get("legacyconnector:item/" + key);
-    }
-
     // ------------------------------------------------------------------ modern
 
     public static PotionEffect mcc$wrap(MobEffectInstance modern) {
@@ -205,11 +195,9 @@ public class PotionEffect {
     public MobEffectInstance mcc$modern() {
         MobEffectInstance instance = new MobEffectInstance(PotionBridge.effect(potionID), duration, amplifier, isAmbient, true);
         if (curativeItems != null) {
-            instance.getCures().remove(EffectCures.MILK); // the legacy list decides about milk; modern cures (totem, honey) stay
-            for (ItemStack stack : curativeItems) {
-                EffectCure cure = mcc$cureFor(stack);
-                if (cure != null) instance.getCures().add(cure);
-            }
+            var items = new java.util.ArrayList<net.minecraft.world.item.ItemStack>();
+            for (ItemStack stack : curativeItems) if (stack != null && stack.getItem() != null) items.add(stack.mcc$modern());
+            instance.setCurativeItems(items); // Forge 1.20.1 keeps the legacy model: a list of curing stacks
         }
         return instance;
     }

@@ -15,11 +15,11 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.entity.IEntityWithComplexSpawn;
+import net.minecraftforge.entity.IEntityAdditionalSpawnData;
 import org.kylepitcock.legacyconnector.v1_12_2.bridge.EntityBridge1122;
 
 /** Host of a non-living 1.12.2 entity (projectiles, orbs, special items, vehicles, ...). */
-public class EntityHost1122 extends net.minecraft.world.entity.Entity implements Host1122, IEntityWithComplexSpawn {
+public class EntityHost1122 extends net.minecraft.world.entity.Entity implements Host1122, IEntityAdditionalSpawnData {
     static final EntityDataAccessor<CompoundTag> DATA = SynchedEntityData.defineId(EntityHost1122.class, EntityDataSerializers.COMPOUND_TAG);
 
     private Entity legacy;
@@ -45,8 +45,8 @@ public class EntityHost1122 extends net.minecraft.world.entity.Entity implements
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {
-        builder.define(DATA, new CompoundTag());
+    protected void defineSynchedData() {
+        this.entityData.define(DATA, new CompoundTag());
     }
 
     @Override
@@ -325,6 +325,11 @@ public class EntityHost1122 extends net.minecraft.world.entity.Entity implements
 
     /** The legacy keys of this entity's last successful save (see NbtSaveGuard). */
     private CompoundTag lastGoodNbt;
+
+    @Override
+    public net.minecraft.network.protocol.Packet<net.minecraft.network.protocol.game.ClientGamePacketListener> getAddEntityPacket() {
+        return net.minecraftforge.network.NetworkHooks.getEntitySpawningPacket(this); // Forge sends writeSpawnData only through this packet
+    }
 
     @Override
     public void writeSpawnData(net.minecraft.network.FriendlyByteBuf buf) {

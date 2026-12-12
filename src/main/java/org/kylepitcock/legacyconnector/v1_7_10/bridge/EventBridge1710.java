@@ -40,10 +40,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraftforge.eventbus.api.IEventBus;
-import net.neoforged.neoforge.common.util.TriState;
 import net.minecraftforge.event.entity.EntityJoinLevelEvent;
-import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
-import net.neoforged.neoforge.event.entity.player.ItemEntityPickupEvent;
 import net.minecraftforge.event.level.LevelEvent;
 import net.minecraftforge.event.server.ServerAboutToStartEvent;
 import net.minecraftforge.event.server.ServerStartedEvent;
@@ -207,9 +204,9 @@ public final class EventBridge1710 {
                 fml().post(new PlayerEvent.ItemSmeltedEvent(player(e.getEntity()), ItemStack.mcc$wrap(e.getSmelting())));
             }
         });
-        gameBus.addListener((ItemEntityPickupEvent.Post e) -> {
+        gameBus.addListener((net.minecraftforge.event.entity.player.PlayerEvent.ItemPickupEvent e) -> {
             if (wants(fml(), PlayerEvent.ItemPickupEvent.class)) {
-                fml().post(new PlayerEvent.ItemPickupEvent(player(e.getPlayer()), (EntityItem) EntityBridge.wrap(e.getItemEntity())));
+                fml().post(new PlayerEvent.ItemPickupEvent(player(e.getEntity()), (EntityItem) EntityBridge.wrap(e.getOriginalEntity())));
             }
         });
 
@@ -319,7 +316,7 @@ public final class EventBridge1710 {
                     player(pl), ItemStack.mcc$wrap(pl.getMainHandItem()));
             if (forge().post(legacy)) e.setCanceled(true);
         });
-        gameBus.addListener((net.neoforged.neoforge.event.level.BlockDropsEvent e) -> {
+        gameBus.addListener((org.kylepitcock.legacyconnector.forge.compat.event.BlockDropsEvent e) -> {
             var p = e.getPos();
             // Shears on a block that is shearable the legacy way (leaves, tall grass, vines) drop what the block says.
             if (isShears(e.getTool())
@@ -449,13 +446,13 @@ public final class EventBridge1710 {
             var legacy = new legacyconnector.v1_7_10.net.minecraftforge.event.entity.item.ItemTossEvent((EntityItem) EntityBridge.wrap(e.getEntity()), player(e.getPlayer()));
             if (forge().post(legacy)) e.setCanceled(true);
         });
-        gameBus.addListener((ItemEntityPickupEvent.Pre e) -> {
+        gameBus.addListener((net.minecraftforge.event.entity.player.EntityItemPickupEvent e) -> {
             if (!wants(forge(), legacyconnector.v1_7_10.net.minecraftforge.event.entity.player.EntityItemPickupEvent.class)) return;
             // an item entity that was merged away has an empty stack; 1.7.10 never reported those, and handlers read the stack unchecked
-            if (e.getItemEntity().getItem().isEmpty()) return;
-            var legacy = new legacyconnector.v1_7_10.net.minecraftforge.event.entity.player.EntityItemPickupEvent(player(e.getPlayer()), (EntityItem) EntityBridge.wrap(e.getItemEntity()));
-            if (forge().post(legacy) || legacy.getResult() == Event.Result.DENY) e.setCanPickup(net.neoforged.neoforge.common.util.TriState.FALSE);
-            else if (legacy.getResult() == Event.Result.ALLOW) e.setCanPickup(net.neoforged.neoforge.common.util.TriState.TRUE);
+            if (e.getItem().getItem().isEmpty()) return;
+            var legacy = new legacyconnector.v1_7_10.net.minecraftforge.event.entity.player.EntityItemPickupEvent(player(e.getEntity()), (EntityItem) EntityBridge.wrap(e.getItem()));
+            if (forge().post(legacy) || legacy.getResult() == Event.Result.DENY) e.setCanceled(true);
+            else if (legacy.getResult() == Event.Result.ALLOW) e.setResult(net.minecraftforge.eventbus.api.Event.Result.ALLOW);
         });
         gameBus.addListener((net.minecraftforge.event.AnvilUpdateEvent e) -> {
             if (!wants(forge(), legacyconnector.v1_7_10.net.minecraftforge.event.AnvilUpdateEvent.class)) return;
@@ -486,15 +483,15 @@ public final class EventBridge1710 {
             TerrainEvents1710.exclusive(() -> forge().post(event));
         });
         // a sapling of the modern game grows a tree: the legacy terrain bus may veto it (Forge's SaplingGrowTreeEvent, which also gated the vanilla saplings)
-        gameBus.addListener((net.neoforged.neoforge.event.level.BlockGrowFeatureEvent e) -> {
+        gameBus.addListener((net.minecraftforge.event.level.SaplingGrowTreeEvent e) -> {
             var bus = legacyconnector.v1_7_10.net.minecraftforge.common.MinecraftForge.TERRAIN_GEN_BUS;
             if (!wants(bus, legacyconnector.v1_7_10.net.minecraftforge.event.terraingen.SaplingGrowTreeEvent.class)
                     || !(e.getLevel() instanceof net.minecraft.world.level.Level level)) return;
             var at = e.getPos();
             var event = new legacyconnector.v1_7_10.net.minecraftforge.event.terraingen.SaplingGrowTreeEvent(World.mcc$wrap(level),
-                    new java.util.Random(e.getRandom().nextLong()), at.getX(), at.getY(), at.getZ());
+                    new java.util.Random(e.getRandomSource().nextLong()), at.getX(), at.getY(), at.getZ());
             bus.post(event);
-            if (event.getResult() == Event.Result.DENY) e.setCanceled(true);
+            if (event.getResult() == Event.Result.DENY) e.setResult(net.minecraftforge.eventbus.api.Event.Result.DENY);
         });
         // like Save: hook the modern event only once a 1.7.10 mod listens (other mods, ByePregen and C2ME among them, look for ChunkDataEvent listeners)
         forge().mcc$whenListened(legacyconnector.v1_7_10.net.minecraftforge.event.world.ChunkDataEvent.Load.class, () -> gameBus.addListener((net.minecraftforge.event.level.ChunkDataEvent.Load e) -> {
@@ -550,20 +547,17 @@ public final class EventBridge1710 {
             if (forge().post(new LivingEvent.LivingUpdateEvent(view))) e.setCanceled(true);
             view.mcc$syncPreviousEquipment();
         });
-        gameBus.addListener((LivingIncomingDamageEvent e) -> {
-            boolean attack = wants(forge(), LivingAttackEvent.class);
-            boolean hurt = wants(forge(), LivingHurtEvent.class);
-            if (!attack && !hurt) return;
+        gameBus.addListener((net.minecraftforge.event.entity.living.LivingAttackEvent e) -> {
+            if (!wants(forge(), LivingAttackEvent.class)) return;
+            EntityLivingBase victim = (EntityLivingBase) EntityBridge.wrap(e.getEntity());
+            if (forge().post(new LivingAttackEvent(victim, legacySource(e.getSource()), e.getAmount()))) e.setCanceled(true);
+        });
+        gameBus.addListener((net.minecraftforge.event.entity.living.LivingHurtEvent e) -> {
+            if (!wants(forge(), LivingHurtEvent.class)) return;
             EntityLivingBase victim = (EntityLivingBase) EntityBridge.wrap(e.getEntity());
             DamageSource source = legacySource(e.getSource());
-            if (attack && forge().post(new LivingAttackEvent(victim, source, e.getAmount()))) {
-                e.setCanceled(true);
-                return;
-            }
-            if (hurt) {
-                // 1.7.10 posts LivingHurtEvent after it set the victim's hurt-resistance time and last damage, so a handler that damages the
-                // victim again (a curse hitting it for extra) is turned away unless it hits harder; modern posts the incoming event before
-                // that bookkeeping, so the handler would recurse until the stack overflowed.
+            {
+                // a handler that damages the victim again (a curse hitting it for extra) is turned away unless it hits harder (guard against recursion)
                 var active = HURT_ACTIVE.get();
                 Float outer = active.get(e.getEntity());
                 if (outer != null && e.getAmount() <= outer) {
@@ -583,8 +577,8 @@ public final class EventBridge1710 {
         });
         // Forge's ISpecialArmor: worn pieces that absorb damage by their own rules (ProjectE's matter armour: 80% less damage, none from
         // lava, drowning or mobs) take their share before the modern armour maths runs on what is left.
-        gameBus.addListener((LivingIncomingDamageEvent e) -> specialArmor(e));
-        gameBus.addListener((net.minecraftforge.event.entity.living.LivingDamageEvent.Post e) -> wearLegacyArmor(e));
+        gameBus.addListener((net.minecraftforge.event.entity.living.LivingHurtEvent e) -> specialArmor(e));
+        gameBus.addListener((net.minecraftforge.event.entity.living.LivingDamageEvent e) -> wearLegacyArmor(e));
         gameBus.addListener((net.minecraftforge.event.entity.living.LivingDeathEvent e) -> {
             if (!wants(forge(), LivingDeathEvent.class)) return;
             if (forge().post(new LivingDeathEvent((EntityLivingBase) EntityBridge.wrap(e.getEntity()), legacySource(e.getSource())))) e.setCanceled(true);
@@ -1291,11 +1285,11 @@ public final class EventBridge1710 {
         return (EntityPlayer) EntityBridge.wrap(p);
     }
 
-    private static TriState tri(Event.Result r) {
+    private static net.minecraftforge.eventbus.api.Event.Result tri(Event.Result r) {
         return switch (r) {
-            case ALLOW -> TriState.TRUE;
-            case DENY -> TriState.FALSE;
-            default -> TriState.DEFAULT;
+            case ALLOW -> net.minecraftforge.eventbus.api.Event.Result.ALLOW;
+            case DENY -> net.minecraftforge.eventbus.api.Event.Result.DENY;
+            default -> net.minecraftforge.eventbus.api.Event.Result.DEFAULT;
         };
     }
 
@@ -1357,24 +1351,24 @@ public final class EventBridge1710 {
      * (IC2's bronze, Thaumcraft's thaumium) never lost durability. {@code ISpecialArmor} pieces take theirs in {@link #specialArmor}
      * (Forge's {@code damageArmor} of the piece).
      */
-    private static void wearLegacyArmor(net.minecraftforge.event.entity.living.LivingDamageEvent.Post e) {
+    private static void wearLegacyArmor(net.minecraftforge.event.entity.living.LivingDamageEvent e) {
         if (!(e.getEntity() instanceof net.minecraft.world.entity.player.Player player) || player.level().isClientSide()) return;
         var source = e.getSource();
-        if (source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_ARMOR) || e.getOriginalDamage() <= 0.0F) return;
-        int amount = Math.max(1, (int) (e.getOriginalDamage() / 4.0F));
+        if (source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_ARMOR) || e.getAmount() <= 0.0F) return;
+        int amount = Math.max(1, (int) (e.getAmount() / 4.0F));
         for (var slot : ARMOR_SLOTS) {
             var stack = player.getItemBySlot(slot);
             if (stack.isEmpty() || stack.getItem() instanceof net.minecraft.world.item.ArmorItem || !stack.isDamageableItem()
                     || !(stack.getItem() instanceof org.kylepitcock.legacyconnector.v1_7_10.adapter.LegacyItemAdapter adapter)
                     || !(adapter.legacyItem() instanceof legacyconnector.v1_7_10.net.minecraft.item.ItemArmor)
                     || adapter.legacyItem() instanceof legacyconnector.v1_7_10.net.minecraftforge.common.ISpecialArmor) continue;
-            if (source.is(net.minecraft.tags.DamageTypeTags.IS_FIRE) && stack.has(net.minecraft.core.component.DataComponents.FIRE_RESISTANT)) continue;
+            if (source.is(net.minecraft.tags.DamageTypeTags.IS_FIRE) && stack.getItem().isFireResistant()) continue;
             stack.hurtAndBreak(amount, player, mcc$e -> mcc$e.broadcastBreakEvent(slot));
         }
     }
 
     /** Applies the {@code ISpecialArmor} pieces a living entity wears to incoming damage (1.7.10 slots: 0 boots .. 3 helmet). */
-    private static void specialArmor(LivingIncomingDamageEvent e) {
+    private static void specialArmor(net.minecraftforge.event.entity.living.LivingHurtEvent e) {
         if (e.isCanceled() || e.getAmount() <= 0.0F || specialArmorFailures > 20) return;
         var living = e.getEntity();
         ItemStack[] worn = null;

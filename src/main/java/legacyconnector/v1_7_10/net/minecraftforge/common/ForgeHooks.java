@@ -210,11 +210,11 @@ public class ForgeHooks {
         mcc$pendingBreak.set(event);
         mcc$legacyBreakDepth.set(mcc$legacyBreakDepth.get() + 1);
         try {
-            var modern = net.neoforged.neoforge.common.CommonHooks.fireBlockBreak(level, type, sp, pos, level.getBlockState(pos));
+            boolean canceled = net.minecraftforge.common.ForgeHooks.onBlockBreakEvent(level, type, sp, pos) == -1;
             if (mcc$pendingBreak.get() == event) {
                 // no legacy listener took it: report the modern outcome
-                if (modern.isCanceled()) event.setCanceled(true);
-            } else if (modern.isCanceled() && !event.isCanceled()) {
+                if (canceled) event.setCanceled(true);
+            } else if (canceled && !event.isCanceled()) {
                 event.setCanceled(true);
             }
         } finally {

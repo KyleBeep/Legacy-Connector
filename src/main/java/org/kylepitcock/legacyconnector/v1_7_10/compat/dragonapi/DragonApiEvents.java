@@ -129,12 +129,12 @@ public final class DragonApiEvents {
             // DragonAPI: DENY keeps the farmland, ALLOW tramples, DEFAULT keeps vanilla's decision (NeoForge only asks when vanilla would trample)
             if (ev != null && (FARMLAND_TRAMPLE.send(ev) || ev.getResult() == Event.Result.DENY)) e.setCanceled(true);
         });
-        bus.addListener((net.neoforged.neoforge.event.entity.living.MobDespawnEvent e) -> {
-            if (e.getResult() != net.neoforged.neoforge.event.entity.living.MobDespawnEvent.Result.DEFAULT || e.getEntity().isPersistenceRequired()
+        bus.addListener((net.minecraftforge.event.entity.living.MobSpawnEvent.AllowDespawn e) -> {
+            if (e.getResult() != net.minecraftforge.eventbus.api.Event.Result.DEFAULT || e.getEntity().isPersistenceRequired()
                     || !FAR_DESPAWN.wanted()) return;
             // the patched canDespawn() returned "vanilla && !post(event)": a cancelled event keeps the mob
             Event ev = FAR_DESPAWN.create(EntityBridge.wrap(e.getEntity()));
-            if (ev != null && FAR_DESPAWN.send(ev)) e.setResult(net.neoforged.neoforge.event.entity.living.MobDespawnEvent.Result.DENY);
+            if (ev != null && FAR_DESPAWN.send(ev)) e.setResult(net.minecraftforge.eventbus.api.Event.Result.DENY);
         });
         bus.addListener((net.minecraftforge.event.entity.living.LivingBreatheEvent e) -> {
             if (!DECREASE_AIR.wanted()) return;

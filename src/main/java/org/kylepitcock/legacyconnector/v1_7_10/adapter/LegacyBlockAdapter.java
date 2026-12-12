@@ -1158,25 +1158,26 @@ public class LegacyBlockAdapter extends net.minecraft.world.level.block.Block {
     }
 
     @Override
-    public net.neoforged.neoforge.common.util.TriState canSustainPlant(BlockState state, BlockGetter level, BlockPos pos, Direction facing,
-            BlockState plant) {
-        if (!sustainsPlants) return super.canSustainPlant(state, level, pos, facing, plant);
+    public boolean canSustainPlant(BlockState state, BlockGetter level, BlockPos pos, Direction facing,
+            net.minecraftforge.common.IPlantable modernPlant) {
+        if (!sustainsPlants) return super.canSustainPlant(state, level, pos, facing, modernPlant);
+        BlockState plant = modernPlant.getPlant(level, pos.relative(facing));
         legacyconnector.v1_7_10.net.minecraftforge.common.IPlantable plantable;
         if (plant.getBlock() instanceof LegacyBlockAdapter adapter) {
-            if (!(adapter.legacy() instanceof legacyconnector.v1_7_10.net.minecraftforge.common.IPlantable p)) return super.canSustainPlant(state, level, pos, facing, plant);
+            if (!(adapter.legacy() instanceof legacyconnector.v1_7_10.net.minecraftforge.common.IPlantable p)) return super.canSustainPlant(state, level, pos, facing, modernPlant);
             plantable = p;
         } else {
             // a modern plant (vanilla crops, saplings, flowers) on a legacy soil: the soil's rule answers for it as for a legacy plant of that kind
             plantable = ModernPlant.of(plant);
-            if (plantable == null) return super.canSustainPlant(state, level, pos, facing, plant);
+            if (plantable == null) return super.canSustainPlant(state, level, pos, facing, modernPlant);
         }
         try {
             boolean ok = legacy.canSustainPlant(BlockAccessView.of(level), pos.getX(), pos.getY(), pos.getZ(),
                     legacyconnector.v1_7_10.net.minecraftforge.common.util.ForgeDirection.getOrientation(facing.get3DDataValue()), plantable);
-            return ok ? net.neoforged.neoforge.common.util.TriState.TRUE : net.neoforged.neoforge.common.util.TriState.FALSE;
+            return ok;
         } catch (RuntimeException | LinkageError e) {
             LegacyCall.failed("canSustainPlant", legacy, e, null);
-            return net.neoforged.neoforge.common.util.TriState.DEFAULT;
+            return super.canSustainPlant(state, level, pos, facing, modernPlant);
         }
     }
 

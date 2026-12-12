@@ -40,7 +40,7 @@ sourceSets.main.java {
         exclude { it.file.toPath().startsWith(file('src/main/java').toPath()) }
     }
 }
-sourceSets.main.resources.srcDirs = []
+sourceSets.main.resources.srcDirs = ['src/forge/resources']
 
 legacyForge {
     version = "${minecraft_version}-${forge_version}"
