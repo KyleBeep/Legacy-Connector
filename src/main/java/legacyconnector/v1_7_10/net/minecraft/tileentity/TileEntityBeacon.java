@@ -120,7 +120,7 @@ public class TileEntityBeacon extends TileEntity implements IInventory {
         try {
             Object value = f == null ? null : f.get(mcc$beacon);
             return value instanceof net.minecraft.core.Holder<?> h
-                    ? org.kylepitcock.legacyconnector.v1_7_10.bridge.PotionBridge.idOf((net.minecraft.core.Holder<net.minecraft.world.effect.MobEffect>) h) : 0;
+                    ? org.kylepitcock.legacyconnector.v1_7_10.bridge.PotionBridge.idOf((net.minecraft.world.effect.MobEffect) h) : 0;
         } catch (ReflectiveOperationException | RuntimeException e) {
             return 0;
         }

@@ -231,7 +231,7 @@ public final class RecipeBridge1122 {
         if (modern.isEmpty()) throw new IllegalArgumentException("empty result");
         if (modern.getCount() > modern.getMaxStackSize()) modern.setCount(modern.getMaxStackSize());
         var ops = RegistryOps.create(JsonOps.INSTANCE, RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY));
-        return net.minecraft.world.item.ItemStack.CODEC.encodeStart(ops, modern).getOrThrow();
+        return net.minecraft.world.item.ItemStack.CODEC.encodeStart(ops, modern).getOrThrow(false, error -> {});
     }
 
     /** Ingredient JSON, or null for an empty or inexpressible ingredient. */
@@ -301,7 +301,7 @@ public final class RecipeBridge1122 {
         if (!tagged) return null;
         try {
             var ops = RegistryOps.create(JsonOps.INSTANCE, RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY));
-            return net.minecraft.world.item.crafting.Ingredient.CODEC.encodeStart(ops, LegacyRecipes1122.ShownStacks.of(stacks)).getOrThrow();
+            return net.minecraft.world.item.crafting.Ingredient.CODEC.encodeStart(ops, LegacyRecipes1122.ShownStacks.of(stacks)).getOrThrow(false, error -> {});
         } catch (RuntimeException e) {
             return null; // the plain item
         }

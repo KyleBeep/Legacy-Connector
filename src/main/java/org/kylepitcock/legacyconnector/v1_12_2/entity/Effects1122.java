@@ -20,7 +20,7 @@ import org.slf4j.LoggerFactory;
  * registered. (Before, mod potions had no modern effect: adding one to an entity did nothing.)
  */
 public final class Effects1122 {
-    private static final Map<Potion, Holder<MobEffect>> EFFECTS = new ConcurrentHashMap<>();
+    private static final Map<Potion, MobEffect> EFFECTS = new ConcurrentHashMap<>();
 
     private Effects1122() {}
 
@@ -52,14 +52,14 @@ public final class Effects1122 {
     }
 
     /** The modern effect of a mod potion, or null. */
-    public static Holder<MobEffect> holder(Potion potion) {
+    public static MobEffect holder(Potion potion) {
         return potion == null ? null : EFFECTS.get(potion);
     }
 
     /** The modern effects made for mod potions (their client icons are drawn by EffectIcons1122). */
     public static java.util.List<MobEffect> all() {
         java.util.List<MobEffect> out = new java.util.ArrayList<>();
-        for (Holder<MobEffect> h : EFFECTS.values()) out.add(h.value());
+        for (MobEffect h : EFFECTS.values()) out.add(h.value());
         return out;
     }
 

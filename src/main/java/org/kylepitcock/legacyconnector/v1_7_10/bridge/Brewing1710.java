@@ -131,7 +131,7 @@ public final class Brewing1710 {
             List<MobEffectInstance> effects = new ArrayList<>();
             for (int i = 0; i < list.tagCount(); i++) {
                 var e = list.getCompoundTagAt(i);
-                Holder<MobEffect> effect = PotionBridge.effectOrNull(e.getByte("Id") & 0xFF);
+                MobEffect effect = PotionBridge.effectOrNull(e.getByte("Id") & 0xFF);
                 if (effect == null) continue;
                 effects.add(new MobEffectInstance(effect.value(), e.getInteger("Duration"), e.getByte("Amplifier"), e.getBoolean("Ambient"), true));
             }
@@ -170,7 +170,7 @@ public final class Brewing1710 {
         Component name = null;
         for (Object o : PotionHelper.getPotionEffects(value, splash)) {
             PotionEffect e = (PotionEffect) o;
-            Holder<MobEffect> effect = PotionBridge.effectOrNull(e.getPotionID());
+            MobEffect effect = PotionBridge.effectOrNull(e.getPotionID());
             if (effect == null) continue;
             effects.add(new MobEffectInstance(effect.value(), e.getDuration(), e.getAmplifier()));
             if (name == null) name = effect.value().getDisplayName();

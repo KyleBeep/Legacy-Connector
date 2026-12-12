@@ -423,8 +423,8 @@ public final class RecipeBridge {
         try {
             var ops = server.registryAccess().createSerializationContext(JsonOps.INSTANCE);
             var codec = net.minecraft.world.item.crafting.Recipe.CODEC;
-            JsonElement now = codec.encodeStart(ops, holder.get().value()).getOrThrow();
-            JsonElement translated = codec.encodeStart(ops, codec.parse(ops, generated).getOrThrow()).getOrThrow();
+            JsonElement now = codec.encodeStart(ops, holder.get().value()).getOrThrow(false, error -> {});
+            JsonElement translated = codec.encodeStart(ops, codec.parse(ops, generated).getOrThrow(false, error -> {})).getOrThrow(false, error -> {});
             return now.equals(translated) ? UNCHANGED : new Replacement(holder.get().value());
         } catch (RuntimeException e) {
             return UNCHANGED; // cannot tell: the legacy object keeps working as registered
@@ -645,7 +645,7 @@ public final class RecipeBridge {
         // 1.7.10 allowed a recipe to make several of an item that does not stack; the modern recipe loader rejects the whole recipe then.
         if (modern.getCount() > modern.getMaxStackSize()) modern.setCount(modern.getMaxStackSize());
         var ops = RegistryOps.create(JsonOps.INSTANCE, RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY));
-        return net.minecraft.world.item.ItemStack.CODEC.encodeStart(ops, modern).getOrThrow();
+        return net.minecraft.world.item.ItemStack.CODEC.encodeStart(ops, modern).getOrThrow(false, error -> {});
     }
 
     /** One item tag per ore dictionary name used by legacy registrations or recipes. */

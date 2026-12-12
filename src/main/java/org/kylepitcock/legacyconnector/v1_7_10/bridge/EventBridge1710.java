@@ -462,7 +462,7 @@ public final class EventBridge1710 {
                 e.setCanceled(true);
             } else if (legacy.output != null) {
                 e.setOutput(legacy.output.mcc$modern());
-                e.setCost((long) legacy.cost);
+                e.setCost(legacy.cost);
                 e.setMaterialCost(legacy.materialCost);
             }
         });

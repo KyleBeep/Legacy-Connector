@@ -517,11 +517,11 @@ public final class EventBridge1122 {
             });
             bus.addListener((org.kylepitcock.legacyconnector.forge.compat.event.TickEvents.RenderFrameEvent.Pre e) -> {
                 frameEndPosted = false;
-                if (wants(TickEvent.RenderTickEvent.class)) post(new TickEvent.RenderTickEvent(TickEvent.Phase.START, e.getPartialTick().getGameTimeDeltaPartialTick(false)));
+                if (wants(TickEvent.RenderTickEvent.class)) post(new TickEvent.RenderTickEvent(TickEvent.Phase.START, e.getPartialTick()));
             });
             bus.addListener((org.kylepitcock.legacyconnector.forge.compat.event.TickEvents.RenderFrameEvent.Post e) -> {
                 // normally posted from the GUI pass (renderTickEnd); a frame that drew neither a screen nor the HUD (F1) still ends here
-                if (!frameEndPosted && wants(TickEvent.RenderTickEvent.class) && net.minecraft.client.Minecraft.getInstance().screen == null) post(new TickEvent.RenderTickEvent(TickEvent.Phase.END, e.getPartialTick().getGameTimeDeltaPartialTick(false)));
+                if (!frameEndPosted && wants(TickEvent.RenderTickEvent.class) && net.minecraft.client.Minecraft.getInstance().screen == null) post(new TickEvent.RenderTickEvent(TickEvent.Phase.END, e.getPartialTick()));
             });
         }
     }

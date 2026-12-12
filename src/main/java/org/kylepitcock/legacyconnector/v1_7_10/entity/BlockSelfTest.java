@@ -329,8 +329,8 @@ public final class BlockSelfTest {
         }
         // (not while the server shuts down: mods' services are already stopped, and the world is discarded anyway)
         if (TileRoundTrip.mode().equals("place")) TileRoundTrip.idTest();
-        if (TileRoundTrip.mode().equals("place")) TileRoundTrip.write(server.getServerDirectory());
-        if (TileRoundTrip.mode().equals("check")) TileRoundTrip.check(level, server.getServerDirectory());
+        if (TileRoundTrip.mode().equals("place")) TileRoundTrip.write(server.getServerDirectory().toPath());
+        if (TileRoundTrip.mode().equals("check")) TileRoundTrip.check(level, server.getServerDirectory().toPath());
         if (!stopping && !TileRoundTrip.mode().equals("place")) {
             for (BlockPos pos : PLACED) {
                 try {

@@ -10,7 +10,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
  * until something raises it, so a mod's golden hearts never appeared. The attribute is raised by what the assigned amount needs.
  */
 public final class LegacyAbsorption {
-    private static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath("legacyconnector", "legacy_absorption");
+    private static final java.util.UUID ID = java.util.UUID.nameUUIDFromBytes("legacyconnector:legacy_absorption".getBytes(java.nio.charset.StandardCharsets.UTF_8));
 
     private LegacyAbsorption() {}
 
@@ -18,11 +18,11 @@ public final class LegacyAbsorption {
         var attr = living.getAttribute(Attributes.MAX_ABSORPTION);
         if (attr != null) {
             var old = attr.getModifier(ID);
-            double others = attr.getValue() - (old == null ? 0 : old.amount());
+            double others = attr.getValue() - (old == null ? 0 : old.getAmount());
             double needed = Math.max(0, amount - others);
-            if (old == null ? needed > 0 : needed != old.amount()) {
+            if (old == null ? needed > 0 : needed != old.getAmount()) {
                 attr.removeModifier(ID);
-                if (needed > 0) attr.addPermanentModifier(new AttributeModifier(ID, needed, AttributeModifier.Operation.ADDITION));
+                if (needed > 0) attr.addPermanentModifier(new AttributeModifier(ID, "legacy absorption", needed, AttributeModifier.Operation.ADDITION));
             }
         }
         living.setAbsorptionAmount(Math.max(0, amount));

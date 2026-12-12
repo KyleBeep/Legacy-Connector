@@ -849,15 +849,16 @@ public abstract class Entity implements ICommandSender {
         e.mcc$oddStepHeight = m instanceof net.minecraft.world.entity.LivingEntity && (v < 0.0F || v > 10.0F) ? v : Float.NaN;
         if (m instanceof net.minecraft.world.entity.LivingEntity living) {
             // Modern step height is an attribute; a transient modifier makes the entity's value the assigned one (Gem boots, ...).
-            var attr = living.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.STEP_HEIGHT);
+            var attr = living.getAttribute(net.minecraftforge.common.ForgeMod.STEP_HEIGHT_ADDITION.get());
             if (attr != null) {
-                var id = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("legacyconnector", "legacy_step_height");
-                double wanted = v - attr.getBaseValue();
+                var id = java.util.UUID.nameUUIDFromBytes("legacyconnector:legacy_step_height".getBytes(java.nio.charset.StandardCharsets.UTF_8));
                 var old = attr.getModifier(id);
-                if (old != null && old.amount() == wanted) return;
+                // Forge adds this attribute to the entity's own step height
+                double wanted = v - (living.getStepHeight() - (old == null ? 0 : old.getAmount()));
+                if (old != null && old.getAmount() == wanted) return;
                 attr.removeModifier(id);
                 if (wanted != 0.0D) {
-                    attr.addTransientModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(id, wanted,
+                    attr.addTransientModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(id, "legacy step height", wanted,
                             net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADDITION));
                 }
             }
@@ -1826,7 +1827,7 @@ public abstract class Entity implements ICommandSender {
         if (host != null) {
             host.mcc$superLerpTo(x, y - mcc$yShift(), z, yaw, pitch, increments);
         } else if (mcc$entity != null) {
-            mcc$entity.lerpTo(x, y - mcc$yShift(), z, yaw, pitch, increments);
+            mcc$entity.lerpTo(x, y - mcc$yShift(), z, yaw, pitch, increments, false);
         } else {
             setPosition(x, y, z);
             setRotation(yaw, pitch);

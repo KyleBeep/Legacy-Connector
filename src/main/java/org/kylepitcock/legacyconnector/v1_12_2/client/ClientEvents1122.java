@@ -189,7 +189,7 @@ public final class ClientEvents1122 {
         if (!wantsHud()) return;
         RenderContext.beginGui(e.getGuiGraphics());
         try {
-            if (post(new RenderGameOverlayEvent.Pre(root(e.getPartialTick().getGameTimeDeltaPartialTick(false)), ElementType.ALL), "HUD")) e.setCanceled(true);
+            if (post(new RenderGameOverlayEvent.Pre(root(e.getPartialTick()), ElementType.ALL), "HUD")) e.setCanceled(true);
         } finally {
             RenderContext.end();
         }
@@ -201,7 +201,7 @@ public final class ClientEvents1122 {
         pose.pushPose();
         pose.translate(0, 0, LEGACY_OVERLAY_Z);
         try {
-            float partial = e.getPartialTick().getGameTimeDeltaPartialTick(false);
+            float partial = e.getPartialTick();
             // 1.12 posted the HUD text every frame and drew what handlers added (on top of the debug screen's lines when it was open)
             if (wants(RenderGameOverlayEvent.Text.class) && !Minecraft.getInstance().getDebugOverlay().showDebugScreen()) {
                 ArrayList<String> left = new ArrayList<>();
@@ -300,7 +300,7 @@ public final class ClientEvents1122 {
         if (!wantsHud() || !drawnForMode(type)) return;
         RenderContext.beginGui(e.getGuiGraphics());
         try {
-            if (post(new RenderGameOverlayEvent.Pre(root(e.getPartialTick().getGameTimeDeltaPartialTick(false)), type), "HUD")) e.setCanceled(true);
+            if (post(new RenderGameOverlayEvent.Pre(root(e.getPartialTick()), type), "HUD")) e.setCanceled(true);
         } finally {
             RenderContext.end();
         }
@@ -311,7 +311,7 @@ public final class ClientEvents1122 {
         if (type == null || !wantsHud() || !drawnForMode(type)) return;
         RenderContext.beginGui(e.getGuiGraphics());
         try {
-            post(new RenderGameOverlayEvent.Post(root(e.getPartialTick().getGameTimeDeltaPartialTick(false)), type), "HUD");
+            post(new RenderGameOverlayEvent.Post(root(e.getPartialTick()), type), "HUD");
         } finally {
             RenderContext.end();
         }
@@ -324,7 +324,7 @@ public final class ClientEvents1122 {
         ArrayList<String> right = new ArrayList<>(e.getRight());
         RenderContext.beginGui(e.getGuiGraphics());
         try {
-            if (post(new RenderGameOverlayEvent.Text(root(e.getPartialTick().getGameTimeDeltaPartialTick(false)), left, right), "HUD text")) {
+            if (post(new RenderGameOverlayEvent.Text(root(e.getPartialTick()), left, right), "HUD text")) {
                 left.clear();
                 right.clear();
             }
@@ -339,7 +339,7 @@ public final class ClientEvents1122 {
 
     private static void onChatPosition(net.minecraftforge.client.event.CustomizeGuiOverlayEvent.Chat e) {
         if (!wants(RenderGameOverlayEvent.Chat.class)) return;
-        var legacy = new RenderGameOverlayEvent.Chat(root(e.getPartialTick().getGameTimeDeltaPartialTick(false)), e.getPosX(), e.getPosY());
+        var legacy = new RenderGameOverlayEvent.Chat(root(e.getPartialTick()), e.getPosX(), e.getPosY());
         post(legacy, "chat position");
         e.setPosX(legacy.getPosX());
         e.setPosY(legacy.getPosY());
@@ -347,7 +347,7 @@ public final class ClientEvents1122 {
 
     private static void onBossBar(net.minecraftforge.client.event.CustomizeGuiOverlayEvent.BossEventProgress e) {
         if (!wants(RenderGameOverlayEvent.BossInfo.class)) return;
-        var legacy = new RenderGameOverlayEvent.BossInfo(root(e.getPartialTick().getGameTimeDeltaPartialTick(false)), ElementType.BOSSINFO,
+        var legacy = new RenderGameOverlayEvent.BossInfo(root(e.getPartialTick()), ElementType.BOSSINFO,
                 legacyconnector.v1_12_2.net.minecraft.client.gui.BossInfoClient.mcc$of(e.getBossEvent()), e.getX(), e.getY(),
                 e.getIncrement());
         RenderContext.beginGui(e.getGuiGraphics());
@@ -368,7 +368,7 @@ public final class ClientEvents1122 {
         }
         if (e.getStage() != net.minecraftforge.client.event.RenderLevelStageEvent.Stage.AFTER_LEVEL || !wants(RenderWorldLastEvent.class)) return;
         Minecraft mc = Minecraft.getInstance();
-        float partial = e.getPartialTick().getGameTimeDeltaPartialTick(false);
+        float partial = e.getPartialTick();
         var cam = e.getCamera().getPosition();
         // 1.12 drew this event relative to the view entity's interpolated feet (the camera transform held the eye height and the third-person
         // distance), and handlers subtract that position themselves (Techguns' particles take lastTickPos + (pos - lastTickPos) * partial):

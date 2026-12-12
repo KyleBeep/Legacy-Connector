@@ -64,8 +64,9 @@ public class AttributeModifier {
 
     // ------------------------------------------------------------------ modern conversion
 
-    public static ResourceLocation mcc$id(UUID id) {
-        return ResourceLocation.fromNamespaceAndPath("legacyconnector", "legacy/" + id);
+    /** 1.20.1 modifiers are keyed by UUID like legacy ones. */
+    public static UUID mcc$id(UUID id) {
+        return id;
     }
 
     public net.minecraft.world.entity.ai.attributes.AttributeModifier mcc$modern() {
@@ -74,21 +75,10 @@ public class AttributeModifier {
             case 2 -> net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.MULTIPLY_TOTAL;
             default -> net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADDITION;
         };
-        return new net.minecraft.world.entity.ai.attributes.AttributeModifier(mcc$id(id), amount, op);
+        return new net.minecraft.world.entity.ai.attributes.AttributeModifier(id, name, amount, op);
     }
 
     public static AttributeModifier mcc$wrap(net.minecraft.world.entity.ai.attributes.AttributeModifier m) {
-        ResourceLocation rl = m.id();
-        UUID id;
-        if (rl.getNamespace().equals("legacyconnector") && rl.getPath().startsWith("legacy/")) {
-            try {
-                id = UUID.fromString(rl.getPath().substring("legacy/".length()));
-            } catch (IllegalArgumentException e) {
-                id = UUID.nameUUIDFromBytes(rl.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
-            }
-        } else {
-            id = UUID.nameUUIDFromBytes(rl.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
-        }
-        return new AttributeModifier(id, rl.toString(), m.amount(), m.operation().id());
+        return new AttributeModifier(m.getId(), m.getName(), m.getAmount(), m.getOperation().toValue());
     }
 }

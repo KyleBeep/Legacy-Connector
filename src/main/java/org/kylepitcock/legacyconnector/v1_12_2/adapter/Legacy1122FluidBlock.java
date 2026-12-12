@@ -71,7 +71,7 @@ public class Legacy1122FluidBlock extends Legacy1122Block implements BucketPicku
     }
 
     @Override
-    protected FluidState getFluidState(BlockState state) {
+    public FluidState getFluidState(BlockState state) {
         FluidState[] table = fluidByMeta;
         if (table == null) return super.getFluidState(state);
         FluidState f = table[state.getValue(META)];
@@ -79,17 +79,17 @@ public class Legacy1122FluidBlock extends Legacy1122Block implements BucketPicku
     }
 
     @Override
-    protected RenderShape getRenderShape(BlockState state) {
+    public RenderShape getRenderShape(BlockState state) {
         return bound() && !shared ? RenderShape.INVISIBLE : super.getRenderShape(state);
     }
 
     @Override
-    protected VoxelShape getShape(BlockState state, BlockGetter getter, BlockPos pos, CollisionContext context) {
+    public VoxelShape getShape(BlockState state, BlockGetter getter, BlockPos pos, CollisionContext context) {
         return bound() && !shared ? Shapes.empty() : super.getShape(state, getter, pos, context);
     }
 
     @Override
-    protected VoxelShape getCollisionShape(BlockState state, BlockGetter getter, BlockPos pos, CollisionContext context) {
+    public VoxelShape getCollisionShape(BlockState state, BlockGetter getter, BlockPos pos, CollisionContext context) {
         return bound() && !shared ? Shapes.empty() : super.getCollisionShape(state, getter, pos, context);
     }
 

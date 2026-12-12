@@ -324,7 +324,7 @@ public class NBTTagCompound extends NBTBase {
 
     /** 1.2.5 {@code NBTBase.load(input)}: replaces the entries with the payload read from {@code input}. */
     public void load(java.io.DataInput input) throws java.io.IOException {
-        CompoundTag read = CompoundTag.TYPE.load(input, net.minecraft.nbt.NbtAccounter.UNLIMITED);
+        CompoundTag read = CompoundTag.TYPE.load(input, 0, net.minecraft.nbt.NbtAccounter.UNLIMITED);
         for (String key : new java.util.ArrayList<>(mcc$tag.getAllKeys())) mcc$tag.remove(key);
         mcc$children.clear();
         mcc$tag.merge(read);

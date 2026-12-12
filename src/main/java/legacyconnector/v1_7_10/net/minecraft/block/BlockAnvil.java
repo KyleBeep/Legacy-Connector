@@ -78,7 +78,7 @@ public class BlockAnvil extends BlockFalling {
             sp.openMenu(new net.minecraft.world.SimpleMenuProvider((id, inventory, p) -> new net.minecraft.world.inventory.AnvilMenu(id, inventory,
                     net.minecraft.world.inventory.ContainerLevelAccess.create(level, pos)) {
                 @Override
-                protected boolean isValidBlock(net.minecraft.world.level.block.state.BlockState state) {
+                public boolean isValidBlock(net.minecraft.world.level.block.state.BlockState state) {
                     return state.getBlock() == modern;
                 }
             }, net.minecraft.network.chat.Component.translatable("container.repair")));

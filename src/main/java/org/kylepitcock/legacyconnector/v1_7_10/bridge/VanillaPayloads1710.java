@@ -45,7 +45,7 @@ public final class VanillaPayloads1710 {
         }
     }
 
-    private static java.util.Optional<net.minecraft.core.Holder<net.minecraft.world.effect.MobEffect>> effect(int legacyId) {
+    private static java.util.Optional<net.minecraft.world.effect.MobEffect> effect(int legacyId) {
         if (legacyId <= 0) return java.util.Optional.empty();
         var inst = new legacyconnector.v1_7_10.net.minecraft.potion.PotionEffect(legacyId, 1).mcc$modern();
         return inst == null ? java.util.Optional.empty() : java.util.Optional.of(inst.getEffect());

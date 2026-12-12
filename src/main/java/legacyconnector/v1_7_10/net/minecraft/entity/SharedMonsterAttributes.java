@@ -85,7 +85,7 @@ public class SharedMonsterAttributes {
         return null;
     }
 
-    public static Holder<Attribute> mcc$modern(IAttribute attribute) {
+    public static Attribute mcc$modern(IAttribute attribute) {
         String name = attribute.getAttributeUnlocalizedName();
         if (name == null) return null;
         return switch (name) {
@@ -103,7 +103,7 @@ public class SharedMonsterAttributes {
     /** Legacy view of the modern instance of a vanilla attribute, or null. */
     public static IAttributeInstance mcc$instance(LivingEntity entity, IAttribute attribute) {
         if (entity == null) return null;
-        Holder<Attribute> holder = mcc$modern(attribute);
+        Attribute holder = mcc$modern(attribute);
         if (holder == null) return null;
         AttributeInstance instance = entity.getAttribute(holder);
         return instance == null ? null : new ModernInstance(attribute, instance);
@@ -128,7 +128,7 @@ public class SharedMonsterAttributes {
         @Override
         public Collection<AttributeModifier> func_111130_a(int operation) {
             List<AttributeModifier> out = new ArrayList<>();
-            for (var m : modern.getModifiers()) if (m.operation().id() == operation) out.add(AttributeModifier.mcc$wrap(m));
+            for (var m : modern.getModifiers()) if (m.getOperation().toValue() == operation) out.add(AttributeModifier.mcc$wrap(m));
             return out;
         }
 
@@ -147,7 +147,7 @@ public class SharedMonsterAttributes {
 
         @Override
         public void applyModifier(AttributeModifier modifier) {
-            if (modern.hasModifier(AttributeModifier.mcc$id(modifier.getID())))
+            if (modern.getModifier(modifier.getID()) != null)
                 throw new IllegalArgumentException("Modifier is already applied on this attribute!");
             if (modifier.isSaved()) modern.addPermanentModifier(modifier.mcc$modern());
             else modern.addTransientModifier(modifier.mcc$modern());

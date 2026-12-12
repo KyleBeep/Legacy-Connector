@@ -521,7 +521,7 @@ public final class CoremodSites1122 {
 
     /** {@link #BEACON_EFFECTS}. */
     public static void beaconEffects(net.minecraft.world.level.Level level, net.minecraft.core.BlockPos pos, int beaconLevel,
-            net.minecraft.core.Holder<net.minecraft.world.effect.MobEffect> primary, net.minecraft.core.Holder<net.minecraft.world.effect.MobEffect> secondary) {
+            net.minecraft.world.effect.MobEffect primary, net.minecraft.world.effect.MobEffect secondary) {
         if (level.isClientSide || primary == null || !BEACON_EFFECTS.active()) return;
         int amplifier = beaconLevel >= 4 && primary.equals(secondary) ? 1 : 0;
         int duration = (9 + beaconLevel * 2) * 20;
@@ -531,7 +531,7 @@ public final class CoremodSites1122 {
                 secondary == null ? null : legacyPotion(secondary), duration, amplifier);
     }
 
-    private static legacyconnector.v1_12_2.net.minecraft.potion.Potion legacyPotion(net.minecraft.core.Holder<net.minecraft.world.effect.MobEffect> effect) {
+    private static legacyconnector.v1_12_2.net.minecraft.potion.Potion legacyPotion(net.minecraft.world.effect.MobEffect effect) {
         legacyconnector.v1_12_2.net.minecraft.potion.Potion mod = org.kylepitcock.legacyconnector.v1_12_2.entity.Effects1122.legacy(effect.value());
         if (mod != null) return mod;
         net.minecraft.resources.ResourceLocation key = net.minecraft.core.registries.BuiltInRegistries.MOB_EFFECT.getKey(effect.value());

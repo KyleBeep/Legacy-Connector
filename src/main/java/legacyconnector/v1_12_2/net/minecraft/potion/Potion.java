@@ -113,13 +113,13 @@ public class Potion extends IForgeRegistryEntry.Impl<Potion> {
     }
 
     /** The modern effect of the same registry name (the vanilla effects), or null for mod potions. */
-    public net.minecraft.core.Holder<net.minecraft.world.effect.MobEffect> mcc$modern() {
+    public net.minecraft.world.effect.MobEffect mcc$modern() {
         var own = org.kylepitcock.legacyconnector.v1_12_2.entity.Effects1122.holder(this);
         if (own != null) return own;
         var name = getRegistryName();
         if (name == null) return null;
         return net.minecraft.core.registries.BuiltInRegistries.MOB_EFFECT.getHolder(name.mcc$modern())
-                .map(h -> (net.minecraft.core.Holder<net.minecraft.world.effect.MobEffect>) h).orElse(null);
+                .map(h -> (net.minecraft.world.effect.MobEffect) h).orElse(null);
     }
 
     // ------------------------------------------------------------------ effects on entities (area E, 1.12.2)

@@ -62,7 +62,7 @@ public class MapItemRenderer {
             int number = mcc$mapNumber(mapdataIn.mapName);
             if (number >= 0 && mc.level != null) {
                 id = new Integer(number);
-                data = mc.level.getMapData(id);
+                data = mc.level.getMapData(net.minecraft.world.item.MapItem.makeKey(id));
             }
             if (data == null) {
                 Detached d = detached(mapdataIn, true);

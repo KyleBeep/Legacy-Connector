@@ -33,7 +33,7 @@ public class TwinOreBlock1122 extends Legacy1122Block {
     }
 
     @Override
-    protected List<ItemStack> getDrops(BlockState state, LootParams.Builder params) {
+    public List<ItemStack> getDrops(BlockState state, LootParams.Builder params) {
         List<ItemStack> out = new ArrayList<>();
         for (ItemStack s : super.getDrops(state, params)) out.add(own(s));
         return out;

@@ -97,7 +97,7 @@ public final class CoremodClientSites {
         pose.last().normal().set(new org.joml.Matrix3f(e.getModelViewMatrix()));
         RenderContext.beginWorld(pose, buffers, net.minecraft.client.renderer.LightTexture.FULL_BRIGHT, net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY);
         try {
-            CoremodSites.Client.BEFORE_PARTICLES.fire(e.getPartialTick().getGameTimeDeltaPartialTick(false));
+            CoremodSites.Client.BEFORE_PARTICLES.fire(e.getPartialTick());
         } catch (RuntimeException | LinkageError ex) {
             if (handFailures++ < 3) org.slf4j.LoggerFactory.getLogger("LegacyConnector/Coremods").warn("A coremod hook failed (before the particles)", ex);
         } finally {

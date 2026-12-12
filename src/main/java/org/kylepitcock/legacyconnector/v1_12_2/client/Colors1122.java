@@ -79,7 +79,7 @@ public final class Colors1122 {
     static net.minecraft.client.color.item.ItemColor modernItem(IItemColor handler) {
         return (stack, tint) -> {
             try {
-                return ItemColorGuard.evaluate(stack, tint, net.minecraft.world.item.ItemStack::isSameItemSameComponents, () -> handler.colorMultiplier(Stacks1122.fromModern(stack), tint) | 0xFF000000);
+                return ItemColorGuard.evaluate(stack, tint, net.minecraft.world.item.ItemStack::isSameItemSameTags, () -> handler.colorMultiplier(Stacks1122.fromModern(stack), tint) | 0xFF000000);
             } catch (RuntimeException | LinkageError e) {
                 RenderErrors1122.report("a legacy item colour handler", e);
                 return -1;
