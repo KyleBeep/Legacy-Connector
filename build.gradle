@@ -42,10 +42,12 @@ sourceSets.main.java {
 }
 sourceSets.main.resources.srcDirs = ['src/forge/resources']
 // the layer's own data tables (sound ids, mappings) from the NeoForge tree; its META-INF, mixin configs and 1.21 data/assets stay out
-// shortcut: src/main/resources assets/ and data/ are not ported yet (1.21 formats), add them once checked against 1.20.1
+// shortcut: src/main/resources shaders and data/ are not ported yet (1.21 formats), add them once checked against 1.20.1
 processResources {
-    from('src/main/resources') { include 'legacyconnector/**' }
+    from('src/main/resources') { include 'legacyconnector/**', 'assets/legacyconnector/textures/**', 'assets/legacyconnector/lang/**' }
 }
+
+def shimIndexFile = layout.buildDirectory.file('generated/shimIndex/legacyconnector/shim-index.txt')
 
 legacyForge {
     version = "${minecraft_version}-${forge_version}"
@@ -59,12 +61,19 @@ legacyForge {
     runs {
         client {
             client()
+            // -PquickPlay=<save>: join that singleplayer world directly (unattended client checks)
+            if (project.hasProperty('quickPlay')) programArguments.addAll('--quickPlaySingleplayer', project.quickPlay)
         }
         server {
             server()
             programArgument '--nogui'
         }
         configureEach {
+            // In production the loader reads the index from the embedded runtime jar; without it legacy field reads are not
+            // redirected to the shim's mcc$get$ accessors (e.g. Minecraft.player stays null)
+            systemProperty 'legacyconnector.shimIndex', shimIndexFile.get().asFile.absolutePath
+            // ... and legacy coremods' FML classes from the runtime jar; in development, from its compiled classes.
+            systemProperty 'legacyconnector.runtimeClasses', sourceSets.main.java.classesDirectory.get().asFile.absolutePath
             logLevel = org.slf4j.event.Level.INFO
         }
     }
@@ -153,3 +162,16 @@ tasks.withType(JavaCompile).configureEach {
 jar {
     manifest.attributes('MixinConfigs': 'legacyconnector.forge.mixins.json')
 }
+
+// Index of the shim's members (virtual fields, legacy API classes) that the loader links translated jars against
+def generateShimIndex = tasks.register('generateShimIndex', JavaExec) {
+    dependsOn tasks.named('compileJava')
+    classpath = project(':loader').sourceSets.main.runtimeClasspath
+    mainClass = 'org.kylepitcock.legacyconnector.loader.shim.ShimIndexGenerator'
+    def classDirs = sourceSets.main.output.classesDirs
+    inputs.files classDirs
+    outputs.file shimIndexFile
+    argumentProviders.add({ [shimIndexFile.get().asFile.absolutePath] + classDirs.files.collect { it.absolutePath } } as CommandLineArgumentProvider)
+}
+sourceSets.main.resources.srcDir(layout.buildDirectory.dir('generated/shimIndex'))
+tasks.named('processResources') { dependsOn generateShimIndex }

@@ -3,8 +3,7 @@ package org.kylepitcock.legacyconnector.mixin;
 import net.minecraft.client.MouseHandler;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.ModifyArgs;
-import org.spongepowered.asm.mixin.injection.invoke.arg.Args;
+import org.spongepowered.asm.mixin.injection.Redirect;
 
 /**
  * Suppresses vanilla {@code LocalPlayer.turn(double, double)} when a legacy mod is actively consuming raw mouse
@@ -14,12 +13,11 @@ import org.spongepowered.asm.mixin.injection.invoke.arg.Args;
  */
 @Mixin(MouseHandler.class)
 public abstract class LegacyMouseHelperMixin {
-    @ModifyArgs(method = "turnPlayer", at = @At(value = "INVOKE",
+    // @Redirect, not @ModifyArgs: Mixin 0.8.5 on Forge cannot load the synthetic Args class (ClassNotFoundException Args$1)
+    @Redirect(method = "turnPlayer", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/client/player/LocalPlayer;turn(DD)V"))
-    private void legacyconnector$suppressTurnWhenMouseHelperConsumed(Args args) {
-        if (legacyconnector.v1_7_10.net.minecraft.util.MouseHelper.mcc$isConsumed()) {
-            args.set(0, 0.0D);
-            args.set(1, 0.0D);
-        }
+    private void legacyconnector$suppressTurnWhenMouseHelperConsumed(net.minecraft.client.player.LocalPlayer player, double yaw, double pitch) {
+        if (legacyconnector.v1_7_10.net.minecraft.util.MouseHelper.mcc$isConsumed()) player.turn(0.0D, 0.0D);
+        else player.turn(yaw, pitch);
     }
 }

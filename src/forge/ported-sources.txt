@@ -3315,3 +3315,4 @@ org/kylepitcock/legacyconnector/mixin/ClientLanguageLegacyKeysMixin.java
 org/kylepitcock/legacyconnector/mixin/LegacyGlStringsMixin.java
 org/kylepitcock/legacyconnector/mixin/LegacyInsetFaceLightMixin.java
 org/kylepitcock/legacyconnector/mixinplugin/CoremodHook.java
+org/kylepitcock/legacyconnector/mixin/SoundEngineWrappedSoundMixin.java
