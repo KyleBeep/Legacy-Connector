@@ -11,9 +11,7 @@ import net.minecraft.SharedConstants;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.AbstractPackResources;
-import net.minecraft.server.packs.PackLocationInfo;
 import net.minecraft.server.packs.PackResources;
-import net.minecraft.server.packs.PackSelectionConfig;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.repository.Pack;
 import net.minecraft.server.packs.repository.PackSource;
@@ -22,15 +20,11 @@ import net.minecraftforge.event.AddPackFindersEvent;
 
 /** Serves runtime resource packs registered by 1.12 mods through the normal modern resource stack. */
 public final class LegacyRuntimePacks1122 extends AbstractPackResources {
-    private LegacyRuntimePacks1122(PackLocationInfo location) { super(location); }
+    private LegacyRuntimePacks1122(String location) { super(location, true); }
 
     static void onAddPackFinders(AddPackFindersEvent event) {
-        PackLocationInfo info = new PackLocationInfo("legacyconnector_runtime_packs_1122", Component.literal("Legacy 1.12 runtime packs"), PackSource.BUILT_IN, Optional.empty());
-        Pack.ResourcesSupplier supplier = new Pack.ResourcesSupplier() {
-            @Override public PackResources openPrimary(PackLocationInfo location) { return new LegacyRuntimePacks1122(location); }
-            @Override public PackResources openFull(PackLocationInfo location, Pack.Metadata metadata) { return new LegacyRuntimePacks1122(location); }
-        };
-        Pack pack = Pack.readMetaAndCreate(info, supplier, PackType.CLIENT_RESOURCES, new PackSelectionConfig(true, Pack.Position.TOP, false));
+        Pack pack = Pack.readMetaAndCreate("legacyconnector_runtime_packs_1122", Component.literal("Legacy 1.12 runtime packs"), true,
+                LegacyRuntimePacks1122::new, PackType.CLIENT_RESOURCES, Pack.Position.TOP, PackSource.BUILT_IN);
         if (pack != null) event.addRepositorySource(consumer -> consumer.accept(pack));
     }
 

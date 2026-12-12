@@ -3070,3 +3070,11 @@ org/kylepitcock/legacyconnector/v1_7_10/entity/WorldGenSelfTest.java
 org/kylepitcock/legacyconnector/v1_7_10/gui/LegacyInventoryContainer.java
 org/kylepitcock/legacyconnector/v1_7_10/gui/LegacyMenu.java
 org/kylepitcock/legacyconnector/v1_7_10/gui/LegacySlot.java
+legacyconnector/v1_6_4/net/minecraft/client/audio/SoundPool.java
+legacyconnector/v1_6_4/net/minecraft/client/renderer/texturefx/TextureFX.java
+legacyconnector/v1_6_4/net/minecraft/client/texturepacks/TexturePackList.java
+legacyconnector/v1_6_4/net/minecraft/network/INetworkManager.java
+legacyconnector/v1_6_4/net/minecraft/network/packet/Packet132TileEntityData.java
+legacyconnector/v1_6_4/net/minecraftforge/common/ISidedInventory.java
+legacyconnector/v1_6_4/net/minecraft/client/audio/SoundPoolEntry.java
+legacyconnector/v1_6_4/net/minecraft/client/texturepacks/ITexturePack.java

@@ -14,9 +14,7 @@ import java.util.function.Supplier;
 import net.minecraft.SharedConstants;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.packs.PackLocationInfo;
 import net.minecraft.server.packs.PackResources;
-import net.minecraft.server.packs.PackSelectionConfig;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.metadata.MetadataSectionSerializer;
 import net.minecraft.server.packs.metadata.pack.PackMetadataSection;
@@ -41,11 +39,11 @@ public final class GeneratedPack implements PackResources {
 
     private static final List<Contributor> CONTRIBUTORS = new CopyOnWriteArrayList<>();
 
-    private final PackLocationInfo location;
+    private final String location;
     private final PackType type;
     private final TreeMap<String, Supplier<byte[]>> files = new TreeMap<>();
 
-    private GeneratedPack(PackLocationInfo location, PackType type, boolean recipes) {
+    private GeneratedPack(String location, PackType type, boolean recipes) {
         this(location, type, recipes, false);
     }
 
@@ -53,7 +51,7 @@ public final class GeneratedPack implements PackResources {
      * @param metadataOnly a pack opened only for its metadata ({@code Pack.ResourcesSupplier.openPrimary}: the pack format, feature
      *        flags and overlays, read once per pack repository scan): no content is generated, see {@code perf.lazyPackMetadata}
      */
-    private GeneratedPack(PackLocationInfo location, PackType type, boolean recipes, boolean metadataOnly) {
+    private GeneratedPack(String location, PackType type, boolean recipes, boolean metadataOnly) {
         this.location = location;
         this.type = type;
         if (metadataOnly) return;
@@ -76,7 +74,7 @@ public final class GeneratedPack implements PackResources {
             BUILDING.decrementAndGet();
         }
         if (SPILL && !files.isEmpty()) {
-            PackSpill spill = new PackSpill(location.id());
+            PackSpill spill = new PackSpill(location);
             files.replaceAll((path, data) -> spill.wrap(data));
         }
         LoggerFactory.getLogger("LegacyConnector/Pack").info("Generated {} {} file(s) for legacy mods", files.size(), type == PackType.SERVER_DATA ? "data" : "asset");
@@ -133,20 +131,9 @@ public final class GeneratedPack implements PackResources {
     }
 
     private static void addPack(AddPackFindersEvent event, String id, String title, PackType type, boolean recipes, Pack.Position position) {
-        PackLocationInfo info = new PackLocationInfo(id, Component.literal(title), PackSource.BUILT_IN, Optional.empty());
-        Pack.ResourcesSupplier supplier = new Pack.ResourcesSupplier() {
-            @Override
-            public PackResources openPrimary(PackLocationInfo location) {
-                // read for the pack metadata only (Pack.readPackMetadata, NeoForge's readMeta), which needs no generated file
-                return new GeneratedPack(location, type, recipes, org.kylepitcock.legacyconnector.core.LegacyConfig.perfLazyPackMetadata());
-            }
-
-            @Override
-            public PackResources openFull(PackLocationInfo location, Pack.Metadata metadata) {
-                return new GeneratedPack(location, type, recipes);
-            }
-        };
-        Pack pack = Pack.readMetaAndCreate(info, supplier, type, new PackSelectionConfig(true, position, false));
+        // shortcut: 1.20.1 has one open() for metadata and content, so perf.lazyPackMetadata no longer applies; split if pack scans get slow
+        Pack.ResourcesSupplier supplier = location -> new GeneratedPack(location, type, recipes);
+        Pack pack = Pack.readMetaAndCreate(id, Component.literal(title), true, supplier, type, position, PackSource.BUILT_IN);
         if (pack != null) event.addRepositorySource(consumer -> consumer.accept(pack));
     }
 
@@ -272,7 +259,7 @@ public final class GeneratedPack implements PackResources {
     }
 
     @Override
-    public PackLocationInfo location() {
+    public String packId() {
         return location;
     }
 

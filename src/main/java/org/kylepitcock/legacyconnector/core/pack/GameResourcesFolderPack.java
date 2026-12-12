@@ -19,12 +19,10 @@ import net.minecraft.SharedConstants;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.AbstractPackResources;
-import net.minecraft.server.packs.PackLocationInfo;
 import net.minecraft.server.packs.PackResources;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.repository.Pack;
 import net.minecraft.server.packs.repository.PackSource;
-import net.minecraft.server.packs.PackSelectionConfig;
 import net.minecraft.server.packs.resources.IoSupplier;
 import net.minecraftforge.fml.loading.FMLPaths;
 import net.minecraftforge.event.AddPackFindersEvent;
@@ -80,8 +78,8 @@ public final class GameResourcesFolderPack extends AbstractPackResources {
         return file == null ? null : open(file);
     }
 
-    GameResourcesFolderPack(PackLocationInfo location, Path root) {
-        super(location);
+    GameResourcesFolderPack(String location, Path root) {
+        super(location, true);
         this.root = root;
         index();
     }
@@ -96,19 +94,8 @@ public final class GameResourcesFolderPack extends AbstractPackResources {
 
     private static void add(AddPackFindersEvent event, String id, String title, Path dir) {
         if (!Files.isDirectory(dir)) return;
-        PackLocationInfo info = new PackLocationInfo(id, Component.literal("Legacy Connector: " + title), PackSource.BUILT_IN, Optional.empty());
-        Pack.ResourcesSupplier supplier = new Pack.ResourcesSupplier() {
-            @Override
-            public PackResources openPrimary(PackLocationInfo location) {
-                return new GameResourcesFolderPack(location, dir);
-            }
-
-            @Override
-            public PackResources openFull(PackLocationInfo location, Pack.Metadata metadata) {
-                return new GameResourcesFolderPack(location, dir);
-            }
-        };
-        Pack pack = Pack.readMetaAndCreate(info, supplier, PackType.CLIENT_RESOURCES, new PackSelectionConfig(true, Pack.Position.TOP, false));
+        Pack.ResourcesSupplier supplier = location -> new GameResourcesFolderPack(location, dir);
+        Pack pack = Pack.readMetaAndCreate(id, Component.literal("Legacy Connector: " + title), true, supplier, PackType.CLIENT_RESOURCES, Pack.Position.TOP, PackSource.BUILT_IN);
         if (pack != null) event.addRepositorySource(consumer -> consumer.accept(pack));
     }
 
@@ -225,7 +212,7 @@ public final class GameResourcesFolderPack extends AbstractPackResources {
     public static Map<ResourceLocation, Path> legacyBlockstates(Path game) {
         Map<ResourceLocation, Path> result = new LinkedHashMap<>();
         Set<ResourceLocation> ambiguous = new HashSet<>();
-        var info = new PackLocationInfo("legacy-folder-scan", Component.literal("legacy folder scan"), PackSource.BUILT_IN, Optional.empty());
+        var info = "legacy-folder-scan";
         // Preserve the exact indexed path as well as the normalized id.
         for (Path root : new Path[] {game.resolve("resources"), game.resolve("config/txloader/load"), game.resolve("config/txloader/forceload")}) {
             var pack = new GameResourcesFolderPack(info, root);
