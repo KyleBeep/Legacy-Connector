@@ -64,7 +64,7 @@ public final class WorldEvents1122 {
 
     public static void register() {
         var b = net.minecraftforge.common.MinecraftForge.EVENT_BUS;
-        b.addListener(net.minecraftforge.eventbus.api.EventPriority.LOWEST, net.minecraftforge.event.level.LevelEvent.Unload.class, e -> {
+        b.addListener(net.minecraftforge.eventbus.api.EventPriority.LOWEST, false, net.minecraftforge.event.level.LevelEvent.Unload.class, e -> {
             if (e.getLevel() instanceof Level l && l.isClientSide()) legacyconnector.v1_12_2.net.minecraft.world.chunk.Chunk.mcc$clientLevelUnloaded(l);
         });
         b.addListener((net.minecraftforge.event.level.LevelEvent.Unload e) -> {

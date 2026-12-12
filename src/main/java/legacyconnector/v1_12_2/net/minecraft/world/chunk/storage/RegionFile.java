@@ -14,8 +14,7 @@ public class RegionFile {
     public RegionFile(File fileNameIn) {
         this.fileName = fileNameIn;
         try {
-            var info = new net.minecraft.world.level.chunk.storage.RegionStorageInfo("legacy", net.minecraft.world.level.Level.OVERWORLD, "chunk");
-            this.mcc$modern = new net.minecraft.world.level.chunk.storage.RegionFile(info, fileNameIn.toPath(), fileNameIn.getParentFile().toPath(), false);
+            this.mcc$modern = new net.minecraft.world.level.chunk.storage.RegionFile(fileNameIn.toPath(), fileNameIn.getParentFile().toPath(), false);
         } catch (java.io.IOException | RuntimeException e) {
             this.mcc$modern = null;
         }

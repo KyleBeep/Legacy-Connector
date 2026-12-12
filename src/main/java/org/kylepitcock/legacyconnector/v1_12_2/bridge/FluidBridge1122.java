@@ -271,7 +271,7 @@ public final class FluidBridge1122 {
         boolean was = last != null;
         if (entity.isSpectator()) return;
         var motion = last == null ? entity.getDeltaMovement() : entity.position().subtract(last);
-        var random = entity.getRandom();
+        var random = entity.level().getRandom();
         if (!was && entity.tickCount > 1) {
             float volume = Math.min(1.0F, (float) Math.sqrt(motion.x * motion.x * 0.2D + motion.y * motion.y + motion.z * motion.z * 0.2D) * 0.2F);
             entity.level().playSound(null, entity.getX(), entity.getY(), entity.getZ(), net.minecraft.sounds.SoundEvents.GENERIC_SPLASH,
@@ -447,7 +447,7 @@ public final class FluidBridge1122 {
     /** The generated buckets and their modern source fluids (item models and colours, creative tab). */
     public static synchronized Map<net.minecraft.world.item.Item, Fluid> generatedBuckets() {
         Map<net.minecraft.world.item.Item, Fluid> out = new LinkedHashMap<>();
-        GENERATED.forEach((item, name) -> out.put(item, item.content));
+        GENERATED.forEach((item, name) -> out.put(item, item.getFluid()));
         return out;
     }
 
@@ -539,7 +539,7 @@ public final class FluidBridge1122 {
         @Override
         public FluidStack drain(FluidStack resource, FluidAction action) {
             FluidStack contents = contents();
-            if (contents.isEmpty() || resource.getAmount() < FluidType.BUCKET_VOLUME || !FluidStack.isSameFluid(contents, resource)) return FluidStack.EMPTY;
+            if (contents.isEmpty() || resource.getAmount() < FluidType.BUCKET_VOLUME || contents.getFluid() != resource.getFluid()) return FluidStack.EMPTY;
             return drain(FluidType.BUCKET_VOLUME, action);
         }
 

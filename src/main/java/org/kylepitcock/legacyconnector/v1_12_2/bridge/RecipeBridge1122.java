@@ -301,7 +301,7 @@ public final class RecipeBridge1122 {
         if (!tagged) return null;
         try {
             var ops = RegistryOps.create(JsonOps.INSTANCE, RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY));
-            return net.minecraft.world.item.crafting.Ingredient.CODEC.encodeStart(ops, LegacyRecipes1122.ShownStacks.of(stacks)).getOrThrow(false, error -> {});
+            return LegacyRecipes1122.ShownStacks.of(stacks).toJson();
         } catch (RuntimeException e) {
             return null; // the plain item
         }

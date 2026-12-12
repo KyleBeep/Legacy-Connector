@@ -171,7 +171,7 @@ public final class LiquidsBc32 {
             if (resource.isEmpty()) return net.minecraftforge.fluids.FluidStack.EMPTY;
             for (int i = 0; i < getTanks(); i++) {
                 net.minecraftforge.fluids.FluidStack have = getFluidInTank(i);
-                if (!have.isEmpty() && net.minecraftforge.fluids.FluidStack.isSameFluidSameComponents(have, resource)) return drain(resource.getAmount(), action);
+                if (!have.isEmpty() && net.minecraftforge.fluids.FluidStack.areFluidStackTagsEqual(have, resource) && have.getFluid() == resource.getFluid()) return drain(resource.getAmount(), action);
             }
             return net.minecraftforge.fluids.FluidStack.EMPTY;
         }

@@ -224,8 +224,8 @@ public final class VillageAdditions {
         // ground is read right in front of the plot, not from the street piece's lowest point
         int floor = context.chunkGenerator().getFirstOccupiedHeight(midX, midZ, Heightmap.Types.OCEAN_FLOOR_WG, context.heightAccessor(), context.randomState());
         if (floor < y) return 1;
-        int streetY = alongX ? groundY(context, Math.clamp(midX, s.minX(), s.maxX()), low ? s.minZ() : s.maxZ())
-                : groundY(context, low ? s.minX() : s.maxX(), Math.clamp(midZ, s.minZ(), s.maxZ()));
+        int streetY = alongX ? groundY(context, net.minecraft.util.Mth.clamp(midX, s.minX(), s.maxX()), low ? s.minZ() : s.maxZ())
+                : groundY(context, low ? s.minX() : s.maxX(), net.minecraft.util.Mth.clamp(midZ, s.minZ(), s.maxZ()));
         if (Math.abs(y - streetY) > 4) return 2;
         BoundingBox box = shape.moved(cx, y, cz);
         // a block of free ground around the building, except toward its own street, which it stands right beside

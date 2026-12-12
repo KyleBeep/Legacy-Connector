@@ -147,7 +147,7 @@ public class EntityItem extends Entity {
 
     public String getOwner() {
         if (mcc$owner != null) return mcc$owner;
-        java.util.UUID target = mcc$item().getTarget();
+        java.util.UUID target = mcc$item().target;
         if (target == null) return null;
         var server = mcc$server();
         var player = server == null ? null : server.getPlayerList().getPlayer(target);

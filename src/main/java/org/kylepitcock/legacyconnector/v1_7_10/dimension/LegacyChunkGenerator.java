@@ -68,7 +68,7 @@ public class LegacyChunkGenerator extends ChunkGenerator {
     public static boolean generatedInMemory(net.minecraft.world.level.Level level, int chunkX, int chunkZ) {
         if (!(level instanceof net.minecraft.server.level.ServerLevel server) || !isLegacy(server)) return false;
         var holder = server.getChunkSource().chunkMap.getVisibleChunkIfPresent(net.minecraft.world.level.ChunkPos.asLong(chunkX, chunkZ));
-        return holder != null && holder.getChunkIfPresentUnchecked(net.minecraft.world.level.chunk.ChunkStatus.NOISE) != null;
+        return holder != null && holder.getLastAvailable() != null && holder.getLastAvailable().getStatus().isOrAfter(net.minecraft.world.level.chunk.ChunkStatus.NOISE);
     }
 
     /** Whether a level's terrain comes from a legacy chunk provider. */

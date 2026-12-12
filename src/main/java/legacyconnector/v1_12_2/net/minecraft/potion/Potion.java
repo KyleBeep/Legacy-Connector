@@ -118,8 +118,7 @@ public class Potion extends IForgeRegistryEntry.Impl<Potion> {
         if (own != null) return own;
         var name = getRegistryName();
         if (name == null) return null;
-        return net.minecraft.core.registries.BuiltInRegistries.MOB_EFFECT.getHolder(name.mcc$modern())
-                .map(h -> (net.minecraft.world.effect.MobEffect) h).orElse(null);
+        return net.minecraft.core.registries.BuiltInRegistries.MOB_EFFECT.getOptional(name.mcc$modern()).orElse(null);
     }
 
     // ------------------------------------------------------------------ effects on entities (area E, 1.12.2)

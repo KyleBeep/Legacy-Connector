@@ -59,7 +59,7 @@ public final class VanillaRecipes1710 {
     }
 
     private static IRecipe view(CraftingRecipe recipe, net.minecraft.core.HolderLookup.Provider access) {
-        net.minecraft.world.item.ItemStack result = recipe.getResultItem(access);
+        net.minecraft.world.item.ItemStack result = recipe.getResultItem((net.minecraft.core.RegistryAccess) access);
         if (result == null || result.isEmpty()) return null;
         ItemStack output = ItemStack.mcc$wrap(result.copy());
         if (output == null) return null;

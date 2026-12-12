@@ -34,7 +34,7 @@ final class FluidFolderBlockstate1122 {
             var normal = variants.get("normal");
             if (!normal.isJsonArray() || normal.getAsJsonArray().size() != 1
                     || !normal.getAsJsonArray().get(0).isJsonObject()
-                    || !normal.getAsJsonArray().get(0).getAsJsonObject().isEmpty()) return false;
+                    || normal.getAsJsonArray().get(0).getAsJsonObject().size() != 0) return false;
             var still = fluid.getStill();
             if (still == null) return false;
             ResourceLocation sprite = Sprites1122.modernName(still.toString());

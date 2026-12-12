@@ -88,7 +88,7 @@ public final class CreativeTabBridge1122 {
 
     /** Each stack once: a tab rejects duplicates (several legacy stacks can become the same modern one, Charm lists its barrel twice). */
     private static List<net.minecraft.world.item.ItemStack> contents(CreativeTabs tab) {
-        var out = net.minecraft.world.item.ItemStackLinkedSet.createTypeAndComponentsSet();
+        var out = net.minecraft.world.item.ItemStackLinkedSet.createTypeAndTagSet();
         NonNullList<legacyconnector.v1_12_2.net.minecraft.item.ItemStack> raw = NonNullList.create();
         try {
             tab.displayAllRelevantItems(raw);
@@ -135,7 +135,7 @@ public final class CreativeTabBridge1122 {
         if (event.getTabKey().equals(CreativeModeTabs.TOOLS_AND_UTILITIES)) {
             for (var bucket : FluidBridge1122.generatedBuckets().keySet()) {
                 var stack = new net.minecraft.world.item.ItemStack(bucket);
-                if (event.getParentEntries().contains(stack)) continue;
+                if (event.getEntries().contains(stack)) continue;
                 try {
                     event.accept(stack);
                 } catch (IllegalArgumentException | IllegalStateException duplicate) {
@@ -148,7 +148,7 @@ public final class CreativeTabBridge1122 {
         if (event.getTabKey().equals(CreativeModeTabs.SPAWN_EGGS)) {
             for (var id : org.kylepitcock.legacyconnector.v1_12_2.entity.Hosts1122.spawnEggIds()) {
                 var stack = new net.minecraft.world.item.ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(id));
-                if (stack.isEmpty() || event.getParentEntries().contains(stack)) continue;
+                if (stack.isEmpty() || event.getEntries().contains(stack)) continue;
                 try {
                     event.accept(stack);
                 } catch (IllegalArgumentException | IllegalStateException duplicate) {
@@ -172,7 +172,7 @@ public final class CreativeTabBridge1122 {
             }
             for (var s : list) {
                 var modern = Stacks1122.toModern(s);
-                if (modern.isEmpty() || !registered(modern) || event.getParentEntries().contains(modern) || event.getSearchEntries().contains(modern)) continue;
+                if (modern.isEmpty() || !registered(modern) || event.getEntries().contains(modern) || false) continue;
                 try {
                     event.accept(modern);
                     var deep = deepslate(modern);

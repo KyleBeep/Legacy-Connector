@@ -96,7 +96,7 @@ public abstract class NodeProcessor {
         var view = mcc$modernView(access);
         if (view == null || mob == null || !(mob.mcc$entity instanceof net.minecraft.world.entity.Mob m)) return null;
         try {
-            return PathNodeType.mcc$of(new net.minecraft.world.level.pathfinder.PathfindingContext(view, m).getPathTypeFromState(x, y, z));
+            return PathNodeType.mcc$of(net.minecraft.world.level.pathfinder.WalkNodeEvaluator.getBlockPathTypeStatic(view, new net.minecraft.core.BlockPos.MutableBlockPos(x, y, z)));
         } catch (RuntimeException e) {
             return null;
         }

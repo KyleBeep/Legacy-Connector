@@ -60,7 +60,7 @@ public final class OrphanVariants1122 {
                     if (t.getValue().isJsonPrimitive()) textures.addProperty(t.getKey(), modernTexture(ns, t.getValue().getAsString()));
                 }
             }
-            if (!textures.isEmpty()) json.add("textures", textures);
+            if (textures.size() > 0) json.add("textures", textures);
             int x = variant.has("x") && variant.get("x").isJsonPrimitive() ? variant.get("x").getAsInt() : 0;
             int y = variant.has("y") && variant.get("y").isJsonPrimitive() ? variant.get("y").getAsInt() : 0;
             return JsonBake1122.bakeVariant(json.toString(), x, y);
@@ -115,7 +115,7 @@ public final class OrphanVariants1122 {
         if (variant.has("custom") && variant.get("custom").isJsonObject()) {
             for (var c : variant.getAsJsonObject("custom").entrySet()) custom.put(c.getKey(), c.getValue().toString());
         }
-        if (!textures.isEmpty()) model = model.retexture(com.google.common.collect.ImmutableMap.copyOf(textures));
+        if (textures.size() > 0) model = model.retexture(com.google.common.collect.ImmutableMap.copyOf(textures));
         if (!custom.isEmpty()) model = model.process(com.google.common.collect.ImmutableMap.copyOf(custom));
         return model;
     }

@@ -115,7 +115,7 @@ public class LaunchClassLoader extends URLClassLoader {
     }
 
     private static URL memoryUrl(URL origin, byte[] data) throws IOException {
-        return java.net.URL.of(java.net.URI.create(origin.toString().replace(' ', '+')), new java.net.URLStreamHandler() {
+        return new URL(null, origin.toString().replace(' ', '+'), new java.net.URLStreamHandler() {
             @Override
             protected java.net.URLConnection openConnection(URL u) {
                 return new java.net.URLConnection(u) {

@@ -46,7 +46,7 @@ public final class WorldStateReset {
 
     /** Hooks the stop and logout events. */
     public static void register(IEventBus game) {
-        game.addListener(EventPriority.LOWEST, net.minecraftforge.event.server.ServerStoppedEvent.class, e -> runAll(ON_SERVER_STOPPED));
+        game.addListener(EventPriority.LOWEST, false, net.minecraftforge.event.server.ServerStoppedEvent.class, e -> runAll(ON_SERVER_STOPPED));
         if (FMLEnvironment.dist.isClient()) ClientHook.register(game);
     }
 
@@ -73,7 +73,7 @@ public final class WorldStateReset {
     /** Client-only event classes stay out of this class's linkage on a server. */
     private static final class ClientHook {
         static void register(IEventBus game) {
-            game.addListener(EventPriority.LOWEST, net.minecraftforge.client.event.ClientPlayerNetworkEvent.LoggingOut.class, e -> runAll(ON_CLIENT_LOGOUT));
+            game.addListener(EventPriority.LOWEST, false, net.minecraftforge.client.event.ClientPlayerNetworkEvent.LoggingOut.class, e -> runAll(ON_CLIENT_LOGOUT));
         }
     }
 }

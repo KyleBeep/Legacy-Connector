@@ -38,7 +38,7 @@ public final class SchematicSections {
         int minChunkX = x >> 4, maxChunkX = (int) (maxX >> 4), minChunkZ = z >> 4, maxChunkZ = (int) (maxZ >> 4);
         if (access instanceof net.minecraft.server.level.WorldGenRegion region) {
             var center = region.getCenter();
-            int radius = region.generatingStep.blockStateWriteRadius();
+            int radius = region.writeRadiusCutoff;
             var centerChunk = region.getChunk(center.x, center.z);
             if (centerChunk.isUpgrading()) {
                 var generationHeight = centerChunk.getHeightAccessorForGeneration();

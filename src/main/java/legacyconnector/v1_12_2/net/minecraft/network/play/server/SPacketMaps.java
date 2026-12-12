@@ -102,8 +102,7 @@ public class SPacketMaps implements Packet<INetHandlerPlayClient> {
     public net.minecraft.network.protocol.Packet<?> mcc$modern() {
         java.util.List<net.minecraft.world.level.saveddata.maps.MapDecoration> decorations = new java.util.ArrayList<>();
         for (MapDecoration d : icons) {
-            decorations.add(new net.minecraft.world.level.saveddata.maps.MapDecoration(d.getType().mcc$modern(), d.getX(), d.getY(), d.getRotation(),
-                    java.util.Optional.empty()));
+            decorations.add(new net.minecraft.world.level.saveddata.maps.MapDecoration(d.getType().mcc$modern(), (byte) d.getX(), (byte) d.getY(), (byte) d.getRotation(), null));
         }
         var patch = columns > 0 ? new net.minecraft.world.level.saveddata.maps.MapItemSavedData.MapPatch(minX, minZ, columns, rows, mapDataBytes) : null;
         return new net.minecraft.network.protocol.game.ClientboundMapItemDataPacket(new Integer(mapId), mapScale, false,

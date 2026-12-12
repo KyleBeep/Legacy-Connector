@@ -290,7 +290,7 @@ public final class FluidBridge {
         if (handler == null || modern.isEmpty() || handler.getTanks() < 1) return null;
         int capacity = handler.getTankCapacity(0);
         if (capacity <= 0 || modern.getAmount() < capacity) return null;
-        if (handler.fill(modern.copyWithAmount(capacity), net.minecraftforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE) != capacity) return null;
+        if (handler.fill(new net.minecraftforge.fluids.FluidStack(modern, capacity), net.minecraftforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE) != capacity) return null;
         return legacyconnector.v1_7_10.net.minecraft.item.ItemStack.mcc$wrap(handler.getContainer());
     }
 
@@ -469,7 +469,7 @@ public final class FluidBridge {
         @Override
         public FluidStack drain(FluidStack resource, FluidAction action) {
             FluidStack current = getFluidInTank(0);
-            if (current.isEmpty() || !FluidStack.isSameFluidSameComponents(current, resource)) return FluidStack.EMPTY;
+            if (current.isEmpty() || !current.isFluidEqual(resource)) return FluidStack.EMPTY;
             return drain(resource.getAmount(), action);
         }
 

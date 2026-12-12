@@ -24,7 +24,7 @@ public final class NativeLootCondition1122 implements LootCondition {
         if (current == null) {
             var params = context.mcc$params();
             if (params == null) throw new IllegalStateException("Cannot test a modern loot condition without a server context");
-            current = new net.minecraft.world.level.storage.loot.LootContext.Builder(params).create(Optional.empty());
+            current = new net.minecraft.world.level.storage.loot.LootContext.Builder(params).create(null);
         }
         return modern.test(current);
     }

@@ -121,8 +121,7 @@ public class EntitySheep extends EntityAnimal implements legacyconnector.v1_12_2
     public static float[] getDyeRgb(legacyconnector.v1_12_2.net.minecraft.item.EnumDyeColor color) {
         var modern = net.minecraft.world.item.DyeColor.byId(color.getMetadata());
         if (modern == net.minecraft.world.item.DyeColor.WHITE) return new float[] {0.9019608F, 0.9019608F, 0.9019608F};
-        int rgb = modern.getTextureDiffuseColor();
-        float[] out = {(rgb >> 16 & 255) / 255.0F, (rgb >> 8 & 255) / 255.0F, (rgb & 255) / 255.0F};
+        float[] out = modern.getTextureDiffuseColors().clone();
         for (int i = 0; i < 3; ++i) out[i] *= 0.75F;
         return out;
     }

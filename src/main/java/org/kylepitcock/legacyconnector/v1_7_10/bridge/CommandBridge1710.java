@@ -48,7 +48,7 @@ public final class CommandBridge1710 {
         if (listening) return;
         listening = true;
         var bus = net.minecraftforge.common.MinecraftForge.EVENT_BUS;
-        bus.addListener(net.minecraftforge.event.RegisterCommandsEvent.class, e -> {
+        bus.addListener(net.minecraftforge.eventbus.api.EventPriority.NORMAL, false, net.minecraftforge.event.RegisterCommandsEvent.class, e -> {
             List<ICommand> all;
             synchronized (REGISTERED) {
                 all = new java.util.ArrayList<>(REGISTERED);
@@ -61,7 +61,7 @@ public final class CommandBridge1710 {
                 }
             }
         });
-        bus.addListener(net.minecraftforge.event.server.ServerStoppedEvent.class, e -> REGISTERED.clear());
+        bus.addListener(net.minecraftforge.eventbus.api.EventPriority.NORMAL, false, net.minecraftforge.event.server.ServerStoppedEvent.class, e -> REGISTERED.clear());
     }
 
     private static LiteralArgumentBuilder<CommandSourceStack> build(String name, ICommand command) {

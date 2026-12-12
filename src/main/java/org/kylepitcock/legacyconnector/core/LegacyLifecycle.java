@@ -59,9 +59,26 @@ public final class LegacyLifecycle {
         return false;
     }
 
+    /** The registry order Forge 1.20.1's GameData.postRegisterEvents fires RegisterEvent in. */
+    @SuppressWarnings("unchecked")
+    private static java.util.Set<ResourceLocation> registrationOrder() {
+        try {
+            var f = net.minecraftforge.registries.RegistryManager.class.getDeclaredField("registries");
+            f.setAccessible(true);
+            var keys = new java.util.HashSet<>(((java.util.Map<ResourceLocation, ?>) f.get(net.minecraftforge.registries.RegistryManager.ACTIVE)).keySet());
+            keys.addAll(net.minecraftforge.registries.RegistryManager.getVanillaRegistryKeys());
+            var ordered = new java.util.LinkedHashSet<>(net.minecraft.core.MappedRegistry.getKnownRegistries());
+            ordered.retainAll(keys);
+            ordered.addAll(keys.stream().sorted(ResourceLocation::compareNamespaced).toList());
+            return ordered;
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("Cannot read Forge registry order", e);
+        }
+    }
+
     public static void onRegister(RegisterEvent event) {
         ResourceLocation last = null;
-        for (ResourceLocation rl : GameData.getRegistrationOrder()) last = rl;
+        for (ResourceLocation rl : registrationOrder()) last = rl;
         if (ran || !event.getRegistryKey().location().equals(last)) return;
         ran = true;
         registrationOpen = true;

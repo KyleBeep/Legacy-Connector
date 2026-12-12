@@ -27,7 +27,7 @@ public final class ScreenEvents1710 {
         });
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(ModernViews1710::onInit);
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener((ScreenEvent.Closing e) -> ModernViews1710.closed(e.getScreen()));
-        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener((ScreenEvent.MouseScrolled.Pre e) -> legacyconnector.v1_7_10.org.lwjgl.input.Mouse.mcc$scrolled(e.getScrollDeltaY()));
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener((ScreenEvent.MouseScrolled.Pre e) -> legacyconnector.v1_7_10.org.lwjgl.input.Mouse.mcc$scrolled(e.getScrollDelta()));
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener((ScreenEvent.Init.Post e) -> {
             GuiScreen legacy = hosted(e.getScreen());
             if (legacy == null || !wants(GuiScreenEvent.InitGuiEvent.Post.class)) return;

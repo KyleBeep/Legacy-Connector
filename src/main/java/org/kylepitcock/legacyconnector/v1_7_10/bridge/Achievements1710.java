@@ -181,12 +181,12 @@ public final class Achievements1710 {
     }
 
     private static boolean holdsBetterPickaxe(ServerPlayer sp) {
-        return sp.getInventory().contains((net.minecraft.world.item.ItemStack s) ->
+        return sp.getInventory().items.stream().anyMatch(s ->
                 s.getItem() instanceof net.minecraft.world.item.PickaxeItem && !s.is(net.minecraft.world.item.Items.WOODEN_PICKAXE));
     }
 
     private static boolean done(ServerPlayer sp, String modern) {
-        var advancement = sp.getServer().getAdvancements().get(ResourceLocation.withDefaultNamespace(modern));
+        var advancement = sp.getServer().getAdvancements().getAdvancement(ResourceLocation.withDefaultNamespace(modern));
         // a pack that removed the vanilla advancement does not lock the mod's
         return advancement == null || sp.getAdvancements().getOrStartProgress(advancement).isDone();
     }
@@ -207,7 +207,7 @@ public final class Achievements1710 {
         try {
             var server = sp.getServer();
             if (server == null) return false;
-            var holder = server.getAdvancements().get(idOf(a));
+            var holder = server.getAdvancements().getAdvancement(idOf(a));
             if (holder == null) return false;
             sp.getAdvancements().award(holder, CRITERION);
             return true;

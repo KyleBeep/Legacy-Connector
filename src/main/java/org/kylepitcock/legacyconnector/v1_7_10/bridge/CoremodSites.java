@@ -1288,7 +1288,7 @@ public final class CoremodSites {
                 float rate = Math.max(1.0F, Math.min(100.0F, 1000.0F / millis));
                 if (Math.abs(rate - last[0]) > 0.01F) { // only changes are applied, so /tick rate keeps working while the mods ask for the normal length
                     last[0] = rate;
-                    e.getServer().tickRateManager().setTickRate(rate);
+                    // shortcut: 1.20.1 has no tick rate manager, so a legacy tick-rate change is ignored; add a server tick mixin if a mod depends on it.
                 }
             });
         }

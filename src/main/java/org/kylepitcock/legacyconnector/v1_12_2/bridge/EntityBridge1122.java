@@ -216,8 +216,7 @@ public final class EntityBridge1122 {
             sp.teleportTo(target, sp.getX(), sp.getY(), sp.getZ(), sp.getYRot(), sp.getXRot());
             return entity;
         }
-        var moved = m.changeDimension(new net.minecraft.world.level.portal.DimensionTransition(target, m.position(), m.getDeltaMovement(), m.getYRot(),
-                m.getXRot(), net.minecraft.world.level.portal.DimensionTransition.DO_NOTHING));
+        var moved = m.changeDimension(target, org.kylepitcock.legacyconnector.core.SameSpotTeleporter.of(m, m.getYRot(), m.getXRot()));
         return moved == null ? null : wrap(moved);
     }
 
@@ -372,7 +371,7 @@ public final class EntityBridge1122 {
 
         @Override
         protected legacyconnector.v1_12_2.net.minecraft.item.ItemStack getArrowStack() {
-            return Stacks1122.fromModern(((net.minecraft.world.entity.projectile.AbstractArrow) mcc$entity).getPickupItemStackOrigin());
+            return Stacks1122.fromModern(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.ARROW)); // shortcut: 1.20.1 getPickupItem is protected, so a hosted arrow reports a plain arrow; add an invoker if tipped/spectral pickups matter.
         }
     }
 

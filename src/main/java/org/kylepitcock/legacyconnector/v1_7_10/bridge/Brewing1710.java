@@ -133,7 +133,7 @@ public final class Brewing1710 {
                 var e = list.getCompoundTagAt(i);
                 MobEffect effect = PotionBridge.effectOrNull(e.getByte("Id") & 0xFF);
                 if (effect == null) continue;
-                effects.add(new MobEffectInstance(effect.value(), e.getInteger("Duration"), e.getByte("Amplifier"), e.getBoolean("Ambient"), true));
+                effects.add(new MobEffectInstance(effect, e.getInteger("Duration"), e.getByte("Amplifier"), e.getBoolean("Ambient"), true));
             }
             // the legacy list shares the modern key (CustomPotionEffects) but with numeric ids: rewrite it in the 1.20.1 form
             modern.getOrCreateTag().remove("CustomPotionEffects");
@@ -172,8 +172,8 @@ public final class Brewing1710 {
             PotionEffect e = (PotionEffect) o;
             MobEffect effect = PotionBridge.effectOrNull(e.getPotionID());
             if (effect == null) continue;
-            effects.add(new MobEffectInstance(effect.value(), e.getDuration(), e.getAmplifier()));
-            if (name == null) name = effect.value().getDisplayName();
+            effects.add(new MobEffectInstance(effect, e.getDuration(), e.getAmplifier()));
+            if (name == null) name = effect.getDisplayName();
         }
         if (effects.isEmpty()) {
             PotionUtils.setPotion(stack, Potions.MUNDANE);

@@ -167,7 +167,7 @@ public final class ScreenEvents1122 {
     }
 
     private static void onMouseScrolled(ScreenEvent.MouseScrolled.Pre e) {
-        int wheel = (int) Math.round(e.getScrollDeltaY() * 120.0D);
+        int wheel = (int) Math.round(e.getScrollDelta() * 120.0D);
         if (wheel != 0 && mouseInput(e.getScreen(), e.getMouseX(), e.getMouseY(), -1, false, wheel, true)) e.setCanceled(true);
     }
 

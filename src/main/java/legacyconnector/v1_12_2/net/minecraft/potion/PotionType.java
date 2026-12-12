@@ -46,8 +46,8 @@ public class PotionType extends IForgeRegistryEntry.Impl<PotionType> {
     public net.minecraft.core.Holder<net.minecraft.world.item.alchemy.Potion> mcc$modern() {
         ResourceLocation name = getRegistryName();
         if (name == null) return null;
-        var holder = net.minecraft.core.registries.BuiltInRegistries.POTION.getHolder(name.mcc$modern());
-        return holder.isPresent() ? holder.get() : null;
+        var holder = net.minecraft.core.registries.BuiltInRegistries.POTION.getOptional(name.mcc$modern());
+        return holder.map(net.minecraft.core.registries.BuiltInRegistries.POTION::wrapAsHolder).orElse(null);
     }
 
     /** The legacy type of a modern potion: the vanilla type of that name or the registered mod type. */

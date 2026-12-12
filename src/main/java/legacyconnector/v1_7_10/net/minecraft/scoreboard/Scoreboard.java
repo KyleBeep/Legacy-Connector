@@ -55,7 +55,7 @@ public class Scoreboard {
     public ScoreObjective addScoreObjective(String name, IScoreObjectiveCriteria criteria) {
         if (modern.getObjective(name) != null) throw new IllegalArgumentException("An objective with the name '" + name + "' already exists!");
         var modernCriteria = criteria instanceof ScoreDummyCriteria c ? c.mcc$modern() : net.minecraft.world.scores.criteria.ObjectiveCriteria.DUMMY;
-        return view(modern.addObjective(name, modernCriteria, Component.literal(name), modernCriteria.getDefaultRenderType(), false, null));
+        return view(modern.addObjective(name, modernCriteria, Component.literal(name), modernCriteria.getDefaultRenderType()));
     }
 
     public Collection func_96520_a(IScoreObjectiveCriteria criteria) {

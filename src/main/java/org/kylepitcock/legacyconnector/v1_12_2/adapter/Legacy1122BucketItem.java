@@ -16,6 +16,6 @@ public class Legacy1122BucketItem extends BucketItem {
 
     @Override
     public Component getName(ItemStack stack) {
-        return Component.translatableWithFallback("item.forge.bucketFilled.name", "%s Bucket", content.getFluidType().getDescription());
+        return Component.translatableWithFallback("item.forge.bucketFilled.name", "%s Bucket", getFluid().getFluidType().getDescription());
     }
 }

@@ -512,7 +512,7 @@ public class MobHost1122 extends PathfinderMob implements LivingHost1122, IEntit
     @Override
     public void lerpTo(double x, double y, double z, float yaw, float pitch, int steps, boolean teleport) {
         if (legacy != null && HookState1122.customLerp(legacy)) legacy.setPositionAndRotationDirect(x, y, z, yaw, pitch, steps, false);
-        else super.lerpTo(x, y, z, yaw, pitch, steps, teleport);
+        else super.lerpTo(x, y, z, yaw, pitch, steps, false);
     }
 
     @Override

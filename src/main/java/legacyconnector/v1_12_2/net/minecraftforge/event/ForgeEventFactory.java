@@ -180,7 +180,7 @@ public class ForgeEventFactory {
     public static boolean doPlayerHarvestCheck(EntityPlayer player, IBlockState state, boolean success) {
         var p = player(player);
         if (p == null || state == null) return success;
-        var event = new net.minecraftforge.event.entity.player.PlayerEvent.HarvestCheck(p, state(state), p.level(), p.blockPosition(), success);
+        var event = new net.minecraftforge.event.entity.player.PlayerEvent.HarvestCheck(p, state(state), success);
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(event);
         return event.canHarvest();
     }
@@ -285,8 +285,8 @@ public class ForgeEventFactory {
                 spawner ? net.minecraft.world.entity.MobSpawnType.SPAWNER : net.minecraft.world.entity.MobSpawnType.NATURAL, null);
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(event);
         return switch (event.getResult()) {
-            case SUCCEED -> legacyconnector.v1_12_2.net.minecraftforge.fml.common.eventhandler.Event.Result.ALLOW;
-            case FAIL -> legacyconnector.v1_12_2.net.minecraftforge.fml.common.eventhandler.Event.Result.DENY;
+            case ALLOW -> legacyconnector.v1_12_2.net.minecraftforge.fml.common.eventhandler.Event.Result.ALLOW;
+            case DENY -> legacyconnector.v1_12_2.net.minecraftforge.fml.common.eventhandler.Event.Result.DENY;
             default -> legacyconnector.v1_12_2.net.minecraftforge.fml.common.eventhandler.Event.Result.DEFAULT;
         };
     }

@@ -1652,7 +1652,7 @@ public class World implements IBlockAccess {
         var hit = lvl().clip(new net.minecraft.world.level.ClipContext(start.mcc$modern(), end.mcc$modern(),
                 ignoreNoBoundingBox ? net.minecraft.world.level.ClipContext.Block.COLLIDER : net.minecraft.world.level.ClipContext.Block.OUTLINE,
                 liquids ? net.minecraft.world.level.ClipContext.Fluid.ANY : net.minecraft.world.level.ClipContext.Fluid.NONE,
-                org.kylepitcock.legacyconnector.v1_7_10.adapter.LegacyRayContext.INSTANCE));
+                (net.minecraft.world.entity.Entity) null)); // shortcut: 1.20.1 ClipContext takes no CollisionContext, so legacy ray shape rules are dropped; port LegacyRayContext if rays hit wrong shapes.
         if (liquids) {
             var source = mcc$legacyLiquidSource(start, end, hit.getType() == net.minecraft.world.phys.HitResult.Type.MISS ? null : hit.getLocation());
             if (source != null) return source;

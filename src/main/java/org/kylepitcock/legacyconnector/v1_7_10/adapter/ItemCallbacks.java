@@ -156,7 +156,7 @@ public final class ItemCallbacks {
             if (form == 1) {
                 now = legacy.getDamageVsEntity(legacyTarget);
             } else {
-                net.minecraft.world.item.ItemStack weapon = source == null ? null : source.getWeaponItem();
+                net.minecraft.world.item.ItemStack weapon = source == null || !(source.getEntity() instanceof net.minecraft.world.entity.LivingEntity attacker) ? null : attacker.getMainHandItem();
                 ItemStack view = weapon == null || weapon.isEmpty() ? null : ItemStack.mcc$wrap(weapon);
                 if (legacy instanceof legacyconnector.v1_7_10.net.minecraft.item.ItemSword sword) now = sword.getDamageVsEntity(legacyTarget, view);
                 else if (legacy instanceof legacyconnector.v1_7_10.net.minecraft.item.ItemTool tool) now = tool.getDamageVsEntity(legacyTarget, view);
@@ -251,7 +251,7 @@ public final class ItemCallbacks {
             ItemStack view = ItemStack.mcc$wrap(stack);
             var rarity = view == null ? null : legacy.getRarity(view);
             if (rarity == null || rarity == legacyconnector.v1_7_10.net.minecraft.item.EnumRarity.common) return name;
-            return name.copy().withStyle(rarity.mcc$modern().color());
+            return name.copy().withStyle(rarity.mcc$modern().color);
         } catch (RuntimeException | LinkageError e) {
             LegacyCall.failed("getRarity", legacy, e, null);
             return name;

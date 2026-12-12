@@ -130,9 +130,9 @@ public class TileEntitySkull extends TileEntity implements ITickable, org.kylepi
         if (input == null || input.getName() == null || input.getName().isEmpty()) return input;
         if (input.getProperties().containsKey("textures")) return input;
         try {
-            var future = net.minecraft.world.level.block.entity.SkullBlockEntity.fetchGameProfile(input.getName());
-            var result = future.getNow(java.util.Optional.empty());
-            return result.isPresent() ? result.get() : input;
+            com.mojang.authlib.GameProfile[] out = {input};
+            net.minecraft.world.level.block.entity.SkullBlockEntity.updateGameprofile(input, p -> out[0] = p); // answers now when cached, else later
+            return out[0];
         } catch (RuntimeException e) {
             return input;
         }

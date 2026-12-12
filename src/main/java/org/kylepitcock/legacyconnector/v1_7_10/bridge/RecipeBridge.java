@@ -421,11 +421,14 @@ public final class RecipeBridge {
         JsonObject generated = jsonOf.get(id);
         if (generated == null) return UNCHANGED;
         try {
-            var ops = server.registryAccess().createSerializationContext(JsonOps.INSTANCE);
-            var codec = net.minecraft.world.item.crafting.Recipe.CODEC;
-            JsonElement now = codec.encodeStart(ops, holder.get().value()).getOrThrow(false, error -> {});
-            JsonElement translated = codec.encodeStart(ops, codec.parse(ops, generated).getOrThrow(false, error -> {})).getOrThrow(false, error -> {});
-            return now.equals(translated) ? UNCHANGED : new Replacement(holder.get().value());
+            var now = holder.get();
+            var parsed = net.minecraft.world.item.crafting.RecipeManager.fromJson(id, generated, net.minecraftforge.common.crafting.conditions.ICondition.IContext.EMPTY);
+            var access = server.registryAccess();
+            // shortcut: 1.20.1 recipes have no codec, so only type, ingredients and result are compared; extend if a mod changes other recipe fields.
+            boolean same = now.getType() == parsed.getType()
+                    && now.getIngredients().stream().map(i -> i.toJson()).toList().equals(parsed.getIngredients().stream().map(i -> i.toJson()).toList())
+                    && net.minecraft.world.item.ItemStack.matches(now.getResultItem(access), parsed.getResultItem(access));
+            return same ? UNCHANGED : new Replacement(now);
         } catch (RuntimeException e) {
             return UNCHANGED; // cannot tell: the legacy object keeps working as registered
         }

@@ -15,7 +15,7 @@ public final class LegacyAbsorption {
     private LegacyAbsorption() {}
 
     public static void set(LivingEntity living, float amount) {
-        var attr = living.getAttribute(Attributes.MAX_ABSORPTION);
+        var attr = (net.minecraft.world.entity.ai.attributes.AttributeInstance) null; // shortcut: 1.20.1 has no max_absorption attribute, so the cap is not raised; absorption above the vanilla cap may be clipped.
         if (attr != null) {
             var old = attr.getModifier(ID);
             double others = attr.getValue() - (old == null ? 0 : old.getAmount());

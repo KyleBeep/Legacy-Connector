@@ -80,7 +80,7 @@ public final class VanillaReplacements {
             if (REPLACED.isEmpty()) return stack;
         }
         String to = ids().get(BuiltInRegistries.ITEM.getKey(stack.getItem()).toString());
-        return to == null ? stack : stack.transmuteCopy(BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.parse(to)));
+        return to == null ? stack : net.minecraft.Util.make(new net.minecraft.world.item.ItemStack(BuiltInRegistries.ITEM.get(new net.minecraft.resources.ResourceLocation(to)), stack.getCount()), s -> s.setTag(stack.getTag() == null ? null : stack.getTag().copy()));
     }
 
     /** Adds the replacement of every replaced vanilla item among the item ids an ingredient accepts. */

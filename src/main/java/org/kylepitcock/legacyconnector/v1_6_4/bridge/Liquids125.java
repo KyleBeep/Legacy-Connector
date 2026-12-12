@@ -158,7 +158,7 @@ public final class Liquids125 {
         @Override
         public net.minecraftforge.fluids.FluidStack drain(net.minecraftforge.fluids.FluidStack resource, FluidAction action) {
             net.minecraftforge.fluids.FluidStack have = getFluidInTank(0);
-            if (have.isEmpty() || !net.minecraftforge.fluids.FluidStack.isSameFluidSameComponents(have, resource)) return net.minecraftforge.fluids.FluidStack.EMPTY;
+            if (have.isEmpty() || !net.minecraftforge.fluids.FluidStack.areFluidStackTagsEqual(have, resource) && have.getFluid() == resource.getFluid()) return net.minecraftforge.fluids.FluidStack.EMPTY;
             return drain(resource.getAmount(), action);
         }
 
@@ -167,7 +167,7 @@ public final class Liquids125 {
             net.minecraftforge.fluids.FluidStack have = getFluidInTank(0);
             if (have.isEmpty() || maxDrain <= 0) return net.minecraftforge.fluids.FluidStack.EMPTY;
             int taken = call(api.empty, maxDrain, action.execute());
-            return taken <= 0 ? net.minecraftforge.fluids.FluidStack.EMPTY : have.copyWithAmount(taken);
+            return taken <= 0 ? net.minecraftforge.fluids.FluidStack.EMPTY : new net.minecraftforge.fluids.FluidStack(have, taken);
         }
     }
 }

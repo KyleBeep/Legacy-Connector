@@ -33,7 +33,7 @@ public final class Loot1122 {
     public static final class LegacyEntry extends LootPoolSingletonContainer {
         final LootEntry legacy;
 
-        LegacyEntry(LootEntry legacy, int weight, int quality, List<LootItemCondition> conditions, List<LootItemFunction> functions) {
+        LegacyEntry(LootEntry legacy, int weight, int quality, LootItemCondition[] conditions, LootItemFunction[] functions) {
             super(weight, quality, conditions, functions);
             this.legacy = legacy;
         }
@@ -221,9 +221,9 @@ public final class Loot1122 {
 
     private static String nativeName(LootPoolEntryContainer entry) {
         if (entry instanceof net.minecraft.world.level.storage.loot.entries.LootItem item)
-            return item.item.unwrapKey().map(key -> key.location().toString()).orElse(null);
-        if (entry instanceof net.minecraft.world.level.storage.loot.entries.NestedLootTable nested)
-            return nested.contents.left().map(key -> key.location().toString()).orElse(null);
+            return net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item.item).toString();
+        if (entry instanceof net.minecraft.world.level.storage.loot.entries.LootTableReference nested)
+            return nested.name.toString();
         return null;
     }
 

@@ -154,7 +154,7 @@ public class BlockSnapshot {
         if (level == null || replacedBlock == null) return false;
         var target = pos.mcc$modern();
         int flags = notifyNeighbors ? flag : flag & ~1;
-        if (mcc$modern != null && force) return mcc$modern.restoreToLocation(level, target, flags);
+        if (mcc$modern != null && force) return mcc$modern.restoreToLocation(level, target, true, (flags & 1) != 0);
         var modernState = StatesBridge1122.toModern(replacedBlock);
         if (modernState == null) return false;
         if (!force && mcc$modern != null && level.getBlockState(target).getBlock() != mcc$modern.getCurrentBlock().getBlock()) return false;

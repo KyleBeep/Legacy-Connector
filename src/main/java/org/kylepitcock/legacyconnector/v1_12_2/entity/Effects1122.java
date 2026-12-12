@@ -41,11 +41,11 @@ public final class Effects1122 {
                     case 2 -> net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.MULTIPLY_TOTAL;
                     default -> net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADDITION;
                 };
-                effect.addAttributeModifier(attribute, ResourceLocation.fromNamespaceAndPath(id.getNamespace(), id.getPath() + "_" + mod.getID().toString().toLowerCase(java.util.Locale.ROOT)),
+                effect.addAttributeModifier(attribute, mod.getID().toString(),
                         mod.getAmount(), operation);
             }
             MobEffect registered = LegacyRegistrar.register(BuiltInRegistries.MOB_EFFECT, id, effect);
-            BuiltInRegistries.MOB_EFFECT.getHolder(BuiltInRegistries.MOB_EFFECT.getKey(registered)).ifPresent(h -> EFFECTS.put(potion, h));
+            EFFECTS.put(potion, registered);
         } catch (RuntimeException | LinkageError e) {
             LoggerFactory.getLogger("LegacyConnector/Potions").warn("Potion {} could not become a modern effect: {}", name, e.toString());
         }
@@ -59,7 +59,7 @@ public final class Effects1122 {
     /** The modern effects made for mod potions (their client icons are drawn by EffectIcons1122). */
     public static java.util.List<MobEffect> all() {
         java.util.List<MobEffect> out = new java.util.ArrayList<>();
-        for (MobEffect h : EFFECTS.values()) out.add(h.value());
+        out.addAll(EFFECTS.values());
         return out;
     }
 
@@ -83,19 +83,18 @@ public final class Effects1122 {
         }
 
         @Override
-        public boolean applyEffectTick(net.minecraft.world.entity.LivingEntity entity, int amplifier) {
+        public void applyEffectTick(net.minecraft.world.entity.LivingEntity entity, int amplifier) {
             EntityLivingBase target = view(entity);
-            if (target == null) return true;
+            if (target == null) return;
             try {
                 potion.performEffect(target, amplifier);
             } catch (RuntimeException | LinkageError e) {
                 Hosts1122.failed(potion.getClass(), "performEffect", e);
             }
-            return true;
         }
 
         @Override
-        public boolean shouldApplyEffectTickThisTick(int duration, int amplifier) {
+        public boolean isDurationEffectTick(int duration, int amplifier) {
             try {
                 return potion.isReady(duration, amplifier);
             } catch (RuntimeException | LinkageError e) {

@@ -491,7 +491,7 @@ public class EntityHorse extends EntityAnimal implements legacyconnector.v1_7_10
         var h = mcc$horse();
         if (h != null) {
             if (!mcc$world().isRemote && h instanceof AbstractChestedHorse c && c.hasChest()) {
-                var inv = h.getInventory();
+                var inv = h.inventory;
                 // slot 0 is the saddle; the rest is the chest
                 for (int i = 1; i < inv.getContainerSize(); i++) {
                     var stack = inv.removeItemNoUpdate(i);

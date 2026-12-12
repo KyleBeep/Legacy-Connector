@@ -83,7 +83,7 @@ public final class ClientEvents1710 {
             return fovDegrees;
         }
         double scaled = fovDegrees * multiplier;
-        return Double.isFinite(scaled) ? Math.clamp(scaled, 0.5D, 179.0D) : fovDegrees;
+        return Double.isFinite(scaled) ? net.minecraft.util.Mth.clamp(scaled, 0.5D, 179.0D) : fovDegrees;
     }
 
     /** 1.7.10 scaled the projection matrix by {@code cameraZoom}: {@code tan(fov'/2) = tan(fov/2) / cameraZoom}. */

@@ -87,7 +87,7 @@ public class ItemMap extends ItemMapBase {
         if (level == null) return;
         var m = modern(stack);
         m.getOrCreateTag().putInt("map_scale_direction", 1);
-        m.getItem().onCraftedPostProcess(m, level);
+        m.getItem().onCraftedBy(m, level, null);
         var id = net.minecraft.world.item.MapItem.getMapId(m);
         if (id != null) stack.setItemDamage(id);
     }

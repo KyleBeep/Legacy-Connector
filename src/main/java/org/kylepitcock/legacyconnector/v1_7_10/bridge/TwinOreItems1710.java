@@ -52,7 +52,7 @@ public final class TwinOreItems1710 {
     /** The stack as its variant's item, or null when it has none. */
     public static net.minecraft.world.item.ItemStack twinStack(net.minecraft.world.item.ItemStack stack) {
         var twin = stack.isEmpty() ? null : twinItem(stack.getItem());
-        return twin == null ? null : new net.minecraft.world.item.ItemStack(twin.builtInRegistryHolder(), stack.getCount(), stack.getComponentsPatch());
+        return twin == null ? null : net.minecraft.Util.make(new net.minecraft.world.item.ItemStack(twin, stack.getCount()), s -> s.setTag(stack.getTag() == null ? null : stack.getTag().copy()));
     }
 
     public static synchronized void register() {

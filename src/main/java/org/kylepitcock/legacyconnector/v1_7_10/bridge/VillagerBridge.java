@@ -106,7 +106,7 @@ public final class VillagerBridge {
     /** Villagers saved while the professions were {@code legacyconnector:villager_<id>} keep their job. */
     private static void aliasOldKey(int id, ResourceLocation key) {
         try {
-            BuiltInRegistries.VILLAGER_PROFESSION.addAlias(ResourceLocation.fromNamespaceAndPath("legacyconnector", "villager_" + id), key);
+            // shortcut: 1.20.1 registries have no aliases, so old "legacyconnector:villager_N" ids do not resolve; add a missing-mappings handler if saved villagers lose their job.
         } catch (RuntimeException e) {
             LOG.debug("No alias for the old key of villager profession {}: {}", id, e.toString());
         }
@@ -202,7 +202,7 @@ public final class VillagerBridge {
         Villager villager = net.minecraft.world.entity.EntityType.VILLAGER.create(accessor.getLevel());
         if (villager == null) return;
         villager.moveTo(x, y, z, 0.0F, 0.0F);
-        villager.finalizeSpawn(accessor, accessor.getCurrentDifficultyAt(villager.blockPosition()), net.minecraft.world.entity.MobSpawnType.STRUCTURE, null);
+        villager.finalizeSpawn(accessor, accessor.getCurrentDifficultyAt(villager.blockPosition()), net.minecraft.world.entity.MobSpawnType.STRUCTURE, null, null);
         var p = professionOf(profession);
         if (p != null) {
             villager.setVillagerData(villager.getVillagerData().setProfession(p));

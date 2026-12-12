@@ -16,7 +16,7 @@ public final class VanillaPayloads1710 {
         net.minecraft.server.level.ServerPlayer sp = player.mcc$serverPlayer();
         switch (channel) {
             case "MC|ItemName" -> {
-                String name = data == null || data.length == 0 ? "" : net.minecraft.util.StringUtil.filterText(new String(data, StandardCharsets.UTF_8));
+                String name = data == null || data.length == 0 ? "" : net.minecraft.SharedConstants.filterText(new String(data, StandardCharsets.UTF_8));
                 if (name.length() > 30) return;
                 if (EntityPlayer.mcc$get$openContainer(player) instanceof legacyconnector.v1_7_10.net.minecraft.inventory.ContainerRepair repair) {
                     repair.updateItemName(name);

@@ -358,11 +358,11 @@ public final class EventBridge1710 {
         // Bone meal, as 1.7.10's ItemDye.applyBonemeal: the legacy BonemealEvent first (handlers grow the block and answer ALLOW),
         // then a legacy IGrowable block (Thaumcraft's greatwood/silverwood saplings) is fertilized directly.
         gameBus.addListener((net.minecraftforge.event.entity.player.BonemealEvent e) -> {
-            var block = BlockBridge.legacyBlock(e.getState());
+            var block = BlockBridge.legacyBlock(e.getBlock());
             var p = e.getPos();
             World world = World.mcc$wrap(e.getLevel());
             if (wants(forge(), legacyconnector.v1_7_10.net.minecraftforge.event.entity.player.BonemealEvent.class)) {
-                var legacy = new legacyconnector.v1_7_10.net.minecraftforge.event.entity.player.BonemealEvent(player(e.getPlayer()), world,
+                var legacy = new legacyconnector.v1_7_10.net.minecraftforge.event.entity.player.BonemealEvent(player(e.getEntity()), world,
                         block, p.getX(), p.getY(), p.getZ());
                 if (forge().post(legacy)) {
                     e.setCanceled(true);
@@ -371,19 +371,17 @@ public final class EventBridge1710 {
                 if (legacy.getResult() == Event.Result.ALLOW) {
                     // a canceled event's item is not consumed by the game: 1.7.10 used one bone meal on ALLOW
                     if (!e.getLevel().isClientSide) e.getStack().shrink(1);
-                    e.setSuccessful(true);
                     e.setCanceled(true);
                     return;
                 }
             }
-            if (block instanceof legacyconnector.v1_7_10.net.minecraft.block.IGrowable growable && !(e.getState().getBlock() instanceof net.minecraft.world.level.block.BonemealableBlock)) {
+            if (block instanceof legacyconnector.v1_7_10.net.minecraft.block.IGrowable growable && !(e.getBlock().getBlock() instanceof net.minecraft.world.level.block.BonemealableBlock)) {
                 boolean remote = e.getLevel().isClientSide;
                 if (growable.canFertilize(world, p.getX(), p.getY(), p.getZ(), remote)) {
                     if (!remote && growable.shouldFertilize(world, world.rand, p.getX(), p.getY(), p.getZ())) {
                         growable.fertilize(world, world.rand, p.getX(), p.getY(), p.getZ());
                     }
                     if (!remote) e.getStack().shrink(1);
-                    e.setSuccessful(true);
                 }
                 e.setCanceled(true);
             }
@@ -522,8 +520,8 @@ public final class EventBridge1710 {
             var legacy = new legacyconnector.v1_7_10.net.minecraftforge.event.entity.living.LivingSpawnEvent.CheckSpawn(
                     (EntityLivingBase) EntityBridge.wrap(e.getEntity()), World.mcc$wrap(e.getLevel()), (float) e.getX(), (float) e.getY(), (float) e.getZ());
             forge().post(legacy);
-            if (legacy.getResult() == Event.Result.ALLOW) e.setResult(net.minecraftforge.event.entity.living.MobSpawnEvent.PositionCheck.Result.SUCCEED);
-            else if (legacy.getResult() == Event.Result.DENY) e.setResult(net.minecraftforge.event.entity.living.MobSpawnEvent.PositionCheck.Result.FAIL);
+            if (legacy.getResult() == Event.Result.ALLOW) e.setResult(net.minecraftforge.eventbus.api.Event.Result.ALLOW);
+            else if (legacy.getResult() == Event.Result.DENY) e.setResult(net.minecraftforge.eventbus.api.Event.Result.DENY);
         });
         gameBus.addListener((net.minecraftforge.client.event.ComputeFovModifierEvent e) -> {
             if (!wants(forge(), legacyconnector.v1_7_10.net.minecraftforge.client.event.FOVUpdateEvent.class)) return;
@@ -635,7 +633,7 @@ public final class EventBridge1710 {
         });
         // 1.7.10 posted Watch after the chunk packet was sent and mods send their tile entities' data from it (IC2's initial data):
         // NeoForge's Watch fires while the chunk is only queued (the client does not know it yet), its Sent fires right after the packet.
-        gameBus.addListener((net.minecraftforge.event.level.ChunkWatchEvent.Sent e) -> {
+        gameBus.addListener((net.minecraftforge.event.level.ChunkWatchEvent.Watch e) -> {
             if (!wants(forge(), legacyconnector.v1_7_10.net.minecraftforge.event.world.ChunkWatchEvent.Watch.class)) return;
             if (!(EntityBridge.wrap(e.getPlayer()) instanceof legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayerMP player)) return;
             forge().post(new legacyconnector.v1_7_10.net.minecraftforge.event.world.ChunkWatchEvent.Watch(
@@ -1073,7 +1071,7 @@ public final class EventBridge1710 {
             if (!wants(forge(), legacyconnector.v1_7_10.net.minecraftforge.client.event.MouseEvent.class)) return;
             if (!mouseEventsInGame()) return;
             var event = new legacyconnector.v1_7_10.net.minecraftforge.client.event.MouseEvent((int) e.getMouseX(), (int) e.getMouseY(), 0, 0,
-                    (int) Math.signum(e.getScrollDeltaY()) * 120, -1, false);
+                    (int) Math.signum(e.getScrollDelta()) * 120, -1, false);
             if (forge().post(event)) e.setCanceled(true);
         });
         gameBus.addListener((net.minecraftforge.client.event.InputEvent.MouseButton.Pre e) -> {
@@ -1183,9 +1181,9 @@ public final class EventBridge1710 {
 
     private static legacyconnector.v1_7_10.net.minecraft.world.Explosion legacyExplosion(World world, net.minecraft.world.level.Explosion modern) {
         var source = modern.getDirectSourceEntity();
-        var center = modern.center();
+        var center = modern.getPosition();
         return new legacyconnector.v1_7_10.net.minecraft.world.Explosion(world, source == null ? null : EntityBridge.wrap(source),
-                center.x, center.y, center.z, modern.radius());
+                center.x, center.y, center.z, modern.radius);
     }
 
     /** Legacy listeners see the blocks and entities the explosion hits; what they remove is spared. */

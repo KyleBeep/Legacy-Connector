@@ -194,7 +194,7 @@ public final class AddonHost {
             try {
                 ModContainer c = container;
                 // the minecraft container and other mods without code have no mod bus
-                if (c.getEventBus() != null) c.getEventBus().post(event);
+                if (c instanceof net.minecraftforge.fml.javafmlmod.FMLModContainer f && f.getEventBus() != null) f.getEventBus().post(event);
             } catch (RuntimeException | LinkageError e) {
                 LOG.error("Mod {} failed handling {}", id, event.getClass().getSimpleName(), e);
             }

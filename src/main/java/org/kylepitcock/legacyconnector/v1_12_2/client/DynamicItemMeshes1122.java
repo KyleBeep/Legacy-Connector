@@ -45,7 +45,7 @@ final class DynamicItemMeshes1122 {
             if (!before.contains(mesh)) FROM_BAKE.add(mesh);
             for (var modern : ItemBridge1122.variants(item).values()) {
                 if (modern == null) continue;
-                var key = ModelResourceLocation.inventory(BuiltInRegistries.ITEM.getKey(modern));
+                var key = new ModelResourceLocation(BuiltInRegistries.ITEM.getKey(modern), "inventory");
                 var base = models.get(key);
                 if (base != null && !(base instanceof View)) models.put(key, new View(base, mesh, named));
             }

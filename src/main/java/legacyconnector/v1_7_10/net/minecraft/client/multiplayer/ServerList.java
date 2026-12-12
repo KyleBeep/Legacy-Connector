@@ -34,7 +34,7 @@ public class ServerList {
         servers.clear();
         if (!Files.isRegularFile(file)) return;
         try {
-            CompoundTag root = NbtIo.read(file);
+            CompoundTag root = NbtIo.read(file.toFile());
             if (root == null) return;
             ListTag list = root.getList("servers", Tag.TAG_COMPOUND);
             for (int i = 0; i < list.size(); i++) {
@@ -59,7 +59,7 @@ public class ServerList {
             }
             CompoundTag root = new CompoundTag();
             root.put("servers", list);
-            NbtIo.write(root, file);
+            NbtIo.write(root, file.toFile());
         } catch (IOException | RuntimeException e) {
             org.slf4j.LoggerFactory.getLogger("LegacyConnector").warn("servers.dat could not be written: {}", e.toString());
         }

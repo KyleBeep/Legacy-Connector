@@ -179,7 +179,7 @@ public final class SubtypeBlocks1122 {
         parts.add(new Part(base, Set.copyOf(groups.get(0)), Set.copyOf(blockMetas.get(0))));
         net.minecraft.world.level.block.Block[] moves = new net.minecraft.world.level.block.Block[16];
         for (int g = 1; g < groups.size(); g++) {
-            var part = new SubtypeBlock1122(legacy, BlockBehaviour.Properties.ofFullCopy(base));
+            var part = new SubtypeBlock1122(legacy, BlockBehaviour.Properties.copy(base));
             if (LegacyRegistrar.register(BuiltInRegistries.BLOCK, ids.get(g - 1), (net.minecraft.world.level.block.Block) part) != part) continue;
             var own = variants.get(groups.get(g).get(0));
             if (own != null) net.minecraft.world.item.Item.BY_BLOCK.put(part, own);

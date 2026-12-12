@@ -35,8 +35,9 @@ public class TileEntityEndGateway extends TileEntityEndPortal {
         if (target == null && mcc$gateway != null) {
             var level = world.mcc$level();
             if (level instanceof net.minecraft.server.level.ServerLevel server) {
-                var exit = mcc$gateway.getPortalPosition(server, mcc$gateway.getBlockPos());
-                if (exit != null) target = new BlockPos((int) Math.floor(exit.x), (int) Math.floor(exit.y), (int) Math.floor(exit.z));
+                // shortcut: 1.20.1 finds a fresh exit only inside teleportEntity, so only an already-known exit is used; port findOrCreateValidTeleportPos if gateways go nowhere.
+                var exit = mcc$gateway.exitPortal;
+                if (exit != null) target = new BlockPos(exit.getX(), exit.getY(), exit.getZ());
             }
         }
         if (target == null) return;

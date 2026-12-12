@@ -294,7 +294,7 @@ public final class CustomModels1122 {
         /** The model set up as Forge's variant loader did: retextured, then given the custom data (Techguns' OBJ guns need their flip-v). */
         IModel apply(IModel loaded) {
             IModel out = loaded;
-            if (!textures.isEmpty()) out = out.retexture(textures);
+            if (textures.size() > 0) out = out.retexture(textures);
             if (!custom.isEmpty()) out = out.process(custom);
             return out;
         }

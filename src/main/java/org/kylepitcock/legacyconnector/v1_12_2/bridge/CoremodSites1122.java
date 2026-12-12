@@ -532,9 +532,9 @@ public final class CoremodSites1122 {
     }
 
     private static legacyconnector.v1_12_2.net.minecraft.potion.Potion legacyPotion(net.minecraft.world.effect.MobEffect effect) {
-        legacyconnector.v1_12_2.net.minecraft.potion.Potion mod = org.kylepitcock.legacyconnector.v1_12_2.entity.Effects1122.legacy(effect.value());
+        legacyconnector.v1_12_2.net.minecraft.potion.Potion mod = org.kylepitcock.legacyconnector.v1_12_2.entity.Effects1122.legacy(effect);
         if (mod != null) return mod;
-        net.minecraft.resources.ResourceLocation key = net.minecraft.core.registries.BuiltInRegistries.MOB_EFFECT.getKey(effect.value());
+        net.minecraft.resources.ResourceLocation key = net.minecraft.core.registries.BuiltInRegistries.MOB_EFFECT.getKey(effect);
         return key == null ? null : legacyconnector.v1_12_2.net.minecraft.potion.Potion.getPotionFromResourceLocation(key.toString());
     }
 
@@ -545,7 +545,7 @@ public final class CoremodSites1122 {
         try {
             net.minecraft.core.HolderLookup.Provider lookup = net.minecraft.core.RegistryAccess.fromRegistryOfRegistries(net.minecraft.core.registries.BuiltInRegistries.REGISTRY);
             legacy = legacyconnector.v1_12_2.net.minecraft.util.text.ITextComponent.Serializer.jsonToComponent(
-                    net.minecraft.network.chat.Component.Serializer.toJson(original, lookup));
+                    net.minecraft.network.chat.Component.Serializer.toJson(original));
         } catch (RuntimeException e) {
             legacy = new legacyconnector.v1_12_2.net.minecraft.util.text.TextComponentString(original.getString());
         }

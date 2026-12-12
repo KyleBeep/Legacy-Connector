@@ -33,7 +33,7 @@ public enum PathNodeType {
                 case WALKABLE_DOOR -> DOOR_OPEN;
                 case WATER_BORDER -> WALKABLE;
                 case UNPASSABLE_RAIL -> BLOCKED;
-                case POWDER_SNOW, DANGER_POWDER_SNOW, DAMAGE_CAUTIOUS, DANGER_TRAPDOOR, STICKY_HONEY, COCOA, LEAVES -> DANGER_OTHER;
+                case POWDER_SNOW, DANGER_POWDER_SNOW, DAMAGE_CAUTIOUS, STICKY_HONEY, COCOA, LEAVES -> DANGER_OTHER;
                 default -> BLOCKED;
             };
         }

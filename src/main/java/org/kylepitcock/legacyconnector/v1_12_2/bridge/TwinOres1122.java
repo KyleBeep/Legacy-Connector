@@ -104,7 +104,7 @@ public final class TwinOres1122 {
         var removed = REMOVED.get(new Removed(event.getLevel(), entity.blockPosition().asLong()));
         if (removed == null || removed.getKey() != event.getLevel().getGameTime() || removed.getValue() != item.getBlock()) return;
         var stack = entity.getItem();
-        entity.setItem(new net.minecraft.world.item.ItemStack(twin.builtInRegistryHolder(), stack.getCount(), stack.getComponentsPatch()));
+        entity.setItem(net.minecraft.Util.make(new net.minecraft.world.item.ItemStack(twin, stack.getCount()), s -> s.setTag(stack.getTag() == null ? null : stack.getTag().copy())));
     }
 
     public static synchronized void register() {
@@ -191,7 +191,7 @@ public final class TwinOres1122 {
         } else {
             ores.values().forEach(oreNames::addAll);
         }
-        BlockBehaviour.Properties p = BlockBehaviour.Properties.ofFullCopy(base).sound(SoundType.DEEPSLATE);
+        BlockBehaviour.Properties p = BlockBehaviour.Properties.copy(base).sound(SoundType.DEEPSLATE);
         float hardness = base.defaultDestroyTime();
         if (hardness > 0) p.destroyTime(hardness * 1.5F);
         Legacy1122Block twin = new TwinOreBlock1122(legacy, p);
@@ -227,7 +227,7 @@ public final class TwinOres1122 {
             }
             ResourceLocation partTwinId = BuiltInRegistries.BLOCK.getKey(part.block()).withSuffix("_deepslate");
             if (stone.isEmpty() || BuiltInRegistries.BLOCK.containsKey(partTwinId)) continue;
-            BlockBehaviour.Properties pp = BlockBehaviour.Properties.ofFullCopy(part.block()).sound(SoundType.DEEPSLATE);
+            BlockBehaviour.Properties pp = BlockBehaviour.Properties.copy(part.block()).sound(SoundType.DEEPSLATE);
             if (hardness > 0) pp.destroyTime(hardness * 1.5F);
             Legacy1122Block partTwin = new TwinOreBlock1122(legacy, pp);
             if (LegacyRegistrar.register(BuiltInRegistries.BLOCK, partTwinId, (net.minecraft.world.level.block.Block) partTwin) != partTwin) continue;

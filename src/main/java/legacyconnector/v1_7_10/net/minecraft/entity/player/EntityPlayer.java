@@ -657,9 +657,9 @@ public abstract class EntityPlayer extends EntityLivingBase implements legacycon
         var pos = new BlockPos(coordinates.posX, coordinates.posY, coordinates.posZ);
         var state = level.getBlockState(pos);
         if (state.isBed(level, pos, null)) {
-            var spot = state.getRespawnPosition(net.minecraft.world.entity.EntityType.PLAYER, level, pos, 0.0F);
+            var spot = state.getRespawnPosition(net.minecraft.world.entity.EntityType.PLAYER, level, pos, 0.0F, null);
             if (spot.isEmpty()) return null;
-            var v = spot.get().position();
+            var v = spot.get();
             return new ChunkCoordinates((int) Math.floor(v.x), (int) Math.floor(v.y), (int) Math.floor(v.z));
         }
         var above = level.getBlockState(pos.above());

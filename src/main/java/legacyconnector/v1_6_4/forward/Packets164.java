@@ -37,8 +37,7 @@ public final class Packets164 {
         if (length < 0) return null;
         byte[] bytes = new byte[length];
         in.readFully(bytes);
-        return new NBTTagCompound(net.minecraft.nbt.NbtIo.readCompressed(new java.io.ByteArrayInputStream(bytes),
-                net.minecraft.nbt.NbtAccounter.UNLIMITED));
+        return new NBTTagCompound(net.minecraft.nbt.NbtIo.readCompressed(new java.io.ByteArrayInputStream(bytes)));
     }
 
     /** {@code Packet.writeNBTTagCompound(tag, out)}. */

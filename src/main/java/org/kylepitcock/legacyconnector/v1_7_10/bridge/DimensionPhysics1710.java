@@ -44,7 +44,7 @@ public final class DimensionPhysics1710 {
     }
 
     private static void applyGravity(LivingEntity living, Level level) {
-        var attribute = living.getAttribute(Attributes.GRAVITY);
+        var attribute = living.getAttribute(net.minecraftforge.common.ForgeMod.ENTITY_GRAVITY.get());
         if (attribute == null) return;
         Float reduction = number(level, Methods::gravity);
         // 1.7.10 providers (Galacticraft) return how much weaker gravity is than the normal 0.08.

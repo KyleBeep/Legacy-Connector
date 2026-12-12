@@ -184,7 +184,7 @@ public final class EntityBridge {
         // Dead's hit boxes around every mob, the targets of its client-side bullet ray trace)
         if (level.isClientSide() && level instanceof net.minecraft.client.multiplayer.ClientLevel client) {
             assignClientOnlyId(entity.mcc$entity);
-            client.addEntity(entity.mcc$entity);
+            client.addEntity(entity.mcc$entity.getId(), entity.mcc$entity);
             return true;
         }
         // A populator spawning past its generation region (1.7.10 loaded any chunk): the region throws and takes the chunk down with it,
@@ -209,8 +209,7 @@ public final class EntityBridge {
             net.minecraft.core.BlockPos safe = safeSpot(target, sp.blockPosition());
             sp.teleportTo(target, safe.getX() + 0.5D, safe.getY(), safe.getZ() + 0.5D, sp.getYRot(), sp.getXRot());
         } else {
-            m.changeDimension(new net.minecraft.world.level.portal.DimensionTransition(target, m.position(), m.getDeltaMovement(), m.getYRot(),
-                    m.getXRot(), net.minecraft.world.level.portal.DimensionTransition.DO_NOTHING));
+            m.changeDimension(target, org.kylepitcock.legacyconnector.core.SameSpotTeleporter.of(m, m.getYRot(), m.getXRot()));
         }
     }
 

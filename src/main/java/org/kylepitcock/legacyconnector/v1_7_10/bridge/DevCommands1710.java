@@ -266,7 +266,7 @@ public final class DevCommands1710 {
         ServerPlayer player = source.getPlayerOrException();
         ServerLevel level = player.serverLevel();
         var registry = source.getServer().registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.BIOME);
-        var holder = registry.getHolder(ResourceLocation.parse(id.toString()));
+        var holder = registry.getHolder(net.minecraft.resources.ResourceKey.create(registry.key(), new ResourceLocation(id.toString())));
         if (holder.isEmpty()) {
             source.sendFailure(Component.literal("Unknown biome " + id));
             return 0;

@@ -130,7 +130,7 @@ public final class ReflectionCompat {
             }
             if (owner == null) return null;
             // VirtualJar's provider has no resources: both findFile and open return Optional.empty().
-            if (owner.getClass() == cpw.mods.jarhandling.VirtualJar.class) return java.util.stream.Stream.empty();
+            if (owner.getClass().getName().equals("cpw.mods.jarhandling.VirtualJar")) return java.util.stream.Stream.empty();
             java.nio.file.Path root = owner.getRootPath();
             try (var files = java.nio.file.Files.walk(root)) {
                 return files.filter(java.nio.file.Files::isRegularFile)
@@ -165,7 +165,7 @@ public final class ReflectionCompat {
 
     private static net.minecraft.resources.ResourceKey<?> registryKey(Class<?> registryType, net.minecraft.resources.ResourceLocation id) {
         if (registryType == net.minecraft.world.level.storage.loot.LootTable.class)
-            return (id);
+            return net.minecraft.resources.ResourceKey.create(net.minecraft.resources.ResourceKey.createRegistryKey(new net.minecraft.resources.ResourceLocation("loot_tables")), id);
         return null;
     }
 

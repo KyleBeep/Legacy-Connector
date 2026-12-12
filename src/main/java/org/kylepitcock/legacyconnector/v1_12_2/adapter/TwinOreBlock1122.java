@@ -55,6 +55,6 @@ public class TwinOreBlock1122 extends Legacy1122Block {
         // the variant's item places the variant of the original block; a split block's other variants are the same legacy block's
         return twin == null || !(twin instanceof net.minecraft.world.item.BlockItem b)
                 || !(b.getBlock() == this || b.getBlock() instanceof TwinOreBlock1122 other && other.legacy() == legacy())
-                ? stack : new ItemStack(twin.builtInRegistryHolder(), stack.getCount(), stack.getComponentsPatch());
+                ? stack : net.minecraft.Util.make(new ItemStack(twin, stack.getCount()), s -> s.setTag(stack.getTag() == null ? null : stack.getTag().copy()));
     }
 }

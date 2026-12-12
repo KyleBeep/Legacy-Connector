@@ -39,7 +39,7 @@ public final class JsonBake1122 {
             if (load(location, cache) == null) return null;
             com.google.gson.JsonObject json = new com.google.gson.JsonObject();
             json.addProperty("parent", location.toString());
-            if (textures != null && !textures.isEmpty()) {
+            if (textures != null && textures.size() > 0) {
                 com.google.gson.JsonObject t = new com.google.gson.JsonObject();
                 textures.forEach((key, value) -> {
                     // Legacy ResourceLocation lowercases resource IDs. Retexture values reach the

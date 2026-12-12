@@ -37,8 +37,7 @@ public class Scoreboard {
         if (name.length() > 16) throw new IllegalArgumentException("The objective name '" + name + "' is too long!");
         if (scoreboard.getObjective(name) != null) throw new IllegalArgumentException("An objective with the name '" + name + "' already exists!");
         var modern = criteria == null ? net.minecraft.world.scores.criteria.ObjectiveCriteria.DUMMY : criteria.mcc$modern();
-        return ScoreObjective.mcc$of(scoreboard.addObjective(name, modern, net.minecraft.network.chat.Component.literal(name), modern.getDefaultRenderType(),
-                false, null));
+        return ScoreObjective.mcc$of(scoreboard.addObjective(name, modern, net.minecraft.network.chat.Component.literal(name), modern.getDefaultRenderType()));
     }
 
     public Collection<ScoreObjective> getObjectivesFromCriteria(IScoreCriteria criteria) {

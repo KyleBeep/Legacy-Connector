@@ -60,7 +60,7 @@ public final class PotionBridge {
     /** The modern effects of mod potions (the client draws their icons, see LegacyEffectIcons). */
     public static java.util.List<MobEffect> legacyEffects() {
         java.util.List<MobEffect> out = new java.util.ArrayList<>();
-        for (MobEffect h : CUSTOM.values()) out.add(h.value());
+        out.addAll(CUSTOM.values());
         return out;
     }
 
@@ -108,7 +108,7 @@ public final class PotionBridge {
         };
         ResourceLocation key = ResourceLocation.fromNamespaceAndPath("legacyconnector", "potion_" + potion.id + "_" + modifier.getID());
         try {
-            effect.value().addAttributeModifier(target, key, modifier.getAmount(), op);
+            effect.addAttributeModifier(target, java.util.UUID.nameUUIDFromBytes(key.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8)).toString(), modifier.getAmount(), op);
         } catch (RuntimeException e) {
             LOG.debug("Could not add attribute modifier of legacy potion {}", potion, e);
         }
@@ -131,7 +131,7 @@ public final class PotionBridge {
         }
 
         @Override
-        public boolean shouldApplyEffectTickThisTick(int duration, int amplifier) {
+        public boolean isDurationEffectTick(int duration, int amplifier) {
             try {
                 return potion.isReady(duration, amplifier);
             } catch (RuntimeException e) {
@@ -140,13 +140,12 @@ public final class PotionBridge {
         }
 
         @Override
-        public boolean applyEffectTick(LivingEntity entity, int amplifier) {
+        public void applyEffectTick(LivingEntity entity, int amplifier) {
             try {
                 if (EntityBridge.wrap(entity) instanceof EntityLivingBase living) potion.performEffect(living, amplifier);
             } catch (RuntimeException e) {
                 LOG.debug("Legacy potion {} failed", potion, e);
             }
-            return true;
         }
 
         @Override

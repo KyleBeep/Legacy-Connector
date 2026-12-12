@@ -29,7 +29,7 @@ public class LegacyModFailedEvent extends Event implements IModBusEvent {
     }
 
     /** The lifecycle phase: {@code construction}, {@code preInit}, {@code init}, {@code imc}, {@code postInit} or {@code loadComplete}. */
-    public String getPhase() {
+    public String getFailedPhase() { // Forge 1.20.1's Event.getPhase is final
         return phase;
     }
 

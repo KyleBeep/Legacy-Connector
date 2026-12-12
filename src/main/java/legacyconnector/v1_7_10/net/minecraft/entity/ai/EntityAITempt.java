@@ -7,7 +7,7 @@ import net.minecraft.world.entity.ai.goal.TemptGoal;
 
 public class EntityAITempt extends GoalTask {
     public EntityAITempt(EntityCreature entity, double speed, Item item, boolean scaredByPlayerMovement) {
-        super(entity, 3, m -> new TemptGoal(m, speed, s -> item != null && ItemStack.mcc$wrap(s) != null && ItemStack.mcc$wrap(s).getItem() == item,
+        super(entity, 3, m -> new TemptGoal(m, speed, item == null ? net.minecraft.world.item.crafting.Ingredient.EMPTY : net.minecraft.world.item.crafting.Ingredient.of(ItemStack.mcc$toModern(new ItemStack(item))),
                 scaredByPlayerMovement));
     }
 

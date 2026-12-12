@@ -497,7 +497,7 @@ public class LegacyMobHost extends PathfinderMob implements LegacyLivingHost, IE
     public void lerpTo(double x, double y, double z, float yaw, float pitch, int steps, boolean teleport) {
         // the legacy method records the target for mobs that walk there themselves and, unless overridden, comes back as mcc$superLerpTo
         if (legacy != null) legacy.setPositionAndRotation2(x, y + legacy.mcc$yShift(), z, yaw, pitch, steps);
-        else super.lerpTo(x, y, z, yaw, pitch, steps, teleport);
+        else super.lerpTo(x, y, z, yaw, pitch, steps, false);
     }
 
     /**

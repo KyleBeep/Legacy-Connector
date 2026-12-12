@@ -370,7 +370,7 @@ public final class Advancements1122 {
         List<String> missing = new ArrayList<>();
         for (String key : CONVERTED) {
             var id = net.minecraft.resources.ResourceLocation.tryParse(key);
-            if (id != null && server.getAdvancements().get(id) != null) loaded++;
+            if (id != null && server.getAdvancements().getAdvancement(id) != null) loaded++;
             else if (missing.size() < 5) missing.add(key);
         }
         LOG.info("1.12.2 advancements loaded by the server: {} of {} converted{}", loaded, CONVERTED.size(),

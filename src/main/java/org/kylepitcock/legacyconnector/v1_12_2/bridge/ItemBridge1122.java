@@ -360,9 +360,9 @@ public final class ItemBridge1122 {
             // Construction can precede a mod's other registrations; never query subclass callbacks with an empty stack here.
             var b = new net.minecraft.world.food.FoodProperties.Builder()
                     .nutrition(food.mcc$rawHealAmount())
-                    .saturationModifier(food.mcc$rawSaturationModifier());
-            if (food.mcc$alwaysEdible()) b.alwaysEdible();
-            if (food instanceof legacyconnector.v1_12_2.net.minecraft.item.ItemSoup) b.usingConvertsTo(net.minecraft.world.item.Items.BOWL);
+                    .saturationMod(food.mcc$rawSaturationModifier());
+            if (food.mcc$alwaysEdible()) b.alwaysEat();
+            // 1.20.1 has no usingConvertsTo: ItemSoup returns its bowl in its own onItemUseFinish
             try {
                 var effect = food.mcc$potionEffect() == null ? null : food.mcc$potionEffect().mcc$toModern();
                 if (effect != null) b.effect(() -> new net.minecraft.world.effect.MobEffectInstance(effect), food.mcc$potionEffectProbability());

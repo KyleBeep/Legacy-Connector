@@ -64,8 +64,8 @@ public final class NBTUtil {
                 NBTTagList list = new NBTTagList();
                 for (com.mojang.authlib.properties.Property property : profile.getProperties().get(key)) {
                     NBTTagCompound p = new NBTTagCompound();
-                    p.setString("Value", property.value());
-                    if (property.signature() != null) p.setString("Signature", property.signature());
+                    p.setString("Value", property.getValue());
+                    if (property.getSignature() != null) p.setString("Signature", property.getSignature());
                     list.appendTag(p);
                 }
                 props.setTag(key, list);

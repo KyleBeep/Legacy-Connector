@@ -211,8 +211,11 @@ public class ServerConfigurationManager {
         if (m instanceof net.minecraft.server.level.ServerPlayer sp) {
             sp.teleportTo(target, x, y, z, yaw, sp.getXRot());
         } else if (m.level() != target) {
-            var copy = m.changeDimension(new net.minecraft.world.level.portal.DimensionTransition(target, m.position(), m.getDeltaMovement(), yaw,
-                    m.getXRot(), net.minecraft.world.level.portal.DimensionTransition.DO_NOTHING));
+            var info = new net.minecraft.world.level.portal.PortalInfo(m.position(), m.getDeltaMovement(), yaw, m.getXRot());
+            var copy = m.changeDimension(target, new net.minecraftforge.common.util.ITeleporter() {
+                @Override public net.minecraft.world.level.portal.PortalInfo getPortalInfo(net.minecraft.world.entity.Entity e, net.minecraft.server.level.ServerLevel l, java.util.function.Function<net.minecraft.server.level.ServerLevel, net.minecraft.world.level.portal.PortalInfo> d) { return info; }
+                @Override public boolean playTeleportSound(net.minecraft.server.level.ServerPlayer p, net.minecraft.server.level.ServerLevel s, net.minecraft.server.level.ServerLevel d) { return false; }
+            });
             if (copy == null) return;
             moved = EntityBridge.wrap(copy);
         }
@@ -333,8 +336,7 @@ public class ServerConfigurationManager {
         var server = mcc$server.mcc$modern();
         var online = profile.getId() == null ? null : server.getPlayerList().getPlayer(profile.getId());
         if (online != null) return (EntityPlayerMP) EntityBridge.wrap(online);
-        var player = new net.minecraft.server.level.ServerPlayer(server, server.overworld(), profile,
-                net.minecraft.server.level.ClientInformation.createDefault());
+        var player = new net.minecraft.server.level.ServerPlayer(server, server.overworld(), profile);
         return (EntityPlayerMP) EntityBridge.wrap(player);
     }
 
@@ -399,8 +401,7 @@ public class ServerConfigurationManager {
             }
             var objective = scoreboard.getObjective(key);
             if (objective == null) return false;
-            var info = scoreboard.getPlayerScoreInfo(player, objective);
-            int score = info == null ? 0 : info.value();
+            int score = scoreboard.hasPlayerScore(player.getScoreboardName(), objective) ? scoreboard.getOrCreatePlayerScore(player.getScoreboardName(), objective).getScore() : 0;
             int value = ((Number) e.getValue()).intValue();
             if (score < value && min) return false;
             if (score > value && !min) return false;
@@ -413,8 +414,7 @@ public class ServerConfigurationManager {
      * host decides where: the player's bed or respawn anchor, else the world spawn; the dimension argument is not honoured.
      */
     public EntityPlayerMP respawnPlayer(EntityPlayerMP player, int dimension, boolean conqueredEnd) {
-        var modern = mcc$server.mcc$modern().getPlayerList().respawn(player.mcc$serverPlayer(), conqueredEnd,
-                net.minecraft.world.entity.Entity.RemovalReason.KILLED);
+        var modern = mcc$server.mcc$modern().getPlayerList().respawn(player.mcc$serverPlayer(), conqueredEnd);
         return (EntityPlayerMP) EntityBridge.wrap(modern);
     }
 

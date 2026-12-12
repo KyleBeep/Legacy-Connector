@@ -394,7 +394,7 @@ public final class DeferredGenWrites {
                 if(w.durable!=0){applyIntercepted(level,level,w,key);continue;}
                 if (w.meta == REDSTONE_UPDATE) {
                     BlockState there = level.getBlockState(w.pos);
-                    there.handleNeighborChanged(level, w.pos, there.getBlock(), w.pos, false);
+                    there.neighborChanged(level, w.pos, there.getBlock(), w.pos, false);
                     continue;
                 }
                 if (w.attach != null) {

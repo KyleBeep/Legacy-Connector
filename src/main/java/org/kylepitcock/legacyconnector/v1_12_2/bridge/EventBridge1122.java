@@ -595,13 +595,12 @@ public final class EventBridge1122 {
             var legacy = new legacyconnector.v1_12_2.net.minecraftforge.event.entity.item.ItemTossEvent(item, player(e.getPlayer()));
             if (post(legacy)) e.setCanceled(true);
         });
-        bus.addListener((net.neoforged.neoforge.event.entity.player.ItemEntityPickupEvent.Post e) -> {
-            if (!wants(PlayerEvent.ItemPickupEvent.class) || player(e.getPlayer()) == null) return;
-            var item = EntityBridge1122.wrap(e.getItemEntity()) instanceof legacyconnector.v1_12_2.net.minecraft.entity.item.EntityItem i ? i : null;
-            var picked = e.getOriginalStack().copy();
-            picked.setCount(e.getOriginalStack().getCount() - e.getCurrentStack().getCount());
+        bus.addListener((net.minecraftforge.event.entity.player.PlayerEvent.ItemPickupEvent e) -> {
+            if (!wants(PlayerEvent.ItemPickupEvent.class) || player(e.getEntity()) == null) return;
+            var item = EntityBridge1122.wrap(e.getOriginalEntity()) instanceof legacyconnector.v1_12_2.net.minecraft.entity.item.EntityItem i ? i : null;
+            var picked = e.getStack();
             if (picked.isEmpty()) return;
-            post(new PlayerEvent.ItemPickupEvent(player(e.getPlayer()), item, Stacks1122.fromModern(picked)));
+            post(new PlayerEvent.ItemPickupEvent(player(e.getEntity()), item, Stacks1122.fromModern(picked)));
         });
     }
 }

@@ -298,7 +298,7 @@ public final class Models1122 {
                 String key = mrl != null ? mrl.toString() : item.getRegistryName() == null ? null : item.getRegistryName() + "#inventory";
                 if (key == null) continue;
                 if (mrl != null) originals.putIfAbsent(key, mrl);
-                var target = net.minecraft.client.resources.model.ModelResourceLocation.inventory(BuiltInRegistries.ITEM.getKey(modern));
+                var target = net.minecraft.client.resources.model.new ModelResourceLocation(BuiltInRegistries.ITEM.getKey(modern), "inventory");
                 List<net.minecraft.client.resources.model.ModelResourceLocation> list = map.computeIfAbsent(key, k -> new ArrayList<>());
                 if (!list.contains(target)) list.add(target);
             }

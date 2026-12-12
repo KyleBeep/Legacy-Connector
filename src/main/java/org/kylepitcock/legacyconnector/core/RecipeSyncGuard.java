@@ -41,9 +41,9 @@ public final class RecipeSyncGuard {
     private static boolean sendable(net.minecraft.world.item.crafting.Recipe<?> holder, net.minecraft.core.RegistryAccess access) {
         try {
             var recipe = holder;
-            var buf = new net.minecraft.network.FriendlyByteBuf(io.netty.buffer.Unpooled.buffer(), access);
+            var buf = new net.minecraft.network.FriendlyByteBuf(io.netty.buffer.Unpooled.buffer());
             try {
-                ((net.minecraft.network.codec.StreamCodec) recipe.getSerializer().streamCodec()).encode(buf, recipe);
+                ((net.minecraft.world.item.crafting.RecipeSerializer) recipe.getSerializer()).toNetwork(buf, recipe);
             } finally {
                 buf.release();
             }

@@ -65,8 +65,8 @@ public final class GeneratorOptions1122 {
             // the level.dat on disk was written before the settings were known (dedicated server, a world made by an earlier build)
             Path dat = root.resolve("level.dat");
             if (Files.isRegularFile(dat)) {
-                CompoundTag tag = NbtIo.readCompressed(dat, NbtAccounter.UNLIMITED);
-                if (patch(tag, root)) NbtIo.writeCompressed(tag, dat);
+                CompoundTag tag = NbtIo.readCompressed(dat.toFile());
+                if (patch(tag, root)) NbtIo.writeCompressed(tag, dat.toFile());
             }
         } catch (IOException e) {
             LOG.warn("Could not store the world's 1.12 generator settings", e);
@@ -105,7 +105,7 @@ public final class GeneratorOptions1122 {
     }
 
     private static String serverProperty(MinecraftServer server, String key) {
-        Path file = server.getServerDirectory().resolve("server.properties");
+        Path file = server.getServerDirectory().toPath().resolve("server.properties");
         if (!Files.isRegularFile(file)) return "";
         try (InputStream in = Files.newInputStream(file)) {
             Properties properties = new Properties();

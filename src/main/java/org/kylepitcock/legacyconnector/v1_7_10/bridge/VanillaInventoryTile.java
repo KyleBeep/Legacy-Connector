@@ -53,7 +53,7 @@ public class VanillaInventoryTile extends TileEntity implements IInventory {
     public int getInventoryStackLimit() {
         // 99 is the modern default ("whatever the item allows"); legacy code reads it as the stack size it may make, which was 64
         int max = inv.getMaxStackSize();
-        return max == net.minecraft.world.item.Item.ABSOLUTE_MAX_STACK_SIZE ? 64 : max;
+        return max;
     }
 
     @Override

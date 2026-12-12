@@ -85,13 +85,13 @@ public final class ForgeEvents1122 {
             if (post(new PlayerSetSpawnEvent(p, e.getNewSpawn() == null ? null : BlockPos.mcc$of(e.getNewSpawn()), e.isForced()))) e.setCanceled(true);
         });
         game.addListener((net.minecraftforge.event.entity.player.BonemealEvent e) -> {
-            EntityPlayer p = player(e.getPlayer());
+            EntityPlayer p = player(e.getEntity());
             if (p == null || !((Object) e.getLevel() instanceof net.minecraft.world.level.Level level)) return;
-            var event = new BonemealEvent(p, WorldBridge1122.wrap(level), BlockPos.mcc$of(e.getPos()), StatesBridge1122.toLegacy(e.getState()),
+            var event = new BonemealEvent(p, WorldBridge1122.wrap(level), BlockPos.mcc$of(e.getPos()), StatesBridge1122.toLegacy(e.getBlock()),
                     legacyconnector.v1_12_2.net.minecraft.util.EnumHand.MAIN_HAND, Stacks1122.view(e.getStack()));
             boolean canceled = post(event);
             if (canceled) e.setCanceled(true);
-            else if (event.getResult() == Event.Result.ALLOW) e.setSuccessful(true);
+            else if (event.getResult() == Event.Result.ALLOW) e.setResult(net.minecraftforge.eventbus.api.Event.Result.ALLOW);
         });
         game.addListener((net.minecraftforge.event.level.BlockEvent.BlockToolModificationEvent e) -> {
             if (e.getToolAction() != net.minecraftforge.common.ToolActions.HOE_TILL || e.isSimulated()) return;
@@ -105,7 +105,7 @@ public final class ForgeEvents1122 {
                 e.setCanceled(true);
                 var context = e.getContext();
                 if (context.getPlayer() != null) context.getItemInHand().hurtAndBreak(1, context.getPlayer(),
-                        p -> p.broadcastBreakEvent(context.getHand()));
+                        breaker -> breaker.broadcastBreakEvent(context.getHand()));
             }
         });
         game.addListener((net.minecraftforge.event.entity.player.PlayerInteractEvent.RightClickItem e) -> {
@@ -172,11 +172,11 @@ public final class ForgeEvents1122 {
         game.addListener((net.minecraftforge.event.entity.player.CriticalHitEvent e) -> {
             EntityPlayer p = player(e.getEntity());
             if (p == null) return;
-            var event = new CriticalHitEvent(p, EntityBridge1122.wrap(e.getTarget()), e.getDamageMultiplier(), e.isVanillaCritical());
+            var event = new CriticalHitEvent(p, EntityBridge1122.wrap(e.getTarget()), e.getDamageModifier(), e.isVanillaCritical());
             post(event);
-            if (event.getResult() == Event.Result.ALLOW) e.setCriticalHit(true);
-            else if (event.getResult() == Event.Result.DENY) e.setCriticalHit(false);
-            if (event.getDamageModifier() != event.getOldDamageModifier()) e.setDamageMultiplier(event.getDamageModifier());
+            if (event.getResult() == Event.Result.ALLOW) e.setResult(net.minecraftforge.eventbus.api.Event.Result.ALLOW);
+            else if (event.getResult() == Event.Result.DENY) e.setResult(net.minecraftforge.eventbus.api.Event.Result.DENY);
+            if (event.getDamageModifier() != event.getOldDamageModifier()) e.setDamageModifier(event.getDamageModifier());
         });
         game.addListener((net.minecraftforge.event.brewing.PotionBrewEvent.Pre e) -> {
             var stacks = brewStacks(e);
@@ -247,8 +247,8 @@ public final class ForgeEvents1122 {
             var event = new legacyconnector.v1_12_2.net.minecraftforge.event.entity.living.LivingSpawnEvent.CheckSpawn(mob, WorldBridge1122.wrap(e.getLevel()),
                     (float) e.getX(), (float) e.getY(), (float) e.getZ(), e.getSpawner() != null);
             post(event);
-            if (event.getResult() == Event.Result.ALLOW) e.setResult(net.minecraftforge.event.entity.living.MobSpawnEvent.PositionCheck.Result.SUCCEED);
-            else if (event.getResult() == Event.Result.DENY) e.setResult(net.minecraftforge.event.entity.living.MobSpawnEvent.PositionCheck.Result.FAIL);
+            if (event.getResult() == Event.Result.ALLOW) e.setResult(net.minecraftforge.eventbus.api.Event.Result.ALLOW);
+            else if (event.getResult() == Event.Result.DENY) e.setResult(net.minecraftforge.eventbus.api.Event.Result.DENY);
         });
         game.addListener((net.minecraftforge.event.entity.living.MobSpawnEvent.FinalizeSpawn e) -> {
             // Forge 1.12's performWorldGenSpawning calls onInitialSpawn directly, without posting SpecialSpawn.
@@ -356,8 +356,8 @@ public final class ForgeEvents1122 {
             if (view == null) return;
             var event = new legacyconnector.v1_12_2.net.minecraftforge.event.entity.EntityMobGriefingEvent(view);
             post(event);
-            if (event.getResult() == Event.Result.ALLOW) e.setCanGrief(true);
-            else if (event.getResult() == Event.Result.DENY) e.setCanGrief(false);
+            if (event.getResult() == Event.Result.ALLOW) e.setResult(net.minecraftforge.eventbus.api.Event.Result.ALLOW);
+            else if (event.getResult() == Event.Result.DENY) e.setResult(net.minecraftforge.eventbus.api.Event.Result.DENY);
         });
         game.addListener((net.minecraftforge.event.entity.living.BabyEntitySpawnEvent e) -> {
             if (!wants(legacyconnector.v1_12_2.net.minecraftforge.event.entity.living.BabyEntitySpawnEvent.class)) return;
