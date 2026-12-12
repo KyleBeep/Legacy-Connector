@@ -40,21 +40,19 @@ public class EntityTippedArrow extends EntityArrow {
     /** Takes the effects (and colour) of a tipped arrow item; a plain arrow item clears them. */
     public void setPotionEffect(ItemStack stack) {
         var modern = Stacks1122.toModern(stack);
-        var contents = modern.get(net.minecraft.core.component.DataComponents.POTION_CONTENTS);
+        var effects = net.minecraft.world.item.alchemy.PotionUtils.getMobEffects(modern);
         var a = mcc$modernArrow();
         if (a != null) {
-            if (contents != null) for (var e : contents.getAllEffects()) a.addEffect(new net.minecraft.world.effect.MobEffectInstance(e));
+            for (var e : effects) a.addEffect(new net.minecraft.world.effect.MobEffectInstance(e));
             return;
         }
         customPotionEffects.clear();
         mcc$color = -1;
-        if (contents != null) {
-            for (var e : contents.getAllEffects()) {
-                var legacy = PotionEffect.mcc$fromModern(e);
-                if (legacy != null) customPotionEffects.add(legacy);
-            }
-            if (contents.hasEffects()) mcc$color = contents.getColor();
+        for (var e : effects) {
+            var legacy = PotionEffect.mcc$fromModern(e);
+            if (legacy != null) customPotionEffects.add(legacy);
         }
+        if (!effects.isEmpty()) mcc$color = net.minecraft.world.item.alchemy.PotionUtils.getColor(modern);
     }
 
     public void addEffect(PotionEffect effect) {
@@ -75,8 +73,10 @@ public class EntityTippedArrow extends EntityArrow {
 
     /** The colour a tipped arrow item shows (its custom colour, else its effects' mix). */
     public static int getCustomColor(ItemStack stack) {
-        var contents = Stacks1122.toModern(stack).get(net.minecraft.core.component.DataComponents.POTION_CONTENTS);
-        return contents == null ? -1 : contents.getColor();
+        var modern = Stacks1122.toModern(stack);
+        var tag = modern.getTag();
+        if (tag != null && tag.contains("CustomPotionColor", 99)) return tag.getInt("CustomPotionColor");
+        return net.minecraft.world.item.alchemy.PotionUtils.getMobEffects(modern).isEmpty() ? -1 : net.minecraft.world.item.alchemy.PotionUtils.getColor(modern);
     }
 
     @Override
@@ -96,8 +96,8 @@ public class EntityTippedArrow extends EntityArrow {
             var m = e.mcc$toModern();
             if (m != null) effects.add(m);
         }
-        modern.set(net.minecraft.core.component.DataComponents.POTION_CONTENTS, new net.minecraft.world.item.alchemy.PotionContents(java.util.Optional.empty(),
-                mcc$color == -1 ? java.util.Optional.empty() : java.util.Optional.of(mcc$color), effects));
+        net.minecraft.world.item.alchemy.PotionUtils.setCustomEffects(modern, effects);
+        if (mcc$color != -1) modern.getOrCreateTag().putInt("CustomPotionColor", mcc$color);
         return Stacks1122.fromModern(modern);
     }
 

@@ -41,8 +41,8 @@ public final class Convert {
         if (!legacy.isEmpty() || modern.isEmpty()) return legacy;
         var item = org.kylepitcock.legacyconnector.v1_12_2.bridge.Vanilla1122.standIn(modern.getItem());
         var out = new legacyconnector.v1_12_2.net.minecraft.item.ItemStack(item, modern.getCount(), 0);
-        var data = modern.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA);
-        if (data != null) out.setTagCompound(new legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound(data.copyTag()));
+        var data = modern.getTag();
+        if (data != null) out.setTagCompound(new legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound(data.copy()));
         return out;
     }
 

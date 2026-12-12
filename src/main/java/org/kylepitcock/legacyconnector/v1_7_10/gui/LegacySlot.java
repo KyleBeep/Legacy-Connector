@@ -77,17 +77,16 @@ public final class LegacySlot extends Slot {
         net.minecraft.world.item.ItemStack shown = stack.mcc$displayStack();
         if (shown.isEmpty()) return modern;
         shown = shown.copy();
-        net.minecraft.world.item.component.CustomData.update(net.minecraft.core.component.DataComponents.CUSTOM_DATA, shown,
-                tag -> tag.putBoolean(SIZE_ZERO_KEY, true));
+        shown.getOrCreateTag().putBoolean(SIZE_ZERO_KEY, true);
         return shown;
     }
 
     /** A synced stack that stands for a legacy stack of size 0 (see {@link #sizeZeroForSync}), as that stack; null for any other stack. */
     static ItemStack sizeZeroFromSync(net.minecraft.world.item.ItemStack stack) {
-        var data = stack.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA);
+        var data = stack.getTag();
         if (data == null || !data.contains(SIZE_ZERO_KEY)) return null;
         net.minecraft.world.item.ItemStack plain = stack.copy();
-        net.minecraft.world.item.component.CustomData.update(net.minecraft.core.component.DataComponents.CUSTOM_DATA, plain, tag -> tag.remove(SIZE_ZERO_KEY));
+        plain.removeTagKey(SIZE_ZERO_KEY);
         ItemStack wrapped = ItemStack.mcc$wrap(plain);
         if (wrapped == null) return null;
         ItemStack legacyStack = wrapped.copy();

@@ -172,16 +172,18 @@ public final class ItemCallbacks {
     }
 
     /** The attack damage modifier the weapon was registered with (ItemBridge: the legacy damage at registration), 0 without one. */
+    /** Item.BASE_ATTACK_DAMAGE_UUID, which is protected in 1.20.1. */
+    private static final java.util.UUID BASE_ATTACK_DAMAGE_UUID = java.util.UUID.fromString("CB3F55D3-645C-4F38-A497-9C13A33DB5CF");
+
     private static float registeredAttackDamage(net.minecraft.world.damagesource.DamageSource source) {
-        net.minecraft.world.item.ItemStack weapon = source == null ? null : source.getWeaponItem();
+        // 1.20.1 damage sources carry no weapon: the attacker's main hand stands in for it
+        net.minecraft.world.item.ItemStack weapon = source != null && source.getEntity() instanceof net.minecraft.world.entity.LivingEntity attacker ? attacker.getMainHandItem() : null;
         if (weapon == null || weapon.isEmpty()) return 0.0F;
         double sum = 0;
-        for (var entry : weapon.getOrDefault(net.minecraft.core.component.DataComponents.ATTRIBUTE_MODIFIERS,
-                net.minecraft.world.item.component.ItemAttributeModifiers.EMPTY).modifiers()) {
-            if (entry.attribute().is(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE)
-                    && entry.modifier().id().equals(net.minecraft.world.item.Item.BASE_ATTACK_DAMAGE_ID)
-                    && entry.modifier().operation() == net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADDITION) {
-                sum += entry.modifier().amount();
+        for (var modifier : weapon.getAttributeModifiers(net.minecraft.world.entity.EquipmentSlot.MAINHAND).get(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE)) {
+            if (BASE_ATTACK_DAMAGE_UUID.equals(modifier.getId())
+                    && modifier.getOperation() == net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADDITION) {
+                sum += modifier.getAmount();
             }
         }
         return (float) sum;
@@ -235,9 +237,8 @@ public final class ItemCallbacks {
     }
 
     static String legacyDisplayName(net.minecraft.world.item.ItemStack stack) {
-        var data = stack.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA);
-        if (data == null) return null;
-        var tag = data.getUnsafe();
+        var tag = stack.getTag();
+        if (tag == null) return null;
         if (!tag.contains("display", 10)) return null;
         var display = tag.getCompound("display");
         return display.contains("Name", 8) ? display.getString("Name") : null;

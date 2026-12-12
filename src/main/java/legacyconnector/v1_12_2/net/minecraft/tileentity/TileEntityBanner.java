@@ -142,25 +142,27 @@ public class TileEntityBanner extends TileEntity implements org.kylepitcock.lega
             var server = net.minecraftforge.server.ServerLifecycleHooks.getCurrentServer();
             net.minecraft.core.HolderLookup.Provider lookup = level != null ? level.registryAccess() : server != null ? server.registryAccess() : null;
             if (lookup == null) return;
-            var registry = lookup.lookupOrThrow(net.minecraft.core.registries.Registries.BANNER_PATTERN);
-            var builder = new net.minecraft.world.level.block.entity.BannerPatternLayers.Builder();
+            // 1.20.1 banners keep the 1.12 pattern list (hash name + dye id) in BlockEntityTag.Patterns
+            var list = new net.minecraft.nbt.ListTag();
             if (patterns != null) {
                 for (int i = 0; i < patterns.tagCount(); ++i) {
                     NBTTagCompound c = patterns.getCompoundTagAt(i);
-                    BannerPattern p = BannerPattern.byHash(c.getString("Pattern"));
-                    if (p == null) continue;
-                    var color = net.minecraft.world.item.DyeColor.byId(EnumDyeColor.byDyeDamage(c.getInteger("Color")).getMetadata());
-                    registry.get(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.BANNER_PATTERN,
-                            net.minecraft.resources.ResourceLocation.withDefaultNamespace(p.getFileName()))).ifPresent(h -> builder.add(h, color));
+                    if (BannerPattern.byHash(c.getString("Pattern")) == null) continue;
+                    var t = new net.minecraft.nbt.CompoundTag();
+                    t.putString("Pattern", c.getString("Pattern"));
+                    t.putInt("Color", EnumDyeColor.byDyeDamage(c.getInteger("Color")).getMetadata());
+                    list.add(t);
                 }
             }
             var base = net.minecraft.world.item.DyeColor.byId(baseColor.getMetadata());
             if (target.getBaseColor() != base) target = mcc$recolor(target, base);
             if (target == null) return;
             var carrier = new net.minecraft.world.item.ItemStack(net.minecraft.world.level.block.BannerBlock.byColor(base).asItem());
-            carrier.set(net.minecraft.core.component.DataComponents.BANNER_PATTERNS, builder.build());
-            if (hasCustomName()) carrier.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME, net.minecraft.network.chat.Component.literal(name));
-            target.applyComponentsFromItemStack(carrier);
+            var blockEntityTag = new net.minecraft.nbt.CompoundTag();
+            blockEntityTag.put("Patterns", list);
+            net.minecraft.world.item.BlockItem.setBlockEntityData(carrier, net.minecraft.world.level.block.entity.BlockEntityType.BANNER, blockEntityTag);
+            if (hasCustomName()) carrier.setHoverName(net.minecraft.network.chat.Component.literal(name));
+            target.fromItem(carrier, base);
             target.setChanged();
             var l = target.getLevel();
             if (l != null) l.sendBlockUpdated(target.getBlockPos(), target.getBlockState(), target.getBlockState(), 3);
@@ -246,9 +248,8 @@ public class TileEntityBanner extends TileEntity implements org.kylepitcock.lega
     /** Removes the last pattern of a banner item (a cauldron washing it). */
     public static void removeBannerData(ItemStack stack) {
         var backing = stack.mcc$backing();
-        if (backing != null && backing.has(net.minecraft.core.component.DataComponents.BANNER_PATTERNS)) {
-            var layers = backing.get(net.minecraft.core.component.DataComponents.BANNER_PATTERNS);
-            if (layers != null && !layers.layers().isEmpty()) backing.set(net.minecraft.core.component.DataComponents.BANNER_PATTERNS, layers.removeLast());
+        if (backing != null && net.minecraft.world.item.BlockItem.getBlockEntityData(backing) != null) {
+            net.minecraft.world.level.block.entity.BannerBlockEntity.removeLastPattern(backing);
             return;
         }
         NBTTagCompound nbt = stack.getSubCompound("BlockEntityTag");

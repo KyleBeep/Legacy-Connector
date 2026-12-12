@@ -81,15 +81,11 @@ public class ParticleFirework {
                 setExpired();
                 return;
             }
-            java.util.List<net.minecraft.world.item.component.FireworkExplosion> list = new java.util.ArrayList<>();
-            for (int i = 0; i < explosions.tagCount(); i++) {
-                var tag = explosions.getCompoundTagAt(i);
-                var shapes = net.minecraft.world.item.component.FireworkExplosion.Shape.values();
-                int type = tag.getByte("Type");
-                list.add(new net.minecraft.world.item.component.FireworkExplosion(shapes[type < 0 || type >= shapes.length ? 0 : type],
-                        new it.unimi.dsi.fastutil.ints.IntArrayList(tag.getIntArray("Colors")),
-                        new it.unimi.dsi.fastutil.ints.IntArrayList(tag.getIntArray("FadeColors")), tag.getBoolean("Trail"), tag.getBoolean("Flicker")));
-            }
+            // 1.12 and 1.20.1 share the explosion tag layout (Type, Colors, FadeColors, Trail, Flicker)
+            var list = new net.minecraft.nbt.CompoundTag();
+            var explosionTags = new net.minecraft.nbt.ListTag();
+            for (int i = 0; i < explosions.tagCount(); i++) explosionTags.add(explosions.getCompoundTagAt(i).mcc$modern().copy());
+            list.put("Explosions", explosionTags);
             net.minecraft.client.Minecraft.getInstance().particleEngine.add(new net.minecraft.client.particle.FireworkParticles.Starter(level, x, y, z, xSpeed,
                     ySpeed, zSpeed, net.minecraft.client.Minecraft.getInstance().particleEngine, list));
             setExpired();

@@ -17,10 +17,10 @@ public class ItemFood extends Item {
     public ItemFood(org.kylepitcock.legacyconnector.v1_7_10.bridge.VanillaInfo info) {
         super(info);
         net.minecraft.world.item.Item modern = net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.parse(info.legacyName()));
-        net.minecraft.world.food.FoodProperties food = modern == null ? null : modern.components().get(net.minecraft.core.component.DataComponents.FOOD);
+        net.minecraft.world.food.FoodProperties food = modern == null ? null : modern.getFoodProperties();
         this.itemUseDuration = 32;
-        this.healAmount = food == null ? 0 : food.nutrition();
-        this.saturationModifier = food == null || food.nutrition() <= 0 ? 0.6F : food.saturation() / (2.0F * food.nutrition());
+        this.healAmount = food == null ? 0 : food.getNutrition();
+        this.saturationModifier = food == null || food.getNutrition() <= 0 ? 0.6F : food.getSaturationModifier();
         this.isWolfsFavoriteMeat = info.legacyName().endsWith("beef") || info.legacyName().endsWith("porkchop") || info.legacyName().endsWith("chicken") || info.legacyName().endsWith("rotten_flesh");
     }
 
