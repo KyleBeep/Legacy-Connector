@@ -179,7 +179,7 @@ public class EntityItem extends Entity {
         if (delayA == 32767 || delayB == 32767 || ageA == -32768 || ageB == -32768) return false;
         var stackA = a.getItem();
         var stackB = b.getItem();
-        if (!net.minecraft.world.item.ItemStack.isSameItemSameComponents(stackA, stackB)) return false;
+        if (!net.minecraft.world.item.ItemStack.isSameItemSameTags(stackA, stackB)) return false;
         if (stackB.getCount() < stackA.getCount()) return other.combineItems(this);
         if (stackB.getCount() + stackA.getCount() > stackB.getMaxStackSize()) return false;
         var merged = stackB.copy();
@@ -230,10 +230,10 @@ public class EntityItem extends Entity {
 
     public String getOwner() {
         var i = mcc$item();
-        if (i != null && i.getTarget() != null) {
+        if (i != null && i.target != null) {
             var level = i.level();
-            var p = level.getPlayerByUUID(i.getTarget());
-            return p == null ? i.getTarget().toString() : p.getGameProfile().getName();
+            var p = level.getPlayerByUUID(i.target);
+            return p == null ? i.target.toString() : p.getGameProfile().getName();
         }
         return mcc$owner;
     }
@@ -258,8 +258,7 @@ public class EntityItem extends Entity {
         mcc$thrower = thrower;
         var i = mcc$item();
         var id = thrower == null ? null : mcc$uuidOf(i, thrower);
-        var player = i == null || id == null ? null : i.level().getPlayerByUUID(id);
-        if (player != null) i.setThrower(player);
+        if (i != null && id != null) i.setThrower(id);
     }
 
     private static java.util.UUID mcc$uuidOf(ItemEntity i, String name) {

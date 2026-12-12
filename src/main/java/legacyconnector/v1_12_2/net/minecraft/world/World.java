@@ -566,7 +566,7 @@ public class World implements IBlockAccess {
         BlockState state = mcc$state(pos.mcc$modern());
         if (state.isAir() || StatesBridge1122.legacyBlock(state) != block) return false;
         // Bound abandoned removals, even if a mod removes many blocks without ever harvesting them.
-        if (mcc$removedBlocks.size() >= 256) mcc$removedBlocks.pollFirstEntry();
+        if (mcc$removedBlocks.size() >= 256) { var it = mcc$removedBlocks.keySet().iterator(); it.next(); it.remove(); }
         var tile = state.hasBlockEntity() ? mcc$liveLevel().getBlockEntity(pos.mcc$modern()) : null;
         mcc$removedBlocks.put(pos.toLong(), new RemovedBlock(block, player, state, tile));
         return true;
@@ -1069,7 +1069,7 @@ public class World implements IBlockAccess {
                     var from = new net.minecraft.world.phys.Vec3(bb.minX + (bb.maxX - bb.minX) * fx + ox, bb.minY + (bb.maxY - bb.minY) * fy,
                             bb.minZ + (bb.maxZ - bb.minZ) * fz + oz);
                     var hit = acc().clip(new net.minecraft.world.level.ClipContext(from, to, net.minecraft.world.level.ClipContext.Block.COLLIDER,
-                            net.minecraft.world.level.ClipContext.Fluid.NONE, net.minecraft.world.phys.shapes.CollisionContext.empty()));
+                            net.minecraft.world.level.ClipContext.Fluid.NONE, (net.minecraft.world.entity.Entity) null));
                     if (hit.getType() == net.minecraft.world.phys.HitResult.Type.MISS) clear++;
                     total++;
                 }
@@ -1161,7 +1161,7 @@ public class World implements IBlockAccess {
     }
 
     public int getStrongPower(BlockPos pos) {
-        return acc() instanceof SignalGetter s ? s.getDirectSignalTo(modern(pos)) : 0;
+        return acc().getDirectSignalTo(modern(pos));
     }
 
     @Override
@@ -1385,11 +1385,11 @@ public class World implements IBlockAccess {
     }
 
     public boolean isBlockPowered(BlockPos pos) {
-        return acc() instanceof SignalGetter s && s.hasNeighborSignal(modern(pos));
+        return acc().hasNeighborSignal(modern(pos));
     }
 
     public int isBlockIndirectlyGettingPowered(BlockPos pos) {
-        return acc() instanceof SignalGetter s ? s.getBestNeighborSignal(modern(pos)) : 0;
+        return acc().getBestNeighborSignal(modern(pos));
     }
 
     public int getRedstonePowerFromNeighbors(BlockPos pos) {
@@ -1397,7 +1397,7 @@ public class World implements IBlockAccess {
     }
 
     public int getRedstonePower(BlockPos pos, EnumFacing facing) {
-        return acc() instanceof SignalGetter s ? s.getSignal(modern(pos), facing.mcc$modern()) : 0;
+        return acc().getSignal(modern(pos), facing.mcc$modern());
     }
 
     public boolean isSidePowered(BlockPos pos, EnumFacing side) {
@@ -1551,7 +1551,7 @@ public class World implements IBlockAccess {
                 return false;
             }
         }
-        if (modern.isAddedToLevel() || modern.level() != level && modern.level() != null && modern.isAlive() && level != null && modern.level().getEntity(modern.getId()) == modern) {
+        if (modern.isAddedToWorld() || modern.level() != level && modern.level() != null && modern.isAlive() && level != null && modern.level().getEntity(modern.getId()) == modern) {
             return false;
         }
         if (legacyconnector.v1_12_2.net.minecraft.entity.Entity.mcc$get$world(entity) == null) legacyconnector.v1_12_2.net.minecraft.entity.Entity.mcc$set$world(entity, this);
@@ -2550,7 +2550,7 @@ public class World implements IBlockAccess {
         var context = new net.minecraft.world.level.ClipContext(start.mcc$modern(), end.mcc$modern(),
                 ignoreBlockWithoutBoundingBox ? net.minecraft.world.level.ClipContext.Block.COLLIDER : net.minecraft.world.level.ClipContext.Block.OUTLINE,
                 stopOnLiquid ? net.minecraft.world.level.ClipContext.Fluid.SOURCE_ONLY : net.minecraft.world.level.ClipContext.Fluid.NONE,
-                net.minecraft.world.phys.shapes.CollisionContext.empty());
+                (net.minecraft.world.entity.Entity) null);
         net.minecraft.world.phys.BlockHitResult hit;
         try {
             hit = acc().clip(context);

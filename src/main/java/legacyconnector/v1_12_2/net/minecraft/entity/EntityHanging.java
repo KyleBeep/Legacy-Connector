@@ -59,7 +59,7 @@ public abstract class EntityHanging extends Entity {
     /** Moves an entity a mod made (not yet in the world) through its saved data: position and facing of the modern hanging entity. */
     protected final void mcc$placeModern(BlockPos pos, EnumFacing facing) {
         var h = mcc$hanging();
-        if (h == null || h.isAddedToLevel() || pos == null || facing == null) return;
+        if (h == null || h.isAddedToWorld() || pos == null || facing == null) return;
         var tag = new net.minecraft.nbt.CompoundTag();
         h.saveWithoutId(tag);
         // The entity is read back against its own position (HangingEntity.readAdditionalSaveData rejects a wall more than 16 blocks away
@@ -138,7 +138,7 @@ public abstract class EntityHanging extends Entity {
         var h = mcc$hanging();
         // a modern entity in the world asks itself; one a mod just made (Twilight Forest's tower wings, while their chunk generates) is checked here
         // against the world the mod gave it: the modern check reads the real level, which from a generator thread waits on chunks that wait for it
-        if (h != null && h.isAddedToLevel()) return h.survives();
+        if (h != null && h.isAddedToWorld()) return h.survives();
         var m = mcc$entity;
         if (m == null || mcc$facing == null || mcc$hangingPosition == null) return true;
         var given = mcc$get$world(this);

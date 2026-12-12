@@ -505,7 +505,7 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
         var nativeEntity = e.mcc$entity;
         if (nativeEntity == null) return e.addedToChunk;
         var pos = nativeEntity.chunkPosition();
-        return nativeEntity.isAddedToLevel() && !nativeEntity.isRemoved()
+        return nativeEntity.isAddedToWorld() && !nativeEntity.isRemoved()
                 && nativeEntity.level().getChunkSource().hasChunk(pos.x, pos.z);
     }
 
@@ -643,10 +643,7 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
     /** The modern step height is an attribute of living entities: a mod's value becomes its base. */
     public static void mcc$set$stepHeight(Entity e, float v) {
         e.mcc$local_stepHeight = v;
-        if (e.mcc$entity instanceof net.minecraft.world.entity.LivingEntity l) {
-            var a = l.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.STEP_HEIGHT);
-            if (a != null) a.setBaseValue(v);
-        }
+        if (e.mcc$entity != null) e.mcc$entity.setMaxUpStep(v);
     }
 
     public static boolean mcc$get$collidedHorizontally(Entity e) {
@@ -717,34 +714,35 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
     public static boolean mcc$get$inPortal(Entity e) {
         var m = e.mcc$entity;
         if (m == null) return e.mcc$local_inPortal;
-        return m.portalProcess != null && m.portalProcess.isInsidePortalThisTick();
+        return m.isInsidePortal;
     }
 
     public static void mcc$set$inPortal(Entity e, boolean v) {
         var m = e.mcc$entity;
-        if (m != null && m.portalProcess != null) m.portalProcess.setAsInsidePortalThisTick(v);
+        if (m != null) m.isInsidePortal = v;
         else e.mcc$local_inPortal = v;
     }
 
     public static int mcc$get$portalCounter(Entity e) {
         var m = e.mcc$entity;
         if (m == null) return e.mcc$local_portalCounter;
-        return m.portalProcess != null ? m.portalProcess.getPortalTime() : 0;
+        return m.portalTime;
     }
 
     public static void mcc$set$portalCounter(Entity e, int v) {
         if (e.mcc$entity == null) e.mcc$local_portalCounter = v;
+        else e.mcc$entity.portalTime = v;
     }
 
     public static legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos mcc$get$lastPortalPos(Entity e) {
         var m = e.mcc$entity;
-        if (m == null || m.portalProcess == null) return e.mcc$local_lastPortalPos;
-        return legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos.mcc$of(m.portalProcess.getEntryPosition());
+        if (m == null || m.portalEntrancePos == null) return e.mcc$local_lastPortalPos;
+        return legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos.mcc$of(m.portalEntrancePos);
     }
 
     public static void mcc$set$lastPortalPos(Entity e, legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos v) {
         var m = e.mcc$entity;
-        if (m != null && m.portalProcess != null && v != null) m.portalProcess.updateEntryPosition(v.mcc$modern());
+        if (m != null && v != null) m.portalEntrancePos = v.mcc$modern();
         else e.mcc$local_lastPortalPos = v;
     }
 
@@ -853,7 +851,7 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
     public static void mcc$set$entityUniqueID(Entity e, java.util.UUID v) {
         if (v == null) return;
         var m = e.mcc$entity;
-        if (m != null && !m.isAddedToLevel()) m.setUUID(v);
+        if (m != null && !m.isAddedToWorld()) m.setUUID(v);
         e.mcc$local_entityUniqueID = v;
     }
 
@@ -1107,7 +1105,7 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
     /** Mods number client-side entities they build from their own packets; the id of an entity already in a level is left alone. */
     public void setEntityId(int id) {
         if (mcc$entity == null) mcc$localId = id;
-        else if (!mcc$entity.isAddedToLevel()) mcc$entity.setId(id);
+        else if (!mcc$entity.isAddedToWorld()) mcc$entity.setId(id);
     }
 
     public java.util.UUID getUniqueID() {
@@ -1370,7 +1368,7 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
         if (host != null) {
             host.mcc$superLerpTo(x, y, z, yaw, pitch, increments);
         } else if (mcc$entity != null) {
-            mcc$entity.lerpTo(x, y, z, yaw, pitch, increments);
+            mcc$entity.lerpTo(x, y, z, yaw, pitch, increments, false);
         } else {
             setPosition(x, y, z);
             setRotation(yaw, pitch);
@@ -1691,7 +1689,7 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
     }
 
     public void setFire(int seconds) {
-        if (mcc$entity != null) mcc$entity.igniteForSeconds(seconds);
+        if (mcc$entity != null) mcc$entity.setSecondsOnFire(seconds);
     }
 
     public void extinguish() {
@@ -1893,7 +1891,7 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
     }
 
     public boolean isNonBoss() {
-        return mcc$entity == null || mcc$entity.canUsePortal(false);
+        return mcc$entity == null || mcc$entity.canChangeDimensions();
     }
 
     public boolean doesEntityNotTriggerPressurePlate() {
@@ -2423,7 +2421,7 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
     }
 
     public boolean isAddedToWorld() {
-        return mcc$entity != null && mcc$entity.isAddedToLevel();
+        return mcc$entity != null && mcc$entity.isAddedToWorld();
     }
 
     /** Takes {@code passenger} off this entity. */
@@ -2507,9 +2505,9 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
     protected void applyEnchantments(EntityLivingBase attacker, Entity target) {
         if (attacker == null || target == null || attacker.mcc$entity == null || target.mcc$entity == null) return;
         if (!(attacker.mcc$entity.level() instanceof net.minecraft.server.level.ServerLevel sl)) return;
-        var source = attacker.mcc$entity instanceof net.minecraft.world.entity.player.Player p ? sl.damageSources().playerAttack(p)
-                : sl.damageSources().mobAttack((net.minecraft.world.entity.LivingEntity) attacker.mcc$entity);
-        net.minecraft.world.item.enchantment.EnchantmentHelper.doPostAttackEffects(sl, target.mcc$entity, source);
+        var a = (net.minecraft.world.entity.LivingEntity) attacker.mcc$entity;
+        if (target.mcc$entity instanceof net.minecraft.world.entity.LivingEntity t) net.minecraft.world.item.enchantment.EnchantmentHelper.doPostHurtEffects(t, a);
+        net.minecraft.world.item.enchantment.EnchantmentHelper.doPostDamageEffects(a, target.mcc$entity);
     }
 
     /** Gives the killer score for a kill (the modern scoreboard criteria). */
@@ -2546,7 +2544,7 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
         var below = net.minecraft.core.BlockPos.containing(m.getX(), m.getY() - 0.2D, m.getZ());
         var state = m.level().getBlockState(below);
         if (state.getRenderShape() == net.minecraft.world.level.block.RenderShape.INVISIBLE) return;
-        var random = m.getRandom();
+        var random = m.level().getRandom();
         float w = m.getBbWidth();
         m.level().addParticle(new net.minecraft.core.particles.BlockParticleOption(net.minecraft.core.particles.ParticleTypes.BLOCK, state).setPos(below),
                 m.getX() + (random.nextDouble() - 0.5D) * w, m.getBoundingBox().minY + 0.1D, m.getZ() + (random.nextDouble() - 0.5D) * w,

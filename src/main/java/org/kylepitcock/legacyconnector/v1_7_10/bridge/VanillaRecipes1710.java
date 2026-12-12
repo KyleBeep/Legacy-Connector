@@ -10,7 +10,6 @@ import legacyconnector.v1_7_10.net.minecraftforge.oredict.ShapedOreRecipe;
 import legacyconnector.v1_7_10.net.minecraftforge.oredict.ShapelessOreRecipe;
 import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.Ingredient;
-import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.ShapedRecipe;
 import net.minecraft.world.item.crafting.ShapelessRecipe;
@@ -43,10 +42,10 @@ public final class VanillaRecipes1710 {
             if (cachedFor == key) return cached;
             List<IRecipe> out = new ArrayList<>();
             int failed = 0;
-            for (RecipeHolder<CraftingRecipe> holder : manager.getAllRecipesFor(RecipeType.CRAFTING)) {
-                if (!"minecraft".equals(holder.id().getNamespace())) continue;
+            for (CraftingRecipe holder : manager.getAllRecipesFor(RecipeType.CRAFTING)) {
+                if (!"minecraft".equals(holder.getId().getNamespace())) continue;
                 try {
-                    IRecipe view = view(holder.value(), server.registryAccess());
+                    IRecipe view = view(holder, server.registryAccess());
                     if (view != null) out.add(view);
                 } catch (RuntimeException | LinkageError e) {
                     failed++;

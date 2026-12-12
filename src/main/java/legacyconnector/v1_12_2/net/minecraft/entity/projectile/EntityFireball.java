@@ -82,8 +82,9 @@ public abstract class EntityFireball extends Entity {
         mcc$az = z / d * 0.1D;
         var m = mcc$modernFireball();
         if (m != null) {
-            m.accelerationPower = 0.1D;
-            m.setDeltaMovement(mcc$ax, mcc$ay, mcc$az);
+            m.xPower = mcc$ax;
+            m.yPower = mcc$ay;
+            m.zPower = mcc$az;
         }
     }
 
@@ -104,8 +105,7 @@ public abstract class EntityFireball extends Entity {
     private static net.minecraft.world.phys.Vec3 mcc$modernAccel(EntityFireball f) {
         var m = f.mcc$modernFireball();
         if (m == null) return null;
-        var v = m.getDeltaMovement();
-        return v.lengthSqr() < 1.0E-7D ? net.minecraft.world.phys.Vec3.ZERO : v.normalize().scale(m.accelerationPower);
+        return new net.minecraft.world.phys.Vec3(m.xPower, m.yPower, m.zPower);
     }
 
     public static double mcc$get$accelerationX(EntityFireball f) {
@@ -141,9 +141,10 @@ public abstract class EntityFireball extends Entity {
     private void mcc$syncAcceleration() {
         var m = mcc$modernFireball();
         if (m == null) return;
-        double len = Math.sqrt(mcc$ax * mcc$ax + mcc$ay * mcc$ay + mcc$az * mcc$az);
-        m.accelerationPower = len;
-        if (len > 0.0D) m.setDeltaMovement(new net.minecraft.world.phys.Vec3(mcc$ax, mcc$ay, mcc$az).normalize().scale(Math.max(m.getDeltaMovement().length(), len)));
+        // 1.20.1 fireballs keep a per-axis acceleration, as 1.12 did
+        m.xPower = mcc$ax;
+        m.yPower = mcc$ay;
+        m.zPower = mcc$az;
     }
 
     // ------------------------------------------------------------------ flight

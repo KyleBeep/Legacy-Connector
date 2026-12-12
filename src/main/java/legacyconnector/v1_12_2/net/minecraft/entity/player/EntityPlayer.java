@@ -307,7 +307,8 @@ public abstract class EntityPlayer extends EntityLivingBase {
         if (isAllowEdit()) return true;
         if (stack == null || stack.isEmpty()) return false;
         var modern = Stacks1122.toModern(stack);
-        return modern.canPlaceOnBlockInAdventureMode(new net.minecraft.world.level.block.state.pattern.BlockInWorld(mcc$player().level(),
+        return modern.hasAdventureModePlaceTagForBlock(mcc$player().level().registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.BLOCK),
+                new net.minecraft.world.level.block.state.pattern.BlockInWorld(mcc$player().level(),
                 pos.offset(facing.getOpposite()).mcc$modern(), false));
     }
 
@@ -492,7 +493,7 @@ public abstract class EntityPlayer extends EntityLivingBase {
     }
 
     public void disableShield(boolean always) {
-        mcc$player().disableShield();
+        mcc$player().disableShield(always);
     }
 
     public legacyconnector.v1_12_2.net.minecraft.util.EnumActionResult interactOn(Entity entity, legacyconnector.v1_12_2.net.minecraft.util.EnumHand hand) {
@@ -977,14 +978,14 @@ public abstract class EntityPlayer extends EntityLivingBase {
         if (ids == null || !(mcc$player() instanceof net.minecraft.server.level.ServerPlayer sp)) return;
         java.util.List<net.minecraft.resources.ResourceLocation> list = new java.util.ArrayList<>();
         for (var id : ids) if (id != null) list.add(id.mcc$modern());
-        sp.awardRecipesByKey(list);
+        sp.awardRecipesByKey(list.toArray(new net.minecraft.resources.ResourceLocation[0]));
     }
 
     /** Takes recipes out of the recipe book again (the modern recipes of the same names). */
     public void resetRecipes(java.util.List<legacyconnector.v1_12_2.net.minecraft.item.crafting.IRecipe> recipes) {
         if (recipes == null || !(mcc$player() instanceof net.minecraft.server.level.ServerPlayer sp)) return;
         var manager = sp.server.getRecipeManager();
-        java.util.List<net.minecraft.world.item.crafting.RecipeHolder<?>> holders = new java.util.ArrayList<>();
+        java.util.List<net.minecraft.world.item.crafting.Recipe<?>> holders = new java.util.ArrayList<>();
         for (var r : recipes) {
             if (r == null || r.getRegistryName() == null) continue;
             manager.byKey(r.getRegistryName().mcc$modern()).ifPresent(holders::add);
@@ -995,7 +996,7 @@ public abstract class EntityPlayer extends EntityLivingBase {
     /** Sends the client the "combat started" message of the death screen's combat log. */
     public void sendEnterCombat() {
         if (mcc$player() instanceof net.minecraft.server.level.ServerPlayer sp && sp.connection != null) {
-            sp.connection.send(net.minecraft.network.protocol.game.ClientboundPlayerCombatEnterPacket.INSTANCE);
+            sp.connection.send(new net.minecraft.network.protocol.game.ClientboundPlayerCombatEnterPacket());
         }
     }
 
@@ -1024,7 +1025,7 @@ public abstract class EntityPlayer extends EntityLivingBase {
         for (var r : recipes) {
             if (r != null && r.getRegistryName() != null) ids.add(r.getRegistryName().mcc$modern());
         }
-        sp.awardRecipesByKey(ids);
+        sp.awardRecipesByKey(ids.toArray(new net.minecraft.resources.ResourceLocation[0]));
     }
 
     @Deprecated

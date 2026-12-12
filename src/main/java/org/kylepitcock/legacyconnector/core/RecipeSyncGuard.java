@@ -2,7 +2,6 @@ package org.kylepitcock.legacyconnector.core;
 
 import java.util.ArrayList;
 import java.util.List;
-import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.OnDatapackSyncEvent;
@@ -25,11 +24,11 @@ public final class RecipeSyncGuard {
     }
 
     private static void clean(RecipeManager manager, net.minecraft.core.RegistryAccess access) {
-        List<RecipeHolder<?>> keep = new ArrayList<>();
+        List<net.minecraft.world.item.crafting.Recipe<?>> keep = new ArrayList<>();
         List<String> dropped = new ArrayList<>();
-        for (RecipeHolder<?> holder : manager.getRecipes()) {
+        for (net.minecraft.world.item.crafting.Recipe<?> holder : manager.getRecipes()) {
             if (sendable(holder, access)) keep.add(holder);
-            else dropped.add(holder.id().toString());
+            else dropped.add(holder.getId().toString());
         }
         if (dropped.isEmpty()) return;
         manager.replaceRecipes(keep);
@@ -39,9 +38,9 @@ public final class RecipeSyncGuard {
     /** A recipe is sendable when it encodes with its own serializer: the true test, and it keeps recipes of other mods
      * whose results are not item stacks (CustomMachinery machine recipes have an empty result item). */
     @SuppressWarnings({"unchecked", "rawtypes"})
-    private static boolean sendable(RecipeHolder<?> holder, net.minecraft.core.RegistryAccess access) {
+    private static boolean sendable(net.minecraft.world.item.crafting.Recipe<?> holder, net.minecraft.core.RegistryAccess access) {
         try {
-            var recipe = holder.value();
+            var recipe = holder;
             var buf = new net.minecraft.network.FriendlyByteBuf(io.netty.buffer.Unpooled.buffer(), access);
             try {
                 ((net.minecraft.network.codec.StreamCodec) recipe.getSerializer().streamCodec()).encode(buf, recipe);
