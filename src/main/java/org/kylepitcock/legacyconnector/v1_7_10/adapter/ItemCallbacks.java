@@ -180,7 +180,7 @@ public final class ItemCallbacks {
                 net.minecraft.world.item.component.ItemAttributeModifiers.EMPTY).modifiers()) {
             if (entry.attribute().is(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE)
                     && entry.modifier().id().equals(net.minecraft.world.item.Item.BASE_ATTACK_DAMAGE_ID)
-                    && entry.modifier().operation() == net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_VALUE) {
+                    && entry.modifier().operation() == net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADDITION) {
                 sum += entry.modifier().amount();
             }
         }

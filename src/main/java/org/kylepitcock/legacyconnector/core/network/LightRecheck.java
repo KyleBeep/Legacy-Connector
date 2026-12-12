@@ -12,7 +12,7 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraftforge.common.MinecraftForge;
 import org.kylepitcock.legacyconnector.forge.compat.event.TickEvents.LevelTickEvent;
-import net.minecraftforge.network.PacketDistributor;
+import org.kylepitcock.legacyconnector.forge.compat.network.PacketDistributor;
 
 /**
  * Re-checks the light of a block whose emission changed while its block state did not (a lamp following the redstone beside it).

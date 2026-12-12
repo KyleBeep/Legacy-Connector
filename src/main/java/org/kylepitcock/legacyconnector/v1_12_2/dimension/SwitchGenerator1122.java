@@ -125,14 +125,13 @@ public class SwitchGenerator1122 extends NoiseBasedChunkGenerator {
     }
 
     @Override
-    protected MapCodec<? extends ChunkGenerator> codec() {
-        return CODEC;
+    protected com.mojang.serialization.Codec<? extends ChunkGenerator> codec() { return CODEC.codec();
     }
 
     @Override
-    public CompletableFuture<ChunkAccess> fillFromNoise(Blender blender, RandomState random, StructureManager structures, ChunkAccess chunk) {
+    public CompletableFuture<ChunkAccess> fillFromNoise(java.util.concurrent.Executor executor, Blender blender, RandomState random, StructureManager structures, ChunkAccess chunk) {
         LegacyChunkGenerator1122 l = legacy();
-        return l != null ? l.fillFromNoise(blender, random, structures, chunk) : super.fillFromNoise(blender, random, structures, chunk);
+        return l != null ? l.fillFromNoise(executor, blender, random, structures, chunk) : super.fillFromNoise(executor, blender, random, structures, chunk);
     }
 
     @Override

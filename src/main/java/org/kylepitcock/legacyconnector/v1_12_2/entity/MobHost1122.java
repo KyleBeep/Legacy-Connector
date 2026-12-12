@@ -282,10 +282,10 @@ public class MobHost1122 extends PathfinderMob implements LivingHost1122, IEntit
     }
 
     @Override
-    protected void dropCustomDeathLoot(ServerLevel level, DamageSource source, boolean recentlyHit) {
+    protected void dropCustomDeathLoot(DamageSource source, int looting, boolean recentlyHit) { ServerLevel level = (ServerLevel) level();
         EntityLivingBase l = living();
         if (l == null) {
-            super.dropCustomDeathLoot(level, source, recentlyHit);
+            super.dropCustomDeathLoot(source, looting, recentlyHit);
             return;
         }
         dropLevel = level;
@@ -296,7 +296,7 @@ public class MobHost1122 extends PathfinderMob implements LivingHost1122, IEntit
             if (source.getEntity() instanceof LivingEntity killer) {
                 var enchantments = level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT);
                 looting = net.minecraft.world.item.enchantment.EnchantmentHelper.getEnchantmentLevel(
-                        enchantments.getOrThrow(net.minecraft.world.item.enchantment.Enchantments.LOOTING), killer);
+                        enchantments.getOrThrow(net.minecraft.world.item.enchantment.Enchantments.MOB_LOOTING), killer);
             }
             var legacySource = legacySource(source);
             looting = ForgeEvents1122.lootingLevel(l, legacySource, looting);
@@ -311,11 +311,11 @@ public class MobHost1122 extends PathfinderMob implements LivingHost1122, IEntit
 
     @Override
     public void mcc$superDropEquipment() {
-        if (dropLevel != null) super.dropCustomDeathLoot(dropLevel, dropSource, dropRecentlyHit);
+        if (dropLevel != null) super.dropCustomDeathLoot(dropSource, looting, dropRecentlyHit);
     }
 
     @Override
-    protected net.minecraft.resources.ResourceKey<net.minecraft.world.level.storage.loot.LootTable> getDefaultLootTable() {
+    protected net.minecraft.resources.ResourceLocation getDefaultLootTable() {
         if (legacy instanceof EntityLiving l) {
             var table = l.mcc$lootTable();
             if (table != null) {
@@ -328,7 +328,7 @@ public class MobHost1122 extends PathfinderMob implements LivingHost1122, IEntit
     }
 
     @Override
-    protected int getBaseExperienceReward() {
+    public int getExperienceReward() {
         EntityLivingBase l = living();
         return l != null ? l.mcc$experience() : super.getBaseExperienceReward();
     }
@@ -512,14 +512,14 @@ public class MobHost1122 extends PathfinderMob implements LivingHost1122, IEntit
     }
 
     @Override
-    public void lerpTo(double x, double y, double z, float yaw, float pitch, int steps) {
+    public void lerpTo(double x, double y, double z, float yaw, float pitch, int steps, boolean teleport) {
         if (legacy != null && HookState1122.customLerp(legacy)) legacy.setPositionAndRotationDirect(x, y, z, yaw, pitch, steps, false);
-        else super.lerpTo(x, y, z, yaw, pitch, steps);
+        else super.lerpTo(x, y, z, yaw, pitch, steps, teleport);
     }
 
     @Override
     public void mcc$superLerpTo(double x, double y, double z, float yaw, float pitch, int steps) {
-        super.lerpTo(x, y, z, yaw, pitch, steps);
+        super.lerpTo(x, y, z, yaw, pitch, steps, teleport);
     }
 
     @Override
@@ -800,7 +800,7 @@ public class MobHost1122 extends PathfinderMob implements LivingHost1122, IEntit
             if (follow != null) {
                 follow.addPermanentModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(
                         net.minecraft.resources.ResourceLocation.withDefaultNamespace("random_spawn_bonus"), rnd.triangle(0.0, 0.11485000171139358),
-                        net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
+                        net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.MULTIPLY_BASE));
             }
             setLeftHanded(rnd.nextFloat() < 0.05F);
             return data;
@@ -901,7 +901,7 @@ public class MobHost1122 extends PathfinderMob implements LivingHost1122, IEntit
     }
 
     @Override
-    protected EntityDimensions getDefaultDimensions(Pose pose) {
+    public EntityDimensions getDimensions(Pose pose) {
         return width > 0 ? EntityDimensions.scalable(width, height) : super.getDefaultDimensions(pose);
     }
 

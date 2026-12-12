@@ -14,7 +14,7 @@ import legacyconnector.v1_7_10.net.minecraft.client.network.NetHandlerPlayClient
 import legacyconnector.v1_7_10.net.minecraft.network.NetHandlerPlayServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraftforge.network.PacketDistributor;
+import org.kylepitcock.legacyconnector.forge.compat.network.PacketDistributor;
 import org.kylepitcock.legacyconnector.forge.compat.network.IPayloadContext;
 import net.minecraftforge.server.ServerLifecycleHooks;
 import org.kylepitcock.legacyconnector.core.network.LegacyNetwork;

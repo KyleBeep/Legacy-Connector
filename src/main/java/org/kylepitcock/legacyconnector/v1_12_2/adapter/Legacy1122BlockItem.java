@@ -149,7 +149,7 @@ public class Legacy1122BlockItem extends net.minecraft.world.item.BlockItem {
     }
 
     @Override
-    public int getUseDuration(ItemStack stack, net.minecraft.world.entity.LivingEntity entity) {
+    public int getUseDuration(ItemStack stack) { net.minecraft.world.entity.LivingEntity entity = null; // shortcut: 1.20.1 does not pass the user
         int modern = super.getUseDuration(stack, entity);
         return cb().useDuration ? cb().useDuration(stack, modern) : modern;
     }

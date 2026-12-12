@@ -42,7 +42,7 @@ public class ForgeChunkManager {
         ServerLevel owner;
 
         @Override
-        public net.minecraft.nbt.CompoundTag save(net.minecraft.nbt.CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+        public net.minecraft.nbt.CompoundTag save(net.minecraft.nbt.CompoundTag tag) {
             net.minecraft.nbt.ListTag out = new net.minecraft.nbt.ListTag();
             SetMultimap<ChunkCoordIntPair, Ticket> forced = owner == null ? null : FORCED.get(owner);
             if (forced != null) {

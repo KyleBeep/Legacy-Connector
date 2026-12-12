@@ -178,7 +178,7 @@ public final class MixedViews1122 {
             if (!modern.level().isClientSide()) {
                 CompoundTag data = DataSync1122.changed(v);
                 if (data != null) {
-                    net.minecraftforge.network.PacketDistributor.sendToPlayersTrackingEntity(modern, payload(modern, data));
+                    org.kylepitcock.legacyconnector.forge.compat.network.PacketDistributor.sendToPlayersTrackingEntity(modern, payload(modern, data));
                 }
             }
         });
@@ -198,7 +198,7 @@ public final class MixedViews1122 {
             Entity v = view(e.getTarget(), false);
             if (v == null) return;
             CompoundTag data = DataSync1122.encode(v);
-            if (data != null) net.minecraftforge.network.PacketDistributor.sendToPlayer(sp, payload(e.getTarget(), data));
+            if (data != null) org.kylepitcock.legacyconnector.forge.compat.network.PacketDistributor.sendToPlayer(sp, payload(e.getTarget(), data));
         });
         game.addListener((net.minecraftforge.event.level.LevelEvent.Save e) -> saveAll());
         game.addListener((net.minecraftforge.event.server.ServerStoppingEvent e) -> saveAll());

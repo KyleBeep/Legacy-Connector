@@ -67,7 +67,7 @@ public class LegacyItemAdapter extends net.minecraft.world.item.Item implements 
     }
 
     @Override
-    public int getUseDuration(ItemStack stack, LivingEntity entity) {
+    public int getUseDuration(ItemStack stack) { net.minecraft.world.entity.LivingEntity entity = null; // shortcut: 1.20.1 does not pass the user
         return ItemCallbacks.useDuration(legacy, stack);
     }
 
@@ -247,7 +247,7 @@ public class LegacyItemAdapter extends net.minecraft.world.item.Item implements 
     }
 
     @Override
-    public boolean onEntitySwing(ItemStack stack, net.minecraft.world.entity.LivingEntity entity, net.minecraft.world.InteractionHand hand) {
+    public boolean onEntitySwing(ItemStack stack, net.minecraft.world.entity.LivingEntity entity) { net.minecraft.world.InteractionHand hand = net.minecraft.world.InteractionHand.MAIN_HAND;
         return ItemCallbacks.entitySwing(legacy, stack, entity);
     }
 

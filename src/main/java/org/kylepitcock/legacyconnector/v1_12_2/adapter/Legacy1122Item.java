@@ -93,7 +93,7 @@ public class Legacy1122Item extends net.minecraft.world.item.Item {
     }
 
     @Override
-    public int getUseDuration(ItemStack stack, net.minecraft.world.entity.LivingEntity entity) {
+    public int getUseDuration(ItemStack stack) { net.minecraft.world.entity.LivingEntity entity = null; // shortcut: 1.20.1 does not pass the user
         int modern = super.getUseDuration(stack, entity);
         return cb().useDuration ? cb().useDuration(stack, modern) : modern;
     }
@@ -240,7 +240,7 @@ public class Legacy1122Item extends net.minecraft.world.item.Item {
 
     /** Forge's Item.onEntitySwing: NeoForge's swing hook calls it with the swinging entity; true cancels the swing. */
     @Override
-    public boolean onEntitySwing(ItemStack stack, net.minecraft.world.entity.LivingEntity entity, net.minecraft.world.InteractionHand hand) {
+    public boolean onEntitySwing(ItemStack stack, net.minecraft.world.entity.LivingEntity entity) { net.minecraft.world.InteractionHand hand = net.minecraft.world.InteractionHand.MAIN_HAND;
         return cb().swing && cb().entitySwing(stack, entity);
     }
 

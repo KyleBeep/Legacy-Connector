@@ -113,7 +113,7 @@ public final class CoremodClientSites {
         var buffers = mc.renderBuffers().bufferSource();
         RenderContext.beginWorld(pose, buffers, net.minecraft.client.renderer.LightTexture.FULL_BRIGHT, net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY);
         try {
-            CoremodSites.Client.SCREEN_OVERLAYS.fire(mc.getTimer().getGameTimeDeltaPartialTick(false));
+            CoremodSites.Client.SCREEN_OVERLAYS.fire(mc.getFrameTime());
         } catch (RuntimeException | LinkageError ex) {
             if (handFailures++ < 3) org.slf4j.LoggerFactory.getLogger("LegacyConnector/Coremods").warn("A coremod hook failed (screen overlays)", ex);
         } finally {

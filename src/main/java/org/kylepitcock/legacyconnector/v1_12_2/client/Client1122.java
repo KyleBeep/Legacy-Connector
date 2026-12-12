@@ -145,22 +145,22 @@ public final class Client1122 {
         modBus.addListener((net.minecraftforge.client.event.ModelEvent.RegisterAdditional e) -> {
             if (!present()) return;
             for (var model : org.kylepitcock.legacyconnector.v1_12_2.Assets1122.collidingItemModels().values()) {
-                e.register(net.minecraft.client.resources.model.ModelResourceLocation.standalone(model));
+                e.register((model));
             }
             for (var location : legacyconnector.v1_12_2.net.minecraftforge.client.model.ModelLoaderRegistry.mcc$requested()) {
-                e.register(net.minecraft.client.resources.model.ModelResourceLocation.standalone(location.mcc$modern()));
+                e.register((location.mcc$modern()));
             }
             // models an item registered beside its own (ModelBakery.registerItemVariants: Botania's gun and its clip)
             for (var model : legacyconnector.v1_12_2.net.minecraftforge.client.model.ModelLoader.mcc$allItemVariantModels().values()) {
-                e.register(net.minecraft.client.resources.model.ModelResourceLocation.standalone(model));
+                e.register((model));
             }
             // the models of block states beyond their metadata (their variants have no place in the modern blockstate file)
             for (var model : org.kylepitcock.legacyconnector.v1_12_2.Assets1122.stateModelIds()) {
-                e.register(net.minecraft.client.resources.model.ModelResourceLocation.standalone(model));
+                e.register((model));
             }
             // OBJ variants of blockstate files no block or item owns, which mods load as parts of models they draw (Techguns' grenade launcher drum)
             for (var model : org.kylepitcock.legacyconnector.v1_12_2.Assets1122.orphanModelIds()) {
-                e.register(net.minecraft.client.resources.model.ModelResourceLocation.standalone(model));
+                e.register((model));
             }
         });
         // screens, particles, key bindings, resource reloads
@@ -201,7 +201,7 @@ public final class Client1122 {
             RenderErrors1122.report("baking custom-loader models", e);
         }
         for (var binding : org.kylepitcock.legacyconnector.v1_12_2.Assets1122.collidingItemModels().entrySet()) {
-            var source = net.minecraft.client.resources.model.ModelResourceLocation.standalone(binding.getValue());
+            var source = (binding.getValue());
             var destination = new net.minecraft.client.resources.model.ModelResourceLocation(binding.getKey(), "inventory");
             var baked = event.getModels().get(source);
             if (baked != null) event.getModels().put(destination, baked);

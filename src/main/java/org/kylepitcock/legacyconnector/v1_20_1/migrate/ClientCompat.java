@@ -14,7 +14,7 @@ public final class ClientCompat {
     }
 
     public static float getDeltaFrameTime(Minecraft mc) {
-        return mc.getTimer().getRealtimeDeltaTicks();
+        return mc.getDeltaFrameTime();
     }
 
     public static float getPartialTick(Minecraft mc) {

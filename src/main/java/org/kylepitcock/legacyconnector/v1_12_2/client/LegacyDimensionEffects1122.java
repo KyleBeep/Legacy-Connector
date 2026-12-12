@@ -123,7 +123,7 @@ public final class LegacyDimensionEffects1122 extends DimensionSpecialEffects {
         WorldProvider p = provider();
         if (p == null || !overrides(p, "getFogColor", float.class, float.class)) return vanilla;
         try {
-            float partial = Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false);
+            float partial = Minecraft.getInstance().getFrameTime();
             var legacy = p.getFogColor(Minecraft.getInstance().level.getTimeOfDay(partial), partial);
             if (legacy != null) return vec(legacy);
         } catch (RuntimeException | LinkageError e) {

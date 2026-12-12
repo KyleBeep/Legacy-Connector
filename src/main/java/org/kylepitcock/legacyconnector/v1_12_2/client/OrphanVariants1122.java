@@ -38,7 +38,7 @@ public final class OrphanVariants1122 {
         // an OBJ variant: written with the generated assets and baked by the game as a standalone model (Assets1122.orphanModel)
         var generated = org.kylepitcock.legacyconnector.v1_12_2.Assets1122.orphanModel(location.toString());
         if (generated != null) {
-            var key = net.minecraft.client.resources.model.ModelResourceLocation.standalone(generated);
+            var key = (generated);
             var baking = CustomModels1122.baking();
             var modern = baking != null ? baking.get(key) : Minecraft.getInstance().getModelManager().getModel(key);
             if (modern != null && modern != Models1122.missingModern()) return Models1122.legacy(modern);

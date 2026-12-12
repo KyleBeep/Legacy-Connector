@@ -263,8 +263,8 @@ public class Legacy1122BlockEntity extends net.minecraft.world.level.block.entit
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.saveAdditional(tag, registries);
+    protected void saveAdditional(CompoundTag tag) {
+        super.saveAdditional(tag);
         TileEntity te = legacy;
         if (te != null) {
             // a throwing writeNBT (or a tag the chunk writer rejects) must neither fail the chunk save nor wipe the tile's data: save the last good copy
@@ -279,7 +279,7 @@ public class Legacy1122BlockEntity extends net.minecraft.world.level.block.entit
 
     /** What the client is told about this tile entity: the legacy update tag (its own idea of what the client needs). */
     @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+    public CompoundTag getUpdateTag() {
         CompoundTag tag = new CompoundTag();
         TileEntity te = legacy();
         if (te != null) {
@@ -318,8 +318,7 @@ public class Legacy1122BlockEntity extends net.minecraft.world.level.block.entit
     private static final java.util.concurrent.atomic.AtomicInteger DELIVERY_FAILURES = new java.util.concurrent.atomic.AtomicInteger();
 
     @Override
-    public void onDataPacket(net.minecraft.network.Connection net, net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket pkt,
-            HolderLookup.Provider registries) {
+    public void onDataPacket(net.minecraft.network.Connection net, net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket pkt) {
         CompoundTag tag = pkt.getTag();
         if (!tag.contains("mcc$type")) {
             super.onDataPacket(net, pkt, registries);
@@ -346,14 +345,14 @@ public class Legacy1122BlockEntity extends net.minecraft.world.level.block.entit
      * coordinates finds nothing: delivery waits until it can be found.
      */
     @Override
-    public void handleUpdateTag(CompoundTag tag, HolderLookup.Provider registries) {
+    public void handleUpdateTag(CompoundTag tag) {
         if (!tag.contains("legacy") || level == null) {
-            super.handleUpdateTag(tag, registries);
+            super.handleUpdateTag(tag);
             return;
         }
         if (legacy == null && pending == null) legacy();
         if (legacy == null) {
-            super.handleUpdateTag(tag, registries);
+            super.handleUpdateTag(tag);
             return;
         }
         deliverUpdateTag(tag.getCompound("legacy").copy(), 0);
@@ -375,8 +374,8 @@ public class Legacy1122BlockEntity extends net.minecraft.world.level.block.entit
     }
 
     @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.loadAdditional(tag, registries);
+    public void load(CompoundTag tag) {
+        super.load(tag);
         CompoundTag flat = tag.contains("legacy") ? null : flatLegacyTag(tag);
         if (tag.contains("legacy") || flat != null) {
             // a tag in the 1.12 shape (fields of the tile entity at the top level: /setblock ...{color:5}, /data merge, a structure template, an item's

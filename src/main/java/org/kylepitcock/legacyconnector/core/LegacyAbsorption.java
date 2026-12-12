@@ -22,7 +22,7 @@ public final class LegacyAbsorption {
             double needed = Math.max(0, amount - others);
             if (old == null ? needed > 0 : needed != old.amount()) {
                 attr.removeModifier(ID);
-                if (needed > 0) attr.addPermanentModifier(new AttributeModifier(ID, needed, AttributeModifier.Operation.ADD_VALUE));
+                if (needed > 0) attr.addPermanentModifier(new AttributeModifier(ID, needed, AttributeModifier.Operation.ADDITION));
             }
         }
         living.setAbsorptionAmount(Math.max(0, amount));

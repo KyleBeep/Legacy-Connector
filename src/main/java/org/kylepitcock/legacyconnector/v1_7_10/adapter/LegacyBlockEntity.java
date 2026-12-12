@@ -367,8 +367,8 @@ public class LegacyBlockEntity extends BlockEntity implements org.kylepitcock.le
     }
 
     @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.loadAdditional(tag, registries);
+    public void load(CompoundTag tag) {
+        super.load(tag);
         if (tag.contains("legacy")) {
             CompoundTag data = atThisPosition(tag.getCompound("legacy"));
             lastGood = data;
@@ -415,8 +415,8 @@ public class LegacyBlockEntity extends BlockEntity implements org.kylepitcock.le
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.saveAdditional(tag, registries);
+    protected void saveAdditional(CompoundTag tag) {
+        super.saveAdditional(tag);
         TileEntity te = legacy();
         if (te != null) {
             // a throwing writeToNBT (or a tag the chunk writer rejects) must neither fail the chunk save nor wipe the tile's data: save the last good copy
@@ -505,18 +505,18 @@ public class LegacyBlockEntity extends BlockEntity implements org.kylepitcock.le
     }
 
     @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+    public CompoundTag getUpdateTag() {
         CompoundTag tag = descriptionTag();
         return tag == null ? new CompoundTag() : tag;
     }
 
     @Override
-    public void onDataPacket(Connection net, ClientboundBlockEntityDataPacket pkt, HolderLookup.Provider registries) {
+    public void onDataPacket(Connection net, ClientboundBlockEntityDataPacket pkt) {
         deliver(pkt.getTag());
     }
 
     @Override
-    public void handleUpdateTag(CompoundTag tag, HolderLookup.Provider registries) {
+    public void handleUpdateTag(CompoundTag tag) {
         if (!tag.isEmpty()) deliver(tag);
     }
 

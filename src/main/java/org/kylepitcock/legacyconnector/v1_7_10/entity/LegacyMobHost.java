@@ -159,9 +159,9 @@ public class LegacyMobHost extends PathfinderMob implements LegacyLivingHost, IE
 
     /** Also called when the chunk unloads the entity (remove() is not): the bar must not outlive it. */
     @Override
-    public void onRemovedFromLevel() {
+    public void onRemovedFromWorld() {
         clearBossBar();
-        super.onRemovedFromLevel();
+        super.onRemovedFromWorld();
     }
 
     @Override
@@ -353,10 +353,10 @@ public class LegacyMobHost extends PathfinderMob implements LegacyLivingHost, IE
     }
 
     @Override
-    protected void dropCustomDeathLoot(ServerLevel level, DamageSource source, boolean recentlyHit) {
+    protected void dropCustomDeathLoot(DamageSource source, int looting, boolean recentlyHit) { ServerLevel level = (ServerLevel) level();
         EntityLivingBase l = living();
         if (l == null) {
-            super.dropCustomDeathLoot(level, source, recentlyHit);
+            super.dropCustomDeathLoot(source, looting, recentlyHit);
             return;
         }
         dropLevel = level;
@@ -372,11 +372,11 @@ public class LegacyMobHost extends PathfinderMob implements LegacyLivingHost, IE
 
     @Override
     public void mcc$superDropEquipment() {
-        if (dropLevel != null) super.dropCustomDeathLoot(dropLevel, dropSource, dropRecentlyHit);
+        if (dropLevel != null) super.dropCustomDeathLoot(dropSource, looting, dropRecentlyHit);
     }
 
     @Override
-    protected int getBaseExperienceReward() {
+    public int getExperienceReward() {
         return legacy instanceof EntityLiving l ? l.mcc$experience() : super.getBaseExperienceReward();
     }
 
@@ -494,10 +494,10 @@ public class LegacyMobHost extends PathfinderMob implements LegacyLivingHost, IE
     }
 
     @Override
-    public void lerpTo(double x, double y, double z, float yaw, float pitch, int steps) {
+    public void lerpTo(double x, double y, double z, float yaw, float pitch, int steps, boolean teleport) {
         // the legacy method records the target for mobs that walk there themselves and, unless overridden, comes back as mcc$superLerpTo
         if (legacy != null) legacy.setPositionAndRotation2(x, y + legacy.mcc$yShift(), z, yaw, pitch, steps);
-        else super.lerpTo(x, y, z, yaw, pitch, steps);
+        else super.lerpTo(x, y, z, yaw, pitch, steps, teleport);
     }
 
     /**
@@ -512,7 +512,7 @@ public class LegacyMobHost extends PathfinderMob implements LegacyLivingHost, IE
 
     @Override
     public void mcc$superLerpTo(double x, double y, double z, float yaw, float pitch, int steps) {
-        super.lerpTo(x, y, z, yaw, pitch, steps);
+        super.lerpTo(x, y, z, yaw, pitch, steps, teleport);
     }
 
     @Override
@@ -774,7 +774,7 @@ public class LegacyMobHost extends PathfinderMob implements LegacyLivingHost, IE
     }
 
     @Override
-    protected EntityDimensions getDefaultDimensions(Pose pose) {
+    public EntityDimensions getDimensions(Pose pose) {
         return width > 0 ? EntityDimensions.scalable(width, height) : super.getDefaultDimensions(pose);
     }
 

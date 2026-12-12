@@ -162,7 +162,7 @@ public final class CraftingStations {
                 TileEntity te = block.createTileEntity(null, meta);
                 if (te == null || !served.computeIfAbsent(te.getClass(), CraftingStations::hasCraftingContainer)) continue;
                 net.minecraft.world.item.ItemStack modern = s.mcc$modern();
-                if (modern.isEmpty() || out.stream().anyMatch(o -> net.minecraft.world.item.ItemStack.isSameItemSameComponents(o, modern))) continue;
+                if (modern.isEmpty() || out.stream().anyMatch(o -> net.minecraft.world.item.ItemStack.isSameItemSameTags(o, modern))) continue;
                 out.add(modern.copyWithCount(1));
             } catch (RuntimeException | LinkageError e) {
                 // a block that needs a world to build its tile entity

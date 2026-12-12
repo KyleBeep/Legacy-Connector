@@ -84,7 +84,7 @@ public class LegacyBlockItemAdapter extends BlockItem implements LegacyItemHolde
     }
 
     @Override
-    public int getUseDuration(ItemStack stack, LivingEntity entity) {
+    public int getUseDuration(ItemStack stack) { net.minecraft.world.entity.LivingEntity entity = null; // shortcut: 1.20.1 does not pass the user
         return ItemCallbacks.useDuration(legacy, stack);
     }
 

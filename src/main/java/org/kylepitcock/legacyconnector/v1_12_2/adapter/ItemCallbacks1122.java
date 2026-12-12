@@ -390,7 +390,7 @@ final class ItemCallbacks1122 {
             return legacy.shouldCauseBlockBreakReset(Stacks1122.fromModern(oldStack), Stacks1122.fromModern(newStack));
         } catch (RuntimeException | LinkageError e) {
             failure("shouldCauseBlockBreakReset", e);
-            return !net.minecraft.world.item.ItemStack.isSameItemSameComponents(oldStack, newStack);
+            return !net.minecraft.world.item.ItemStack.isSameItemSameTags(oldStack, newStack);
         }
     }
 

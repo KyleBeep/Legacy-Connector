@@ -121,7 +121,7 @@ final class ProblemsClient {
     private static void onBaked(ModelEvent.BakingCompleted event) {
         try {
             Map<ModelResourceLocation, BakedModel> models = event.getModels();
-            BakedModel missing = models.get(ModelBakery.MISSING_MODEL_VARIANT);
+            BakedModel missing = models.get(net.minecraft.client.resources.model.ModelBakery.MISSING_MODEL_LOCATION);
             long t0 = System.nanoTime();
             scanModels(models, missing);
             scanBlocks(models, missing);

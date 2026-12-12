@@ -29,8 +29,8 @@ public final class SpriteRegion1122 extends net.minecraft.client.renderer.textur
     @Override public float getU1() { return source.getMaxU(); }
     @Override public float getV0() { return source.getMinV(); }
     @Override public float getV1() { return source.getMaxV(); }
-    @Override public float getU(float u) { return source.getInterpolatedU(u * 16.0f); }
-    @Override public float getV(float v) { return source.getInterpolatedV(v * 16.0f); }
+    @Override public float getU(double u) { return source.getInterpolatedU(u * 16.0f); }
+    @Override public float getV(double v) { return source.getInterpolatedV(v * 16.0f); }
     @Override public float getUOffset(float u) { return source.getUnInterpolatedU(u) / 16.0f; }
     @Override public float getVOffset(float v) { return source.getUnInterpolatedV(v) / 16.0f; }
 

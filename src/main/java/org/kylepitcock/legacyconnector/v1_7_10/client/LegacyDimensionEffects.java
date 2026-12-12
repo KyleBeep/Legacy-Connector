@@ -133,7 +133,7 @@ public final class LegacyDimensionEffects extends DimensionSpecialEffects {
         // asked every frame: the reflective override check is cached and a provider whose fog colour failed is not asked again (an exception per frame)
         if (p == null || FAILED.contains(p.getClass().getName() + ":getFogColor") || !overridesCached(p, "getFogColor", float.class, float.class)) return fogColor.multiply(brightness * 0.94F + 0.06F, brightness * 0.94F + 0.06F, brightness * 0.91F + 0.09F);
         try {
-            float partial = Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false);
+            float partial = Minecraft.getInstance().getFrameTime();
             var legacy = p.getFogColor(Minecraft.getInstance().level.getTimeOfDay(partial), partial);
             if (legacy != null) return new Vec3(legacy.xCoord, legacy.yCoord, legacy.zCoord);
         } catch (RuntimeException | LinkageError e) {

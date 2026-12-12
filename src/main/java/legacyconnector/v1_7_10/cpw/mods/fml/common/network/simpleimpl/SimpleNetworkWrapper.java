@@ -67,12 +67,12 @@ public class SimpleNetworkWrapper {
 
         @Override
         public void mcc$send(net.minecraft.server.level.ServerPlayer player) {
-            net.minecraftforge.network.PacketDistributor.sendToPlayer(player, payload);
+            org.kylepitcock.legacyconnector.forge.compat.network.PacketDistributor.sendToPlayer(player, payload);
         }
 
         @Override
         public void mcc$sendToServer() {
-            net.minecraftforge.network.PacketDistributor.sendToServer(payload);
+            org.kylepitcock.legacyconnector.forge.compat.network.PacketDistributor.sendToServer(payload);
         }
     }
 }

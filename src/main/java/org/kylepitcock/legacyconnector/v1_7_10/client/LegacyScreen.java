@@ -46,7 +46,7 @@ public class LegacyScreen extends Screen implements ScreenGuard.Host {
     }
 
     @Override
-    public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+    public void renderBackground(GuiGraphics graphics) { int mouseX = 0, mouseY = 0; float partialTick = 0;
         // legacy drawScreen draws its own background (drawDefaultBackground)
     }
 
@@ -74,7 +74,7 @@ public class LegacyScreen extends Screen implements ScreenGuard.Host {
     }
 
     @Override
-    public boolean mouseScrolled(double x, double y, double scrollX, double scrollY) {
+    public boolean mouseScrolled(double x, double y, double scrollY) { double scrollX = 0; // shortcut: 1.20.1 has no horizontal scroll
         if (!failed) failed = !ScreenGuard.run(this, () -> legacy.mcc$mouseScrolled((int) x, (int) y, scrollY));
         return true;
     }

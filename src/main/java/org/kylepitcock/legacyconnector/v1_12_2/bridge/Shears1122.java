@@ -32,7 +32,7 @@ public final class Shears1122 {
             var view = Stacks1122.view(held);
             if (!shearable.isShearable(view, world, pos)) return;
             var enchants = level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
-            int fortune = EnchantmentHelper.getItemEnchantmentLevel(enchants.getOrThrow(Enchantments.FORTUNE), held);
+            int fortune = EnchantmentHelper.getItemEnchantmentLevel(enchants.getOrThrow(Enchantments.BLOCK_FORTUNE), held);
             var drops = shearable.onSheared(view, world, pos, fortune);
             if (drops != null) {
                 for (var drop : drops) {

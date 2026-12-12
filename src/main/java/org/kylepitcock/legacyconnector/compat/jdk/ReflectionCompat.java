@@ -165,7 +165,7 @@ public final class ReflectionCompat {
 
     private static net.minecraft.resources.ResourceKey<?> registryKey(Class<?> registryType, net.minecraft.resources.ResourceLocation id) {
         if (registryType == net.minecraft.world.level.storage.loot.LootTable.class)
-            return net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.LOOT_TABLE, id);
+            return (id);
         return null;
     }
 

@@ -84,8 +84,7 @@ public class LegacyChunkGenerator1122 extends ChunkGenerator {
     }
 
     @Override
-    protected MapCodec<? extends ChunkGenerator> codec() {
-        return CODEC;
+    protected com.mojang.serialization.Codec<? extends ChunkGenerator> codec() { return CODEC.codec();
     }
 
     /** The mod's chunk generator (created once, from the provider of the dimension's level). */
@@ -114,7 +113,7 @@ public class LegacyChunkGenerator1122 extends ChunkGenerator {
     }
 
     @Override
-    public CompletableFuture<ChunkAccess> fillFromNoise(Blender blender, RandomState random, StructureManager structures, ChunkAccess chunk) {
+    public CompletableFuture<ChunkAccess> fillFromNoise(java.util.concurrent.Executor executor, Blender blender, RandomState random, StructureManager structures, ChunkAccess chunk) {
         return CompletableFuture.supplyAsync(() -> {
             IChunkGenerator generator = legacy();
             if (generator == null) return chunk;

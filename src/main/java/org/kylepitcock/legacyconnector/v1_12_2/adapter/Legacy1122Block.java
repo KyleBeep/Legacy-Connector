@@ -667,7 +667,7 @@ public class Legacy1122Block extends net.minecraft.world.level.block.Block imple
 
     /** IGrowable blocks (crops, saplings): bone meal asks and grows them through the legacy code. */
     @Override
-    public boolean isValidBonemealTarget(LevelReader level, BlockPos pos, BlockState state) {
+    public boolean isValidBonemealTarget(LevelReader level, BlockPos pos, BlockState state, boolean isClient) {
         if (!(legacy instanceof legacyconnector.v1_12_2.net.minecraft.block.IGrowable g) || !(level instanceof Level l)) return false;
         try {
             return g.canGrow(world(l), pos(pos), state(state), l.isClientSide);
@@ -1068,7 +1068,7 @@ public class Legacy1122Block extends net.minecraft.world.level.block.Block imple
         boolean silk = false;
         if (tool != null && !tool.isEmpty()) {
             var enchants = level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
-            fortune = EnchantmentHelper.getItemEnchantmentLevel(enchants.getOrThrow(Enchantments.FORTUNE), tool);
+            fortune = EnchantmentHelper.getItemEnchantmentLevel(enchants.getOrThrow(Enchantments.BLOCK_FORTUNE), tool);
             silk = EnchantmentHelper.getItemEnchantmentLevel(enchants.getOrThrow(Enchantments.SILK_TOUCH), tool) > 0;
         }
         final int fortuneLevel = fortune;
@@ -1127,13 +1127,13 @@ public class Legacy1122Block extends net.minecraft.world.level.block.Block imple
     }
 
     @Override
-    public net.minecraft.world.item.ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state) {
+    public net.minecraft.world.item.ItemStack getCloneItemStack(net.minecraft.world.level.BlockGetter level, BlockPos pos, BlockState state) {
         return cloneItemStack(level, pos, state, null, null);
     }
 
     /** Forge's pick-block with the player and the hit, which mods read (IC2 Classic's cables check whether the player sneaks). */
     @Override
-    public net.minecraft.world.item.ItemStack getCloneItemStack(BlockState state, net.minecraft.world.phys.HitResult target, LevelReader level,
+    public net.minecraft.world.item.ItemStack getCloneItemStack(BlockState state, net.minecraft.world.phys.HitResult target, net.minecraft.world.level.BlockGetter level,
             BlockPos pos, Player player) {
         return cloneItemStack(level, pos, state, target, player);
     }
@@ -1298,7 +1298,7 @@ public class Legacy1122Block extends net.minecraft.world.level.block.Block imple
             int fortune = 0;
             if (tool != null && !tool.isEmpty() && level instanceof Level l) {
                 var enchants = l.registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
-                fortune = EnchantmentHelper.getItemEnchantmentLevel(enchants.getOrThrow(Enchantments.FORTUNE), tool);
+                fortune = EnchantmentHelper.getItemEnchantmentLevel(enchants.getOrThrow(Enchantments.BLOCK_FORTUNE), tool);
             }
             return Math.max(0, legacy.getExpDrop(state(state), WorldBridge1122.access(level), pos(pos), fortune));
         } catch (RuntimeException | LinkageError e) {

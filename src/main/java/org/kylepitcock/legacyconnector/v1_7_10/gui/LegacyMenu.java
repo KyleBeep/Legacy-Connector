@@ -136,7 +136,7 @@ public class LegacyMenu extends AbstractContainerMenu {
         var replacement = cursor ? getCarried() : player.getInventory().getItem(button);
         var book = slot.getItem();
         if (replacement.isEmpty() || replacement.getCount() > slot.getMaxStackSize(replacement) || !slot.mayPlace(replacement)
-                || cursor && net.minecraft.world.item.ItemStack.isSameItemSameComponents(book, replacement)) return false;
+                || cursor && net.minecraft.world.item.ItemStack.isSameItemSameTags(book, replacement)) return false;
 
         // Finish the outgoing recipe before inserting an item that can replace the table's recipe.
         var taken = slot.safeTake(book.getCount(), Integer.MAX_VALUE, player);

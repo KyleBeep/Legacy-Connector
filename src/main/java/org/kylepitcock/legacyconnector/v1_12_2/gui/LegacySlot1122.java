@@ -76,7 +76,7 @@ public final class LegacySlot1122 extends Slot {
     }
 
     @Override
-    public void setByPlayer(net.minecraft.world.item.ItemStack stack, net.minecraft.world.item.ItemStack previous) {
+    public void setByPlayer(net.minecraft.world.item.ItemStack stack) { net.minecraft.world.item.ItemStack previous = getItem();
         set(stack);
     }
 

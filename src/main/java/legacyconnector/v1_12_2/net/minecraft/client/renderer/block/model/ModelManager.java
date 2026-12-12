@@ -28,7 +28,7 @@ public class ModelManager {
         if (missing == null) {
             // during the first bake (ModelBakeEvent) the manager has none yet: the one being baked stands in (Extra Utilities 2 compares models with it)
             var baking = org.kylepitcock.legacyconnector.v1_12_2.client.CustomModels1122.baking();
-            if (baking != null) missing = baking.get(net.minecraft.client.resources.model.ModelBakery.MISSING_MODEL_VARIANT);
+            if (baking != null) missing = baking.get(net.minecraft.client.resources.model.ModelBakery.MISSING_MODEL_LOCATION);
         }
         return Models1122.legacy(missing);
     }

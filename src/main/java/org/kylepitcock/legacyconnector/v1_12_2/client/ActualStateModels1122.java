@@ -52,7 +52,7 @@ final class ActualStateModels1122 {
      */
     static void wrap(Map<ModelResourceLocation, BakedModel> models, Map<IBlockState, BakedModel> put) {
         Map<IBlockState, ModelResourceLocation> own = Models1122.stateLocations();
-        BakedModel missing = models.get(ModelBakery.MISSING_MODEL_VARIANT);
+        BakedModel missing = models.get(net.minecraft.client.resources.model.ModelBakery.MISSING_MODEL_LOCATION);
         Class<?> S = IBlockState.class, A = legacyconnector.v1_12_2.net.minecraft.world.IBlockAccess.class,
                 P = legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos.class;
         int wrapped = 0;

@@ -55,14 +55,13 @@ public class LegacyEndChunkGenerator extends NoiseBasedChunkGenerator {
     }
 
     @Override
-    protected MapCodec<? extends ChunkGenerator> codec() {
-        return CODEC;
+    protected com.mojang.serialization.Codec<? extends ChunkGenerator> codec() { return CODEC.codec();
     }
 
     @Override
-    public CompletableFuture<ChunkAccess> fillFromNoise(Blender blender, RandomState random, StructureManager structures, ChunkAccess chunk) {
-        if (central(chunk)) return legacy.fillFromNoise(blender, random, structures, chunk);
-        return super.fillFromNoise(blender, random, structures, chunk).thenApply(done -> legacy.fill(done, true));
+    public CompletableFuture<ChunkAccess> fillFromNoise(java.util.concurrent.Executor executor, Blender blender, RandomState random, StructureManager structures, ChunkAccess chunk) {
+        if (central(chunk)) return legacy.fillFromNoise(executor, blender, random, structures, chunk);
+        return super.fillFromNoise(executor, blender, random, structures, chunk).thenApply(done -> legacy.fill(done, true));
     }
 
     @Override

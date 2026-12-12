@@ -51,8 +51,7 @@ public class LegacyBiomeSource1122 extends BiomeSource {
     }
 
     @Override
-    protected MapCodec<? extends BiomeSource> codec() {
-        return CODEC;
+    protected com.mojang.serialization.Codec<? extends BiomeSource> codec() { return CODEC.codec();
     }
 
     @Override

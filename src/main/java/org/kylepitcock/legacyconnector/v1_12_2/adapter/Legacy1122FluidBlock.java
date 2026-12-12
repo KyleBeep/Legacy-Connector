@@ -105,7 +105,7 @@ public class Legacy1122FluidBlock extends Legacy1122Block implements BucketPicku
 
     /** An empty bucket on a source: the legacy block is drained (its own {@code drain}) and the bucket of its fluid is returned. */
     @Override
-    public ItemStack pickupBlock(Player player, LevelAccessor level, BlockPos pos, BlockState state) {
+    public ItemStack pickupBlock(LevelAccessor level, BlockPos pos, BlockState state) {
         Fluid own = mcc$fluid();
         if (own == null || shared || !(level instanceof Level real) || !state.getFluidState().isSource()) return ItemStack.EMPTY;
         try {

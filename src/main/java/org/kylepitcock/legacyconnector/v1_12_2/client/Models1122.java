@@ -170,7 +170,7 @@ public final class Models1122 {
         BakedModel missing = Minecraft.getInstance().getModelManager().getMissingModel();
         if (missing == null) {
             var baking = CustomModels1122.baking();
-            if (baking != null) missing = baking.get(net.minecraft.client.resources.model.ModelBakery.MISSING_MODEL_VARIANT);
+            if (baking != null) missing = baking.get(net.minecraft.client.resources.model.ModelBakery.MISSING_MODEL_LOCATION);
         }
         return missing;
     }
@@ -270,7 +270,7 @@ public final class Models1122 {
                     var own = StatesBridge1122.metaHolds(e.getKey()) ? null : org.kylepitcock.legacyconnector.v1_12_2.Assets1122.stateModel(name);
                     if (own != null) {
                         // a state beyond the metadata with a model of its own (see Assets1122.stateModel)
-                        var target = net.minecraft.client.resources.model.ModelResourceLocation.standalone(own);
+                        var target = (own);
                         map.put(name, new ArrayList<>(List.of(target)));
                         byState.put(e.getKey(), target);
                         continue;
@@ -305,7 +305,7 @@ public final class Models1122 {
         }
         // models an item registered beside its own: found under their inventory location, baked as standalone models
         for (var e : legacyconnector.v1_12_2.net.minecraftforge.client.model.ModelLoader.mcc$allItemVariantModels().entrySet()) {
-            map.putIfAbsent(e.getKey().contains("#") ? e.getKey() : e.getKey() + "#inventory", new ArrayList<>(List.of(net.minecraft.client.resources.model.ModelResourceLocation.standalone(e.getValue()))));
+            map.putIfAbsent(e.getKey().contains("#") ? e.getKey() : e.getKey() + "#inventory", new ArrayList<>(List.of((e.getValue()))));
         }
         return new LocationIndex(map, byState, originals);
     }

@@ -16,7 +16,7 @@ public class ItemMap extends ItemMapBase {
         var m = org.kylepitcock.legacyconnector.v1_12_2.bridge.Stacks1122.toModernLive(stack);
         if (m.isEmpty() || m.get(net.minecraft.core.component.DataComponents.MAP_ID) == null) {
             m = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.FILLED_MAP);
-            m.set(net.minecraft.core.component.DataComponents.MAP_ID, new net.minecraft.world.level.saveddata.maps.MapId(stack.getMetadata()));
+            m.set(net.minecraft.core.component.DataComponents.MAP_ID, new Integer(stack.getMetadata()));
         }
         return m;
     }
@@ -33,7 +33,7 @@ public class ItemMap extends ItemMapBase {
     public static MapData loadMapData(int mapId, World worldIn) {
         var level = worldIn == null ? null : worldIn.mcc$level();
         if (level == null) return null;
-        var id = new net.minecraft.world.level.saveddata.maps.MapId(mapId);
+        var id = new Integer(mapId);
         var data = net.minecraft.world.item.MapItem.getSavedData(id, level);
         return data == null ? null : MapData.mcc$of(id.key(), data);
     }
@@ -59,7 +59,7 @@ public class ItemMap extends ItemMapBase {
     public void updateMapData(World worldIn, legacyconnector.v1_12_2.net.minecraft.entity.Entity viewer, MapData data) {
         var level = worldIn == null ? null : worldIn.mcc$level();
         if (level == null || viewer == null || viewer.mcc$entity == null || data == null) return;
-        var modern = net.minecraft.world.item.MapItem.getSavedData(new net.minecraft.world.level.saveddata.maps.MapId(mcc$idOf(data)), level);
+        var modern = net.minecraft.world.item.MapItem.getSavedData(new Integer(mcc$idOf(data)), level);
         if (modern != null) ((net.minecraft.world.item.MapItem) net.minecraft.world.item.Items.FILLED_MAP).update(level, viewer.mcc$entity, modern);
     }
 
