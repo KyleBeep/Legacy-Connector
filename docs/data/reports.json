@@ -2465,6 +2465,20 @@
    "date": "2026-12-12",
    "open": true,
    "awaiting_retest": true
+  },
+  {
+   "issue": 520,
+   "mod": "Aquatic Abyss",
+   "reported_as": "Aquatic Abyss 1.1.1 (1.7.10)",
+   "mc": "1.7.10",
+   "status": "partial",
+   "basis": "form",
+   "details": "1.) Mobs from this spawn don't seem to naturally spawn within the ocean biomes, but work fine when spawned using spawn eggs. 2.) 1.7.10 Did not have water-logging in the same way that 1.13 update implemented, which means that even though the seaweed from this mod appears to be generating in the oceans, it either renders strangely with the water OR immediately breaks, causing a lot of drops to flo…",
+   "lc": "0fc7633",
+   "neoforge": "21.1.268",
+   "link": "https://www.curseforge.com/minecraft/mc-mods/aquatic-abyss/download/2246032",
+   "date": "2026-12-12",
+   "open": true
   }
  ]
 }
