@@ -961,14 +961,14 @@
    "mod": "Candy World",
    "reported_as": "Candy World 1.1.5 (1.12.2)",
    "mc": "1.12.2",
-   "status": "partial",
+   "status": "works",
    "basis": "label",
    "details": "gummy bear and gummy mouse dont spawn in the gummy swamp they should spawn on gummy blocks ill send pictures of the original spawning them based on testing i suspect the clear gummy block layer that spawns on the surface of this biome that isn't obtainable without silk touch i suspect it may be considered the spawning block cookie ore doesn't spawn in the overworld liquid candy acts like water in…",
    "lc": "",
    "neoforge": "21.1.266",
    "link": "https://www.curseforge.com/minecraft/mc-mods/candy-world",
-   "date": "2026-12-11",
-   "open": true,
+   "date": "2026-12-12",
+   "open": false,
    "awaiting_retest": true
   },
   {
