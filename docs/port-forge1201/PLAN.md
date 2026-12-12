@@ -50,6 +50,17 @@ Cada fase termina con algo comprobable; no se pasa a la siguiente sin él.
 
 **Listo cuando:** un mod 1.12.2 pequeño enlaza todas sus referencias offline.
 
+**Resultado (2026-12-12):** hecho. `LegacyRemapper` mueve toda clase de Minecraft/Forge 1.12.2 bajo el prefijo del shim
+(`legacyconnector/v1_12_2/...`), así que un mod traducido enlaza contra el shim y no contra Minecraft moderno: el destino de los
+nombres no cambia con Forge. ElevatorMod 1.12.2-1.4.2 (`./gradlew checkLegacyMod -PlegacyJar=...`): 21 clases, 0 sin resolver, 0
+referencias directas a miembros de Minecraft moderno en el jar traducido (285 referencias en total).
+`checkLegacyMod` usa por ahora el índice del shim del build NeoForge base (`.port-cache/`), hasta que el shim compile en Forge.
+
+Pendiente para fases siguientes: SRG solo afecta a lo que toca Minecraft moderno directamente. El shim lo reofusca ModDevGradle al
+empaquetar; las clases que el loader genera en tiempo de ejecución (synth) y algunos transforms de compat usan nombres Mojang y en
+producción necesitarán una pasada Mojang -> SRG (`Forge1201SourceOfficialMappingIndex.findMethodsByOfficialIdentity` ya da la
+búsqueda por clase+descriptor). Medirlo con mods más grandes antes de implementarlo.
+
 ### Fase 3: shim 1.12.2 en servidor
 - Portar `legacyconnector/v1_12_2` y `org/.../v1_12_2` (≈2.500 archivos): registros, bloques, objetos (NBT), tile entities, capabilities, red, recetas como data packs.
 - Portar los mixins que hagan falta.

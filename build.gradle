@@ -72,6 +72,21 @@ tasks.matching { it.name.startsWith('run') || (it.name.startsWith('prepare') && 
     dependsOn ':loader:jar'
 }
 
+// Offline link check of legacy jars: ./gradlew checkLegacyMod -PlegacyJar=a.jar,b.jar
+// shortcut: links against the shim index of the NeoForge baseline build (.port-cache/, copied by hand; class names are the same), until the
+// shim compiles on Forge and generateShimIndex comes back.
+tasks.register('checkLegacyMod', JavaExec) {
+    dependsOn ':loader:classes'
+    classpath = project(':loader').sourceSets.test.runtimeClasspath // the loader's runtime plus the FML jars it only compiles against
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(17) }
+    mainClass = 'org.kylepitcock.legacyconnector.loader.tools.CheckJar'
+    if (project.findProperty('checkJson')) systemProperty 'legacyconnector.check.json', project.findProperty('checkJson').toString()
+    if (project.findProperty('keepDir')) systemProperty 'legacyconnector.check.keep', project.findProperty('keepDir').toString()
+    maxHeapSize = '3g'
+    def shimIndex = project.findProperty('shimIndex') ?: file('.port-cache/shim-index-neoforge-baseline.txt').absolutePath
+    argumentProviders.add({ [shimIndex.toString()] + (project.findProperty('legacyJar') ?: '').toString().split(',').findAll { it } } as CommandLineArgumentProvider)
+}
+
 var generateModMetadata = tasks.register("generateModMetadata", ProcessResources) {
     var replaceProperties = [minecraft_version_range: minecraft_version_range,
                              forge_version_range    : forge_version_range,
