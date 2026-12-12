@@ -111,11 +111,10 @@ public class ThreadDownloadImageData extends SimpleTexture {
         String name = url.substring(url.lastIndexOf('/') + 1);
         if (name.toLowerCase(java.util.Locale.ROOT).endsWith(".png")) name = name.substring(0, name.length() - 4);
         try {
-            var profile = net.minecraft.world.level.block.entity.SkullBlockEntity.fetchGameProfile(name)
-                    .get(30, java.util.concurrent.TimeUnit.SECONDS).orElse(null);
+            var profile = lookupProfile(name);
             if (profile == null) return null;
-            var textures = net.minecraft.client.Minecraft.getInstance().getMinecraftSessionService().getTextures(profile);
-            var texture = skin ? textures.skin() : textures.cape();
+            var textures = net.minecraft.client.Minecraft.getInstance().getMinecraftSessionService().getTextures(profile, false);
+            var texture = textures.get(skin ? com.mojang.authlib.minecraft.MinecraftProfileTexture.Type.SKIN : com.mojang.authlib.minecraft.MinecraftProfileTexture.Type.CAPE);
             return texture == null ? null : texture.getUrl();
         } catch (Exception | LinkageError e) {
             logger.warn("Couldn't look up the {} of {}: {}", skin ? "skin" : "cape", name, e.toString());
@@ -161,5 +160,13 @@ public class ThreadDownloadImageData extends SimpleTexture {
         } finally {
             if (connection != null) connection.disconnect();
         }
+    }
+
+    /** The profile of a player name, looked up through the skull profile cache (1.20.1 has no fetchGameProfile). */
+    private static com.mojang.authlib.GameProfile lookupProfile(String name) throws Exception {
+        var found = new java.util.concurrent.CompletableFuture<com.mojang.authlib.GameProfile>();
+        net.minecraft.world.level.block.entity.SkullBlockEntity.updateGameprofile(new com.mojang.authlib.GameProfile(null, name), found::complete);
+        var profile = found.get(30, java.util.concurrent.TimeUnit.SECONDS);
+        return profile == null || profile.getId() == null ? null : profile;
     }
 }

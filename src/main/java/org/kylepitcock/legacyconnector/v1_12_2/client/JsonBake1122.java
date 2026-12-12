@@ -20,6 +20,7 @@ import net.minecraft.resources.ResourceLocation;
  * baked model of that location has the textures of its json, so this bakes the json again, through the vanilla baking code, with the getter.
  */
 public final class JsonBake1122 {
+    private static final net.minecraft.resources.ResourceLocation BAKE_LOCATION = new net.minecraft.resources.ResourceLocation("legacyconnector", "json_bake");
     private JsonBake1122() {}
 
     /** The model at a modern model location baked with the mod's sprites, or null when it is no plain json model. */
@@ -116,8 +117,8 @@ public final class JsonBake1122 {
                     });
             var baked = model.getRootModel() == net.minecraft.client.resources.model.ModelBakery.GENERATION_MARKER
                     ? new net.minecraft.client.renderer.block.model.ItemModelGenerator().generateBlockModel(sprites, model)
-                            .bake(baker, model, sprites, rotation, false)
-                    : model.bake(baker, sprites, rotation);
+                            .bake(baker, model, sprites, rotation, BAKE_LOCATION, false)
+                    : model.bake(baker, sprites, rotation, BAKE_LOCATION);
             return baked == null ? null : Models1122.legacy(baked);
         } catch (RuntimeException | LinkageError e) {
             RenderErrors1122.report("baking the json model " + location + " with a mod's textures", e);

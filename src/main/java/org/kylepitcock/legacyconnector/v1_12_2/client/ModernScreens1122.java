@@ -30,10 +30,10 @@ public final class ModernScreens1122 {
         try {
             if (screen instanceof TitleScreen) return new MainMenuView(screen);
             if (screen instanceof net.minecraft.client.gui.screens.PauseScreen) return new PauseView(screen);
-            if (screen instanceof net.minecraft.client.gui.screens.options.controls.ControlsScreen cs) return new ControlsView(cs);
+            if (screen instanceof net.minecraft.client.gui.screens.controls.ControlsScreen cs) return new ControlsView(cs);
             if (screen instanceof net.minecraft.client.gui.screens.worldselection.SelectWorldScreen ws) return new WorldSelectionView(ws);
             if (screen instanceof net.minecraft.client.gui.screens.worldselection.CreateWorldScreen) return new CreateWorldView(screen);
-            if (screen instanceof net.minecraft.client.gui.screens.options.SoundOptionsScreen) return new SoundOptionsView(screen);
+            if (screen instanceof net.minecraft.client.gui.screens.SoundOptionsScreen) return new SoundOptionsView(screen);
             if (screen instanceof net.minecraft.client.gui.screens.ChatScreen) return new ChatView(screen);
             if (screen instanceof CreativeModeInventoryScreen cs) return new CreativeView(cs);
             if (screen instanceof InventoryScreen is) return new InventoryView(is);
@@ -211,9 +211,9 @@ public final class ModernScreens1122 {
                     instanceof net.minecraft.client.gui.screens.worldselection.WorldSelectionList list)) return;
             int itemHeight = Fields1122.getInt(net.minecraft.client.gui.components.AbstractSelectionList.class, list, "itemHeight");
             var legacy = mcc$selectionList();
-            if (legacy == null || legacy.top != list.getY() || legacy.bottom != list.getBottom() || legacy.width != s.width) {
+            if (legacy == null || legacy.top != list.getTop() || legacy.bottom != list.getBottom() || legacy.width != s.width) {
                 legacy = legacyconnector.v1_12_2.net.minecraft.client.gui.GuiListWorldSelection.mcc$mirror(this, Minecraft.getMinecraft(), s.width, s.height,
-                        list.getY(), list.getBottom(), itemHeight > 0 ? itemHeight : 36);
+                        list.getTop(), list.getBottom(), itemHeight > 0 ? itemHeight : 36);
                 mcc$setSelectionList(legacy);
             }
             java.util.List<legacyconnector.v1_12_2.net.minecraft.world.storage.WorldSummary> worlds = new java.util.ArrayList<>();
@@ -237,7 +237,7 @@ public final class ModernScreens1122 {
             data.setString("LevelName", s.getLevelName());
             data.setLong("LastPlayed", s.getLastPlayed());
             data.setBoolean("hardcore", s.isHardcore());
-            data.setBoolean("allowCommands", s.hasCommands());
+            data.setBoolean("allowCommands", s.hasCheats());
             return new legacyconnector.v1_12_2.net.minecraft.world.storage.WorldSummary(new legacyconnector.v1_12_2.net.minecraft.world.storage.WorldInfo(data),
                     s.getLevelId(), s.getLevelName(), 0L, s.requiresManualConversion());
         }
@@ -264,7 +264,7 @@ public final class ModernScreens1122 {
             if (s == null) return;
             setGuiSize(s.width, s.height);
             if (parentScreen == null) {
-                Object last = Fields1122.get(net.minecraft.client.gui.screens.options.OptionsSubScreen.class, s, "lastScreen");
+                Object last = Fields1122.get(net.minecraft.client.gui.screens.OptionsSubScreen.class, s, "lastScreen");
                 if (last instanceof Screen ls) parentScreen = ScreenEvents1122.legacyOf(ls);
             }
         }

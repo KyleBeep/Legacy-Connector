@@ -163,10 +163,9 @@ public abstract class AbstractClientPlayer extends EntityPlayer implements SkinM
 
         private void mcc$fetch() {
             try {
-                var profile = net.minecraft.world.level.block.entity.SkullBlockEntity.fetchGameProfile(name)
-                        .get(30, java.util.concurrent.TimeUnit.SECONDS).orElse(null);
+                var profile = lookupProfile(name);
                 if (profile == null) return;
-                var skin = net.minecraft.client.Minecraft.getInstance().getMinecraftSessionService().getTextures(profile).skin();
+                var skin = net.minecraft.client.Minecraft.getInstance().getMinecraftSessionService().getTextures(profile, false).get(com.mojang.authlib.minecraft.MinecraftProfileTexture.Type.SKIN);
                 if (skin == null) return;
                 java.net.HttpURLConnection connection = (java.net.HttpURLConnection) java.net.URI.create(skin.getUrl()).toURL()
                         .openConnection(net.minecraft.client.Minecraft.getInstance().getProxy());
@@ -186,5 +185,13 @@ public abstract class AbstractClientPlayer extends EntityPlayer implements SkinM
                 logger.warn("Couldn't download the skin of {}: {}", name, e.toString());
             }
         }
+    }
+
+    /** The profile of a player name, looked up through the skull profile cache (1.20.1 has no fetchGameProfile). */
+    private static com.mojang.authlib.GameProfile lookupProfile(String name) throws Exception {
+        var found = new java.util.concurrent.CompletableFuture<com.mojang.authlib.GameProfile>();
+        net.minecraft.world.level.block.entity.SkullBlockEntity.updateGameprofile(new com.mojang.authlib.GameProfile(null, name), found::complete);
+        var profile = found.get(30, java.util.concurrent.TimeUnit.SECONDS);
+        return profile == null || profile.getId() == null ? null : profile;
     }
 }

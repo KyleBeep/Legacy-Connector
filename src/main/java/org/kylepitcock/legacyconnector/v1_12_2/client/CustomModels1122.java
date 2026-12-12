@@ -20,16 +20,16 @@ import org.slf4j.LoggerFactory;
  */
 public final class CustomModels1122 {
     private static final Logger LOG = LoggerFactory.getLogger("LegacyConnector/Models1122");
-    private static volatile Map<net.minecraft.client.resources.model.ModelResourceLocation, BakedModel> baking;
+    private static volatile Map<net.minecraft.resources.ResourceLocation, BakedModel> baking;
 
     private CustomModels1122() {}
 
     /** The models of the bake in progress (ModelBakeEvent), or null. */
-    public static Map<net.minecraft.client.resources.model.ModelResourceLocation, BakedModel> baking() {
+    public static Map<net.minecraft.resources.ResourceLocation, BakedModel> baking() {
         return baking;
     }
 
-    static void setBaking(Map<net.minecraft.client.resources.model.ModelResourceLocation, BakedModel> models) {
+    static void setBaking(Map<net.minecraft.resources.ResourceLocation, BakedModel> models) {
         baking = models;
     }
 
@@ -169,14 +169,14 @@ public final class CustomModels1122 {
     }
 
     /** The locations of the loader models baked for states beyond a block's metadata. */
-    private static final java.util.Set<net.minecraft.client.resources.model.ModelResourceLocation> STATE_MODELS = java.util.concurrent.ConcurrentHashMap.newKeySet();
+    private static final java.util.Set<net.minecraft.resources.ResourceLocation> STATE_MODELS = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
-    static boolean isStateModel(net.minecraft.client.resources.model.ModelResourceLocation location) {
+    static boolean isStateModel(net.minecraft.resources.ResourceLocation location) {
         return location != null && STATE_MODELS.contains(location);
     }
 
     /** Bakes the loader models of the block variants no json describes, as the models of their metadata states. */
-    private static void bakeVariants(Map<net.minecraft.client.resources.model.ModelResourceLocation, BakedModel> models) {
+    private static void bakeVariants(Map<net.minecraft.resources.ResourceLocation, BakedModel> models) {
         var subs = org.kylepitcock.legacyconnector.v1_12_2.Assets1122.loaderSubs();
         for (var variant : org.kylepitcock.legacyconnector.v1_12_2.Assets1122.loaderVariants()) {
             IModel model = loadVariant(variant);
@@ -214,7 +214,7 @@ public final class CustomModels1122 {
     }
 
     /** Bakes the loader models and puts them in place of the game's models of the same locations. */
-    static void bakeInto(Map<net.minecraft.client.resources.model.ModelResourceLocation, BakedModel> models) {
+    static void bakeInto(Map<net.minecraft.resources.ResourceLocation, BakedModel> models) {
         if (!anyLoader()) return;
         LoaderChildModel1122.clearOverrides();
         STATE_MODELS.clear();

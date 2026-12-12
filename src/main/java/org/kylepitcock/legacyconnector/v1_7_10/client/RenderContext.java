@@ -68,35 +68,15 @@ public final class RenderContext {
 
     /** Swallows geometry that must not be drawn (overlays and glows in Iris's shadow pass). */
     private static final VertexConsumer DISCARD = new VertexConsumer() {
-        @Override
-        public VertexConsumer addVertex(float x, float y, float z) {
-            return this;
-        }
-
-        @Override
-        public VertexConsumer setColor(int red, int green, int blue, int alpha) {
-            return this;
-        }
-
-        @Override
-        public VertexConsumer setUv(float u, float v) {
-            return this;
-        }
-
-        @Override
-        public VertexConsumer setUv1(int u, int v) {
-            return this;
-        }
-
-        @Override
-        public VertexConsumer setUv2(int u, int v) {
-            return this;
-        }
-
-        @Override
-        public VertexConsumer setNormal(float x, float y, float z) {
-            return this;
-        }
+        @Override public VertexConsumer vertex(double x, double y, double z) { return this; }
+        @Override public VertexConsumer color(int red, int green, int blue, int alpha) { return this; }
+        @Override public VertexConsumer uv(float u, float v) { return this; }
+        @Override public VertexConsumer overlayCoords(int u, int v) { return this; }
+        @Override public VertexConsumer uv2(int u, int v) { return this; }
+        @Override public VertexConsumer normal(float x, float y, float z) { return this; }
+        @Override public void endVertex() {}
+        @Override public void defaultColor(int r, int g, int b, int a) {}
+        @Override public void unsetDefaultColor() {}
     };
 
     private static final ResourceLocation UNKNOWN_TEXTURE = ResourceLocation.withDefaultNamespace("textures/misc/unknown_pack.png");
@@ -1255,7 +1235,7 @@ public final class RenderContext {
         return STATED.computeIfAbsent(key, k -> withBatchingClass(base, new RenderType(
                 base + (k.depthFunc() < 0 ? "" : "/legacy_depth_" + k.depthFunc() + (k.depthWrite() ? "w" : "") + "_c" + k.colorWrite())
                         + (k.blendSrc() < 0 ? "" : "/legacy_blend_" + k.blendSrc() + "_" + k.blendDst()), base.format(), base.mode(),
-                base.bufferSize(), base.affectsCrumbling(), base.sortOnUpload(), () -> {
+                base.bufferSize(), base.affectsCrumbling(), base.sortOnUpload, () -> {
                     base.setupRenderState();
                     if (k.depthFunc() >= 0) {
                         RenderSystem.depthFunc(k.depthFunc());
@@ -1468,18 +1448,19 @@ public final class RenderContext {
 
     private static void emitCorner(State s, VertexConsumer buffer, PoseStack.Pose last, boolean entity, int overlay, double[] x, float nx, float ny, float nz) {
         int argb = (int) color(s, x);
-        var vc = buffer.addVertex(last, (float) x[0], (float) x[1], (float) x[2]).setColor(argb);
-        if (s.texture2d && (!depthOnlyMask(s) || texturedDepthMask(s))) vc.setUv((float) x[3], (float) x[4]);
+        var vc = buffer.vertex(last.pose(), (float) x[0], (float) x[1], (float) x[2]).color(argb);
+        if (s.texture2d && (!depthOnlyMask(s) || texturedDepthMask(s))) vc.uv((float) x[3], (float) x[4]);
         if (entity) {
-            vc.setOverlay(overlay);
-            vc.setLight(s.lightmap ? (int) x[6] : LightTexture.FULL_BRIGHT); // lightmap unit off: its brightness was not applied
+            vc.overlayCoords(overlay);
+            vc.uv2(s.lightmap ? (int) x[6] : LightTexture.FULL_BRIGHT); // lightmap unit off: its brightness was not applied
             // GL lighting off in the world: no directional shading (the lit entity shader dimmed Thaumcraft's aspect icons above a node,
             // #152). A normal straight up, not turned by the pose, takes the full diffuse light; the lightmap above still applies.
             // in a flat slot the full light comes from the front: the straight-up normal got none and the icon was drawn at ambient light
-            if (!s.lighting && s.flatSlot != null && gui(s) == null) vc.setNormal(s.flatSlot, 0.0F, 0.0F, 1.0F);
-            else if (!s.lighting && gui(s) == null) vc.setNormal(0.0F, 1.0F, 0.0F);
-            else vc.setNormal(last, nx, ny, nz);
+            if (!s.lighting && s.flatSlot != null && gui(s) == null) vc.normal(s.flatSlot.normal(), 0.0F, 0.0F, 1.0F);
+            else if (!s.lighting && gui(s) == null) vc.normal(0.0F, 1.0F, 0.0F);
+            else vc.normal(last.normal(), nx, ny, nz);
         }
+        vc.endVertex(); // shortcut: 1.20.1 BufferBuilder needs every format element; an untextured corner in a textured format leaves UV unset. Fill defaults if such quads render garbled.
     }
 
     public static void resetState() {
@@ -1603,8 +1584,8 @@ public final class RenderContext {
         nx /= len;
         ny /= len;
         nz /= len;
-        buffer.addVertex(last, (float) a[0], (float) a[1], (float) a[2]).setColor((int) color(s, a)).setNormal(last, nx, ny, nz);
-        buffer.addVertex(last, (float) b[0], (float) b[1], (float) b[2]).setColor((int) color(s, b)).setNormal(last, nx, ny, nz);
+        buffer.vertex(last.pose(), (float) a[0], (float) a[1], (float) a[2]).color((int) color(s, a)).normal(last.normal(), nx, ny, nz).endVertex();
+        buffer.vertex(last.pose(), (float) b[0], (float) b[1], (float) b[2]).color((int) color(s, b)).normal(last.normal(), nx, ny, nz).endVertex();
         return true;
     }
 
@@ -1982,8 +1963,8 @@ public final class RenderContext {
         }
         s.modelIdentityPending = false;
         var stack = RenderSystem.getModelViewStack();
-        stack.pushMatrix();
-        stack.identity();
+        stack.pushPose();
+        stack.setIdentity();
         RenderSystem.applyModelViewMatrix();
         return true;
     }
@@ -2007,7 +1988,7 @@ public final class RenderContext {
                 RenderSystem.setProjectionMatrix(s.savedProjection, s.savedSorting);
             } finally {
                 try {
-                    RenderSystem.getModelViewStack().popMatrix();
+                    RenderSystem.getModelViewStack().popPose();
                     RenderSystem.applyModelViewMatrix();
                 } finally {
                     // The folded base may sit below the top pose when legacy code pops projection first.

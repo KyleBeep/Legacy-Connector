@@ -120,7 +120,7 @@ final class ProblemsClient {
 
     private static void onBaked(ModelEvent.BakingCompleted event) {
         try {
-            Map<ModelResourceLocation, BakedModel> models = event.getModels();
+            Map<net.minecraft.resources.ResourceLocation, BakedModel> models = event.getModels();
             BakedModel missing = models.get(net.minecraft.client.resources.model.ModelBakery.MISSING_MODEL_LOCATION);
             long t0 = System.nanoTime();
             scanModels(models, missing);
@@ -134,12 +134,12 @@ final class ProblemsClient {
     }
 
     /** Models of legacy namespaces that are the missing model, or whose static quads and particle use the missing sprite. */
-    private static void scanModels(Map<ModelResourceLocation, BakedModel> models, BakedModel missing) {
+    private static void scanModels(Map<net.minecraft.resources.ResourceLocation, BakedModel> models, BakedModel missing) {
         ResourceLocation missingSprite = MissingTextureAtlasSprite.getLocation();
         RandomSource random = RandomSource.create(0);
         for (var e : models.entrySet()) {
-            ModelResourceLocation key = e.getKey();
-            String ns = key.id().getNamespace();
+            if (!(e.getKey() instanceof ModelResourceLocation key)) continue;
+            String ns = new ResourceLocation(key.getNamespace(), key.getPath()).getNamespace();
             if (!LegacyProblems.isLegacyNamespace(ns)) continue;
             BakedModel model = e.getValue();
             if (model == null) continue;
@@ -150,11 +150,11 @@ final class ProblemsClient {
             // only the plain baked models of vanilla's loader: custom (legacy renderer, wrapper) models draw by code and are not asked here
             if (!model.getClass().getName().startsWith("net.minecraft.client.resources.model.")) continue;
             // one entry per block or item: the 16 meta states of a block share the finding
-            String subject = key.variant().startsWith("meta=") ? key.id().toString() : key.toString();
+            String subject = key.getVariant().startsWith("meta=") ? new ResourceLocation(key.getNamespace(), key.getPath()).toString() : key.toString();
             // "standalone" models (a model file another model loads, e.g. Mekanism's item/crusher) are not what any slot or block draws:
             // the item's own #inventory model is judged instead
-            if (key.variant().equals("standalone")) continue;
-            boolean itemModel = key.variant().equals("inventory");
+            if (key.getVariant().equals("standalone")) continue;
+            boolean itemModel = key.getVariant().equals("inventory");
             try {
                 if (itemModel && !model.isCustomRenderer() && isEmpty(model, random)) {
                     LegacyProblems.record(Kind.NO_ITEM_MODEL, ns, subject, "the item model has no geometry (draws nothing)");
@@ -199,7 +199,7 @@ final class ProblemsClient {
         return sprite != null && sprite.contents().name().equals(missingSprite);
     }
 
-    private static void scanBlocks(Map<ModelResourceLocation, BakedModel> models, BakedModel missing) {
+    private static void scanBlocks(Map<net.minecraft.resources.ResourceLocation, BakedModel> models, BakedModel missing) {
         Map<String, long[]> perMod = new java.util.HashMap<>(); // blocks, with a model
         for (var entry : BuiltInRegistries.BLOCK.entrySet()) {
             ResourceLocation id = entry.getKey().location();
@@ -233,7 +233,7 @@ final class ProblemsClient {
         });
     }
 
-    private static void scanItems(Map<ModelResourceLocation, BakedModel> models, BakedModel missing) {
+    private static void scanItems(Map<net.minecraft.resources.ResourceLocation, BakedModel> models, BakedModel missing) {
         Map<String, long[]> perMod = new java.util.HashMap<>();
         int checkedNames = 0, skippedNames = 0, failedNames = 0;
         for (var entry : BuiltInRegistries.ITEM.entrySet()) {
@@ -242,7 +242,7 @@ final class ProblemsClient {
             var item = entry.getValue();
             long[] c = perMod.computeIfAbsent(id.getNamespace(), k -> new long[2]);
             c[0]++;
-            BakedModel m = models.get(ModelResourceLocation.inventory(id));
+            BakedModel m = models.get(new net.minecraft.client.resources.model.ModelResourceLocation(id, "inventory"));
             if (m == null || m == missing) LegacyProblems.record(Kind.NO_ITEM_MODEL, id, "no item model, or the missing model");
             else c[1]++;
             try {

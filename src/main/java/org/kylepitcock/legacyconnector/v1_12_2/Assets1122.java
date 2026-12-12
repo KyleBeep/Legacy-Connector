@@ -127,8 +127,8 @@ public final class Assets1122 implements GeneratedPack.Contributor {
     private static final java.util.Set<String> FALLBACK_STATES = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
     /** Whether a state location has only a stand-in model (see {@link #FALLBACK_STATES}). */
-    public static boolean isStandIn(net.minecraft.client.resources.model.ModelResourceLocation location) {
-        return FALLBACK_STATES.contains(location.getNamespace() + ":" + location.getPath() + "#" + location.getVariant());
+    public static boolean isStandIn(net.minecraft.resources.ResourceLocation location) {
+        return FALLBACK_STATES.contains(location.getNamespace() + ":" + location.getPath() + "#" + (location instanceof net.minecraft.client.resources.model.ModelResourceLocation mrl ? mrl.getVariant() : ""));
     }
 
     /** The block variants whose models come from the mods' custom model loaders. */

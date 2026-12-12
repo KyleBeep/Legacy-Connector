@@ -61,7 +61,7 @@ public final class SpriteRegion1122 extends net.minecraft.client.renderer.textur
                     image.setPixelRGBA(x, frame * height + y, abgr);
                 }
             }
-            var contents = new SpriteContents(Sprites1122.modernName(source.getIconName()), new FrameSize(width, height), image, ResourceMetadata.EMPTY);
+            var contents = new SpriteContents(Sprites1122.modernName(source.getIconName()), new FrameSize(width, height), image, net.minecraft.client.resources.metadata.animation.AnimationMetadataSection.EMPTY);
             return new SpriteRegion1122(source, contents, atlasWidth, atlasHeight);
         } catch (RuntimeException | Error e) {
             image.close();

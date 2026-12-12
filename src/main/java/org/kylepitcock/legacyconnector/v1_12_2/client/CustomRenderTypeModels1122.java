@@ -57,7 +57,7 @@ final class CustomRenderTypeModels1122 {
     }
 
     /** Replaces the models of the meta states of every block with a mod-defined render type (after ModelBakeEvent: a mod's own replacement is left). */
-    static void wrap(Map<ModelResourceLocation, BakedModel> models) {
+    static void wrap(Map<net.minecraft.resources.ResourceLocation, BakedModel> models) {
         int wrapped = 0;
         BakedModel missing = models.get(net.minecraft.client.resources.model.ModelBakery.MISSING_MODEL_LOCATION);
         for (Block block : Registries1122.BLOCKS.getValues()) {

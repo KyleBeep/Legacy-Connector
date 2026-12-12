@@ -13,10 +13,10 @@ import net.minecraft.client.resources.model.BakedModel;
 /** The modern baked model map as ModelBakeEvent's registry: keyed by legacy locations (see {@link Models1122#modernLocations}). */
 public final class BakedRegistry1122 extends legacyconnector.v1_12_2.net.minecraft.util.registry.RegistrySimple<ModelResourceLocation, IBakedModel> {
     // a RegistrySimple: mods cast ModelBakeEvent.getModelRegistry() to it (OpenComputers' ModelInitialization)
-    private final Map<net.minecraft.client.resources.model.ModelResourceLocation, BakedModel> models;
+    private final Map<net.minecraft.resources.ResourceLocation, BakedModel> models;
     int replaced;
 
-    public BakedRegistry1122(Map<net.minecraft.client.resources.model.ModelResourceLocation, BakedModel> models) {
+    public BakedRegistry1122(Map<net.minecraft.resources.ResourceLocation, BakedModel> models) {
         this.models = models;
     }
 
@@ -61,7 +61,7 @@ public final class BakedRegistry1122 extends legacyconnector.v1_12_2.net.minecra
             for (var state : states) stateModels.put(org.kylepitcock.legacyconnector.v1_12_2.bridge.StatesBridge1122.canonical(state), modern);
         }
         for (var location : Models1122.modernLocations(key)) {
-            if (beyondMeta && !"inventory".equals(location.getVariant())) continue;
+            if (beyondMeta && !(location instanceof net.minecraft.client.resources.model.ModelResourceLocation mrl && "inventory".equals(mrl.getVariant()))) continue;
             models.put(location, modern);
             replaced++;
         }

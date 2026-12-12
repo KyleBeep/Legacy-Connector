@@ -2,15 +2,12 @@ package legacyconnector.v1_12_2.net.minecraft.client.gui;
 
 import legacyconnector.v1_12_2.net.minecraft.client.Minecraft;
 import legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation;
-import net.minecraft.client.gui.components.WidgetSprites;
 import org.kylepitcock.legacyconnector.v1_7_10.client.RenderContext;
 
 /** 1.12.2 button. The face is the modern button sprite, nine-sliced to any size; the label and hover colours are 1.12's. */
 public class GuiButton extends Gui {
     protected static final ResourceLocation BUTTON_TEXTURES = new ResourceLocation("textures/gui/widgets.png");
-    private static final WidgetSprites SPRITES = new WidgetSprites(net.minecraft.resources.ResourceLocation.withDefaultNamespace("widget/button"),
-            net.minecraft.resources.ResourceLocation.withDefaultNamespace("widget/button_disabled"),
-            net.minecraft.resources.ResourceLocation.withDefaultNamespace("widget/button_highlighted"));
+    private static final net.minecraft.resources.ResourceLocation WIDGETS = new net.minecraft.resources.ResourceLocation("textures/gui/widgets.png");
 
     public int width;
     public int height;
@@ -39,7 +36,7 @@ public class GuiButton extends Gui {
     /** The button face for a hover state (0 disabled, 1 normal, 2 highlighted). */
     public static void mcc$drawBackground(int hoverState, int x, int y, int width, int height) {
         var gui = RenderContext.gui();
-        if (gui != null) gui.blitSprite(SPRITES.get(hoverState != 0, hoverState == 2), x, y, width, height);
+        if (gui != null) gui.blitNineSliced(WIDGETS, x, y, width, height, 20, 4, 200, 20, 0, 46 + Math.max(0, Math.min(2, hoverState)) * 20);
     }
 
     protected int getHoverState(boolean mouseOver) {

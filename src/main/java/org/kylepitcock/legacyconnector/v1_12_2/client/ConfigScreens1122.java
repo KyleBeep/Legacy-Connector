@@ -7,7 +7,6 @@ import legacyconnector.v1_12_2.net.minecraft.client.gui.GuiScreen;
 import legacyconnector.v1_12_2.net.minecraftforge.fml.client.IModGuiFactory;
 import legacyconnector.v1_12_2.net.minecraftforge.fml.common.Mod;
 import net.minecraft.client.gui.screens.Screen;
-import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import org.kylepitcock.legacyconnector.core.LegacyModRecord;
 import org.slf4j.LoggerFactory;
 
@@ -29,7 +28,8 @@ public final class ConfigScreens1122 {
         boolean hasConfig = legacyconnector.v1_12_2.net.minecraftforge.common.config.ConfigManager.getModConfigClasses(mod.legacyId).length > 0;
         if (!hasFactory && !hasConfig) return;
         try {
-            mod.container.registerExtensionPoint(IConfigScreenFactory.class, (IConfigScreenFactory) (container, parent) -> open(mod, parent));
+            mod.container.registerExtensionPoint(net.minecraftforge.client.ConfigScreenHandler.ConfigScreenFactory.class,
+                    () -> new net.minecraftforge.client.ConfigScreenHandler.ConfigScreenFactory((mc, parent) -> open(mod, parent)));
         } catch (RuntimeException e) {
             LoggerFactory.getLogger("LegacyConnector/Gui").warn("{}: could not register its config screen: {}", mod.legacyId, e.toString());
         }

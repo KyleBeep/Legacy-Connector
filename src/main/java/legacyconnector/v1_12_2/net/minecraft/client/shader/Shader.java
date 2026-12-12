@@ -19,7 +19,7 @@ public class Shader {
     /** A pass of the named program (a post-processing shader of the game's resource manager) from one framebuffer into another. */
     public Shader(legacyconnector.v1_12_2.net.minecraft.client.resources.IResourceManager resourceManager, String programName, Framebuffer in, Framebuffer out)
             throws java.io.IOException {
-        this(new PostPass(net.minecraft.client.Minecraft.getInstance().getResourceManager(), programName, in.mcc$target(), out.mcc$target(), false));
+        this(new PostPass(net.minecraft.client.Minecraft.getInstance().getResourceManager(), programName, in.mcc$target(), out.mcc$target()));
     }
 
     public ShaderManager getShaderManager() {

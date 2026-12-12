@@ -64,7 +64,7 @@ public final class ScreenEvents1710 {
         GuiScreen original;
         if (e.getNewScreen() instanceof TitleScreen) original = new GuiMainMenu();
         // IC2 puts a chooser for its own volume sliders in front of the sound options
-        else if (e.getNewScreen() instanceof net.minecraft.client.gui.screens.options.SoundOptionsScreen) {
+        else if (e.getNewScreen() instanceof net.minecraft.client.gui.screens.SoundOptionsScreen) {
             // a view of the real screen: a mod that shows it later gets that screen, going back where it did
             original = new ModernViews1710.Sounds(e.getNewScreen());
         }

@@ -482,7 +482,7 @@ public final class NeiBridge {
     }
 
     private static boolean listsStack(List<Slot> slots, net.minecraft.world.item.ItemStack focus) {
-        for (Slot s : slots) for (var st : s.stacks()) if (st.getItem() == focus.getItem() && org.kylepitcock.legacyconnector.core.data.CompatComponents.getOrDefault(st, 0).equals(org.kylepitcock.legacyconnector.core.data.CompatComponents.getOrDefault(focus, 0))) return true;
+        for (Slot s : slots) for (var st : s.stacks()) if (st.getItem() == focus.getItem() && org.kylepitcock.legacyconnector.core.data.CompatComponents.getOrDefault(st, 0) == org.kylepitcock.legacyconnector.core.data.CompatComponents.getOrDefault(focus, 0)) return true;
         return false;
     }
 

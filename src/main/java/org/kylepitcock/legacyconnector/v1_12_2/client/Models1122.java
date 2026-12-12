@@ -41,8 +41,8 @@ import org.kylepitcock.legacyconnector.v1_12_2.bridge.StatesBridge1122;
 public final class Models1122 {
     private static final Map<BakedModel, IBakedModel> LEGACY = Collections.synchronizedMap(new WeakHashMap<>());
     private static final Map<IBakedModel, BakedModel> MODERN = Collections.synchronizedMap(new WeakHashMap<>());
-    private record LocationIndex(Map<String, List<net.minecraft.client.resources.model.ModelResourceLocation>> modern,
-            Map<IBlockState, net.minecraft.client.resources.model.ModelResourceLocation> states,
+    private record LocationIndex(Map<String, List<net.minecraft.resources.ResourceLocation>> modern,
+            Map<IBlockState, net.minecraft.resources.ResourceLocation> states,
             Map<String, ModelResourceLocation> originals) {}
     private static volatile LocationIndex locations;
     private static long locationGeneration;
@@ -203,7 +203,7 @@ public final class Models1122 {
      * The modern state locations of a block variant name given by a state mapper registered after the location map was built (Extra Utilities 2
      * registers its mappers inside ModelBakeEvent): the block's current mapper is run again, for that block only.
      */
-    private static List<net.minecraft.client.resources.model.ModelResourceLocation> viaCurrentMapper(ModelResourceLocation location) {
+    private static List<net.minecraft.resources.ResourceLocation> viaCurrentMapper(ModelResourceLocation location) {
         String variant = location.getVariant();
         if (variant.equals("inventory")) return null;
         try {
@@ -211,7 +211,7 @@ public final class Models1122 {
             if (block == null || !(block.mcc$modern instanceof Legacy1122Block modern)) return null;
             var mapper = legacyconnector.v1_12_2.net.minecraftforge.client.model.ModelLoader.mcc$stateMapper(block);
             if (mapper == null) return null;
-            List<net.minecraft.client.resources.model.ModelResourceLocation> found = new ArrayList<>();
+            List<net.minecraft.resources.ResourceLocation> found = new ArrayList<>();
             for (var e : mapper.putStateModelLocations(block).entrySet()) {
                 var mrl = e.getValue();
                 if (!mrl.getNamespace().equals(location.getNamespace()) || !mrl.getPath().equals(location.getPath()) || !mrl.getVariant().equals(variant)) continue;
@@ -232,17 +232,17 @@ public final class Models1122 {
     }
 
     /** The modern locations a legacy model location stands for (several item subtypes may share an inventory model). */
-    public static List<net.minecraft.client.resources.model.ModelResourceLocation> modernLocations(ModelResourceLocation location) {
-        Map<String, List<net.minecraft.client.resources.model.ModelResourceLocation>> map = locationIndex().modern();
-        List<net.minecraft.client.resources.model.ModelResourceLocation> found = map.get(location.toString());
+    public static List<net.minecraft.resources.ResourceLocation> modernLocations(ModelResourceLocation location) {
+        Map<String, List<net.minecraft.resources.ResourceLocation>> map = locationIndex().modern();
+        List<net.minecraft.resources.ResourceLocation> found = map.get(location.toString());
         String variant = location.getVariant();
         if (found != null) {
             // a block variant name known only as an item's model (the map was built while the block's state mapper answered nothing: Techguns'
             // mapper is empty until its ModelBakeEvent, then names the slab states, whose models it puts there): the block's states too
-            if (!"inventory".equals(variant) && found.stream().allMatch(l -> "inventory".equals(l.getVariant()))) {
-                List<net.minecraft.client.resources.model.ModelResourceLocation> states = viaCurrentMapper(location);
+            if (!"inventory".equals(variant) && found.stream().allMatch(l -> l instanceof net.minecraft.client.resources.model.ModelResourceLocation mrl && "inventory".equals(mrl.getVariant()))) {
+                List<net.minecraft.resources.ResourceLocation> states = viaCurrentMapper(location);
                 if (states != null) {
-                    List<net.minecraft.client.resources.model.ModelResourceLocation> both = new ArrayList<>(found);
+                    List<net.minecraft.resources.ResourceLocation> both = new ArrayList<>(found);
                     for (var s : states) if (!both.contains(s)) both.add(s);
                     return both;
                 }
@@ -250,14 +250,14 @@ public final class Models1122 {
             return found;
         }
         var id = location.mcc$modern();
-        List<net.minecraft.client.resources.model.ModelResourceLocation> viaMapper = viaCurrentMapper(location);
+        List<net.minecraft.resources.ResourceLocation> viaMapper = viaCurrentMapper(location);
         if (viaMapper != null) return viaMapper;
         return List.of(new net.minecraft.client.resources.model.ModelResourceLocation(id, variant.equals("normal") ? "" : variant));
     }
 
     private static LocationIndex buildLocations() {
-        Map<String, List<net.minecraft.client.resources.model.ModelResourceLocation>> map = new HashMap<>();
-        Map<IBlockState, net.minecraft.client.resources.model.ModelResourceLocation> byState = new java.util.IdentityHashMap<>();
+        Map<String, List<net.minecraft.resources.ResourceLocation>> map = new HashMap<>();
+        Map<IBlockState, net.minecraft.resources.ResourceLocation> byState = new java.util.IdentityHashMap<>();
         Map<String, ModelResourceLocation> originals = new HashMap<>();
         for (Block block : Registries1122.BLOCKS.getValues()) {
             if (!(block.mcc$modern instanceof Legacy1122Block modern)) continue;
@@ -298,8 +298,8 @@ public final class Models1122 {
                 String key = mrl != null ? mrl.toString() : item.getRegistryName() == null ? null : item.getRegistryName() + "#inventory";
                 if (key == null) continue;
                 if (mrl != null) originals.putIfAbsent(key, mrl);
-                var target = net.minecraft.client.resources.model.new ModelResourceLocation(BuiltInRegistries.ITEM.getKey(modern), "inventory");
-                List<net.minecraft.client.resources.model.ModelResourceLocation> list = map.computeIfAbsent(key, k -> new ArrayList<>());
+                var target = new net.minecraft.client.resources.model.ModelResourceLocation(BuiltInRegistries.ITEM.getKey(modern), "inventory");
+                List<net.minecraft.resources.ResourceLocation> list = map.computeIfAbsent(key, k -> new ArrayList<>());
                 if (!list.contains(target)) list.add(target);
             }
         }
@@ -311,7 +311,7 @@ public final class Models1122 {
     }
 
     /** The standalone model location of each block state beyond its metadata that has a model of its own. */
-    static Map<IBlockState, net.minecraft.client.resources.model.ModelResourceLocation> stateLocations() {
+    static Map<IBlockState, net.minecraft.resources.ResourceLocation> stateLocations() {
         return locationIndex().states();
     }
 
@@ -328,8 +328,8 @@ public final class Models1122 {
     }
 
     /** Legacy names of the modern models of legacy mods (the keys ModelBakeEvent's registry shows). */
-    public static Map<String, List<net.minecraft.client.resources.model.ModelResourceLocation>> allLocations() {
-        Map<String, List<net.minecraft.client.resources.model.ModelResourceLocation>> map = locationIndex().modern();
+    public static Map<String, List<net.minecraft.resources.ResourceLocation>> allLocations() {
+        Map<String, List<net.minecraft.resources.ResourceLocation>> map = locationIndex().modern();
         return map;
     }
 

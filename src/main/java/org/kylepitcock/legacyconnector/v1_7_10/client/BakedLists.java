@@ -2,8 +2,6 @@ package org.kylepitcock.legacyconnector.v1_7_10.client;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
-import com.mojang.blaze3d.vertex.ByteBufferBuilder;
-import com.mojang.blaze3d.vertex.MeshData;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexBuffer;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -103,14 +101,16 @@ final class BakedLists {
 
     /** What a recorded render type's buffer is, until it is built. */
     private static final class Part {
+        /** 1.20.1 builders own native memory they never free, so they are reused instead of dropped. */
+        static final java.util.ArrayDeque<BufferBuilder> POOL = new java.util.ArrayDeque<>();
         final RenderType type;
-        final ByteBufferBuilder bytes;
         final BufferBuilder builder;
 
         Part(RenderType type) {
             this.type = type;
-            this.bytes = new ByteBufferBuilder(Math.max(1536, type.bufferSize()));
-            this.builder = new BufferBuilder(bytes, type.mode(), type.format());
+            BufferBuilder b = POOL.poll();
+            this.builder = b != null ? b : new BufferBuilder(Math.max(1536, type.bufferSize()));
+            this.builder.begin(type.mode(), type.format());
         }
     }
 
@@ -133,14 +133,18 @@ final class BakedLists {
         public VertexConsumer getBuffer(RenderType type) {
             Part p = parts.get(type);
             if (p == null) {
-                if (type.sortOnUpload() && !unsortedOk && sorted == null) sorted = type;
+                if (type.sortOnUpload && !unsortedOk && sorted == null) sorted = type;
                 parts.put(type, p = new Part(type));
             }
             return p.builder;
         }
 
         void close() {
-            for (Part p : parts.values()) p.bytes.close();
+            for (Part p : parts.values()) {
+                if (p.builder.building()) p.builder.endOrDiscardIfEmpty();
+                p.builder.clear();
+                Part.POOL.push(p.builder);
+            }
             parts.clear();
         }
     }
@@ -216,7 +220,7 @@ final class BakedLists {
         float[] bounds = {Float.MAX_VALUE, Float.MAX_VALUE, Float.MAX_VALUE, -Float.MAX_VALUE, -Float.MAX_VALUE, -Float.MAX_VALUE};
         try {
             for (Part p : rec.parts.values()) {
-                MeshData mesh = p.builder.build();
+                var mesh = p.builder.endOrDiscardIfEmpty();
                 if (mesh == null) continue;
                 grow(bounds, mesh, p.type);
                 long size = (long) mesh.drawState().vertexCount() * p.type.format().getVertexSize();
@@ -224,7 +228,7 @@ final class BakedLists {
                 vb.bind();
                 vb.upload(mesh);
                 VertexBuffer.unbind();
-                boolean lit = p.type.format().contains(VertexFormatElement.NORMAL) && p.type.format().contains(VertexFormatElement.UV2);
+                boolean lit = p.type.format().getElements().contains(com.mojang.blaze3d.vertex.DefaultVertexFormat.ELEMENT_NORMAL) && p.type.format().getElements().contains(com.mojang.blaze3d.vertex.DefaultVertexFormat.ELEMENT_UV2);
                 segs.add(new Seg(p.type, vb, lit));
                 bytes += size;
             }
@@ -259,10 +263,10 @@ final class BakedLists {
     }
 
     /** Widens {@code box} (min x, y, z, max x, y, z) by the positions of a built mesh. */
-    private static void grow(float[] box, MeshData mesh, RenderType type) {
+    private static void grow(float[] box, BufferBuilder.RenderedBuffer mesh, RenderType type) {
         java.nio.ByteBuffer vertices = mesh.vertexBuffer();
         int stride = type.format().getVertexSize();
-        int offset = type.format().getOffset(VertexFormatElement.POSITION);
+        int offset = 0; // position is the first element of every vanilla format
         for (int v = 0, n = mesh.drawState().vertexCount(); v < n; v++) {
             int at = vertices.position() + v * stride + offset;
             for (int axis = 0; axis < 3; axis++) {

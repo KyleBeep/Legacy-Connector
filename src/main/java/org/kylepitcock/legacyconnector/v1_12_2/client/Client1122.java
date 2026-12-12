@@ -7,7 +7,6 @@ import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.server.packs.PackType;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.client.event.EntityRenderersEvent;
-import net.neoforged.neoforge.client.event.TextureAtlasStitchedEvent;
 import org.kylepitcock.legacyconnector.core.LegacyMods;
 import org.kylepitcock.legacyconnector.core.pack.GeneratedPack;
 import org.kylepitcock.legacyconnector.v1_12_2.bridge.TileEntityBridge1122;
@@ -77,7 +76,8 @@ public final class Client1122 {
             }
             Sprites1122.contribute(out);
         });
-        modBus.addListener((TextureAtlasStitchedEvent e) -> {
+        org.kylepitcock.legacyconnector.forge.compat.event.RegisterClientExtensionsEvent.install(modBus);
+        modBus.addListener((net.minecraftforge.client.event.TextureStitchEvent.Post e) -> {
             if (!e.getAtlas().location().equals(TextureAtlas.LOCATION_BLOCKS) || !present()) return;
             TextureMap.mcc$blocks().mcc$synchronize();
             try {
@@ -105,12 +105,12 @@ public final class Client1122 {
             if (present()) Fluids1122.onItemColors(e);
         });
         // 1.12.2 fluids: textures and colours of their fluid types, render layers of those placed in the world
-        modBus.addListener((net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent e) -> {
+        modBus.addListener((org.kylepitcock.legacyconnector.forge.compat.event.RegisterClientExtensionsEvent e) -> {
             if (present()) Fluids1122.onRegisterClientExtensions(e);
             if (present()) BlockEffects1122.register(e);
         });
         // items whose model is built in (a mod's TileEntityItemStackRenderer or registerTESRItemStack): drawn by the legacy renderer
-        modBus.addListener((net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent e) -> {
+        modBus.addListener((org.kylepitcock.legacyconnector.forge.compat.event.RegisterClientExtensionsEvent e) -> {
             if (!present()) return;
             var ext = new net.minecraftforge.client.extensions.common.IClientItemExtensions() {
                 private LegacyItemStackRenderer1122 renderer;
@@ -132,13 +132,13 @@ public final class Client1122 {
         modBus.addListener(Client1122::onModifyBaking);
         // the models of states beyond the metadata are blockstate variants baked on their own (rotation with uvlock)
         modBus.addListener((net.minecraftforge.client.event.ModelEvent.RegisterGeometryLoaders e) ->
-                e.register(VariantModel1122.ID, VariantModel1122.Loader.INSTANCE));
+                e.register(VariantModel1122.ID.getPath(), VariantModel1122.Loader.INSTANCE));
         // model predicates of mod items (Item.addPropertyOverride)
         modBus.addListener((net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent e) -> e.enqueueWork(() -> {
             if (present()) ItemProperties1122.register();
         }));
         // status icons of mod potions (the modern effect sprites do not exist for them)
-        modBus.addListener((net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent e) -> {
+        modBus.addListener((org.kylepitcock.legacyconnector.forge.compat.event.RegisterClientExtensionsEvent e) -> {
             if (present()) EffectIcons1122.register(e);
         });
         // plain model locations mods asked ModelLoaderRegistry for are baked as standalone models
@@ -193,8 +193,9 @@ public final class Client1122 {
         if (!present()) return;
         Models1122.invalidate();
         CustomModels1122.setBaking(event.getModels());
-        var textureGetter = event.getTextureGetter();
-        Sprites1122.setBaking(id -> textureGetter.apply(new net.minecraft.client.resources.model.Material(TextureAtlas.LOCATION_BLOCKS, id)));
+        // shortcut: 1.20.1's ModifyBakingResult has no texture getter, so sprites come from the blocks atlas object, which may not be uploaded yet; hook ModelBakery if mod-baked quads show the missing texture.
+        var atlas = net.minecraft.client.Minecraft.getInstance().getTextureAtlas(TextureAtlas.LOCATION_BLOCKS);
+        Sprites1122.setBaking(atlas::apply);
         try {
             CustomModels1122.bakeInto(event.getModels());
         } catch (RuntimeException | LinkageError e) {

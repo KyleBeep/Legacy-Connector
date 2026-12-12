@@ -78,7 +78,7 @@ public class ServerData {
     /** The game's entry for this one (name, address, icon, resource pack choice). */
     public net.minecraft.client.multiplayer.ServerData mcc$modern() {
         var out = new net.minecraft.client.multiplayer.ServerData(serverName == null ? "" : serverName, serverIP == null ? "" : serverIP,
-                lanServer ? net.minecraft.client.multiplayer.ServerData.Type.LAN : net.minecraft.client.multiplayer.ServerData.Type.OTHER);
+                lanServer);
         out.setResourcePackStatus(switch (resourceMode == null ? ServerResourceMode.PROMPT : resourceMode) {
             case ENABLED -> net.minecraft.client.multiplayer.ServerData.ServerPackStatus.ENABLED;
             case DISABLED -> net.minecraft.client.multiplayer.ServerData.ServerPackStatus.DISABLED;
@@ -125,9 +125,9 @@ public class ServerData {
             case DISABLED -> ServerResourceMode.DISABLED;
             default -> ServerResourceMode.PROMPT;
         };
-        if (modern.state() == net.minecraft.client.multiplayer.ServerData.State.SUCCESSFUL
-                || modern.state() == net.minecraft.client.multiplayer.ServerData.State.INCOMPATIBLE
-                || modern.state() == net.minecraft.client.multiplayer.ServerData.State.UNREACHABLE) pinged = true;
+        // 1.20.1 has no ping state: a ping time means an answer, a "cannot connect" message a failure
+        if (modern.ping >= 0 || (modern.motd != null && modern.motd.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents t
+                && t.getKey().startsWith("multiplayer.status.cannot"))) pinged = true;
     }
 
     public enum ServerResourceMode {

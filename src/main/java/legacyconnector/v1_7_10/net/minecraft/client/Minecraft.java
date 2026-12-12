@@ -427,7 +427,7 @@ public class Minecraft {
     public void launchIntegratedServer(String folder, String worldName, legacyconnector.v1_7_10.net.minecraft.world.WorldSettings settings) {
         var mc = mc();
         if (getSaveLoader().canLoadWorld(folder)) {
-            mc.createWorldOpenFlows().openWorld(folder, () -> mc.setScreen(new net.minecraft.client.gui.screens.TitleScreen()));
+            mc.createWorldOpenFlows().loadLevel(new net.minecraft.client.gui.screens.TitleScreen(), folder);
         } else {
             net.minecraft.client.gui.screens.worldselection.CreateWorldScreen.openFresh(mc, mc.screen);
         }
@@ -487,7 +487,8 @@ public class Minecraft {
         var mc = mc();
         org.apache.logging.log4j.LogManager.getLogger("LegacyConnector/Client").warn("A legacy mod left the world (loadWorld(null)), called from", new Throwable());
         if (mc.level != null) mc.level.disconnect();
-        mc.disconnect(new net.minecraft.client.gui.screens.TitleScreen());
+        if (mc.level != null) mc.level.disconnect();
+        mc.clearLevel(new net.minecraft.client.gui.screens.TitleScreen());
     }
 
     public void loadWorld(WorldClient world, String loadingMessage) {
@@ -499,7 +500,7 @@ public class Minecraft {
     /** 1.2.5 {@code debugInfoRenders()}: the chunk statistics line ("C: 12/200. F: 0, ..."). */
     public String debugInfoRenders() {
         var renderer = mc().levelRenderer;
-        return renderer == null ? "" : renderer.getSectionStatistics();
+        return renderer == null ? "" : renderer.getChunkStatistics();
     }
 
     /** 1.2.5 {@code getEntityDebug()}: the entity statistics line of the renderer ("E: 5/20, B: 0, ..."). */
@@ -522,7 +523,7 @@ public class Minecraft {
 
     /** True while the F3 screen is shown (static, like {@code isGuiEnabled} and the other screen switches of 1.2.5's Minecraft). */
     public static boolean isDebugInfoEnabled() {
-        return mc().getDebugOverlay().showDebugScreen();
+        return mc().options.renderDebug;
     }
 
     // Members125 batch 3

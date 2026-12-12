@@ -47,14 +47,14 @@ public abstract class InventoryEffectRenderer extends GuiContainer {
         int step = effects.size() > 5 ? 132 / (effects.size() - 1) : 33;
         int y = guiTop;
         for (var effect : effects) {
-            gui.blitSprite(net.minecraft.resources.ResourceLocation.withDefaultNamespace("container/inventory/effect_background_large"), x, y, 120, 32);
+            gui.blit(new net.minecraft.resources.ResourceLocation("textures/gui/container/inventory.png"), x, y, 0, 166, 120, 32);
             gui.blit(x + 6, y + 7, 0, 18, 18, mc.getMobEffectTextures().get(effect.getEffect()));
             var name = effect.getEffect().getDisplayName().copy();
             if (effect.getAmplifier() >= 1 && effect.getAmplifier() <= 9) {
                 name.append(net.minecraft.network.chat.CommonComponents.SPACE).append(net.minecraft.network.chat.Component.translatable("enchantment.level." + (effect.getAmplifier() + 1)));
             }
             gui.drawString(mc.font, name, x + 10 + 18, y + 6, 0xFFFFFF);
-            gui.drawString(mc.font, net.minecraft.world.effect.MobEffectUtil.formatDuration(effect, 1.0F, mc.level == null ? 20.0F : mc.level.tickRateManager().tickrate()),
+            gui.drawString(mc.font, net.minecraft.world.effect.MobEffectUtil.formatDuration(effect, 1.0F),
                     x + 10 + 18, y + 6 + 10, 0x7F7F7F);
             y += step;
         }

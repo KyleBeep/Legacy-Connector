@@ -55,10 +55,10 @@ public class NetworkPlayerInfo {
     }
 
     private synchronized void refreshTextures() {
-        var skin = mcc$modern().getSkin();
-        refresh(MinecraftProfileTexture.Type.SKIN, skin.textureUrl() == null ? null : legacy(skin.texture()));
-        refresh(MinecraftProfileTexture.Type.CAPE, legacy(skin.capeTexture()));
-        refresh(MinecraftProfileTexture.Type.ELYTRA, legacy(skin.elytraTexture()));
+        var info = mcc$modern();
+        refresh(MinecraftProfileTexture.Type.SKIN, info.isSkinLoaded() ? legacy(info.getSkinLocation()) : null);
+        refresh(MinecraftProfileTexture.Type.CAPE, legacy(info.getCapeLocation()));
+        refresh(MinecraftProfileTexture.Type.ELYTRA, legacy(info.getElytraLocation()));
     }
 
     private void refresh(MinecraftProfileTexture.Type type, ResourceLocation now) {
@@ -118,13 +118,13 @@ public class NetworkPlayerInfo {
 
     /** "slim" or "default" (the arm width of the skin's model). */
     public String getSkinType() {
-        return mcc$modern().getSkin().model() == net.minecraft.client.resources.PlayerSkin.Model.SLIM ? "slim" : "default";
+        return "slim".equals(mcc$modern().getModelName()) ? "slim" : "default";
     }
 
     /** The player's skin (the default skin for its UUID while it downloads or when there is none). */
     public ResourceLocation getLocationSkin() {
         ResourceLocation skin = mcc$get$playerTextures(this).get(MinecraftProfileTexture.Type.SKIN);
-        return skin != null ? skin : legacy(mcc$modern().getSkin().texture());
+        return skin != null ? skin : legacy(mcc$modern().getSkinLocation());
     }
 
     public ResourceLocation getLocationCape() {

@@ -35,7 +35,7 @@ final class DynamicItemMeshes1122 {
     }
 
     /** @param before the mesh definitions registered before ModelBakeEvent (the generated assets know only those) */
-    static void wrap(Map<ModelResourceLocation, BakedModel> models, java.util.Set<Object> before, Map<String, BakedModel> putByName) {
+    static void wrap(Map<net.minecraft.resources.ResourceLocation, BakedModel> models, java.util.Set<Object> before, Map<String, BakedModel> putByName) {
         Map<String, BakedModel> named = new java.util.HashMap<>(putByName);
         for (var item : ItemBridge1122.modItems()) {
             var mesh = ModelLoader.mcc$mesh(item);

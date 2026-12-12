@@ -29,7 +29,7 @@ public record VariantModel1122(ResourceLocation model, int x, int y, boolean uvl
 
     @Override
     public BakedModel bake(IGeometryBakingContext context, ModelBaker baker, Function<Material, TextureAtlasSprite> spriteGetter, ModelState modelState,
-            ItemOverrides overrides) {
+            ItemOverrides overrides, ResourceLocation modelLocation) {
         BlockModelRotation rotation = BlockModelRotation.by(x, y);
         if (rotation == null) rotation = BlockModelRotation.X0_Y0;
         return baker.bake(model, new Variant(model, rotation.getRotation(), uvlock, 1), spriteGetter);

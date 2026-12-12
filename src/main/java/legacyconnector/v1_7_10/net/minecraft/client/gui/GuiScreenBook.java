@@ -32,6 +32,16 @@ public class GuiScreenBook extends GuiScreen {
             for (int i = 0; i < list.tagCount(); i++) pages.add(net.minecraft.network.chat.Component.literal(list.getStringTagAt(i)));
         }
         if (pages.isEmpty()) pages.add(net.minecraft.network.chat.Component.empty());
-        return new net.minecraft.client.gui.screens.inventory.BookViewScreen(new net.minecraft.client.gui.screens.inventory.BookViewScreen.BookAccess(pages));
+        return new net.minecraft.client.gui.screens.inventory.BookViewScreen(new net.minecraft.client.gui.screens.inventory.BookViewScreen.BookAccess() {
+            @Override
+            public int getPageCount() {
+                return pages.size();
+            }
+
+            @Override
+            public net.minecraft.network.chat.FormattedText getPageRaw(int index) {
+                return pages.get(index);
+            }
+        });
     }
 }

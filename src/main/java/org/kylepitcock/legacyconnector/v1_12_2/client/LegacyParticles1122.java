@@ -154,7 +154,7 @@ public final class LegacyParticles1122 {
             case 12 -> ParticleTypes.LARGE_SMOKE;
             case 13 -> ParticleTypes.EFFECT;
             case 14 -> ParticleTypes.INSTANT_EFFECT;
-            case 15, 16 -> net.minecraft.core.particles.ColorParticleOption.create(ParticleTypes.ENTITY_EFFECT, (float) vx, (float) vy, (float) vz);
+            case 15, 16 -> ParticleTypes.ENTITY_EFFECT;
             case 17 -> ParticleTypes.WITCH;
             case 18 -> ParticleTypes.DRIPPING_WATER;
             case 19 -> ParticleTypes.DRIPPING_LAVA;

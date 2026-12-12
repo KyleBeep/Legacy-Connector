@@ -2,7 +2,6 @@ package legacyconnector.v1_7_10.net.minecraft.client.resources;
 
 import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.minecraft.MinecraftProfileTexture;
-import com.mojang.authlib.minecraft.MinecraftProfileTextures;
 import com.mojang.authlib.minecraft.MinecraftSessionService;
 import java.awt.image.BufferedImage;
 import java.io.File;
@@ -120,15 +119,10 @@ public class SkinManager {
         Map<MinecraftProfileTexture.Type, MinecraftProfileTexture> out = new HashMap<>();
         if (profile == null || sessionService == null) return out;
         try {
-            MinecraftProfileTextures textures = sessionService.getTextures(profile);
-            if ((textures == null || textures.skin() == null && textures.cape() == null) && fetch && profile.getId() != null) {
-                var result = sessionService.fetchProfile(profile.getId(), requireSecure);
-                if (result != null) textures = sessionService.getTextures(result.profile());
-            }
-            if (textures != null) {
-                if (textures.skin() != null) out.put(MinecraftProfileTexture.Type.SKIN, textures.skin());
-                if (textures.cape() != null) out.put(MinecraftProfileTexture.Type.CAPE, textures.cape());
-            }
+            Map<MinecraftProfileTexture.Type, MinecraftProfileTexture> textures = sessionService.getTextures(profile, requireSecure);
+            if (textures.isEmpty() && fetch && profile.getId() != null)
+                textures = sessionService.getTextures(sessionService.fillProfileProperties(new GameProfile(profile.getId(), profile.getName()), requireSecure), requireSecure);
+            out.putAll(textures);
         } catch (RuntimeException e) {
             // insecure or unavailable textures: none
         }

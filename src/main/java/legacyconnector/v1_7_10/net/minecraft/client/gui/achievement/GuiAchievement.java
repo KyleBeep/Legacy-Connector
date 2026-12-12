@@ -50,7 +50,7 @@ public class GuiAchievement {
         net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
         if (mc == null || mc.getToasts() == null) return;
         String name = achievement.getStatName() == null ? "" : achievement.getStatName().getUnformattedText();
-        mc.execute(() -> SystemToast.add(mc.getToasts(), SystemToast.SystemToastId.PERIODIC_NOTIFICATION, Component.literal(title),
+        mc.execute(() -> SystemToast.add(mc.getToasts(), SystemToast.SystemToastIds.PERIODIC_NOTIFICATION, Component.literal(title),
                 Component.literal(name)));
     }
 }

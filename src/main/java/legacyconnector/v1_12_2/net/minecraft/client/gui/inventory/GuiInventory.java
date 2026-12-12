@@ -184,8 +184,7 @@ public class GuiInventory extends InventoryEffectRenderer implements IRecipeShow
         living.yHeadRot = living.getYRot();
         living.yHeadRotO = living.getYRot();
         try {
-            net.minecraft.client.gui.screens.inventory.InventoryScreen.renderEntityInInventory(gui, posX, posY, scale / Math.max(0.01F, living.getScale()),
-                    new org.joml.Vector3f(), pose, camera, living);
+            net.minecraft.client.gui.screens.inventory.InventoryScreen.renderEntityInInventory(gui, posX, posY, (int) scale, pose, camera, living);
         } finally {
             living.yBodyRot = bodyRot;
             living.setYRot(yRot);

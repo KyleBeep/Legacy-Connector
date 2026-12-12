@@ -26,7 +26,7 @@ public final class WorldClient1122 {
         var old = client.getEntity(id);
         if (old != null && old != modern) client.removeEntity(id, net.minecraft.world.entity.Entity.RemovalReason.DISCARDED);
         modern.setId(id);
-        client.addEntity(modern);
+        client.putNonPlayerEntity(modern.getId(), modern);
     }
 
     /** Ids of client-only entities count down from here, clear of the ids the server hands out (the client level replaces an entity of the same id). */
@@ -44,7 +44,7 @@ public final class WorldClient1122 {
             while (client.getEntity(nextClientId) != null) nextClientId--;
             modern.setId(nextClientId--);
         }
-        client.addEntity(modern);
+        client.putNonPlayerEntity(modern.getId(), modern);
         return true;
     }
 

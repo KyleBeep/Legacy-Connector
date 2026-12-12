@@ -20,7 +20,6 @@ import net.minecraftforge.client.ChunkRenderTypeSet;
 import net.minecraftforge.client.model.BakedModelWrapper;
 import net.minecraftforge.client.model.data.ModelData;
 import net.minecraftforge.client.model.data.ModelProperty;
-import net.neoforged.neoforge.common.util.TriState;
 import org.kylepitcock.legacyconnector.v1_12_2.adapter.Legacy1122Block;
 import org.kylepitcock.legacyconnector.v1_12_2.bridge.Registries1122;
 import org.kylepitcock.legacyconnector.v1_12_2.bridge.StatesBridge1122;
@@ -41,7 +40,7 @@ final class ActualStateModels1122 {
     private static final ModelProperty<BakedModel> CHOSEN = new ModelProperty<>();
 
     /** Wraps the block models of legacy blocks with actual states in the baking result (after ModelBakeEvent: mods' replacements stay theirs). */
-    static void wrap(Map<ModelResourceLocation, BakedModel> models) {
+    static void wrap(Map<net.minecraft.resources.ResourceLocation, BakedModel> models) {
         wrap(models, Map.of());
     }
 
@@ -50,8 +49,8 @@ final class ActualStateModels1122 {
      * block is wrapped even though its metadata models are the mod's own (Techguns bakes one stairs model per shape and puts each under the
      * state's variant name; its models do not look at the state they are asked with).
      */
-    static void wrap(Map<ModelResourceLocation, BakedModel> models, Map<IBlockState, BakedModel> put) {
-        Map<IBlockState, ModelResourceLocation> own = Models1122.stateLocations();
+    static void wrap(Map<net.minecraft.resources.ResourceLocation, BakedModel> models, Map<IBlockState, BakedModel> put) {
+        Map<IBlockState, net.minecraft.resources.ResourceLocation> own = Models1122.stateLocations();
         BakedModel missing = models.get(net.minecraft.client.resources.model.ModelBakery.MISSING_MODEL_LOCATION);
         Class<?> S = IBlockState.class, A = legacyconnector.v1_12_2.net.minecraft.world.IBlockAccess.class,
                 P = legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos.class;
@@ -92,7 +91,7 @@ final class ActualStateModels1122 {
                 boolean differs = false;
                 for (IBlockState state : block.getBlockState().getValidStates()) {
                     BakedModel m = put.get(StatesBridge1122.canonical(state));
-                    ModelResourceLocation location = m != null ? null : own.get(state);
+                    net.minecraft.resources.ResourceLocation location = m != null ? null : own.get(state);
                     if (location != null) {
                         m = models.get(location);
                         if (m == missing) m = null;
@@ -160,8 +159,8 @@ final class ActualStateModels1122 {
         }
 
         @Override
-        public TriState useAmbientOcclusion(BlockState state, ModelData data, RenderType renderType) {
-            return model(data).useAmbientOcclusion(state, data, renderType);
+        public boolean useAmbientOcclusion(BlockState state, RenderType renderType) {
+            return model(ModelData.EMPTY).useAmbientOcclusion(state, renderType);
         }
 
         @Override

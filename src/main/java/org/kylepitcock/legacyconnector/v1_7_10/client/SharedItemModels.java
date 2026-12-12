@@ -42,11 +42,11 @@ public final class SharedItemModels {
 
     private static void onModifyBaking(ModelEvent.ModifyBakingResult event) {
         if (FILES.isEmpty()) return;
-        Map<ModelResourceLocation, BakedModel> models = event.getModels();
+        Map<net.minecraft.resources.ResourceLocation, BakedModel> models = event.getModels();
         Map<String, BakedModel> byContent = new HashMap<>();
         int shared = 0;
         for (var e : FILES.entrySet()) {
-            ModelResourceLocation location = ModelResourceLocation.inventory(e.getKey());
+            ModelResourceLocation location = new net.minecraft.client.resources.model.ModelResourceLocation(e.getKey(), "inventory");
             BakedModel model = models.get(location);
             if (model == null || !plain(model)) continue;
             BakedModel first = byContent.putIfAbsent(e.getValue(), model);

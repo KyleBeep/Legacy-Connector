@@ -19,11 +19,7 @@ public class ServerPinger {
         var data = server.mcc$modern();
         pending.put(server, data);
         Runnable update = () -> server.mcc$update(data);
-        modern.pingServer(data, update, () -> {
-            data.setState(data.protocol == net.minecraft.SharedConstants.getCurrentVersion().getProtocolVersion()
-                    ? net.minecraft.client.multiplayer.ServerData.State.SUCCESSFUL : net.minecraft.client.multiplayer.ServerData.State.INCOMPATIBLE);
-            server.mcc$update(data);
-        });
+        modern.pingServer(data, update);
     }
 
     /** Drives the pending pings (called every tick by the screen that pings) and copies what arrived. */

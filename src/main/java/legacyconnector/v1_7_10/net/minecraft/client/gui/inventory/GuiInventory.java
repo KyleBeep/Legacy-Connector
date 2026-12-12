@@ -53,8 +53,7 @@ public class GuiInventory extends InventoryEffectRenderer {
         living.yHeadRot = living.getYRot();
         living.yHeadRotO = living.getYRot();
         try {
-            net.minecraft.client.gui.screens.inventory.InventoryScreen.renderEntityInInventory(gui, x, y, scale / Math.max(0.01F, living.getScale()),
-                    new org.joml.Vector3f(), pose, camera, living);
+            net.minecraft.client.gui.screens.inventory.InventoryScreen.renderEntityInInventory(gui, x, y, (int) scale, pose, camera, living);
         } finally {
             living.yBodyRot = bodyRot;
             living.setYRot(yRot);

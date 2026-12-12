@@ -53,7 +53,7 @@ public class SoundManager {
         if (location == null) return null;
         var id = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(location.getResourceDomain(), location.getResourcePath());
         try {
-            return java.net.URL.of(java.net.URI.create("mcsounddomain:" + id), new java.net.URLStreamHandler() {
+            return new java.net.URL(null, "mcsounddomain:" + id, new java.net.URLStreamHandler() {
                 @Override
                 protected java.net.URLConnection openConnection(java.net.URL u) {
                     return new java.net.URLConnection(u) {

@@ -19,14 +19,12 @@ public class OldServerPinger {
     }
 
     public void func_147224_a(ServerData data) throws UnknownHostException {
-        var modern = new net.minecraft.client.multiplayer.ServerData(String.valueOf(data.serverName), String.valueOf(data.serverIP),
-                net.minecraft.client.multiplayer.ServerData.Type.OTHER);
+        var modern = new net.minecraft.client.multiplayer.ServerData(String.valueOf(data.serverName), String.valueOf(data.serverIP), false);
         synchronized (pending) {
             pending.add(new Object[] {data, modern});
         }
         try {
             pinger.pingServer(modern, () -> {
-            }, () -> {
             });
         } catch (Throwable t) {
             // dead or unresolvable host: the vanilla list shows "Can't connect to server" instead of failing the screen
@@ -47,16 +45,19 @@ public class OldServerPinger {
                 Object[] entry = it.next();
                 ServerData data = (ServerData) entry[0];
                 var modern = (net.minecraft.client.multiplayer.ServerData) entry[1];
-                switch (modern.state()) {
-                    case SUCCESSFUL, INCOMPATIBLE -> {
+                // 1.20.1 has no ping state: a ping time means an answer, a "cannot connect" message a failure
+                boolean failed = modern.motd != null && modern.motd.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents t
+                        && t.getKey().startsWith("multiplayer.status.cannot");
+                switch (modern.ping >= 0 ? 1 : failed ? 2 : 0) {
+                    case 1 -> {
                         data.serverMOTD = modern.motd.getString();
                         data.populationInfo = modern.status.getString();
                         data.gameVersion = modern.version.getString();
                         data.pingToServer = modern.ping;
                         if (modern.getIconBytes() != null) data.setBase64EncodedIconData(java.util.Base64.getEncoder().encodeToString(modern.getIconBytes()));
-                        if (modern.ping >= 0 || modern.state() == net.minecraft.client.multiplayer.ServerData.State.INCOMPATIBLE) it.remove();
+                        it.remove();
                     }
-                    case UNREACHABLE -> {
+                    case 2 -> {
                         data.serverMOTD = "Can't connect to server";
                         data.populationInfo = "";
                         data.pingToServer = -1L;

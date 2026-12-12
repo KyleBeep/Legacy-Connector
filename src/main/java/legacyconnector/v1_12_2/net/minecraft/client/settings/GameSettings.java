@@ -220,7 +220,7 @@ public class GameSettings {
     public static boolean mcc$get$showDebugInfo(GameSettings s) {
         try {
             var mc = mc();
-            return mc.getDebugOverlay().showDebugScreen();
+            return mc.options.renderDebug;
         } catch (RuntimeException | LinkageError e) {
             return false;
         }
@@ -809,7 +809,7 @@ public class GameSettings {
 
     public static boolean mcc$get$showDebugProfilerChart(GameSettings s) {
         try {
-            return mc().getDebugOverlay().showProfilerChart();
+            return mc().options.renderDebugCharts;
         } catch (RuntimeException | LinkageError e) {
             return false;
         }
@@ -817,7 +817,7 @@ public class GameSettings {
 
     public static boolean mcc$get$showLagometer(GameSettings s) {
         try {
-            return mc().getDebugOverlay().showFpsCharts();
+            return mc().options.renderFpsChart;
         } catch (RuntimeException | LinkageError e) {
             return false;
         }

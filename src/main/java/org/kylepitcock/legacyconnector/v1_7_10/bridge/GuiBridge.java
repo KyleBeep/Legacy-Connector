@@ -100,7 +100,7 @@ public final class GuiBridge {
         // container is the server's, hosted by the menu, or the client's screen would run on a menu the server does not know (every slot click lost)
         if (element instanceof legacyconnector.v1_7_10.net.minecraft.client.gui.inventory.GuiContainer gc && gc.inventorySlots != null) element = gc.inventorySlots;
         if (element instanceof Container container) {
-            sp.openMenu(new SimpleMenuProvider((windowId, inv, p) -> new LegacyMenu(menuType, windowId, inv, container, null), Component.empty()),
+            net.minecraftforge.network.NetworkHooks.openScreen(sp, new SimpleMenuProvider((windowId, inv, p) -> new LegacyMenu(menuType, windowId, inv, container, null), Component.empty()),
                     buf -> {
                         buf.writeUtf(record.legacyId);
                         buf.writeVarInt(id);

@@ -68,7 +68,7 @@ public final class LegacySounds1122 {
             }
             if (entry == null || entry == legacyconnector.v1_12_2.net.minecraft.client.audio.SoundHandler.MISSING_SOUND || entry.getSoundLocation() == null
                     || entry.getType() != legacyconnector.v1_12_2.net.minecraft.client.audio.Sound.Type.FILE) return null;
-            return new net.minecraft.client.resources.sounds.Sound(entry.getSoundLocation().mcc$modern(),
+            return new net.minecraft.client.resources.sounds.Sound(entry.getSoundLocation().mcc$modern().toString(),
                     net.minecraft.util.valueproviders.ConstantFloat.of(entry.getVolume()), net.minecraft.util.valueproviders.ConstantFloat.of(entry.getPitch()),
                     entry.getWeight(), net.minecraft.client.resources.sounds.Sound.Type.FILE, entry.isStreaming(), false, 16);
         } catch (RuntimeException | LinkageError e) {

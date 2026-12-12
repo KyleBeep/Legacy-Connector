@@ -28,9 +28,8 @@ public class GuiConnecting extends GuiScreen {
     /** Starts the connection with the modern client and returns the screen that shows it. */
     public net.minecraft.client.gui.screens.Screen mcc$connect(net.minecraft.client.gui.screens.Screen parent) {
         var mc = net.minecraft.client.Minecraft.getInstance();
-        var modernData = new net.minecraft.client.multiplayer.ServerData(String.valueOf(data.serverName), String.valueOf(data.serverIP),
-                net.minecraft.client.multiplayer.ServerData.Type.OTHER);
-        net.minecraft.client.gui.screens.ConnectScreen.startConnecting(parent, mc, address.mcc$modern(), modernData, false, null);
+        var modernData = new net.minecraft.client.multiplayer.ServerData(String.valueOf(data.serverName), String.valueOf(data.serverIP), false);
+        net.minecraft.client.gui.screens.ConnectScreen.startConnecting(parent, mc, address.mcc$modern(), modernData, false);
         return mc.screen;
     }
 }

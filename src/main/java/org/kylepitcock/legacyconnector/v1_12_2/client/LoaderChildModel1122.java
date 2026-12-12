@@ -167,7 +167,7 @@ final class LoaderChildModel1122 extends BakedModelWrapper<BakedModel> {
 
     private static boolean holds(ItemOverride override, ItemStack stack, ClientLevel level, LivingEntity entity, int seed) {
         return override.getPredicates().allMatch(p -> {
-            var property = ItemProperties.getProperty(stack, p.getProperty());
+            var property = ItemProperties.getProperty(stack.getItem(), p.getProperty());
             return property != null && property.call(stack, level, entity, seed) >= p.getValue();
         });
     }

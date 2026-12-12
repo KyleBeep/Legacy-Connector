@@ -172,11 +172,11 @@ public final class ModernViews1710 {
         try {
             if (s instanceof net.minecraft.client.gui.screens.TitleScreen) return new MainMenu(s);
             if (s instanceof net.minecraft.client.gui.screens.inventory.InventoryScreen inv && Minecraft.mcc$get$thePlayer(Minecraft.getMinecraft()) != null) return new Inventory(inv);
-            if (s instanceof net.minecraft.client.gui.screens.options.OptionsScreen) return new Options(s);
+            if (s instanceof net.minecraft.client.gui.screens.OptionsScreen) return new Options(s);
             if (s instanceof net.minecraft.client.gui.screens.PauseScreen) return new Pause(s);
-            if (s instanceof net.minecraft.client.gui.screens.options.VideoSettingsScreen) return new Video(s);
-            if (s instanceof net.minecraft.client.gui.screens.options.controls.ControlsScreen) return new Controls(s);
-            if (s instanceof net.minecraft.client.gui.screens.options.SoundOptionsScreen) return new Sounds(s);
+            if (s instanceof net.minecraft.client.gui.screens.VideoSettingsScreen) return new Video(s);
+            if (s instanceof net.minecraft.client.gui.screens.controls.ControlsScreen) return new Controls(s);
+            if (s instanceof net.minecraft.client.gui.screens.SoundOptionsScreen) return new Sounds(s);
         } catch (RuntimeException | LinkageError e) {
             LoggerFactory.getLogger("LegacyConnector/Gui").debug("No typed legacy view of {}: {}", s.getClass().getName(), e.toString());
         }

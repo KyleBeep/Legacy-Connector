@@ -32,7 +32,7 @@ public final class LightRecheck {
         if (installed) return;
         installed = true;
         LegacyNetwork.registerReceiver(FAMILY, (payload, context) -> {
-            if (!context.getDirection().getReceptionSide().isClient()) return;
+            if (context.flow() != net.minecraft.network.protocol.PacketFlow.CLIENTBOUND) return;
             context.enqueueWork(() -> apply(context.player().level(), payload.data()));
         });
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(net.minecraftforge.eventbus.api.EventPriority.NORMAL, false, net.minecraftforge.event.TickEvent.LevelTickEvent.class, event -> {

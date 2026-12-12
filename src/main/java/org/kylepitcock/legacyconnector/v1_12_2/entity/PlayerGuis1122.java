@@ -51,7 +51,7 @@ public final class PlayerGuis1122 {
         net.minecraft.world.Container modern = modernContainer(inventory);
         int size = modern.getContainerSize();
         Component title = title(inventory.getName(), inventory.hasCustomName());
-        sp.openMenu(new SimpleMenuProvider((id, inv, p) -> {
+        net.minecraftforge.network.NetworkHooks.openScreen(sp, new SimpleMenuProvider((id, inv, p) -> {
             if (size == 5) return new net.minecraft.world.inventory.HopperMenu(id, inv, modern);
             if (size == 9 && "container.dispenser".equals(inventory.getName())) return new net.minecraft.world.inventory.DispenserMenu(id, inv, modern);
             int rows = Math.max(1, Math.min(6, size / 9));
@@ -163,7 +163,7 @@ public final class PlayerGuis1122 {
             default -> null;
         };
         if (menu != null) {
-            sp.openMenu(new SimpleMenuProvider(menu, title));
+            net.minecraftforge.network.NetworkHooks.openScreen(sp, new SimpleMenuProvider(menu, title));
             return;
         }
         if (object instanceof IInventory inventory) {
@@ -204,7 +204,7 @@ public final class PlayerGuis1122 {
 
     private static void displayGUIChestPlain(ServerPlayer sp, IInventory inventory, net.minecraft.world.Container modern, Component title) {
         int size = modern.getContainerSize();
-        sp.openMenu(new SimpleMenuProvider((w, inv, p) -> size == 5 ? new net.minecraft.world.inventory.HopperMenu(w, inv, modern)
+        net.minecraftforge.network.NetworkHooks.openScreen(sp, new SimpleMenuProvider((w, inv, p) -> size == 5 ? new net.minecraft.world.inventory.HopperMenu(w, inv, modern)
                 : new net.minecraft.world.inventory.ChestMenu(switch (Math.max(1, Math.min(6, size / 9))) {
                     case 1 -> MenuType.GENERIC_9x1;
                     case 2 -> MenuType.GENERIC_9x2;

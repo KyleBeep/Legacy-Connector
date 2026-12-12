@@ -164,7 +164,7 @@ public class LegacyContainerScreen extends AbstractContainerScreen<LegacyMenu> {
      * size-0 stack as empty and drew nothing, #359). Such a GUI gets its override called; the rest keep the modern drawing.
      */
     @Override
-    protected void renderSlot(GuiGraphics graphics, net.minecraft.world.inventory.Slot slot) {
+    public void renderSlot(GuiGraphics graphics, net.minecraft.world.inventory.Slot slot) {
         if (!customSlotDraw || slotDrawFailed || failed || !(slot instanceof org.kylepitcock.legacyconnector.v1_7_10.gui.LegacySlot ls)) {
             super.renderSlot(graphics, slot);
             return;

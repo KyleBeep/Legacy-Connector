@@ -137,7 +137,7 @@ public class ModelRenderer {
         var buffer = RenderContext.modelBuffer();
         int light = RenderContext.vertexLight(), overlay = RenderContext.overlay(), color = RenderContext.argb();
         for (ModelBox box : cubeList) {
-            if (box.mcc$cube != null) box.mcc$cube.compile(pose.last(), buffer, light, overlay, color);
+            if (box.mcc$cube != null) box.mcc$cube.compile(pose.last(), buffer, light, overlay, (color >> 16 & 255) / 255.0F, (color >> 8 & 255) / 255.0F, (color & 255) / 255.0F, (color >>> 24) / 255.0F);
         }
         if (rescale) pose.popPose();
     }

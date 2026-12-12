@@ -2,7 +2,6 @@ package legacyconnector.v1_12_2.net.minecraft.client.resources;
 
 import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.minecraft.MinecraftProfileTexture;
-import com.mojang.authlib.minecraft.MinecraftProfileTextures;
 import java.util.HashMap;
 import java.util.Map;
 import legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation;
@@ -55,7 +54,7 @@ public class SkinManager {
             java.nio.file.Path root = mc().gameDirectory.toPath().resolve("assets").resolve("skins");
             java.io.File file = root.resolve(sha.length() > 2 ? sha.substring(0, 2) : "xx").resolve(sha).toFile();
             manager.register(modern, new net.minecraft.client.renderer.texture.HttpTexture(file, texture.getUrl(),
-                    net.minecraft.client.resources.DefaultPlayerSkin.getDefaultTexture(), type == MinecraftProfileTexture.Type.SKIN, () -> {
+                    net.minecraft.client.resources.DefaultPlayerSkin.getDefaultSkin(), type == MinecraftProfileTexture.Type.SKIN, () -> {
                         if (callback != null) callback.skinAvailable(type, legacy, texture);
                     }));
         };
@@ -84,16 +83,10 @@ public class SkinManager {
         if (profile == null) return out;
         try {
             var service = mc().getMinecraftSessionService();
-            MinecraftProfileTextures textures = service.getTextures(profile);
-            if ((textures == null || textures.skin() == null && textures.cape() == null) && fetch && profile.getId() != null) {
-                var result = service.fetchProfile(profile.getId(), requireSecure);
-                if (result != null) textures = service.getTextures(result.profile());
-            }
-            if (textures != null) {
-                if (textures.skin() != null) out.put(MinecraftProfileTexture.Type.SKIN, textures.skin());
-                if (textures.cape() != null) out.put(MinecraftProfileTexture.Type.CAPE, textures.cape());
-                if (textures.elytra() != null) out.put(MinecraftProfileTexture.Type.ELYTRA, textures.elytra());
-            }
+            Map<MinecraftProfileTexture.Type, MinecraftProfileTexture> textures = service.getTextures(profile, requireSecure);
+            if (textures.isEmpty() && fetch && profile.getId() != null)
+                textures = service.getTextures(service.fillProfileProperties(new GameProfile(profile.getId(), profile.getName()), requireSecure), requireSecure);
+            out.putAll(textures);
         } catch (RuntimeException e) {
             // insecure or unavailable textures: none
         }

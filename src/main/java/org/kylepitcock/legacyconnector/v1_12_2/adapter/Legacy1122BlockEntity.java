@@ -17,6 +17,11 @@ import org.slf4j.LoggerFactory;
 /** Modern block entity hosting a 1.12.2 tile entity; the legacy NBT is stored verbatim under "legacy". */
 public class Legacy1122BlockEntity extends net.minecraft.world.level.block.entity.BlockEntity
         implements org.kylepitcock.legacyconnector.core.perf.StaticTickers.Host {
+    @Override
+    public net.minecraft.world.phys.AABB getRenderBoundingBox() {
+        return org.kylepitcock.legacyconnector.v1_12_2.client.LegacyBlockEntityRenderer1122.renderBox(this);
+    }
+
     private static final Logger LOG = LoggerFactory.getLogger("LegacyConnector/TileEntities");
     private TileEntity legacy;
     private CompoundTag pending;

@@ -17,6 +17,6 @@ public class GuiButtonLanguage extends GuiButton {
         hovered = mouseX >= x && mouseY >= y && mouseX < x + width && mouseY < y + height;
         mcc$drawBackground(getHoverState(hovered), x, y, width, height);
         var gui = RenderContext.gui();
-        if (gui != null) gui.blitSprite(ICON, x + (width - 15) / 2, y + (height - 15) / 2, 15, 15);
+        if (gui != null) gui.blit(new net.minecraft.resources.ResourceLocation("textures/gui/widgets.png"), x, y, 0, 106 + (hovered ? 20 : 0), 20, 20);
     }
 }

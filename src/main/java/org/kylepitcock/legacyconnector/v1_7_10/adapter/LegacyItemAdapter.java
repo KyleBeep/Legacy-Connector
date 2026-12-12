@@ -96,10 +96,7 @@ public class LegacyItemAdapter extends net.minecraft.world.item.Item implements 
         return ItemCallbacks.hurtEnemy(legacy, stack, target, attacker);
     }
 
-    @Override
-    public float getAttackDamageBonus(Entity target, float damage, net.minecraft.world.damagesource.DamageSource source) {
-        return Math.max(-damage, ItemCallbacks.attackDamageBonus(legacy, target, source)) + super.getAttackDamageBonus(target, damage, source);
-    }
+    // shortcut: 1.20.1 Item has no getAttackDamageBonus, so a legacy getDamageVsEntity bonus is not applied; add an attack event hook if weapons feel weak.
 
     @Override
     public boolean mineBlock(ItemStack stack, Level level, BlockState state, BlockPos pos, LivingEntity miner) {

@@ -32,7 +32,7 @@ public final class Minecraft1122 {
 
     public static legacyconnector.v1_12_2.net.minecraft.util.Session session() {
         var user = mc().getUser();
-        String id = user.getProfileId() == null ? "" : com.mojang.util.UndashedUuid.toString(user.getProfileId());
+        String id = user.getProfileId() == null ? "" : user.getProfileId().toString().replace("-", "");
         return new legacyconnector.v1_12_2.net.minecraft.util.Session(user.getName(), id, user.getAccessToken(),
                 user.getType() == null ? "legacy" : user.getType().getName());
     }
@@ -90,7 +90,7 @@ public final class Minecraft1122 {
     public static void launchIntegratedServer(String folder, String name, legacyconnector.v1_12_2.net.minecraft.world.WorldSettings settings) {
         var mc = mc();
         if (mc.getLevelSource().levelExists(folder)) {
-            mc.createWorldOpenFlows().openWorld(folder, () -> mc.setScreen(new net.minecraft.client.gui.screens.TitleScreen()));
+            mc.createWorldOpenFlows().loadLevel(new net.minecraft.client.gui.screens.TitleScreen(), folder);
         } else if (settings != null) {
             createWorld(folder, name, settings);
         } else {
@@ -114,8 +114,7 @@ public final class Minecraft1122 {
         org.kylepitcock.legacyconnector.v1_12_2.bridge.GeneratorOptions1122.forNextWorld(folder,
                 type == null ? "default" : type.getName(), settings.getGeneratorOptions());
         mc().createWorldOpenFlows().createFreshLevel(folder, level, options,
-                registries -> registries.registryOrThrow(net.minecraft.core.registries.Registries.WORLD_PRESET).getHolderOrThrow(preset).value().createWorldDimensions(),
-                mc().screen);
+                registries -> registries.registryOrThrow(net.minecraft.core.registries.Registries.WORLD_PRESET).getHolderOrThrow(preset).value().createWorldDimensions());
     }
 
     public static float tickLength() {
@@ -150,7 +149,8 @@ public final class Minecraft1122 {
     public static void leaveWorld() {
         var mc = mc();
         if (mc.level != null) mc.level.disconnect();
-        mc.disconnect(new net.minecraft.client.gui.screens.TitleScreen());
+        if (mc.level != null) mc.level.disconnect();
+        mc.clearLevel(new net.minecraft.client.gui.screens.TitleScreen());
     }
 
     public static boolean fullscreen() {
@@ -176,10 +176,9 @@ public final class Minecraft1122 {
             legacyconnector.v1_12_2.net.minecraft.client.multiplayer.ServerData server) {
         var mc = mc();
         net.minecraft.client.gui.screens.Screen back = parent == null ? new net.minecraft.client.gui.screens.TitleScreen() : ClientGui1122.host(parent);
-        var data = server != null ? server.mcc$modern() : new net.minecraft.client.multiplayer.ServerData(host, host,
-                net.minecraft.client.multiplayer.ServerData.Type.OTHER);
+        var data = server != null ? server.mcc$modern() : new net.minecraft.client.multiplayer.ServerData(host, host, false);
         mc.execute(() -> net.minecraft.client.gui.screens.ConnectScreen.startConnecting(back, mc,
-                net.minecraft.client.multiplayer.resolver.ServerAddress.parseString(host), data, false, null));
+                net.minecraft.client.multiplayer.resolver.ServerAddress.parseString(host), data, false));
     }
 
     public static java.io.File resourcePackDir() {

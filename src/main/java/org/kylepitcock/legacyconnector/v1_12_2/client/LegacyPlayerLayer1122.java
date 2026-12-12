@@ -109,7 +109,7 @@ public class LegacyPlayerLayer1122 extends RenderLayer<AbstractClientPlayer, Pla
         for (var skin : event.getSkins()) {
             var r = event.getSkin(skin);
             if (r instanceof net.minecraft.client.renderer.entity.player.PlayerRenderer player) {
-                player.addLayer(new LegacyPlayerLayer1122(player, skin == net.minecraft.client.resources.PlayerSkin.Model.SLIM));
+                player.addLayer(new LegacyPlayerLayer1122(player, "slim".equals(skin)));
             }
         }
     }

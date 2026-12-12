@@ -12,7 +12,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraftforge.client.extensions.common.IClientFluidTypeExtensions;
-import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
+import org.kylepitcock.legacyconnector.forge.compat.event.RegisterClientExtensionsEvent;
 import net.minecraftforge.fluids.FluidStack;
 import org.kylepitcock.legacyconnector.v1_7_10.client.LegacyFog;
 import org.kylepitcock.legacyconnector.v1_12_2.bridge.FluidBridge1122;
