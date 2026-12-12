@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.injection.ModifyConstant;
  */
 @Mixin(Varint21FrameDecoder.class)
 public abstract class Varint21FrameDecoderMixin {
-    @ModifyConstant(method = "copyVarint", constant = @Constant(intValue = 3), require = 0)
+    @ModifyConstant(method = "decode", constant = @Constant(intValue = 3), require = 0)
     private static int legacyconnector$lengthBytes(int max) {
         return 5;
     }

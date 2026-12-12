@@ -21,9 +21,9 @@ import org.kylepitcock.legacyconnector.mixinplugin.CoremodHook;
 @Mixin(HumanoidArmorLayer.class)
 public abstract class ArmorLayerHiddenHookMixin {
     @Inject(method = "renderArmorPiece(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;Lnet/minecraft/world/entity/LivingEntity;"
-            + "Lnet/minecraft/world/entity/EquipmentSlot;ILnet/minecraft/client/model/HumanoidModel;FFFFFF)V", at = @At("HEAD"), cancellable = true, require = 0)
+            + "Lnet/minecraft/world/entity/EquipmentSlot;ILnet/minecraft/client/model/HumanoidModel;)V", at = @At("HEAD"), cancellable = true, require = 0)
     private void legacyconnector$coremodArmorHidden(PoseStack pose, MultiBufferSource buffers, LivingEntity entity, EquipmentSlot slot, int light, HumanoidModel<?> model,
-            float limbSwing, float limbSwingAmount, float partialTick, float ageInTicks, float netHeadYaw, float headPitch, CallbackInfo ci) {
+            CallbackInfo ci) {
         if (CoremodSites1122.ARMOR_HIDDEN.listed() && CoremodSites1122.armorHidden(entity, entity.getItemBySlot(slot))) ci.cancel();
     }
 }

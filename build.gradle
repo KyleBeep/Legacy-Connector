@@ -69,11 +69,12 @@ legacyForge {
         }
     }
 
-    // shortcut: no refmap (the mixin annotation processor is not in the Gradle cache), so these mixins only apply in the
-    // mojmap dev runs; add 'org.spongepowered:mixin:0.8.5:processor' as annotationProcessor before shipping a reobfuscated jar
-    // shortcut: CollisionContextOfNullMixin, CollisionGetterHookMixin and SignalGetterHookMixin stay out of the config: Mixin 0.8.5
+    // shortcut: CollisionContextOfNullMixin, CollisionGetterHookMixin and SignalGetterHookMixin are not compiled: Mixin 0.8.5
     // cannot @Inject into interfaces; move them to the implementing classes if a 1.12.2 coremod site needs them
+    // shortcut: BlockEntityNullStateMixin (validateBlockState) and the Player*ReachHookMixins target 1.21 methods; reach goes through
+    // Forge's IForgePlayer in 1.20.1, port them there if a 1.12.2 coremod needs reach changes. EntityGravityMixin.getGravity is 1.21-only too (no-op)
     mixin {
+        add sourceSets.main, 'legacyconnector.refmap.json'
         config 'legacyconnector.forge.mixins.json'
     }
 
@@ -85,6 +86,8 @@ legacyForge {
 }
 
 dependencies {
+    // writes legacyconnector.refmap.json so the mixins also apply in the reobfuscated (SRG) jar
+    annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
     // The loader must sit on the boot/service layer in development, exactly like in production.
     additionalRuntimeClasspath project(':loader')
 
@@ -144,4 +147,9 @@ legacyForge.ideSyncTask generateModMetadata
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
     options.compilerArgs += ['-Xmaxerrs', '100000']
+}
+
+// Forge reads the mixin configs of a mod jar from its manifest (the legacyForge.mixin block only feeds the dev runs)
+jar {
+    manifest.attributes('MixinConfigs': 'legacyconnector.forge.mixins.json')
 }

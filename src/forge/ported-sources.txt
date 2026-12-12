@@ -3240,7 +3240,6 @@ org/kylepitcock/legacyconnector/mixin/MappedRegistryLazyViewMixin.java
 org/kylepitcock/legacyconnector/mixin/OversizedCraftingMenuMixin.java
 org/kylepitcock/legacyconnector/mixin/PlayerStepSoundMixin.java
 org/kylepitcock/legacyconnector/mixin/FoodDataHealRateMixin.java
-org/kylepitcock/legacyconnector/mixin/SignalGetterHookMixin.java
 org/kylepitcock/legacyconnector/mixin/TrackedEntityRangeHookMixin.java
 org/kylepitcock/legacyconnector/mixin/PressurePlateEntitiesHookMixin.java
 org/kylepitcock/legacyconnector/mixin/LevelSetBlockHookMixin.java
@@ -3248,7 +3247,6 @@ org/kylepitcock/legacyconnector/mixin/TargetingCandidatesHookMixin.java
 org/kylepitcock/legacyconnector/mixin/PlayerEntityReachHookMixin.java
 org/kylepitcock/legacyconnector/mixin/CrossCollisionHookMixin.java
 org/kylepitcock/legacyconnector/mixin/EntityLightProbeHookMixin.java
-org/kylepitcock/legacyconnector/mixin/CollisionGetterHookMixin.java
 org/kylepitcock/legacyconnector/mixin/EntityMovementHookMixin.java
 org/kylepitcock/legacyconnector/mixin/NearestTargetPlayerHookMixin.java
 org/kylepitcock/legacyconnector/mixin/FurnaceTakenOverHookMixin.java
@@ -3315,6 +3313,5 @@ org/kylepitcock/legacyconnector/mixin/LivingEntityRendererNameHookMixin.java
 org/kylepitcock/legacyconnector/mixin/MultiPlayerGameModeMixin.java
 org/kylepitcock/legacyconnector/mixin/ClientLanguageLegacyKeysMixin.java
 org/kylepitcock/legacyconnector/mixin/LegacyGlStringsMixin.java
-org/kylepitcock/legacyconnector/mixin/CollisionContextOfNullMixin.java
 org/kylepitcock/legacyconnector/mixin/LegacyInsetFaceLightMixin.java
 org/kylepitcock/legacyconnector/mixinplugin/CoremodHook.java

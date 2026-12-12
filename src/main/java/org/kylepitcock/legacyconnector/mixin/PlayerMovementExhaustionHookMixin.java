@@ -1,6 +1,6 @@
 package org.kylepitcock.legacyconnector.mixin;
 
-import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.player.Player;
 import org.kylepitcock.legacyconnector.v1_12_2.bridge.CoremodSites1122;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -13,9 +13,9 @@ import org.kylepitcock.legacyconnector.mixinplugin.CoremodHook;
  * has the same calls in another order (swimming, diving, in water, sprinting, crouching, walking). No-ops without hooks.
  */
 @CoremodHook
-@Mixin(ServerPlayer.class)
+@Mixin(Player.class)
 public abstract class PlayerMovementExhaustionHookMixin {
-    private static final String CAUSE = "causeFoodExhaustion(F)V";
+    private static final String CAUSE = "Lnet/minecraft/world/entity/player/Player;causeFoodExhaustion(F)V";
 
     @ModifyArg(method = "checkMovementStatistics", at = @At(value = "INVOKE", target = CAUSE, ordinal = 0), index = 0, require = 0)
     private float legacyconnector$coremodSwimming(float amount) {
@@ -48,6 +48,6 @@ public abstract class PlayerMovementExhaustionHookMixin {
     }
 
     private float legacyconnector$exhaust(org.kylepitcock.legacyconnector.v1_7_10.bridge.CoremodSites.Site site, float amount) {
-        return site.listed() ? CoremodSites1122.exhaustion(site, (ServerPlayer) (Object) this, amount) : amount;
+        return site.listed() && (Object) this instanceof net.minecraft.server.level.ServerPlayer sp ? CoremodSites1122.exhaustion(site, sp, amount) : amount;
     }
 }
