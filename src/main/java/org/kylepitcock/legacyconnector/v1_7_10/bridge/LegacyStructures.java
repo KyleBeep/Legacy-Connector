@@ -37,7 +37,7 @@ public final class LegacyStructures {
     private static synchronized void register() {
         if (registered) return;
         registered = true;
-        NeoForge.EVENT_BUS.addListener(LegacyStructures::onCommand);
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(LegacyStructures::onCommand);
     }
 
     private static List<MapGenStructure> generators(String name) {

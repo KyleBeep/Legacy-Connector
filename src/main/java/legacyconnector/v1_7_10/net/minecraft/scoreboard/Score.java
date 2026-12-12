@@ -2,7 +2,6 @@ package legacyconnector.v1_7_10.net.minecraft.scoreboard;
 
 import java.util.Comparator;
 import java.util.List;
-import net.minecraft.world.scores.ScoreHolder;
 
 /** One holder's score in an objective, read from and written to the modern scoreboard. */
 public class Score {
@@ -23,8 +22,8 @@ public class Score {
         this.name = name;
     }
 
-    private net.minecraft.world.scores.ScoreAccess access() {
-        return scoreboard.modern.getOrCreatePlayerScore(ScoreHolder.forNameOnly(name), objective.modern);
+    private net.minecraft.world.scores.Score access() {
+        return scoreboard.modern.getOrCreatePlayerScore(name, objective.modern);
     }
 
     public void increseScore(int amount) {
@@ -41,13 +40,12 @@ public class Score {
 
     public int getScorePoints() {
         if (objective == null) return detachedPoints;
-        var info = scoreboard.modern.getPlayerScoreInfo(ScoreHolder.forNameOnly(name), objective.modern);
-        return info == null ? 0 : info.value();
+        return scoreboard.modern.hasPlayerScore(name, objective.modern) ? access().getScore() : 0;
     }
 
     public void setScorePoints(int points) {
         if (objective == null) detachedPoints = points;
-        else access().set(points);
+        else access().setScore(points);
     }
 
     public ScoreObjective func_96645_d() {

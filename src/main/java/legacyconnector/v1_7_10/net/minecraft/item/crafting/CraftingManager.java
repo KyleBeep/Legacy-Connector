@@ -100,7 +100,7 @@ public class CraftingManager {
         try {
             var found = level.getRecipeManager().getRecipeFor(net.minecraft.world.item.crafting.RecipeType.CRAFTING, input, level);
             if (found.isEmpty()) return null;
-            net.minecraft.world.item.ItemStack result = found.get().value().assemble(input, level.registryAccess());
+            net.minecraft.world.item.ItemStack result = found.get().assemble(input, level.registryAccess());
             return result.isEmpty() ? null : ItemStack.mcc$wrap(result);
         } catch (RuntimeException e) {
             return null;

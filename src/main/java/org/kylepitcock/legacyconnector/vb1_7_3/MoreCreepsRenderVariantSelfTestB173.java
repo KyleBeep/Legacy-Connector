@@ -7,8 +7,8 @@ import java.util.List;
 import legacyconnector.vb1_7_3.net.minecraft.entity.LivingEntity;
 import legacyconnector.vb1_7_3.net.minecraft.world.World;
 import net.minecraft.resources.ResourceLocation;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.event.server.ServerStartedEvent;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.event.server.ServerStartedEvent;
 import org.joml.Matrix4f;
 
 /** Actual conditional renderer callbacks exercise the native living immediate-mode sink. */

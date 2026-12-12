@@ -40,8 +40,8 @@ public final class LegacyBiomeClimate1122 {
         registered = true;
         BiomePlacement.setEntries(LegacyBiomeClimate1122::entries);
         LegacyBiomes1122.registerDecoration();
-        NeoForge.EVENT_BUS.addListener((ServerAboutToStartEvent e) -> bind(e.getServer()));
-        NeoForge.EVENT_BUS.addListener((ServerStoppedEvent e) -> BiomePlacement.clearNative());
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener((ServerAboutToStartEvent e) -> bind(e.getServer()));
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener((ServerStoppedEvent e) -> BiomePlacement.clearNative());
     }
 
     private static void bind(MinecraftServer server) {

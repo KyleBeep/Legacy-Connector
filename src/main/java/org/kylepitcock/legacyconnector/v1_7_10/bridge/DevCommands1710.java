@@ -40,7 +40,7 @@ public final class DevCommands1710 {
     private DevCommands1710() {}
 
     public static void register() {
-        NeoForge.EVENT_BUS.addListener(DevCommands1710::onRegister);
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(DevCommands1710::onRegister);
     }
 
     private static void onRegister(RegisterCommandsEvent event) {

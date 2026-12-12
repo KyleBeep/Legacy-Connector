@@ -18,14 +18,14 @@ final class InputEvents1122 {
     private InputEvents1122() {}
 
     static void register() {
-        NeoForge.EVENT_BUS.addListener(InputEvents1122::onKey);
-        NeoForge.EVENT_BUS.addListener(InputEvents1122::onMouseButtonPre);
-        NeoForge.EVENT_BUS.addListener(InputEvents1122::onMouseButtonPost);
-        NeoForge.EVENT_BUS.addListener(InputEvents1122::onScroll);
-        NeoForge.EVENT_BUS.addListener(InputEvents1122::onChatReceived);
-        NeoForge.EVENT_BUS.addListener(InputEvents1122::onChatSent);
-        NeoForge.EVENT_BUS.addListener(InputEvents1122::onFov);
-        NeoForge.EVENT_BUS.addListener(InputEvents1122::onSound);
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(InputEvents1122::onKey);
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(InputEvents1122::onMouseButtonPre);
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(InputEvents1122::onMouseButtonPost);
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(InputEvents1122::onScroll);
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(InputEvents1122::onChatReceived);
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(InputEvents1122::onChatSent);
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(InputEvents1122::onFov);
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(InputEvents1122::onSound);
     }
 
     /** 1.12 read keys and clicks into InputEvents only while playing, or under a screen that lets them through: handlers rely on a player (#393). */

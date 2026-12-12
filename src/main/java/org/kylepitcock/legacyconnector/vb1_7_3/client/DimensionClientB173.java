@@ -23,8 +23,8 @@ public final class DimensionClientB173 {
                 &&!realm.equals(net.minecraft.world.level.Level.NETHER))return;
         if(!presentationInstalled){
             presentationInstalled=true;
-            net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(
-                    (net.neoforged.neoforge.client.event.ClientTickEvent.Post event)->tickPresentation());
+            net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(
+                    (org.kylepitcock.legacyconnector.forge.compat.event.TickEvents.ClientTickEvent.Post event)->tickPresentation());
         }
         if(presentationPlayer!=minecraft.player||presentationLevel!=minecraft.level)resetPresentation(minecraft);
         if(cooldown>0){cooldown=10;return;}

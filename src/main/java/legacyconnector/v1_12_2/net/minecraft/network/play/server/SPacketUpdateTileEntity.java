@@ -70,6 +70,6 @@ public class SPacketUpdateTileEntity implements Packet<INetHandlerPlayClient> {
         net.minecraft.nbt.CompoundTag tag = new net.minecraft.nbt.CompoundTag();
         tag.putInt("mcc$type", tileEntityType);
         if (nbt != null) tag.put("mcc$packet", nbt.mcc$modern().copy());
-        return net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket.create(be, (b, registries) -> tag);
+        return net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket.create(be, b -> tag);
     }
 }

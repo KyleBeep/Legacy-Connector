@@ -6,8 +6,8 @@ import java.util.*;
 import legacyconnector.vb1_7_3.net.minecraft.entity.Entity;
 import legacyconnector.vb1_7_3.net.minecraft.entity.LivingEntity;
 import legacyconnector.vb1_7_3.net.minecraft.world.World;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.event.server.ServerStartedEvent;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.event.server.ServerStartedEvent;
 
 /** Actual 2.12.2 aquatic callbacks, loaded reflectively; no original mod compile dependency. */
 public final class MoCreaturesAquaticSelfTestB173 {

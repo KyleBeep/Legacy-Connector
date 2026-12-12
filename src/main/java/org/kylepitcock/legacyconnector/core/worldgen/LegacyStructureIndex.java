@@ -46,15 +46,11 @@ public final class LegacyStructureIndex extends SavedData {
     /** Structure id to the block positions (x and z, y 0) of the middle of each recorded build. */
     private final Map<ResourceLocation, Set<Long>> origins = new HashMap<>();
 
-    public static SavedData.Factory<LegacyStructureIndex> factory() {
-        return new SavedData.Factory<>(LegacyStructureIndex::new, LegacyStructureIndex::load, null);
-    }
-
     static LegacyStructureIndex of(ServerLevel level) {
-        return level.getDataStorage().computeIfAbsent(factory(), NAME);
+        return level.getDataStorage().computeIfAbsent(LegacyStructureIndex::load, LegacyStructureIndex::new, NAME);
     }
 
-    private static LegacyStructureIndex load(CompoundTag tag, HolderLookup.Provider registries) {
+    private static LegacyStructureIndex load(CompoundTag tag) {
         LegacyStructureIndex index = new LegacyStructureIndex();
         CompoundTag all = tag.getCompound("structures");
         for (String key : all.getAllKeys()) {
@@ -68,7 +64,7 @@ public final class LegacyStructureIndex extends SavedData {
     }
 
     @Override
-    public synchronized CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
+    public synchronized CompoundTag save(CompoundTag tag) {
         CompoundTag all = new CompoundTag();
         for (var e : origins.entrySet()) all.put(e.getKey().toString(), new LongArrayTag(e.getValue().stream().mapToLong(Long::longValue).toArray()));
         tag.put("structures", all);
@@ -107,7 +103,7 @@ public final class LegacyStructureIndex extends SavedData {
         if (registered) return;
         registered = true;
         // after the game registered its own locate command
-        NeoForge.EVENT_BUS.addListener(EventPriority.LOW, (RegisterCommandsEvent e) -> wrap(e.getDispatcher()));
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(EventPriority.LOW, (RegisterCommandsEvent e) -> wrap(e.getDispatcher()));
     }
 
     private static void wrap(CommandDispatcher<CommandSourceStack> dispatcher) {

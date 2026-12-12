@@ -9,8 +9,8 @@ import legacyconnector.vb1_7_3.net.minecraft.world.World;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Blocks;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.event.server.ServerStartedEvent;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.event.server.ServerStartedEvent;
 
 /** Autonomous original Hunchback decisions, independent of the recruitment/army interaction proof. */
 public final class MoreCreepsHunchbackAiSelfTestB173 {

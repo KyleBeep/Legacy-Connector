@@ -154,7 +154,7 @@ public final class PlayerClassOverridesB173 {
             body.accept(buf);
             byte[] bytes = new byte[buf.readableBytes()];
             buf.readBytes(bytes);
-            net.neoforged.neoforge.network.PacketDistributor.sendToPlayer((ServerPlayer) player, new org.kylepitcock.legacyconnector.core.network.LegacyPayload(FAMILY, "state", kind, bytes));
+            org.kylepitcock.legacyconnector.forge.compat.network.PacketDistributor.sendToPlayer((ServerPlayer) player, new org.kylepitcock.legacyconnector.core.network.LegacyPayload(FAMILY, "state", kind, bytes));
         } finally { buf.release(); }
     }
 
@@ -206,22 +206,22 @@ public final class PlayerClassOverridesB173 {
             Player actor = MenusB173.currentActor();
             if (actor != null) send(actor, 1, buf -> { buf.writeUtf(key, 256); buf.writeUtf(path == null ? "" : path, 512); });
         };
-        var bus = net.neoforged.neoforge.common.NeoForge.EVENT_BUS;
-        bus.addListener((net.neoforged.neoforge.event.entity.living.LivingEvent.LivingJumpEvent event) -> {
+        var bus = net.minecraftforge.common.MinecraftForge.EVENT_BUS;
+        bus.addListener((net.minecraftforge.event.entity.living.LivingEvent.LivingJumpEvent event) -> {
             if (event.getEntity() instanceof Player player && player.level().isClientSide && active(player))
                 run(player, "jump", donor -> donor.mcc$jump(), true, false);
         });
-        bus.addListener((net.neoforged.neoforge.event.entity.living.LivingFallEvent event) -> {
+        bus.addListener((net.minecraftforge.event.entity.living.LivingFallEvent event) -> {
             if (!(event.getEntity() instanceof ServerPlayer player) || !active(player)) return;
             event.setCanceled(true);
             float distance = event.getDistance();
             run(player, "fall", donor -> donor.mcc$onLanding(distance), false, true);
         });
-        bus.addListener((net.neoforged.neoforge.event.tick.PlayerTickEvent.Post event) -> {
+        bus.addListener((org.kylepitcock.legacyconnector.forge.compat.event.TickEvents.PlayerTickEvent.Post event) -> {
             if (event.getEntity() instanceof ServerPlayer player && active(player)) run(player, "livingUpdate", donor -> donor.tickMovement(), false, true);
         });
-        bus.addListener((net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent event) -> sendOverrides(event.getEntity()));
-        bus.addListener((net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent event) -> DONORS.remove(event.getEntity().getUUID()));
-        bus.addListener((net.neoforged.neoforge.event.server.ServerStoppedEvent event) -> DONORS.clear());
+        bus.addListener((net.minecraftforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent event) -> sendOverrides(event.getEntity()));
+        bus.addListener((net.minecraftforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent event) -> DONORS.remove(event.getEntity().getUUID()));
+        bus.addListener((net.minecraftforge.event.server.ServerStoppedEvent event) -> DONORS.clear());
     }
 }

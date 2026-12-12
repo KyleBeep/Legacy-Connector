@@ -9,7 +9,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.level.Level;
-import net.neoforged.bus.api.IEventBus;
+import net.minecraftforge.eventbus.api.IEventBus;
 import org.kylepitcock.legacyconnector.core.LegacyLifecycle;
 import org.kylepitcock.legacyconnector.core.registry.LegacyRegistrar;
 
@@ -77,7 +77,7 @@ public final class AnimalsB173 {
         }catch(ReflectiveOperationException|RuntimeException|LinkageError e){return false;}
     }
     public static void registerEvents(IEventBus bus){
-        bus.addListener((net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent e)->{for(var i:BY_TYPE.values())e.put(i.type(),PathfinderMob.createMobAttributes().build());});
+        bus.addListener((net.minecraftforge.event.entity.EntityAttributeCreationEvent e)->{for(var i:BY_TYPE.values())e.put(i.type(),PathfinderMob.createMobAttributes().build());});
         bus.addListener((net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent event)->{
             for(var info:BY_TYPE.values())event.register(info.type(),
                     info.type().getCategory()==MobCategory.WATER_CREATURE?net.minecraft.world.entity.SpawnPlacementTypes.IN_WATER:net.minecraft.world.entity.SpawnPlacementTypes.ON_GROUND,

@@ -103,7 +103,7 @@ public class EntityPlayerMP extends EntityPlayer implements legacyconnector.v1_1
 
     public static int mcc$get$ping(EntityPlayerMP p) {
         var player = p.mcc$serverPlayer();
-        return player == null || player.connection == null ? 0 : player.connection.latency();
+        return player == null || player.connection == null ? 0 : player.latency;
     }
 
     /** Operators of the needed level may use a command (single player's host and cheats-enabled worlds included). */
@@ -232,7 +232,7 @@ public class EntityPlayerMP extends EntityPlayer implements legacyconnector.v1_1
 
     public static String mcc$get$language(EntityPlayerMP p) {
         var sp = p.mcc$serverPlayer();
-        return sp == null ? "en_us" : sp.clientInformation().language();
+        return sp == null ? "en_us" : sp.getLanguage();
     }
 
     public static void mcc$set$language(EntityPlayerMP p, String v) {
@@ -374,9 +374,7 @@ public class EntityPlayerMP extends EntityPlayer implements legacyconnector.v1_1
     public void loadResourcePack(String url, String hash) {
         var sp = mcc$serverPlayer();
         if (sp == null || sp.connection == null || url == null) return;
-        sp.connection.send(new net.minecraft.network.protocol.common.ClientboundResourcePackPushPacket(
-                java.util.UUID.nameUUIDFromBytes(url.getBytes(java.nio.charset.StandardCharsets.UTF_8)), url, hash == null ? "" : hash, false,
-                java.util.Optional.empty()));
+        sp.connection.send(new net.minecraft.network.protocol.game.ClientboundResourcePackPacket(url, hash == null ? "" : hash, false, null));
     }
 
     /** Sends the open container's changes to the client (the per-tick sync of 1.12's player). */

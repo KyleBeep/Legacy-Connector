@@ -6,9 +6,9 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.MobSpawnType;
-import net.neoforged.bus.api.IEventBus;
+import net.minecraftforge.eventbus.api.IEventBus;
 import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.event.server.ServerStartedEvent;
+import net.minecraftforge.event.server.ServerStartedEvent;
 
 /** Opt-in observation of actual ServerChunkCache natural-spawn scheduling, without selection or predicate overrides. */
 public final class NaturalSpawningTickSelfTestB173 {
@@ -18,10 +18,10 @@ public final class NaturalSpawningTickSelfTestB173 {
     public static void register(IEventBus bus){
         if(!Flags.NATURAL_SPAWN_TICK_SELF_TEST.on())return;
         bus.addListener((ServerStartedEvent e)->{if(AnimalsB173.all().isEmpty())return;try{active=new Session(e.getServer().overworld());}catch(RuntimeException error){LOG.error("B1.7.3 NATURAL SPAWN TICK TEST initialization failed",error);}});
-        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.tick.ServerTickEvent.Post e)->{if(active!=null)active.tick();});
-        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.living.MobSpawnEvent.PositionCheck e)->{if(active!=null&&e.getSpawnType()==MobSpawnType.NATURAL&&e.getEntity().level()==active.level)active.positions.merge(key(e.getEntity()),1,Integer::sum);});
+        NeoForge.EVENT_BUS.addListener((org.kylepitcock.legacyconnector.forge.compat.event.TickEvents.ServerTickEvent.Post e)->{if(active!=null)active.tick();});
+        NeoForge.EVENT_BUS.addListener((net.minecraftforge.event.entity.living.MobSpawnEvent.PositionCheck e)->{if(active!=null&&e.getSpawnType()==MobSpawnType.NATURAL&&e.getEntity().level()==active.level)active.positions.merge(key(e.getEntity()),1,Integer::sum);});
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.living.FinalizeSpawnEvent e)->{if(active!=null&&e.getSpawnType()==MobSpawnType.NATURAL&&e.getEntity().level()==active.level){active.finalized.add(e.getEntity().getUUID());active.finalizations.merge(key(e.getEntity()),1,Integer::sum);}});
-        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.server.ServerStoppingEvent e)->{if(active!=null){active.finish("server stopped before observation window completed");active=null;}});
+        NeoForge.EVENT_BUS.addListener((net.minecraftforge.event.server.ServerStoppingEvent e)->{if(active!=null){active.finish("server stopped before observation window completed");active=null;}});
     }
     private static String key(net.minecraft.world.entity.Entity entity){return entity.getClassification(true).name()+"/"+net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType());}
     private static net.minecraft.server.level.ServerPlayer actor(ServerLevel level){

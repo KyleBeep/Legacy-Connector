@@ -44,8 +44,8 @@ public final class PlayerInventoryNetworkB173 {
         LegacyNetwork.registerReceiver(FAMILY,PlayerInventoryNetworkB173::receive);
         PlayerApiLifecycleB173.installSnapshotSink(PlayerInventoryNetworkB173::synchronize);
         var bus=net.neoforged.neoforge.common.NeoForge.EVENT_BUS;
-        bus.addListener((net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent event)->SESSIONS.remove(event.getEntity().getUUID()));
-        bus.addListener((net.neoforged.neoforge.event.server.ServerStoppedEvent event)->SESSIONS.clear());
+        bus.addListener((net.minecraftforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent event)->SESSIONS.remove(event.getEntity().getUUID()));
+        bus.addListener((net.minecraftforge.event.server.ServerStoppedEvent event)->SESSIONS.clear());
     }
     private static Session session(ServerPlayer player){
         return SESSIONS.compute(player.getUUID(),(id,old)->old!=null&&old.player==player?old:new Session(player));
@@ -112,7 +112,7 @@ public final class PlayerInventoryNetworkB173 {
         session.snapshot=snapshot.copy();session.revision++;
         return true;
     }
-    private static void receive(LegacyPayload payload,net.neoforged.neoforge.network.handling.IPayloadContext context){
+    private static void receive(LegacyPayload payload,org.kylepitcock.legacyconnector.forge.compat.network.IPayloadContext context){
         boolean inbound=context.flow()==net.minecraft.network.protocol.PacketFlow.CLIENTBOUND;
         int limit=inbound?MAX_OUT:MAX_IN;if(payload.data().length>limit)return;
         var tag=decode(payload.data(),limit);if(tag==null)return;
@@ -201,8 +201,8 @@ public final class PlayerInventoryNetworkB173 {
         tag.putInt("slot",slot);tag.putInt("button",button);tag.putBoolean("quick",quick);tag.putLong("request",request);
         tag.putLong("revision",revision);tag.putInt("stateId",stateId);sendToServer(CLICK,tag);
     }
-    private static void sendToServer(int kind,CompoundTag tag){var packet=packet(kind,tag,MAX_IN);if(packet!=null)net.neoforged.neoforge.network.PacketDistributor.sendToServer(packet);}
-    private static boolean send(ServerPlayer player,int kind,CompoundTag tag){var packet=packet(kind,tag,MAX_OUT);if(packet==null)return false;net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(player,packet);return true;}
+    private static void sendToServer(int kind,CompoundTag tag){var packet=packet(kind,tag,MAX_IN);if(packet!=null)org.kylepitcock.legacyconnector.forge.compat.network.PacketDistributor.sendToServer(packet);}
+    private static boolean send(ServerPlayer player,int kind,CompoundTag tag){var packet=packet(kind,tag,MAX_OUT);if(packet==null)return false;org.kylepitcock.legacyconnector.forge.compat.network.PacketDistributor.sendToPlayer(player,packet);return true;}
     private static LegacyPayload packet(int kind,CompoundTag tag,int limit){var buffer=new FriendlyByteBuf(Unpooled.buffer());try{buffer.writeNbt(tag);if(buffer.readableBytes()>limit)return null;byte[] bytes=new byte[buffer.readableBytes()];buffer.readBytes(bytes);return new LegacyPayload(FAMILY,"inventory",kind,bytes);}finally{buffer.release();}}
     private static CompoundTag decode(byte[] bytes,int limit){var buffer=new FriendlyByteBuf(Unpooled.wrappedBuffer(bytes));try{Tag tag=buffer.readNbt(NbtAccounter.create(limit*4L));return tag instanceof CompoundTag compound?compound:null;}catch(RuntimeException error){return null;}finally{buffer.release();}}
 }

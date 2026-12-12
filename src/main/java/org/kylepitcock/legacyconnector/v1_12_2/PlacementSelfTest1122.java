@@ -37,8 +37,8 @@ public final class PlacementSelfTest1122 {
 
     public static void register() {
         if (!Flags.ENTITY_SELF_TEST.on()) return;
-        NeoForge.EVENT_BUS.addListener((ServerStartedEvent e) -> ticks = 0);
-        NeoForge.EVENT_BUS.addListener((ServerTickEvent.Post e) -> {
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener((ServerStartedEvent e) -> ticks = 0);
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener((ServerTickEvent.Post e) -> {
             if (ticks < 0 || ticks > 30) return;
             if (++ticks == 30) {
                 try {

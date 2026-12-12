@@ -3,7 +3,7 @@ package org.kylepitcock.legacyconnector.v1_6_4.bridge;
 import java.lang.reflect.Method;
 import legacyconnector.v1_7_10.net.minecraft.item.ItemStack;
 import net.minecraft.core.Direction;
-import net.neoforged.neoforge.items.IItemHandler;
+import net.minecraftforge.items.IItemHandler;
 
 /**
  * BuildCraft 3.1's {@code buildcraft.api.ISpecialInventory} (Forestry, Railcraft, Thermal Expansion, EE2 machines; the interface ships inside the mods)

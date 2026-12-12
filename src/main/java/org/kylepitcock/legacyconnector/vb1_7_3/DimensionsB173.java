@@ -50,8 +50,8 @@ public final class DimensionsB173 {
     public static synchronized void install(){
         if(installed)return;installed=true;
         DimensionWeatherB173.install();
-        var bus=net.neoforged.neoforge.common.NeoForge.EVENT_BUS;
-        bus.addListener((net.neoforged.neoforge.event.tick.ServerTickEvent.Post event)->{
+        var bus=net.minecraftforge.common.MinecraftForge.EVENT_BUS;
+        bus.addListener((org.kylepitcock.legacyconnector.forge.compat.event.TickEvents.ServerTickEvent.Post event)->{
             long tick=event.getServer().getTickCount();
             for(var player:List.copyOf(event.getServer().getPlayerList().getPlayers())){
                 var state=PORTALS.get(player.getUUID());if(state==null)continue;
@@ -63,18 +63,18 @@ public final class DimensionsB173 {
                 if(state.cooldown>0)state.cooldown--;
             }
         });
-        bus.addListener((net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent event)->{
+        bus.addListener((net.minecraftforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent event)->{
             var leaving=event.getEntity();
             org.slf4j.LoggerFactory.getLogger("LegacyConnector/B173Dimensions").info("{} saved at ({}, {}, {}) in {}",leaving.getGameProfile().getName(),
                     Math.round(leaving.getX()*10)/10.0,Math.round(leaving.getY()*10)/10.0,Math.round(leaving.getZ()*10)/10.0,leaving.level().dimension().location());
             PORTALS.remove(event.getEntity().getUUID());HISTORY.remove(event.getEntity().getUUID());
         });
-        bus.addListener((net.neoforged.neoforge.event.server.ServerStoppedEvent event)->{PORTALS.clear();HISTORY.clear();REPORTED.clear();});
+        bus.addListener((net.minecraftforge.event.server.ServerStoppedEvent event)->{PORTALS.clear();HISTORY.clear();REPORTED.clear();});
     }
     public static void portalContact(World world,Entity entity,int target){
         if(world==null||target==0)return;
         if(world.isRemote){
-            if(net.neoforged.fml.loading.FMLEnvironment.dist.isClient())
+            if(net.minecraftforge.fml.loading.FMLEnvironment.dist.isClient())
                 org.kylepitcock.legacyconnector.vb1_7_3.client.DimensionClientB173.portalContact(entity.mcc$modern,target);
             return;
         }
@@ -97,14 +97,14 @@ public final class DimensionsB173 {
             try(var scope=Minecraft.mcc$context(player.world,player)){usePortal(serverPlayer,target);}return;
         }
         if(player.mcc$modern instanceof net.minecraft.world.entity.player.Player nativePlayer&&nativePlayer.level().isClientSide
-                &&net.neoforged.fml.loading.FMLEnvironment.dist.isClient())
+                &&net.minecraftforge.fml.loading.FMLEnvironment.dist.isClient())
             org.kylepitcock.legacyconnector.vb1_7_3.client.DimensionClientB173.usePortal(target);
     }
     public static void respawn(boolean force,int target){
         var player=actor();if(player==null){fail("Respawn requested without a player context",null);return;}
         if(player.mcc$modern instanceof ServerPlayer serverPlayer){respawn(serverPlayer,force,target);return;}
         if(player.mcc$modern instanceof net.minecraft.world.entity.player.Player nativePlayer&&nativePlayer.level().isClientSide
-                &&net.neoforged.fml.loading.FMLEnvironment.dist.isClient())
+                &&net.minecraftforge.fml.loading.FMLEnvironment.dist.isClient())
             org.kylepitcock.legacyconnector.vb1_7_3.client.DimensionClientB173.respawn(force,target);
     }
     private static PlayerViewB173 view(ServerPlayer player){
@@ -215,7 +215,7 @@ public final class DimensionsB173 {
         try{
             var request=new AudioB173.Request(AudioB173.Kind.SOUND,name,0,0,0,1,
                     player.getRandom().nextFloat()*.4F+.8F,true);
-            net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(player,
+            org.kylepitcock.legacyconnector.forge.compat.network.PacketDistributor.sendToPlayer(player,
                     new org.kylepitcock.legacyconnector.core.network.LegacyPayload("b1.7.3-audio","play",0,AudioB173.encode(request)));
         }catch(RuntimeException|LinkageError error){fail("Portal "+(travel?"travel":"trigger")+" sound failed for "+target,error);}
     }

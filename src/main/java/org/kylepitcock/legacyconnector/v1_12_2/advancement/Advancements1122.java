@@ -55,7 +55,7 @@ public final class Advancements1122 {
         if (registered) return;
         registered = true;
         GeneratedPack.addRecipeContributor(Advancements1122::contribute);
-        NeoForge.EVENT_BUS.addListener((net.minecraftforge.event.server.ServerStartedEvent e) -> report(e.getServer()));
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener((net.minecraftforge.event.server.ServerStartedEvent e) -> report(e.getServer()));
     }
 
     /** Resolver over the legacy registries. */

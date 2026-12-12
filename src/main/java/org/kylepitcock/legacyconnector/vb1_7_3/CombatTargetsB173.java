@@ -70,16 +70,16 @@ public final class CombatTargetsB173 {
         return new Roles(Map.copyOf(fields),Set.copyOf(queries),Set.copyOf(captures),canonical);
     }
     public static synchronized void install(){
-        if(installed)return;installed=true;var bus=net.neoforged.neoforge.common.NeoForge.EVENT_BUS;
-        bus.addListener(net.neoforged.bus.api.EventPriority.LOWEST,false,(net.neoforged.neoforge.event.entity.living.LivingChangeTargetEvent event)->{
+        if(installed)return;installed=true;var bus=net.minecraftforge.common.MinecraftForge.EVENT_BUS;
+        bus.addListener(net.minecraftforge.eventbus.api.EventPriority.LOWEST,false,(net.minecraftforge.event.entity.living.LivingChangeTargetEvent event)->{
             if(!(event.getEntity() instanceof B173EntityHost host)||host.legacy()==null||!owned(host.legacy()))return;
             var target=event.getNewAboutToBeSetTarget();
             if(target instanceof Player player&&!playerAllowed(player)&&provenTarget(host.legacy(),target))event.setNewAboutToBeSetTarget(null);
         });
-        bus.addListener((net.neoforged.neoforge.event.tick.PlayerTickEvent.Post event)->{
+        bus.addListener((org.kylepitcock.legacyconnector.forge.compat.event.TickEvents.PlayerTickEvent.Post event)->{
             if(!event.getEntity().level().isClientSide)playerTick(event.getEntity());
         });
-        bus.addListener((net.neoforged.neoforge.event.server.ServerStoppedEvent event)->{RETALIATION.clear();NAVIGATION.clear();CAPTURES.clear();REPORTED.clear();ACTOR.remove();});
+        bus.addListener((net.minecraftforge.event.server.ServerStoppedEvent event)->{RETALIATION.clear();NAVIGATION.clear();CAPTURES.clear();REPORTED.clear();ACTOR.remove();});
     }
     public static final class Scope implements AutoCloseable {
         private final Entity previous;private boolean closed;

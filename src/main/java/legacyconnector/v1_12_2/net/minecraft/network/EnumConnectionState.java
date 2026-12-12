@@ -46,7 +46,7 @@ public enum EnumConnectionState {
     public Integer getPacketId(EnumPacketDirection direction, Packet<?> packet) {
         var modern = packet == null ? null : packet.mcc$modern();
         if (modern == null) return null;
-        return modern.type().id().hashCode();
+        return modern.getClass().getName().hashCode();
     }
 
     /** Legacy packets are not created from ids any more. */

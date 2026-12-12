@@ -1,10 +1,10 @@
 package legacyconnector.v1_20_1.net.minecraftforge.common.capabilities;
 
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.energy.IEnergyStorage;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.fluids.capability.IFluidHandlerItem;
-import net.neoforged.neoforge.items.IItemHandler;
+import org.kylepitcock.legacyconnector.forge.compat.capabilities.Capabilities;
+import net.minecraftforge.energy.IEnergyStorage;
+import net.minecraftforge.fluids.capability.IFluidHandler;
+import net.minecraftforge.fluids.capability.IFluidHandlerItem;
+import net.minecraftforge.items.IItemHandler;
 
 /** Forge 1.20.1's built-in capabilities, each tied to its NeoForge 1.21.1 counterpart. */
 public final class ForgeCapabilities {

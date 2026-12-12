@@ -12,11 +12,11 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
-import net.neoforged.bus.api.BusBuilder;
-import net.neoforged.bus.api.Event;
-import net.neoforged.bus.api.IEventBus;
+import net.minecraftforge.eventbus.api.BusBuilder;
+import net.minecraftforge.eventbus.api.Event;
+import net.minecraftforge.eventbus.api.IEventBus;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
-import net.neoforged.neoforge.network.handling.IPayloadContext;
+import org.kylepitcock.legacyconnector.forge.compat.network.IPayloadContext;
 
 /**
  * Forge 1.20.1's raw event channel ({@code NetworkRegistry.newEventChannel}): a mod listens to the bytes of a channel by hand and builds its packets with

@@ -16,9 +16,9 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ChunkPos;
-import net.neoforged.neoforge.network.PacketDistributor;
+import org.kylepitcock.legacyconnector.forge.compat.network.PacketDistributor;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
-import net.neoforged.neoforge.network.handling.IPayloadContext;
+import org.kylepitcock.legacyconnector.forge.compat.network.IPayloadContext;
 
 /**
  * One NeoForge payload type that carries every packet of the networking APIs of 1.20.1 libraries whose 1.21.1 build moved to payload types (Balm's

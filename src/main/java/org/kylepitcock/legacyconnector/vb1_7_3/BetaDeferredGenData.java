@@ -78,8 +78,8 @@ public final class BetaDeferredGenData extends SavedData {
     public static synchronized void install(){
         if(installed)return;installed=true;
         BetaDeferredGenEntities.install();
-        var bus=net.neoforged.neoforge.common.NeoForge.EVENT_BUS;
-        bus.addListener((net.neoforged.neoforge.event.level.LevelEvent.Load event)->{
+        var bus=net.minecraftforge.common.MinecraftForge.EVENT_BUS;
+        bus.addListener((net.minecraftforge.event.level.LevelEvent.Load event)->{
             if(event.getLevel() instanceof ServerLevel level){
                 if(!level.getServer().isSameThread())throw new IllegalStateException("Beta pending generation must load on the native server thread");
                 var data=level.getDataStorage().computeIfAbsent(new SavedData.Factory<>(BetaDeferredGenData::new,BetaDeferredGenData::load,null),NAME);
@@ -87,7 +87,7 @@ public final class BetaDeferredGenData extends SavedData {
                 for(var entry:data.entries())DeferredGenWrites.restoreIntercepted(level,entry.sequence(),entry.position(),entry.state(),entry.attachment(),data.tile(entry.position()));
             }
         });
-        bus.addListener((net.neoforged.neoforge.event.level.LevelEvent.Unload event)->{
+        bus.addListener((net.minecraftforge.event.level.LevelEvent.Unload event)->{
             if(event.getLevel() instanceof ServerLevel level)LIVE.remove(level);
         });
     }

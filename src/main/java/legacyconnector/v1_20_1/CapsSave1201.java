@@ -6,8 +6,8 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.saveddata.SavedData;
-import net.neoforged.neoforge.event.level.ChunkDataEvent;
-import net.neoforged.neoforge.event.level.LevelEvent;
+import net.minecraftforge.event.level.ChunkDataEvent;
+import net.minecraftforge.event.level.LevelEvent;
 
 /**
  * Saving of the capability providers mods attach through {@code AttachCapabilitiesEvent}, where Forge 1.20.1 kept it: {@code ForgeCaps} in the NBT of
@@ -24,9 +24,9 @@ public final class CapsSave1201 {
     private static int warnings;
 
     /** Called once when 1.20.1 mods are present; until then the save hooks do nothing. */
-    public static void enable(net.neoforged.bus.api.IEventBus gameBus) {
+    public static void enable(net.minecraftforge.eventbus.api.IEventBus gameBus) {
         active = true;
-        gameBus.addListener(net.neoforged.bus.api.EventPriority.HIGHEST, CapsSave1201::onLevelLoad);
+        gameBus.addListener(net.minecraftforge.eventbus.api.EventPriority.HIGHEST, CapsSave1201::onLevelLoad);
         gameBus.addListener(CapsSave1201::onChunkLoad);
         gameBus.addListener(CapsSave1201::onChunkSave);
     }

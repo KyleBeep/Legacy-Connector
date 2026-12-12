@@ -27,7 +27,7 @@ public final class ResizedScreens {
     public static void watch(Screen screen, java.util.function.Consumer<Screen> relayout) {
         if (!listening) {
             listening = true;
-            NeoForge.EVENT_BUS.addListener(ResizedScreens::onRender);
+            net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(ResizedScreens::onRender);
         }
         Watch watch = new Watch();
         watch.width = screen.width;

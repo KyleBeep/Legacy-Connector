@@ -79,7 +79,7 @@ public final class LegacyLifecycle {
         if (mods.isEmpty()) {
             // Forge 1.20.1 mods are ordinary NeoForge mods after the in-place remap: nothing to construct, but the addon API still
             // reports them and runs its phases (their content is registered by now)
-            if (!org.kylepitcock.legacyconnector.v1_20_1.Forge1201Runtime.modIds().isEmpty()) {
+            if (!org.kylepitcock.legacyconnector.api.internal.InPlaceMods.ids().isEmpty()) {
                 org.kylepitcock.legacyconnector.api.internal.AddonHost.enter(org.kylepitcock.legacyconnector.api.LegacyPhase.DISCOVERED);
                 org.kylepitcock.legacyconnector.api.internal.AddonHost.enter(org.kylepitcock.legacyconnector.api.LegacyPhase.REGISTERED);
             }
@@ -138,7 +138,7 @@ public final class LegacyLifecycle {
         // lifecycle phase, and repeating callbacks can duplicate registrations or corrupt mod state.
         if (!LOAD_COMPLETE_STARTED.compareAndSet(false, true)) return;
         phase(LegacyMods.ordered(), "loadComplete", m -> LegacyMods.platform(m.version).loadComplete(m));
-        if (!LegacyMods.isEmpty() || !org.kylepitcock.legacyconnector.v1_20_1.Forge1201Runtime.modIds().isEmpty()) org.kylepitcock.legacyconnector.api.internal.AddonHost.enter(org.kylepitcock.legacyconnector.api.LegacyPhase.LOAD_COMPLETE);
+        if (!LegacyMods.isEmpty() || !org.kylepitcock.legacyconnector.api.internal.InPlaceMods.ids().isEmpty()) org.kylepitcock.legacyconnector.api.internal.AddonHost.enter(org.kylepitcock.legacyconnector.api.LegacyPhase.LOAD_COMPLETE);
     }
 
     public static void onLoadComplete(FMLLoadCompleteEvent event) {
@@ -253,7 +253,7 @@ public final class LegacyLifecycle {
                 FAILED.put(mod, wrapped);
                 org.kylepitcock.legacyconnector.core.event.ReflectiveEventBus.unregisterOwnerToken(mod.platformData);
                 org.kylepitcock.legacyconnector.api.internal.AddonHost.modFailed(mod, name);
-                if ("b1.7.3".equals(mod.version)) org.kylepitcock.legacyconnector.vb1_7_3.dimension.DimensionRegistrationsB173.removeOwner(mod);
+                // shortcut: Beta 1.7.3 is not built for Forge 1.20.1; restore when the Beta module is ported (Beta dimension cleanup)
             } finally {
                 if (numericIds) legacyconnector.v1_6_4.net.minecraft.util.Ids.leave(previousIds);
                 thread.setContextClassLoader(previous);

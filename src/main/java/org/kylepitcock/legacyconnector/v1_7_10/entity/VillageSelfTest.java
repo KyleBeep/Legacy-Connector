@@ -21,7 +21,7 @@ public final class VillageSelfTest {
 
     public static void register() {
         if (!Flags.ENTITY_SELF_TEST.on()) return;
-        NeoForge.EVENT_BUS.addListener((ServerStartedEvent e) -> run(e.getServer()));
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener((ServerStartedEvent e) -> run(e.getServer()));
     }
 
     private static void run(MinecraftServer server) {
@@ -68,7 +68,7 @@ public final class VillageSelfTest {
         legacyBuildings(level, log, found);
         final int[] ticks = {0};
         final int fcx = cx, fcz = cz;
-        NeoForge.EVENT_BUS.addListener((org.kylepitcock.legacyconnector.forge.compat.event.TickEvents.ServerTickEvent.Post e) -> {
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener((org.kylepitcock.legacyconnector.forge.compat.event.TickEvents.ServerTickEvent.Post e) -> {
             if (++ticks[0] != 600) return;
             int stone = 0, wallgen = 0;
             BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();

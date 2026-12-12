@@ -59,9 +59,9 @@ public final class PlayerHealthCapacityB173 {
     public static synchronized void install(){
         if(installed)return;installed=true;
         var bus=net.neoforged.neoforge.common.NeoForge.EVENT_BUS;
-        bus.addListener((net.neoforged.neoforge.event.entity.EntityJoinLevelEvent event)->{if(event.getEntity() instanceof Player player)reconcile(player);});
-        bus.addListener((net.neoforged.neoforge.event.tick.PlayerTickEvent.Pre event)->reconcile(event.getEntity()));
-        bus.addListener((net.neoforged.neoforge.event.entity.player.PlayerEvent.Clone event)->{
+        bus.addListener((net.minecraftforge.event.entity.EntityJoinLevelEvent event)->{if(event.getEntity() instanceof Player player)reconcile(player);});
+        bus.addListener((org.kylepitcock.legacyconnector.forge.compat.event.TickEvents.PlayerTickEvent.Pre event)->reconcile(event.getEntity()));
+        bus.addListener((net.minecraftforge.event.entity.player.PlayerEvent.Clone event)->{
             if(event.getEntity().level().isClientSide)return;
             var player=event.getEntity();float nativeHealth=player.getHealth(),nativeMax=player.getMaxHealth();
             copyFloor(event.getOriginal().getPersistentData(),event.getEntity().getPersistentData());

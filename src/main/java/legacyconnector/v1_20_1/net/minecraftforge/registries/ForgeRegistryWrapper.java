@@ -22,7 +22,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
-import net.neoforged.neoforge.server.ServerLifecycleHooks;
+import net.minecraftforge.server.ServerLifecycleHooks;
 
 /**
  * An {@link IForgeRegistry} answering from a vanilla registry. Static registries are bound directly; data-driven ones (biomes, enchantments in 1.21.1) are
@@ -199,7 +199,7 @@ public final class ForgeRegistryWrapper<V> extends ForgeRegistry<V> {
 
     /** Writes the entries a mod registered directly while its registry was frozen (called from the RegisterEvent of that registry). */
     @SuppressWarnings({"unchecked", "rawtypes"})
-    public static void flushDeferred(net.neoforged.neoforge.registries.RegisterEvent event) {
+    public static void flushDeferred(net.minecraftforge.registries.RegisterEvent event) {
         java.util.List<Object[]> list;
         synchronized (DEFERRED) {
             list = DEFERRED.remove(event.getRegistryKey());

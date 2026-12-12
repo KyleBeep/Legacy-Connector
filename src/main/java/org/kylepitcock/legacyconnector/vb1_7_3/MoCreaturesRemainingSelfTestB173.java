@@ -6,8 +6,8 @@ import java.util.*;
 import legacyconnector.vb1_7_3.net.minecraft.entity.LivingEntity;
 import legacyconnector.vb1_7_3.net.minecraft.entity.MobEntity;
 import legacyconnector.vb1_7_3.net.minecraft.world.World;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.event.server.ServerStartedEvent;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.event.server.ServerStartedEvent;
 
 /** Advanced decisions execute the actual mod; no mod classes are compile-time dependencies. */
 public final class MoCreaturesRemainingSelfTestB173 {

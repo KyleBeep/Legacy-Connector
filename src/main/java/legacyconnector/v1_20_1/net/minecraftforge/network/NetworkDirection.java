@@ -1,6 +1,6 @@
 package legacyconnector.v1_20_1.net.minecraftforge.network;
 
-import net.neoforged.fml.LogicalSide;
+import net.minecraftforge.fml.LogicalSide;
 
 /** Forge 1.20.1's packet directions. */
 public enum NetworkDirection {

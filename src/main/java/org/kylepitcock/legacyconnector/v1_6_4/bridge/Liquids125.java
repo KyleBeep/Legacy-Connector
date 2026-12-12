@@ -4,7 +4,7 @@ import java.lang.reflect.Method;
 import legacyconnector.v1_6_4.net.minecraftforge.liquids.LiquidStack;
 import legacyconnector.v1_7_10.net.minecraftforge.fluids.FluidStack;
 import net.minecraft.core.Direction;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import net.minecraftforge.fluids.capability.IFluidHandler;
 
 /**
  * Minecraft 1.2.x's liquid API (BuildCraft 3.1's flat {@code buildcraft.api.ILiquidContainer}: {@code fill(Orientations, quantity, liquidId, doFill)},
@@ -105,12 +105,12 @@ public final class Liquids125 {
         }
 
         @Override
-        public net.neoforged.neoforge.fluids.FluidStack getFluidInTank(int tank) {
+        public net.minecraftforge.fluids.FluidStack getFluidInTank(int tank) {
             int amount = call(api.quantity);
-            if (amount <= 0) return net.neoforged.neoforge.fluids.FluidStack.EMPTY;
-            net.neoforged.neoforge.fluids.FluidStack stack = org.kylepitcock.legacyconnector.v1_7_10.bridge.FluidBridge.toModern(
+            if (amount <= 0) return net.minecraftforge.fluids.FluidStack.EMPTY;
+            net.minecraftforge.fluids.FluidStack stack = org.kylepitcock.legacyconnector.v1_7_10.bridge.FluidBridge.toModern(
                     Liquids164.toFluid(new LiquidStack(call(api.id), amount, 0)));
-            return stack == null ? net.neoforged.neoforge.fluids.FluidStack.EMPTY : stack;
+            return stack == null ? net.minecraftforge.fluids.FluidStack.EMPTY : stack;
         }
 
         @Override
@@ -138,36 +138,36 @@ public final class Liquids125 {
         }
 
         @Override
-        public boolean isFluidValid(int tank, net.neoforged.neoforge.fluids.FluidStack stack) {
+        public boolean isFluidValid(int tank, net.minecraftforge.fluids.FluidStack stack) {
             return liquidId(stack) >= 0;
         }
 
-        private int liquidId(net.neoforged.neoforge.fluids.FluidStack stack) {
+        private int liquidId(net.minecraftforge.fluids.FluidStack stack) {
             FluidStack legacy = org.kylepitcock.legacyconnector.v1_7_10.bridge.FluidBridge.fromModern(stack);
             LiquidStack liquid = Liquids164.toLiquid(legacy);
             return liquid == null ? -1 : liquid.itemID;
         }
 
         @Override
-        public int fill(net.neoforged.neoforge.fluids.FluidStack resource, FluidAction action) {
+        public int fill(net.minecraftforge.fluids.FluidStack resource, FluidAction action) {
             int id = liquidId(resource);
             if (id < 0 || resource.isEmpty()) return 0;
             return call(api.fill, api.orientation(side), resource.getAmount(), id, action.execute());
         }
 
         @Override
-        public net.neoforged.neoforge.fluids.FluidStack drain(net.neoforged.neoforge.fluids.FluidStack resource, FluidAction action) {
-            net.neoforged.neoforge.fluids.FluidStack have = getFluidInTank(0);
-            if (have.isEmpty() || !net.neoforged.neoforge.fluids.FluidStack.isSameFluidSameComponents(have, resource)) return net.neoforged.neoforge.fluids.FluidStack.EMPTY;
+        public net.minecraftforge.fluids.FluidStack drain(net.minecraftforge.fluids.FluidStack resource, FluidAction action) {
+            net.minecraftforge.fluids.FluidStack have = getFluidInTank(0);
+            if (have.isEmpty() || !net.minecraftforge.fluids.FluidStack.isSameFluidSameComponents(have, resource)) return net.minecraftforge.fluids.FluidStack.EMPTY;
             return drain(resource.getAmount(), action);
         }
 
         @Override
-        public net.neoforged.neoforge.fluids.FluidStack drain(int maxDrain, FluidAction action) {
-            net.neoforged.neoforge.fluids.FluidStack have = getFluidInTank(0);
-            if (have.isEmpty() || maxDrain <= 0) return net.neoforged.neoforge.fluids.FluidStack.EMPTY;
+        public net.minecraftforge.fluids.FluidStack drain(int maxDrain, FluidAction action) {
+            net.minecraftforge.fluids.FluidStack have = getFluidInTank(0);
+            if (have.isEmpty() || maxDrain <= 0) return net.minecraftforge.fluids.FluidStack.EMPTY;
             int taken = call(api.empty, maxDrain, action.execute());
-            return taken <= 0 ? net.neoforged.neoforge.fluids.FluidStack.EMPTY : have.copyWithAmount(taken);
+            return taken <= 0 ? net.minecraftforge.fluids.FluidStack.EMPTY : have.copyWithAmount(taken);
         }
     }
 }

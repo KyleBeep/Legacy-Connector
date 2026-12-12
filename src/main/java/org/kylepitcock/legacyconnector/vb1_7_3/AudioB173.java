@@ -91,7 +91,7 @@ public final class AudioB173 implements GeneratedPack.Contributor {
     }
     @Override public void contribute(PackType type,Map<String,Supplier<byte[]>> out){
         if(type!=PackType.CLIENT_RESOURCES)return;
-        contribute(reload(net.neoforged.fml.loading.FMLPaths.GAMEDIR.get()),out);
+        contribute(reload(net.minecraftforge.fml.loading.FMLPaths.GAMEDIR.get()),out);
     }
     public static void contribute(Catalog values,Map<String,Supplier<byte[]>> out){
         JsonObject events=new JsonObject();
@@ -120,7 +120,7 @@ public final class AudioB173 implements GeneratedPack.Contributor {
     public static void play(net.minecraft.world.level.Level level,Request request){
         if(level instanceof ServerLevel server){
             var payload=new LegacyPayload(FAMILY,"play",0,encode(request));
-            net.neoforged.neoforge.network.PacketDistributor.sendToPlayersNear(server,null,request.x(),request.y(),request.z(),Math.max(16,16*request.volume()),payload);
+            org.kylepitcock.legacyconnector.forge.compat.network.PacketDistributor.sendToPlayersNear(server,null,request.x(),request.y(),request.z(),Math.max(16,16*request.volume()),payload);
         }else local(request);
     }
 }

@@ -15,11 +15,11 @@ public final class InPlaceMods {
 
     /** The mod ids of the translated Forge 1.20.1 mods (sorted); empty when there are none. */
     public static Set<String> ids() {
-        return new TreeSet<>(org.kylepitcock.legacyconnector.v1_20_1.Forge1201Runtime.modIds());
+        return new TreeSet<>(); // on a Forge 1.20.1 host, 1.20.1 mods load natively: none is translated in place
     }
 
     public static boolean isInPlaceNamespace(String namespace) {
-        return org.kylepitcock.legacyconnector.v1_20_1.Forge1201Runtime.modIds().contains(namespace);
+        return false;
     }
 
     public static boolean isInPlace(ResourceLocation id) {

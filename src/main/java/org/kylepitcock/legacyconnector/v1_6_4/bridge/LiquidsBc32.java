@@ -6,7 +6,7 @@ import java.lang.reflect.Method;
 import legacyconnector.v1_6_4.net.minecraftforge.liquids.LiquidStack;
 import legacyconnector.v1_7_10.net.minecraftforge.fluids.FluidStack;
 import net.minecraft.core.Direction;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import net.minecraftforge.fluids.capability.IFluidHandler;
 
 /**
  * The liquid API BuildCraft 3.2 shipped inside Forestry 1.4.8.x for Minecraft 1.2.5 ({@code buildcraft.api.liquids.ITankContainer}, {@code ILiquidTank},
@@ -99,19 +99,19 @@ public final class LiquidsBc32 {
             return tankArray().length;
         }
 
-        private net.neoforged.neoforge.fluids.FluidStack fromLegacy(Object stack) {
-            if (stack == null) return net.neoforged.neoforge.fluids.FluidStack.EMPTY;
+        private net.minecraftforge.fluids.FluidStack fromLegacy(Object stack) {
+            if (stack == null) return net.minecraftforge.fluids.FluidStack.EMPTY;
             try {
                 LiquidStack liquid = liquid(api.itemId.getInt(stack), api.amount.getInt(stack), api.itemMeta.getInt(stack));
-                if (liquid == null) return net.neoforged.neoforge.fluids.FluidStack.EMPTY;
-                net.neoforged.neoforge.fluids.FluidStack modern = org.kylepitcock.legacyconnector.v1_7_10.bridge.FluidBridge.toModern(Liquids164.toFluid(liquid));
-                return modern == null ? net.neoforged.neoforge.fluids.FluidStack.EMPTY : modern;
+                if (liquid == null) return net.minecraftforge.fluids.FluidStack.EMPTY;
+                net.minecraftforge.fluids.FluidStack modern = org.kylepitcock.legacyconnector.v1_7_10.bridge.FluidBridge.toModern(Liquids164.toFluid(liquid));
+                return modern == null ? net.minecraftforge.fluids.FluidStack.EMPTY : modern;
             } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
-                return net.neoforged.neoforge.fluids.FluidStack.EMPTY;
+                return net.minecraftforge.fluids.FluidStack.EMPTY;
             }
         }
 
-        private Object toLegacy(net.neoforged.neoforge.fluids.FluidStack stack, int amount) {
+        private Object toLegacy(net.minecraftforge.fluids.FluidStack stack, int amount) {
             if (stack.isEmpty()) return null;
             FluidStack legacy = org.kylepitcock.legacyconnector.v1_7_10.bridge.FluidBridge.fromModern(stack);
             LiquidStack liquid = Liquids164.toLiquid(legacy);
@@ -129,13 +129,13 @@ public final class LiquidsBc32 {
         }
 
         @Override
-        public net.neoforged.neoforge.fluids.FluidStack getFluidInTank(int tank) {
+        public net.minecraftforge.fluids.FluidStack getFluidInTank(int tank) {
             Object t = tank(tank);
-            if (t == null) return net.neoforged.neoforge.fluids.FluidStack.EMPTY;
+            if (t == null) return net.minecraftforge.fluids.FluidStack.EMPTY;
             try {
                 return fromLegacy(api.tankLiquid.invoke(t));
             } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
-                return net.neoforged.neoforge.fluids.FluidStack.EMPTY;
+                return net.minecraftforge.fluids.FluidStack.EMPTY;
             }
         }
 
@@ -151,12 +151,12 @@ public final class LiquidsBc32 {
         }
 
         @Override
-        public boolean isFluidValid(int tank, net.neoforged.neoforge.fluids.FluidStack stack) {
+        public boolean isFluidValid(int tank, net.minecraftforge.fluids.FluidStack stack) {
             return toLegacy(stack, 1) != null;
         }
 
         @Override
-        public int fill(net.neoforged.neoforge.fluids.FluidStack resource, FluidAction action) {
+        public int fill(net.minecraftforge.fluids.FluidStack resource, FluidAction action) {
             Object legacy = toLegacy(resource, resource.getAmount());
             if (legacy == null) return 0;
             try {
@@ -167,22 +167,22 @@ public final class LiquidsBc32 {
         }
 
         @Override
-        public net.neoforged.neoforge.fluids.FluidStack drain(net.neoforged.neoforge.fluids.FluidStack resource, FluidAction action) {
-            if (resource.isEmpty()) return net.neoforged.neoforge.fluids.FluidStack.EMPTY;
+        public net.minecraftforge.fluids.FluidStack drain(net.minecraftforge.fluids.FluidStack resource, FluidAction action) {
+            if (resource.isEmpty()) return net.minecraftforge.fluids.FluidStack.EMPTY;
             for (int i = 0; i < getTanks(); i++) {
-                net.neoforged.neoforge.fluids.FluidStack have = getFluidInTank(i);
-                if (!have.isEmpty() && net.neoforged.neoforge.fluids.FluidStack.isSameFluidSameComponents(have, resource)) return drain(resource.getAmount(), action);
+                net.minecraftforge.fluids.FluidStack have = getFluidInTank(i);
+                if (!have.isEmpty() && net.minecraftforge.fluids.FluidStack.isSameFluidSameComponents(have, resource)) return drain(resource.getAmount(), action);
             }
-            return net.neoforged.neoforge.fluids.FluidStack.EMPTY;
+            return net.minecraftforge.fluids.FluidStack.EMPTY;
         }
 
         @Override
-        public net.neoforged.neoforge.fluids.FluidStack drain(int maxDrain, FluidAction action) {
-            if (maxDrain <= 0) return net.neoforged.neoforge.fluids.FluidStack.EMPTY;
+        public net.minecraftforge.fluids.FluidStack drain(int maxDrain, FluidAction action) {
+            if (maxDrain <= 0) return net.minecraftforge.fluids.FluidStack.EMPTY;
             try {
                 return fromLegacy(api.drain.invoke(tile, Orientations125.of(api.orientation, side), maxDrain, action.execute()));
             } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
-                return net.neoforged.neoforge.fluids.FluidStack.EMPTY;
+                return net.minecraftforge.fluids.FluidStack.EMPTY;
             }
         }
     }

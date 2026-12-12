@@ -65,7 +65,7 @@ public class PlayerList {
     /** Lets every player use commands (the "cheats" switch of a LAN world). */
     public void setCommandsAllowedForAll(boolean allowed) {
         var m = modern();
-        if (m != null) m.setAllowCommandsForAllPlayers(allowed);
+        if (m != null) m.setAllowCheatsForAllPlayers(allowed);
     }
 
     private static net.minecraft.server.players.PlayerList modern() {
@@ -164,7 +164,7 @@ public class PlayerList {
     public EntityPlayerMP createPlayerForUser(GameProfile profile) {
         var s = net.minecraftforge.server.ServerLifecycleHooks.getCurrentServer();
         if (s == null || profile == null) return null;
-        var sp = new net.minecraft.server.level.ServerPlayer(s, s.overworld(), profile, net.minecraft.server.level.ClientInformation.createDefault());
+        var sp = new net.minecraft.server.level.ServerPlayer(s, s.overworld(), profile);
         return view(sp);
     }
 
@@ -289,8 +289,8 @@ public class PlayerList {
         var m = entityIn.mcc$modern();
         if (m == null) return;
         if (m.level() != target) {
-            m.changeDimension(new net.minecraft.world.level.portal.DimensionTransition(target, m.position(), m.getDeltaMovement(), m.getYRot(),
-                    m.getXRot(), net.minecraft.world.level.portal.DimensionTransition.DO_NOTHING));
+            // shortcut: Forge 1.20.1 changeDimension goes through the vanilla portal placement; a modded teleporter below re-places the entity
+            m.changeDimension(target);
         }
         if (teleporter != null) teleporter.placeEntity(toWorldIn, entityIn, m.getYRot());
     }
@@ -336,8 +336,7 @@ public class PlayerList {
         var m = modern();
         var sp = playerIn == null ? null : playerIn.mcc$serverPlayer();
         if (m == null || sp == null) return playerIn;
-        var fresh = m.respawn(sp, conqueredEnd, conqueredEnd ? net.minecraft.world.entity.Entity.RemovalReason.CHANGED_DIMENSION
-                : net.minecraft.world.entity.Entity.RemovalReason.KILLED);
+        var fresh = m.respawn(sp, conqueredEnd);
         var target = org.kylepitcock.legacyconnector.v1_12_2.bridge.WorldBridge1122.levelOf(fresh.server, dimension);
         if (target != null && target != fresh.serverLevel()) {
             var spawn = target.getSharedSpawnPos();

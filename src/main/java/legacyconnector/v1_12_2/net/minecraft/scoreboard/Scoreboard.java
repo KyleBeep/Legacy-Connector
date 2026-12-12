@@ -29,11 +29,7 @@ public class Scoreboard {
         return scoreboard;
     }
 
-    private static net.minecraft.world.scores.ScoreHolder holder(String name) {
-        return net.minecraft.world.scores.ScoreHolder.forNameOnly(name);
-    }
-
-    public ScoreObjective getObjective(String name) {
+        public ScoreObjective getObjective(String name) {
         return ScoreObjective.mcc$of(scoreboard.getObjective(name));
     }
 
@@ -53,18 +49,18 @@ public class Scoreboard {
     }
 
     public boolean entityHasObjective(String name, ScoreObjective objective) {
-        return objective != null && scoreboard.getPlayerScoreInfo(holder(name), objective.mcc$modern()) != null;
+        return objective != null && scoreboard.hasPlayerScore(name, objective.mcc$modern());
     }
 
     public Score getOrCreateScore(String username, ScoreObjective objective) {
         if (username.length() > 40) throw new IllegalArgumentException("The player name '" + username + "' is too long!");
-        scoreboard.getOrCreatePlayerScore(holder(username), objective.mcc$modern(), true);
+        scoreboard.getOrCreatePlayerScore(username, objective.mcc$modern());
         return new Score(this, objective, username);
     }
 
     public Collection<Score> getSortedScores(ScoreObjective objective) {
         List<Score> out = new ArrayList<>();
-        for (var entry : scoreboard.listPlayerScores(objective.mcc$modern())) out.add(new Score(this, objective, entry.owner()));
+        for (var entry : scoreboard.getPlayerScores(objective.mcc$modern())) out.add(new Score(this, objective, entry.getOwner()));
         out.sort((a, b) -> Integer.compare(a.getScorePoints(), b.getScorePoints()));
         return out;
     }
@@ -77,27 +73,26 @@ public class Scoreboard {
 
     public Collection<String> getObjectiveNames() {
         List<String> out = new ArrayList<>();
-        for (var h : scoreboard.getTrackedPlayers()) out.add(h.getScoreboardName());
+        out.addAll(scoreboard.getTrackedPlayers());
         return out;
     }
 
     public void removeObjectiveFromEntity(String name, ScoreObjective objective) {
-        if (objective == null) scoreboard.resetAllPlayerScores(holder(name));
-        else scoreboard.resetSinglePlayerScore(holder(name), objective.mcc$modern());
+        scoreboard.resetPlayerScore(name, objective == null ? null : objective.mcc$modern());
     }
 
     public Collection<Score> getScores() {
         List<Score> out = new ArrayList<>();
         for (var o : scoreboard.getObjectives()) {
             ScoreObjective objective = ScoreObjective.mcc$of(o);
-            for (var entry : scoreboard.listPlayerScores(o)) out.add(new Score(this, objective, entry.owner()));
+            for (var entry : scoreboard.getPlayerScores(o)) out.add(new Score(this, objective, entry.getOwner()));
         }
         return out;
     }
 
     public Map<ScoreObjective, Score> getObjectivesForEntity(String name) {
         Map<ScoreObjective, Score> out = new LinkedHashMap<>();
-        for (var e : scoreboard.listPlayerScores(holder(name)).keySet()) {
+        for (var e : scoreboard.getPlayerScores(name).keySet()) {
             ScoreObjective objective = ScoreObjective.mcc$of(e);
             out.put(objective, new Score(this, objective, name));
         }
@@ -110,13 +105,11 @@ public class Scoreboard {
 
     /** Slot 0 is the player list, 1 the sidebar, 2 below names, 3-18 the team-coloured sidebars. */
     public void setObjectiveInDisplaySlot(int slot, ScoreObjective objective) {
-        var s = slot >= 0 && slot < net.minecraft.world.scores.DisplaySlot.values().length ? net.minecraft.world.scores.DisplaySlot.BY_ID.apply(slot) : null;
-        if (s != null) scoreboard.setDisplayObjective(s, objective == null ? null : objective.mcc$modern());
+        if (slot >= 0 && slot < net.minecraft.world.scores.Scoreboard.DISPLAY_SLOTS) scoreboard.setDisplayObjective(slot, objective == null ? null : objective.mcc$modern());
     }
 
     public ScoreObjective getObjectiveInDisplaySlot(int slot) {
-        var s = slot >= 0 && slot < net.minecraft.world.scores.DisplaySlot.values().length ? net.minecraft.world.scores.DisplaySlot.BY_ID.apply(slot) : null;
-        return s == null ? null : ScoreObjective.mcc$of(scoreboard.getDisplayObjective(s));
+        return slot < 0 || slot >= net.minecraft.world.scores.Scoreboard.DISPLAY_SLOTS ? null : ScoreObjective.mcc$of(scoreboard.getDisplayObjective(slot));
     }
 
     public ScorePlayerTeam getTeam(String teamName) {
@@ -171,20 +164,15 @@ public class Scoreboard {
     }
 
     public static String getObjectiveDisplaySlot(int id) {
-        var s = id >= 0 && id < net.minecraft.world.scores.DisplaySlot.values().length ? net.minecraft.world.scores.DisplaySlot.BY_ID.apply(id) : null;
-        return s == null ? null : s.getSerializedName();
+        return net.minecraft.world.scores.Scoreboard.getDisplaySlotName(id);
     }
 
     public static int getObjectiveDisplaySlotNumber(String name) {
-        var s = net.minecraft.world.scores.DisplaySlot.CODEC.byName(name);
-        return s == null ? -1 : s.id();
+        return net.minecraft.world.scores.Scoreboard.getDisplaySlotByName(name);
     }
 
     public static String[] getDisplaySlotStrings() {
-        var slots = net.minecraft.world.scores.DisplaySlot.values();
-        String[] out = new String[slots.length];
-        for (int i = 0; i < slots.length; i++) out[i] = slots[i].getSerializedName();
-        return out;
+        return net.minecraft.world.scores.Scoreboard.getDisplaySlotNames();
     }
 
     public void removeEntity(legacyconnector.v1_12_2.net.minecraft.entity.Entity entityIn) {

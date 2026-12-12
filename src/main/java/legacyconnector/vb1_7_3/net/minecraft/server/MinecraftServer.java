@@ -17,7 +17,7 @@ public class MinecraftServer {
     public void sendMessage(String message) {
         if (message == null) return;
         LOG.info("[Server] {}", message);
-        var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
+        var server = net.minecraftforge.server.ServerLifecycleHooks.getCurrentServer();
         if (server != null) server.getPlayerList().broadcastSystemMessage(net.minecraft.network.chat.Component.literal(message), false);
     }
 }

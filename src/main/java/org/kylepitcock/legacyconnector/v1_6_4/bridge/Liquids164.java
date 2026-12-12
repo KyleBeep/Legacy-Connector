@@ -120,14 +120,14 @@ public final class Liquids164 {
     // ------------------------------------------------------------------ tanks as NeoForge fluid handlers
 
     /** The NeoForge fluid handler of a tile implementing the liquid API's {@code ITankContainer}, or null for other tiles. */
-    public static net.neoforged.neoforge.fluids.capability.IFluidHandler forTile(Object legacy, Direction side) {
+    public static net.minecraftforge.fluids.capability.IFluidHandler forTile(Object legacy, Direction side) {
         if (!(legacy instanceof ITankContainer container)) return null;
         flush();
         ForgeDirection from = side == null ? ForgeDirection.UNKNOWN : ForgeDirection.getOrientation(side.get3DDataValue());
         return new Handler(container, from);
     }
 
-    private record Handler(ITankContainer tile, ForgeDirection from) implements net.neoforged.neoforge.fluids.capability.IFluidHandler {
+    private record Handler(ITankContainer tile, ForgeDirection from) implements net.minecraftforge.fluids.capability.IFluidHandler {
         private ILiquidTank[] tanks() {
             ILiquidTank[] t = tile.getTanks(from);
             return t == null ? new ILiquidTank[0] : t;
@@ -139,11 +139,11 @@ public final class Liquids164 {
         }
 
         @Override
-        public net.neoforged.neoforge.fluids.FluidStack getFluidInTank(int i) {
+        public net.minecraftforge.fluids.FluidStack getFluidInTank(int i) {
             ILiquidTank[] t = tanks();
-            if (i < 0 || i >= t.length || t[i] == null) return net.neoforged.neoforge.fluids.FluidStack.EMPTY;
+            if (i < 0 || i >= t.length || t[i] == null) return net.minecraftforge.fluids.FluidStack.EMPTY;
             LiquidStack l = t[i].getLiquid();
-            return l == null ? net.neoforged.neoforge.fluids.FluidStack.EMPTY : FluidBridge.toModern(toFluid(l));
+            return l == null ? net.minecraftforge.fluids.FluidStack.EMPTY : FluidBridge.toModern(toFluid(l));
         }
 
         @Override
@@ -153,7 +153,7 @@ public final class Liquids164 {
         }
 
         @Override
-        public boolean isFluidValid(int i, net.neoforged.neoforge.fluids.FluidStack stack) {
+        public boolean isFluidValid(int i, net.minecraftforge.fluids.FluidStack stack) {
             ILiquidTank[] t = tanks();
             if (i < 0 || i >= t.length || t[i] == null) return false;
             LiquidStack have = t[i].getLiquid();
@@ -162,25 +162,25 @@ public final class Liquids164 {
         }
 
         @Override
-        public int fill(net.neoforged.neoforge.fluids.FluidStack resource, FluidAction action) {
+        public int fill(net.minecraftforge.fluids.FluidStack resource, FluidAction action) {
             LiquidStack liquid = toLiquid(FluidBridge.fromModern(resource));
             return liquid == null ? 0 : tile.fill(from, liquid, action.execute());
         }
 
         @Override
-        public net.neoforged.neoforge.fluids.FluidStack drain(net.neoforged.neoforge.fluids.FluidStack resource, FluidAction action) {
+        public net.minecraftforge.fluids.FluidStack drain(net.minecraftforge.fluids.FluidStack resource, FluidAction action) {
             LiquidStack want = toLiquid(FluidBridge.fromModern(resource));
-            if (want == null) return net.neoforged.neoforge.fluids.FluidStack.EMPTY;
+            if (want == null) return net.minecraftforge.fluids.FluidStack.EMPTY;
             LiquidStack probe = tile.drain(from, resource.getAmount(), false);
-            if (probe == null || !probe.isLiquidEqual(want)) return net.neoforged.neoforge.fluids.FluidStack.EMPTY;
+            if (probe == null || !probe.isLiquidEqual(want)) return net.minecraftforge.fluids.FluidStack.EMPTY;
             LiquidStack out = action.execute() ? tile.drain(from, resource.getAmount(), true) : probe;
-            return out == null ? net.neoforged.neoforge.fluids.FluidStack.EMPTY : FluidBridge.toModern(toFluid(out));
+            return out == null ? net.minecraftforge.fluids.FluidStack.EMPTY : FluidBridge.toModern(toFluid(out));
         }
 
         @Override
-        public net.neoforged.neoforge.fluids.FluidStack drain(int maxDrain, FluidAction action) {
+        public net.minecraftforge.fluids.FluidStack drain(int maxDrain, FluidAction action) {
             LiquidStack out = tile.drain(from, maxDrain, action.execute());
-            return out == null || out.amount <= 0 ? net.neoforged.neoforge.fluids.FluidStack.EMPTY : FluidBridge.toModern(toFluid(out));
+            return out == null || out.amount <= 0 ? net.minecraftforge.fluids.FluidStack.EMPTY : FluidBridge.toModern(toFluid(out));
         }
     }
 }

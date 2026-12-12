@@ -1,7 +1,7 @@
 package legacyconnector.v1_20_1.net.minecraftforge.common.capabilities;
 
-import net.neoforged.bus.api.Event;
-import net.neoforged.fml.event.IModBusEvent;
+import net.minecraftforge.eventbus.api.Event;
+import net.minecraftforge.fml.event.IModBusEvent;
 
 /**
  * Forge 1.20.1's event for registering a mod's own capability interfaces. Forge needed it to create the capability objects; here they exist as soon as

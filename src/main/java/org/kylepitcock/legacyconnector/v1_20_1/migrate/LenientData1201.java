@@ -18,7 +18,7 @@ import java.util.stream.Stream;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.PackType;
-import net.neoforged.fml.ModList;
+import net.minecraftforge.fml.ModList;
 import org.kylepitcock.legacyconnector.core.degraded.Degraded;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

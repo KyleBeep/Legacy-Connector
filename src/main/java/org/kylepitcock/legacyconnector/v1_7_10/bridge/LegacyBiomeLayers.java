@@ -93,9 +93,9 @@ public final class LegacyBiomeLayers {
         if (registered) return;
         registered = true;
         BiomePlacement.setEntries(LegacyBiomeClimate::entries);
-        NeoForge.EVENT_BUS.addListener( LegacyBiomeLayers::onServerAboutToStart);
-        NeoForge.EVENT_BUS.addListener((ServerStoppedEvent e) -> unbind());
-        NeoForge.EVENT_BUS.addListener((ServerStartedEvent e) -> {
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener( LegacyBiomeLayers::onServerAboutToStart);
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener((ServerStoppedEvent e) -> unbind());
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener((ServerStartedEvent e) -> {
             // a diagnostic (1089 biome source lookups): off the server thread, which the joining player waits for (perf.asyncBiomeSample)
             if (org.kylepitcock.legacyconnector.core.LegacyConfig.perfAsyncBiomeSample()) net.minecraft.Util.backgroundExecutor().execute(() -> logSample(e.getServer()));
             else logSample(e.getServer());

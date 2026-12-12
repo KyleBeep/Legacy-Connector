@@ -37,7 +37,7 @@ public final class PlasticCraftBlocksSelfTestB173 {
         for(int x=-1;x<=7;x++)for(int y=-1;y<=3;y++)for(int z=-1;z<=3;z++){
             var pos=origin.offset(x,y,z);saved.put(pos,level.getBlockState(pos));level.setBlock(pos,Blocks.AIR.defaultBlockState(),2);
         }
-        var player=net.neoforged.neoforge.common.util.FakePlayerFactory.getMinecraft(level);
+        var player=net.minecraftforge.common.util.FakePlayerFactory.getMinecraft(level);
         var hand=player.getMainHandItem().copy();float health=player.getHealth();
         var oldPos=player.position();var oldVelocity=player.getDeltaMovement();
         var actors=new java.util.ArrayList<net.minecraft.world.entity.Entity>();

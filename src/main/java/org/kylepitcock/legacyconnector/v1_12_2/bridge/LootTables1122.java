@@ -38,7 +38,7 @@ public final class LootTables1122 {
         if (registered) return;
         registered = true;
         GeneratedPack.addRecipeContributor(LootTables1122::contribute);
-        NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, LootTables1122::onLoad);
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(EventPriority.HIGH, LootTables1122::onLoad);
     }
 
     private static void contribute(PackType type, Map<String, Supplier<byte[]>> out) {

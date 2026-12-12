@@ -11,17 +11,16 @@ import legacyconnector.v1_20_1.net.minecraftforge.common.capabilities.ICapabilit
 import legacyconnector.v1_20_1.net.minecraftforge.common.capabilities.RegisterCapabilitiesEvent;
 import legacyconnector.v1_20_1.net.minecraftforge.event.TickEvent;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.fml.LogicalSide;
-import net.neoforged.fml.ModList;
-import net.neoforged.neoforge.capabilities.BlockCapability;
-import net.neoforged.neoforge.capabilities.Capabilities;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.fml.LogicalSide;
+import net.minecraftforge.fml.ModList;
+import org.kylepitcock.legacyconnector.forge.compat.capabilities.BlockCapability;
+import org.kylepitcock.legacyconnector.forge.compat.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.EntityCapability;
-import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
-import net.neoforged.neoforge.event.tick.LevelTickEvent;
-import net.neoforged.neoforge.event.tick.PlayerTickEvent;
-import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import net.minecraftforge.event.entity.EntityJoinLevelEvent;
+import org.kylepitcock.legacyconnector.forge.compat.event.TickEvents.LevelTickEvent;
+import org.kylepitcock.legacyconnector.forge.compat.event.TickEvents.PlayerTickEvent;
+import org.kylepitcock.legacyconnector.forge.compat.event.TickEvents.ServerTickEvent;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -44,11 +43,11 @@ public final class Forge1201Runtime {
         modBus.addListener(Forge1201Runtime::onRegisterCapabilities);
         modBus.addListener(Forge1201Runtime::onLoadComplete);
         // Forge filled @ObjectHolder fields after each registry's event
-        modBus.addListener(net.neoforged.bus.api.EventPriority.LOWEST, (net.neoforged.neoforge.registries.RegisterEvent e) -> ObjectHolders1201.inject());
-        modBus.addListener((net.neoforged.neoforge.registries.RegisterEvent e) -> legacyconnector.v1_20_1.net.minecraftforge.registries.ForgeRegistryWrapper.flushDeferred(e));
+        modBus.addListener(net.minecraftforge.eventbus.api.EventPriority.LOWEST, (net.minecraftforge.registries.RegisterEvent e) -> ObjectHolders1201.inject());
+        modBus.addListener((net.minecraftforge.registries.RegisterEvent e) -> legacyconnector.v1_20_1.net.minecraftforge.registries.ForgeRegistryWrapper.flushDeferred(e));
         modBus.addListener(org.kylepitcock.legacyconnector.v1_20_1.migrate.LegacyEnchantments::onNewRegistry);
         org.kylepitcock.legacyconnector.v1_20_1.migrate.LegacyComponents.COMPONENTS.register(modBus);
-        modBus.addListener((net.neoforged.neoforge.registries.RegisterEvent e) -> {
+        modBus.addListener((net.minecraftforge.registries.RegisterEvent e) -> {
             if (e.getRegistryKey().equals(net.neoforged.neoforge.registries.NeoForgeRegistries.Keys.CONDITION_CODECS)) {
                 e.register(net.neoforged.neoforge.registries.NeoForgeRegistries.Keys.CONDITION_CODECS,
                         helper -> legacyconnector.v1_20_1.net.minecraftforge.common.crafting.CraftingHelper.flushConditions(helper::register));
@@ -70,22 +69,22 @@ public final class Forge1201Runtime {
         modBus.addListener(legacyconnector.v1_20_1.net.minecraftforge.network.event.EventNetworkChannel::registerAll);
         modBus.addListener(org.kylepitcock.legacyconnector.v1_20_1.migrate.LegacyLibChannel::registerAll);
         // loot tables are parsed before the server exists: the handlers of legacy mods read enchantments through the registries of this reload
-        NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.HIGHEST, (net.neoforged.neoforge.event.LootTableLoadEvent e) ->
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(net.minecraftforge.eventbus.api.EventPriority.HIGHEST, (net.minecraftforge.event.LootTableLoadEvent e) ->
                 org.kylepitcock.legacyconnector.v1_20_1.migrate.MigrateContext.remember(e.getRegistries()));
-        NeoForge.EVENT_BUS.addListener(Forge1201Runtime::onServerTickPre);
-        NeoForge.EVENT_BUS.addListener(Forge1201Runtime::onServerTickPost);
-        NeoForge.EVENT_BUS.addListener(Forge1201Runtime::onLevelTickPre);
-        NeoForge.EVENT_BUS.addListener(Forge1201Runtime::onLevelTickPost);
-        NeoForge.EVENT_BUS.addListener(Forge1201Runtime::onPlayerTickPre);
-        NeoForge.EVENT_BUS.addListener(Forge1201Runtime::onPlayerTickPost);
-        NeoForge.EVENT_BUS.addListener(Forge1201Runtime::onEntityJoin);
-        legacyconnector.v1_20_1.CapsSave1201.enable(NeoForge.EVENT_BUS);
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(Forge1201Runtime::onServerTickPre);
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(Forge1201Runtime::onServerTickPost);
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(Forge1201Runtime::onLevelTickPre);
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(Forge1201Runtime::onLevelTickPost);
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(Forge1201Runtime::onPlayerTickPre);
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(Forge1201Runtime::onPlayerTickPost);
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(Forge1201Runtime::onEntityJoin);
+        legacyconnector.v1_20_1.CapsSave1201.enable(net.minecraftforge.common.MinecraftForge.EVENT_BUS);
         Forge1201Events.init();
-        if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) Forge1201Client.init(modBus);
+        if (net.minecraftforge.fml.loading.FMLEnvironment.dist.isClient()) Forge1201Client.init(modBus);
     }
 
     /** The "1.20.1 content registered" line of the server self test (mirrors the 1.12.2 one). */
-    private static void onLoadComplete(net.neoforged.fml.event.lifecycle.FMLLoadCompleteEvent event) {
+    private static void onLoadComplete(net.minecraftforge.fml.event.lifecycle.FMLLoadCompleteEvent event) {
         ObjectHolders1201.finish();
         StringBuilder sb = new StringBuilder();
         int blocks = 0;
@@ -122,27 +121,27 @@ public final class Forge1201Runtime {
     // ---- tick events ------------------------------------------------------------------------------------------------------
 
     private static void onServerTickPre(ServerTickEvent.Pre e) {
-        NeoForge.EVENT_BUS.post(new TickEvent.ServerTickEvent(TickEvent.Phase.START, e::hasTime));
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(new TickEvent.ServerTickEvent(TickEvent.Phase.START, e::hasTime));
     }
 
     private static void onServerTickPost(ServerTickEvent.Post e) {
-        NeoForge.EVENT_BUS.post(new TickEvent.ServerTickEvent(TickEvent.Phase.END, e::hasTime));
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(new TickEvent.ServerTickEvent(TickEvent.Phase.END, e::hasTime));
     }
 
     private static void onLevelTickPre(LevelTickEvent.Pre e) {
-        NeoForge.EVENT_BUS.post(new TickEvent.LevelTickEvent(side(e.getLevel().isClientSide), TickEvent.Phase.START, e.getLevel(), e::hasTime));
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(new TickEvent.LevelTickEvent(side(e.getLevel().isClientSide), TickEvent.Phase.START, e.getLevel(), e::hasTime));
     }
 
     private static void onLevelTickPost(LevelTickEvent.Post e) {
-        NeoForge.EVENT_BUS.post(new TickEvent.LevelTickEvent(side(e.getLevel().isClientSide), TickEvent.Phase.END, e.getLevel(), e::hasTime));
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(new TickEvent.LevelTickEvent(side(e.getLevel().isClientSide), TickEvent.Phase.END, e.getLevel(), e::hasTime));
     }
 
     private static void onPlayerTickPre(PlayerTickEvent.Pre e) {
-        NeoForge.EVENT_BUS.post(new TickEvent.PlayerTickEvent(TickEvent.Phase.START, e.getEntity()));
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(new TickEvent.PlayerTickEvent(TickEvent.Phase.START, e.getEntity()));
     }
 
     private static void onPlayerTickPost(PlayerTickEvent.Post e) {
-        NeoForge.EVENT_BUS.post(new TickEvent.PlayerTickEvent(TickEvent.Phase.END, e.getEntity()));
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(new TickEvent.PlayerTickEvent(TickEvent.Phase.END, e.getEntity()));
     }
 
     static LogicalSide side(boolean clientSide) {
@@ -155,7 +154,7 @@ public final class Forge1201Runtime {
         Caps1201.attach(e.getEntity());
     }
 
-    private static void onRegisterCapabilities(net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent event) {
+    private static void onRegisterCapabilities(org.kylepitcock.legacyconnector.forge.compat.capabilities.RegisterCapabilitiesEvent event) {
         // Forge's registration event goes to the mods that listen to it, on their own mod buses
         for (String id : modIds) {
             ModList.get().getModContainerById(id).ifPresent(c -> {
@@ -196,7 +195,7 @@ public final class Forge1201Runtime {
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})
-    private static void bridge(net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent event, net.minecraft.world.level.block.entity.BlockEntityType type,
+    private static void bridge(org.kylepitcock.legacyconnector.forge.compat.capabilities.RegisterCapabilitiesEvent event, net.minecraft.world.level.block.entity.BlockEntityType type,
             BlockCapability neo, Capability forge) {
         event.registerBlockEntity(neo, type, (be, side) -> {
             if (!(be instanceof ICapabilityProvider p)) return null;
@@ -205,8 +204,8 @@ public final class Forge1201Runtime {
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})
-    private static void bridgeItem(net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent event, net.minecraft.world.item.Item item,
-            net.neoforged.neoforge.capabilities.ItemCapability neo, Capability forge) {
+    private static void bridgeItem(org.kylepitcock.legacyconnector.forge.compat.capabilities.RegisterCapabilitiesEvent event, net.minecraft.world.item.Item item,
+            org.kylepitcock.legacyconnector.forge.compat.capabilities.ItemCapability neo, Capability forge) {
         event.registerItem(neo, (stack, ctx) -> {
             ICapabilityProvider p = Caps1201.itemProvider((net.minecraft.world.item.ItemStack) stack);
             return p == null ? null : p.getCapability(forge, null).resolve().orElse(null);
@@ -214,7 +213,7 @@ public final class Forge1201Runtime {
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})
-    private static void bridgeEntity(net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent event, net.minecraft.world.entity.EntityType type,
+    private static void bridgeEntity(org.kylepitcock.legacyconnector.forge.compat.capabilities.RegisterCapabilitiesEvent event, net.minecraft.world.entity.EntityType type,
             EntityCapability neo, Capability forge) {
         event.registerEntity(neo, type, (entity, ctx) -> {
             if (!(entity instanceof ICapabilityProvider p)) return null;

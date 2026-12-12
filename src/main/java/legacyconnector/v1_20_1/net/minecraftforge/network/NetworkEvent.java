@@ -3,8 +3,8 @@ package legacyconnector.v1_20_1.net.minecraftforge.network;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Supplier;
 import net.minecraft.server.level.ServerPlayer;
-import net.neoforged.bus.api.Event;
-import net.neoforged.neoforge.network.handling.IPayloadContext;
+import net.minecraftforge.eventbus.api.Event;
+import org.kylepitcock.legacyconnector.forge.compat.network.IPayloadContext;
 
 /** Forge 1.20.1's packet event; only its {@link Context} is used by mods (it is what a message consumer receives). */
 public class NetworkEvent extends Event {

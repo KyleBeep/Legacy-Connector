@@ -69,7 +69,7 @@ public final class OpaqueNativeLootEntry extends LootEntry {
         try {
             var params = context == null ? null : context.mcc$params();
             if (params == null) throw new IllegalStateException("Native loot parameters are unavailable");
-            var nativeContext = new net.minecraft.world.level.storage.loot.LootContext.Builder(params).create(java.util.Optional.empty());
+            var nativeContext = new net.minecraft.world.level.storage.loot.LootContext.Builder(params).create(null);
             var choices = new java.util.ArrayList<net.minecraft.world.level.storage.loot.entries.LootPoolEntry>();
             nativeEntry.expand(nativeContext, choices::add);
             int total = 0;

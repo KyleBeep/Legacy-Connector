@@ -298,7 +298,7 @@ public final class MiscCompat {
     }
 
     /** {@code ModList.getModObjectById(id)} of 1.20.1: the mod instance of the container. */
-    public static java.util.Optional<?> modObjectById(net.neoforged.fml.ModList list, String id) {
+    public static java.util.Optional<?> modObjectById(net.minecraftforge.fml.ModList list, String id) {
         return list.getModContainerById(id).map(legacyconnector.v1_20_1.ForgeApi1201::modContainerGetMod);
     }
 
@@ -891,7 +891,7 @@ public final class MiscCompat {
 
     /** {@code EnchantmentHelper.enchantItem(random, stack, level, allowTreasure)}: the enchantments come from the server's registry now. */
     public static ItemStack enchantItem(net.minecraft.util.RandomSource random, ItemStack stack, int level, boolean allowTreasure) {
-        net.minecraft.server.MinecraftServer server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
+        net.minecraft.server.MinecraftServer server = net.minecraftforge.server.ServerLifecycleHooks.getCurrentServer();
         if (server == null) return stack;
         var holders = server.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT).holders()
                 .<net.minecraft.core.Holder<net.minecraft.world.item.enchantment.Enchantment>>map(h -> h)

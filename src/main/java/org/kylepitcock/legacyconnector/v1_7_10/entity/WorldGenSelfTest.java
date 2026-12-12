@@ -24,7 +24,7 @@ public final class WorldGenSelfTest {
 
     public static void register() {
         if (!Flags.ENTITY_SELF_TEST.on()) return;
-        NeoForge.EVENT_BUS.addListener((ServerStartedEvent e) -> run(e.getServer()));
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener((ServerStartedEvent e) -> run(e.getServer()));
     }
 
     private static void run(MinecraftServer server) {

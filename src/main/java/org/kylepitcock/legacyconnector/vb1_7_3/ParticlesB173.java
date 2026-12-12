@@ -8,7 +8,7 @@ import legacyconnector.vb1_7_3.net.minecraft.client.particle.Particle;
 import legacyconnector.vb1_7_3.net.minecraft.world.World;
 import net.minecraft.nbt.*;
 import net.minecraft.network.FriendlyByteBuf;
-import net.neoforged.neoforge.network.PacketDistributor;
+import org.kylepitcock.legacyconnector.forge.compat.network.PacketDistributor;
 import org.kylepitcock.legacyconnector.core.*;
 import org.kylepitcock.legacyconnector.core.network.*;
 

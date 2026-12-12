@@ -6,10 +6,10 @@ import java.util.Map;
 import legacyconnector.v1_20_1.net.minecraftforge.common.capabilities.Capability;
 import legacyconnector.v1_20_1.net.minecraftforge.common.capabilities.CapabilityDispatcher;
 import legacyconnector.v1_20_1.net.minecraftforge.common.capabilities.ForgeCapabilities;
-import net.neoforged.neoforge.energy.IEnergyStorage;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.fluids.capability.IFluidHandlerItem;
-import net.neoforged.neoforge.items.IItemHandler;
+import net.minecraftforge.energy.IEnergyStorage;
+import net.minecraftforge.fluids.capability.IFluidHandler;
+import net.minecraftforge.fluids.capability.IFluidHandlerItem;
+import net.minecraftforge.items.IItemHandler;
 import legacyconnector.v1_20_1.net.minecraftforge.common.capabilities.ICapabilityProvider;
 import legacyconnector.v1_20_1.net.minecraftforge.common.util.LazyOptional;
 import legacyconnector.v1_20_1.net.minecraftforge.event.AttachCapabilitiesEvent;
@@ -18,10 +18,9 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.neoforged.neoforge.capabilities.BaseCapability;
-import net.neoforged.neoforge.capabilities.BlockCapability;
+import org.kylepitcock.legacyconnector.forge.compat.capabilities.BlockCapability;
 import net.neoforged.neoforge.capabilities.EntityCapability;
-import net.neoforged.neoforge.capabilities.ItemCapability;
-import net.neoforged.neoforge.common.NeoForge;
+import org.kylepitcock.legacyconnector.forge.compat.capabilities.ItemCapability;
 
 /**
  * Forge 1.20.1's {@code getCapability(cap, side)} on block entities, entities and stacks, over NeoForge 1.21.1. The translator redirects every such call
@@ -144,7 +143,7 @@ public final class Caps1201 {
         }
         AttachCapabilitiesEvent<T> event = new AttachCapabilitiesEvent<>(object);
         try {
-            NeoForge.EVENT_BUS.post(event);
+            net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(event);
         } catch (RuntimeException | LinkageError e) {
             if (!warned) {
                 warned = true;

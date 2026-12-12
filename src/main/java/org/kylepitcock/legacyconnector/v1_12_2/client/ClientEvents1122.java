@@ -27,7 +27,6 @@ import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
-import net.minecraftforge.common.MinecraftForge;
 import org.kylepitcock.legacyconnector.v1_12_2.bridge.EntityBridge1122;
 import org.kylepitcock.legacyconnector.v1_12_2.bridge.StatesBridge1122;
 import org.kylepitcock.legacyconnector.v1_12_2.bridge.Stacks1122;
@@ -65,7 +64,7 @@ public final class ClientEvents1122 {
     private ClientEvents1122() {}
 
     public static void register() {
-        var bus = NeoForge.EVENT_BUS;
+        var bus = net.minecraftforge.common.MinecraftForge.EVENT_BUS;
         bus.addListener(ClientEvents1122::onHudPre);
         bus.addListener(net.minecraftforge.eventbus.api.EventPriority.LOWEST, ClientEvents1122::onHudPost);
         bus.addListener(ClientEvents1122::onLayerPre);

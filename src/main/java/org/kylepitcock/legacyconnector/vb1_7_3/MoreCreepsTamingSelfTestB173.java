@@ -6,8 +6,8 @@ import java.util.*;
 import legacyconnector.vb1_7_3.net.minecraft.entity.LivingEntity;
 import legacyconnector.vb1_7_3.net.minecraft.world.World;
 import net.minecraft.world.InteractionHand;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.event.server.ServerStartedEvent;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.event.server.ServerStartedEvent;
 
 /** Controlled actual MoreCreeps domestication and progression callbacks. No production behavior is selected by these names. */
 public final class MoreCreepsTamingSelfTestB173 {

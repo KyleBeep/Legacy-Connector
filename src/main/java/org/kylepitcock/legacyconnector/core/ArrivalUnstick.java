@@ -39,7 +39,7 @@ public final class ArrivalUnstick {
         if (registered) return;
         registered = true;
         // the dimension is compared every tick: legacy portal code moves players without firing the dimension-change event
-        NeoForge.EVENT_BUS.addListener((ServerTickEvent.Post e) -> {
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener((ServerTickEvent.Post e) -> {
             for (ServerPlayer p : e.getServer().getPlayerList().getPlayers()) {
                 var dim = p.level().dimension();
                 var before = LAST.put(p.getUUID(), dim);
@@ -51,7 +51,7 @@ public final class ArrivalUnstick {
             }
             tick();
         });
-        NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedOutEvent e) -> LAST.remove(e.getEntity().getUUID()));
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedOutEvent e) -> LAST.remove(e.getEntity().getUUID()));
         // a player's UUID is the same in the next world of the session: its last dimension there is unknown, and the players of a stopped server are gone
         WorldStateReset.onServerStopped(() -> {
             synchronized (ArrivalUnstick.class) {

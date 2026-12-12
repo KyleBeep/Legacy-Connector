@@ -14,7 +14,7 @@ final class ProblemsCommand {
     private ProblemsCommand() {}
 
     static void register() {
-        NeoForge.EVENT_BUS.addListener((RegisterCommandsEvent e) -> e.getDispatcher().register(Commands.literal("legacyconnector")
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener((RegisterCommandsEvent e) -> e.getDispatcher().register(Commands.literal("legacyconnector")
                 .then(Commands.literal("problems").executes(ctx -> {
                     for (String line : LegacyProblems.chatLines(12)) ctx.getSource().sendSuccess(() -> Component.literal(line), false);
                     return 1;

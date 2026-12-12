@@ -6,7 +6,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.event.tick.EntityTickEvent;
+import org.kylepitcock.legacyconnector.forge.compat.event.TickEvents.EntityTickEvent;
 
 /**
  * Beta decided water physics by material: any fluid block of {@code Material.WATER} (BuildCraft's oil is one) slowed and buoyed

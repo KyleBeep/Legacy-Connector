@@ -105,7 +105,7 @@ public final class LegacyProblems {
 
     /** Common-side hooks: the registry census once a server has started, and the report section when the JVM exits. */
     public static void register(IEventBus modBus) {
-        NeoForge.EVENT_BUS.addListener((ServerStartedEvent e) -> {
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener((ServerStartedEvent e) -> {
             registryCensus();
             org.kylepitcock.legacyconnector.core.degraded.Degraded.finish("server started");
             if (FMLEnvironment.dist.isDedicatedServer()) finish("server started");

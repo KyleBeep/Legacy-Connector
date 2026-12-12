@@ -5,9 +5,9 @@ import java.util.*;
 import legacyconnector.vb1_7_3.net.minecraft.entity.SpawnGroup;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
-import net.neoforged.bus.api.IEventBus;
+import net.minecraftforge.eventbus.api.IEventBus;
 import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.event.server.ServerStartedEvent;
+import net.minecraftforge.event.server.ServerStartedEvent;
 
 /** Opt-in ordinary tick observation: assert opportunities, not RNG-dependent spawning abundance. */
 public final class BetaSpawnSchedulingSelfTestB173 {
@@ -20,14 +20,14 @@ public final class BetaSpawnSchedulingSelfTestB173 {
             if(AnimalsB173.all().stream().noneMatch(i->Set.of("legacyconnector_b173.mocreatures","legacyconnector_b173.morecreepsandweirdos").contains(i.registration().type().getPackageName())))return;
             try{active=new Session(event.getServer().overworld());}catch(RuntimeException|LinkageError error){LOG.error("B1.7.3 BETA SCHEDULING TEST initialization failed",error);}
         });
-        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.tick.ServerTickEvent.Post event)->{if(active!=null)active.tick();});
-        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.living.MobSpawnEvent.PositionCheck event)->{
+        NeoForge.EVENT_BUS.addListener((org.kylepitcock.legacyconnector.forge.compat.event.TickEvents.ServerTickEvent.Post event)->{if(active!=null)active.tick();});
+        NeoForge.EVENT_BUS.addListener((net.minecraftforge.event.entity.living.MobSpawnEvent.PositionCheck event)->{
             if(active!=null&&event.getEntity().level()==active.level&&event.getSpawnType()==net.minecraft.world.entity.MobSpawnType.NATURAL&&SpawnSchedulerB173.managed(event.getEntity().getType()))active.positionChecks.merge(net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(event.getEntity().getType()).toString(),1,Integer::sum);
         });
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.living.FinalizeSpawnEvent event)->{
             if(active!=null&&event.getEntity().level()==active.level&&event.getSpawnType()==net.minecraft.world.entity.MobSpawnType.NATURAL&&SpawnSchedulerB173.managed(event.getEntity().getType()))active.finalized.add(event.getEntity().getUUID());
         });
-        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.server.ServerStoppingEvent event)->{if(active!=null){active.finish("stopped before complete observation");active=null;}});
+        NeoForge.EVENT_BUS.addListener((net.minecraftforge.event.server.ServerStoppingEvent event)->{if(active!=null){active.finish("stopped before complete observation");active=null;}});
     }
     private static void require(boolean value,String detail){if(!value)throw new IllegalStateException(detail);}
     private static net.minecraft.server.level.ServerPlayer actor(ServerLevel level){

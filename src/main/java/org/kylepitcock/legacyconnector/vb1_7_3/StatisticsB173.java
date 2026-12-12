@@ -11,8 +11,8 @@ public final class StatisticsB173 {
     private static final java.util.Set<Class<?>> REPORTED_RECIPES=new java.util.HashSet<>();
     public static synchronized void install(){
         if(installed)return;installed=true;var bus=net.neoforged.neoforge.common.NeoForge.EVENT_BUS;
-        bus.addListener((net.neoforged.neoforge.event.server.ServerStartedEvent event)->crafted(event.getServer()));
-        bus.addListener((net.neoforged.neoforge.event.OnDatapackSyncEvent event)->{if(event.getPlayer()==null)crafted(event.getPlayerList().getServer());});
+        bus.addListener((net.minecraftforge.event.server.ServerStartedEvent event)->crafted(event.getServer()));
+        bus.addListener((net.minecraftforge.event.OnDatapackSyncEvent event)->{if(event.getPlayer()==null)crafted(event.getPlayerList().getServer());});
     }
     private static void crafted(net.minecraft.server.MinecraftServer server){
         // The shared recipe view uses the native manager; include its representable vanilla/data-pack outputs.

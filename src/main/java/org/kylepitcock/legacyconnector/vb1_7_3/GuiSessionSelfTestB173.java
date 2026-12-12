@@ -12,9 +12,9 @@ import legacyconnector.vb1_7_3.net.minecraft.world.World;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.PacketFlow;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.event.server.ServerStartedEvent;
-import net.neoforged.neoforge.network.handling.IPayloadContext;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.event.server.ServerStartedEvent;
+import org.kylepitcock.legacyconnector.forge.compat.network.IPayloadContext;
 import org.kylepitcock.legacyconnector.core.network.LegacyPayload;
 
 /** Actual original naming screen through server ownership, drawing packets and round-tripped remote input. */
@@ -30,7 +30,7 @@ public final class GuiSessionSelfTestB173 {
         try{
             var type=registration.get().type();LivingEntity entity=(LivingEntity)type.getConstructor(World.class).newInstance(World.mcc$wrap(level));
             Class<?> originalGui=Class.forName(type.getPackageName()+".MoCGUI",true,type.getClassLoader());Screen gui=(Screen)originalGui.getConstructor(LivingEntity.class,String.class).newInstance(entity,"");
-            var player=net.neoforged.neoforge.common.util.FakePlayerFactory.getMinecraft(level);
+            var player=net.minecraftforge.common.util.FakePlayerFactory.getMinecraft(level);
             IPayloadContext context=(IPayloadContext)Proxy.newProxyInstance(GuiSessionSelfTestB173.class.getClassLoader(),new Class<?>[]{IPayloadContext.class},(proxy,method,args)->switch(method.getName()){
                 case "player"->player;case "flow"->PacketFlow.SERVERBOUND;case "enqueueWork"->{((Runnable)args[0]).run();yield CompletableFuture.completedFuture(null);}default->null;
             });

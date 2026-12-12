@@ -135,8 +135,7 @@ public enum EnumParticleTypes {
             case SMOKE_LARGE -> ParticleTypes.LARGE_SMOKE;
             case SPELL -> ParticleTypes.EFFECT;
             case SPELL_INSTANT -> ParticleTypes.INSTANT_EFFECT;
-            case SPELL_MOB, SPELL_MOB_AMBIENT -> net.minecraft.core.particles.ColorParticleOption.create(ParticleTypes.ENTITY_EFFECT,
-                    (this == SPELL_MOB_AMBIENT ? 0x26 : 0xFF) << 24 | (int) (unit(speedX) * 255) << 16 | (int) (unit(speedY) * 255) << 8 | (int) (unit(speedZ) * 255));
+            case SPELL_MOB, SPELL_MOB_AMBIENT -> this == SPELL_MOB_AMBIENT ? ParticleTypes.AMBIENT_ENTITY_EFFECT : ParticleTypes.ENTITY_EFFECT /* 1.20.1 reads the colour from the speed, as 1.12 did */;
             case SPELL_WITCH -> ParticleTypes.WITCH;
             case DRIP_WATER -> ParticleTypes.DRIPPING_WATER;
             case DRIP_LAVA -> ParticleTypes.DRIPPING_LAVA;

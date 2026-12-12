@@ -15,7 +15,7 @@ public final class LegacyContentSummary {
     private LegacyContentSummary() {}
 
     public static void register() {
-        NeoForge.EVENT_BUS.addListener((ServerStartedEvent e) -> log());
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener((ServerStartedEvent e) -> log());
     }
 
     private static void log() {

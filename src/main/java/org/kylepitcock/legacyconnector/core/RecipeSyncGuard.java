@@ -19,7 +19,7 @@ public final class RecipeSyncGuard {
     private RecipeSyncGuard() {}
 
     public static void register() {
-        NeoForge.EVENT_BUS.addListener((OnDatapackSyncEvent e) -> clean(e.getPlayerList().getServer().getRecipeManager(),
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener((OnDatapackSyncEvent e) -> clean(e.getPlayerList().getServer().getRecipeManager(),
                 e.getPlayerList().getServer().registryAccess()));
     }
 

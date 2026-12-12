@@ -12,7 +12,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
-import net.neoforged.neoforge.network.PacketDistributor;
+import org.kylepitcock.legacyconnector.forge.compat.network.PacketDistributor;
 import org.kylepitcock.legacyconnector.core.network.LegacyNetwork;
 import org.kylepitcock.legacyconnector.core.network.LegacyPayload;
 import org.slf4j.Logger;
@@ -39,13 +39,13 @@ public final class ModStaticsB173 {
         installed = true;
         LegacyNetwork.registerReceiver(FAMILY, ModStaticsB173::receive);
         var bus = net.neoforged.neoforge.common.NeoForge.EVENT_BUS;
-        bus.addListener((net.neoforged.neoforge.event.tick.ServerTickEvent.Post event) -> {
+        bus.addListener((org.kylepitcock.legacyconnector.forge.compat.event.TickEvents.ServerTickEvent.Post event) -> {
             if (event.getServer().isDedicatedServer() && event.getServer().getTickCount() % 5 == 0) broadcast(event.getServer(), false, null);
         });
-        bus.addListener((net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent event) -> {
+        bus.addListener((net.minecraftforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent event) -> {
             if (event.getEntity() instanceof ServerPlayer player && player.server.isDedicatedServer()) broadcast(player.server, true, player);
         });
-        bus.addListener((net.neoforged.neoforge.event.server.ServerStoppedEvent event) -> { synchronized (ModStaticsB173.class) { SENT.clear(); } });
+        bus.addListener((net.minecraftforge.event.server.ServerStoppedEvent event) -> { synchronized (ModStaticsB173.class) { SENT.clear(); } });
     }
 
     /** The fields mirrored for a mod class: its own non-final static numbers, booleans, chars and strings. */
@@ -120,7 +120,7 @@ public final class ModStaticsB173 {
         } finally { buffer.release(); }
     }
 
-    private static void receive(LegacyPayload payload, net.neoforged.neoforge.network.handling.IPayloadContext context) {
+    private static void receive(LegacyPayload payload, org.kylepitcock.legacyconnector.forge.compat.network.IPayloadContext context) {
         if (!context.flow().isClientbound() || payload.data().length > MAX_BYTES) return;
         CompoundTag values;
         var buffer = new FriendlyByteBuf(Unpooled.wrappedBuffer(payload.data()));

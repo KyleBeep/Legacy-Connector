@@ -18,9 +18,9 @@ public final class BetaDeferredGenEntities {
     private static boolean installed;
     private BetaDeferredGenEntities(){}
     public static synchronized void install(){
-        if(installed)return;installed=true;var bus=net.neoforged.neoforge.common.NeoForge.EVENT_BUS;
-        bus.addListener((net.neoforged.neoforge.event.tick.LevelTickEvent.Post event)->{if(event.getLevel() instanceof ServerLevel level)replay(level);});
-        bus.addListener((net.neoforged.neoforge.event.level.LevelEvent.Unload event)->{if(event.getLevel() instanceof ServerLevel level){CURSORS.remove(level);FAILURES.remove(level);}});
+        if(installed)return;installed=true;var bus=net.minecraftforge.common.MinecraftForge.EVENT_BUS;
+        bus.addListener((org.kylepitcock.legacyconnector.forge.compat.event.TickEvents.LevelTickEvent.Post event)->{if(event.getLevel() instanceof ServerLevel level)replay(level);});
+        bus.addListener((net.minecraftforge.event.level.LevelEvent.Unload event)->{if(event.getLevel() instanceof ServerLevel level){CURSORS.remove(level);FAILURES.remove(level);}});
     }
     public static boolean stage(ServerLevel level,Entity entity){
         var data=BetaDeferredGenData.of(level);if(!data.reserveEntity()){warn(level,"generation entity admission limit",null);return false;}

@@ -69,7 +69,7 @@ public final class LegacyB173Cow extends Cow {
     }
     private boolean despawnVeto;
     @Override public void checkDespawn(){
-        if(!level().isClientSide)despawnVeto=net.neoforged.neoforge.event.EventHooks.checkMobDespawn(this);
+        if(!level().isClientSide)despawnVeto=net.minecraftforge.event.ForgeEventFactory.checkMobDespawn(this);
     }
     public boolean baseCanDespawn(){
         return !despawnVeto&&!isPersistenceRequired()&&!requiresCustomPersistence()&&!hasCustomName()

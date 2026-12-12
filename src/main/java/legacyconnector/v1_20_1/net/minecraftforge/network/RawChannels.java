@@ -31,7 +31,7 @@ public final class RawChannels {
 
     /** The vanilla packet carrying a payload in the given direction. */
     public static Packet<?> wrap(NetworkDirection direction, CustomPacketPayload payload) {
-        return direction.getReceptionSide() == net.neoforged.fml.LogicalSide.CLIENT ? new ClientboundCustomPayloadPacket(payload) : new ServerboundCustomPayloadPacket(payload);
+        return direction.getReceptionSide() == net.minecraftforge.fml.LogicalSide.CLIENT ? new ClientboundCustomPayloadPacket(payload) : new ServerboundCustomPayloadPacket(payload);
     }
 
     /** {@code NetworkDirection.buildPacket}: the packet of a channel this layer knows; a channel nobody registered gets a packet that is {@code null} (it cannot be encoded). */

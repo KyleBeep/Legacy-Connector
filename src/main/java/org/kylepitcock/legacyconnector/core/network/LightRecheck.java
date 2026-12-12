@@ -35,7 +35,7 @@ public final class LightRecheck {
             if (!context.flow().isClientbound()) return;
             context.enqueueWork(() -> apply(context.player().level(), payload.data()));
         });
-        NeoForge.EVENT_BUS.addListener(LevelTickEvent.Post.class, event -> {
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(LevelTickEvent.Post.class, event -> {
             if (event.getLevel() instanceof ServerLevel level) flush(level);
         });
     }

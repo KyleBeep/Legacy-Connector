@@ -179,7 +179,7 @@ public class Minecraft {
 
     /** MCP {@code getMinecraftDir()}: the game directory. */
     public static File getRunDirectory() {
-        return net.neoforged.fml.loading.FMLPaths.GAMEDIR.get().toFile();
+        return net.minecraftforge.fml.loading.FMLPaths.GAMEDIR.get().toFile();
     }
 
     /** MCP {@code getAppDir(String)}: resolve the old minecraft prefix within the active instance. */

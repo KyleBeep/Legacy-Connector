@@ -18,7 +18,6 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraftforge.client.event.ScreenEvent;
-import net.minecraftforge.common.MinecraftForge;
 import org.kylepitcock.legacyconnector.v1_7_10.client.RenderContext;
 
 /**
@@ -42,24 +41,24 @@ public final class ScreenEvents1122 {
     }
 
     public static void register() {
-        NeoForge.EVENT_BUS.addListener(ScreenEvents1122::onOpening);
-        NeoForge.EVENT_BUS.addListener(ScreenEvents1122::onTickAfterScreens);
-        NeoForge.EVENT_BUS.addListener(ScreenEvents1122::onInit);
-        NeoForge.EVENT_BUS.addListener(ScreenEvents1122::onRenderPre);
-        NeoForge.EVENT_BUS.addListener(ScreenEvents1122::onRenderPost);
-        NeoForge.EVENT_BUS.addListener(ScreenEvents1122::onBackground);
-        NeoForge.EVENT_BUS.addListener(ScreenEvents1122::onMousePressed);
-        NeoForge.EVENT_BUS.addListener(ScreenEvents1122::onMousePressedPost);
-        NeoForge.EVENT_BUS.addListener(ScreenEvents1122::onMouseReleased);
-        NeoForge.EVENT_BUS.addListener(ScreenEvents1122::onMouseReleasedPost);
-        NeoForge.EVENT_BUS.addListener(ScreenEvents1122::onMouseScrolled);
-        NeoForge.EVENT_BUS.addListener(ScreenEvents1122::onKeyPressed);
-        NeoForge.EVENT_BUS.addListener(ScreenEvents1122::onKeyPressedPost);
-        NeoForge.EVENT_BUS.addListener(ScreenEvents1122::onKeyReleased);
-        NeoForge.EVENT_BUS.addListener(ScreenEvents1122::onCharTyped);
-        NeoForge.EVENT_BUS.addListener(ScreenEvents1122::onButtonForPolling);
-        NeoForge.EVENT_BUS.addListener(ScreenEvents1122::onFrameEnd);
-        NeoForge.EVENT_BUS.addListener(ScreenEvents1122::onCharTypedPost);
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(ScreenEvents1122::onOpening);
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(ScreenEvents1122::onTickAfterScreens);
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(ScreenEvents1122::onInit);
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(ScreenEvents1122::onRenderPre);
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(ScreenEvents1122::onRenderPost);
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(ScreenEvents1122::onBackground);
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(ScreenEvents1122::onMousePressed);
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(ScreenEvents1122::onMousePressedPost);
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(ScreenEvents1122::onMouseReleased);
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(ScreenEvents1122::onMouseReleasedPost);
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(ScreenEvents1122::onMouseScrolled);
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(ScreenEvents1122::onKeyPressed);
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(ScreenEvents1122::onKeyPressedPost);
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(ScreenEvents1122::onKeyReleased);
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(ScreenEvents1122::onCharTyped);
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(ScreenEvents1122::onButtonForPolling);
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(ScreenEvents1122::onFrameEnd);
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(ScreenEvents1122::onCharTypedPost);
         InputEvents1122.register();
     }
 

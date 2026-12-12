@@ -6,8 +6,8 @@ import legacyconnector.vb1_7_3.net.minecraft.world.World;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.event.server.ServerStartedEvent;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.event.server.ServerStartedEvent;
 
 /** Controlled API regression on actual archived entities, not a natural transformation proof. */
 public final class BoundsSelfTestB173 {

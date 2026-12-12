@@ -5,8 +5,8 @@ import java.util.ArrayList;
 import java.util.List;
 import legacyconnector.vb1_7_3.net.minecraft.client.model.ModelPart;
 import legacyconnector.vb1_7_3.net.minecraft.client.render.entity.model.EntityModel;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.event.server.ServerStartedEvent;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.event.server.ServerStartedEvent;
 
 /** Named original-mod fixtures; no production selection depends on these class names. */
 public final class ModelSelfTestB173 {

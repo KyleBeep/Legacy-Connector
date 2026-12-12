@@ -17,8 +17,8 @@ public final class LegacyParticles1122 {
     private static final java.util.Map<Class<?>, Boolean> CUSTOM = new java.util.concurrent.ConcurrentHashMap<>();
 
     public static void register() {
-        NeoForge.EVENT_BUS.addListener(LegacyParticles1122::onTick);
-        NeoForge.EVENT_BUS.addListener(LegacyParticles1122::onRender);
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(LegacyParticles1122::onTick);
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(LegacyParticles1122::onRender);
     }
 
     private static ParticleManager effects() {

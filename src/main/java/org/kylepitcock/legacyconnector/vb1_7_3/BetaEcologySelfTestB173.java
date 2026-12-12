@@ -8,9 +8,9 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.level.NaturalSpawner;
-import net.neoforged.bus.api.IEventBus;
+import net.minecraftforge.eventbus.api.IEventBus;
 import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.event.server.ServerStartedEvent;
+import net.minecraftforge.event.server.ServerStartedEvent;
 
 /** Actual hosted-mod ecology acceptance; native features and population policies remain unchanged. */
 public final class BetaEcologySelfTestB173 {
@@ -54,7 +54,7 @@ public final class BetaEcologySelfTestB173 {
             require(expected.stream().anyMatch(entry->net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(entry.type).getNamespace().equals("minecraft")),"actual vanilla population entries retained");
             for(int i=0;i<expected.size();i++)require(filtered.unwrap().get(i)==expected.get(i),"every unowned native/foreign population entry preserves identity, weight and pack sizes");
             int[] hostedPositions={0},hostedFinalizations={0},nativePositions={0};
-            java.util.function.Consumer<net.neoforged.neoforge.event.entity.living.MobSpawnEvent.PositionCheck> position=e->{if(e.getLevel()==level&&e.getSpawnType()==MobSpawnType.CHUNK_GENERATION){if(e.getEntity() instanceof B173EntityHost)hostedPositions[0]++;else nativePositions[0]++;}};
+            java.util.function.Consumer<net.minecraftforge.event.entity.living.MobSpawnEvent.PositionCheck> position=e->{if(e.getLevel()==level&&e.getSpawnType()==MobSpawnType.CHUNK_GENERATION){if(e.getEntity() instanceof B173EntityHost)hostedPositions[0]++;else nativePositions[0]++;}};
             java.util.function.Consumer<net.neoforged.neoforge.event.entity.living.FinalizeSpawnEvent> finalize=e->{if(e.getLevel()==level&&e.getSpawnType()==MobSpawnType.CHUNK_GENERATION&&e.getEntity() instanceof B173EntityHost)hostedFinalizations[0]++;};
             NeoForge.EVENT_BUS.addListener(position);NeoForge.EVENT_BUS.addListener(finalize);
             try{NaturalSpawner.spawnMobsForChunkGeneration(level,biome,new net.minecraft.world.level.ChunkPos(origin),level.getRandom());}finally{NeoForge.EVENT_BUS.unregister(position);NeoForge.EVENT_BUS.unregister(finalize);}

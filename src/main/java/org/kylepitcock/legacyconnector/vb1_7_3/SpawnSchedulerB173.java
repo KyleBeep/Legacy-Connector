@@ -50,17 +50,17 @@ public final class SpawnSchedulerB173 {
     }
     private SpawnSchedulerB173() {}
 
-    public static void register(net.neoforged.bus.api.IEventBus bus){
+    public static void register(net.minecraftforge.eventbus.api.IEventBus bus){
         // The native custom-spawner lane already supplies its gamerule/tick gates and side flags.
         // Run first, preserving the ordering of the former invocation hook and every other spawner.
-        bus.addListener(net.neoforged.bus.api.EventPriority.LOWEST,
+        bus.addListener(net.minecraftforge.eventbus.api.EventPriority.LOWEST,
                 (net.neoforged.neoforge.event.level.ModifyCustomSpawnersEvent event)->
                         event.getCustomSpawners().add(0,(level,enemies,friendlies)->{
                             spawn(level,friendlies,enemies);
                             return 0;
                         }));
-        bus.addListener(net.neoforged.bus.api.EventPriority.LOWEST,
-                (net.neoforged.neoforge.event.level.LevelEvent.PotentialSpawns event)->{
+        bus.addListener(net.minecraftforge.eventbus.api.EventPriority.LOWEST,
+                (net.minecraftforge.event.level.LevelEvent.PotentialSpawns event)->{
                     Cycle cycle=CURRENT.get();
                     if(cycle==null||cycle.lane==Lane.NONE||event.getLevel()!=cycle.level)return;
                     var original=WeightedRandomList.create(event.getSpawnerDataList());

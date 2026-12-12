@@ -4,7 +4,7 @@ import java.util.Collections;
 import java.util.Map;
 import java.util.WeakHashMap;
 import net.minecraft.server.level.ServerLevel;
-import net.neoforged.neoforge.event.tick.LevelTickEvent;
+import org.kylepitcock.legacyconnector.forge.compat.event.TickEvents.LevelTickEvent;
 
 /**
  * A Beta dimension with no sky or no ground below its islands (the Aether) has no weather. A derived level shares the overworld's

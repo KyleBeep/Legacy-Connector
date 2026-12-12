@@ -38,8 +38,8 @@ public final class WeatherEffects1710 {
     public static synchronized void add(ServerLevel level, Entity entity) {
         if (!listening) {
             listening = true;
-            NeoForge.EVENT_BUS.addListener((LevelTickEvent.Post event) -> tick(event));
-            NeoForge.EVENT_BUS.addListener((ServerStoppedEvent event) -> clear());
+            net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener((LevelTickEvent.Post event) -> tick(event));
+            net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener((ServerStoppedEvent event) -> clear());
         }
         ACTIVE.add(new Effect(entity, level));
     }

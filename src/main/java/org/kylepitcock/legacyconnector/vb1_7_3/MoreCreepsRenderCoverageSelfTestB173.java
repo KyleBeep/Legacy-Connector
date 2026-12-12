@@ -7,8 +7,8 @@ import java.util.function.Supplier;
 import legacyconnector.vb1_7_3.net.minecraft.entity.LivingEntity;
 import legacyconnector.vb1_7_3.net.minecraft.world.World;
 import net.minecraft.resources.ResourceLocation;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.event.server.ServerStartedEvent;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.event.server.ServerStartedEvent;
 
 /** Actual conditional models and private-archive assets; graphics-free adapter proofs only. */
 public final class MoreCreepsRenderCoverageSelfTestB173 {

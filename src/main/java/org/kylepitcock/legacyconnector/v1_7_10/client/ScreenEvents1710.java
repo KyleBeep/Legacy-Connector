@@ -7,7 +7,6 @@ import legacyconnector.v1_7_10.net.minecraftforge.client.event.GuiScreenEvent;
 import legacyconnector.v1_7_10.net.minecraftforge.common.MinecraftForge;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraftforge.client.event.ScreenEvent;
-import net.minecraftforge.common.MinecraftForge;
 
 /**
  * Feeds screen events to the legacy Forge bus: GuiOpenEvent for the title screen (seen as a {@link GuiMainMenu}), the sound options and
@@ -19,23 +18,23 @@ public final class ScreenEvents1710 {
     private static boolean screenOpen;
 
     public static void register() {
-        NeoForge.EVENT_BUS.addListener(ScreenEvents1710::onOpening);
-        NeoForge.EVENT_BUS.addListener((org.kylepitcock.legacyconnector.forge.compat.event.TickEvents.ClientTickEvent.Post e) -> {
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(ScreenEvents1710::onOpening);
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener((org.kylepitcock.legacyconnector.forge.compat.event.TickEvents.ClientTickEvent.Post e) -> {
             // Forge posted GuiOpenEvent(null) when the last screen closed; handlers reset on it what they remembered about the screens
             boolean open = net.minecraft.client.Minecraft.getInstance().screen != null;
             if (screenOpen && !open && wants(GuiOpenEvent.class)) MinecraftForge.EVENT_BUS.post(new GuiOpenEvent(null));
             screenOpen = open;
         });
-        NeoForge.EVENT_BUS.addListener(ModernViews1710::onInit);
-        NeoForge.EVENT_BUS.addListener((ScreenEvent.Closing e) -> ModernViews1710.closed(e.getScreen()));
-        NeoForge.EVENT_BUS.addListener((ScreenEvent.MouseScrolled.Pre e) -> legacyconnector.v1_7_10.org.lwjgl.input.Mouse.mcc$scrolled(e.getScrollDeltaY()));
-        NeoForge.EVENT_BUS.addListener((ScreenEvent.Init.Post e) -> {
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(ModernViews1710::onInit);
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener((ScreenEvent.Closing e) -> ModernViews1710.closed(e.getScreen()));
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener((ScreenEvent.MouseScrolled.Pre e) -> legacyconnector.v1_7_10.org.lwjgl.input.Mouse.mcc$scrolled(e.getScrollDeltaY()));
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener((ScreenEvent.Init.Post e) -> {
             GuiScreen legacy = hosted(e.getScreen());
             if (legacy == null || !wants(GuiScreenEvent.InitGuiEvent.Post.class)) return;
             GuiScreenEvent.InitGuiEvent.Post post = new GuiScreenEvent.InitGuiEvent.Post(legacy, legacy.mcc$buttons());
             MinecraftForge.EVENT_BUS.post(post);
         });
-        NeoForge.EVENT_BUS.addListener((ScreenEvent.Render.Post e) -> {
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener((ScreenEvent.Render.Post e) -> {
             if (!wants(GuiScreenEvent.DrawScreenEvent.Post.class)) return;
             // a game screen is seen through its stand-in, as for InitGuiEvent (ModernViews1710), so a mod drawing on every screen (cursor effects) still does
             GuiScreen legacy = hosted(e.getScreen());

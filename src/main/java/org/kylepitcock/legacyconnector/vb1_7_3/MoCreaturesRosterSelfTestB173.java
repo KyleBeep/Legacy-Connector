@@ -4,8 +4,8 @@ import org.kylepitcock.legacyconnector.core.flags.Flags;
 import java.util.*;
 import legacyconnector.vb1_7_3.net.minecraft.entity.LivingEntity;
 import legacyconnector.vb1_7_3.net.minecraft.world.World;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.event.server.ServerStartedEvent;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.event.server.ServerStartedEvent;
 
 /** Actual-mod roster baseline. Specialized behavior fixtures remain separate acceptance requirements. */
 public final class MoCreaturesRosterSelfTestB173 {
@@ -60,7 +60,7 @@ public final class MoCreaturesRosterSelfTestB173 {
         for(var registration:registrations){
             String stage="constructor";var cleanup=new ArrayList<net.minecraft.world.entity.Entity>();
             var blocks=new LinkedHashMap<net.minecraft.core.BlockPos,net.minecraft.world.level.block.state.BlockState>();
-            var player=net.neoforged.neoforge.common.util.FakePlayerFactory.getMinecraft(level);var previous=player.getMainHandItem().copy();var previousPos=player.position();
+            var player=net.minecraftforge.common.util.FakePlayerFactory.getMinecraft(level);var previous=player.getMainHandItem().copy();var previousPos=player.position();
             try{
                 var world=World.mcc$wrap(level);var original=(LivingEntity)registration.type().getConstructor(World.class).newInstance(world);
                 var position=level.getSharedSpawnPos().offset(12,24,12);index++;level.getChunk(position);

@@ -114,7 +114,7 @@ public final class RuntimeDimensions {
         overworld.getWorldBorder().addListener(new BorderChangeListener.DelegateBorderChangeListener(level.getWorldBorder()));
         server.forgeGetWorldMap().put(key, level);
         server.markWorldsDirty();
-        NeoForge.EVENT_BUS.post(new LevelEvent.Load(level));
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(new LevelEvent.Load(level));
         return level;
     }
 

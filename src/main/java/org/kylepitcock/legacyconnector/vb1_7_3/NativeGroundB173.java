@@ -23,7 +23,7 @@ public final class NativeGroundB173 {
     private static synchronized void install(){
         if(installed)return;installed=true;
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(
-                (net.neoforged.neoforge.event.server.ServerStoppedEvent event)->WRITES.removeIf(entity->
+                (net.minecraftforge.event.server.ServerStoppedEvent event)->WRITES.removeIf(entity->
                         entity.level() instanceof net.minecraft.server.level.ServerLevel level&&level.getServer()==event.getServer()));
     }
     /** Small value-only queue, also exercised without loading a native level or entity. */

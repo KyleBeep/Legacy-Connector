@@ -7,11 +7,11 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
-import net.neoforged.bus.api.IEventBus;
+import net.minecraftforge.eventbus.api.IEventBus;
 import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.attachment.IAttachmentHolder;
 import net.neoforged.neoforge.attachment.IAttachmentSerializer;
-import net.neoforged.neoforge.registries.DeferredRegister;
+import net.minecraftforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
 /** Native player save/load and tick ownership for registered Beta PlayerAPI extensions. */
@@ -47,43 +47,43 @@ public final class PlayerApiLifecycleB173 {
         PlayerHealthCapacityB173.install();
         PlayerClassOverridesB173.install();
         var bus=net.neoforged.neoforge.common.NeoForge.EVENT_BUS;
-        bus.addListener((net.neoforged.neoforge.event.tick.PlayerTickEvent.Post event)->{
+        bus.addListener((org.kylepitcock.legacyconnector.forge.compat.event.TickEvents.PlayerTickEvent.Post event)->{
             if(!(event.getEntity() instanceof ServerPlayer player)||!PlayerApiB173.hasRegistered())return;
             Data data=player.getData(DATA);if(data.dead||data.lastTick==player.tickCount)return;data.lastTick=player.tickCount;
             run(data,"tick",()->{PlayerViewB173 view=ready(data);try{PlayerApiB173.tick(view);}finally{view.writeBack();}PlayerPresentationNetworkB173.guard("lifecycle",()->presentationSink.accept(player,view));snapshotSink.accept(player);});
         });
-        bus.addListener((net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent event)->{
+        bus.addListener((net.minecraftforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent event)->{
             if(event.getEntity() instanceof ServerPlayer player&&PlayerApiB173.hasRegistered()){
                 Data data=player.getData(DATA);run(data,"login",()->{var view=ready(data);view.writeBack();PlayerPresentationNetworkB173.guard("lifecycle",()->presentationSink.accept(player,view));snapshotSink.accept(player);});
             }
         });
         // Original code may keep a player reference (a boss target); that player object reads as dead once the native player died or left.
-        bus.addListener(net.neoforged.bus.api.EventPriority.LOWEST,false,(net.neoforged.neoforge.event.entity.living.LivingDeathEvent event)->{
+        bus.addListener(net.minecraftforge.eventbus.api.EventPriority.LOWEST,false,(net.minecraftforge.event.entity.living.LivingDeathEvent event)->{
             if(event.getEntity() instanceof ServerPlayer player){PlayerViewB173.markDead(player);PlayerDeathGraceB173.hold(player);}
         });
-        bus.addListener(net.neoforged.bus.api.EventPriority.HIGHEST,(net.neoforged.neoforge.event.entity.player.PlayerEvent.Clone event)->PlayerViewB173.markDead(event.getOriginal()));
-        bus.addListener(net.neoforged.bus.api.EventPriority.HIGHEST,(net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent event)->PlayerViewB173.markDead(event.getEntity()));
-        bus.addListener(net.neoforged.bus.api.EventPriority.LOWEST,false,(net.neoforged.neoforge.event.entity.living.LivingDeathEvent event)->{
+        bus.addListener(net.minecraftforge.eventbus.api.EventPriority.HIGHEST,(net.minecraftforge.event.entity.player.PlayerEvent.Clone event)->PlayerViewB173.markDead(event.getOriginal()));
+        bus.addListener(net.minecraftforge.eventbus.api.EventPriority.HIGHEST,(net.minecraftforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent event)->PlayerViewB173.markDead(event.getEntity()));
+        bus.addListener(net.minecraftforge.eventbus.api.EventPriority.LOWEST,false,(net.minecraftforge.event.entity.living.LivingDeathEvent event)->{
             if(event.getEntity() instanceof ServerPlayer player&&PlayerApiB173.hasRegistered()){
                 Data data=player.getData(DATA);run(data,"death",()->{PlayerViewB173 view=ready(data);try{PlayerApiB173.death(view);}finally{data.dead=true;view.writeBack();}PlayerPresentationNetworkB173.guard("lifecycle",()->presentationSink.accept(player,view));});
             }
         });
-        bus.addListener((net.neoforged.neoforge.event.entity.player.PlayerEvent.Clone event)->{
+        bus.addListener((net.minecraftforge.event.entity.player.PlayerEvent.Clone event)->{
             if(!(event.getEntity() instanceof ServerPlayer player)||!PlayerApiB173.hasRegistered())return;
             Player old=event.getOriginal();Data original=old.getData(DATA);CompoundTag tag=event.isWasDeath()?null:save(original);
             Data copy=new Data(player);copy.pending=tag==null?null:tag.copy();copy.lastGood=tag==null?null:tag.copy();player.setData(DATA,copy);
             PlayerViewB173.release(old);
         });
-        bus.addListener((net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerRespawnEvent event)->{
+        bus.addListener((net.minecraftforge.event.entity.player.PlayerEvent.PlayerRespawnEvent event)->{
             if(event.getEntity() instanceof ServerPlayer player&&PlayerApiB173.hasRegistered()){
                 Data data=player.getData(DATA);run(data,"respawn",()->{var view=ready(data);view.writeBack();PlayerPresentationNetworkB173.guard("lifecycle",()->presentationSink.accept(player,view));snapshotSink.accept(player);});
             }
         });
-        bus.addListener((net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent event)->{
+        bus.addListener((net.minecraftforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent event)->{
             if(event.getEntity() instanceof ServerPlayer player&&PlayerApiB173.hasRegistered())player.getData(DATA).releaseAfterSave=true;
             else PlayerViewB173.release(event.getEntity());
         });
-        bus.addListener((net.neoforged.neoforge.event.server.ServerStoppedEvent event)->PlayerViewB173.clear());
+        bus.addListener((net.minecraftforge.event.server.ServerStoppedEvent event)->PlayerViewB173.clear());
     }
     public static void initializeView(PlayerViewB173 view){
         try{PlayerApiB173.ensure(view);}catch(RuntimeException|LinkageError error){/* ensure reports each failed base once. */}

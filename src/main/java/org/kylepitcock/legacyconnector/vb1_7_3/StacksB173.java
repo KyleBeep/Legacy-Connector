@@ -52,7 +52,7 @@ public final class StacksB173 {
     private static net.minecraft.core.HolderLookup.Provider registries() {
         var actor = PlayerApiB173.currentPlayer();
         if (actor != null && actor.mcc$modern instanceof net.minecraft.world.entity.player.Player player) return player.registryAccess();
-        var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
+        var server = net.minecraftforge.server.ServerLifecycleHooks.getCurrentServer();
         if (server != null) return server.registryAccess();
         var player = MenusB173.localPlayer();
         if (player != null) return player.registryAccess();

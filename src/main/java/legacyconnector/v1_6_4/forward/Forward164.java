@@ -260,7 +260,7 @@ public final class Forward164 {
         if (id == null || id.isEmpty()) return "";
         try {
             java.util.UUID uuid = java.util.UUID.fromString(id);
-            var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
+            var server = net.minecraftforge.server.ServerLifecycleHooks.getCurrentServer();
             if (server != null) {
                 var player = server.getPlayerList().getPlayer(uuid);
                 if (player != null) return player.getGameProfile().getName();

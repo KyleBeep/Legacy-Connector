@@ -22,7 +22,7 @@ import legacyconnector.v1_7_10.net.minecraft.network.NetHandlerPlayServer;
 import legacyconnector.v1_7_10.net.minecraft.network.Packet;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.neoforged.neoforge.server.ServerLifecycleHooks;
+import net.minecraftforge.server.ServerLifecycleHooks;
 import org.kylepitcock.legacyconnector.core.LegacyModRecord;
 import org.kylepitcock.legacyconnector.core.LegacyMods;
 import org.kylepitcock.legacyconnector.v1_7_10.bridge.DimensionBridge;

@@ -25,14 +25,14 @@ public final class PlayerAbilitiesB173 {
     }
     public static boolean integralHeal(float amount){return Float.isFinite(amount)&&amount>0&&(double)amount<=Integer.MAX_VALUE&&amount==Math.rint(amount);}
     public static synchronized void install(){
-        if(installed)return;installed=true;var bus=net.neoforged.neoforge.common.NeoForge.EVENT_BUS;
-        bus.addListener(net.neoforged.bus.api.EventPriority.LOWEST,false,(net.neoforged.neoforge.event.entity.player.PlayerEvent.BreakSpeed event)->{
+        if(installed)return;installed=true;var bus=net.minecraftforge.common.MinecraftForge.EVENT_BUS;
+        bus.addListener(net.minecraftforge.eventbus.api.EventPriority.LOWEST,false,(net.minecraftforge.event.entity.player.PlayerEvent.BreakSpeed event)->{
             var player=event.getEntity();if(!PlayerApiB173.hasAbility("getCurrentPlayerStrVsBlock")||active(player,Hook.MINING))return;
             int id=BlocksB173.legacyId(event.getState());var blocks=legacyconnector.vb1_7_3.net.minecraft.block.Block.BLOCKS;
             if(id<=0||id>=blocks.length||blocks[id]==null)return;
             try(var scope=new Scope(player,Hook.MINING)){event.setNewSpeed(PlayerApiB173.miningStrength(view(player),blocks[id],event.getNewSpeed()));}
         });
-        bus.addListener(net.neoforged.bus.api.EventPriority.LOWEST,false,(net.neoforged.neoforge.event.entity.living.LivingHealEvent event)->{
+        bus.addListener(net.minecraftforge.eventbus.api.EventPriority.LOWEST,false,(net.minecraftforge.event.entity.living.LivingHealEvent event)->{
             if(!(event.getEntity() instanceof net.minecraft.server.level.ServerPlayer player)||!integralHeal(event.getAmount())
                     ||!PlayerApiB173.hasAbility("heal")||active(player,Hook.HEAL))return;
             try(var scope=new Scope(player,Hook.HEAL)){

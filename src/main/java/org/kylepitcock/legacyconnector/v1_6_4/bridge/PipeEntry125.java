@@ -5,7 +5,7 @@ import java.lang.reflect.Method;
 import legacyconnector.v1_7_10.net.minecraft.item.ItemStack;
 import legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntity;
 import net.minecraft.core.Direction;
-import net.neoforged.neoforge.items.IItemHandler;
+import net.minecraftforge.items.IItemHandler;
 
 /**
  * BuildCraft 3.1's {@code buildcraft.api.IPipeEntry} (a pipe or conveyor that takes items from outside): items a hopper or modern pipe pushes into

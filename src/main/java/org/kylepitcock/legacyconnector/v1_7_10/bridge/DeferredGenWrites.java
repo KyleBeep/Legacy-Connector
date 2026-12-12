@@ -81,50 +81,18 @@ public final class DeferredGenWrites {
 
     /** A Beta generation callback already handled this write before it entered the deferred queue. */
     public static void interceptedBlock(ServerLevel level, BlockPos pos, BlockState state) {
-        if(!reserveIntercepted())return;
-        BlockPos key=pos.immutable();
-        long durable;
-        try{durable=org.kylepitcock.legacyconnector.vb1_7_3.BetaDeferredGenData.of(level).record(key,state,false);}
-        catch(RuntimeException|Error error){COUNT.decrementAndGet();throw error;}
-        STATES.computeIfAbsent(level,l->new ConcurrentHashMap<>()).put(key,state);
-        add(level,new Write(key,state,-1,null,true,durable));
+        // shortcut: Beta 1.7.3 is not built for Forge 1.20.1; restore when the Beta module is ported
+        throw new UnsupportedOperationException("Beta generation interception is not available on Forge 1.20.1");
     }
 
     public static void restoreIntercepted(ServerLevel level,long durable,BlockPos pos,BlockState state,boolean attachment,net.minecraft.nbt.CompoundTag tile){
-        if(!reserveIntercepted())throw new IllegalStateException("Saved Beta generation exceeds the deferred write admission limit; saved records were retained");
-        try{
-        if(attachment){
-            STATES.computeIfAbsent(level,l->new ConcurrentHashMap<>()).putIfAbsent(pos,state);
-            if(tile!=null){
-                Object view=org.kylepitcock.legacyconnector.vb1_7_3.WorldGenWritesB173.restoreTile(level,pos,tile);
-                if(view!=null)TILES.computeIfAbsent(level,l->new ConcurrentHashMap<>()).put(pos,view);
-            }
-            add(level,new Write(pos,null,-1,nativeEntity->org.kylepitcock.legacyconnector.vb1_7_3.WorldGenWritesB173.attachRestored(level,pos,nativeEntity),true,durable));
-        }else{
-            STATES.computeIfAbsent(level,l->new ConcurrentHashMap<>()).put(pos,state);
-            add(level,new Write(pos,state,-1,null,true,durable));
-        }
-        }catch(RuntimeException|Error error){COUNT.decrementAndGet();throw error;}
+        // shortcut: Beta 1.7.3 is not built for Forge 1.20.1; restore when the Beta module is ported
+        throw new UnsupportedOperationException("Beta generation interception is not available on Forge 1.20.1");
     }
 
     /** Called after the original populator has finished filling its retained stand-ins. */
     public static void snapshotInterceptedTiles(ServerLevel level){
-        var data=org.kylepitcock.legacyconnector.vb1_7_3.BetaDeferredGenData.cached(level);var tiles=TILES.get(level);
-        if(data==null)return;
-        var current=data.populationPositions();
-        var snapshots=new java.util.LinkedHashMap<BlockPos,net.minecraft.nbt.CompoundTag>();
-        if(tiles!=null)for(var position:current){Object tile=tiles.get(position);
-            if(data.contains(position)&&tile instanceof legacyconnector.vb1_7_3.net.minecraft.block.entity.BlockEntity original){
-                var tag=new legacyconnector.vb1_7_3.net.minecraft.nbt.NbtCompound();original.writeNbt(tag);
-                snapshots.put(position,org.kylepitcock.legacyconnector.vb1_7_3.NbtB173.toModern(tag));
-            }
-        }
-        var positions=data.completedPopulation(snapshots);
-        if(!positions.isEmpty())later(level,()->{
-            var byChunk=PENDING.get(level);if(byChunk==null)return;
-            for(long key:new java.util.ArrayList<>(byChunk.keySet()))
-                if(level.getChunkSource().getChunkNow(ChunkPos.getX(key),ChunkPos.getZ(key))!=null)apply(level,key);
-        });
+        // shortcut: Beta 1.7.3 is not built for Forge 1.20.1; restore when the Beta module is ported
     }
 
     /** The stand-in tile entity of a deferred block, or null. */
@@ -171,9 +139,9 @@ public final class DeferredGenWrites {
         Object made = factory.apply(state);
         if (made == null){if(reserved)COUNT.decrementAndGet();return null;}
         LOG.info("Stand-in tile entity {} made for the deferred block {} at {}", made.getClass().getName(), state.getBlock(), key);
-        long durable=intercepted?org.kylepitcock.legacyconnector.vb1_7_3.BetaDeferredGenData.of(level).record(key,state,true):0;
+        long durable=0; // shortcut: Beta 1.7.3 is not built for Forge 1.20.1; restore when the Beta module is ported
         Object raced = tiles.putIfAbsent(key, made);
-        if (raced != null){if(reserved){org.kylepitcock.legacyconnector.vb1_7_3.BetaDeferredGenData.of(level).accepted(durable);COUNT.decrementAndGet();}return raced;}
+        if (raced != null){if(reserved)COUNT.decrementAndGet();return raced;}
         add(level, new Write(key, null, -1, attach,intercepted,durable));
         return made;
         }catch(RuntimeException|Error error){if(reserved)COUNT.decrementAndGet();throw error;}
@@ -437,8 +405,7 @@ public final class DeferredGenWrites {
                 } else if (w.state != null) {
                     Map<BlockPos, BlockState> states = STATES.get(level);
                     if (states != null) states.remove(w.pos, w.state);
-                    if(w.intercepted)org.kylepitcock.legacyconnector.vb1_7_3.BlockInterceptionB173.writeReplacement(level,w.pos,w.state,WRITE_FLAGS,512);
-                    else level.setBlock(w.pos, w.state, WRITE_FLAGS);
+                    level.setBlock(w.pos, w.state, WRITE_FLAGS);
                     refreshShapes(level, w.pos);
                 } else {
                     BlockState current = level.getBlockState(w.pos);
@@ -485,25 +452,7 @@ public final class DeferredGenWrites {
         });
     }
     private static void applyIntercepted(ServerLevel level,net.minecraft.world.level.LevelAccessor access,Write write,long key){
-        try{
-            var data=org.kylepitcock.legacyconnector.vb1_7_3.BetaDeferredGenData.of(level);
-            if(!data.canApply(write.durable)){retain(level,write,key);return;}
-            if(write.attach!=null){
-                var entity=access.getBlockEntity(write.pos);
-                if(entity==null){retain(level,write,key);return;}
-                write.attach.accept(entity);
-                var tiles=TILES.get(level);if(tiles!=null)tiles.remove(write.pos);
-            }else{
-                boolean accepted=access instanceof ServerLevel
-                        ?org.kylepitcock.legacyconnector.vb1_7_3.BlockInterceptionB173.writeReplacement(level,write.pos,write.state,WRITE_FLAGS,512)
-                        :access.setBlock(write.pos,write.state,2);
-                if(!accepted&&access.getBlockState(write.pos)!=write.state){retain(level,write,key);return;}
-                refreshShapes(access,write.pos);
-                var states=STATES.get(level);if(states!=null)states.remove(write.pos,write.state);
-            }
-            data.accepted(write.durable);
-            COUNT.decrementAndGet();
-            if(!data.contains(write.pos)){var states=STATES.get(level);if(states!=null)states.remove(write.pos);}
-        }catch(RuntimeException error){retain(level,write,key);LOG.warn("Pending Beta generation write retained at {} after failed replay",write.pos,error);}
+        // shortcut: Beta 1.7.3 is not built for Forge 1.20.1; restore when the Beta module is ported
+        throw new UnsupportedOperationException("Beta generation interception is not available on Forge 1.20.1");
     }
 }

@@ -19,7 +19,7 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
-import net.neoforged.neoforge.network.handling.IPayloadContext;
+import org.kylepitcock.legacyconnector.forge.compat.network.IPayloadContext;
 
 /**
  * Forge 1.20.1's {@code SimpleChannel} over NeoForge 1.21.1's payload system. A channel is one payload type (the channel's name as its id); a message is
@@ -189,7 +189,7 @@ public class SimpleChannel {
 
     public void sendToServer(Object message) {
         logFlightTrace("sendToServer", message, "client-to-server");
-        net.neoforged.neoforge.network.PacketDistributor.sendToServer(wrap(message));
+        org.kylepitcock.legacyconnector.forge.compat.network.PacketDistributor.sendToServer(wrap(message));
     }
 
     public void send(PacketDistributor.PacketTarget target, Object message) {

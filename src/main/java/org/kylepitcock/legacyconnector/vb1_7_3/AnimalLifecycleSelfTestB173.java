@@ -10,8 +10,8 @@ import legacyconnector.vb1_7_3.net.minecraft.entity.LivingEntity;
 import legacyconnector.vb1_7_3.net.minecraft.world.World;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Mob;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.event.server.ServerStartedEvent;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.event.server.ServerStartedEvent;
 
 /** Actual archived callbacks, deliberately named only in this regression fixture. */
 public final class AnimalLifecycleSelfTestB173 {
@@ -106,7 +106,7 @@ public final class AnimalLifecycleSelfTestB173 {
         mob.tick();
         require(host.baseTickCount()==ticks+1&&host.baseMovementCount()==movement+1&&host.baseAICount()==ai,"airborne original h branch skips superclass AI only");
         require(mob.getY()>y+.1&&mob.getY()<y+.3,"skipped AI retains exactly one physics displacement");
-        var player=net.neoforged.neoforge.common.util.FakePlayerFactory.getMinecraft(level);
+        var player=net.minecraftforge.common.util.FakePlayerFactory.getMinecraft(level);
         var previous=player.getMainHandItem().copy();var previousMotion=player.getDeltaMovement();
         try {
             player.setItemInHand(InteractionHand.MAIN_HAND,net.minecraft.world.item.ItemStack.EMPTY);player.setDeltaMovement(.12,0,.08);

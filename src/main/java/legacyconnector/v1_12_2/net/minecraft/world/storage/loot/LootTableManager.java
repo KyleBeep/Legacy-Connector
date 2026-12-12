@@ -54,9 +54,8 @@ public class LootTableManager {
             LootTable own = org.kylepitcock.legacyconnector.v1_12_2.bridge.LootTables1122.parse(location.toString());
             return own != null ? own : LootTable.EMPTY_LOOT_TABLE;
         }
-        var key = net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.LOOT_TABLE,
-                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(location.getNamespace(), location.getPath()));
-        return LootTable.mcc$view(server.reloadableRegistries().getLootTable(key));
+        return LootTable.mcc$view(server.getLootData().getLootTable(
+                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(location.getNamespace(), location.getPath())));
     }
 
     /** Loot tables reload with the server's data packs ({@code /reload}). */

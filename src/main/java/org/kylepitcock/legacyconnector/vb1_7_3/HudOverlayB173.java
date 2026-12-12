@@ -32,7 +32,7 @@ public final class HudOverlayB173 {
         Player player=actor!=null?actor:view!=null&&view.mcc$modern instanceof Player p?p:null;
         dispatch(player,view!=null&&view.world!=null&&view.world.isRemote,text,
                 server->{if(server.connection!=null&&server.connection.hasChannel(LegacyPayload.TYPE))
-                    net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(server,new LegacyPayload(FAMILY,"record",0,bytes));},
+                    org.kylepitcock.legacyconnector.forge.compat.network.PacketDistributor.sendToPlayer(server,new LegacyPayload(FAMILY,"record",0,bytes));},
                 value->{var sink=client;if(sink!=null)sink.accept(value);});
     }
 }

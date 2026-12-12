@@ -1,7 +1,7 @@
 package org.kylepitcock.legacyconnector.vb1_7_3;
 
 import java.lang.reflect.Field;
-import net.neoforged.fml.util.ObfuscationReflectionHelper;
+import net.minecraftforge.fml.util.ObfuscationReflectionHelper;
 
 /** Native fields needed by Beta entity and navigation APIs; names are remapped by NeoForge. */
 public final class EntityFieldsB173 {

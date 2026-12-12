@@ -10,8 +10,8 @@ import legacyconnector.vb1_7_3.net.minecraft.world.World;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.animal.Squid;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.event.server.ServerStartedEvent;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.event.server.ServerStartedEvent;
 
 /** Native identity interoperability and an original Bullet callback; not a prior Squid-specific gameplay failure. */
 public final class MoreCreepsSquidViewSelfTestB173 {

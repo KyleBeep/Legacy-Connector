@@ -5,8 +5,8 @@ import java.util.*;
 import legacyconnector.vb1_7_3.net.minecraft.entity.SpawnGroup;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.level.ChunkPos;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.event.server.ServerStartedEvent;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.event.server.ServerStartedEvent;
 
 /** Original class census and inclusive Beta budget; native category budgets stay independent. */
 public final class SpawnCapsSelfTestB173 {

@@ -42,8 +42,8 @@ final class ProblemsClient {
     static void register(IEventBus modBus) {
         modBus.addListener(ProblemsClient::onBaked);
         startLoadingWatchdog();
-        NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingIn e) -> onJoin());
-        NeoForge.EVENT_BUS.addListener((net.minecraftforge.client.event.ScreenEvent.Opening e) -> {
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingIn e) -> onJoin());
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener((net.minecraftforge.client.event.ScreenEvent.Opening e) -> {
             if (!titleSummaryDone && e.getNewScreen() instanceof net.minecraft.client.gui.screens.TitleScreen) {
                 titleSummaryDone = true;
                 org.kylepitcock.legacyconnector.core.degraded.Degraded.finish("title screen");

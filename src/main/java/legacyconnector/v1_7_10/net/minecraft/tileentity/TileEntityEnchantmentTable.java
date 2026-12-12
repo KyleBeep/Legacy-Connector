@@ -22,14 +22,14 @@ public class TileEntityEnchantmentTable extends TileEntity {
     public float field_145924_q;
     private String field_145922_s;
     private final Random mcc$rand = new Random();
-    private final net.minecraft.world.level.block.entity.EnchantingTableBlockEntity mcc$table;
+    private final net.minecraft.world.level.block.entity.EnchantmentTableBlockEntity mcc$table;
 
     public TileEntityEnchantmentTable() {
         this.mcc$table = null;
     }
 
     /** View of a vanilla enchanting table. */
-    public TileEntityEnchantmentTable(net.minecraft.world.level.block.entity.EnchantingTableBlockEntity table) {
+    public TileEntityEnchantmentTable(net.minecraft.world.level.block.entity.EnchantmentTableBlockEntity table) {
         this.mcc$table = table;
         this.tickCount = table.time;
         this.pageFlip = table.flip;

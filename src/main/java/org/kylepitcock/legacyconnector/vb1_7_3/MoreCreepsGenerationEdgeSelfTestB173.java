@@ -7,8 +7,8 @@ import legacyconnector.vb1_7_3.net.minecraft.world.World;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.event.server.ServerStartedEvent;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.event.server.ServerStartedEvent;
 
 /** Actual original oversized spawn queries against a native bounded generation region. */
 public final class MoreCreepsGenerationEdgeSelfTestB173 {

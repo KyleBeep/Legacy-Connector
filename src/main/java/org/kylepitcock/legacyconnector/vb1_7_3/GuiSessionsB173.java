@@ -8,7 +8,7 @@ import legacyconnector.vb1_7_3.net.minecraft.client.gui.screen.Screen;
 import net.minecraft.nbt.*;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
-import net.neoforged.neoforge.network.PacketDistributor;
+import org.kylepitcock.legacyconnector.forge.compat.network.PacketDistributor;
 import org.kylepitcock.legacyconnector.core.network.*;
 
 /** Plain entity screens remain on their owning server thread; clients receive drawing commands and send input. */
@@ -24,10 +24,10 @@ public final class GuiSessionsB173 {
     /** The original server-owned screen, without constructing or opening a new session. */
     public static Screen currentScreen(ServerPlayer player){var session=SESSIONS.get(player.getUUID());return session==null?null:session.gui;}
     public static synchronized void install(){if(installed)return;installed=true;
-        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent event)->{if(event.getEntity() instanceof ServerPlayer player)disconnect(player);});
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.minecraftforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent event)->{if(event.getEntity() instanceof ServerPlayer player)disconnect(player);});
         LegacyNetwork.registerReceiver(VERSION,GuiSessionsB173::receive);
     }
-    public static void receive(LegacyPayload payload,net.neoforged.neoforge.network.handling.IPayloadContext context){context.enqueueWork(()->{
+    public static void receive(LegacyPayload payload,org.kylepitcock.legacyconnector.forge.compat.network.IPayloadContext context){context.enqueueWork(()->{
         CompoundTag tag=decode(payload.data());
         if(payload.discriminator()==0&&context.player() instanceof ServerPlayer player)input(player,tag);
         else if(payload.discriminator()==1&&context.flow()==net.minecraft.network.protocol.PacketFlow.CLIENTBOUND)MenusB173.remoteFrame(tag);

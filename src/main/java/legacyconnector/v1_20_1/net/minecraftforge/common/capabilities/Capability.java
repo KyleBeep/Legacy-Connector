@@ -1,9 +1,9 @@
 package legacyconnector.v1_20_1.net.minecraftforge.common.capabilities;
 
 import legacyconnector.v1_20_1.net.minecraftforge.common.util.LazyOptional;
-import net.neoforged.neoforge.capabilities.BlockCapability;
+import org.kylepitcock.legacyconnector.forge.compat.capabilities.BlockCapability;
 import net.neoforged.neoforge.capabilities.EntityCapability;
-import net.neoforged.neoforge.capabilities.ItemCapability;
+import org.kylepitcock.legacyconnector.forge.compat.capabilities.ItemCapability;
 
 /**
  * Forge 1.20.1's capability key. NeoForge 1.21.1 has one key class per target kind ({@code BlockCapability}, {@code EntityCapability},

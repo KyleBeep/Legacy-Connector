@@ -84,18 +84,19 @@ public class InventoryCrafting implements IInventory {
     }
 
     /** The grid as a modern crafting input (for the modern recipe manager and the modern special recipes); null when it is empty. */
-    public net.minecraft.world.item.crafting.CraftingInput mcc$craftingInput() {
+    public net.minecraft.world.inventory.CraftingContainer mcc$craftingInput() {
         int w = inventoryWidth;
         int h = inventoryHeight;
         if (w <= 0 || h <= 0 || w * h != getSizeInventory()) return null;
-        java.util.List<net.minecraft.world.item.ItemStack> items = new java.util.ArrayList<>(w * h);
+        net.minecraft.core.NonNullList<net.minecraft.world.item.ItemStack> items = net.minecraft.core.NonNullList.create();
         boolean any = false;
         for (int i = 0; i < w * h; i++) {
             net.minecraft.world.item.ItemStack s = ItemStack.mcc$toModern(getStackInSlot(i));
             any |= !s.isEmpty();
             items.add(s);
         }
-        return any ? net.minecraft.world.item.crafting.CraftingInput.of(w, h, items) : null;
+        // a detached copy: no menu, so recipe checks never write back into the legacy grid
+        return any ? new net.minecraft.world.inventory.TransientCraftingContainer(null, w, h, items) : null;
     }
 
     public int mcc$width() {

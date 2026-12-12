@@ -38,7 +38,7 @@ public final class BugReport {
     private BugReport() {}
 
     public static void register() {
-        NeoForge.EVENT_BUS.addListener((RegisterCommandsEvent e) -> e.getDispatcher().register(Commands.literal("legacyconnector")
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener((RegisterCommandsEvent e) -> e.getDispatcher().register(Commands.literal("legacyconnector")
                 .then(Commands.literal("report").requires(BugReport::allowed).executes(BugReport::run))));
     }
 

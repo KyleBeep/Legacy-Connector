@@ -6,9 +6,9 @@ public final class ItemEventsB173 {
     private ItemEventsB173(){}
     public static synchronized void install(){
         if(installed)return;installed=true;var bus=net.neoforged.neoforge.common.NeoForge.EVENT_BUS;
-        bus.addListener((net.neoforged.neoforge.event.entity.player.PlayerEvent.ItemCraftedEvent e)->nativeTaken(e.getEntity(),e.getCrafting(),e.getInventory(),false));
-        bus.addListener((net.neoforged.neoforge.event.entity.player.PlayerEvent.ItemSmeltedEvent e)->nativeTaken(e.getEntity(),e.getSmelting(),null,true));
-        bus.addListener((net.neoforged.neoforge.event.entity.player.PlayerDestroyItemEvent e)->destroyed(e.getEntity(),e.getOriginal()));
+        bus.addListener((net.minecraftforge.event.entity.player.PlayerEvent.ItemCraftedEvent e)->nativeTaken(e.getEntity(),e.getCrafting(),e.getInventory(),false));
+        bus.addListener((net.minecraftforge.event.entity.player.PlayerEvent.ItemSmeltedEvent e)->nativeTaken(e.getEntity(),e.getSmelting(),null,true));
+        bus.addListener((net.minecraftforge.event.entity.player.PlayerDestroyItemEvent e)->destroyed(e.getEntity(),e.getOriginal()));
     }
     private static void nativeTaken(net.minecraft.world.entity.player.Player player,net.minecraft.world.item.ItemStack stack,
             net.minecraft.world.Container matrix,boolean furnace){

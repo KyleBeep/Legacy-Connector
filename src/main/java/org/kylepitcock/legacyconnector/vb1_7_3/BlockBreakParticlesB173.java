@@ -33,7 +33,7 @@ public final class BlockBreakParticlesB173 {
         init();var level=world.mcc$level();var request=new Request(level.dimension().location(),new BlockPos(x,y,z),state);
         if(level instanceof net.minecraft.server.level.ServerLevel server){
             var payload=new LegacyPayload(FAMILY,"break",0,encode(request));
-            net.neoforged.neoforge.network.PacketDistributor.sendToPlayersNear(server,null,x+.5,y+.5,z+.5,64,payload);
+            org.kylepitcock.legacyconnector.forge.compat.network.PacketDistributor.sendToPlayersNear(server,null,x+.5,y+.5,z+.5,64,payload);
         }else{var sink=client;if(sink!=null)sink.accept(request);}
     }
     /** Original fixed 4x4x4 grid and outward velocity, independent of the block's current world state or shape. */

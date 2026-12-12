@@ -3,8 +3,8 @@ package legacyconnector.v1_20_1.net.minecraftforge.event;
 import java.util.function.BooleanSupplier;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
-import net.neoforged.bus.api.Event;
-import net.neoforged.fml.LogicalSide;
+import net.minecraftforge.eventbus.api.Event;
+import net.minecraftforge.fml.LogicalSide;
 
 /**
  * Forge 1.20.1's tick event: one class per kind with a {@code phase} field. NeoForge 1.21.1 split every kind into {@code Pre} and {@code Post}
@@ -42,7 +42,7 @@ public abstract class TickEvent extends Event {
         }
 
         public net.minecraft.server.MinecraftServer getServer() {
-            return net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
+            return net.minecraftforge.server.ServerLifecycleHooks.getCurrentServer();
         }
     }
 

@@ -69,7 +69,7 @@ public final class KeyBindingsB173 {
             }catch(RuntimeException ignored){}finally{input.release();}
         });
         var bus=net.neoforged.neoforge.common.NeoForge.EVENT_BUS;
-        bus.addListener((net.neoforged.neoforge.event.tick.ServerTickEvent.Post event)->{
+        bus.addListener((org.kylepitcock.legacyconnector.forge.compat.event.TickEvents.ServerTickEvent.Post event)->{
             for(var entry:List.copyOf(HELD.entrySet())){
                 var player=event.getServer().getPlayerList().getPlayer(entry.getKey());if(player==null){HELD.remove(entry.getKey());continue;}
                 for(var registration:registered()){
@@ -81,8 +81,8 @@ public final class KeyBindingsB173 {
                 }
             }
         });
-        bus.addListener((net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent event)->{HELD.remove(event.getEntity().getUUID());JUMP.remove(event.getEntity().getUUID());RAW.remove(event.getEntity().getUUID());VELOCITY.remove(event.getEntity().getUUID());});
-        bus.addListener((net.neoforged.neoforge.event.server.ServerStoppedEvent event)->{HELD.clear();JUMP.clear();RAW.clear();VELOCITY.clear();});
+        bus.addListener((net.minecraftforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent event)->{HELD.remove(event.getEntity().getUUID());JUMP.remove(event.getEntity().getUUID());RAW.remove(event.getEntity().getUUID());VELOCITY.remove(event.getEntity().getUUID());});
+        bus.addListener((net.minecraftforge.event.server.ServerStoppedEvent event)->{HELD.clear();JUMP.clear();RAW.clear();VELOCITY.clear();});
     }
     /** Only pre-registered identifiers can select a callback; identity is always the receiving connection's player. */
     /** The player's jump key, which Beta code reads as {@code isJumping}; a server never receives it from the native client. */

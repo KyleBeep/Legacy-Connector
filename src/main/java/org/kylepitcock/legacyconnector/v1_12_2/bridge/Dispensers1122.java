@@ -10,7 +10,7 @@ import legacyconnector.v1_12_2.net.minecraft.dispenser.IBlockSource;
 import legacyconnector.v1_12_2.net.minecraft.item.Item;
 import legacyconnector.v1_12_2.net.minecraft.item.ItemStack;
 import legacyconnector.v1_12_2.net.minecraft.util.registry.RegistryDefaulted;
-import net.minecraft.core.dispenser.BlockSource;
+import net.minecraft.core.BlockSource;
 import net.minecraft.core.dispenser.DispenseItemBehavior;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.DispenserBlock;
@@ -122,7 +122,6 @@ public final class Dispensers1122 {
         if (!(level instanceof ServerLevel server)) return null;
         var p = source.getBlockPos();
         var pos = new net.minecraft.core.BlockPos(p.getX(), p.getY(), p.getZ());
-        DispenserBlockEntity be = server.getBlockEntity(pos) instanceof DispenserBlockEntity d ? d : null;
-        return new BlockSource(server, pos, server.getBlockState(pos), be);
+        return new net.minecraft.core.BlockSourceImpl(server, pos);
     }
 }

@@ -873,8 +873,8 @@ public class World implements BlockView {
     private static java.util.concurrent.atomic.AtomicLong entityVersion(Level level){return ENTITY_VERSIONS.computeIfAbsent(level,l->new java.util.concurrent.atomic.AtomicLong());}
     static{
         try{
-            net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.EntityJoinLevelEvent e)->entityVersion(e.getLevel()).incrementAndGet());
-            net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent e)->entityVersion(e.getLevel()).incrementAndGet());
+            net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener((net.minecraftforge.event.entity.EntityJoinLevelEvent e)->entityVersion(e.getLevel()).incrementAndGet());
+            net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener((net.minecraftforge.event.entity.EntityLeaveLevelEvent e)->entityVersion(e.getLevel()).incrementAndGet());
         }catch(RuntimeException|LinkageError ignored){} // offline tools without the event bus rebuild every time
     }
     private record EntitySnapshot(long time,long version,List<net.minecraft.world.entity.Entity> entities){}
@@ -896,7 +896,7 @@ public class World implements BlockView {
                 else if(mcc$level instanceof net.minecraft.server.level.ServerLevel server)
                     server.getAllEntities().forEach(result::add);
                 // the client class is resolved only on a client: a dedicated server refuses (and logs) every attempt
-                else if(mcc$level.isClientSide&&net.neoforged.fml.loading.FMLEnvironment.dist.isClient())
+                else if(mcc$level.isClientSide&&net.minecraftforge.fml.loading.FMLEnvironment.dist.isClient())
                     ClientEntities.add(mcc$level,result);
                 result.removeIf(entity->!legacyVisible(entity));
                 return java.util.Collections.unmodifiableList(result);

@@ -48,18 +48,18 @@ public class TileEntityBanner extends TileEntity implements org.kylepitcock.lega
     }
 
     /** Modern banner layers as a 1.12 {@code Patterns} list. */
-    private static NBTTagList mcc$patternsTag(net.minecraft.world.level.block.entity.BannerPatternLayers layers) {
+    private static NBTTagList mcc$patternsTag(java.util.List<com.mojang.datafixers.util.Pair<net.minecraft.core.Holder<net.minecraft.world.level.block.entity.BannerPattern>, net.minecraft.world.item.DyeColor>> layers) {
         NBTTagList list = new NBTTagList();
         if (layers == null) return list;
-        for (var layer : layers.layers()) {
-            var key = layer.pattern().unwrapKey();
+        for (var layer : layers.subList(Math.min(1, layers.size()), layers.size())) { // entry 0 is the base colour
+            var key = layer.getFirst().unwrapKey();
             if (key.isEmpty()) continue;
             BannerPattern pattern = null;
             for (BannerPattern p : BannerPattern.values()) if (p.getFileName().equals(key.get().location().getPath())) pattern = p;
             if (pattern == null) continue;
             NBTTagCompound c = new NBTTagCompound();
             c.setString("Pattern", pattern.getHashname());
-            c.setInteger("Color", EnumDyeColor.byMetadata(layer.color().getId()).getDyeDamage());
+            c.setInteger("Color", EnumDyeColor.byMetadata(layer.getSecond().getId()).getDyeDamage());
             list.appendTag(c);
         }
         return list;
@@ -77,10 +77,6 @@ public class TileEntityBanner extends TileEntity implements org.kylepitcock.lega
     }
 
     private static NBTTagList mcc$patterns(ItemStack stack) {
-        var backing = stack.mcc$backing();
-        if (backing != null && backing.has(net.minecraft.core.component.DataComponents.BANNER_PATTERNS)) {
-            return mcc$patternsTag(backing.get(net.minecraft.core.component.DataComponents.BANNER_PATTERNS));
-        }
         NBTTagCompound nbt = stack.getSubCompound("BlockEntityTag");
         return nbt != null && nbt.hasKey("Patterns", 9) ? nbt.getTagList("Patterns", 10).copy() : null;
     }

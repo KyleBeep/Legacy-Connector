@@ -474,7 +474,7 @@ public final class LegacyB173Animal extends PathfinderMob implements B173LivingH
     // Native picking otherwise excludes candidates sharing the camera entity's root vehicle.
     @Override public boolean canRiderInteract(){return legacy==null?super.canRiderInteract():isPickable();}
     @Override public boolean fireImmune(){return legacy==null?super.fireImmune():legacy.mcc$fireImmune();}
-    @Override public boolean canDrownInFluidType(net.neoforged.neoforge.fluids.FluidType type){
+    @Override public boolean canDrownInFluidType(net.minecraftforge.fluids.FluidType type){
         return legacy!=null&&type==net.neoforged.neoforge.common.NeoForgeMod.WATER_TYPE.value()&&legacy.canBreatheInWater()?false:super.canDrownInFluidType(type);
     }
     @Override public boolean onClimbable(){return legacy==null?super.onClimbable():legacy.isOnLadder();}
@@ -495,7 +495,7 @@ public final class LegacyB173Animal extends PathfinderMob implements B173LivingH
     private boolean despawnVeto;
     @Override public void checkDespawn(){
         // The original AI owns its age, lottery and canDespawn dispatch. Retain native event priority.
-        if(!level().isClientSide)despawnVeto=net.neoforged.neoforge.event.EventHooks.checkMobDespawn(this);
+        if(!level().isClientSide)despawnVeto=net.minecraftforge.event.ForgeEventFactory.checkMobDespawn(this);
     }
     @Override public boolean baseCanDespawn(){
         return !despawnVeto&&!isPersistenceRequired()&&!requiresCustomPersistence()&&!hasCustomName()

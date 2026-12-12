@@ -8,8 +8,8 @@ import legacyconnector.vb1_7_3.net.minecraft.entity.LivingEntity;
 import legacyconnector.vb1_7_3.net.minecraft.world.World;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.server.level.ServerLevel;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.event.server.ServerStartedEvent;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.event.server.ServerStartedEvent;
 
 /** Actual original weapon, projectile and custom-item callbacks exercised through shared native hosts. */
 public final class MoreCreepsWeaponsSelfTestB173 {
@@ -28,7 +28,7 @@ public final class MoreCreepsWeaponsSelfTestB173 {
     private static void cleanup(ServerLevel level,Set<Integer> before){var added=new ArrayList<net.minecraft.world.entity.Entity>();for(var entity:level.getAllEntities())if(!before.contains(entity.getId()))added.add(entity);added.forEach(net.minecraft.world.entity.Entity::discard);}
     private static void canceledSpawn(ServerLevel level,Entity example)throws ReflectiveOperationException {
         var original=(Entity)example.getClass().getConstructor(World.class).newInstance(World.mcc$wrap(level));original.setPosition(example.x+3,example.y,example.z);
-        java.util.function.Consumer<net.neoforged.neoforge.event.entity.EntityJoinLevelEvent> cancel=event->{if(event.getEntity() instanceof B173EntityHost host&&host.legacy()==original)event.setCanceled(true);};
+        java.util.function.Consumer<net.minecraftforge.event.entity.EntityJoinLevelEvent> cancel=event->{if(event.getEntity() instanceof B173EntityHost host&&host.legacy()==original)event.setCanceled(true);};
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(cancel);
         try{require(!World.mcc$wrap(level).spawnEntity(original)&&original.mcc$modern==null,"canceled actual neutral spawn rolls back original binding");}finally{net.neoforged.neoforge.common.NeoForge.EVENT_BUS.unregister(cancel);}
         require(World.mcc$wrap(level).spawnEntity(original)&&original.mcc$modern instanceof B173EntityHost,"same original neutral entity can retry canceled spawn");original.mcc$modern.discard();
@@ -77,7 +77,7 @@ public final class MoreCreepsWeaponsSelfTestB173 {
     public static void register(IEventBus bus){if(Flags.ENTITY_SELF_TEST.on())bus.addListener((ServerStartedEvent event)->{try{run(event.getServer().overworld());}catch(RuntimeException|LinkageError e){LOG.error("B1.7.3 CREEPS WEAPONS TEST failed",e);}});}
     private static void run(ServerLevel level){
         var items=ContentB173.items().stream().filter(i->i.getClass().getPackageName().equals("legacyconnector_b173.morecreepsandweirdos")).toList();if(items.isEmpty())return;
-        var player=net.neoforged.neoforge.common.util.FakePlayerFactory.getMinecraft(level);var previous=player.getMainHandItem().copy();var inventoryBefore=player.getInventory().save(new net.minecraft.nbt.ListTag());var previousPos=player.position();var failures=new ArrayList<String>();
+        var player=net.minecraftforge.common.util.FakePlayerFactory.getMinecraft(level);var previous=player.getMainHandItem().copy();var inventoryBefore=player.getInventory().save(new net.minecraft.nbt.ListTag());var previousPos=player.position();var failures=new ArrayList<String>();
         try{var pos=level.getSharedSpawnPos().offset(12,30,12);level.getChunk(pos);player.setPos(pos.getX()+.5,pos.getY(),pos.getZ()+.5);player.setYRot(0);player.setXRot(0);
             for(var weapon:WEAPONS){var before=ids(level);try{
                 var item=items.stream().filter(i->i.getClass().getSimpleName().equals(weapon.item)).findFirst().orElseThrow();int count=weapon.consumption>0?2:1;

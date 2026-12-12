@@ -14,9 +14,9 @@ public final class BedsB173 {
     private static boolean installed;
     public static synchronized void install(){
         if(installed)return;installed=true;
-        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(BedsB173::onWake);
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(BedsB173::onWake);
     }
-    private static void onWake(net.neoforged.neoforge.event.entity.player.PlayerWakeUpEvent event){
+    private static void onWake(net.minecraftforge.event.entity.player.PlayerWakeUpEvent event){
         var player=event.getEntity();var pos=player.getSleepingPos().orElse(null);
         if(pos==null)return;
         var level=player.level();var state=level.getBlockState(pos);
@@ -42,7 +42,7 @@ public final class BedsB173 {
         freeBed.run();place.accept(standUp.get());clearSleepingPos.run();return true;
     }
     private static final class Fields {
-        static final java.lang.reflect.Field COUNTER=net.neoforged.fml.util.ObfuscationReflectionHelper.findField(Player.class,"sleepCounter");
+        static final java.lang.reflect.Field COUNTER=net.minecraftforge.fml.util.ObfuscationReflectionHelper.findField(Player.class,"sleepCounter");
     }
     public static boolean isBed(BlockState state){return state.getBlock() instanceof LegacyB173Block host&&host.legacy().getRenderType()==14;}
     public static Direction direction(int meta){return switch(meta&3){case 0->Direction.SOUTH;case 1->Direction.WEST;case 2->Direction.NORTH;default->Direction.EAST;};}

@@ -70,7 +70,7 @@ public final class DimensionRegistrationsB173 {
         }finally{minecraft.world=previousWorld;}
     }
     public static Dimension provider(int id){
-        var server=net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
+        var server=net.minecraftforge.server.ServerLifecycleHooks.getCurrentServer();
         var key=levelKey(id);if(server==null||key==null)return null;
         var level=server.getLevel(key);return level==null?null:World.mcc$wrap(level).dimension;
     }

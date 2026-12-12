@@ -4,8 +4,8 @@ import org.kylepitcock.legacyconnector.core.flags.Flags;
 import java.util.*;
 import legacyconnector.vb1_7_3.net.minecraft.entity.LivingEntity;
 import legacyconnector.vb1_7_3.net.minecraft.world.World;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.event.server.ServerStartedEvent;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.event.server.ServerStartedEvent;
 
 /** Actual-mod roster baseline. Specialized behavior fixtures remain separate acceptance requirements. */
 public final class MoreCreepsRosterSelfTestB173 {
@@ -13,7 +13,7 @@ public final class MoreCreepsRosterSelfTestB173 {
     private static final Set<String> EXPECTED=Set.of("CREEPSEntityArmyGuy","CREEPSEntityArmyGuyArm","CREEPSEntityAtom","CREEPSEntityBabyMummy","CREEPSEntityBigBaby","CREEPSEntityBlackSoul","CREEPSEntityBlorp","CREEPSEntityBubbleScum","CREEPSEntityBum","CREEPSEntityCamel","CREEPSEntityCamelJockey","CREEPSEntityCastleCritter","CREEPSEntityCastleGuard","CREEPSEntityCastleKing","CREEPSEntityDesertLizard","CREEPSEntityDigBug","CREEPSEntityEvilChicken","CREEPSEntityEvilCreature","CREEPSEntityEvilLight","CREEPSEntityEvilPig","CREEPSEntityEvilScientist","CREEPSEntityEvilSnowman","CREEPSEntityFloob","CREEPSEntityFloobBeam","CREEPSEntityFloobShip","CREEPSEntityFloobMotherShip","CREEPSEntityG","CREEPSEntityGooGoat","CREEPSEntityGuineaPig","CREEPSEntityHippo","CREEPSEntityHorseHead","CREEPSEntityHotdog","CREEPSEntityHunchback","CREEPSEntityHunchbackSkeleton","CREEPSEntityInvisibleMan","CREEPSEntityKid","CREEPSEntityLawyerFromHell","CREEPSEntityLolliman","CREEPSEntityManDog","CREEPSEntityMummy","CREEPSEntityPreacher","CREEPSEntityPyramidGuardian","CREEPSEntityRatMan","CREEPSEntityRobotTed","CREEPSEntityRobotTodd","CREEPSEntityRocketGiraffe","CREEPSEntityRockMonster","CREEPSEntitySneakySal","CREEPSEntitySnowDevil","CREEPSEntityThief","CREEPSEntityTombstone","CREEPSEntityTrophy","CREEPSEntityZebra");
     private static final Set<String> AQUATIC=Set.of("CREEPSEntitySquimp");
     private MoreCreepsRosterSelfTestB173(){}
-    public static void register(IEventBus bus){if(Flags.ENTITY_SELF_TEST.on()||Flags.HOTDOG_PERSISTENCE_SELF_TEST.on())bus.addListener((ServerStartedEvent event)->{try{var level=event.getServer().overworld();MenusB173.withActor(net.neoforged.neoforge.common.util.FakePlayerFactory.getMinecraft(level),()->{if(Flags.ENTITY_SELF_TEST.on())run(level);if(Flags.HOTDOG_PERSISTENCE_SELF_TEST.on())hotdogPersistence(level);});}catch(RuntimeException|LinkageError error){LOG.error("B1.7.3 CREEPS ROSTER TEST failed",error);}});}
+    public static void register(IEventBus bus){if(Flags.ENTITY_SELF_TEST.on()||Flags.HOTDOG_PERSISTENCE_SELF_TEST.on())bus.addListener((ServerStartedEvent event)->{try{var level=event.getServer().overworld();MenusB173.withActor(net.minecraftforge.common.util.FakePlayerFactory.getMinecraft(level),()->{if(Flags.ENTITY_SELF_TEST.on())run(level);if(Flags.HOTDOG_PERSISTENCE_SELF_TEST.on())hotdogPersistence(level);});}catch(RuntimeException|LinkageError error){LOG.error("B1.7.3 CREEPS ROSTER TEST failed",error);}});}
     private static void require(boolean condition,String detail){if(!condition)throw new IllegalStateException(detail);}
     /** Controlled API boundary fixtures, not evidence of ordinary gameplay progression. Requires the actual mod at runtime only. */
     private static void hotdogPersistence(net.minecraft.server.level.ServerLevel level){
@@ -100,7 +100,7 @@ public final class MoreCreepsRosterSelfTestB173 {
         for(var registration:registrations){
             String stage="constructor";var cleanup=new ArrayList<net.minecraft.world.entity.Entity>();var existingEntities=new HashSet<Integer>();for(var entity:level.getAllEntities())existingEntities.add(entity.getId());
             var blocks=new LinkedHashMap<net.minecraft.core.BlockPos,net.minecraft.world.level.block.state.BlockState>();
-            var player=net.neoforged.neoforge.common.util.FakePlayerFactory.getMinecraft(level);var previous=player.getMainHandItem().copy();var previousPos=player.position();
+            var player=net.minecraftforge.common.util.FakePlayerFactory.getMinecraft(level);var previous=player.getMainHandItem().copy();var previousPos=player.position();
             try{
                 var world=World.mcc$wrap(level);var original=(LivingEntity)registration.type().getConstructor(World.class).newInstance(world);
                 var position=level.getSharedSpawnPos().offset(12,24,12);index++;level.getChunk(position);

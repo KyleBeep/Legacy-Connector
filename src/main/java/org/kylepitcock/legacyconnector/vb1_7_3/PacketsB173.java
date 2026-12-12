@@ -44,7 +44,7 @@ public final class PacketsB173 {
             if (REPORTED.add(-1)) LOG.warn("b1.7.3 packet {} has no registered id; it is not sent", packet.getClass().getName());
             return;
         }
-        if (!net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) return;
+        if (!net.minecraftforge.fml.loading.FMLEnvironment.dist.isClient()) return;
         byte[] data;
         try {
             var bytes = new ByteArrayOutputStream();
@@ -55,10 +55,10 @@ public final class PacketsB173 {
             return;
         }
         if (data.length > MAX_BYTES) return;
-        net.neoforged.neoforge.network.PacketDistributor.sendToServer(new LegacyPayload(FAMILY, "packet", id, data));
+        org.kylepitcock.legacyconnector.forge.compat.network.PacketDistributor.sendToServer(new LegacyPayload(FAMILY, "packet", id, data));
     }
 
-    private static void receive(LegacyPayload payload, net.neoforged.neoforge.network.handling.IPayloadContext context) {
+    private static void receive(LegacyPayload payload, org.kylepitcock.legacyconnector.forge.compat.network.IPayloadContext context) {
         if (!"packet".equals(payload.channel()) || !(context.player() instanceof net.minecraft.server.level.ServerPlayer player)) return;
         if (payload.data().length > MAX_BYTES) return;
         context.enqueueWork(() -> {

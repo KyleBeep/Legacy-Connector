@@ -38,7 +38,7 @@ public final class ChunkBiomes1122 {
         if (view == null) {
             if (!listening) {
                 listening = true;
-                NeoForge.EVENT_BUS.addListener((ServerTickEvent.Post event) -> flush());
+                net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener((ServerTickEvent.Post event) -> flush());
             }
             byte[] array = read.get();
             view = new View(level, array, array.clone());

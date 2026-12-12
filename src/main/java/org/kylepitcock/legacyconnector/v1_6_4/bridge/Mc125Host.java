@@ -38,7 +38,7 @@ public final class Mc125Host {
     }
 
     private static boolean onServerThread() {
-        var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
+        var server = net.minecraftforge.server.ServerLifecycleHooks.getCurrentServer();
         return server != null && !server.isDedicatedServer() && server.isSameThread();
     }
 

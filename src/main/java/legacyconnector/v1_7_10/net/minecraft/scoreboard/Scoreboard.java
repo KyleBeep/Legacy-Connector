@@ -6,10 +6,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.scores.DisplaySlot;
 import net.minecraft.world.scores.Objective;
 import net.minecraft.world.scores.PlayerTeam;
-import net.minecraft.world.scores.ScoreHolder;
 
 /**
  * The legacy scoreboard as a view of the level's modern one (the server's on the server, the synced copy on a client), so
@@ -72,7 +70,7 @@ public class Scoreboard {
 
     public Collection getSortedScores(ScoreObjective objective) {
         List<Score> out = new ArrayList<>();
-        for (var entry : modern.listPlayerScores(objective.modern)) out.add(new Score(this, objective, entry.owner()));
+        for (var entry : modern.getPlayerScores(objective.modern)) out.add(new Score(this, objective, entry.getOwner()));
         out.sort(Score.scoreComparator);
         return out;
     }
@@ -89,21 +87,21 @@ public class Scoreboard {
 
     /** Resets a holder's scores (in every objective). */
     public void func_96515_c(String name) {
-        modern.resetAllPlayerScores(ScoreHolder.forNameOnly(name));
+        modern.resetPlayerScore(name, null);
     }
 
     public Collection func_96528_e() {
         List<Score> out = new ArrayList<>();
         for (var holder : modern.getTrackedPlayers()) {
-            for (var e : modern.listPlayerScores(holder).object2IntEntrySet()) out.add(new Score(this, view(e.getKey()), holder.getScoreboardName()));
+            for (var o : modern.getPlayerScores(holder).keySet()) out.add(new Score(this, view(o), holder));
         }
         return out;
     }
 
     public Map func_96510_d(String name) {
         Map<ScoreObjective, Score> out = new HashMap<>();
-        for (var e : modern.listPlayerScores(ScoreHolder.forNameOnly(name)).object2IntEntrySet()) {
-            ScoreObjective o = view(e.getKey());
+        for (var key : modern.getPlayerScores(name).keySet()) {
+            ScoreObjective o = view(key);
             out.put(o, new Score(this, o, name));
         }
         return out;
@@ -114,13 +112,11 @@ public class Scoreboard {
     }
 
     public void setObjectiveInDisplaySlot(int slot, ScoreObjective objective) {
-        DisplaySlot display = DisplaySlot.BY_ID.apply(slot);
-        if (display != null) modern.setDisplayObjective(display, objective == null ? null : objective.modern);
+        if (slot >= 0 && slot < net.minecraft.world.scores.Scoreboard.DISPLAY_SLOTS) modern.setDisplayObjective(slot, objective == null ? null : objective.modern);
     }
 
     public ScoreObjective getObjectiveInDisplaySlot(int slot) {
-        DisplaySlot display = DisplaySlot.BY_ID.apply(slot);
-        return display == null ? null : view(modern.getDisplayObjective(display));
+        return slot < 0 || slot >= net.minecraft.world.scores.Scoreboard.DISPLAY_SLOTS ? null : view(modern.getDisplayObjective(slot));
     }
 
     public ScorePlayerTeam getTeam(String name) {

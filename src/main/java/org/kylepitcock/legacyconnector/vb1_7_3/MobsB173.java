@@ -10,7 +10,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.level.Level;
-import net.neoforged.bus.api.IEventBus;
+import net.minecraftforge.eventbus.api.IEventBus;
 import org.kylepitcock.legacyconnector.core.LegacyLifecycle;
 import org.kylepitcock.legacyconnector.core.registry.LegacyRegistrar;
 
@@ -25,7 +25,7 @@ public final class MobsB173 {
     private static final Set<String> UNSUPPORTED_BEHAVIOUR=Set.of("tick","tickMovement","tickLiving","tickAI","travel","damage","attack","dropItems","getDroppedItemId","onKilledBy","canSpawn","getHurtSound","getDeathSound");
     private MobsB173(){}
     public static void registerEvents(IEventBus modBus,IEventBus game){
-        modBus.addListener((net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent e)->{
+        modBus.addListener((net.minecraftforge.event.entity.EntityAttributeCreationEvent e)->{
             for(var info:BY_TYPE.values())e.put(info.type(),net.minecraft.world.entity.animal.Cow.createAttributes().build());
         });
         modBus.addListener((net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent event)->{
@@ -46,7 +46,7 @@ public final class MobsB173 {
         });
         MobSelfTestB173.register(game);
         if(Flags.PLASTIC_CRAFT_BLOCKS_SELF_TEST.on())game.addListener(
-                (net.neoforged.neoforge.event.server.ServerStartedEvent event)->PlasticCraftBlocksSelfTestB173.run(event.getServer().overworld()));
+                (net.minecraftforge.event.server.ServerStartedEvent event)->PlasticCraftBlocksSelfTestB173.run(event.getServer().overworld()));
     }
     private static boolean api(Class<?> type){String name=type.getName();return name.startsWith("legacyconnector.")||name.startsWith("legacyconnector_synth.");}
     public static boolean cowFamily(Class<?> type){

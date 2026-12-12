@@ -43,7 +43,7 @@ public class NBTTagCompound extends NBTBase {
         if (id == 0) return new NBTTagEnd();
         var type = net.minecraft.nbt.TagTypes.getType(id);
         var accounter = sizeTracker == null ? net.minecraft.nbt.NbtAccounter.UNLIMITED : sizeTracker.mcc$accounter();
-        return NBTBase.mcc$wrap(type.load(input, accounter), null);
+        return NBTBase.mcc$wrap(type.load(input, 0, accounter), null);
     }
 
     /** Phantom field: 1.12's private {@code tagMap} (mods read it reflectively-by-name); accesses go through {@link #mcc$get$tagMap}. */

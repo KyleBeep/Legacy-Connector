@@ -8,8 +8,8 @@ import legacyconnector.vb1_7_3.net.minecraft.world.World;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.Items;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.event.server.ServerStartedEvent;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.event.server.ServerStartedEvent;
 
 /** Original recruitment and army callbacks; the archived mod is a runtime dependency only. */
 public final class MoreCreepsGameplayExtraSelfTestB173 {

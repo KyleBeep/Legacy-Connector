@@ -5,8 +5,8 @@ import java.util.*;
 import legacyconnector.vb1_7_3.net.minecraft.client.particle.Particle;
 import legacyconnector.vb1_7_3.net.minecraft.client.render.Tessellator;
 import legacyconnector.vb1_7_3.net.minecraft.world.World;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.event.server.ServerStartedEvent;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.event.server.ServerStartedEvent;
 
 /** Actual original particle callbacks and constructor-state transport, without graphics or native client classes. */
 public final class ParticleSelfTestB173 {

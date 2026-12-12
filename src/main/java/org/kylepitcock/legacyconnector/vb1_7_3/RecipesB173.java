@@ -71,7 +71,7 @@ public final class RecipesB173 {
     private static final Object NONE = new Object();
 
     private static net.minecraft.server.MinecraftServer server() {
-        return net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
+        return net.minecraftforge.server.ServerLifecycleHooks.getCurrentServer();
     }
 
     /**

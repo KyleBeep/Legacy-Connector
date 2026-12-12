@@ -3,8 +3,8 @@ package org.kylepitcock.legacyconnector.vb1_7_3;
 import java.nio.ByteBuffer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.network.PacketDistributor;
-import net.neoforged.neoforge.network.handling.IPayloadContext;
+import org.kylepitcock.legacyconnector.forge.compat.network.PacketDistributor;
+import org.kylepitcock.legacyconnector.forge.compat.network.IPayloadContext;
 import org.kylepitcock.legacyconnector.core.network.LegacyNetwork;
 import org.kylepitcock.legacyconnector.core.network.LegacyPayload;
 

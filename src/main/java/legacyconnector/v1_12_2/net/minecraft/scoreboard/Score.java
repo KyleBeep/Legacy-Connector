@@ -12,8 +12,8 @@ public class Score {
         this.scorePlayerName = playerName;
     }
 
-    private net.minecraft.world.scores.ScoreAccess mcc$access() {
-        return scoreboard.getOrCreatePlayerScore(net.minecraft.world.scores.ScoreHolder.forNameOnly(scorePlayerName), objective.mcc$modern(), true);
+    private net.minecraft.world.scores.Score mcc$access() {
+        return scoreboard.getOrCreatePlayerScore(scorePlayerName, objective.mcc$modern());
     }
 
     public void increaseScore(int amount) {
@@ -31,12 +31,11 @@ public class Score {
     }
 
     public int getScorePoints() {
-        var info = scoreboard.getPlayerScoreInfo(net.minecraft.world.scores.ScoreHolder.forNameOnly(scorePlayerName), objective.mcc$modern());
-        return info == null ? 0 : info.value();
+        return scoreboard.hasPlayerScore(scorePlayerName, objective.mcc$modern()) ? mcc$access().getScore() : 0;
     }
 
     public void setScorePoints(int points) {
-        mcc$access().set(points);
+        mcc$access().setScore(points);
     }
 
     public ScoreObjective getObjective() {
@@ -52,11 +51,10 @@ public class Score {
     }
 
     public boolean isLocked() {
-        return mcc$access().locked();
+        return mcc$access().isLocked();
     }
 
     public void setLocked(boolean locked) {
-        if (locked) mcc$access().lock();
-        else mcc$access().unlock();
+        mcc$access().setLocked(locked);
     }
 }

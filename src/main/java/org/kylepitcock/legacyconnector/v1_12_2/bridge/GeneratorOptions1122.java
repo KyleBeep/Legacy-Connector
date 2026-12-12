@@ -45,7 +45,7 @@ public final class GeneratorOptions1122 {
     public static synchronized void register() {
         if (registered) return;
         registered = true;
-        NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, GeneratorOptions1122::onAboutToStart);
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(EventPriority.HIGHEST, GeneratorOptions1122::onAboutToStart);
     }
 
     /** The world type and options of the world about to be created in the save folder. */

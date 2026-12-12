@@ -52,18 +52,18 @@ public final class PlayerPresentationNetworkB173 {
             context.enqueueWork(()->guard("client-receive",()->{var sink=client;if(sink!=null)sink.receive(connection,tag);}));
         }));
         var bus=net.neoforged.neoforge.common.NeoForge.EVENT_BUS;
-        bus.addListener((net.neoforged.neoforge.event.entity.player.PlayerEvent.StartTracking event)->guard("start-tracking",()->{
+        bus.addListener((net.minecraftforge.event.entity.player.PlayerEvent.StartTracking event)->guard("start-tracking",()->{
             if(!(event.getEntity() instanceof ServerPlayer tracker)||!(event.getTarget() instanceof ServerPlayer subject)||tracker==subject)return;
             TRACKERS.computeIfAbsent(subject.getUUID(),key->new HashMap<>()).put(tracker.getUUID(),new Watch(subject.getId(),subject.level().dimension().location().toString()));
             var saved=COMMITTED.get(subject.getUUID());
             if(saved!=null&&saved.player()==subject&&saved.dimension().equals(subject.level().dimension().location().toString()))send(tracker,envelope(saved,false));
         }));
-        bus.addListener((net.neoforged.neoforge.event.entity.player.PlayerEvent.StopTracking event)->guard("stop-tracking",()->{
+        bus.addListener((net.minecraftforge.event.entity.player.PlayerEvent.StopTracking event)->guard("stop-tracking",()->{
             if(!(event.getEntity() instanceof ServerPlayer tracker)||!(event.getTarget() instanceof ServerPlayer subject))return;
             var set=TRACKERS.get(subject.getUUID());var watch=set==null?null:set.remove(tracker.getUUID());if(set!=null&&set.isEmpty())TRACKERS.remove(subject.getUUID());
             var saved=COMMITTED.get(subject.getUUID());if(watch!=null)send(tracker,removal(subject.getUUID(),watch,saved==null?1:saved.revision()));
         }));
-        bus.addListener((net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent event)->guard("logout",()->{
+        bus.addListener((net.minecraftforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent event)->guard("logout",()->{
             UUID id=event.getEntity().getUUID();var saved=COMMITTED.remove(id);var watchers=TRACKERS.remove(id);
             OWNER_REQUESTS.remove(id);
             if(event.getEntity() instanceof ServerPlayer subject&&watchers!=null)for(var entry:watchers.entrySet()){
@@ -71,7 +71,7 @@ public final class PlayerPresentationNetworkB173 {
             }
             for(var set:TRACKERS.values())set.remove(id);
         }));
-        bus.addListener((net.neoforged.neoforge.event.server.ServerStoppedEvent event)->{COMMITTED.clear();TRACKERS.clear();OWNER_REQUESTS.clear();clearReports();});
+        bus.addListener((net.minecraftforge.event.server.ServerStoppedEvent event)->{COMMITTED.clear();TRACKERS.clear();OWNER_REQUESTS.clear();clearReports();});
     }
     private static void commit(ServerPlayer subject,PlayerViewB173 view){
         try{
@@ -92,7 +92,7 @@ public final class PlayerPresentationNetworkB173 {
         }catch(RuntimeException|LinkageError error){report("publish",error);}
     }
     public static void requestOwner(){
-        net.neoforged.neoforge.network.PacketDistributor.sendToServer(new LegacyPayload(FAMILY,"owner-ready",1,new byte[0]));
+        org.kylepitcock.legacyconnector.forge.compat.network.PacketDistributor.sendToServer(new LegacyPayload(FAMILY,"owner-ready",1,new byte[0]));
     }
     private static CompoundTag envelope(Committed saved,boolean remove){
         var tag=new CompoundTag();tag.putUUID("subject",saved.player().getUUID());tag.putInt("entity",saved.entity());
@@ -112,7 +112,7 @@ public final class PlayerPresentationNetworkB173 {
     private static void send(ServerPlayer tracker,CompoundTag tag){
         guard("send",()->{
             if(tracker.connection==null||!tracker.connection.hasChannel(LegacyPayload.TYPE))return;
-            byte[] bytes=encode(tag);if(bytes!=null)net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(tracker,new LegacyPayload(FAMILY,"subject",0,bytes));
+            byte[] bytes=encode(tag);if(bytes!=null)org.kylepitcock.legacyconnector.forge.compat.network.PacketDistributor.sendToPlayer(tracker,new LegacyPayload(FAMILY,"subject",0,bytes));
         });
     }
     static byte[] encode(CompoundTag tag){

@@ -1,8 +1,8 @@
 package org.kylepitcock.legacyconnector.vb1_7_3;
 
 import org.kylepitcock.legacyconnector.core.flags.Flags;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.event.server.ServerStartedEvent;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.event.server.ServerStartedEvent;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.Items;
@@ -66,13 +66,13 @@ public final class MobSelfTestB173 {
             return;
         }
         LegacyB173Cow host=null,copy=null;
-        var player=net.neoforged.neoforge.common.util.FakePlayerFactory.getMinecraft(level);
+        var player=net.minecraftforge.common.util.FakePlayerFactory.getMinecraft(level);
         var previous=player.getMainHandItem().copy();
         try{
             var info=selected.get();var world=legacyconnector.vb1_7_3.net.minecraft.world.World.mcc$wrap(level);
             var original=(legacyconnector.vb1_7_3.net.minecraft.entity.LivingEntity)info.registration().type().getConstructor(legacyconnector.vb1_7_3.net.minecraft.world.World.class).newInstance(world);
             var pos=level.getSharedSpawnPos().above(4);original.setPositionAndAngles(pos.getX()+.5,pos.getY(),pos.getZ()+.5,25,0);
-            java.util.function.Consumer<net.neoforged.neoforge.event.entity.EntityJoinLevelEvent> cancel=event->{if(event.getEntity() instanceof LegacyB173Cow cow&&cow.legacy()==original)event.setCanceled(true);};
+            java.util.function.Consumer<net.minecraftforge.event.entity.EntityJoinLevelEvent> cancel=event->{if(event.getEntity() instanceof LegacyB173Cow cow&&cow.legacy()==original)event.setCanceled(true);};
             net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(cancel);
             try{require(!world.spawnEntity(original)&&original.mcc$modern==null,"canceled spawn releases original binding for retry");}
             finally{net.neoforged.neoforge.common.NeoForge.EVENT_BUS.unregister(cancel);}
