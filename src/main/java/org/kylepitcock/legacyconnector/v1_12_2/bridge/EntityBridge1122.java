@@ -364,6 +364,18 @@ public final class EntityBridge1122 {
         }
     }
 
+    private static final java.lang.reflect.Method GET_PICKUP_ITEM = net.minecraftforge.fml.util.ObfuscationReflectionHelper.findMethod(
+            net.minecraft.world.entity.projectile.AbstractArrow.class, "m_7941_");
+
+    /** The stack picking the arrow up gives (tipped, spectral, mod arrows); 1.20.1 keeps getPickupItem protected. */
+    public static net.minecraft.world.item.ItemStack pickupItem(net.minecraft.world.entity.projectile.AbstractArrow arrow) {
+        try {
+            return (net.minecraft.world.item.ItemStack) GET_PICKUP_ITEM.invoke(arrow);
+        } catch (ReflectiveOperationException e) {
+            return new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.ARROW);
+        }
+    }
+
     public static final class ArrowView extends legacyconnector.v1_12_2.net.minecraft.entity.projectile.EntityArrow {
         ArrowView(net.minecraft.world.entity.projectile.AbstractArrow modern) {
             super(modern);
@@ -371,7 +383,7 @@ public final class EntityBridge1122 {
 
         @Override
         protected legacyconnector.v1_12_2.net.minecraft.item.ItemStack getArrowStack() {
-            return Stacks1122.fromModern(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.ARROW)); // shortcut: 1.20.1 getPickupItem is protected, so a hosted arrow reports a plain arrow; add an invoker if tipped/spectral pickups matter.
+            return Stacks1122.fromModern(pickupItem((net.minecraft.world.entity.projectile.AbstractArrow) mcc$modern()));
         }
     }
 

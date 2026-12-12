@@ -106,7 +106,9 @@ public class ForgeEventFactory {
     public static int onApplyBonemeal(EntityPlayer player, World world, BlockPos pos, IBlockState state, ItemStack stack, EnumHand hand) {
         if (world == null) return 0;
         var p = player(player);
-        if (p == null) return 0; // shortcut: Forge 1.20.1's bone meal event needs a player, dispensers skip it; route through BonemealEvent if mods miss it
+        // Forge 1.20.1's event needs a player: dispensers use the fake player, as Forge's own BoneMealItem.applyBonemeal does
+        if (p == null && world.mcc$level() instanceof net.minecraft.server.level.ServerLevel sl) p = net.minecraftforge.common.util.FakePlayerFactory.getMinecraft(sl);
+        if (p == null) return 0;
         return net.minecraftforge.event.ForgeEventFactory.onApplyBonemeal(p, world.mcc$level(), pos(pos), state(state), Stacks1122.toModern(stack));
     }
 

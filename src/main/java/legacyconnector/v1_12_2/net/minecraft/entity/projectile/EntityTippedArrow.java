@@ -88,7 +88,7 @@ public class EntityTippedArrow extends EntityArrow {
     @Override
     protected ItemStack getArrowStack() {
         var a = mcc$modernArrow();
-        // shortcut: Arrow.getPickupItem is protected in 1.20.1, so a hosted arrow falls through to the legacy fields; add an invoker if pickups lose potion data.
+        if (a != null) return Stacks1122.fromModern(org.kylepitcock.legacyconnector.v1_12_2.bridge.EntityBridge1122.pickupItem(a));
         if (customPotionEffects.isEmpty()) return new ItemStack(legacyconnector.v1_12_2.net.minecraft.init.Items.ARROW);
         var modern = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.TIPPED_ARROW);
         java.util.List<net.minecraft.world.effect.MobEffectInstance> effects = new java.util.ArrayList<>();

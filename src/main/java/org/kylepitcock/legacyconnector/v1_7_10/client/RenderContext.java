@@ -1449,7 +1449,9 @@ public final class RenderContext {
     private static void emitCorner(State s, VertexConsumer buffer, PoseStack.Pose last, boolean entity, int overlay, double[] x, float nx, float ny, float nz) {
         int argb = (int) color(s, x);
         var vc = buffer.vertex(last.pose(), (float) x[0], (float) x[1], (float) x[2]).color(argb);
+        // every call below is a no-op unless the format's next element is that one, so untextured corners in a textured format get UV 0,0
         if (s.texture2d && (!depthOnlyMask(s) || texturedDepthMask(s))) vc.uv((float) x[3], (float) x[4]);
+        else vc.uv(0.0F, 0.0F);
         if (entity) {
             vc.overlayCoords(overlay);
             vc.uv2(s.lightmap ? (int) x[6] : LightTexture.FULL_BRIGHT); // lightmap unit off: its brightness was not applied
@@ -1459,8 +1461,11 @@ public final class RenderContext {
             if (!s.lighting && s.flatSlot != null && gui(s) == null) vc.normal(s.flatSlot.normal(), 0.0F, 0.0F, 1.0F);
             else if (!s.lighting && gui(s) == null) vc.normal(0.0F, 1.0F, 0.0F);
             else vc.normal(last.normal(), nx, ny, nz);
+        } else {
+            vc.uv2(s.lightmap ? (int) x[6] : LightTexture.FULL_BRIGHT); // lightmap-only formats (no overlay) must still be filled
+            vc.normal(last.normal(), nx, ny, nz);
         }
-        vc.endVertex(); // shortcut: 1.20.1 BufferBuilder needs every format element; an untextured corner in a textured format leaves UV unset. Fill defaults if such quads render garbled.
+        vc.endVertex();
     }
 
     public static void resetState() {
