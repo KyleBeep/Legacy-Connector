@@ -6,7 +6,7 @@ import legacyconnector.v1_7_10.net.minecraft.entity.Entity;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.server.ServerStoppedEvent;
-import net.neoforged.neoforge.event.tick.LevelTickEvent;
+import org.kylepitcock.legacyconnector.forge.compat.event.TickEvents.LevelTickEvent;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 

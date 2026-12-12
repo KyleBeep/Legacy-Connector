@@ -30,8 +30,8 @@ import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
+import org.kylepitcock.legacyconnector.forge.compat.capabilities.Capabilities;
+import org.kylepitcock.legacyconnector.forge.compat.capabilities.RegisterCapabilitiesEvent;
 import net.minecraftforge.common.SoundAction;
 import net.minecraftforge.common.SoundActions;
 import net.neoforged.neoforge.fluids.BaseFlowingFluid;
@@ -243,7 +243,7 @@ public final class FluidBridge1122 {
      * The modern game plays the splash and swimming sounds only for water itself ({@code isInWater} is the water fluid type): a 1.12 fluid with the
      * water material (Candy World's liquid chocolate, oil) splashed and sounded like water there, so the sounds are played for it here.
      */
-    private static void onEntityTick(net.neoforged.neoforge.event.tick.EntityTickEvent.Post event) {
+    private static void onEntityTick(org.kylepitcock.legacyconnector.forge.compat.event.TickEvents.EntityTickEvent.Post event) {
         if (WATER_LIKE.isEmpty() && LAVA_LIKE.isEmpty()) return;
         var entity = event.getEntity();
         if (entity.level().isClientSide()) return;

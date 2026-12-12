@@ -1276,12 +1276,12 @@ public final class CoremodSites {
                 if (ENTITY_REMOVED.active()) ENTITY_REMOVED.fire(legacyconnector.v1_7_10.net.minecraft.world.World.mcc$wrap(e.getLevel()), EntityBridge.wrap(entity));
             });
         }
-        if (ARROW_TICK.listed()) gameBus.addListener((net.neoforged.neoforge.event.tick.EntityTickEvent.Pre e) -> {
+        if (ARROW_TICK.listed()) gameBus.addListener((org.kylepitcock.legacyconnector.forge.compat.event.TickEvents.EntityTickEvent.Pre e) -> {
             if (e.getEntity() instanceof net.minecraft.world.entity.projectile.AbstractArrow && ARROW_TICK.active()) ARROW_TICK.fire(EntityBridge.wrap(e.getEntity()));
         });
         if (TICK_MILLIS.listed()) {
             float[] last = {20.0F};
-            gameBus.addListener((net.neoforged.neoforge.event.tick.ServerTickEvent.Post e) -> {
+            gameBus.addListener((org.kylepitcock.legacyconnector.forge.compat.event.TickEvents.ServerTickEvent.Post e) -> {
                 if (!TICK_MILLIS.active()) return;
                 long millis = ((Number) TICK_MILLIS.modify(0, 50L)).longValue();
                 if (millis <= 0) return;
@@ -1301,7 +1301,7 @@ public final class CoremodSites {
             });
         }
         if (XP_ORB_TICK.listed()) {
-            gameBus.addListener((net.neoforged.neoforge.event.tick.EntityTickEvent.Post e) -> {
+            gameBus.addListener((org.kylepitcock.legacyconnector.forge.compat.event.TickEvents.EntityTickEvent.Post e) -> {
                 if (e.getEntity() instanceof net.minecraft.world.entity.ExperienceOrb orb && XP_ORB_TICK.active()) XP_ORB_TICK.fire(EntityBridge.wrap(orb));
             });
         }
@@ -1324,7 +1324,7 @@ public final class CoremodSites {
             });
         }
         if (SQUID_TICK.listed()) {
-            gameBus.addListener((net.neoforged.neoforge.event.tick.EntityTickEvent.Post e) -> {
+            gameBus.addListener((org.kylepitcock.legacyconnector.forge.compat.event.TickEvents.EntityTickEvent.Post e) -> {
                 if (e.getEntity() instanceof net.minecraft.world.entity.animal.Squid squid && SQUID_TICK.active()) SQUID_TICK.fire(EntityBridge.wrap(squid));
             });
         }

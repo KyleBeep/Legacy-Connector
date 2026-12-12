@@ -5,7 +5,7 @@ import legacyconnector.v1_12_2.net.minecraft.client.particle.ParticleManager;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
-import net.neoforged.neoforge.client.event.ClientTickEvent;
+import org.kylepitcock.legacyconnector.forge.compat.event.TickEvents.ClientTickEvent;
 import net.minecraftforge.client.event.RenderLevelStageEvent;
 import net.minecraftforge.common.MinecraftForge;
 import org.kylepitcock.legacyconnector.v1_7_10.client.RenderContext;

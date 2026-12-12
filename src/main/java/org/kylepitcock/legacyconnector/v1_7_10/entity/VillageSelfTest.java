@@ -68,7 +68,7 @@ public final class VillageSelfTest {
         legacyBuildings(level, log, found);
         final int[] ticks = {0};
         final int fcx = cx, fcz = cz;
-        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.tick.ServerTickEvent.Post e) -> {
+        NeoForge.EVENT_BUS.addListener((org.kylepitcock.legacyconnector.forge.compat.event.TickEvents.ServerTickEvent.Post e) -> {
             if (++ticks[0] != 600) return;
             int stone = 0, wallgen = 0;
             BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();

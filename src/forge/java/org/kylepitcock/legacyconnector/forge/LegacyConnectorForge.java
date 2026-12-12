@@ -15,5 +15,7 @@ public final class LegacyConnectorForge {
 
     public LegacyConnectorForge() {
         LOG.info("Legacy Connector (Forge 1.20.1 port) runtime loaded");
+        org.kylepitcock.legacyconnector.forge.compat.event.TickEvents.install();
+        org.kylepitcock.legacyconnector.forge.compat.capabilities.RegisterCapabilitiesEvent.install();
     }
 }

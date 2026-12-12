@@ -17,7 +17,7 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.common.util.FakePlayerFactory;
 import net.minecraftforge.event.server.ServerStartedEvent;
-import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import org.kylepitcock.legacyconnector.forge.compat.event.TickEvents.ServerTickEvent;
 import org.kylepitcock.legacyconnector.v1_12_2.adapter.Legacy1122BlockItem;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

@@ -11,7 +11,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraftforge.common.MinecraftForge;
-import net.neoforged.neoforge.event.tick.LevelTickEvent;
+import org.kylepitcock.legacyconnector.forge.compat.event.TickEvents.LevelTickEvent;
 import net.minecraftforge.network.PacketDistributor;
 
 /**

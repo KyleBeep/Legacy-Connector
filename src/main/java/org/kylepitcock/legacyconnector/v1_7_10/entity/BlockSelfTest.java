@@ -20,7 +20,7 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.common.util.FakePlayerFactory;
 import net.minecraftforge.event.server.ServerStartedEvent;
-import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import org.kylepitcock.legacyconnector.forge.compat.event.TickEvents.ServerTickEvent;
 import org.kylepitcock.legacyconnector.v1_7_10.adapter.LegacyBlockAdapter;
 import org.kylepitcock.legacyconnector.v1_7_10.adapter.LegacyBlockEntity;
 import org.kylepitcock.legacyconnector.v1_7_10.bridge.BlockBridge;

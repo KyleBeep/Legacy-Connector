@@ -145,7 +145,7 @@ public final class ScreenEvents1122 {
         polledButton = true;
     }
 
-    private static void onFrameEnd(net.neoforged.neoforge.client.event.RenderFrameEvent.Post e) {
+    private static void onFrameEnd(org.kylepitcock.legacyconnector.forge.compat.event.TickEvents.RenderFrameEvent.Post e) {
         if (!polledButton) return;
         polledButton = false;
         legacyconnector.v1_7_10.org.lwjgl.input.Mouse.mcc$setEvent(-1, false);
@@ -248,7 +248,7 @@ public final class ScreenEvents1122 {
     private static boolean screenOpen;
 
     /** Forge posted GuiOpenEvent(null) when the last screen closed; handlers reset on it what they remembered about the screens. */
-    private static void onTickAfterScreens(net.neoforged.neoforge.client.event.ClientTickEvent.Post e) {
+    private static void onTickAfterScreens(org.kylepitcock.legacyconnector.forge.compat.event.TickEvents.ClientTickEvent.Post e) {
         boolean open = net.minecraft.client.Minecraft.getInstance().screen != null;
         if (screenOpen && !open && wants(GuiOpenEvent.class)) MinecraftForge.EVENT_BUS.post(new GuiOpenEvent(null));
         screenOpen = open;

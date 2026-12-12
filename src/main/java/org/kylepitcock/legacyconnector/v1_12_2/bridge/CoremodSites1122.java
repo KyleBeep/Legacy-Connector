@@ -712,10 +712,10 @@ public final class CoremodSites1122 {
     public static void register(net.minecraftforge.eventbus.api.IEventBus gameBus) {
         if (!CoremodSites.any()) return;
         CoremodSites.reportOnStart(gameBus);
-        if (ENTITY_TICK.listed()) gameBus.addListener((net.neoforged.neoforge.event.tick.EntityTickEvent.Pre e) -> {
+        if (ENTITY_TICK.listed()) gameBus.addListener((org.kylepitcock.legacyconnector.forge.compat.event.TickEvents.EntityTickEvent.Pre e) -> {
             if (ENTITY_TICK.active()) ENTITY_TICK.fire(EntityBridge1122.wrap(e.getEntity()));
         });
-        if (ITEM_ENTITY_TICK.listed()) gameBus.addListener((net.neoforged.neoforge.event.tick.EntityTickEvent.Pre e) -> {
+        if (ITEM_ENTITY_TICK.listed()) gameBus.addListener((org.kylepitcock.legacyconnector.forge.compat.event.TickEvents.EntityTickEvent.Pre e) -> {
             if (e.getEntity() instanceof net.minecraft.world.entity.item.ItemEntity && ITEM_ENTITY_TICK.active()
                     && EntityBridge1122.wrap(e.getEntity()) instanceof legacyconnector.v1_12_2.net.minecraft.entity.item.EntityItem item) ITEM_ENTITY_TICK.fire(item);
         });

@@ -20,7 +20,7 @@ public final class ScreenEvents1710 {
 
     public static void register() {
         NeoForge.EVENT_BUS.addListener(ScreenEvents1710::onOpening);
-        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.ClientTickEvent.Post e) -> {
+        NeoForge.EVENT_BUS.addListener((org.kylepitcock.legacyconnector.forge.compat.event.TickEvents.ClientTickEvent.Post e) -> {
             // Forge posted GuiOpenEvent(null) when the last screen closed; handlers reset on it what they remembered about the screens
             boolean open = net.minecraft.client.Minecraft.getInstance().screen != null;
             if (screenOpen && !open && wants(GuiOpenEvent.class)) MinecraftForge.EVENT_BUS.post(new GuiOpenEvent(null));

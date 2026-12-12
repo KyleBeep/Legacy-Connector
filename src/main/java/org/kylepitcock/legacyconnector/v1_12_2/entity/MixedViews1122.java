@@ -166,7 +166,7 @@ public final class MixedViews1122 {
     public static void register(net.minecraftforge.eventbus.api.IEventBus game) {
         LegacyNetwork.registerReceiver(FAMILY, MixedViews1122::receive);
         game.addListener((net.minecraftforge.event.entity.EntityJoinLevelEvent e) -> view(e.getEntity(), true));
-        game.addListener((net.neoforged.neoforge.event.tick.EntityTickEvent.Post e) -> {
+        game.addListener((org.kylepitcock.legacyconnector.forge.compat.event.TickEvents.EntityTickEvent.Post e) -> {
             if (!any) return;
             var modern = e.getEntity();
             Entity v = view(modern, false);

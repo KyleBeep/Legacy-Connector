@@ -7,7 +7,7 @@ import legacyconnector.v1_12_2.net.minecraftforge.items.CapabilityItemHandler;
 import legacyconnector.v1_12_2.net.minecraftforge.items.IItemHandler;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.neoforged.neoforge.capabilities.Capabilities;
+import org.kylepitcock.legacyconnector.forge.compat.capabilities.Capabilities;
 
 /**
  * Modern block entities seen by 1.12.2 code: the NeoForge item handler capability of the position ({@code Capabilities.ItemHandler.BLOCK}) answers
@@ -20,7 +20,7 @@ public final class ModernItems1122 {
     public static net.minecraftforge.items.IItemHandler modern(BlockEntity be, EnumFacing side) {
         Level level = be.getLevel();
         if (level == null || be.isRemoved()) return null;
-        return level.getCapability(Capabilities.ItemHandler.BLOCK, be.getBlockPos(), side == null ? null : side.mcc$modern());
+        return org.kylepitcock.legacyconnector.forge.compat.capabilities.Capabilities.block(level, Capabilities.ItemHandler.BLOCK, be.getBlockPos(), side == null ? null : side.mcc$modern());
     }
 
     /** Whether the block entity has an item handler on some side (or sideless). */

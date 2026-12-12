@@ -50,10 +50,10 @@ import net.minecraftforge.event.server.ServerStartedEvent;
 import net.minecraftforge.event.server.ServerStartingEvent;
 import net.minecraftforge.event.server.ServerStoppedEvent;
 import net.minecraftforge.event.server.ServerStoppingEvent;
-import net.neoforged.neoforge.event.tick.EntityTickEvent;
-import net.neoforged.neoforge.event.tick.LevelTickEvent;
-import net.neoforged.neoforge.event.tick.PlayerTickEvent;
-import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import org.kylepitcock.legacyconnector.forge.compat.event.TickEvents.EntityTickEvent;
+import org.kylepitcock.legacyconnector.forge.compat.event.TickEvents.LevelTickEvent;
+import org.kylepitcock.legacyconnector.forge.compat.event.TickEvents.PlayerTickEvent;
+import org.kylepitcock.legacyconnector.forge.compat.event.TickEvents.ServerTickEvent;
 import org.kylepitcock.legacyconnector.v1_7_10.Platform1710;
 
 /**
@@ -1161,10 +1161,10 @@ public final class EventBridge1710 {
             var legacy = livingRenderEvent(e.getEntity(), false, at);
             if (legacy != null) postInWorld(legacy, e.getPoseStack(), e.getMultiBufferSource(), e.getPackedLight(), at);
         });
-        gameBus.addListener((net.neoforged.neoforge.client.event.ClientTickEvent.Pre e) -> {
+        gameBus.addListener((org.kylepitcock.legacyconnector.forge.compat.event.TickEvents.ClientTickEvent.Pre e) -> {
             if (wants(fml(), TickEvent.ClientTickEvent.class)) fml().post(new TickEvent.ClientTickEvent(TickEvent.Phase.START));
         });
-        gameBus.addListener((net.neoforged.neoforge.client.event.ClientTickEvent.Post e) -> {
+        gameBus.addListener((org.kylepitcock.legacyconnector.forge.compat.event.TickEvents.ClientTickEvent.Post e) -> {
             if (wants(fml(), TickEvent.ClientTickEvent.class)) fml().post(new TickEvent.ClientTickEvent(TickEvent.Phase.END));
         });
         gameBus.addListener((net.minecraftforge.event.entity.player.ItemTooltipEvent e) -> {

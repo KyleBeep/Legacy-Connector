@@ -63,16 +63,16 @@ public final class EventBridge1122 {
         registered = true;
         IEventBus bus = net.minecraftforge.common.MinecraftForge.EVENT_BUS;
         // Forge 1.20.1 port: no WrittenBookRepairCommand1122 (it repaired data-component books; 1.20.1 books are plain tags)
-        bus.addListener((net.neoforged.neoforge.event.tick.ServerTickEvent.Pre e) -> {
+        bus.addListener((org.kylepitcock.legacyconnector.forge.compat.event.TickEvents.ServerTickEvent.Pre e) -> {
             if (wants(TickEvent.ServerTickEvent.class)) post(new TickEvent.ServerTickEvent(TickEvent.Phase.START));
         });
-        bus.addListener((net.neoforged.neoforge.event.tick.ServerTickEvent.Post e) -> {
+        bus.addListener((org.kylepitcock.legacyconnector.forge.compat.event.TickEvents.ServerTickEvent.Post e) -> {
             if (wants(TickEvent.ServerTickEvent.class)) post(new TickEvent.ServerTickEvent(TickEvent.Phase.END));
         });
-        bus.addListener((net.neoforged.neoforge.event.tick.LevelTickEvent.Pre e) -> worldTick(e.getLevel(), TickEvent.Phase.START));
-        bus.addListener((net.neoforged.neoforge.event.tick.LevelTickEvent.Post e) -> worldTick(e.getLevel(), TickEvent.Phase.END));
-        bus.addListener((net.neoforged.neoforge.event.tick.PlayerTickEvent.Pre e) -> playerTick(e.getEntity(), TickEvent.Phase.START));
-        bus.addListener((net.neoforged.neoforge.event.tick.PlayerTickEvent.Post e) -> {
+        bus.addListener((org.kylepitcock.legacyconnector.forge.compat.event.TickEvents.LevelTickEvent.Pre e) -> worldTick(e.getLevel(), TickEvent.Phase.START));
+        bus.addListener((org.kylepitcock.legacyconnector.forge.compat.event.TickEvents.LevelTickEvent.Post e) -> worldTick(e.getLevel(), TickEvent.Phase.END));
+        bus.addListener((org.kylepitcock.legacyconnector.forge.compat.event.TickEvents.PlayerTickEvent.Pre e) -> playerTick(e.getEntity(), TickEvent.Phase.START));
+        bus.addListener((org.kylepitcock.legacyconnector.forge.compat.event.TickEvents.PlayerTickEvent.Post e) -> {
             // EntityPlayerMP.onUpdate told the open container's listeners about changed slots (mods keep client-side counters from it)
             if (e.getEntity() instanceof net.minecraft.server.level.ServerPlayer sp)
                 org.kylepitcock.legacyconnector.v1_12_2.gui.ModernContainer1122.mcc$tickListeners(sp.containerMenu);
@@ -307,7 +307,7 @@ public final class EventBridge1122 {
             if (entity != null) post(new legacyconnector.v1_12_2.net.minecraftforge.event.entity.living.LivingEvent.LivingJumpEvent(entity));
         });
         CoremodSites1122.register(bus); // hooks of 1.12.2 coremods in Minecraft's own classes, replayed generically
-        bus.addListener((net.neoforged.neoforge.event.tick.EntityTickEvent.Pre e) -> {
+        bus.addListener((org.kylepitcock.legacyconnector.forge.compat.event.TickEvents.EntityTickEvent.Pre e) -> {
             if (!(e.getEntity() instanceof net.minecraft.world.entity.LivingEntity)
                     || !wants(legacyconnector.v1_12_2.net.minecraftforge.event.entity.living.LivingEvent.LivingUpdateEvent.class)) return;
             var entity = living(e.getEntity());
@@ -525,17 +525,17 @@ public final class EventBridge1122 {
                     post(new FMLNetworkEvent.ClientDisconnectionFromServerEvent(legacyconnector.v1_12_2.net.minecraft.network.NetworkManager.mcc$of(e.getConnection())));
             });
             bus.addListener((net.minecraftforge.event.entity.player.ItemTooltipEvent e) -> itemTooltip(e));
-            bus.addListener((net.neoforged.neoforge.client.event.ClientTickEvent.Pre e) -> {
+            bus.addListener((org.kylepitcock.legacyconnector.forge.compat.event.TickEvents.ClientTickEvent.Pre e) -> {
                 if (wants(TickEvent.ClientTickEvent.class)) post(new TickEvent.ClientTickEvent(TickEvent.Phase.START));
             });
-            bus.addListener((net.neoforged.neoforge.client.event.ClientTickEvent.Post e) -> {
+            bus.addListener((org.kylepitcock.legacyconnector.forge.compat.event.TickEvents.ClientTickEvent.Post e) -> {
                 if (wants(TickEvent.ClientTickEvent.class)) post(new TickEvent.ClientTickEvent(TickEvent.Phase.END));
             });
-            bus.addListener((net.neoforged.neoforge.client.event.RenderFrameEvent.Pre e) -> {
+            bus.addListener((org.kylepitcock.legacyconnector.forge.compat.event.TickEvents.RenderFrameEvent.Pre e) -> {
                 frameEndPosted = false;
                 if (wants(TickEvent.RenderTickEvent.class)) post(new TickEvent.RenderTickEvent(TickEvent.Phase.START, e.getPartialTick().getGameTimeDeltaPartialTick(false)));
             });
-            bus.addListener((net.neoforged.neoforge.client.event.RenderFrameEvent.Post e) -> {
+            bus.addListener((org.kylepitcock.legacyconnector.forge.compat.event.TickEvents.RenderFrameEvent.Post e) -> {
                 // normally posted from the GUI pass (renderTickEnd); a frame that drew neither a screen nor the HUD (F1) still ends here
                 if (!frameEndPosted && wants(TickEvent.RenderTickEvent.class) && net.minecraft.client.Minecraft.getInstance().screen == null) post(new TickEvent.RenderTickEvent(TickEvent.Phase.END, e.getPartialTick().getGameTimeDeltaPartialTick(false)));
             });

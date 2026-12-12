@@ -775,7 +775,7 @@ public class Item {
         var modern = ItemStack.mcc$toModern(stack);
         if (modern.isEmpty()) return null;
         try {
-            return modern.getCapability(net.neoforged.neoforge.capabilities.Capabilities.EnergyStorage.ITEM);
+            return org.kylepitcock.legacyconnector.forge.compat.capabilities.Capabilities.item(modern, org.kylepitcock.legacyconnector.forge.compat.capabilities.Capabilities.EnergyStorage.ITEM);
         } catch (RuntimeException e) {
             return null;
         }

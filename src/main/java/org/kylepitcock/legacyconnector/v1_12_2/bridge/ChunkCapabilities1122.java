@@ -12,27 +12,34 @@ import legacyconnector.v1_12_2.net.minecraftforge.common.capabilities.Capability
 import legacyconnector.v1_12_2.net.minecraftforge.common.capabilities.ICapabilityProvider;
 import legacyconnector.v1_12_2.net.minecraftforge.common.util.INBTSerializable;
 import legacyconnector.v1_12_2.net.minecraftforge.event.AttachCapabilitiesEvent;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.chunk.ChunkAccess;
+import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraftforge.common.capabilities.ICapabilitySerializable;
+import net.minecraftforge.common.util.LazyOptional;
 import net.minecraftforge.eventbus.api.IEventBus;
-import net.neoforged.neoforge.attachment.AttachmentType;
-import net.neoforged.neoforge.attachment.IAttachmentHolder;
-import net.neoforged.neoforge.attachment.IAttachmentSerializer;
-import net.minecraftforge.registries.DeferredRegister;
-import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import org.slf4j.LoggerFactory;
 
 /** Forge providers belong to the native chunk. Legacy chunk views are short lived. */
 public final class ChunkCapabilities1122 {
-    private static final DeferredRegister<AttachmentType<?>> TYPES = DeferredRegister.create(NeoForgeRegistries.ATTACHMENT_TYPES, "legacyconnector");
-    private static final java.util.function.Supplier<AttachmentType<Data>> DATA = TYPES.register("forge_chunk_capabilities_1122",
-            () -> AttachmentType.builder(Data::new).serialize(new Serializer()).build());
+    // shortcut: only LevelChunks get the saved provider (Forge attaches nothing to proto chunks); others keep an unsaved Data
+    private static final Map<ChunkAccess, Data> DATA = java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
     private static final Set<String> REPORTED = ConcurrentHashMap.newKeySet();
 
     private ChunkCapabilities1122() {}
 
-    public static void register(IEventBus bus) {
-        TYPES.register(bus);
+    public static void register(IEventBus modBus) {
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addGenericListener(LevelChunk.class,
+                (net.minecraftforge.event.AttachCapabilitiesEvent<LevelChunk> e) -> {
+                    Data data = new Data();
+                    DATA.put(e.getObject(), data);
+                    e.addCapability(new net.minecraft.resources.ResourceLocation("legacyconnector", "forge_chunk_capabilities_1122"), new Saved(data));
+                });
+    }
+
+    private static Data data(ChunkAccess chunk) {
+        return DATA.computeIfAbsent(chunk, c -> new Data());
     }
 
     public static boolean listened() {
@@ -42,14 +49,14 @@ public final class ChunkCapabilities1122 {
     public static Data attach(Chunk view) {
         var chunk = view.mcc$access();
         if (chunk == null || !listened()) return null;
-        var data = chunk.getData(DATA);
+        var data = data(chunk);
         data.attach(view);
         return data;
     }
 
     /** The client wrapper is transient and owned by the native chunk, avoiding a global retention cycle. */
     public static Chunk clientView(net.minecraft.world.level.chunk.ChunkAccess chunk, java.util.function.Supplier<Chunk> factory) {
-        return chunk.getData(DATA).clientView(factory);
+        return data(chunk).clientView(factory);
     }
 
     private static void failed(String operation, ResourceLocation key, Throwable problem) {
@@ -128,15 +135,18 @@ public final class ChunkCapabilities1122 {
         }
     }
 
-    private static final class Serializer implements IAttachmentSerializer<CompoundTag, Data> {
-        @Override public Data read(IAttachmentHolder holder, CompoundTag tag, HolderLookup.Provider registries) {
-            Data data = new Data();
-            data.saved = tag.copy();
-            return data;
+    private record Saved(Data data) implements ICapabilitySerializable<CompoundTag> {
+        @Override public <T> LazyOptional<T> getCapability(net.minecraftforge.common.capabilities.Capability<T> cap, Direction side) {
+            return LazyOptional.empty();
         }
 
-        @Override public CompoundTag write(Data data, HolderLookup.Provider registries) {
-            return data.save();
+        @Override public CompoundTag serializeNBT() {
+            CompoundTag tag = data.save();
+            return tag == null ? new CompoundTag() : tag;
+        }
+
+        @Override public void deserializeNBT(CompoundTag tag) {
+            data.saved = tag.copy();
         }
     }
 }

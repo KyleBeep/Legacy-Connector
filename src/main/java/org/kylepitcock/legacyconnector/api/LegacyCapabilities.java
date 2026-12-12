@@ -2,7 +2,7 @@ package org.kylepitcock.legacyconnector.api;
 
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.neoforged.neoforge.capabilities.BlockCapability;
+import org.kylepitcock.legacyconnector.forge.compat.capabilities.BlockCapability;
 import net.minecraftforge.energy.IEnergyStorage;
 import net.minecraftforge.fluids.capability.IFluidHandler;
 import net.minecraftforge.items.IItemHandler;

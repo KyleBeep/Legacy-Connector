@@ -15,7 +15,7 @@ import net.minecraftforge.eventbus.api.IEventBus;
 import net.neoforged.neoforge.common.damagesource.DamageContainer;
 import net.minecraftforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
-import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+import org.kylepitcock.legacyconnector.forge.compat.event.TickEvents.PlayerTickEvent;
 import org.kylepitcock.legacyconnector.v1_12_2.adapter.Legacy1122Item;
 import org.slf4j.LoggerFactory;
 

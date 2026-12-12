@@ -411,7 +411,7 @@ public final class ForgeEvents1122 {
                 e.setCancellationResult(net.minecraft.world.InteractionResult.SUCCESS);
             }
         });
-        game.addListener((net.neoforged.neoforge.event.tick.EntityTickEvent.Post e) -> {
+        game.addListener((org.kylepitcock.legacyconnector.forge.compat.event.TickEvents.EntityTickEvent.Post e) -> {
             if (!(e.getEntity() instanceof net.minecraft.world.entity.vehicle.AbstractMinecart modern) || modern.level().isClientSide()
                     || !wants(legacyconnector.v1_12_2.net.minecraftforge.event.entity.minecart.MinecartUpdateEvent.class)) {
                 return;

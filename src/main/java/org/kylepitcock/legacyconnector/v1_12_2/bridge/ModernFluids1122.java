@@ -9,7 +9,7 @@ import legacyconnector.v1_12_2.net.minecraftforge.fluids.capability.IFluidHandle
 import legacyconnector.v1_12_2.net.minecraftforge.fluids.capability.IFluidTankProperties;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.neoforged.neoforge.capabilities.Capabilities;
+import org.kylepitcock.legacyconnector.forge.compat.capabilities.Capabilities;
 
 /**
  * Modern block entities seen by 1.12.2 code: the NeoForge fluid handler of the position ({@code Capabilities.FluidHandler.BLOCK}) answers Forge's
@@ -22,7 +22,7 @@ public final class ModernFluids1122 {
     public static net.minecraftforge.fluids.capability.IFluidHandler modern(BlockEntity be, EnumFacing side) {
         Level level = be.getLevel();
         if (level == null || be.isRemoved()) return null;
-        return level.getCapability(Capabilities.FluidHandler.BLOCK, be.getBlockPos(), side == null ? null : side.mcc$modern());
+        return org.kylepitcock.legacyconnector.forge.compat.capabilities.Capabilities.block(level, Capabilities.FluidHandler.BLOCK, be.getBlockPos(), side == null ? null : side.mcc$modern());
     }
 
     /** Whether the block entity has a fluid handler on some side (or sideless). */

@@ -8,8 +8,8 @@ import legacyconnector.v1_7_10.net.minecraft.item.Item;
 import legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntity;
 import legacyconnector.v1_7_10.net.minecraftforge.common.util.ForgeDirection;
 import net.minecraft.core.Direction;
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
+import org.kylepitcock.legacyconnector.forge.compat.capabilities.Capabilities;
+import org.kylepitcock.legacyconnector.forge.compat.capabilities.RegisterCapabilitiesEvent;
 import net.minecraftforge.energy.IEnergyStorage;
 
 /**

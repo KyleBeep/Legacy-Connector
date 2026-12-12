@@ -23,8 +23,8 @@ import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
+import org.kylepitcock.legacyconnector.forge.compat.capabilities.Capabilities;
+import org.kylepitcock.legacyconnector.forge.compat.capabilities.RegisterCapabilitiesEvent;
 import net.minecraftforge.client.extensions.common.IClientFluidTypeExtensions;
 import net.minecraftforge.common.ForgeMod;
 import net.minecraftforge.fluids.FluidStack;
@@ -260,7 +260,7 @@ public final class FluidBridge {
         if (container == null || container.getItem() == null || container.getItem() instanceof IFluidContainerItem) return null;
         var modern = container.mcc$modern();
         if (modern == null || modern.isEmpty()) return null;
-        return modern.copyWithCount(1).getCapability(Capabilities.FluidHandler.ITEM);
+        return org.kylepitcock.legacyconnector.forge.compat.capabilities.Capabilities.item(modern.copyWithCount(1), Capabilities.FluidHandler.ITEM);
     }
 
     /** The fluid a modern filled container holds (one tank), as a legacy stack, or null. */

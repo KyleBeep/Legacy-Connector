@@ -9,7 +9,7 @@ import legacyconnector.v1_12_2.net.minecraftforge.energy.CapabilityEnergy;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.neoforged.neoforge.capabilities.Capabilities;
+import org.kylepitcock.legacyconnector.forge.compat.capabilities.Capabilities;
 import net.minecraftforge.energy.IEnergyStorage;
 
 /**
@@ -34,9 +34,9 @@ public final class ModernEnergy1122 {
 
     private static boolean probe(BlockEntity be, Level level) {
         var pos = be.getBlockPos();
-        if (level.getCapability(Capabilities.EnergyStorage.BLOCK, pos, null) != null) return true;
+        if (org.kylepitcock.legacyconnector.forge.compat.capabilities.Capabilities.block(level, Capabilities.EnergyStorage.BLOCK, pos, null) != null) return true;
         for (Direction d : Direction.values()) {
-            if (level.getCapability(Capabilities.EnergyStorage.BLOCK, pos, d) != null) return true;
+            if (org.kylepitcock.legacyconnector.forge.compat.capabilities.Capabilities.block(level, Capabilities.EnergyStorage.BLOCK, pos, d) != null) return true;
         }
         return false;
     }
@@ -45,7 +45,7 @@ public final class ModernEnergy1122 {
     public static IEnergyStorage modern(BlockEntity be, EnumFacing side) {
         Level level = be.getLevel();
         if (level == null || be.isRemoved()) return null;
-        return level.getCapability(Capabilities.EnergyStorage.BLOCK, be.getBlockPos(), side == null ? null : side.mcc$modern());
+        return org.kylepitcock.legacyconnector.forge.compat.capabilities.Capabilities.block(level, Capabilities.EnergyStorage.BLOCK, be.getBlockPos(), side == null ? null : side.mcc$modern());
     }
 
     /** NeoForge energy as the Forge 1.12 interface (null when the block entity has none on that side). */

@@ -43,9 +43,9 @@ public final class ClientEvents1710 {
         bus.addListener(ClientEvents1710::onFov);
         bus.addListener(ClientEvents1710::onCameraAngles);
         bus.addListener(ClientEvents1710::onBlockOverlay);
-        bus.addListener((net.neoforged.neoforge.client.event.RenderFrameEvent.Pre e) -> frame++);
+        bus.addListener((org.kylepitcock.legacyconnector.forge.compat.event.TickEvents.RenderFrameEvent.Pre e) -> frame++);
         bus.addListener(ClientEvents1710::onHand);
-        bus.addListener(net.minecraftforge.eventbus.api.EventPriority.HIGH, (net.neoforged.neoforge.client.event.ClientTickEvent.Pre e) -> {
+        bus.addListener(net.minecraftforge.eventbus.api.EventPriority.HIGH, (org.kylepitcock.legacyconnector.forge.compat.event.TickEvents.ClientTickEvent.Pre e) -> {
             if (net.minecraft.client.Minecraft.getInstance().player != null && org.kylepitcock.legacyconnector.core.LegacyMods.hasFamily("1.7.10")) syncEquipped();
         });
         bus.addListener(ClientEvents1710::onItemInFrame);
