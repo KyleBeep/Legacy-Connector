@@ -127,17 +127,17 @@ public class Potion extends IForgeRegistryEntry.Impl<Potion> {
     /** One tick of a lasting effect, when {@link #isReady} says so (vanilla effects tick as their modern ones; a mod potion overrides this). */
     public void performEffect(legacyconnector.v1_12_2.net.minecraft.entity.EntityLivingBase entity, int amplifier) {
         var modern = mcc$modern();
-        if (modern != null && !(modern.value() instanceof org.kylepitcock.legacyconnector.v1_12_2.entity.Effects1122.LegacyEffect)
+        if (modern != null && !(modern instanceof org.kylepitcock.legacyconnector.v1_12_2.entity.Effects1122.LegacyEffect)
                 && entity != null && entity.mcc$entity instanceof net.minecraft.world.entity.LivingEntity l) {
-            modern.value().applyEffectTick(l, amplifier);
+            modern.applyEffectTick(l, amplifier);
         }
     }
 
     /** Whether {@link #performEffect} runs this tick (vanilla effects by their modern intervals; mod potions never unless they override this). */
     public boolean isReady(int duration, int amplifier) {
         var modern = mcc$modern();
-        if (modern != null && !(modern.value() instanceof org.kylepitcock.legacyconnector.v1_12_2.entity.Effects1122.LegacyEffect)) {
-            return modern.value().shouldApplyEffectTickThisTick(duration, amplifier);
+        if (modern != null && !(modern instanceof org.kylepitcock.legacyconnector.v1_12_2.entity.Effects1122.LegacyEffect)) {
+            return modern.isDurationEffectTick(duration, amplifier);
         }
         return false;
     }
@@ -146,9 +146,9 @@ public class Potion extends IForgeRegistryEntry.Impl<Potion> {
     public void affectEntity(legacyconnector.v1_12_2.net.minecraft.entity.Entity source, legacyconnector.v1_12_2.net.minecraft.entity.Entity indirectSource,
             legacyconnector.v1_12_2.net.minecraft.entity.EntityLivingBase entity, int amplifier, double health) {
         var modern = mcc$modern();
-        if (modern != null && !(modern.value() instanceof org.kylepitcock.legacyconnector.v1_12_2.entity.Effects1122.LegacyEffect)
+        if (modern != null && !(modern instanceof org.kylepitcock.legacyconnector.v1_12_2.entity.Effects1122.LegacyEffect)
                 && entity != null && entity.mcc$entity instanceof net.minecraft.world.entity.LivingEntity l) {
-            modern.value().applyInstantenousEffect(source == null ? null : source.mcc$entity, indirectSource == null ? null : indirectSource.mcc$entity, l, amplifier, health);
+            modern.applyInstantenousEffect(source == null ? null : source.mcc$entity, indirectSource == null ? null : indirectSource.mcc$entity, l, amplifier, health);
             return;
         }
         performEffect(entity, amplifier);

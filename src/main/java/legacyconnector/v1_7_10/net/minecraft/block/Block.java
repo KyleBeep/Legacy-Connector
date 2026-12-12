@@ -1219,7 +1219,7 @@ public class Block {
                 var access = world.mcc$level();
                 if (access != null) {
                     var pos = new net.minecraft.core.BlockPos(x, y, z);
-                    var shape = access.getBlockState(pos).getCollisionShape(access instanceof net.minecraft.world.level.BlockGetter g ? g : net.minecraft.world.level.EmptyBlockGetter.INSTANCE, pos);
+                    var shape = access.getBlockState(pos).getCollisionShape((Object) access instanceof net.minecraft.world.level.BlockGetter g ? g : net.minecraft.world.level.EmptyBlockGetter.INSTANCE, pos);
                     if (shape.isEmpty()) return null;
                     var box = shape.bounds();
                     return AxisAlignedBB.getBoundingBox(x + box.minX, y + box.minY, z + box.minZ, x + box.maxX, y + box.maxY, z + box.maxZ);

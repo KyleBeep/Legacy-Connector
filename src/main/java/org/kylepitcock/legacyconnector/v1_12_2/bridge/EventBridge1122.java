@@ -85,14 +85,14 @@ public final class EventBridge1122 {
             if (!(e.getEntity() instanceof net.minecraft.server.level.ServerPlayer sp) || sp.connection == null
                     || !(player(sp) instanceof legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayerMP mp)) return;
             post(new FMLNetworkEvent.ServerConnectionFromClientEvent(legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayerMP.mcc$get$connection(mp),
-                    legacyconnector.v1_12_2.net.minecraft.network.NetworkManager.mcc$of(sp.connection.getConnection())));
+                    legacyconnector.v1_12_2.net.minecraft.network.NetworkManager.mcc$of(sp.connection.connection)));
         });
         bus.addListener(net.minecraftforge.eventbus.api.EventPriority.LOW, (net.minecraftforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent e) -> {
             if (!wants(FMLNetworkEvent.ServerDisconnectionFromClientEvent.class)) return;
             if (!(e.getEntity() instanceof net.minecraft.server.level.ServerPlayer sp) || sp.connection == null
                     || !(player(sp) instanceof legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayerMP mp)) return;
             post(new FMLNetworkEvent.ServerDisconnectionFromClientEvent(legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayerMP.mcc$get$connection(mp),
-                    legacyconnector.v1_12_2.net.minecraft.network.NetworkManager.mcc$of(sp.connection.getConnection())));
+                    legacyconnector.v1_12_2.net.minecraft.network.NetworkManager.mcc$of(sp.connection.connection)));
         });
         bus.addListener((net.minecraftforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent e) -> {
             if (wants(PlayerEvent.PlayerLoggedInEvent.class) && player(e.getEntity()) != null) post(new PlayerEvent.PlayerLoggedInEvent(player(e.getEntity())));

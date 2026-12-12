@@ -86,7 +86,7 @@ public final class ForgeEvents1122 {
         });
         game.addListener((net.minecraftforge.event.entity.player.BonemealEvent e) -> {
             EntityPlayer p = player(e.getPlayer());
-            if (p == null || !(e.getLevel() instanceof net.minecraft.world.level.Level level)) return;
+            if (p == null || !((Object) e.getLevel() instanceof net.minecraft.world.level.Level level)) return;
             var event = new BonemealEvent(p, WorldBridge1122.wrap(level), BlockPos.mcc$of(e.getPos()), StatesBridge1122.toLegacy(e.getState()),
                     legacyconnector.v1_12_2.net.minecraft.util.EnumHand.MAIN_HAND, Stacks1122.view(e.getStack()));
             boolean canceled = post(event);

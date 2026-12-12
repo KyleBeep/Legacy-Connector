@@ -70,11 +70,11 @@ public class ForgeChunkManager {
 
     private static Store store(ServerLevel level) {
         return STORES.computeIfAbsent(level, l -> {
-            Store st = l.getDataStorage().computeIfAbsent(new net.minecraft.world.level.saveddata.SavedData.Factory<Store>(Store::new, (tag, reg) -> {
+            Store st = l.getDataStorage().computeIfAbsent(tag -> {
                 Store loaded = new Store();
                 loaded.loaded = tag.getList("tickets", 10);
                 return loaded;
-            }, null), STORE_NAME);
+            }, Store::new, STORE_NAME);
             st.owner = l;
             return st;
         });

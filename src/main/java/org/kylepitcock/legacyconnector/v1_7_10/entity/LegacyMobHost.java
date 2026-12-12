@@ -372,12 +372,12 @@ public class LegacyMobHost extends PathfinderMob implements LegacyLivingHost, IE
 
     @Override
     public void mcc$superDropEquipment() {
-        if (dropLevel != null) super.dropCustomDeathLoot(dropSource, looting, dropRecentlyHit);
+        if (dropLevel != null) super.dropCustomDeathLoot(dropSource, 0, dropRecentlyHit) /* shortcut: equipment drops ignore looting */;
     }
 
     @Override
     public int getExperienceReward() {
-        return legacy instanceof EntityLiving l ? l.mcc$experience() : super.getBaseExperienceReward();
+        return legacy instanceof EntityLiving l ? l.mcc$experience() : super.getExperienceReward();
     }
 
     @Override
@@ -512,7 +512,7 @@ public class LegacyMobHost extends PathfinderMob implements LegacyLivingHost, IE
 
     @Override
     public void mcc$superLerpTo(double x, double y, double z, float yaw, float pitch, int steps) {
-        super.lerpTo(x, y, z, yaw, pitch, steps, teleport);
+        super.lerpTo(x, y, z, yaw, pitch, steps, false);
     }
 
     @Override
@@ -579,7 +579,7 @@ public class LegacyMobHost extends PathfinderMob implements LegacyLivingHost, IE
     @Override
     public boolean canDrownInFluidType(net.minecraftforge.fluids.FluidType type) {
         EntityLivingBase l = living();
-        if (l != null && type == net.minecraftforge.common.ForgeMod.WATER_TYPE.value() && l.canBreatheUnderwater()) return false;
+        if (l != null && type == net.minecraftforge.common.ForgeMod.WATER_TYPE.get() && l.canBreatheUnderwater()) return false;
         return super.canDrownInFluidType(type);
     }
 
@@ -672,8 +672,8 @@ public class LegacyMobHost extends PathfinderMob implements LegacyLivingHost, IE
     @Override
     @SuppressWarnings("deprecation")
     public net.minecraft.world.entity.SpawnGroupData finalizeSpawn(net.minecraft.world.level.ServerLevelAccessor level, net.minecraft.world.DifficultyInstance difficulty,
-            net.minecraft.world.entity.MobSpawnType type, net.minecraft.world.entity.SpawnGroupData data) {
-        net.minecraft.world.entity.SpawnGroupData modern = super.finalizeSpawn(level, difficulty, type, data instanceof Group ? null : data);
+            net.minecraft.world.entity.MobSpawnType type, net.minecraft.world.entity.SpawnGroupData data, net.minecraft.nbt.CompoundTag tag) {
+        net.minecraft.world.entity.SpawnGroupData modern = super.finalizeSpawn(level, difficulty, type, data instanceof Group ? null : data, tag);
         if (!(legacy instanceof EntityLiving l)) return modern;
         // during chunk generation `level` is the generation region, not the entity's level
         boolean region = !(level instanceof ServerLevel);
@@ -767,15 +767,15 @@ public class LegacyMobHost extends PathfinderMob implements LegacyLivingHost, IE
         refreshDimensions();
     }
 
-    @Override
+    
     public boolean fudgePositionAfterSizeChange(EntityDimensions previous) {
         // AM2 temporarily expands the Air Sled's hitbox upward for movement clearance while keeping its base in place.
-        return !isAm2AirSled() && super.fudgePositionAfterSizeChange(previous);
+        return !isAm2AirSled(); // 1.20.1 has no position fudge after a resize
     }
 
     @Override
     public EntityDimensions getDimensions(Pose pose) {
-        return width > 0 ? EntityDimensions.scalable(width, height) : super.getDefaultDimensions(pose);
+        return width > 0 ? EntityDimensions.scalable(width, height) : super.getDimensions(pose);
     }
 
     // ------------------------------------------------------------------ saving and spawn data

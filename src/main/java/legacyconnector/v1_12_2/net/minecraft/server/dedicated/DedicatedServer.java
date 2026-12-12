@@ -22,7 +22,7 @@ public class DedicatedServer extends legacyconnector.v1_12_2.net.minecraft.serve
         if (mcc$settings == null) {
             var m = mcc$server();
             // the server directory is the empty path: as a File parent that would mean the file system root
-            java.io.File dir = m == null ? net.minecraftforge.fml.loading.FMLPaths.GAMEDIR.get().toFile() : m.getServerDirectory().toAbsolutePath().toFile();
+            java.io.File dir = m == null ? net.minecraftforge.fml.loading.FMLPaths.GAMEDIR.get().toFile() : m.getServerDirectory().getAbsoluteFile();
             mcc$settings = new PropertyManager(new java.io.File(dir, "server.properties"));
         }
         return mcc$settings;

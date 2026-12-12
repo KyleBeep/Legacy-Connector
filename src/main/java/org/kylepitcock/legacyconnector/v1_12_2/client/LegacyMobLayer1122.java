@@ -85,7 +85,7 @@ public class LegacyMobLayer1122<T extends LivingEntity, M extends EntityModel<T>
             if (name == null) continue;
             try {
                 var r = event.getRenderer((EntityType) type);
-                if (r instanceof LivingEntityRenderer living) living.addLayer(new LegacyMobLayer1122(living, name));
+                if ((Object) r instanceof LivingEntityRenderer living) living.addLayer(new LegacyMobLayer1122(living, name));
             } catch (RuntimeException | LinkageError e) {
                 // a renderer that is not a living one, or a type without a renderer
             }

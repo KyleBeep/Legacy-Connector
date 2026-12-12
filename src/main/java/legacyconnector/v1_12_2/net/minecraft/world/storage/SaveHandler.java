@@ -109,13 +109,13 @@ public class SaveHandler implements ISaveHandler, IPlayerFileData {
     public legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound readPlayerData(legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer player) {
         var storage = mcc$playerStorage();
         if (storage == null || player == null || !(player.mcc$modern() instanceof net.minecraft.world.entity.player.Player p)) return null;
-        return storage.load(p).map(legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound::new).orElse(null);
+        return java.util.Optional.ofNullable(storage.load(p)).map(legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound::new).orElse(null);
     }
 
     @Override
     public String[] getAvailablePlayerDat() {
         var storage = mcc$playerStorage();
-        File dir = storage == null ? new File(worldDirectory, "playerdata") : storage.getPlayerDir();
+        File dir = storage == null ? new File(worldDirectory, "playerdata") : storage.getPlayerDataFolder();
         String[] files = dir.list((d, n) -> n.endsWith(".dat"));
         if (files == null) return new String[0];
         for (int i = 0; i < files.length; i++) files[i] = files[i].substring(0, files[i].length() - 4);

@@ -134,7 +134,7 @@ public final class CommandBridge1710 {
     static ICommandSender sender(CommandSourceStack source) {
         if (source.getEntity() != null) {
             var view = EntityBridge.wrap(source.getEntity());
-            if (view instanceof ICommandSender s) return s;
+            if ((Object) view instanceof ICommandSender s) return s;
         }
         return MinecraftServer.mcc$wrap(source.getServer());
     }

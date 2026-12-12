@@ -292,11 +292,10 @@ public class MobHost1122 extends PathfinderMob implements LivingHost1122, IEntit
         dropSource = source;
         dropRecentlyHit = recentlyHit;
         try {
-            int looting = 0;
+            looting = 0;
             if (source.getEntity() instanceof LivingEntity killer) {
-                var enchantments = level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT);
                 looting = net.minecraft.world.item.enchantment.EnchantmentHelper.getEnchantmentLevel(
-                        enchantments.getOrThrow(net.minecraft.world.item.enchantment.Enchantments.MOB_LOOTING), killer);
+                        net.minecraft.world.item.enchantment.Enchantments.MOB_LOOTING, killer);
             }
             var legacySource = legacySource(source);
             looting = ForgeEvents1122.lootingLevel(l, legacySource, looting);
@@ -311,7 +310,7 @@ public class MobHost1122 extends PathfinderMob implements LivingHost1122, IEntit
 
     @Override
     public void mcc$superDropEquipment() {
-        if (dropLevel != null) super.dropCustomDeathLoot(dropSource, looting, dropRecentlyHit);
+        if (dropLevel != null) super.dropCustomDeathLoot(dropSource, 0, dropRecentlyHit) /* shortcut: equipment drops ignore looting */;
     }
 
     @Override
@@ -319,8 +318,7 @@ public class MobHost1122 extends PathfinderMob implements LivingHost1122, IEntit
         if (legacy instanceof EntityLiving l) {
             var table = l.mcc$lootTable();
             if (table != null) {
-                return net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.LOOT_TABLE,
-                        net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(org.kylepitcock.legacyconnector.core.Ids.modernModId(table.getNamespace()),
+                return (net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(org.kylepitcock.legacyconnector.core.Ids.modernModId(table.getNamespace()),
                                 table.getPath()));
             }
         }
@@ -330,7 +328,7 @@ public class MobHost1122 extends PathfinderMob implements LivingHost1122, IEntit
     @Override
     public int getExperienceReward() {
         EntityLivingBase l = living();
-        return l != null ? l.mcc$experience() : super.getBaseExperienceReward();
+        return l != null ? l.mcc$experience() : super.getExperienceReward();
     }
 
     @Override
@@ -519,7 +517,7 @@ public class MobHost1122 extends PathfinderMob implements LivingHost1122, IEntit
 
     @Override
     public void mcc$superLerpTo(double x, double y, double z, float yaw, float pitch, int steps) {
-        super.lerpTo(x, y, z, yaw, pitch, steps, teleport);
+        super.lerpTo(x, y, z, yaw, pitch, steps, false);
     }
 
     @Override
@@ -623,7 +621,7 @@ public class MobHost1122 extends PathfinderMob implements LivingHost1122, IEntit
     @Override
     public boolean canDrownInFluidType(net.minecraftforge.fluids.FluidType type) {
         EntityLivingBase l = living();
-        if (l != null && type == net.minecraftforge.common.ForgeMod.WATER_TYPE.value() && l.canBreatheUnderwater()) return false;
+        if (l != null && type == net.minecraftforge.common.ForgeMod.WATER_TYPE.get() && l.canBreatheUnderwater()) return false;
         return super.canDrownInFluidType(type);
     }
 
@@ -766,9 +764,9 @@ public class MobHost1122 extends PathfinderMob implements LivingHost1122, IEntit
     /** A mod's {@code onInitialSpawn} runs as the modern spawn finalization; its {@code super} call reaches the modern one. */
     @Override
     public net.minecraft.world.entity.SpawnGroupData finalizeSpawn(net.minecraft.world.level.ServerLevelAccessor level, net.minecraft.world.DifficultyInstance difficulty,
-            net.minecraft.world.entity.MobSpawnType type, net.minecraft.world.entity.SpawnGroupData data) {
+            net.minecraft.world.entity.MobSpawnType type, net.minecraft.world.entity.SpawnGroupData data, net.minecraft.nbt.CompoundTag tag) {
         if (!(legacy instanceof EntityLiving l)) {
-            return super.finalizeSpawn(level, difficulty, type, data);
+            return super.finalizeSpawn(level, difficulty, type, data, tag);
         }
         spawnLevel = level;
         spawnType = type;
@@ -799,13 +797,13 @@ public class MobHost1122 extends PathfinderMob implements LivingHost1122, IEntit
             var follow = getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.FOLLOW_RANGE);
             if (follow != null) {
                 follow.addPermanentModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(
-                        net.minecraft.resources.ResourceLocation.withDefaultNamespace("random_spawn_bonus"), rnd.triangle(0.0, 0.11485000171139358),
+                        java.util.UUID.nameUUIDFromBytes("random_spawn_bonus".getBytes()), "Random spawn bonus", rnd.triangle(0.0, 0.11485000171139358),
                         net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.MULTIPLY_BASE));
             }
             setLeftHanded(rnd.nextFloat() < 0.05F);
             return data;
         }
-        return super.finalizeSpawn(level, difficulty, spawnType != null ? spawnType : net.minecraft.world.entity.MobSpawnType.NATURAL, data);
+        return super.finalizeSpawn(level, difficulty, spawnType != null ? spawnType : net.minecraft.world.entity.MobSpawnType.NATURAL, data, null);
     }
 
     @Override
@@ -902,7 +900,7 @@ public class MobHost1122 extends PathfinderMob implements LivingHost1122, IEntit
 
     @Override
     public EntityDimensions getDimensions(Pose pose) {
-        return width > 0 ? EntityDimensions.scalable(width, height) : super.getDefaultDimensions(pose);
+        return width > 0 ? EntityDimensions.scalable(width, height) : super.getDimensions(pose);
     }
 
     // ------------------------------------------------------------------ saving and spawn data

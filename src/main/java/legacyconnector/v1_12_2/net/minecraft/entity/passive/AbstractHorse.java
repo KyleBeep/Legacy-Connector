@@ -75,8 +75,8 @@ public abstract class AbstractHorse extends EntityAnimal implements legacyconnec
                 // a vanilla horse: start from its saddle and armor
                 if (h.isSaddled()) horseChest.setInventorySlotContents(0, new legacyconnector.v1_12_2.net.minecraft.item.ItemStack(
                         legacyconnector.v1_12_2.net.minecraft.init.Items.SADDLE));
-                if (horseChest.getSizeInventory() > 1 && !h.getBodyArmorItem().isEmpty()) {
-                    horseChest.setInventorySlotContents(1, org.kylepitcock.legacyconnector.v1_12_2.bridge.Stacks1122.fromModern(h.getBodyArmorItem()));
+                if (horseChest.getSizeInventory() > 1 && !h.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST).isEmpty()) {
+                    horseChest.setInventorySlotContents(1, org.kylepitcock.legacyconnector.v1_12_2.bridge.Stacks1122.fromModern(h.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST)));
                 }
             }
         }
@@ -337,7 +337,7 @@ public abstract class AbstractHorse extends EntityAnimal implements legacyconnec
     public void setHorseSaddled(boolean saddled) {
         var h = mcc$horse();
         if (h != null) {
-            if (saddled && !h.isSaddled()) h.equipSaddle(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.SADDLE), null);
+            if (saddled && !h.isSaddled()) h.equipSaddle(null);
             return;
         }
         setHorseWatchableBoolean(4, saddled);

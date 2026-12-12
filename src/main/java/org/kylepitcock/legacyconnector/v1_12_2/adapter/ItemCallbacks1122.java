@@ -177,7 +177,7 @@ final class ItemCallbacks1122 {
             if (r == null) return InteractionResultHolder.pass(held);
             net.minecraft.world.item.ItemStack out = held;
             // the held stack handed back stays the modern stack in the hand (its changes written to it), not a converted copy of it
-            if (r.getResult() instanceof ItemStack s) out = s == p.getHeldItem(hand(hand)) ? player.getItemInHand(hand) : Stacks1122.toModernLive(s);
+            if ((Object) r.getResult() instanceof ItemStack s) out = s == p.getHeldItem(hand(hand)) ? player.getItemInHand(hand) : Stacks1122.toModernLive(s);
             if (player.isCreative() && !snapshot.isEmpty()) {
                 Stacks1122.flushViews();
                 org.kylepitcock.legacyconnector.v1_12_2.entity.LiveStacks1122.flushAll();

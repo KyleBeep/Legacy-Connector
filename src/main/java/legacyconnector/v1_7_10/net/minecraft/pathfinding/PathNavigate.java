@@ -82,7 +82,7 @@ public class PathNavigate {
      */
     public boolean tryMoveToXYZ(double x, double y, double z, double speed) {
         PathNavigation n = nav();
-        return n != null && n.moveTo(x, y, z, 0, speed);
+        return n != null && n.moveTo(x, y, z, speed);
     }
 
     public PathEntity getPathToEntityLiving(Entity target) {

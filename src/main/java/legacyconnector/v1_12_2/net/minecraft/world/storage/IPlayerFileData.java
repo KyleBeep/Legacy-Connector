@@ -39,7 +39,7 @@ public interface IPlayerFileData {
                 dir.mkdirs();
                 var tag = p.saveWithoutId(new net.minecraft.nbt.CompoundTag());
                 java.io.File tmp = java.io.File.createTempFile(p.getStringUUID() + "-", ".dat", dir);
-                net.minecraft.nbt.NbtIo.writeCompressed(tag, tmp);
+                net.minecraft.nbt.NbtIo.writeCompressed(tag, tmp.toFile());
                 java.io.File target = new java.io.File(dir, p.getStringUUID() + ".dat");
                 java.io.File old = new java.io.File(dir, p.getStringUUID() + ".dat_old");
                 net.minecraft.Util.safeReplaceFile(target.toPath(), tmp.toPath(), old.toPath());

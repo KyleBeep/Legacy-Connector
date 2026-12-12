@@ -133,7 +133,7 @@ public final class NetworkBridge1122 {
 
         /** The message as a modern packet (server to client). */
         public net.minecraft.network.protocol.Packet<?> packet(IMessage message) {
-            return new net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket(encode(message));
+            return org.kylepitcock.legacyconnector.forge.compat.network.Payloads.CHANNEL.toVanillaPacket(encode(message), net.minecraftforge.network.NetworkDirection.PLAY_TO_CLIENT);
         }
 
         public void sendToAllAround(IMessage message, int dimension, double x, double y, double z, double range) {

@@ -310,7 +310,7 @@ public class LegacyBlockAdapter extends net.minecraft.world.level.block.Block {
         if (familyBase != this) throw new IllegalStateException(this + " is itself a flattened member");
         PENDING.set(new MemberSpec(this, metas.clone(), key, metas.length > 1 ? new LegacyMetaProperty(metas) : null));
         try {
-            BlockBehaviour.Properties p = BlockBehaviour.Properties.ofFullCopy(this);
+            BlockBehaviour.Properties p = BlockBehaviour.Properties.copy(this);
             return this instanceof LegacyEntityBlockAdapter ? new LegacyEntityBlockAdapter(legacy, p) : new LegacyBlockAdapter(legacy, p);
         } finally {
             PENDING.remove();
@@ -612,7 +612,7 @@ public class LegacyBlockAdapter extends net.minecraft.world.level.block.Block {
     @Override
     public void neighborChanged(BlockState state, Level level, BlockPos pos, net.minecraft.world.level.block.Block neighbor, BlockPos from, boolean moving) {
         // what a legacy tile offers per side (canConnectEnergy, accessible slots, ...) can depend on its neighbours: let cached capabilities (Create, pipes) re-ask
-        if (!level.isClientSide && state.hasBlockEntity()) level.invalidateCapabilities(pos);
+        // Forge 1.20.1 block entities invalidate their own capabilities
         try {
             legacy.onNeighborBlockChange(world(level), pos.getX(), pos.getY(), pos.getZ(), BlockBridge.legacyBlock(neighbor.defaultBlockState()));
         } catch (RuntimeException | LinkageError e) {
@@ -672,9 +672,9 @@ public class LegacyBlockAdapter extends net.minecraft.world.level.block.Block {
     }
 
     @Override
-    public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
+    public void playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
         legacy.onBlockHarvested(world(level), pos.getX(), pos.getY(), pos.getZ(), meta(state), player(player));
-        return super.playerWillDestroy(level, pos, state, player);
+        super.playerWillDestroy(level, pos, state, player);
     }
 
     @Override
@@ -821,7 +821,7 @@ public class LegacyBlockAdapter extends net.minecraft.world.level.block.Block {
         }
 
         private BlockGetter chunk(BlockPos pos) {
-            return level.getChunkSource().getChunkForLighting(pos.getX() >> 4, pos.getZ() >> 4) instanceof BlockGetter c ? c : null;
+            return (Object) level.getChunkSource().getChunkForLighting(pos.getX() >> 4, pos.getZ() >> 4) instanceof BlockGetter c ? c : null;
         }
 
         @Override
@@ -862,9 +862,9 @@ public class LegacyBlockAdapter extends net.minecraft.world.level.block.Block {
         return dynamicLight;
     }
 
-    @Override
+    
     public boolean hasDynamicLightEmission(BlockState state) {
-        return dynamicLight || super.hasDynamicLightEmission(state);
+        return dynamicLight;
     }
 
     @Override
@@ -1221,7 +1221,7 @@ public class LegacyBlockAdapter extends net.minecraft.world.level.block.Block {
         }
         try {
             World world = World.mcc$wrap(level);
-            var center = explosion.center();
+            var center = explosion.getPosition();
             legacy.onBlockExploded(world, pos.getX(), pos.getY(), pos.getZ(),
                     new legacyconnector.v1_7_10.net.minecraft.world.Explosion(world, null, center.x, center.y, center.z, 4.0F));
         } catch (RuntimeException | LinkageError e) {
@@ -1282,8 +1282,8 @@ public class LegacyBlockAdapter extends net.minecraft.world.level.block.Block {
         boolean silk = false;
         if (tool != null && !tool.isEmpty()) {
             var enchants = level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
-            fortune = EnchantmentHelper.getItemEnchantmentLevel(enchants.getOrThrow(Enchantments.BLOCK_FORTUNE), tool);
-            silk = EnchantmentHelper.getItemEnchantmentLevel(enchants.getOrThrow(Enchantments.SILK_TOUCH), tool) > 0;
+            fortune = EnchantmentHelper.getItemEnchantmentLevel(Enchantments.BLOCK_FORTUNE, tool);
+            silk = EnchantmentHelper.getItemEnchantmentLevel(Enchantments.SILK_TOUCH, tool) > 0;
         }
         World w = world(level);
         int meta = meta(state);

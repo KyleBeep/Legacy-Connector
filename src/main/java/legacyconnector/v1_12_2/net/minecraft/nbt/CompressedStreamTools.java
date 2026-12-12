@@ -17,7 +17,7 @@ import net.minecraft.nbt.NbtIo;
 /** NBT file/stream IO (the format did not change between 1.12.2 and 1.21). */
 public class CompressedStreamTools {
     public static NBTTagCompound readCompressed(InputStream in) throws IOException {
-        return new NBTTagCompound(NbtIo.readCompressed(in, NbtAccounter.UNLIMITED));
+        return new NBTTagCompound(NbtIo.readCompressed(in));
     }
 
     public static void writeCompressed(NBTTagCompound tag, OutputStream out) throws IOException {
@@ -63,7 +63,7 @@ public class CompressedStreamTools {
         if (id == 0) return new NBTTagEnd();
         in.readUTF();
         net.minecraft.nbt.NbtAccounter accounter = tracker == null ? NbtAccounter.UNLIMITED : tracker.mcc$accounter();
-        return NBTBase.mcc$wrap(net.minecraft.nbt.TagTypes.getType(id).load(in, accounter), null);
+        return NBTBase.mcc$wrap(net.minecraft.nbt.TagTypes.getType(id).load(in, 0, accounter), null);
     }
 
     public static void write(NBTTagCompound tag, File file) throws IOException {

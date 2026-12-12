@@ -1262,11 +1262,11 @@ public class World implements IBlockAccess {
     }
 
     public boolean isBlockIndirectlyGettingPowered(int x, int y, int z) {
-        return lvl() instanceof SignalGetter s && s.hasNeighborSignal(pos(x, y, z));
+        return (Object) lvl() instanceof SignalGetter s && s.hasNeighborSignal(pos(x, y, z));
     }
 
     public int getStrongestIndirectPower(int x, int y, int z) {
-        return lvl() instanceof SignalGetter s ? s.getBestNeighborSignal(pos(x, y, z)) : 0;
+        return (Object) lvl() instanceof SignalGetter s ? s.getBestNeighborSignal(pos(x, y, z)) : 0;
     }
 
     public boolean getIndirectPowerOutput(int x, int y, int z, int side) {
@@ -1274,11 +1274,11 @@ public class World implements IBlockAccess {
     }
 
     public int getIndirectPowerLevelTo(int x, int y, int z, int side) {
-        return lvl() instanceof SignalGetter s ? s.getSignal(pos(x, y, z), Direction.from3DDataValue(side)) : 0;
+        return (Object) lvl() instanceof SignalGetter s ? s.getSignal(pos(x, y, z), Direction.from3DDataValue(side)) : 0;
     }
 
     public int getBlockPowerInput(int x, int y, int z) {
-        return lvl() instanceof SignalGetter s ? s.getDirectSignalTo(pos(x, y, z)) : 0;
+        return (Object) lvl() instanceof SignalGetter s ? s.getDirectSignalTo(pos(x, y, z)) : 0;
     }
 
     @Override

@@ -306,7 +306,7 @@ public class Legacy1122BlockEntity extends net.minecraft.world.level.block.entit
                     CompoundTag tag = new CompoundTag();
                     tag.putInt("mcc$type", packet.getTileEntityType());
                     if (packet.getNbtCompound() != null) tag.put("mcc$packet", packet.getNbtCompound().mcc$modern().copy());
-                    return net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket.create(this, (be, reg) -> tag);
+                    return net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket.create(this, be -> tag);
                 }
             } catch (RuntimeException | LinkageError e) {
                 LOG.warn("Legacy tile entity {} failed to build its update packet: {}", te.getClass().getName(), e.toString());
@@ -321,7 +321,7 @@ public class Legacy1122BlockEntity extends net.minecraft.world.level.block.entit
     public void onDataPacket(net.minecraft.network.Connection net, net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket pkt) {
         CompoundTag tag = pkt.getTag();
         if (!tag.contains("mcc$type")) {
-            super.onDataPacket(net, pkt, registries);
+            super.onDataPacket(net, pkt);
             return;
         }
         TileEntity te = legacy();

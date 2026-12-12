@@ -65,7 +65,7 @@ public class SaveHandler implements ISaveHandler, IPlayerFileData {
             File dir = mcc$playerDir();
             CompoundTag tag = modern.saveWithoutId(new CompoundTag());
             Path tmp = Files.createTempFile(dir.toPath(), modern.getStringUUID() + "-", ".dat");
-            net.minecraft.nbt.NbtIo.writeCompressed(tag, tmp);
+            net.minecraft.nbt.NbtIo.writeCompressed(tag, tmp.toFile());
             net.minecraft.Util.safeReplaceFile(dir.toPath().resolve(modern.getStringUUID() + ".dat"), tmp,
                     dir.toPath().resolve(modern.getStringUUID() + ".dat_old"));
             net.minecraftforge.event.ForgeEventFactory.firePlayerSavingEvent(modern, dir, modern.getStringUUID());

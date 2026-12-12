@@ -24,7 +24,7 @@ public class BlockJukebox extends BlockContainer {
     public void func_149925_e(World world, int x, int y, int z) {
         var level = VanillaOps.server(world);
         if (level != null && level.getBlockEntity(VanillaOps.pos(x, y, z)) instanceof net.minecraft.world.level.block.entity.JukeboxBlockEntity jukebox) {
-            jukebox.popOutTheItem();
+            jukebox.popOutRecord();
         }
     }
 
@@ -35,7 +35,7 @@ public class BlockJukebox extends BlockContainer {
         if (level == null) return;
         if (level.getBlockEntity(VanillaOps.pos(x, y, z)) instanceof net.minecraft.world.level.block.entity.JukeboxBlockEntity jukebox) {
             var copy = record.mcc$modern().copyWithCount(1);
-            jukebox.setTheItem(copy);
+            jukebox.setItem(0, copy);
         }
     }
 
@@ -56,7 +56,7 @@ public class BlockJukebox extends BlockContainer {
         /** The record in the jukebox (null when empty). */
         public ItemStack func_145856_a() {
             if (mcc$jukebox != null) {
-                var stack = mcc$jukebox.getTheItem();
+                var stack = mcc$jukebox.getItem(0);
                 return stack.isEmpty() ? null : ItemStack.mcc$wrap(stack);
             }
             return record;
@@ -65,7 +65,7 @@ public class BlockJukebox extends BlockContainer {
         /** Puts a record in (null empties it). */
         public void func_145857_a(ItemStack stack) {
             if (mcc$jukebox != null) {
-                mcc$jukebox.setTheItem(stack == null ? net.minecraft.world.item.ItemStack.EMPTY : ItemStack.mcc$toModern(stack));
+                mcc$jukebox.setItem(0, stack == null ? net.minecraft.world.item.ItemStack.EMPTY : ItemStack.mcc$toModern(stack));
                 mcc$jukebox.setChanged();
             } else {
                 record = stack;
@@ -83,7 +83,7 @@ public class BlockJukebox extends BlockContainer {
     public int getComparatorInputOverride(World world, int x, int y, int z, int side) {
         var level = VanillaOps.live(world);
         if (level != null && level.getBlockEntity(VanillaOps.pos(x, y, z)) instanceof net.minecraft.world.level.block.entity.JukeboxBlockEntity jukebox) {
-            return jukebox.getComparatorOutput();
+            return (jukebox.getItem(0).getItem() instanceof net.minecraft.world.item.RecordItem record ? record.getAnalogOutput() : 0);
         }
         return 0;
     }

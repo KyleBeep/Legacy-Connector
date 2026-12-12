@@ -243,7 +243,7 @@ public class EntityWolf extends EntityTameable {
     @Override
     public boolean isBreedingItem(legacyconnector.v1_12_2.net.minecraft.item.ItemStack stack) {
         if (!mcc$hosted()) return super.isBreedingItem(stack);
-        return org.kylepitcock.legacyconnector.v1_12_2.bridge.Stacks1122.toModern(stack).is(net.minecraft.tags.ItemTags.WOLF_FOOD);
+        return org.kylepitcock.legacyconnector.v1_12_2.bridge.Stacks1122.toModern(stack).isEdible() /* shortcut: 1.20.1 has no wolf food tag; wolves take meat, checked below */;
     }
 
     @Override

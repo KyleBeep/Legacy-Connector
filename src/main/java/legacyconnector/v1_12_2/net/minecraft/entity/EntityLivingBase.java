@@ -1382,14 +1382,14 @@ public abstract class EntityLivingBase extends Entity {
     public boolean isPotionActive(Potion potion) {
         var l = mcc$living();
         var holder = potion == null ? null : potion.mcc$modern();
-        return l != null && holder != null && l.hasEffect(holder.value());
+        return l != null && holder != null && l.hasEffect(holder);
     }
 
     public PotionEffect getActivePotionEffect(Potion potion) {
         var l = mcc$living();
         var holder = potion == null ? null : potion.mcc$modern();
         if (l == null || holder == null) return null;
-        var e = l.getEffect(holder.value());
+        var e = l.getEffect(holder);
         return e == null ? null : PotionEffect.mcc$fromModern(e);
     }
 
@@ -1402,7 +1402,7 @@ public abstract class EntityLivingBase extends Entity {
     public void removePotionEffect(Potion potion) {
         var l = mcc$living();
         var holder = potion == null ? null : potion.mcc$modern();
-        if (l != null && holder != null) l.removeEffect(holder.value());
+        if (l != null && holder != null) l.removeEffect(holder);
     }
 
     public java.util.Collection<PotionEffect> getActivePotionEffects() {

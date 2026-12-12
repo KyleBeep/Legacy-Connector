@@ -374,7 +374,7 @@ public abstract class EntityLiving extends EntityLivingBase {
 
     public boolean allowLeashing() {
         Mob m = mcc$mob();
-        return m != null && m.canBeLeashed();
+        return m != null && m.canBeLeashed(null);
     }
 
     public boolean getLeashed() {

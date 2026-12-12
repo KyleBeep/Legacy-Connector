@@ -51,8 +51,7 @@ public class MapStorage {
         if (cached != null || storage == null) return cached;
         Adapter adapter;
         try {
-            adapter = storage.get(new SavedData.Factory<>(() -> new Adapter(create(clazz, dataIdentifier)),
-                    (tag, registries) -> Adapter.load(create(clazz, dataIdentifier), tag), null), file(dataIdentifier));
+            adapter = storage.get(tag -> Adapter.load(create(clazz, dataIdentifier), tag), file(dataIdentifier));
         } catch (RuntimeException e) {
             org.slf4j.LoggerFactory.getLogger("LegacyConnector/SavedData").warn("Cannot load legacy saved data {}: {}", dataIdentifier, e.toString());
             return null;

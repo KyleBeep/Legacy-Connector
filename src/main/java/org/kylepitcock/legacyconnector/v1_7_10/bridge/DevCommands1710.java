@@ -292,7 +292,7 @@ public final class DevCommands1710 {
         var to = from.add(player.getLookAngle().scale(10.0));
         var entityHit = net.minecraft.world.entity.projectile.ProjectileUtil.getEntityHitResult(player.level(), player, from, to,
                 player.getBoundingBox().expandTowards(player.getLookAngle().scale(10.0)).inflate(1.0), e -> !e.isSpectator());
-        if (entityHit instanceof EntityHitResult eh) {
+        if ((Object) entityHit instanceof EntityHitResult eh) {
             var e = eh.getEntity();
             var view = EntityBridge.wrap(e);
             source.sendSuccess(() -> Component.literal("Entity " + BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()) + " legacy class " + view.getClass().getName()

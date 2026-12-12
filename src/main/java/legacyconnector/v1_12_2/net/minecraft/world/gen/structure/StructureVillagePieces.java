@@ -162,13 +162,13 @@ public class StructureVillagePieces {
                 var entity = type.create(level);
                 if (entity == null) continue;
                 entity.moveTo(j + 0.5D, k, l + 0.5D, 0.0F, 0.0F);
-                if (entity instanceof net.minecraft.world.entity.Mob mob) mob.setPersistenceRequired();
+                if ((Object) entity instanceof net.minecraft.world.entity.Mob mob) mob.setPersistenceRequired();
                 var forge = this.chooseForgeProfession(i, null);
                 if (forge != null && forge.mcc$modern() != null && entity instanceof net.minecraft.world.entity.npc.Villager villager) {
                     villager.setVillagerData(villager.getVillagerData().setProfession(forge.mcc$modern()));
                 }
-                if (access instanceof net.minecraft.world.level.ServerLevelAccessor server && entity instanceof net.minecraft.world.entity.Mob mob) {
-                    mob.finalizeSpawn(server, server.getCurrentDifficultyAt(entity.blockPosition()), net.minecraft.world.entity.MobSpawnType.STRUCTURE, null);
+                if (access instanceof net.minecraft.world.level.ServerLevelAccessor server && (Object) entity instanceof net.minecraft.world.entity.Mob mob) {
+                    mob.finalizeSpawn(server, server.getCurrentDifficultyAt(entity.blockPosition()), net.minecraft.world.entity.MobSpawnType.STRUCTURE, null, null);
                 }
                 access.addFreshEntity(entity);
             }

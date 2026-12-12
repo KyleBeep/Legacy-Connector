@@ -28,7 +28,7 @@ public class TileEntitySkull extends TileEntity {
         }
         if (state.hasProperty(net.minecraft.world.level.block.SkullBlock.ROTATION)) skullRotation = state.getValue(net.minecraft.world.level.block.SkullBlock.ROTATION);
         var owner = be.getOwnerProfile();
-        field_152110_j = skullType == 3 && owner != null ? owner.gameProfile() : null;
+        field_152110_j = skullType == 3 && owner != null ? owner : null;
     }
 
     /** {@code func_152107_a}: sets the head type (and forgets the player profile). */

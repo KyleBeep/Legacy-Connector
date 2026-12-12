@@ -241,14 +241,14 @@ public final class Vanilla1122 {
             if (modern instanceof net.minecraft.world.item.ShovelItem) return new VanillaSpade(m);
             if (modern instanceof net.minecraft.world.item.HoeItem) return new VanillaHoe(m);
         }
-        if (modern instanceof net.minecraft.world.item.ArmorItem armor && armor.getType() != net.minecraft.world.item.ArmorItem.Type.BODY) {
+        if (modern instanceof net.minecraft.world.item.ArmorItem armor) {
             // vanilla armor as ItemArmor with its 1.12 material (EpicFight reads the damage reduction of each piece)
             var mat = armor.getMaterial();
             legacyconnector.v1_12_2.net.minecraft.item.ItemArmor.ArmorMaterial m =
-                    mat.is(net.minecraft.world.item.ArmorMaterials.LEATHER) ? legacyconnector.v1_12_2.net.minecraft.item.ItemArmor.ArmorMaterial.LEATHER
-                    : mat.is(net.minecraft.world.item.ArmorMaterials.CHAIN) ? legacyconnector.v1_12_2.net.minecraft.item.ItemArmor.ArmorMaterial.CHAIN
-                    : mat.is(net.minecraft.world.item.ArmorMaterials.IRON) ? legacyconnector.v1_12_2.net.minecraft.item.ItemArmor.ArmorMaterial.IRON
-                    : mat.is(net.minecraft.world.item.ArmorMaterials.GOLD) ? legacyconnector.v1_12_2.net.minecraft.item.ItemArmor.ArmorMaterial.GOLD
+                    mat == net.minecraft.world.item.ArmorMaterials.LEATHER ? legacyconnector.v1_12_2.net.minecraft.item.ItemArmor.ArmorMaterial.LEATHER
+                    : mat == net.minecraft.world.item.ArmorMaterials.CHAIN ? legacyconnector.v1_12_2.net.minecraft.item.ItemArmor.ArmorMaterial.CHAIN
+                    : mat == net.minecraft.world.item.ArmorMaterials.IRON ? legacyconnector.v1_12_2.net.minecraft.item.ItemArmor.ArmorMaterial.IRON
+                    : mat == net.minecraft.world.item.ArmorMaterials.GOLD ? legacyconnector.v1_12_2.net.minecraft.item.ItemArmor.ArmorMaterial.GOLD
                     : legacyconnector.v1_12_2.net.minecraft.item.ItemArmor.ArmorMaterial.DIAMOND; // diamond, netherite, turtle
             var slot = switch (armor.getType()) {
                 case HELMET -> legacyconnector.v1_12_2.net.minecraft.inventory.EntityEquipmentSlot.HEAD;
@@ -399,25 +399,25 @@ public final class Vanilla1122 {
         @Override
         public int getLiquidColor() {
             var modern = mcc$modern();
-            return modern == null ? 0 : modern.value().getColor();
+            return modern == null ? 0 : modern.getColor();
         }
 
         @Override
         public boolean isBadEffect() {
             var modern = mcc$modern();
-            return modern != null && modern.value().getCategory() == net.minecraft.world.effect.MobEffectCategory.HARMFUL;
+            return modern != null && modern.getCategory() == net.minecraft.world.effect.MobEffectCategory.HARMFUL;
         }
 
         @Override
         public boolean isBeneficial() {
             var modern = mcc$modern();
-            return modern != null && modern.value().isBeneficial();
+            return modern != null && modern.isBeneficial();
         }
 
         @Override
         public boolean isInstant() {
             var modern = mcc$modern();
-            return modern != null && modern.value().isInstantenous();
+            return modern != null && modern.isInstantenous();
         }
     }
 
@@ -1025,7 +1025,7 @@ public final class Vanilla1122 {
 
         @Override
         public ResourceLocation mcc$namedEntity() {
-            return net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(egg.getType(new net.minecraft.world.item.ItemStack(egg)));
+            return net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(egg.getType(null));
         }
     }
 

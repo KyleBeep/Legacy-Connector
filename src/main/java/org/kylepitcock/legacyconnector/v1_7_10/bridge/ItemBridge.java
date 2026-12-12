@@ -956,7 +956,7 @@ public final class ItemBridge {
         } else if (modern instanceof net.minecraft.world.item.ArmorItem) {
             // modern armor (netherite, other mods' suits) is an ItemArmor to legacy code: `instanceof ItemArmor` checks (HBM's armor table) pass
             wrapper = new legacyconnector.v1_7_10.net.minecraft.item.ItemArmor(new VanillaInfo(name, -1, modern));
-        } else if (modernTool(modern, name) instanceof Item tool) {
+        } else if ((Object) modernTool(modern, name) instanceof Item tool) {
             wrapper = tool;
         } else {
             wrapper = new Item(new VanillaInfo(name, -1, modern));

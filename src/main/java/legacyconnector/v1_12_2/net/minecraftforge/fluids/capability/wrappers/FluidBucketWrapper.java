@@ -38,8 +38,8 @@ public class FluidBucketWrapper implements IFluidHandlerItem, ICapabilityProvide
         if (container.getItem() instanceof legacyconnector.v1_12_2.net.minecraftforge.fluids.UniversalBucket universal) return universal.getFluid(container);
         var modern = org.kylepitcock.legacyconnector.v1_12_2.bridge.Stacks1122.toModern(container);
         if (modern.getItem() instanceof net.minecraft.world.item.BucketItem bucket) {
-            Fluid fluid = BlockWrapper.mcc$legacy(bucket.content);
-            if (fluid != null && bucket.content != net.minecraft.world.level.material.Fluids.EMPTY) return new FluidStack(fluid, Fluid.BUCKET_VOLUME);
+            Fluid fluid = BlockWrapper.mcc$legacy(bucket.getFluid());
+            if (fluid != null && bucket.getFluid() != net.minecraft.world.level.material.Fluids.EMPTY) return new FluidStack(fluid, Fluid.BUCKET_VOLUME);
         }
         if (modern.is(net.minecraft.world.item.Items.MILK_BUCKET)) {
             Fluid milk = FluidRegistry.getFluid("milk");

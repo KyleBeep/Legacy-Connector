@@ -501,7 +501,7 @@ public class LegacyBlockEntity extends BlockEntity implements org.kylepitcock.le
     @Override
     public Packet<ClientGamePacketListener> getUpdatePacket() {
         CompoundTag tag = descriptionTag();
-        return tag == null ? null : ClientboundBlockEntityDataPacket.create(this, (be, reg) -> tag);
+        return tag == null ? null : ClientboundBlockEntityDataPacket.create(this, be -> tag);
     }
 
     @Override

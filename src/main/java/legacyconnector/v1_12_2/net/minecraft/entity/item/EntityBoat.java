@@ -75,7 +75,7 @@ public class EntityBoat extends Entity {
 
     /** Applies the paddling input of the controlling passenger (the modern boat's controls). */
     protected void controlBoat() {
-        if (mcc$invoke(MCC$CONTROL) || !mcc$hosted() || !(mcc$entity.getControllingPassenger() instanceof net.minecraft.world.entity.LivingEntity rider)) return;
+        if (mcc$invoke(MCC$CONTROL) || !mcc$hosted() || !((Object) mcc$entity.getControllingPassenger() instanceof net.minecraft.world.entity.LivingEntity rider)) return;
         boolean forward = rider.zza > 0.1F;
         boolean back = rider.zza < -0.1F;
         boolean left = rider.xxa > 0.1F;

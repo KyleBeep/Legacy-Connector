@@ -22,7 +22,7 @@ public class IMetadataSerializer {
 
     /** The named section of a parsed .mcmeta file, or null when it has none. */
     public IMetadataSection parseMetadataSection(String section, JsonObject json) {
-        if (section == null || json == null || !(json.get(section) instanceof JsonElement element)) return null;
+        if (section == null || json == null || !((Object) json.get(section) instanceof JsonElement element)) return null;
         Object[] custom = registered.get(section);
         try {
             if (custom != null) {

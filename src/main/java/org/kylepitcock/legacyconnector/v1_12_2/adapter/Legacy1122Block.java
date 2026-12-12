@@ -16,6 +16,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -386,7 +387,7 @@ public class Legacy1122Block extends net.minecraft.world.level.block.Block imple
             boolean moving) {
         super.neighborChanged(state, level, pos, neighborBlock, from, moving);
         // what a legacy tile offers per side can depend on its neighbours: let cached capabilities (Create, pipes) re-ask
-        if (!level.isClientSide && state.hasBlockEntity()) level.invalidateCapabilities(pos);
+        // Forge 1.20.1 block entities invalidate their own capabilities
         if (!neighbor) return;
         try {
             legacy.neighborChanged(state(state, level, pos), world(level), pos(pos), StatesBridge1122.legacyBlock(neighborBlock.defaultBlockState()), pos(from));
@@ -451,7 +452,7 @@ public class Legacy1122Block extends net.minecraft.world.level.block.Block imple
     }
 
     @Override
-    public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
+    public void playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
         if (harvested && !removed) {
             try {
                 legacy.onBlockHarvested(world(level), pos(pos), state(state), player(player));
@@ -460,7 +461,7 @@ public class Legacy1122Block extends net.minecraft.world.level.block.Block imple
                 failure("onBlockHarvested", e);
             }
         }
-        return super.playerWillDestroy(level, pos, state, player);
+        super.playerWillDestroy(level, pos, state, player);
     }
 
     @Override
@@ -1068,8 +1069,8 @@ public class Legacy1122Block extends net.minecraft.world.level.block.Block imple
         boolean silk = false;
         if (tool != null && !tool.isEmpty()) {
             var enchants = level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
-            fortune = EnchantmentHelper.getItemEnchantmentLevel(enchants.getOrThrow(Enchantments.BLOCK_FORTUNE), tool);
-            silk = EnchantmentHelper.getItemEnchantmentLevel(enchants.getOrThrow(Enchantments.SILK_TOUCH), tool) > 0;
+            fortune = EnchantmentHelper.getItemEnchantmentLevel(Enchantments.BLOCK_FORTUNE, tool);
+            silk = EnchantmentHelper.getItemEnchantmentLevel(Enchantments.SILK_TOUCH, tool) > 0;
         }
         final int fortuneLevel = fortune;
         World w = world(level);
@@ -1128,14 +1129,14 @@ public class Legacy1122Block extends net.minecraft.world.level.block.Block imple
 
     @Override
     public net.minecraft.world.item.ItemStack getCloneItemStack(net.minecraft.world.level.BlockGetter level, BlockPos pos, BlockState state) {
-        return cloneItemStack(level, pos, state, null, null);
+        return cloneItemStack((net.minecraft.world.level.LevelReader) level, pos, state, null, null);
     }
 
     /** Forge's pick-block with the player and the hit, which mods read (IC2 Classic's cables check whether the player sneaks). */
     @Override
     public net.minecraft.world.item.ItemStack getCloneItemStack(BlockState state, net.minecraft.world.phys.HitResult target, net.minecraft.world.level.BlockGetter level,
             BlockPos pos, Player player) {
-        return cloneItemStack(level, pos, state, target, player);
+        return cloneItemStack((net.minecraft.world.level.LevelReader) level, pos, state, target, player);
     }
 
     private net.minecraft.world.item.ItemStack cloneItemStack(LevelReader level, BlockPos pos, BlockState state, net.minecraft.world.phys.HitResult target,
@@ -1292,13 +1293,15 @@ public class Legacy1122Block extends net.minecraft.world.level.block.Block imple
 
     /** The experience a mod's block drops when broken (Forge's getExpDrop, with the tool's fortune). */
     @Override
-    public int getExpDrop(BlockState state, LevelAccessor level, BlockPos pos, BlockEntity blockEntity, Entity breaker, net.minecraft.world.item.ItemStack tool) {
-        if (!expDrop) return super.getExpDrop(state, level, pos, blockEntity, breaker, tool);
+    public int getExpDrop(BlockState state, net.minecraft.world.level.LevelReader level, net.minecraft.util.RandomSource random, BlockPos pos, int fortuneLevel, int silkTouchLevel) {
+        // shortcut: Forge 1.20.1 passes no block entity, breaker or tool, only the fortune level
+        BlockEntity blockEntity = level.getBlockEntity(pos); Entity breaker = null; net.minecraft.world.item.ItemStack tool = null;
+        if (!expDrop) return super.getExpDrop(state, level, random, pos, fortuneLevel, silkTouchLevel);
         try {
-            int fortune = 0;
+            int fortune = fortuneLevel;
             if (tool != null && !tool.isEmpty() && level instanceof Level l) {
                 var enchants = l.registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
-                fortune = EnchantmentHelper.getItemEnchantmentLevel(enchants.getOrThrow(Enchantments.BLOCK_FORTUNE), tool);
+                fortune = EnchantmentHelper.getItemEnchantmentLevel(Enchantments.BLOCK_FORTUNE, tool);
             }
             return Math.max(0, legacy.getExpDrop(state(state), WorldBridge1122.access(level), pos(pos), fortune));
         } catch (RuntimeException | LinkageError e) {

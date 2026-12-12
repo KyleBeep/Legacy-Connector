@@ -67,13 +67,13 @@ public class BlockSapling extends legacyconnector.v1_7_10.net.minecraft.block.Bl
             s.advanceTree(level, pos, state, rand);
             return;
         }
-        net.minecraft.world.level.block.grower.TreeGrower grower = switch (world.getBlockMetadata(x, y, z) & 7) {
-            case 1 -> net.minecraft.world.level.block.grower.TreeGrower.SPRUCE;
-            case 2 -> net.minecraft.world.level.block.grower.TreeGrower.BIRCH;
-            case 3 -> net.minecraft.world.level.block.grower.TreeGrower.JUNGLE;
-            case 4 -> net.minecraft.world.level.block.grower.TreeGrower.ACACIA;
-            case 5 -> net.minecraft.world.level.block.grower.TreeGrower.DARK_OAK;
-            default -> net.minecraft.world.level.block.grower.TreeGrower.OAK;
+        net.minecraft.world.level.block.grower.AbstractTreeGrower grower = switch (world.getBlockMetadata(x, y, z) & 7) {
+            case 1 -> new net.minecraft.world.level.block.grower.SpruceTreeGrower();
+            case 2 -> new net.minecraft.world.level.block.grower.BirchTreeGrower();
+            case 3 -> new net.minecraft.world.level.block.grower.JungleTreeGrower();
+            case 4 -> new net.minecraft.world.level.block.grower.AcaciaTreeGrower();
+            case 5 -> new net.minecraft.world.level.block.grower.DarkOakTreeGrower();
+            default -> new net.minecraft.world.level.block.grower.OakTreeGrower();
         };
         grower.growTree(level, level.getChunkSource().getGenerator(), pos, state, rand);
     }

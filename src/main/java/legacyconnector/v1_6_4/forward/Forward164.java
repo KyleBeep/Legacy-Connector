@@ -174,7 +174,7 @@ public final class Forward164 {
             byte[] bytes = new byte[length];
             in.readFully(bytes);
             if (stack != null) {
-                net.minecraft.nbt.CompoundTag tag = net.minecraft.nbt.NbtIo.readCompressed(new java.io.ByteArrayInputStream(bytes), net.minecraft.nbt.NbtAccounter.unlimitedHeap());
+                net.minecraft.nbt.CompoundTag tag = net.minecraft.nbt.NbtIo.readCompressed(new java.io.ByteArrayInputStream(bytes));
                 stack.setTagCompound(new NBTTagCompound(tag));
             }
         }
@@ -206,7 +206,7 @@ public final class Forward164 {
         byte type = in.readByte();
         if (type == 0) return null;
         String name = in.readUTF();
-        net.minecraft.nbt.Tag tag = net.minecraft.nbt.TagTypes.getType(type).load(in, net.minecraft.nbt.NbtAccounter.unlimitedHeap());
+        net.minecraft.nbt.Tag tag = net.minecraft.nbt.TagTypes.getType(type).load(in, 0, net.minecraft.nbt.NbtAccounter.UNLIMITED);
         NBTBase wrapped = NBTBase.mcc$wrap(tag, null);
         wrapped.mcc$name = name;
         return wrapped;

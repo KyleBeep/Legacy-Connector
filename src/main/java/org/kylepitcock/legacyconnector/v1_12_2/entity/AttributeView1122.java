@@ -18,19 +18,12 @@ public final class AttributeView1122 extends legacyconnector.v1_12_2.net.minecra
         this.modern = modern;
     }
 
-    private static net.minecraft.resources.ResourceLocation id(UUID id) {
-        return net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("legacyconnector", "modifier/" + id);
+    private static UUID id(UUID id) {
+        return id; // 1.20.1 modifiers are keyed by UUID
     }
 
     private static AttributeModifier legacy(net.minecraft.world.entity.ai.attributes.AttributeModifier m) {
-        String path = m.id().getPath();
-        UUID uuid;
-        try {
-            uuid = path.startsWith("modifier/") ? UUID.fromString(path.substring(9)) : UUID.nameUUIDFromBytes(m.id().toString().getBytes());
-        } catch (IllegalArgumentException e) {
-            uuid = UUID.nameUUIDFromBytes(m.id().toString().getBytes());
-        }
-        return new AttributeModifier(uuid, m.id().toString(), m.amount(), m.operation().ordinal());
+        return new AttributeModifier(m.getId(), m.getName(), m.getAmount(), m.getOperation().toValue());
     }
 
     @Override
@@ -56,7 +49,7 @@ public final class AttributeView1122 extends legacyconnector.v1_12_2.net.minecra
     public Collection<AttributeModifier> getModifiersByOperation(int operation) {
         var op = net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.values()[operation];
         java.util.List<AttributeModifier> out = new java.util.ArrayList<>();
-        for (var m : modern.getModifiers()) if (m.operation() == op) out.add(legacy(m));
+        for (var m : modern.getModifiers()) if (m.getOperation() == op) out.add(legacy(m));
         return out;
     }
 
@@ -69,7 +62,7 @@ public final class AttributeView1122 extends legacyconnector.v1_12_2.net.minecra
 
     @Override
     public boolean hasModifier(AttributeModifier modifier) {
-        return modifier != null && modern.hasModifier(id(modifier.getID()));
+        return modifier != null && modern.getModifier(modifier.getID()) != null;
     }
 
     @Override
