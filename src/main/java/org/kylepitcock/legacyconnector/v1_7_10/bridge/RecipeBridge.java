@@ -82,11 +82,14 @@ public final class RecipeBridge {
     private RecipeBridge() {}
 
     private static void dropRecorded(Spec spec, String why) {
-        switch (spec) {
-            case Shaped s -> dropped(s.owner, s.output, why);
-            case Shapeless s -> dropped(s.owner, s.output, why);
-            case Smelting s -> dropped(s.owner, s.output, why);
-            case Custom c -> org.kylepitcock.legacyconnector.core.problems.LegacyProblems.record(org.kylepitcock.legacyconnector.core.problems.LegacyProblems.Kind.DROPPED_RECIPE, c.owner, "custom recipe #" + c.index, why);
+        if (spec instanceof Shaped s) {
+            dropped(s.owner, s.output, why);
+        } else if (spec instanceof Shapeless s) {
+            dropped(s.owner, s.output, why);
+        } else if (spec instanceof Smelting s) {
+            dropped(s.owner, s.output, why);
+        } else if (spec instanceof Custom c) {
+            org.kylepitcock.legacyconnector.core.problems.LegacyProblems.record(org.kylepitcock.legacyconnector.core.problems.LegacyProblems.Kind.DROPPED_RECIPE, c.owner, "custom recipe #" + c.index, why);
         }
     }
 
@@ -304,22 +307,12 @@ public final class RecipeBridge {
         int removed = 0;
         for (Spec spec : RECIPES) {
             try {
-                Object source = switch (spec) {
-                    case Shaped s -> s.source;
-                    case Shapeless s -> s.source;
-                    case Smelting s -> s.source;
-                    case Custom c -> c.source;
-                };
+                Object source = spec instanceof Shaped s ? s.source : spec instanceof Shapeless s ? s.source : spec instanceof Smelting s ? s.source : spec instanceof Custom c ? c.source : null;
                 if (spec instanceof Smelting ? !FurnaceRecipes.smelting().getSmeltingList().containsKey(source) : !crafting.contains(source)) {
                     removed++;
                     continue;
                 }
-                JsonObject json = switch (spec) {
-                    case Shaped s -> shaped(s);
-                    case Shapeless s -> shapeless(s);
-                    case Smelting s -> smelting(s);
-                    case Custom c -> custom(c);
-                };
+                JsonObject json = spec instanceof Shaped s ? shaped(s) : spec instanceof Shapeless s ? shapeless(s) : spec instanceof Smelting s ? smelting(s) : spec instanceof Custom c ? custom(c) : null;
                 if (json == null && spec instanceof Shaped s && s.live >= 0) {
                     // a live legacy recipe whose grid cannot be shown still crafts as an opaque legacy recipe
                     json = custom(new Custom(s.owner, s.source, s.live));
@@ -328,12 +321,7 @@ public final class RecipeBridge {
                     dropRecorded(spec, "an ingredient cannot be expressed (missing item or empty ore name)" + culprit(spec));
                     continue;
                 }
-                String ns = switch (spec) {
-                    case Shaped s -> s.owner;
-                    case Shapeless s -> s.owner;
-                    case Smelting s -> s.owner;
-                    case Custom c -> c.owner;
-                };
+                String ns = spec instanceof Shaped s ? s.owner : spec instanceof Shapeless s ? s.owner : spec instanceof Smelting s ? s.owner : spec instanceof Custom c ? c.owner : null;
                 String path = uniquePath(ns, spec, used);
                 byte[] bytes = GSON.toJson(json).getBytes(StandardCharsets.UTF_8);
                 out.put("data/" + ns + "/recipe/" + path + ".json", () -> bytes);
@@ -354,20 +342,10 @@ public final class RecipeBridge {
 
     /** {@code <kind>/<output item path>} (the output's namespace too when it is another mod's item), unique within {@code ns}. */
     private static String uniquePath(String ns, Spec spec, Set<String> used) {
-        String kind = switch (spec) {
-            case Shaped s -> "shaped";
-            case Shapeless s -> "shapeless";
-            case Smelting s -> "smelting";
-            case Custom c -> "custom";
-        };
+        String kind = spec instanceof Shaped s ? "shaped" : spec instanceof Shapeless s ? "shapeless" : spec instanceof Smelting s ? "smelting" : spec instanceof Custom c ? "custom" : null;
         String item = "recipe";
         try {
-            ItemStack output = switch (spec) {
-                case Shaped s -> s.output;
-                case Shapeless s -> s.output;
-                case Smelting s -> s.output;
-                case Custom c -> CUSTOM.get(c.index).getRecipeOutput();
-            };
+            ItemStack output = spec instanceof Shaped s ? s.output : spec instanceof Shapeless s ? s.output : spec instanceof Smelting s ? s.output : spec instanceof Custom c ? CUSTOM.get(c.index).getRecipeOutput() : null;
             if (output != null && output.getItem() != null) {
                 ResourceLocation id = BuiltInRegistries.ITEM.getKey(output.mcc$modern().getItem());
                 item = id.getNamespace().equals(ns) ? id.getPath() : id.getNamespace() + "/" + id.getPath();

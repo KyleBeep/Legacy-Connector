@@ -13,6 +13,10 @@ evaluationDependsOn(':loader')
 repositories {
     mavenLocal()
     mavenCentral()
+    maven { // Forge 1.7.10's lzma library (LZMA.LzmaInputStream), served by Mojang's library host
+        url = 'https://libraries.minecraft.net/'
+        content { includeGroup 'lzma' }
+    }
 }
 
 base {
@@ -25,7 +29,9 @@ java.toolchain.languageVersion = JavaLanguageVersion.of(17)
 def ported = file('src/forge/ported-sources.txt').readLines()*.trim().findAll { it && !it.startsWith('#') }
 sourceSets.main.java {
     srcDirs = ['src/forge/java', 'src/main/java']
-    if (ported) {
+    if (project.hasProperty('portAll')) {
+        // -PportAll: compile all of src/main/java (error census while porting; expected to fail)
+    } else if (ported) {
         include 'org/kylepitcock/legacyconnector/forge/**'
         ported.each { include it }
     } else {
@@ -65,6 +71,16 @@ legacyForge {
 dependencies {
     // The loader must sit on the boot/service layer in development, exactly like in production.
     additionalRuntimeClasspath project(':loader')
+
+    // Libraries Minecraft 1.7.10 / 1.12.2 shipped that the shim uses (see build.neoforge.gradle.txt for why they are not jar-in-jar).
+    // shortcut: plain implementation dependencies for now; the bundle/BundledLibraries handling comes back with bundleJar.
+    for (lib in ['net.sf.trove4j:trove4j:3.0.3', 'javax.vecmath:vecmath:1.5.2',
+                 'org.scala-lang:scala-library:2.11.1', 'org.scala-lang:scala-reflect:2.11.1',
+                 'com.typesafe:config:1.2.1', 'com.sun.activation:jakarta.activation:1.2.2', 'lzma:lzma:0.0.1']) {
+        implementation lib
+        additionalRuntimeClasspath lib
+    }
+    implementation 'org.openjdk.nashorn:nashorn-core:15.4'
 }
 
 // The run configurations reference the loader's jar by path; without this they would launch a stale loader.
@@ -107,4 +123,5 @@ legacyForge.ideSyncTask generateModMetadata
 
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
+    options.compilerArgs += ['-Xmaxerrs', '100000']
 }
