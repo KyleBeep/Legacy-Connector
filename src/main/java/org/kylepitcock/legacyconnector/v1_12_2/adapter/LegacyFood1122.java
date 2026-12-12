@@ -2,8 +2,6 @@ package org.kylepitcock.legacyconnector.v1_12_2.adapter;
 
 import legacyconnector.v1_12_2.net.minecraft.item.Item;
 import legacyconnector.v1_12_2.net.minecraft.item.ItemFood;
-import net.minecraft.core.component.DataComponents;
-import net.minecraft.world.food.FoodConstants;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.ItemStack;
 import org.kylepitcock.legacyconnector.v1_12_2.bridge.Stacks1122;
@@ -16,15 +14,19 @@ final class LegacyFood1122 {
     private LegacyFood1122() {}
 
     static FoodProperties properties(Item item, ItemStack stack) {
-        FoodProperties base = stack.get(DataComponents.FOOD);
-        // Explicit per-stack component changes belong to the host or another mod.
-        if (base == null || !(item instanceof ItemFood food) || stack.getComponentsPatch().get(DataComponents.FOOD) != null) return base;
+        FoodProperties base = stack.getItem().getFoodProperties();
+        if (base == null || !(item instanceof ItemFood food)) return base;
         try {
             var view = Stacks1122.fromModern(stack);
             int nutrition = food.getHealAmount(view);
             float modifier = food.getSaturationModifier(view);
-            return new FoodProperties(nutrition, FoodConstants.saturationByModifier(nutrition, modifier), base.canAlwaysEat(),
-                    base.eatSeconds(), base.usingConvertsTo(), base.effects());
+            // 1.20.1 keeps 1.12's saturation modifier as is
+            var b = new FoodProperties.Builder().nutrition(nutrition).saturationMod(modifier);
+            if (base.isMeat()) b.meat();
+            if (base.canAlwaysEat()) b.alwaysEat();
+            if (base.isFastFood()) b.fast();
+            for (var effect : base.getEffects()) b.effect(effect::getFirst, effect.getSecond());
+            return b.build();
         } catch (RuntimeException | LinkageError e) {
             if (REPORTED.add(item.getClass())) LOG.warn("Could not read runtime food values of {}; using constructor defaults: {}", item.getRegistryName(), e.toString());
             return base;

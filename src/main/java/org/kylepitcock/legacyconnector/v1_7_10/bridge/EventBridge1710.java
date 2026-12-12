@@ -418,7 +418,7 @@ public final class EventBridge1710 {
             e.setCharge(charge);
         });
         gameBus.addListener((net.minecraftforge.event.level.BlockEvent.BlockToolModificationEvent e) -> {
-            if (e.getItemAbility() != net.neoforged.neoforge.common.ItemAbilities.HOE_TILL || e.isSimulated() || e.getPlayer() == null
+            if (e.getToolAction() != net.minecraftforge.common.ToolActions.HOE_TILL || e.isSimulated() || e.getPlayer() == null
                     || !(e.getLevel() instanceof net.minecraft.world.level.Level level)
                     || !wants(forge(), legacyconnector.v1_7_10.net.minecraftforge.event.entity.player.UseHoeEvent.class)) return;
             var p = e.getPos();
@@ -705,7 +705,7 @@ public final class EventBridge1710 {
                         e.getLevel().addFreshEntity(drop);
                     }
                 }
-                held.hurtAndBreak(1, e.getEntity(), net.minecraft.world.entity.EquipmentSlot.MAINHAND);
+                held.hurtAndBreak(1, e.getEntity(), mcc$e -> mcc$e.broadcastBreakEvent(net.minecraft.world.entity.EquipmentSlot.MAINHAND));
                 e.setCancellationResult(net.minecraft.world.InteractionResult.SUCCESS);
                 e.setCanceled(true);
             } catch (RuntimeException | LinkageError ex) {
@@ -1369,7 +1369,7 @@ public final class EventBridge1710 {
                     || !(adapter.legacyItem() instanceof legacyconnector.v1_7_10.net.minecraft.item.ItemArmor)
                     || adapter.legacyItem() instanceof legacyconnector.v1_7_10.net.minecraftforge.common.ISpecialArmor) continue;
             if (source.is(net.minecraft.tags.DamageTypeTags.IS_FIRE) && stack.has(net.minecraft.core.component.DataComponents.FIRE_RESISTANT)) continue;
-            stack.hurtAndBreak(amount, player, slot);
+            stack.hurtAndBreak(amount, player, mcc$e -> mcc$e.broadcastBreakEvent(slot));
         }
     }
 

@@ -101,7 +101,7 @@ public final class SilentFailureChecks {
                 if (modern.isEmpty()) continue;
                 expected.add(modern.getItem());
                 addTwin(expected, modern.getItem());
-                if (modern.get(org.kylepitcock.legacyconnector.core.data.CompatComponents.legacyMeta()) == null && s.getItem().mcc$variants.size() > 1) {
+                if (org.kylepitcock.legacyconnector.core.data.CompatComponents.get(modern) == null && s.getItem().mcc$variants.size() > 1) {
                     byModern.computeIfAbsent(modern.getItem(), k -> new LinkedHashMap<>()).putIfAbsent(damage, name);
                     if (!inTag.contains(modern.getItem())) out.add(name + " lacks its own subtype " + BuiltInRegistries.ITEM.getKey(modern.getItem()) + " (damage " + damage + ")");
                 }

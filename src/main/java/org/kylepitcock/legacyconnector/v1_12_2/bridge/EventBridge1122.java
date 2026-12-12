@@ -62,7 +62,7 @@ public final class EventBridge1122 {
         if (registered) return;
         registered = true;
         IEventBus bus = net.minecraftforge.common.MinecraftForge.EVENT_BUS;
-        WrittenBookRepairCommand1122.register(bus);
+        // Forge 1.20.1 port: no WrittenBookRepairCommand1122 (it repaired data-component books; 1.20.1 books are plain tags)
         bus.addListener((net.neoforged.neoforge.event.tick.ServerTickEvent.Pre e) -> {
             if (wants(TickEvent.ServerTickEvent.class)) post(new TickEvent.ServerTickEvent(TickEvent.Phase.START));
         });

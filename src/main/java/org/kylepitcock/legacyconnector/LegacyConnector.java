@@ -164,7 +164,6 @@ public final class LegacyConnector {
         org.kylepitcock.legacyconnector.vb1_7_3.PlayerApiLifecycleB173.install(modBus);
         org.kylepitcock.legacyconnector.vb1_7_3.PlayerInventoryNetworkB173.install();
 
-        CompatComponents.REGISTER.register(modBus);
         org.kylepitcock.legacyconnector.vb1_7_3.SpawnOverrideModifierB173.REGISTER.register(modBus);
         org.kylepitcock.legacyconnector.vb1_7_3.BetaMetadataIngredient.REGISTER.register(modBus);
         org.kylepitcock.legacyconnector.core.recipe.OversizedCraftingRecipe.REGISTER.register(modBus);

@@ -38,7 +38,7 @@ public final class PatchouliBooks1122 {
     /** Makes the modern guide book usable by legacy code (called before any mod's preInit when the bridge is on). */
     public static void registerBridge() {
         org.kylepitcock.legacyconnector.v1_12_2.bridge.Registries1122.bridgeModernItems("patchouli");
-        BookStacks1122.register();
+        // Forge 1.20.1 port: no BookStacks1122; Patchouli 1.20.1 keeps the book in the same patchouli:book NBT tag as 1.12
     }
 
     /** Resolver over the legacy registries. */

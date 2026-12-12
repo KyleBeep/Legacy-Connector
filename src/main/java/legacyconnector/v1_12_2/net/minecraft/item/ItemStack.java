@@ -17,17 +17,8 @@ public final class ItemStack implements legacyconnector.v1_12_2.net.minecraftfor
      * org.kylepitcock.legacyconnector.v1_12_2.bridge.Stacks1122#flushViews}).
      */
     private net.minecraft.world.item.ItemStack mcc$backing;
-    /**
-     * The components of the modern stack this one was converted from that the legacy form cannot express (enchantments, a name, ...), or null.
-     * Copies keep them and the conversion back puts them on again ({@code Stacks1122.toModern}).
-     */
-    public net.minecraft.core.component.DataComponentPatch mcc$modernExtra;
     /** The stack came from a mod ore's deepslate variant: legacy code sees the ore's own item, the conversion back keeps the variant. */
     public boolean mcc$deepslate;
-    /** Legacy-visible book data captured with a modern-only component, for change detection. */
-    public net.minecraft.nbt.CompoundTag mcc$bookBaseline;
-    /** The custom data of {@link #mcc$backing} the tag was last read from. */
-    private Object mcc$seenData;
     /** The capabilities the item attached to this stack ({@code Item.initCapabilities}), made on first use. */
     private legacyconnector.v1_12_2.net.minecraftforge.common.capabilities.ICapabilityProvider mcc$capabilities;
     private boolean mcc$capabilitiesMade;
@@ -84,82 +75,30 @@ public final class ItemStack implements legacyconnector.v1_12_2.net.minecraftfor
     /** Binds this stack as a live view of a modern stack (see {@link #mcc$backing}). */
     public void mcc$bind(net.minecraft.world.item.ItemStack backing) {
         this.mcc$backing = backing;
-        this.mcc$seenData = backing.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA);
-        this.mcc$seenStored = backing.get(net.minecraft.core.component.DataComponents.STORED_ENCHANTMENTS);
-        this.mcc$seenBook = backing.get(net.minecraft.core.component.DataComponents.WRITTEN_BOOK_CONTENT);
         this.mcc$seenTag = stackTagCompound == null ? null : stackTagCompound.mcc$modern().copy();
     }
 
     /** The tag as last read or written, so an unchanged tag is not written back. */
     private net.minecraft.nbt.CompoundTag mcc$seenTag;
-    private net.minecraft.world.item.enchantment.ItemEnchantments mcc$seenStored;
-    private net.minecraft.world.item.component.WrittenBookContent mcc$seenBook;
-    private boolean mcc$storedPending;
 
     public net.minecraft.world.item.ItemStack mcc$backing() {
         return mcc$backing;
     }
 
-    public boolean mcc$bookFieldsChanged() {
-        return !org.kylepitcock.legacyconnector.v1_12_2.bridge.WrittenBooks1122.sameFields(mcc$seenTag,
-                stackTagCompound == null ? null : stackTagCompound.mcc$modern());
-    }
-
     /** Re-reads the tag when modern code changed the backing stack's data since the last read; marks the view for flushing. */
     private void mcc$refreshTag() { mcc$refreshTag(true); }
 
+    // Forge 1.20.1 port: a 1.20.1 stack still carries one NBT tag, so the legacy tag is that tag, copied both ways (NeoForge 1.21.1
+    // split it into data components and synced each one; see build.neoforge history).
+    // shortcut: keys whose format changed since 1.12 (ench -> Enchantments with string ids, display.Name as JSON, book pages as JSON)
+    // pass through unconverted; upgrade when a tested mod relies on enchantments, names or books on stacks.
     private void mcc$refreshTag(boolean markTouched) {
         var b = mcc$backing;
         if (b == null) return;
-        var data = b.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA);
-        boolean dataChanged = data != mcc$seenData;
-        var currentTag = stackTagCompound == null ? null : stackTagCompound.mcc$modern();
-        var currentBook = b.get(net.minecraft.core.component.DataComponents.WRITTEN_BOOK_CONTENT);
-        if ((dataChanged || !java.util.Objects.equals(currentBook, mcc$seenBook))
-                && b.is(net.minecraft.world.item.Items.WRITTEN_BOOK)
-                && !java.util.Objects.equals(currentTag, mcc$seenTag)) {
-            var nativeTag = org.kylepitcock.legacyconnector.v1_12_2.bridge.WrittenBooks1122.mergeFromModern(
-                    b, data == null ? null : data.copyTag());
-            if (currentBook == null && mcc$seenBook != null && nativeTag != null) {
-                nativeTag = nativeTag.copy();
-                for (String key : new String[]{"title", "author", "pages", "generation", "resolved"}) nativeTag.remove(key);
-            }
-            var pending = org.kylepitcock.legacyconnector.v1_12_2.bridge.WrittenBooks1122.mergePending(mcc$seenTag, currentTag, nativeTag);
-            stackTagCompound = pending.isEmpty() ? null : new NBTTagCompound(pending);
-            mcc$seenTag = nativeTag == null || nativeTag.isEmpty() ? null : nativeTag.copy();
-            mcc$seenData = data;
-            mcc$seenBook = b.get(net.minecraft.core.component.DataComponents.WRITTEN_BOOK_CONTENT);
-            if (markTouched) org.kylepitcock.legacyconnector.v1_12_2.bridge.Stacks1122.touched(this);
-            return;
-        }
-        if (dataChanged) {
-            mcc$seenData = data;
-            stackTagCompound = data == null ? null : new NBTTagCompound(data.copyTag());
+        var modern = b.getTag();
+        if (!java.util.Objects.equals(modern == null || modern.isEmpty() ? null : modern, mcc$seenTag)) {
+            stackTagCompound = modern == null || modern.isEmpty() ? null : new NBTTagCompound(modern.copy());
             mcc$seenTag = stackTagCompound == null ? null : stackTagCompound.mcc$modern().copy();
-        }
-        if (b.getItem() == net.minecraft.world.item.Items.ENCHANTED_BOOK) {
-            var stored = b.get(net.minecraft.core.component.DataComponents.STORED_ENCHANTMENTS);
-            var current = stackTagCompound == null ? null : stackTagCompound.mcc$modern();
-            if ((dataChanged || !java.util.Objects.equals(stored, mcc$seenStored)) && java.util.Objects.equals(current, mcc$seenTag)) {
-                var merged = org.kylepitcock.legacyconnector.v1_12_2.bridge.StoredEnchantments1122.mergeFromModern(b, current);
-                stackTagCompound = merged == null || merged.isEmpty() ? null : new NBTTagCompound(merged);
-                mcc$seenTag = merged == null || merged.isEmpty() ? null : merged.copy();
-                mcc$seenStored = stored;
-            }
-        }
-        if (b.getItem() == net.minecraft.world.item.Items.WRITTEN_BOOK) {
-            var book = b.get(net.minecraft.core.component.DataComponents.WRITTEN_BOOK_CONTENT);
-            var current = stackTagCompound == null ? null : stackTagCompound.mcc$modern();
-            if ((dataChanged || !java.util.Objects.equals(book, mcc$seenBook)) && java.util.Objects.equals(current, mcc$seenTag)) {
-                var merged = org.kylepitcock.legacyconnector.v1_12_2.bridge.WrittenBooks1122.mergeFromModern(b, current);
-                if (book == null && mcc$seenBook != null && merged != null) {
-                    merged = merged.copy();
-                    for (String key : new String[]{"title", "author", "pages", "generation", "resolved"}) merged.remove(key);
-                }
-                stackTagCompound = merged == null || merged.isEmpty() ? null : new NBTTagCompound(merged);
-                mcc$seenTag = merged == null || merged.isEmpty() ? null : merged.copy();
-                mcc$seenBook = book;
-            }
         }
         if (markTouched) org.kylepitcock.legacyconnector.v1_12_2.bridge.Stacks1122.touched(this);
     }
@@ -168,56 +107,10 @@ public final class ItemStack implements legacyconnector.v1_12_2.net.minecraftfor
     public void mcc$commit() {
         var b = mcc$backing;
         if (b == null || b.isEmpty()) return;
-        // Refresh immediately before flush to merge modern changes made since the last legacy read.
-        if (b.is(net.minecraft.world.item.Items.WRITTEN_BOOK)) mcc$refreshTag(false);
         net.minecraft.nbt.CompoundTag now = stackTagCompound == null || stackTagCompound.isEmpty() ? null : stackTagCompound.mcc$modern();
-        if (java.util.Objects.equals(now, mcc$seenTag == null || mcc$seenTag.isEmpty() ? null : mcc$seenTag)) {
-            if (mcc$storedPending) {
-                var pending = now == null ? new net.minecraft.nbt.CompoundTag() : now.copy();
-                if (!pending.contains("StoredEnchantments", 9)) pending.put("StoredEnchantments", new net.minecraft.nbt.ListTag());
-                mcc$storedPending = !org.kylepitcock.legacyconnector.v1_12_2.bridge.StoredEnchantments1122.toModern(pending, b);
-                mcc$seenStored = b.get(net.minecraft.core.component.DataComponents.STORED_ENCHANTMENTS);
-            }
-            return;
-        }
-        var before = mcc$seenTag;
+        if (java.util.Objects.equals(now, mcc$seenTag == null || mcc$seenTag.isEmpty() ? null : mcc$seenTag)) return;
         mcc$seenTag = now == null ? null : now.copy();
-        if (stackTagCompound == null || stackTagCompound.isEmpty()) b.remove(net.minecraft.core.component.DataComponents.CUSTOM_DATA);
-        else b.set(net.minecraft.core.component.DataComponents.CUSTOM_DATA, net.minecraft.world.item.component.CustomData.of(stackTagCompound.mcc$modern()));
-        // the display tag's name and lore are the modern components too (removed again when legacy code removed them)
-        if (now != null) {
-            org.kylepitcock.legacyconnector.v1_12_2.bridge.Stacks1122.displayToModern(now, b);
-            org.kylepitcock.legacyconnector.v1_12_2.bridge.Stacks1122.bookToModern(now, b); // writable books; written books go through WrittenBooks1122
-        }
-        if (b.is(net.minecraft.world.item.Items.WRITTEN_BOOK) && now != null
-                && (before == null || !java.util.Objects.equals(before.get("title"), now.get("title"))
-                || !java.util.Objects.equals(before.get("author"), now.get("author"))
-                || !java.util.Objects.equals(before.get("pages"), now.get("pages"))
-                || !java.util.Objects.equals(before.get("generation"), now.get("generation"))
-                || !java.util.Objects.equals(before.get("resolved"), now.get("resolved"))))
-            org.kylepitcock.legacyconnector.v1_12_2.bridge.WrittenBooks1122.toModern(now, b);
-        if (b.is(net.minecraft.world.item.Items.WRITTEN_BOOK)
-                && org.kylepitcock.legacyconnector.v1_12_2.bridge.WrittenBooks1122.hasLegacyBook(before)
-                && org.kylepitcock.legacyconnector.v1_12_2.bridge.WrittenBooks1122.missingRequiredField(now))
-            b.remove(net.minecraft.core.component.DataComponents.WRITTEN_BOOK_CONTENT);
-        if (before != null && before.contains("display", 10)) {
-            var was = before.getCompound("display");
-            var is = now != null && now.contains("display", 10) ? now.getCompound("display") : new net.minecraft.nbt.CompoundTag();
-            if (was.contains("Name", 8) && !is.contains("Name", 8)) b.remove(net.minecraft.core.component.DataComponents.CUSTOM_NAME);
-            if (was.contains("Lore", 9) && !is.contains("Lore", 9)) b.remove(net.minecraft.core.component.DataComponents.LORE);
-        }
-        if (b.getItem() == net.minecraft.world.item.Items.ENCHANTED_BOOK
-                && !java.util.Objects.equals(before == null ? null : before.get("StoredEnchantments"), now == null ? null : now.get("StoredEnchantments"))) {
-            if (now == null || !now.contains("StoredEnchantments", 9)) {
-                now = now == null ? new net.minecraft.nbt.CompoundTag() : now.copy();
-                now.put("StoredEnchantments", new net.minecraft.nbt.ListTag());
-            }
-            mcc$storedPending = !org.kylepitcock.legacyconnector.v1_12_2.bridge.StoredEnchantments1122.toModern(now, b);
-        }
-        mcc$seenStored = b.get(net.minecraft.core.component.DataComponents.STORED_ENCHANTMENTS);
-        if (!org.kylepitcock.legacyconnector.v1_12_2.bridge.WrittenBooks1122.sameFields(before, now))
-            mcc$seenBook = b.get(net.minecraft.core.component.DataComponents.WRITTEN_BOOK_CONTENT);
-        mcc$seenData = b.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA);
+        b.setTag(now == null ? null : now.copy());
     }
 
     private void mcc$writeCount() {
@@ -539,7 +432,7 @@ public final class ItemStack implements legacyconnector.v1_12_2.net.minecraftfor
             net.minecraft.world.entity.EquipmentSlot slot = l.getMainHandItem() == b ? net.minecraft.world.entity.EquipmentSlot.MAINHAND
                     : l.getOffhandItem() == b ? net.minecraft.world.entity.EquipmentSlot.OFFHAND : null;
             if (slot != null) {
-                b.hurtAndBreak(amount, l, slot);
+                b.hurtAndBreak(amount, l, mcc$e -> mcc$e.broadcastBreakEvent(slot));
                 return;
             }
         }
@@ -681,7 +574,7 @@ public final class ItemStack implements legacyconnector.v1_12_2.net.minecraftfor
 
     /** Bounded snapshot for read-only diagnostics. Returns null when an exact lightweight copy cannot be made. */
     public ItemStack mcc$diagnosticCopy(int maxTagBytes) {
-        if (isEmpty() || mcc$backing != null || mcc$modernExtra != null || mcc$capNbt != null || mcc$capKey != null || mcc$capabilitiesMade) return null;
+        if (isEmpty() || mcc$backing != null || mcc$capNbt != null || mcc$capKey != null || mcc$capabilitiesMade) return null;
         NBTTagCompound tag = getTagCompound();
         if (tag != null && tag.mcc$modern().sizeInBytes() > maxTagBytes) return null;
         ItemStack snapshot = new ItemStack(item, stackSize, mcc$rawDamage());
@@ -699,12 +592,6 @@ public final class ItemStack implements legacyconnector.v1_12_2.net.minecraftfor
         NBTTagCompound caps = mcc$capsToNbt();
         if (caps != null) copy.mcc$capNbt = (NBTTagCompound) caps.copy();
         copy.mcc$deepslate = mcc$deepslate;
-        copy.mcc$modernExtra = mcc$backing != null && !mcc$backing.isEmpty()
-                ? org.kylepitcock.legacyconnector.v1_12_2.bridge.Stacks1122.modernOnly(mcc$backing) : mcc$modernExtra;
-        copy.mcc$bookBaseline = mcc$backing != null && !mcc$backing.isEmpty()
-                && mcc$backing.has(net.minecraft.core.component.DataComponents.WRITTEN_BOOK_CONTENT)
-                ? (mcc$seenTag == null ? new net.minecraft.nbt.CompoundTag() : mcc$seenTag.copy())
-                : mcc$bookBaseline == null ? null : mcc$bookBaseline.copy();
         return copy;
     }
 

@@ -35,6 +35,13 @@ public class LegacyItemAdapter extends net.minecraft.world.item.Item implements 
     }
 
     @Override
+    @SuppressWarnings("deprecation")
+    public com.google.common.collect.Multimap<net.minecraft.world.entity.ai.attributes.Attribute, net.minecraft.world.entity.ai.attributes.AttributeModifier>
+            getDefaultAttributeModifiers(net.minecraft.world.entity.EquipmentSlot slot) {
+        return org.kylepitcock.legacyconnector.v1_7_10.bridge.ItemBridge.defaultModifiers(legacy, slot);
+    }
+
+    @Override
     public InteractionResult useOn(UseOnContext context) {
         return ItemCallbacks.useOn(legacy, context, false);
     }
@@ -105,7 +112,7 @@ public class LegacyItemAdapter extends net.minecraft.world.item.Item implements 
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+    public void appendHoverText(ItemStack stack, net.minecraft.world.level.Level context, List<Component> tooltip, TooltipFlag flag) {
         ItemCallbacks.tooltip(legacy, stack, tooltip, flag);
     }
 
@@ -167,20 +174,20 @@ public class LegacyItemAdapter extends net.minecraft.world.item.Item implements 
      * treats it like any other tool.
      */
     @Override
-    public boolean canPerformAction(ItemStack stack, net.neoforged.neoforge.common.ItemAbility ability) {
+    public boolean canPerformAction(ItemStack stack, net.minecraftforge.common.ToolAction ability) {
         String toolClass = toolClassOf(ability);
         if (toolClass != null && hasToolClass(toolClass, stack)) return true;
         return super.canPerformAction(stack, ability);
     }
 
-    private static String toolClassOf(net.neoforged.neoforge.common.ItemAbility a) {
-        if (a == net.neoforged.neoforge.common.ItemAbilities.PICKAXE_DIG) return "pickaxe";
-        if (a == net.neoforged.neoforge.common.ItemAbilities.AXE_DIG || a == net.neoforged.neoforge.common.ItemAbilities.AXE_STRIP
-                || a == net.neoforged.neoforge.common.ItemAbilities.AXE_SCRAPE || a == net.neoforged.neoforge.common.ItemAbilities.AXE_WAX_OFF) return "axe";
-        if (a == net.neoforged.neoforge.common.ItemAbilities.SHOVEL_DIG || a == net.neoforged.neoforge.common.ItemAbilities.SHOVEL_FLATTEN) return "shovel";
-        if (a == net.neoforged.neoforge.common.ItemAbilities.HOE_DIG || a == net.neoforged.neoforge.common.ItemAbilities.HOE_TILL) return "hoe";
-        if (a == net.neoforged.neoforge.common.ItemAbilities.SWORD_DIG) return "sword";
-        if (a == net.neoforged.neoforge.common.ItemAbilities.SHEARS_DIG || a == net.neoforged.neoforge.common.ItemAbilities.SHEARS_HARVEST) return "shears";
+    private static String toolClassOf(net.minecraftforge.common.ToolAction a) {
+        if (a == net.minecraftforge.common.ToolActions.PICKAXE_DIG) return "pickaxe";
+        if (a == net.minecraftforge.common.ToolActions.AXE_DIG || a == net.minecraftforge.common.ToolActions.AXE_STRIP
+                || a == net.minecraftforge.common.ToolActions.AXE_SCRAPE || a == net.minecraftforge.common.ToolActions.AXE_WAX_OFF) return "axe";
+        if (a == net.minecraftforge.common.ToolActions.SHOVEL_DIG || a == net.minecraftforge.common.ToolActions.SHOVEL_FLATTEN) return "shovel";
+        if (a == net.minecraftforge.common.ToolActions.HOE_DIG || a == net.minecraftforge.common.ToolActions.HOE_TILL) return "hoe";
+        if (a == net.minecraftforge.common.ToolActions.SWORD_DIG) return "sword";
+        if (a == net.minecraftforge.common.ToolActions.SHEARS_DIG || a == net.minecraftforge.common.ToolActions.SHEARS_HARVEST) return "shears";
         return null;
     }
 

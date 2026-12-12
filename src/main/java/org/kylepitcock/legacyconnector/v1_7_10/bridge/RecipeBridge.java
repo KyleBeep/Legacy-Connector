@@ -589,7 +589,7 @@ public final class RecipeBridge {
                 for (int m : metasOf(item)) ids.add(itemId(new ItemStack(item, 1, m).mcc$modern()));
             } else {
                 net.minecraft.world.item.ItemStack modern = stack.mcc$modern();
-                Integer extra = modern.get(CompatComponents.legacyMeta());
+                Integer extra = org.kylepitcock.legacyconnector.core.data.CompatComponents.get(modern);
                 if (extra != null) {
                     // An item that did not translate is air: clients refuse recipes with empty stacks (disconnect).
                     if (itemId(modern).equals("minecraft:air")) return null;

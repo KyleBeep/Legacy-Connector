@@ -100,7 +100,7 @@ public final class ArmorBridge1122 {
         for (var slot : SLOTS) {
             Item item = legacy(player, slot);
             var stack = player.getItemBySlot(slot);
-            if (item instanceof ItemArmor && !(item instanceof ISpecialArmor) && stack.isDamageableItem()) stack.hurtAndBreak(amount, player, slot);
+            if (item instanceof ItemArmor && !(item instanceof ISpecialArmor) && stack.isDamageableItem()) stack.hurtAndBreak(amount, player, mcc$e -> mcc$e.broadcastBreakEvent(slot));
         }
     }
 }

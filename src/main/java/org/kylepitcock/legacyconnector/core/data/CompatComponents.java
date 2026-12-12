@@ -1,26 +1,38 @@
 package org.kylepitcock.legacyconnector.core.data;
 
-import com.mojang.serialization.Codec;
-import net.minecraft.core.component.DataComponentType;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.neoforged.neoforge.registries.DeferredHolder;
-import net.minecraftforge.registries.DeferredRegister;
+import net.minecraft.world.item.ItemStack;
 
-/** Data components that carry legacy state no modern component expresses. */
+/**
+ * Legacy state no modern stack field expresses. Forge 1.20.1 has no data components, so it is a key of the stack's NBT tag
+ * (saved and synced with the tag); the legacy views hide the key from legacy code ({@link #KEY}).
+ */
 public final class CompatComponents {
-    public static final DeferredRegister<DataComponentType<?>> REGISTER = DeferredRegister.create(Registries.DATA_COMPONENT_TYPE, "legacyconnector");
-
     /**
      * Legacy item metadata for subtypes that were not flattened into their own modern item (for example values a
-     * mod only creates at runtime). Persisted and synced, so such stacks survive saving and network transfer.
+     * mod only creates at runtime).
      */
-    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> LEGACY_META = REGISTER.register("legacy_meta",
-            () -> DataComponentType.<Integer>builder().persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT).build());
+    public static final String KEY = "legacyconnector:legacy_meta";
 
     private CompatComponents() {}
 
-    public static DataComponentType<Integer> legacyMeta() {
-        return LEGACY_META.get();
+    public static Integer get(ItemStack stack) {
+        var tag = stack.getTag();
+        return tag != null && tag.contains(KEY, 99) ? tag.getInt(KEY) : null;
+    }
+
+    public static int getOrDefault(ItemStack stack, int fallback) {
+        Integer meta = get(stack);
+        return meta == null ? fallback : meta;
+    }
+
+    public static void set(ItemStack stack, int meta) {
+        stack.getOrCreateTag().putInt(KEY, meta);
+    }
+
+    public static void remove(ItemStack stack) {
+        var tag = stack.getTag();
+        if (tag == null || !tag.contains(KEY)) return;
+        tag.remove(KEY);
+        if (tag.isEmpty()) stack.setTag(null);
     }
 }

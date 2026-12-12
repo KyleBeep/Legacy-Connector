@@ -7,10 +7,8 @@ import java.util.Random;
 import legacyconnector.v1_7_10.net.minecraft.util.WeightedRandomChestContent;
 import legacyconnector.v1_7_10.net.minecraft.world.gen.structure.StructureChestFields;
 import legacyconnector.v1_7_10.net.minecraftforge.common.ChestGenHooks;
-import net.minecraft.core.component.DataComponentType;
 import net.minecraft.world.level.storage.loot.LootPool;
 import net.minecraft.world.level.storage.loot.functions.LootItemConditionalFunction;
-import net.minecraft.world.level.storage.loot.functions.SetComponentsFunction;
 import net.minecraft.world.level.storage.loot.entries.LootItem;
 import net.minecraft.world.level.storage.loot.functions.SetItemCountFunction;
 import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
@@ -46,11 +44,6 @@ public final class ChestLootBridge1710 {
     private static final int VARIANT_ROLLS = 16;
 
     private ChestLootBridge1710() {}
-
-    @SuppressWarnings("unchecked")
-    private static <T> LootItemConditionalFunction.Builder<?> component(DataComponentType<T> type, Object value) {
-        return SetComponentsFunction.setComponent(type, (T) value);
-    }
 
     /** The modern loot table of a 1.7.10 chest category, or null (mod categories, the jungle dispenser is not a chest). */
     public static net.minecraft.resources.ResourceLocation tableFor(String category) {
@@ -109,9 +102,7 @@ public final class ChestLootBridge1710 {
                 var item = LootItem.lootTableItem(stack.getItem()).setWeight(Math.max(1, r.itemWeight) * (VARIANT_ROLLS / rolls.size()))
                         .apply(SetItemCountFunction.setCount(UniformGenerator.between(min, max)));
                 // the stack's data (NBT, damage) comes with it
-                for (var component : stack.getComponentsPatch().entrySet()) {
-                    if (component.getValue().isPresent()) item.apply(component(component.getKey(), component.getValue().get()));
-                }
+                if (stack.getTag() != null) item.apply(net.minecraft.world.level.storage.loot.functions.SetNbtFunction.setTag(stack.getTag().copy()));
                 builder.add(item);
                 any = true;
             }

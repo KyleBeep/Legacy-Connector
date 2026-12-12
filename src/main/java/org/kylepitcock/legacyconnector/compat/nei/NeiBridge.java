@@ -423,7 +423,7 @@ public final class NeiBridge {
 
     private static List<Recipe> rawLookup(TemplateRecipeHandler handler, net.minecraft.world.item.ItemStack stack, boolean usage) {
         String key = handler.getClass().getName() + (usage ? "|use|" : "|make|") + net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem())
-                + "|" + stack.getOrDefault(org.kylepitcock.legacyconnector.core.data.CompatComponents.legacyMeta(), 0);
+                + "|" + org.kylepitcock.legacyconnector.core.data.CompatComponents.getOrDefault(stack, 0);
         List<Recipe> cached = RAW_LOOKUPS.get(key);
         if (cached != null) return cached;
         List<Recipe> out = new ArrayList<>();
@@ -482,7 +482,7 @@ public final class NeiBridge {
     }
 
     private static boolean listsStack(List<Slot> slots, net.minecraft.world.item.ItemStack focus) {
-        for (Slot s : slots) for (var st : s.stacks()) if (st.getItem() == focus.getItem() && st.getOrDefault(org.kylepitcock.legacyconnector.core.data.CompatComponents.legacyMeta(), 0).equals(focus.getOrDefault(org.kylepitcock.legacyconnector.core.data.CompatComponents.legacyMeta(), 0))) return true;
+        for (Slot s : slots) for (var st : s.stacks()) if (st.getItem() == focus.getItem() && org.kylepitcock.legacyconnector.core.data.CompatComponents.getOrDefault(st, 0).equals(org.kylepitcock.legacyconnector.core.data.CompatComponents.getOrDefault(focus, 0))) return true;
         return false;
     }
 
@@ -491,7 +491,7 @@ public final class NeiBridge {
             return s.fluids().isEmpty() ? "-" : net.minecraft.core.registries.BuiltInRegistries.FLUID.getKey(s.fluids().get(0).getFluid()) + "x" + s.fluids().get(0).getAmount();
         }
         var first = s.stacks().get(0);
-        return net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(first.getItem()) + "@" + first.getOrDefault(org.kylepitcock.legacyconnector.core.data.CompatComponents.legacyMeta(), 0) + "x" + first.getCount();
+        return net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(first.getItem()) + "@" + org.kylepitcock.legacyconnector.core.data.CompatComponents.getOrDefault(first, 0) + "x" + first.getCount();
     }
 
     /**
@@ -537,7 +537,7 @@ public final class NeiBridge {
     public static List<Recipe> lookup(TemplateRecipeHandler handler, net.minecraft.world.item.ItemStack stack, boolean usage) {
         if (stack == null || stack.isEmpty()) return List.of();
         String key = handler.getClass().getName() + (usage ? "|use|" : "|make|") + net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem())
-                + "|" + stack.getOrDefault(org.kylepitcock.legacyconnector.core.data.CompatComponents.legacyMeta(), 0);
+                + "|" + org.kylepitcock.legacyconnector.core.data.CompatComponents.getOrDefault(stack, 0);
         List<Recipe> cached = LOOKUPS.get(key);
         if (cached != null) return cached;
         List<Recipe> out = new ArrayList<>();

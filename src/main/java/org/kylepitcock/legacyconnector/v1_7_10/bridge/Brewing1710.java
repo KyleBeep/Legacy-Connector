@@ -9,7 +9,6 @@ import legacyconnector.v1_7_10.net.minecraft.item.Item;
 import legacyconnector.v1_7_10.net.minecraft.potion.PotionEffect;
 import legacyconnector.v1_7_10.net.minecraft.potion.PotionHelper;
 import net.minecraft.core.Holder;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -18,11 +17,9 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.Potion;
-import net.minecraft.world.item.alchemy.PotionContents;
+import net.minecraft.world.item.alchemy.PotionUtils;
 import net.minecraft.world.item.alchemy.Potions;
-import net.minecraft.world.item.component.CustomData;
 import net.minecraftforge.common.brewing.IBrewingRecipe;
-import net.neoforged.neoforge.event.brewing.RegisterBrewingRecipesEvent;
 import org.kylepitcock.legacyconnector.core.pack.GeneratedTranslations;
 import org.slf4j.LoggerFactory;
 
@@ -38,13 +35,13 @@ public final class Brewing1710 {
     private static final String TAG = "legacyconnector:potion";
     private static final int SPLASH = 16384;
     /** Brewed 1.7.10 values of the vanilla potions (without the splash bit). */
-    private static final Map<Integer, Holder<Potion>> VANILLA = new HashMap<>();
-    private static final Map<Holder<Potion>, Integer> VALUE = new HashMap<>();
+    private static final Map<Integer, Potion> VANILLA = new HashMap<>();
+    private static final Map<Potion, Integer> VALUE = new HashMap<>();
     private static boolean listening;
 
     private Brewing1710() {}
 
-    private static void put(int value, Holder<Potion> potion) {
+    private static void put(int value, Potion potion) {
         VANILLA.put(value, potion);
         VALUE.putIfAbsent(potion, value);
     }
@@ -91,18 +88,19 @@ public final class Brewing1710 {
         listening = true;
         GeneratedTranslations.put("en_us", "legacyconnector.potion_of", "Potion of %s");
         GeneratedTranslations.put("en_us", "legacyconnector.splash_potion_of", "Splash Potion of %s");
-        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(RegisterBrewingRecipesEvent.class, e -> e.getBuilder().addRecipe(new LegacyBrewing()));
+        // Forge 1.20.1: one static registry instead of NeoForge's per-reload event
+        net.minecraftforge.common.brewing.BrewingRecipeRegistry.addRecipe(new LegacyBrewing());
     }
 
     /** The 1.7.10 value of a modern potion stack, or -1. */
     static int valueOf(ItemStack stack) {
         boolean splash = stack.is(Items.SPLASH_POTION);
         if (!splash && !stack.is(Items.POTION)) return -1;
-        CustomData data = stack.get(DataComponents.CUSTOM_DATA);
-        if (data != null && data.contains(TAG)) return data.copyTag().getInt(TAG);
-        PotionContents contents = stack.get(DataComponents.POTION_CONTENTS);
-        if (contents == null || contents.potion().isEmpty() || !contents.customEffects().isEmpty()) return -1;
-        Integer value = VALUE.get(contents.potion().get());
+        CompoundTag data = stack.getTag();
+        if (data != null && data.contains(TAG)) return data.getInt(TAG);
+        Potion potion = PotionUtils.getPotion(stack);
+        if (potion == Potions.EMPTY || !PotionUtils.getCustomEffects(stack).isEmpty()) return -1;
+        Integer value = VALUE.get(potion);
         return value == null ? -1 : value | (splash ? SPLASH : 0);
     }
 
@@ -135,10 +133,11 @@ public final class Brewing1710 {
                 var e = list.getCompoundTagAt(i);
                 Holder<MobEffect> effect = PotionBridge.effectOrNull(e.getByte("Id") & 0xFF);
                 if (effect == null) continue;
-                effects.add(new MobEffectInstance(effect, e.getInteger("Duration"), e.getByte("Amplifier"), e.getBoolean("Ambient"), true));
+                effects.add(new MobEffectInstance(effect.value(), e.getInteger("Duration"), e.getByte("Amplifier"), e.getBoolean("Ambient"), true));
             }
-            PotionContents old = modern.getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY);
-            modern.set(DataComponents.POTION_CONTENTS, new PotionContents(old.potion(), old.customColor(), effects));
+            // the legacy list shares the modern key (CustomPotionEffects) but with numeric ids: rewrite it in the 1.20.1 form
+            modern.getOrCreateTag().remove("CustomPotionEffects");
+            PotionUtils.setCustomEffects(modern, effects);
         } catch (Throwable t) {
             // best effort
         }
@@ -149,7 +148,7 @@ public final class Brewing1710 {
         boolean splash = (value & SPLASH) != 0;
         int plain = value & ~SPLASH;
         ItemStack stack = new ItemStack(splash ? Items.SPLASH_POTION : Items.POTION);
-        Holder<Potion> vanilla = VANILLA.get(plain);
+        Potion vanilla = VANILLA.get(plain);
         String signature = signature(plain);
         if (vanilla == null) {
             for (var e : VANILLA.entrySet()) {
@@ -164,7 +163,7 @@ public final class Brewing1710 {
             vanilla = plain == 0 ? Potions.WATER : base == 16 ? Potions.AWKWARD : base == 32 ? Potions.THICK : Potions.MUNDANE;
         }
         if (vanilla != null) {
-            stack.set(DataComponents.POTION_CONTENTS, new PotionContents(vanilla));
+            PotionUtils.setPotion(stack, vanilla);
             return stack;
         }
         List<MobEffectInstance> effects = new ArrayList<>();
@@ -173,18 +172,19 @@ public final class Brewing1710 {
             PotionEffect e = (PotionEffect) o;
             Holder<MobEffect> effect = PotionBridge.effectOrNull(e.getPotionID());
             if (effect == null) continue;
-            effects.add(new MobEffectInstance(effect, e.getDuration(), e.getAmplifier()));
+            effects.add(new MobEffectInstance(effect.value(), e.getDuration(), e.getAmplifier()));
             if (name == null) name = effect.value().getDisplayName();
         }
         if (effects.isEmpty()) {
-            stack.set(DataComponents.POTION_CONTENTS, new PotionContents(Potions.MUNDANE));
+            PotionUtils.setPotion(stack, Potions.MUNDANE);
             return stack;
         }
-        stack.set(DataComponents.POTION_CONTENTS, new PotionContents(Optional.empty(), Optional.of(0xFF000000 | PotionHelper.func_77915_a(value, false)), effects));
-        CompoundTag tag = new CompoundTag();
+        PotionUtils.setCustomEffects(stack, effects);
+        CompoundTag tag = stack.getOrCreateTag();
+        tag.putInt("CustomPotionColor", PotionHelper.func_77915_a(value, false));
         tag.putInt(TAG, value);
-        stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
-        stack.set(DataComponents.ITEM_NAME, Component.translatable(splash ? "legacyconnector.splash_potion_of" : "legacyconnector.potion_of", name));
+        // shortcut: 1.20.1 has no item-name component, so this is a custom name (italic, renameable); a translation key per value if it shows
+        stack.setHoverName(Component.translatable(splash ? "legacyconnector.splash_potion_of" : "legacyconnector.potion_of", name).withStyle(s -> s.withItalic(false)));
         return stack;
     }
 
@@ -217,7 +217,7 @@ public final class Brewing1710 {
         public ItemStack getOutput(ItemStack input, ItemStack ingredient) {
             if (ingredient.isEmpty()) return ItemStack.EMPTY;
             boolean modIngredient = !BuiltInRegistries.ITEM.getKey(ingredient.getItem()).getNamespace().equals("minecraft");
-            CustomData data = input.get(DataComponents.CUSTOM_DATA);
+            CompoundTag data = input.getTag();
             boolean legacyPotion = data != null && data.contains(TAG);
             if (!modIngredient && !legacyPotion) return ItemStack.EMPTY; // vanilla on vanilla: the modern mixes
             int from = valueOf(input);

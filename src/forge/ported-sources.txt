@@ -2565,7 +2565,6 @@ org/kylepitcock/legacyconnector/compat/mods/thaumcraft/DeepAuraFinalizer.java
 org/kylepitcock/legacyconnector/compat/nei/NeiBridge.java
 org/kylepitcock/legacyconnector/compat/nei/NeiRecipeIds.java
 org/kylepitcock/legacyconnector/compat/patchouli/BookConverter.java
-org/kylepitcock/legacyconnector/compat/patchouli/BookStacks1122.java
 org/kylepitcock/legacyconnector/compat/patchouli/Ids1122.java
 org/kylepitcock/legacyconnector/compat/patchouli/Matchers1122.java
 org/kylepitcock/legacyconnector/compat/patchouli/Multiblock1122.java
@@ -2757,7 +2756,6 @@ org/kylepitcock/legacyconnector/v1_12_2/bridge/SpawnerNbt1122.java
 org/kylepitcock/legacyconnector/v1_12_2/bridge/Spawns1122.java
 org/kylepitcock/legacyconnector/v1_12_2/bridge/Stacks1122.java
 org/kylepitcock/legacyconnector/v1_12_2/bridge/StatesBridge1122.java
-org/kylepitcock/legacyconnector/v1_12_2/bridge/StoredEnchantments1122.java
 org/kylepitcock/legacyconnector/v1_12_2/bridge/Structures1122.java
 org/kylepitcock/legacyconnector/v1_12_2/bridge/SubtypeBlocks1122.java
 org/kylepitcock/legacyconnector/v1_12_2/bridge/SynthBlocks1122.java
@@ -2778,8 +2776,6 @@ org/kylepitcock/legacyconnector/v1_12_2/bridge/WorldEvents1122.java
 org/kylepitcock/legacyconnector/v1_12_2/bridge/WorldEventsW1122.java
 org/kylepitcock/legacyconnector/v1_12_2/bridge/WorldGenBridge1122.java
 org/kylepitcock/legacyconnector/v1_12_2/bridge/WorldSynth1122.java
-org/kylepitcock/legacyconnector/v1_12_2/bridge/WrittenBookRepairCommand1122.java
-org/kylepitcock/legacyconnector/v1_12_2/bridge/WrittenBooks1122.java
 org/kylepitcock/legacyconnector/v1_12_2/client/ActualStateModels1122.java
 org/kylepitcock/legacyconnector/v1_12_2/client/AfterFirstAtlas1122.java
 org/kylepitcock/legacyconnector/v1_12_2/client/BakedRegistry1122.java
@@ -2907,7 +2903,6 @@ org/kylepitcock/legacyconnector/v1_7_10/bridge/CaseIndexedMap.java
 org/kylepitcock/legacyconnector/v1_7_10/bridge/ChestLootBridge1710.java
 org/kylepitcock/legacyconnector/v1_7_10/bridge/CommandBridge1710.java
 org/kylepitcock/legacyconnector/v1_7_10/bridge/CommonTags.java
-org/kylepitcock/legacyconnector/v1_7_10/bridge/ComponentCarrier.java
 org/kylepitcock/legacyconnector/v1_7_10/bridge/CoreModPlugins.java
 org/kylepitcock/legacyconnector/v1_7_10/bridge/CoremodHookGuard.java
 org/kylepitcock/legacyconnector/v1_7_10/bridge/CoremodHooks.java

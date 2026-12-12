@@ -74,9 +74,7 @@ public class EnchantmentHelper {
     private static int mcc$modernLevel(Enchantment enchantment, ItemStack stack) {
         var backing = stack.mcc$backing();
         var name = enchantment.getRegistryName();
-        // a stack converted from a modern one without being its view (a slot read through the layer) carries the components along
-        var carried = backing == null ? stack.mcc$modernExtra : null;
-        if (backing == null && carried == null || name == null) return 0;
+        if (name == null) return 0;
         String namespace = "minecraft";
         String path;
         if ("minecraft".equals(name.getNamespace())) {
@@ -87,14 +85,15 @@ public class EnchantmentHelper {
             namespace = id.getNamespace();
             path = id.getPath();
         }
-        var type = isBook(stack) ? net.minecraft.core.component.DataComponents.STORED_ENCHANTMENTS : net.minecraft.core.component.DataComponents.ENCHANTMENTS;
-        net.minecraft.world.item.enchantment.ItemEnchantments enchants = null;
-        if (backing != null) enchants = backing.get(type);
-        else if (carried.get(type) != null) enchants = carried.get(type).orElse(null);
-        if (enchants == null) return 0;
-        for (var e : enchants.entrySet()) {
-            var key = e.getKey().unwrapKey();
-            if (key.isPresent() && key.get().location().getNamespace().equals(namespace) && key.get().location().getPath().equals(path)) return e.getIntValue();
+        // Forge 1.20.1: modern enchantments are tag entries {id:"ns:path", lvl:n} (Enchantments / StoredEnchantments); a converted stack
+        // without a backing keeps them in its legacy tag
+        var tag = backing != null ? backing.getTag() : stack.hasTagCompound() ? stack.getTagCompound().mcc$modern() : null;
+        if (tag == null) return 0;
+        var list = tag.getList(isBook(stack) ? "StoredEnchantments" : "Enchantments", 10);
+        String want = namespace + ":" + path;
+        for (int i = 0; i < list.size(); i++) {
+            var e = list.getCompound(i);
+            if (want.equals(e.getString("id"))) return e.getInt("lvl");
         }
         return 0;
     }

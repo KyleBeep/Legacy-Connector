@@ -40,7 +40,7 @@ public final class Shears1122 {
                     if (!modern.isEmpty()) net.minecraft.world.level.block.Block.popResource(level, e.getPos(), modern);
                 }
             }
-            held.hurtAndBreak(1, player, EquipmentSlot.MAINHAND);
+            held.hurtAndBreak(1, player, mcc$e -> mcc$e.broadcastBreakEvent(EquipmentSlot.MAINHAND));
             level.setBlock(e.getPos(), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 11);
             e.setCanceled(true);
         } catch (RuntimeException | LinkageError ex) {

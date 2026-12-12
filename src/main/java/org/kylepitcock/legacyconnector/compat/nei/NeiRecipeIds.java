@@ -4,7 +4,6 @@ import com.google.common.hash.Hashing;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
@@ -47,10 +46,10 @@ final class NeiRecipeIds {
     }
 
     private static String stackKey(ItemStack stack) {
-        var data = stack.get(DataComponents.CUSTOM_DATA);
+        var data = stack.getTag();
         // CompoundTag's SNBT representation sorts keys, including in nested compounds.
         return BuiltInRegistries.ITEM.getKey(stack.getItem()) + "|" + stack.getCount() + "|"
-                + stack.getOrDefault(CompatComponents.legacyMeta(), 0) + "|" + stack.getDamageValue() + "|"
-                + (data == null || data.isEmpty() ? "" : data.copyTag());
+                + org.kylepitcock.legacyconnector.core.data.CompatComponents.getOrDefault(stack, 0) + "|" + stack.getDamageValue() + "|"
+                + (data == null || data.isEmpty() ? "" : data);
     }
 }

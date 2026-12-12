@@ -109,8 +109,8 @@ public class Legacy1122Item extends net.minecraft.world.item.Item {
      * for the shield-block ability, so legacy shields block and wear like vanilla's.
      */
     @Override
-    public boolean canPerformAction(ItemStack stack, net.neoforged.neoforge.common.ItemAbility itemAbility) {
-        if (itemAbility == net.neoforged.neoforge.common.ItemAbilities.SHIELD_BLOCK) {
+    public boolean canPerformAction(ItemStack stack, net.minecraftforge.common.ToolAction itemAbility) {
+        if (itemAbility == net.minecraftforge.common.ToolActions.SHIELD_BLOCK) {
             try {
                 var view = org.kylepitcock.legacyconnector.v1_12_2.bridge.Stacks1122.fromModern(stack);
                 if (legacy.isShield(view, null) || legacy.getItemUseAction(view) == legacyconnector.v1_12_2.net.minecraft.item.EnumAction.BLOCK) return true;
@@ -119,7 +119,7 @@ public class Legacy1122Item extends net.minecraft.world.item.Item {
             }
         }
         // fishing rods: the modern hook keeps fishing while its owner holds an item that can cast
-        if (itemAbility == net.neoforged.neoforge.common.ItemAbilities.FISHING_ROD_CAST && legacy instanceof legacyconnector.v1_12_2.net.minecraft.item.ItemFishingRod) {
+        if (itemAbility == net.minecraftforge.common.ToolActions.FISHING_ROD_CAST && legacy instanceof legacyconnector.v1_12_2.net.minecraft.item.ItemFishingRod) {
             return true;
         }
         // legacy tools as modern tools: the shim's tool classes or a declared Forge tool class answer the matching abilities
@@ -128,14 +128,14 @@ public class Legacy1122Item extends net.minecraft.world.item.Item {
         return super.canPerformAction(stack, itemAbility);
     }
 
-    private static String toolClassOf(net.neoforged.neoforge.common.ItemAbility a) {
-        if (a == net.neoforged.neoforge.common.ItemAbilities.PICKAXE_DIG) return "pickaxe";
-        if (a == net.neoforged.neoforge.common.ItemAbilities.AXE_DIG || a == net.neoforged.neoforge.common.ItemAbilities.AXE_STRIP
-                || a == net.neoforged.neoforge.common.ItemAbilities.AXE_SCRAPE || a == net.neoforged.neoforge.common.ItemAbilities.AXE_WAX_OFF) return "axe";
-        if (a == net.neoforged.neoforge.common.ItemAbilities.SHOVEL_DIG || a == net.neoforged.neoforge.common.ItemAbilities.SHOVEL_FLATTEN) return "shovel";
-        if (a == net.neoforged.neoforge.common.ItemAbilities.HOE_DIG || a == net.neoforged.neoforge.common.ItemAbilities.HOE_TILL) return "hoe";
-        if (a == net.neoforged.neoforge.common.ItemAbilities.SWORD_DIG) return "sword";
-        if (a == net.neoforged.neoforge.common.ItemAbilities.SHEARS_DIG || a == net.neoforged.neoforge.common.ItemAbilities.SHEARS_HARVEST) return "shears";
+    private static String toolClassOf(net.minecraftforge.common.ToolAction a) {
+        if (a == net.minecraftforge.common.ToolActions.PICKAXE_DIG) return "pickaxe";
+        if (a == net.minecraftforge.common.ToolActions.AXE_DIG || a == net.minecraftforge.common.ToolActions.AXE_STRIP
+                || a == net.minecraftforge.common.ToolActions.AXE_SCRAPE || a == net.minecraftforge.common.ToolActions.AXE_WAX_OFF) return "axe";
+        if (a == net.minecraftforge.common.ToolActions.SHOVEL_DIG || a == net.minecraftforge.common.ToolActions.SHOVEL_FLATTEN) return "shovel";
+        if (a == net.minecraftforge.common.ToolActions.HOE_DIG || a == net.minecraftforge.common.ToolActions.HOE_TILL) return "hoe";
+        if (a == net.minecraftforge.common.ToolActions.SWORD_DIG) return "sword";
+        if (a == net.minecraftforge.common.ToolActions.SHEARS_DIG || a == net.minecraftforge.common.ToolActions.SHEARS_HARVEST) return "shears";
         return null;
     }
 
@@ -189,40 +189,30 @@ public class Legacy1122Item extends net.minecraft.world.item.Item {
      * hit like a fist.
      */
     @Override
-    public net.minecraft.world.item.component.ItemAttributeModifiers getDefaultAttributeModifiers(ItemStack stack) {
-        net.minecraft.world.item.component.ItemAttributeModifiers base = super.getDefaultAttributeModifiers(stack);
+    public com.google.common.collect.Multimap<net.minecraft.world.entity.ai.attributes.Attribute, net.minecraft.world.entity.ai.attributes.AttributeModifier>
+            getAttributeModifiers(net.minecraft.world.entity.EquipmentSlot modernSlot, ItemStack stack) {
+        var base = super.getAttributeModifiers(modernSlot, stack);
         try {
-            var view = org.kylepitcock.legacyconnector.v1_12_2.bridge.Stacks1122.fromModern(stack);
-            var builder = net.minecraft.world.item.component.ItemAttributeModifiers.builder();
+            var slot = switch (modernSlot) {
+                case MAINHAND -> legacyconnector.v1_12_2.net.minecraft.inventory.EntityEquipmentSlot.MAINHAND;
+                case OFFHAND -> legacyconnector.v1_12_2.net.minecraft.inventory.EntityEquipmentSlot.OFFHAND;
+                case FEET -> legacyconnector.v1_12_2.net.minecraft.inventory.EntityEquipmentSlot.FEET;
+                case LEGS -> legacyconnector.v1_12_2.net.minecraft.inventory.EntityEquipmentSlot.LEGS;
+                case CHEST -> legacyconnector.v1_12_2.net.minecraft.inventory.EntityEquipmentSlot.CHEST;
+                case HEAD -> legacyconnector.v1_12_2.net.minecraft.inventory.EntityEquipmentSlot.HEAD;
+            };
+            var map = legacy.getAttributeModifiers(slot, org.kylepitcock.legacyconnector.v1_12_2.bridge.Stacks1122.fromModern(stack));
+            if (map == null || map.isEmpty()) return base;
+            var out = com.google.common.collect.ImmutableMultimap.<net.minecraft.world.entity.ai.attributes.Attribute, net.minecraft.world.entity.ai.attributes.AttributeModifier>builder();
             boolean any = false;
-            for (var slot : legacyconnector.v1_12_2.net.minecraft.inventory.EntityEquipmentSlot.values()) {
-                var map = legacy.getAttributeModifiers(slot, view);
-                if (map == null || map.isEmpty()) continue;
-                var group = switch (slot) {
-                    case MAINHAND -> net.minecraft.world.entity.EquipmentSlotGroup.MAINHAND;
-                    case OFFHAND -> net.minecraft.world.entity.EquipmentSlotGroup.OFFHAND;
-                    case FEET -> net.minecraft.world.entity.EquipmentSlotGroup.FEET;
-                    case LEGS -> net.minecraft.world.entity.EquipmentSlotGroup.LEGS;
-                    case CHEST -> net.minecraft.world.entity.EquipmentSlotGroup.CHEST;
-                    case HEAD -> net.minecraft.world.entity.EquipmentSlotGroup.HEAD;
-                };
-                for (var e : map.entries()) {
-                    var attribute = legacyconnector.v1_12_2.net.minecraft.entity.ai.attributes.IAttribute.mcc$modernByName(e.getKey());
-                    if (attribute == null || e.getValue() == null) continue;
-                    var modifier = e.getValue().mcc$modern();
-                    // per slot: one modifier id may be used in several slots (armor uses one UUID per slot, swords one for the hand)
-                    // the legacy weapon UUIDs are the player's base attack damage / speed modifiers: use the ids the tooltip
-                    // recognises, so it shows "base + modifier" (1.6 attack speed, not -2.4) like the legacy one did
-                    String raw = modifier.id().getPath();
-                    net.minecraft.resources.ResourceLocation modId = raw.endsWith("cb3f55d3-645c-4f38-a497-9c13a33db5cf") ? BASE_ATTACK_DAMAGE_ID
-                            : raw.endsWith("fa233e1c-4180-4865-b01b-bcce9785aca3") ? BASE_ATTACK_SPEED_ID
-                            : modifier.id().withSuffix("/" + slot.getName());
-                    modifier = new net.minecraft.world.entity.ai.attributes.AttributeModifier(modId, modifier.amount(), modifier.operation());
-                    builder.add(attribute, modifier, group);
-                    any = true;
-                }
+            for (var e : map.entries()) {
+                var attribute = legacyconnector.v1_12_2.net.minecraft.entity.ai.attributes.IAttribute.mcc$modernByName(e.getKey());
+                if (attribute == null || e.getValue() == null) continue;
+                // the legacy UUIDs are vanilla's base attack damage / speed ids, so the tooltip shows "base + modifier" as in 1.12
+                out.put(attribute, e.getValue().mcc$modern());
+                any = true;
             }
-            return any ? builder.build() : base;
+            return any ? out.build() : base;
         } catch (RuntimeException | LinkageError e) {
             return base;
         }
@@ -362,7 +352,7 @@ public class Legacy1122Item extends net.minecraft.world.item.Item {
     }
 
     @Override
-    public void appendHoverText(net.minecraft.world.item.ItemStack stack, TooltipContext context, java.util.List<net.minecraft.network.chat.Component> lines,
+    public void appendHoverText(net.minecraft.world.item.ItemStack stack, net.minecraft.world.level.Level context, java.util.List<net.minecraft.network.chat.Component> lines,
             net.minecraft.world.item.TooltipFlag flag) {
         super.appendHoverText(stack, context, lines, flag);
         if (cb().tooltip) cb().appendHoverText(stack, context, lines, flag);

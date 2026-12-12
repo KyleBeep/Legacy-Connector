@@ -792,7 +792,7 @@ public final class ClientEvents1122 {
         Minecraft mc = Minecraft.getInstance();
         try {
             var flag = mc.options.advancedItemTooltips ? net.minecraft.world.item.TooltipFlag.Default.ADVANCED : net.minecraft.world.item.TooltipFlag.Default.NORMAL;
-            for (var line : stack.getTooltipLines(net.minecraft.world.item.Item.TooltipContext.of(mc.level), mc.player, flag)) out.add(ClientGui1122.legacyText(line));
+            for (var line : stack.getTooltipLines(mc.player, flag)) out.add(ClientGui1122.legacyText(line));
         } catch (RuntimeException | LinkageError e) {
             // a tooltip that fails to build has no lines here
         }

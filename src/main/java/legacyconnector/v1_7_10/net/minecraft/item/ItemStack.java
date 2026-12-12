@@ -11,12 +11,8 @@ import legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound;
 import legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagList;
 import legacyconnector.v1_7_10.net.minecraft.util.IIcon;
 import legacyconnector.v1_7_10.net.minecraft.world.World;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.network.Filterable;
-import net.minecraft.world.item.component.CustomData;
-import net.minecraft.world.item.component.WrittenBookContent;
 import org.kylepitcock.legacyconnector.v1_7_10.bridge.ItemBridge;
 
 /**
@@ -52,8 +48,8 @@ public final class ItemStack {
     /** Set for views of a modern stack someone else holds (a slot's); their modern stack is never replaced. */
     private boolean mcc$wrapped;
     private NBTTagCompound mcc$tagView;
-    private CustomData mcc$tagSource;
-    private net.minecraft.core.component.DataComponentPatch mcc$tagExtra;
+    /** The modern tag {@link #mcc$tagView} was copied from (compared by value: modern code may edit the tag in place). */
+    private CompoundTag mcc$tagSource;
 
     public ItemStack(Block block) {
         this(block, 1);
@@ -156,10 +152,6 @@ public final class ItemStack {
         if (known != null && known.mcc$stack == modern) return known;
         ItemStack view = new ItemStack(modern, ItemBridge.legacyItemOf(modern));
         view.mcc$wrapped = true;
-        if (modern.is(net.minecraft.world.item.Items.WRITTEN_BOOK)) {
-            var content = modern.get(DataComponents.WRITTEN_BOOK_CONTENT);
-            if (content == null || WrittenBookContent.EMPTY.equals(content)) view.mcc$syncWrittenBook(view.getTagCompound());
-        }
         recent[at] = modern;
         recent[at + 1] = view;
         return view;
@@ -232,10 +224,10 @@ public final class ItemStack {
         net.minecraft.world.item.ItemStack replacement = ItemBridge.toModern(item, mcc$count(), getItemDamage());
         if (!mcc$stack.isEmpty() && !replacement.isEmpty()) {
             // the stack keeps its tag and other components (IC2 swaps a battery between its empty and charged item and the charge stays)
-            Integer meta = replacement.get(org.kylepitcock.legacyconnector.core.data.CompatComponents.legacyMeta());
-            replacement.applyComponents(mcc$stack.getComponentsPatch());
-            if (meta != null) replacement.set(org.kylepitcock.legacyconnector.core.data.CompatComponents.legacyMeta(), meta);
-            else replacement.remove(org.kylepitcock.legacyconnector.core.data.CompatComponents.legacyMeta());
+            Integer meta = org.kylepitcock.legacyconnector.core.data.CompatComponents.get(replacement);
+            replacement.setTag(mcc$stack.getTag() == null ? null : mcc$stack.getTag().copy());
+            if (meta != null) org.kylepitcock.legacyconnector.core.data.CompatComponents.set(replacement, meta);
+            else org.kylepitcock.legacyconnector.core.data.CompatComponents.remove(replacement);
         }
         if (mcc$wrapped && !mcc$stack.isEmpty() && !replacement.isEmpty()) {
             // a view of the stack a slot holds: change that stack, as 1.7.10 did (the slot keeps no copy)
@@ -335,42 +327,48 @@ public final class ItemStack {
      */
     private NBTTagCompound mcc$looseTag;
 
+    // Forge 1.20.1 port: the legacy tag is the modern stack's own NBT tag (NeoForge 1.21.1 kept it in CUSTOM_DATA and carried every other
+    // component through ComponentCarrier), minus the layer's legacy_meta key.
+    // shortcut: 1.7.10 keys whose format changed (ench numeric ids, display.Name, book pages as plain text) are not converted beyond what
+    // ItemBridge/Brewing1710 sync; upgrade when a tested mod needs it.
+    private static final String META_KEY = org.kylepitcock.legacyconnector.core.data.CompatComponents.KEY;
+
+    private CompoundTag mcc$legacyTag() {
+        CompoundTag tag = mcc$stack.getTag();
+        if (tag == null || !tag.contains(META_KEY)) return tag;
+        CompoundTag copy = tag.copy();
+        copy.remove(META_KEY);
+        return copy;
+    }
+
     public boolean hasTagCompound() {
         // As 1.7.10: a stack whose tag was assigned an (empty) compound has one. Code such as
         // "if (!stack.hasTagCompound()) stack.stackTagCompound = new NBTTagCompound();" relies on it.
-        return mcc$stack.get(DataComponents.CUSTOM_DATA) != null || (mcc$stack.isEmpty() && mcc$looseTag != null)
-                || org.kylepitcock.legacyconnector.v1_7_10.bridge.ComponentCarrier.extra(mcc$stack) != null;
+        return mcc$legacyTag() != null || (mcc$stack.isEmpty() && mcc$looseTag != null);
     }
 
     public NBTTagCompound getTagCompound() {
-        CustomData data = mcc$stack.get(DataComponents.CUSTOM_DATA);
-        var extra = org.kylepitcock.legacyconnector.v1_7_10.bridge.ComponentCarrier.extra(mcc$stack);
-        if (data == null && extra == null) {
+        CompoundTag data = mcc$legacyTag();
+        if (data == null) {
             if (mcc$stack.isEmpty() && mcc$looseTag != null) return mcc$looseTag;
             mcc$tagView = null;
             mcc$tagSource = null;
-            mcc$tagExtra = null;
             return null;
         }
-        if (mcc$tagView == null || mcc$tagSource != data || !java.util.Objects.equals(mcc$tagExtra, extra)) {
-            CompoundTag copy = data == null ? new CompoundTag() : data.copyTag();
-            if (extra != null) {
-                var carried = org.kylepitcock.legacyconnector.v1_7_10.bridge.ComponentCarrier.encode(extra);
-                if (carried != null) copy.put(org.kylepitcock.legacyconnector.v1_7_10.bridge.ComponentCarrier.KEY, carried);
-                else if (data == null) return null;
-            }
-            NBTTagCompound view = new NBTTagCompound(copy);
+        if (mcc$tagView == null || !data.equals(mcc$tagSource)) {
+            NBTTagCompound view = new NBTTagCompound(data.copy());
             view.mcc$setChangeListener(() -> mcc$writeTag(view));
             mcc$tagView = view;
-            mcc$tagSource = data;
-            mcc$tagExtra = extra;
+            mcc$tagSource = data.copy();
         }
         return mcc$tagView;
     }
 
     public void setTagCompound(NBTTagCompound tag) {
         if (tag == null) {
-            mcc$stack.remove(DataComponents.CUSTOM_DATA);
+            Integer meta = org.kylepitcock.legacyconnector.core.data.CompatComponents.get(mcc$stack);
+            mcc$stack.setTag(null);
+            if (meta != null) org.kylepitcock.legacyconnector.core.data.CompatComponents.set(mcc$stack, meta);
             mcc$tagView = null;
             mcc$tagSource = null;
             mcc$looseTag = null;
@@ -386,36 +384,14 @@ public final class ItemStack {
     }
 
     private void mcc$writeTag(NBTTagCompound tag) {
-        CompoundTag raw = tag.mcc$modern();
-        String key = org.kylepitcock.legacyconnector.v1_7_10.bridge.ComponentCarrier.KEY;
-        if (raw.contains(key)) {
-            // the components the legacy tag carried go back where they came from (see ComponentCarrier); the rest is the custom data
-            org.kylepitcock.legacyconnector.v1_7_10.bridge.ComponentCarrier.apply(mcc$stack, raw.get(key));
-            raw = raw.copy();
-            raw.remove(key);
-            if (raw.isEmpty()) mcc$stack.remove(DataComponents.CUSTOM_DATA);
-            else mcc$stack.set(DataComponents.CUSTOM_DATA, CustomData.of(raw));
-        } else {
-            mcc$stack.set(DataComponents.CUSTOM_DATA, CustomData.of(raw));
-        }
-        mcc$tagSource = mcc$stack.get(DataComponents.CUSTOM_DATA);
-        mcc$tagExtra = org.kylepitcock.legacyconnector.v1_7_10.bridge.ComponentCarrier.extra(mcc$stack);
+        CompoundTag raw = tag.mcc$modern().copy();
+        Integer meta = org.kylepitcock.legacyconnector.core.data.CompatComponents.get(mcc$stack);
+        mcc$tagSource = raw.copy();
+        if (meta != null) raw.putInt(META_KEY, meta);
+        mcc$stack.setTag(raw);
         if (tag.hasKey("CustomPotionEffects", 9)) org.kylepitcock.legacyconnector.v1_7_10.bridge.Brewing1710.syncCustomEffects(this);
         if (tag.hasKey("ench", 9)) ItemBridge.syncEnchantments(this, false);
         if (tag.hasKey("StoredEnchantments", 9)) ItemBridge.syncEnchantments(this, true);
-        if (mcc$stack.is(net.minecraft.world.item.Items.WRITTEN_BOOK)) mcc$syncWrittenBook(tag);
-    }
-
-    private void mcc$syncWrittenBook(NBTTagCompound tag) {
-        if (tag == null || !tag.hasKey("title", 8) || !tag.hasKey("author", 8) || !tag.hasKey("pages", 9)) return;
-        String title = tag.getString("title");
-        if (title.length() > WrittenBookContent.TITLE_MAX_LENGTH) title = title.substring(0, WrittenBookContent.TITLE_MAX_LENGTH);
-        NBTTagList pages = tag.getTagList("pages", 8);
-        List<Filterable<Component>> text = new ArrayList<>(pages.tagCount());
-        for (int i = 0; i < pages.tagCount(); i++) text.add(Filterable.passThrough(Component.literal(pages.getStringTagAt(i))));
-        int generation = Math.clamp(tag.getInteger("generation"), 0, WrittenBookContent.MAX_GENERATION);
-        mcc$stack.set(DataComponents.WRITTEN_BOOK_CONTENT,
-                new WrittenBookContent(Filterable.passThrough(title), tag.getString("author"), generation, List.copyOf(text), true));
     }
 
     /** AM2's inscription slot already holds a written book, so finish that stack in place. */
@@ -496,23 +472,23 @@ public final class ItemStack {
     }
 
     public String getDisplayName() {
-        if (mcc$stack.has(DataComponents.CUSTOM_NAME)) return mcc$stack.getHoverName().getString();
+        if (mcc$stack.hasCustomHoverName()) return mcc$stack.getHoverName().getString();
         String named = org.kylepitcock.legacyconnector.v1_7_10.adapter.ItemCallbacks.mcc$legacyDisplayName(mcc$stack);
         if (named != null) return named;
         return mcc$item == null ? "" : mcc$item.getItemStackDisplayName(this);
     }
 
     public ItemStack setStackDisplayName(String name) {
-        mcc$stack.set(DataComponents.CUSTOM_NAME, Component.literal(name));
+        mcc$stack.setHoverName(Component.literal(name));
         return this;
     }
 
     public void func_135074_t() {
-        mcc$stack.remove(DataComponents.CUSTOM_NAME);
+        mcc$stack.resetHoverName();
     }
 
     public boolean hasDisplayName() {
-        return mcc$stack.has(DataComponents.CUSTOM_NAME);
+        return mcc$stack.hasCustomHoverName();
     }
 
     public EnumRarity getRarity() {
@@ -541,12 +517,11 @@ public final class ItemStack {
     }
 
     public int getRepairCost() {
-        Integer cost = mcc$stack.get(DataComponents.REPAIR_COST);
-        return cost == null ? 0 : cost;
+        return mcc$stack.getBaseRepairCost();
     }
 
     public void setRepairCost(int cost) {
-        mcc$stack.set(DataComponents.REPAIR_COST, cost);
+        mcc$stack.setRepairCost(cost);
     }
 
     // ------------------------------------------------------------------ behaviour delegation
@@ -662,12 +637,8 @@ public final class ItemStack {
         if (a == null && b == null) return true;
         if (a == null || b == null) return false;
         if (!mcc$sameVariant(a, b)) return false;
-        CustomData x = a.mcc$stack.get(DataComponents.CUSTOM_DATA);
-        CustomData y = b.mcc$stack.get(DataComponents.CUSTOM_DATA);
-        CompoundTag tx = x == null ? null : x.copyTag();
-        CompoundTag ty = y == null ? null : y.copyTag();
-        if (!java.util.Objects.equals(org.kylepitcock.legacyconnector.v1_7_10.bridge.ComponentCarrier.extra(a.mcc$stack),
-                org.kylepitcock.legacyconnector.v1_7_10.bridge.ComponentCarrier.extra(b.mcc$stack))) return false;
+        CompoundTag tx = a.mcc$legacyTag();
+        CompoundTag ty = b.mcc$legacyTag();
         return tx == null ? ty == null || ty.isEmpty() : tx.equals(ty) || tx.isEmpty() && ty == null;
     }
 
