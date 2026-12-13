@@ -305,6 +305,7 @@ public final class RenderContext {
         if (s.frames.isEmpty()) legacyconnector.v1_7_10.net.minecraft.client.renderer.Tessellator.mcc$get$instance().mcc$reset();
         // Isolate both the model-view pose and any surrounding legacy projection from this callback.
         beginMatrixScope(s, gui.pose());
+        if (s.frames.isEmpty()) s.activeUnit = 0; // 1.7.10's renderer selected the default texture unit again every frame: a mod that left the lightmap unit active must not drop later binds (DragonAPI binds its GUI art by raw id)
         s.frames.push(new Frame(gui, gui.pose(), gui.bufferSource(), LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, gui.pose().last(), locked,
                 KIND_WORLD, false, new int[1], true));
         resetColor(s);
@@ -337,6 +338,7 @@ public final class RenderContext {
         s.itemBrightness.push(saved);
         boolean isolated = !s.guiMatrices.isEmpty();
         if (isolated) beginMatrixScope(s, pose);
+        if (s.frames.isEmpty()) s.activeUnit = 0; // 1.7.10's renderer selected the default texture unit again every frame: a mod that left the lightmap unit active must not drop later binds (DragonAPI binds its GUI art by raw id)
         s.frames.push(new Frame(null, pose, buffers, light, overlay, pose.last(), locked, KIND_WORLD, false, new int[1], isolated));
         resetColor(s);
     }
@@ -374,6 +376,7 @@ public final class RenderContext {
         }
         boolean isolated = !s.guiMatrices.isEmpty();
         if (isolated) beginMatrixScope(s, pose);
+        if (s.frames.isEmpty()) s.activeUnit = 0; // 1.7.10's renderer selected the default texture unit again every frame: a mod that left the lightmap unit active must not drop later binds (DragonAPI binds its GUI art by raw id)
         s.frames.push(new Frame(null, pose, buffers, light, overlay, pose.last(), locked, kind, exactDepthState, new int[1], isolated));
         resetColor(s);
     }
