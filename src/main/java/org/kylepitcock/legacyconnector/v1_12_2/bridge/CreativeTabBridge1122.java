@@ -114,7 +114,8 @@ public final class CreativeTabBridge1122 {
 
     /** A stack of an item that was never registered (a dropped duplicate) must stay out of the tabs: the search trees read each item's registry key. */
     private static boolean registered(net.minecraft.world.item.ItemStack stack) {
-        return stack.getItem().builtInRegistryHolder().isBound();
+        // Forge keys tab entries by its registry delegate; an unregistered item still has a bound vanilla holder on Forge
+        return net.minecraftforge.registries.ForgeRegistries.ITEMS.getDelegate(stack.getItem()).isPresent();
     }
 
     private static ResourceKey<CreativeModeTab> vanillaKey(String label) {
@@ -135,7 +136,7 @@ public final class CreativeTabBridge1122 {
         if (event.getTabKey().equals(CreativeModeTabs.TOOLS_AND_UTILITIES)) {
             for (var bucket : FluidBridge1122.generatedBuckets().keySet()) {
                 var stack = new net.minecraft.world.item.ItemStack(bucket);
-                if (event.getEntries().contains(stack)) continue;
+                if (!registered(stack) || event.getEntries().contains(stack)) continue;
                 try {
                     event.accept(stack);
                 } catch (IllegalArgumentException | IllegalStateException duplicate) {
@@ -148,7 +149,7 @@ public final class CreativeTabBridge1122 {
         if (event.getTabKey().equals(CreativeModeTabs.SPAWN_EGGS)) {
             for (var id : org.kylepitcock.legacyconnector.v1_12_2.entity.Hosts1122.spawnEggIds()) {
                 var stack = new net.minecraft.world.item.ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(id));
-                if (stack.isEmpty() || event.getEntries().contains(stack)) continue;
+                if (stack.isEmpty() || !registered(stack) || event.getEntries().contains(stack)) continue;
                 try {
                     event.accept(stack);
                 } catch (IllegalArgumentException | IllegalStateException duplicate) {
@@ -176,7 +177,7 @@ public final class CreativeTabBridge1122 {
                 try {
                     event.accept(modern);
                     var deep = deepslate(modern);
-                    if (deep != null) event.accept(deep);
+                    if (deep != null && registered(deep)) event.accept(deep);
                 } catch (IllegalArgumentException | IllegalStateException duplicate) {
                     // already in the tab
                 }
