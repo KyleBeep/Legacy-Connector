@@ -2611,7 +2611,8 @@
    "neoforge": "21.1.267",
    "link": "https://www.curseforge.com/minecraft/mc-mods/warriors-of-past-epoch/download/10254714",
    "date": "2026-12-13",
-   "open": true
+   "open": true,
+   "awaiting_retest": true
   }
  ]
 }
