@@ -593,11 +593,10 @@ public final class RecipeBridge {
                     // An item that did not translate is air: clients refuse recipes with empty stacks (disconnect).
                     if (itemId(modern).equals("minecraft:air")) return null;
                     JsonObject j = new JsonObject();
-                    j.addProperty("type", "neoforge:components");
-                    j.addProperty("items", itemId(modern));
-                    JsonObject comps = new JsonObject();
-                    comps.addProperty("legacyconnector:legacy_meta", extra);
-                    j.add("components", comps);
+                    // Forge 1.20.1: the legacy meta lives in NBT, matched by a partial NBT ingredient
+                    j.addProperty("type", "forge:partial_nbt");
+                    j.addProperty("item", itemId(modern));
+                    j.addProperty("nbt", "{\"legacyconnector:legacy_meta\":" + extra + "}");
                     return j;
                 }
                 ids.add(itemId(modern));
@@ -647,8 +646,7 @@ public final class RecipeBridge {
         modern = org.kylepitcock.legacyconnector.v1_6_4.bridge.VanillaReplacements.result(modern);
         // 1.7.10 allowed a recipe to make several of an item that does not stack; the modern recipe loader rejects the whole recipe then.
         if (modern.getCount() > modern.getMaxStackSize()) modern.setCount(modern.getMaxStackSize());
-        var ops = RegistryOps.create(JsonOps.INSTANCE, RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY));
-        return net.minecraft.world.item.ItemStack.CODEC.encodeStart(ops, modern).getOrThrow(false, error -> {});
+        return org.kylepitcock.legacyconnector.forge.compat.data.DataFormat120.result(modern);
     }
 
     /** One item tag per ore dictionary name used by legacy registrations or recipes. */

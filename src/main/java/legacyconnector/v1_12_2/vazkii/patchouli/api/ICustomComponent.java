@@ -39,7 +39,7 @@ public interface ICustomComponent extends vazkii.patchouli.api.ICustomComponent 
     }
 
     @Override
-    default void onVariablesAvailable(UnaryOperator<IVariable> lookup, HolderLookup.Provider registries) {
-        ComponentContext1122.fillVariables(this, lookup, registries);
+    default void onVariablesAvailable(UnaryOperator<IVariable> lookup) {
+        ComponentContext1122.fillVariables(this, lookup, null);
     }
 }

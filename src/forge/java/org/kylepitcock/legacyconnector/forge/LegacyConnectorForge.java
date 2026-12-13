@@ -25,7 +25,7 @@ import org.slf4j.Logger;
 
 /**
  * Forge 1.20.1 entry point: the wiring of the NeoForge {@code LegacyConnector} class, minus the parts not ported yet
- * (Beta 1.7.3, translated 1.20.1 mods, Create compat, the 1.7.10 client and Forge-event bridge, legacy dimensions).
+ * (Beta 1.7.3, translated 1.20.1 mods, Create compat, the 1.7.10 client and Forge-event bridge).
  */
 @Mod(LegacyConnectorForge.MOD_ID)
 public final class LegacyConnectorForge {
@@ -40,7 +40,37 @@ public final class LegacyConnectorForge {
         FEATURES.register("legacy_generator_deep", org.kylepitcock.legacyconnector.core.worldgen.LegacyGeneratorDeepFeature::new);
         FEATURES.register("legacy_worldgen_deep", org.kylepitcock.legacyconnector.v1_7_10.bridge.LegacyDeepWorldGenFeature::new);
     }
-    // shortcut: legacy chunk generators, biome sources and structure types are not registered (their codecs are 1.21 MapCodecs), so mod dimensions and locatable legacy structures are missing; port them with the dimension package.
+    // Mod dimensions (v1_7_10 and v1_12_2 dimension packages) and what legacy generators build, as in the NeoForge entry point. 1.20.1 registries hold Codecs.
+    private static final DeferredRegister<com.mojang.serialization.Codec<? extends net.minecraft.world.level.chunk.ChunkGenerator>> CHUNK_GENERATORS =
+            DeferredRegister.create(Registries.CHUNK_GENERATOR, MOD_ID);
+    private static final DeferredRegister<com.mojang.serialization.Codec<? extends net.minecraft.world.level.biome.BiomeSource>> BIOME_SOURCES =
+            DeferredRegister.create(Registries.BIOME_SOURCE, MOD_ID);
+    private static final DeferredRegister<net.minecraft.world.level.levelgen.structure.StructureType<?>> STRUCTURE_TYPES =
+            DeferredRegister.create(Registries.STRUCTURE_TYPE, MOD_ID);
+    private static final DeferredRegister<net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType> STRUCTURE_PIECES =
+            DeferredRegister.create(Registries.STRUCTURE_PIECE, MOD_ID);
+    static {
+        CHUNK_GENERATORS.register("legacy", () -> org.kylepitcock.legacyconnector.v1_7_10.dimension.LegacyChunkGenerator.CODEC.codec());
+        CHUNK_GENERATORS.register("legacy_end", () -> org.kylepitcock.legacyconnector.v1_7_10.dimension.LegacyEndChunkGenerator.CODEC.codec());
+        CHUNK_GENERATORS.register("legacy_1122", () -> org.kylepitcock.legacyconnector.v1_12_2.dimension.LegacyChunkGenerator1122.CODEC.codec());
+        CHUNK_GENERATORS.register("legacy_1122_switch", () -> org.kylepitcock.legacyconnector.v1_12_2.dimension.SwitchGenerator1122.CODEC.codec());
+        BIOME_SOURCES.register("legacy", () -> org.kylepitcock.legacyconnector.v1_7_10.dimension.LegacyBiomeSource.CODEC.codec());
+        BIOME_SOURCES.register("legacy_1122_switch", () -> org.kylepitcock.legacyconnector.v1_12_2.dimension.SwitchBiomeSource1122.CODEC.codec());
+        BIOME_SOURCES.register("legacy_1122", () -> org.kylepitcock.legacyconnector.v1_12_2.dimension.LegacyBiomeSource1122.CODEC.codec());
+        BIOME_SOURCES.register("legacy_layers", () -> org.kylepitcock.legacyconnector.v1_7_10.bridge.LegacyLayeredBiomeSource.CODEC.codec());
+        STRUCTURE_TYPES.register("legacy_generator_structure", () -> {
+            net.minecraft.world.level.levelgen.structure.StructureType<org.kylepitcock.legacyconnector.core.worldgen.LegacyGeneratorStructure> t =
+                    () -> org.kylepitcock.legacyconnector.core.worldgen.LegacyGeneratorStructure.CODEC.codec();
+            org.kylepitcock.legacyconnector.core.worldgen.LegacyGeneratorStructure.TYPE = t;
+            return t;
+        });
+        STRUCTURE_PIECES.register("legacy_marker", () -> {
+            net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType.ContextlessType t =
+                    org.kylepitcock.legacyconnector.core.worldgen.LegacyMarkerPiece::new;
+            org.kylepitcock.legacyconnector.core.worldgen.LegacyMarkerPiece.TYPE = t;
+            return t;
+        });
+    }
 
     private static final DeferredRegister<MenuType<?>> MENUS = DeferredRegister.create(Registries.MENU, MOD_ID);
     public static final RegistryObject<MenuType<org.kylepitcock.legacyconnector.v1_7_10.gui.LegacyMenu>> LEGACY_MENU_1_7_10 =
@@ -76,6 +106,11 @@ public final class LegacyConnectorForge {
         org.kylepitcock.legacyconnector.v1_7_10.adapter.LegacyShapedCraftingRecipe.SERIALIZER.getId(); // class init registers the serializer
         org.kylepitcock.legacyconnector.v1_7_10.bridge.LegacyFishingLoot.REGISTER.register(modBus);
         FEATURES.register(modBus);
+        CHUNK_GENERATORS.register(modBus);
+        BIOME_SOURCES.register(modBus);
+        STRUCTURE_TYPES.register(modBus);
+        STRUCTURE_PIECES.register(modBus);
+        org.kylepitcock.legacyconnector.core.SilentFailureChecks.register();
         // vanilla's trigger map is a plain registry on 1.20.1 (no TRIGGER_TYPE registry)
         net.minecraft.advancements.CriteriaTriggers.register(org.kylepitcock.legacyconnector.v1_12_2.advancement.LegacyTrigger1122.INSTANCE);
         modBus.addListener(org.kylepitcock.legacyconnector.core.worldgen.BiomePlacement::onCommonSetup);
@@ -155,6 +190,20 @@ public final class LegacyConnectorForge {
         });
         org.kylepitcock.legacyconnector.core.DevConsoles.register(game);
         org.kylepitcock.legacyconnector.core.TickProfile.register(game);
+        org.kylepitcock.legacyconnector.core.MixinSelfCheckHook.register(game);
+        int stopTicks = Flags.AUTOSTOP_TICKS.getInt(0);
+        if (stopTicks > 0) {
+            int[] ticks = {0};
+            game.addListener((net.minecraftforge.event.TickEvent.ServerTickEvent e) -> {
+                if (e.phase != net.minecraftforge.event.TickEvent.Phase.END || ++ticks[0] != stopTicks) return;
+                LOG.info("Test autostop after {} ticks: saving and stopping", stopTicks);
+                long chunks = 0;
+                for (var level : e.getServer().getAllLevels()) chunks += level.getChunkSource().getLoadedChunksCount();
+                Runtime rt = Runtime.getRuntime();
+                LOG.info("Before the stop: {} chunks loaded, heap {} MB used of {} MB", chunks, (rt.totalMemory() - rt.freeMemory()) >> 20, rt.maxMemory() >> 20);
+                e.getServer().halt(false);
+            });
+        }
         org.kylepitcock.legacyconnector.v1_7_10.bridge.ChestLootBridge1710.register(game);
         game.addListener(org.kylepitcock.legacyconnector.v1_7_10.bridge.FuelBridge::onBurnTime);
         if (FMLEnvironment.dist.isClient()) org.kylepitcock.legacyconnector.v1_7_10.bridge.EventBridge1710.registerClient(game);

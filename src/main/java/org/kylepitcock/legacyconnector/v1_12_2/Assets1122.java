@@ -1129,7 +1129,7 @@ public final class Assets1122 implements GeneratedPack.Contributor {
         } else {
             file = new JsonObject();
             file.addProperty("parent", first); // the particle texture and the item transforms
-            file.addProperty("loader", "neoforge:composite");
+            file.addProperty("loader", "forge:composite");
             JsonObject children = new JsonObject();
             for (int i = 0; i < pieces.size(); i++) children.add("part" + i, rotated(pieces.get(i)));
             file.add("children", children);

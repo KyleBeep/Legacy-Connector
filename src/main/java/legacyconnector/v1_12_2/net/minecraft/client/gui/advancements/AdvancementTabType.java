@@ -53,8 +53,13 @@ public enum AdvancementTabType {
         var gui = RenderContext.gui();
         if (gui == null) return;
         String part = index == 0 ? first : index == max - 1 ? last : middle;
-        var sprite = net.minecraft.resources.ResourceLocation.withDefaultNamespace("advancements/tab_" + side + "_" + part + (selected ? "_selected" : ""));
-        gui.blitSprite(sprite, x + getX(index), y + getY(index), width, height);
+        // 1.20.1 tabs.png: each side's strip (first, middle, last) at its own corner, the selected row below
+        int u = switch (side) { case "below" -> 84; case "right" -> 96; default -> 0; };
+        int v = side.equals("left") || side.equals("right") ? 64 : 0;
+        if (index > 0) u += width;
+        if (index == max - 1) u += width;
+        if (selected) v += height;
+        gui.blit(new net.minecraft.resources.ResourceLocation("textures/gui/advancements/tabs.png"), x + getX(index), y + getY(index), u, v, width, height);
     }
 
     public void drawIcon(int offsetX, int offsetY, int index, RenderItem renderItemIn, ItemStack stack) {

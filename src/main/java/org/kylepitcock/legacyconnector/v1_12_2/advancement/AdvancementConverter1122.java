@@ -120,7 +120,7 @@ public final class AdvancementConverter1122 {
                     else note("icon item " + i.get("item").getAsString() + " is unknown");
                 }
             }
-            icon.addProperty("id", id == null ? "minecraft:barrier" : id);
+            icon.addProperty("item", /* 1.20.1 icon key */ id == null ? "minecraft:barrier" : id);
             out.add("icon", icon);
             for (String key : new String[] {"title", "description"}) {
                 if (d.has(key)) out.add(key, d.get(key));
@@ -324,7 +324,13 @@ public final class AdvancementConverter1122 {
                     return o;
                 }
                 case "brewed_potion" -> {
-                    if (cond.has("potion") && cond.get("potion").isJsonPrimitive()) o.addProperty("potion", cond.get("potion").getAsString());
+                    if (cond.has("potion") && cond.get("potion").isJsonPrimitive()) {
+                        String potion = cond.get("potion").getAsString();
+                        var id = net.minecraft.resources.ResourceLocation.tryParse(potion);
+                        // a legacy potion type with no modern potion would drop the advancement and every child: any brewed potion counts then
+                        if (id != null && net.minecraft.core.registries.BuiltInRegistries.POTION.containsKey(id)) o.addProperty("potion", potion);
+                        else note("potion " + potion + " is unknown");
+                    }
                     return o;
                 }
                 case "levitation" -> {
@@ -491,24 +497,9 @@ public final class AdvancementConverter1122 {
                 o.add("items", a);
             }
             if (i.has("count")) o.add("count", i.get("count"));
-            JsonObject predicates = new JsonObject();
-            if (i.has("durability")) {
-                JsonObject damage = new JsonObject();
-                damage.add("durability", i.get("durability"));
-                predicates.add("minecraft:damage", damage);
-            }
-            if (i.has("enchantments") && i.get("enchantments").isJsonArray()) {
-                JsonArray list = new JsonArray();
-                for (JsonElement e : i.getAsJsonArray("enchantments")) {
-                    if (!e.isJsonObject()) continue;
-                    JsonObject en = new JsonObject();
-                    if (e.getAsJsonObject().has("enchantment")) en.addProperty("enchantments", e.getAsJsonObject().get("enchantment").getAsString());
-                    if (e.getAsJsonObject().has("levels")) en.add("levels", e.getAsJsonObject().get("levels"));
-                    list.add(en);
-                }
-                if (list.size() > 0) predicates.add("minecraft:enchantments", list);
-            }
-            if (predicates.size() > 0) o.add("predicates", predicates);
+            // 1.20.1 item predicates keep 1.12's shape: durability and enchantments sit at the top level
+            if (i.has("durability")) o.add("durability", i.get("durability"));
+            if (i.has("enchantments") && i.get("enchantments").isJsonArray()) o.add("enchantments", i.get("enchantments"));
             return o;
         }
     }

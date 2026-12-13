@@ -230,8 +230,7 @@ public final class RecipeBridge1122 {
         net.minecraft.world.item.ItemStack modern = Stacks1122.toModern(output).copy();
         if (modern.isEmpty()) throw new IllegalArgumentException("empty result");
         if (modern.getCount() > modern.getMaxStackSize()) modern.setCount(modern.getMaxStackSize());
-        var ops = RegistryOps.create(JsonOps.INSTANCE, RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY));
-        return net.minecraft.world.item.ItemStack.CODEC.encodeStart(ops, modern).getOrThrow(false, error -> {});
+        return org.kylepitcock.legacyconnector.forge.compat.data.DataFormat120.result(modern);
     }
 
     /** Ingredient JSON, or null for an empty or inexpressible ingredient. */

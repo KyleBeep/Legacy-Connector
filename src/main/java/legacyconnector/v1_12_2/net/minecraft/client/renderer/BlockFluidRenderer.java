@@ -76,17 +76,17 @@ public class BlockFluidRenderer {
         }
 
         @Override
-        public com.mojang.blaze3d.vertex.VertexConsumer addVertex(float xIn, float yIn, float zIn) {
+        public com.mojang.blaze3d.vertex.VertexConsumer vertex(double xIn, double yIn, double zIn) {
             flush();
             pending = true;
-            x = xIn;
-            y = yIn;
-            z = zIn;
+            x = (float) xIn;
+            y = (float) yIn;
+            z = (float) zIn;
             return this;
         }
 
         @Override
-        public com.mojang.blaze3d.vertex.VertexConsumer setColor(int red, int green, int blue, int alpha) {
+        public com.mojang.blaze3d.vertex.VertexConsumer color(int red, int green, int blue, int alpha) {
             r = red;
             g = green;
             b = blue;
@@ -95,29 +95,42 @@ public class BlockFluidRenderer {
         }
 
         @Override
-        public com.mojang.blaze3d.vertex.VertexConsumer setUv(float uIn, float vIn) {
+        public com.mojang.blaze3d.vertex.VertexConsumer uv(float uIn, float vIn) {
             u = uIn;
             v = vIn;
             return this;
         }
 
         @Override
-        public com.mojang.blaze3d.vertex.VertexConsumer setUv1(int uIn, int vIn) {
+        public com.mojang.blaze3d.vertex.VertexConsumer overlayCoords(int uIn, int vIn) {
             return this;
         }
 
         @Override
-        public com.mojang.blaze3d.vertex.VertexConsumer setUv2(int uIn, int vIn) {
+        public com.mojang.blaze3d.vertex.VertexConsumer uv2(int uIn, int vIn) {
             light = vIn << 16 | uIn & 65535;
             return this;
         }
 
         @Override
-        public com.mojang.blaze3d.vertex.VertexConsumer setNormal(float x, float y, float z) {
+        public com.mojang.blaze3d.vertex.VertexConsumer normal(float x, float y, float z) {
             nx = x;
             ny = y;
             nz = z;
             return this;
+        }
+
+        @Override
+        public void endVertex() {
+            flush();
+        }
+
+        @Override
+        public void defaultColor(int red, int green, int blue, int alpha) {
+        }
+
+        @Override
+        public void unsetDefaultColor() {
         }
     }
 }

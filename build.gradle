@@ -61,12 +61,25 @@ legacyForge {
     runs {
         client {
             client()
+            jvmArgument '-Xmx' + (project.findProperty('clientHeap') ?: '8G')
             // -PquickPlay=<save>: join that singleplayer world directly (unattended client checks)
             if (project.hasProperty('quickPlay')) programArguments.addAll('--quickPlaySingleplayer', project.quickPlay)
         }
         server {
             server()
             programArgument '--nogui'
+        }
+        // Headless self test as in the NeoForge build (blocks placed and used, items used, entities spawned): mods in run-subtest/mods/1.12.2
+        // shortcut: no autostop (it lives in the unported LegacyConnector.java), stop it with a timeout; port it when tests run unattended
+        serverSubTest {
+            server()
+            gameDirectory = project.file(project.findProperty('subTestDir') ?: 'run-subtest')
+            programArgument '--nogui'
+            jvmArgument '-Xmx' + (project.findProperty('serverHeap') ?: '3G')
+            systemProperty 'legacytest.autostop', 'true'
+            systemProperty 'legacyconnector.autostopTicks', project.findProperty('autostopTicks') ?: '1200'
+            systemProperty 'legacyconnector.assetsSelfTest', project.findProperty('assetsDump') ?: 'true'
+            systemProperty 'legacyconnector.entitySelfTest', project.findProperty('selfTests') ?: 'true'
         }
         configureEach {
             // In production the loader reads the index from the embedded runtime jar; without it legacy field reads are not
@@ -97,6 +110,11 @@ legacyForge {
 dependencies {
     // writes legacyconnector.refmap.json so the mixins also apply in the reobfuscated (SRG) jar
     annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
+    // MixinExtras (@WrapOperation, @Local...): NeoForge ships it, Forge 1.20.1 does not; the layer's mixins need it
+    compileOnly annotationProcessor('io.github.llamalad7:mixinextras-common:0.4.1')
+    // shortcut: production needs jarJar('io.github.llamalad7:mixinextras-forge:0.4.1'), add it with the packaging work
+    // the plain library sits on the boot layer in dev, where Mixin itself lives; the Forge jar is a mod jar and is not loaded from there
+    additionalRuntimeClasspath 'io.github.llamalad7:mixinextras-common:0.4.1'
     // The loader must sit on the boot/service layer in development, exactly like in production.
     additionalRuntimeClasspath project(':loader')
 

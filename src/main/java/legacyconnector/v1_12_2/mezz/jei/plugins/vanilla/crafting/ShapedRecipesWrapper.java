@@ -27,11 +27,11 @@ public class ShapedRecipesWrapper implements legacyconnector.v1_12_2.mezz.jei.ap
 
     @Override
     public int getWidth() {
-        return recipe instanceof legacyconnector.v1_12_2.net.minecraftforge.common.crafting.IShapedRecipe s ? s.getRecipeWidth() : 3;
+        return recipe != null ? recipe.getRecipeWidth() : 3;
     }
 
     @Override
     public int getHeight() {
-        return recipe instanceof legacyconnector.v1_12_2.net.minecraftforge.common.crafting.IShapedRecipe s ? s.getRecipeHeight() : 3;
+        return recipe != null ? recipe.getRecipeHeight() : 3;
     }
 }

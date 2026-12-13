@@ -63,7 +63,13 @@ import org.kylepitcock.legacyconnector.v1_7_10.bridge.EntityBridge;
  *     <li>shapes: legacy block bounds (possibly state dependent) become voxel shapes.</li>
  * </ul>
  */
-public class LegacyBlockAdapter extends net.minecraft.world.level.block.Block {
+public class LegacyBlockAdapter extends net.minecraft.world.level.block.Block implements org.kylepitcock.legacyconnector.forge.compat.shape.WorldShapedBlock {
+    // shortcut: every 1.7.10 shape is read from the world, so all count; narrow to blocks overriding the collision box if edge checks show in profiles
+    @Override
+    public boolean mcc$worldShaped() {
+        return hasCollision;
+    }
+
     public static final IntegerProperty META = IntegerProperty.create("meta", 0, 15);
 
     private final Block legacy;
@@ -1141,11 +1147,13 @@ public class LegacyBlockAdapter extends net.minecraft.world.level.block.Block {
     public boolean onDestroyedByPlayer(BlockState state, Level level, BlockPos pos, Player player, boolean willHarvest,
             net.minecraft.world.level.material.FluidState fluid) {
         if (!customRemoval) return super.onDestroyedByPlayer(state, level, pos, player, willHarvest, fluid);
+        // Forge 1.20.1 plays the break sound and particles from playerWillDestroy, which only its default onDestroyedByPlayer calls
+        playerWillDestroy(level, pos, state, player);
         try {
             return legacy.removedByPlayer(World.mcc$wrap(level), (EntityPlayer) EntityBridge.wrap(player), pos.getX(), pos.getY(), pos.getZ(), willHarvest);
         } catch (RuntimeException | LinkageError e) {
             LegacyCall.failed("onDestroyedByPlayer", legacy, e, null);
-            return super.onDestroyedByPlayer(state, level, pos, player, willHarvest, fluid);
+            return level.setBlock(pos, fluid.createLegacyBlock(), level.isClientSide ? 11 : 3);
         }
     }
 

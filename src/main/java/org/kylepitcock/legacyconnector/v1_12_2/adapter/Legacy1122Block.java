@@ -52,7 +52,13 @@ import org.kylepitcock.legacyconnector.v1_12_2.bridge.WorldBridge1122;
  *     <li>random ticks: the legacy {@code randomTick} (an update tick by default) when the block asked for them.</li>
  * </ul>
  */
-public class Legacy1122Block extends net.minecraft.world.level.block.Block implements net.minecraft.world.level.block.BonemealableBlock {
+public class Legacy1122Block extends net.minecraft.world.level.block.Block implements net.minecraft.world.level.block.BonemealableBlock,
+        org.kylepitcock.legacyconnector.forge.compat.shape.WorldShapedBlock {
+    @Override
+    public boolean mcc$worldShaped() {
+        return collisionBox || collisionList;
+    }
+
     public static final IntegerProperty META = IntegerProperty.create("meta", 0, 15);
 
     private final Block legacy;
@@ -468,13 +474,15 @@ public class Legacy1122Block extends net.minecraft.world.level.block.Block imple
     public boolean onDestroyedByPlayer(BlockState state, Level level, BlockPos pos, Player player, boolean willHarvest,
             net.minecraft.world.level.material.FluidState fluid) {
         if (!removed) return super.onDestroyedByPlayer(state, level, pos, player, willHarvest, fluid);
-        // the mod's removedByPlayer calls onBlockHarvested itself, as Forge's did
+        // Forge 1.20.1 plays the break sound and particles from playerWillDestroy, which only its default onDestroyedByPlayer calls;
+        // the vanilla part only, since the mod's removedByPlayer calls onBlockHarvested itself, as Forge's did
+        super.playerWillDestroy(level, pos, state, player);
         try {
             return legacy.removedByPlayer(state(state), world(level), pos(pos), player(player), willHarvest);
         } catch (RuntimeException | LinkageError e) {
             LegacyCall.failed("onDestroyedByPlayer", legacy, e, null);
             failure("removedByPlayer", e);
-            return super.onDestroyedByPlayer(state, level, pos, player, willHarvest, fluid);
+            return level.setBlock(pos, fluid.createLegacyBlock(), level.isClientSide ? 11 : 3);
         }
     }
 

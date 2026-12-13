@@ -73,6 +73,7 @@ public final class GeneratedPack implements PackResources {
         } finally {
             BUILDING.decrementAndGet();
         }
+        if (type == PackType.SERVER_DATA) org.kylepitcock.legacyconnector.forge.compat.data.DataFormat120.apply(files);
         if (SPILL && !files.isEmpty()) {
             PackSpill spill = new PackSpill(location);
             files.replaceAll((path, data) -> spill.wrap(data));

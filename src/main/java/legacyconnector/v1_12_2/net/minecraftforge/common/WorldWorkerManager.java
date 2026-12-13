@@ -17,13 +17,11 @@ public class WorldWorkerManager {
         workers.add(worker);
         if (!listening) {
             listening = true;
-            net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.tick.ServerTickEvent.Pre e) -> {
-                startTime = System.currentTimeMillis();
+            net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener((net.minecraftforge.event.TickEvent.ServerTickEvent e) -> {
+                if (e.phase == net.minecraftforge.event.TickEvent.Phase.START) startTime = System.currentTimeMillis();
+                else tick(true);
             });
-            net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.tick.ServerTickEvent.Post e) -> {
-                tick(true);
-            });
-            net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.server.ServerStoppedEvent e) -> clear());
+            net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener((net.minecraftforge.event.server.ServerStoppedEvent e) -> clear());
         }
     }
 

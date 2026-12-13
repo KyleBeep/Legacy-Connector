@@ -21,8 +21,8 @@ public enum EnumFacing implements IStringSerializable {
     private final AxisDirection axisDirection;
     private final Vec3i directionVec;
 
-    private static final EnumFacing[] VALUES = values();
-    private static final EnumFacing[] HORIZONTALS = {SOUTH, WEST, NORTH, EAST};
+    public static final EnumFacing[] VALUES = values(); // public: mods reach it through their access transformer
+    public static final EnumFacing[] HORIZONTALS = {SOUTH, WEST, NORTH, EAST};
 
     EnumFacing(int index, int opposite, int horizontalIndex, String name, AxisDirection axisDirection, Axis axis, Vec3i directionVec) {
         this.index = index;

@@ -107,7 +107,7 @@ public final class ComponentContext1122 implements IComponentRenderContext {
 
         @Override
         public String get(String key) {
-            IVariable v = modern.get(key, registries);
+            IVariable v = modern.get(key);
             return v == null ? null : v.asString("");
         }
 
@@ -129,7 +129,7 @@ public final class ComponentContext1122 implements IComponentRenderContext {
                     f.setAccessible(true);
                     Object current = f.get(component);
                     if (!(current instanceof String raw)) continue;
-                    String resolved = lookup.apply(IVariable.wrap(raw, registries)).asString(raw);
+                    String resolved = lookup.apply(IVariable.wrap(raw)).asString(raw);
                     f.set(component, resolved);
                 } catch (ReflectiveOperationException | RuntimeException e) {
                     // a field the variable cannot be assigned to keeps the json value

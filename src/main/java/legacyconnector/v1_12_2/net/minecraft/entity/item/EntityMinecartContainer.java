@@ -42,7 +42,7 @@ public abstract class EntityMinecartContainer extends EntityMinecart implements 
         var c = mcc$container();
         if (c != null) {
             var key = c.getLootTable();
-            return key == null ? null : new legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation(key.location().getNamespace(), key.location().getPath());
+            return key == null ? null : new legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation(key.getNamespace(), key.getPath());
         }
         return mcc$table;
     }
@@ -67,8 +67,7 @@ public abstract class EntityMinecartContainer extends EntityMinecart implements 
         mcc$table = table;
         mcc$seed = seed;
         var c = mcc$container();
-        if (c != null) c.setLootTable(table == null ? null : net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.LOOT_TABLE,
-                table.mcc$modern()), seed);
+        if (c != null) c.setLootTable(table == null ? null : table.mcc$modern(), seed);
     }
 
     public abstract int getSizeInventory();
@@ -151,7 +150,8 @@ public abstract class EntityMinecartContainer extends EntityMinecart implements 
     @Override
     public boolean processInitialInteract(legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer player, legacyconnector.v1_12_2.net.minecraft.util.EnumHand hand) {
         if (!mcc$hosted()) return super.processInitialInteract(player, hand);
-        if (mcc$entity != null && !mcc$entity.level().isClientSide() && this instanceof legacyconnector.v1_12_2.net.minecraft.inventory.IInventory inv) {
+        if (mcc$entity != null && !mcc$entity.level().isClientSide() && this instanceof legacyconnector.v1_12_2.net.minecraft.inventory.IInventory) {
+            legacyconnector.v1_12_2.net.minecraft.inventory.IInventory inv = this;
             player.displayGUIChest(inv);
         }
         return true;

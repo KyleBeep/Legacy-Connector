@@ -13,13 +13,13 @@ public class EntityFireworkRocket extends legacyconnector.v1_12_2.net.minecraft.
         this(world);
         setPosition(x, y, z);
         var m = mcc$self();
-        if (m != null && !m.isAddedToLevel()) {
+        if (m != null && !m.isAddedToWorld()) {
             var modern = org.kylepitcock.legacyconnector.v1_12_2.bridge.Stacks1122.toModern(stack);
             var tag = new net.minecraft.nbt.CompoundTag();
             m.saveWithoutId(tag);
-            if (!modern.isEmpty()) tag.put("FireworksItem", modern.save(m.registryAccess()));
-            var fireworks = modern.get(net.minecraft.core.component.DataComponents.FIREWORKS);
-            int flight = 1 + (fireworks == null ? 0 : fireworks.flightDuration());
+            if (!modern.isEmpty()) tag.put("FireworksItem", modern.save(new net.minecraft.nbt.CompoundTag()));
+            var fireworks = modern.getTagElement("Fireworks");
+            int flight = 1 + (fireworks == null ? 0 : fireworks.getByte("Flight"));
             tag.putInt("LifeTime", 10 * flight + rand.nextInt(6) + rand.nextInt(7));
             m.load(tag);
             m.setDeltaMovement(rand.nextGaussian() * 0.001D, 0.05D, rand.nextGaussian() * 0.001D);
@@ -37,7 +37,7 @@ public class EntityFireworkRocket extends legacyconnector.v1_12_2.net.minecraft.
 
     private static java.lang.reflect.Field mcc$attachedField() {
         try {
-            return net.neoforged.fml.util.ObfuscationReflectionHelper.findField(net.minecraft.world.entity.projectile.FireworkRocketEntity.class, "attachedToEntity");
+            return net.minecraftforge.fml.util.ObfuscationReflectionHelper.findField(net.minecraft.world.entity.projectile.FireworkRocketEntity.class, "f_37024_");
         } catch (RuntimeException e) {
             return null;
         }
@@ -71,7 +71,7 @@ public class EntityFireworkRocket extends legacyconnector.v1_12_2.net.minecraft.
 
     private static java.lang.reflect.Field mcc$lifetimeField() {
         try {
-            return net.neoforged.fml.util.ObfuscationReflectionHelper.findField(net.minecraft.world.entity.projectile.FireworkRocketEntity.class, "lifetime");
+            return net.minecraftforge.fml.util.ObfuscationReflectionHelper.findField(net.minecraft.world.entity.projectile.FireworkRocketEntity.class, "f_37023_");
         } catch (RuntimeException e) {
             return null;
         }

@@ -1,6 +1,5 @@
 package org.kylepitcock.legacyconnector.mixin;
 
-import net.minecraft.world.entity.vehicle.VehicleEntity;
 import net.minecraft.world.item.Item;
 import org.kylepitcock.legacyconnector.v1_12_2.bridge.CoremodSites1122;
 import org.spongepowered.asm.mixin.Mixin;
@@ -14,10 +13,11 @@ import org.kylepitcock.legacyconnector.mixinplugin.CoremodHook;
  * or minecart dropped (to drop what was attached to it as well). No-ops without such hooks.
  */
 @CoremodHook
-@Mixin(VehicleEntity.class)
+@Mixin(net.minecraft.world.entity.vehicle.AbstractMinecart.class)
 public abstract class VehicleDestroyedHookMixin {
-    @Inject(method = "destroy(Lnet/minecraft/world/item/Item;)V", at = @At("TAIL"), require = 0)
-    private void legacyconnector$coremodVehicleDestroyed(Item dropItem, CallbackInfo ci) {
-        if (CoremodSites1122.BOAT_DROPS.listed() || CoremodSites1122.MINECART_DROPS.listed()) CoremodSites1122.vehicleDestroyed((VehicleEntity) (Object) this);
+    @Inject(method = "destroy(Lnet/minecraft/world/damagesource/DamageSource;)V", at = @At("TAIL"), require = 0)
+    private void legacyconnector$coremodVehicleDestroyed(net.minecraft.world.damagesource.DamageSource source, CallbackInfo ci) {
+        if (CoremodSites1122.BOAT_DROPS.listed() || CoremodSites1122.MINECART_DROPS.listed())
+            CoremodSites1122.vehicleDestroyed((net.minecraft.world.entity.Entity) (Object) this);
     }
 }

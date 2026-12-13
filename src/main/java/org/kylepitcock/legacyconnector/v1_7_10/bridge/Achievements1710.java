@@ -113,7 +113,7 @@ public final class Achievements1710 {
                 : ItemBridge.toModern(legacy.getItem(), 1, legacy.getItemDamage());
         String icon = stack.isEmpty() ? "minecraft:barrier" : BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
         JsonObject iconJson = new JsonObject();
-        iconJson.addProperty("id", icon);
+        iconJson.addProperty("item", icon); // 1.20.1 advancement icons name the item under "item"
         JsonObject d = new JsonObject();
         d.add("icon", iconJson);
         d.addProperty("frame", a.getSpecial() ? "goal" : "task");

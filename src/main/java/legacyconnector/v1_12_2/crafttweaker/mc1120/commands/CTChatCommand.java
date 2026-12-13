@@ -12,11 +12,11 @@ import legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos;
 import legacyconnector.v1_12_2.net.minecraft.util.text.TextComponentString;
 import legacyconnector.v1_12_2.net.minecraftforge.fml.common.event.FMLServerStartingEvent;
 import net.minecraft.commands.CommandSourceStack;
-import net.neoforged.bus.api.EventPriority;
-import net.neoforged.fml.loading.FMLPaths;
-import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.event.RegisterCommandsEvent;
-import net.neoforged.neoforge.server.ServerLifecycleHooks;
+import net.minecraftforge.eventbus.api.EventPriority;
+import net.minecraftforge.fml.loading.FMLPaths;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.RegisterCommandsEvent;
+import net.minecraftforge.server.ServerLifecycleHooks;
 import org.kylepitcock.legacyconnector.v1_12_2.bridge.CommandBridge1122;
 
 /** The old command registry contributes children to native CraftTweaker's /ct tree on every dispatcher rebuild. */
@@ -25,7 +25,7 @@ public class CTChatCommand extends CommandBase {
     private static final Map<String, CraftTweakerCommand> commands = new ConcurrentSkipListMap<>();
 
     static {
-        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, RegisterCommandsEvent.class,
+        MinecraftForge.EVENT_BUS.addListener(EventPriority.LOWEST, RegisterCommandsEvent.class,
                 event -> commands.keySet().forEach(name -> attach(event.getDispatcher(), name)));
     }
 

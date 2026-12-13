@@ -99,7 +99,7 @@ public class EntityAreaEffectCloud extends Entity {
     public void setPotion(PotionType potion) {
         var c = mcc$cloud();
         var modern = potion == null ? null : potion.mcc$modern();
-        if (c != null && modern != null) c.setPotionContents(new net.minecraft.world.item.alchemy.PotionContents(modern));
+        if (c != null && modern != null) c.setPotion(modern.value());
         mcc$potionType = potion;
         mcc$refreshColor();
     }
@@ -131,8 +131,12 @@ public class EntityAreaEffectCloud extends Entity {
         java.util.List<PotionEffect> out = new java.util.ArrayList<>();
         var tag = new net.minecraft.nbt.CompoundTag();
         c.saveWithoutId(tag);
-        var contents = net.minecraft.world.item.alchemy.PotionContents.CODEC.parse(net.minecraft.nbt.NbtOps.INSTANCE, tag.get("potion_contents")).result().orElse(null);
-        if (contents != null) for (var m : contents.customEffects()) out.add(PotionEffect.mcc$fromModern(m));
+        // 1.20.1 saves the cloud's own effects as an "Effects" list
+        var list = tag.getList("Effects", net.minecraft.nbt.Tag.TAG_COMPOUND);
+        for (int i = 0; i < list.size(); i++) {
+            var m = net.minecraft.world.effect.MobEffectInstance.load(list.getCompound(i));
+            if (m != null) out.add(PotionEffect.mcc$fromModern(m));
+        }
         return out;
     }
 
@@ -141,13 +145,13 @@ public class EntityAreaEffectCloud extends Entity {
         if (v != null) e.mcc$localEffects.addAll(v);
         var c = e.mcc$cloud();
         if (c == null) return;
+        // 1.20.1 has no setter for the effect list: rewrite the "Effects" list of its saved data and load it back
         var tag = new net.minecraft.nbt.CompoundTag();
         c.saveWithoutId(tag);
-        var contents = net.minecraft.world.item.alchemy.PotionContents.CODEC.parse(net.minecraft.nbt.NbtOps.INSTANCE, tag.get("potion_contents")).result()
-                .orElse(net.minecraft.world.item.alchemy.PotionContents.EMPTY);
-        java.util.List<net.minecraft.world.effect.MobEffectInstance> modern = new java.util.ArrayList<>();
-        if (v != null) for (PotionEffect p : v) if (p != null && p.mcc$toModern() != null) modern.add(p.mcc$toModern());
-        c.setPotionContents(new net.minecraft.world.item.alchemy.PotionContents(contents.potion(), contents.customColor(), modern));
+        var list = new net.minecraft.nbt.ListTag();
+        if (v != null) for (PotionEffect p : v) if (p != null && p.mcc$toModern() != null) list.add(p.mcc$toModern().save(new net.minecraft.nbt.CompoundTag()));
+        tag.put("Effects", list);
+        c.load(tag);
         e.mcc$added.clear();
         if (v != null) e.mcc$added.addAll(v);
         e.mcc$refreshColor();

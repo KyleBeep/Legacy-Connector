@@ -37,6 +37,6 @@ public class SPacketDisconnect implements Packet<INetHandlerPlayClient> {
 
     @Override
     public net.minecraft.network.protocol.Packet<?> mcc$modern() {
-        return new net.minecraft.network.protocol.common.ClientboundDisconnectPacket(reason == null ? net.minecraft.network.chat.Component.empty() : reason.mcc$modern());
+        return new net.minecraft.network.protocol.game.ClientboundDisconnectPacket(reason == null ? net.minecraft.network.chat.Component.empty() : reason.mcc$modern());
     }
 }

@@ -125,7 +125,7 @@ public final class CraftTweakerAPI {
                     if (registration == null) continue;
                     boolean dependenciesLoaded = true;
                     for (String dependency : registration.modDeps()) {
-                        if (!net.neoforged.fml.ModList.get().isLoaded(dependency)) {
+                        if (!net.minecraftforge.fml.ModList.get().isLoaded(dependency)) {
                             dependenciesLoaded = false;
                             break;
                         }

@@ -30,7 +30,7 @@ public class SystemToast implements IToast {
         var gui = RenderContext.gui();
         if (gui != null) {
             var font = net.minecraft.client.Minecraft.getInstance().font;
-            gui.blitSprite(BACKGROUND, 0, 0, 160, 32);
+            gui.blit(new net.minecraft.resources.ResourceLocation("textures/gui/toasts.png"), 0, 0, 0, 64, 160, 32);
             if (subtitle == null) {
                 gui.drawString(font, title, 18, 12, -256, false);
             } else {
@@ -59,12 +59,12 @@ public class SystemToast implements IToast {
     }
 
     public enum Type {
-        NARRATOR_TOGGLE(net.minecraft.client.gui.components.toasts.SystemToast.SystemToastId.NARRATOR_TOGGLE),
-        TUTORIAL_HINT(new net.minecraft.client.gui.components.toasts.SystemToast.SystemToastId());
+        NARRATOR_TOGGLE(net.minecraft.client.gui.components.toasts.SystemToast.SystemToastIds.NARRATOR_TOGGLE),
+        TUTORIAL_HINT(net.minecraft.client.gui.components.toasts.SystemToast.SystemToastIds.TUTORIAL_HINT);
 
-        private final net.minecraft.client.gui.components.toasts.SystemToast.SystemToastId modern;
+        private final net.minecraft.client.gui.components.toasts.SystemToast.SystemToastIds modern;
 
-        Type(net.minecraft.client.gui.components.toasts.SystemToast.SystemToastId modern) {
+        Type(net.minecraft.client.gui.components.toasts.SystemToast.SystemToastIds modern) {
             this.modern = modern;
         }
     }

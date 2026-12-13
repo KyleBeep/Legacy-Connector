@@ -26,7 +26,7 @@ public final class IngredientAlternatives {
         flat.forEach(values::add);
         if (!custom) return values;
         JsonObject compound = new JsonObject();
-        compound.addProperty("type", "neoforge:compound");
+        compound.addProperty("type", "forge:compound");
         compound.add("children", values);
         return compound;
     }
@@ -36,7 +36,7 @@ public final class IngredientAlternatives {
         if (element.isJsonArray()) {
             for (JsonElement e : element.getAsJsonArray()) add(e, into);
         } else if (element.isJsonObject() && element.getAsJsonObject().has("type")
-                && element.getAsJsonObject().get("type").getAsString().equals("neoforge:compound")) {
+                && element.getAsJsonObject().get("type").getAsString().equals("forge:compound")) {
             add(element.getAsJsonObject().get("children"), into);
         } else {
             into.add(element);

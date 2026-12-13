@@ -37,7 +37,7 @@ public class CommandLocate extends CommandBase {
     @Override
     public void execute(MinecraftServer server, ICommandSender sender, String[] args) throws CommandException {
         if (args.length != 1) throw new WrongUsageException("commands.locate.usage");
-        var m = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
+        var m = net.minecraftforge.server.ServerLifecycleHooks.getCurrentServer();
         if (m == null) return;
         m.getCommands().performPrefixedCommand(m.createCommandSourceStack(), "locate structure " + mcc$structure(args[0]));
     }

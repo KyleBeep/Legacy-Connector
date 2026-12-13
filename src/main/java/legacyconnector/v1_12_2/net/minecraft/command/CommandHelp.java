@@ -26,7 +26,7 @@ public class CommandHelp extends CommandBase {
 
     @Override
     public void execute(MinecraftServer server, ICommandSender sender, String[] args) throws CommandException {
-        var m = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
+        var m = net.minecraftforge.server.ServerLifecycleHooks.getCurrentServer();
         if (m == null) return;
         m.getCommands().performPrefixedCommand(m.createCommandSourceStack(), args.length == 0 ? "help" : "help " + String.join(" ", args));
     }

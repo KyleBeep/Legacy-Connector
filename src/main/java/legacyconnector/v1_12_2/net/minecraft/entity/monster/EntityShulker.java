@@ -66,7 +66,7 @@ public class EntityShulker extends EntityGolem implements IMob {
         var m = mcc$self();
         if (m == null) return;
         try {
-            var method = net.neoforged.fml.util.ObfuscationReflectionHelper.findMethod(net.minecraft.world.entity.monster.Shulker.class, "setRawPeekAmount", int.class);
+            var method = net.minecraftforge.fml.util.ObfuscationReflectionHelper.findMethod(net.minecraft.world.entity.monster.Shulker.class, "m_33418_", int.class);
             method.invoke(m, peek);
         } catch (ReflectiveOperationException | RuntimeException e) {
             // keeps the shell as it is

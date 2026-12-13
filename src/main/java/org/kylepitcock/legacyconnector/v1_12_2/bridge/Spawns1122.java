@@ -165,7 +165,7 @@ public final class Spawns1122 {
             if (k.modEntity()) adoptCategory(k.type(), mobCategory(k.creature()));
             ResourceLocation typeId = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(k.type());
             JsonObject json = new JsonObject();
-            json.addProperty("type", "neoforge:add_spawns");
+            json.addProperty("type", "forge:add_spawns");
             // a tag (the biomes plus the common tags of the vanilla ones) so the pack's modded biomes get the mob too (#155)
             json.addProperty("biomes", org.kylepitcock.legacyconnector.v1_7_10.bridge.LegacyEntitySpawns.biomeTag(out,
                     "legacy_spawn1122_" + typeId.getNamespace() + "_" + typeId.getPath() + "_" + n, entry.getValue()));
@@ -182,7 +182,7 @@ public final class Spawns1122 {
         for (var entry : removes.entrySet()) {
             ResourceLocation typeId = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(entry.getKey());
             JsonObject json = new JsonObject();
-            json.addProperty("type", "neoforge:remove_spawns");
+            json.addProperty("type", "forge:remove_spawns");
             json.add("biomes", array(entry.getValue()));
             json.addProperty("entity_types", typeId.toString());
             put(out, "remove_" + typeId.getNamespace() + "_" + typeId.getPath() + "_" + (r++), json);

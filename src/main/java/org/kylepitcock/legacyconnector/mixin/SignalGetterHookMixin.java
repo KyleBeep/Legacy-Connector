@@ -3,52 +3,55 @@ package org.kylepitcock.legacyconnector.mixin;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.SignalGetter;
+import net.minecraft.world.level.block.state.BlockState;
 import org.kylepitcock.legacyconnector.v1_12_2.bridge.CoremodSites1122;
 import org.kylepitcock.legacyconnector.v1_7_10.bridge.CoremodSites;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import org.spongepowered.asm.mixin.Shadow;
 import org.kylepitcock.legacyconnector.mixinplugin.CoremodHook;
 
 /**
- * Coremod hook sites (generic, {@code CoremodSites.NEIGHBOR_POWERED}, {@code POWER_LEVEL}): 1.7.10 coremods changed what
- * {@code World.isBlockIndirectlyGettingPowered} and {@code getIndirectPowerLevelTo} answer (powers that emit redstone signals). Only real levels;
- * a no-op without such hooks.
+ * Coremod hook sites (generic, {@code CoremodSites.NEIGHBOR_POWERED}, {@code POWER_LEVEL}; 1.12.2 {@code REDSTONE_POWER}, {@code STRONG_POWER}): coremods
+ * changed what {@code World.isBlockIndirectlyGettingPowered}, {@code getIndirectPowerLevelTo}, {@code getRedstonePower} and {@code getStrongPower} answer.
+ * Mixin 0.8.5 (Forge 1.20.1) cannot inject into {@code SignalGetter}'s default methods, so the level overrides them with the same body (1.20.1's) plus
+ * the hooks. Only real levels; a no-op without such hooks.
  */
 @CoremodHook
-@Mixin(SignalGetter.class)
-public interface SignalGetterHookMixin {
-    @Inject(method = "hasNeighborSignal", at = @At("RETURN"), cancellable = true, require = 0)
-    private void legacyconnector$coremodNeighborPowered(BlockPos pos, CallbackInfoReturnable<Boolean> cir) {
-        if (!CoremodSites.NEIGHBOR_POWERED.listed() || !((Object) this instanceof Level level)) return;
-        boolean powered = cir.getReturnValueZ();
-        boolean changed = CoremodSites.neighborPowered(level, pos, powered);
-        if (changed != powered) cir.setReturnValue(changed);
+@Mixin(Level.class)
+public abstract class SignalGetterHookMixin {
+    @Shadow
+    public abstract BlockState getBlockState(BlockPos pos);
+
+    private Level legacyconnector$self() {
+        return (Level) (Object) this;
     }
 
-    /** 1.12.2 coremods (CoremodSites1122.REDSTONE_POWER): a hook first in {@code World.getRedstonePower} answering a power other than 0 is the answer. */
-    @Inject(method = "getSignal", at = @At("HEAD"), cancellable = true, require = 0)
-    private void legacyconnector$coremodRedstonePower(BlockPos pos, Direction side, CallbackInfoReturnable<Integer> cir) {
-        if (!CoremodSites1122.REDSTONE_POWER.listed() || !((Object) this instanceof Level level)) return;
-        int power = CoremodSites1122.power(CoremodSites1122.REDSTONE_POWER, level, pos, side);
-        if (power != 0) cir.setReturnValue(power);
+    public int getDirectSignal(BlockPos pos, Direction side) {
+        Level level = legacyconnector$self();
+        if (CoremodSites1122.STRONG_POWER.listed()) {
+            int power = CoremodSites1122.power(CoremodSites1122.STRONG_POWER, level, pos, side);
+            if (power != 0) return power;
+        }
+        return getBlockState(pos).getDirectSignal(level, pos, side);
     }
 
-    /** {@code CoremodSites1122.STRONG_POWER}: the same for {@code World.getStrongPower} (modern {@code getDirectSignal}). */
-    @Inject(method = "getDirectSignal", at = @At("HEAD"), cancellable = true, require = 0)
-    private void legacyconnector$coremodStrongPower(BlockPos pos, Direction side, CallbackInfoReturnable<Integer> cir) {
-        if (!CoremodSites1122.STRONG_POWER.listed() || !((Object) this instanceof Level level)) return;
-        int power = CoremodSites1122.power(CoremodSites1122.STRONG_POWER, level, pos, side);
-        if (power != 0) cir.setReturnValue(power);
+    public int getSignal(BlockPos pos, Direction side) {
+        Level level = legacyconnector$self();
+        if (CoremodSites1122.REDSTONE_POWER.listed()) {
+            int power = CoremodSites1122.power(CoremodSites1122.REDSTONE_POWER, level, pos, side);
+            if (power != 0) return power;
+        }
+        BlockState state = getBlockState(pos);
+        int i = state.getSignal(level, pos, side);
+        int power = state.shouldCheckWeakPower(level, pos, side) ? Math.max(i, level.getDirectSignalTo(pos)) : i;
+        return CoremodSites.POWER_LEVEL.listed() ? CoremodSites.powerLevel(level, pos, side, power) : power;
     }
 
-    @Inject(method = "getSignal", at = @At("RETURN"), cancellable = true, require = 0)
-    private void legacyconnector$coremodPowerLevel(BlockPos pos, Direction side, CallbackInfoReturnable<Integer> cir) {
-        if (!CoremodSites.POWER_LEVEL.listed() || !((Object) this instanceof Level level)) return;
-        int power = cir.getReturnValueI();
-        int changed = CoremodSites.powerLevel(level, pos, side, power);
-        if (changed != power) cir.setReturnValue(changed);
+    public boolean hasNeighborSignal(BlockPos pos) {
+        Level level = legacyconnector$self();
+        boolean powered = getSignal(pos.below(), Direction.DOWN) > 0 || getSignal(pos.above(), Direction.UP) > 0
+                || getSignal(pos.north(), Direction.NORTH) > 0 || getSignal(pos.south(), Direction.SOUTH) > 0
+                || getSignal(pos.west(), Direction.WEST) > 0 || getSignal(pos.east(), Direction.EAST) > 0;
+        return CoremodSites.NEIGHBOR_POWERED.listed() ? CoremodSites.neighborPowered(level, pos, powered) : powered;
     }
 }

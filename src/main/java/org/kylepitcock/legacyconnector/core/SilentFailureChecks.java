@@ -15,8 +15,8 @@ import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.attributes.DefaultAttributes;
-import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.common.NeoForgeMod;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.common.ForgeMod;
 import net.minecraftforge.event.server.ServerStartedEvent;
 import org.kylepitcock.legacyconnector.core.network.LegacyPayload;
 import org.slf4j.Logger;
@@ -40,7 +40,7 @@ public final class SilentFailureChecks {
 
     public static void register() {
         if (!Flags.ENTITY_SELF_TEST.on()) return;
-        NeoForge.EVENT_BUS.addListener((ServerStartedEvent e) -> {
+        MinecraftForge.EVENT_BUS.addListener((ServerStartedEvent e) -> {
             try {
                 new SilentFailureChecks().runAll();
             } catch (RuntimeException | LinkageError ex) {
@@ -213,26 +213,21 @@ public final class SilentFailureChecks {
         List<String> out = new ArrayList<>();
         positive(map, Attributes.MAX_HEALTH, name, out);
         positive(map, Attributes.MOVEMENT_SPEED, name, out);
-        positive(map, Attributes.STEP_HEIGHT, name, out);
-        positive(map, Attributes.GRAVITY, name, out);
-        positive(map, Attributes.SAFE_FALL_DISTANCE, name, out);
-        positive(map, Attributes.FALL_DAMAGE_MULTIPLIER, name, out);
-        positive(map, Attributes.SCALE, name, out);
-        positive(map, NeoForgeMod.SWIM_SPEED, name, out);
-        positive(map, NeoForgeMod.NAMETAG_DISTANCE, name, out);
+        // shortcut: 1.20.1 has no step/gravity/scale/fall attributes; only the ones it has are checked
+        positive(map, ForgeMod.SWIM_SPEED.get(), name, out);
+        positive(map, ForgeMod.NAMETAG_DISTANCE.get(), name, out);
         if (mob) {
             positive(map, Attributes.FOLLOW_RANGE, name, out);
             // monsters need attack damage; every legacy mob host shares the monster map, so require it of all of them
             positive(map, Attributes.ATTACK_DAMAGE, name, out);
         } else {
             positive(map, Attributes.ATTACK_DAMAGE, name, out);
-            positive(map, Attributes.BLOCK_BREAK_SPEED, name, out);
-        }
+            }
         return out;
     }
 
-    private static void positive(AttributeSupplier map, net.minecraft.core.Holder<Attribute> attr, String name, List<String> out) {
-        String key = attr.unwrapKey().map(k -> k.location().getPath()).orElse("?");
+    private static void positive(AttributeSupplier map, Attribute attr, String name, List<String> out) {
+        String key = attr.getDescriptionId();
         if (!map.hasAttribute(attr)) {
             out.add(name + " lacks attribute " + key);
             return;
@@ -247,7 +242,7 @@ public final class SilentFailureChecks {
     private List<String> networkPhases() {
         List<String> out = new ArrayList<>();
         try {
-            Field f = Class.forName("net.neoforged.neoforge.network.registration.NetworkRegistry").getDeclaredField("PAYLOAD_REGISTRATIONS");
+            Field f = Class.forName("net.neoforged.neoforge.network.registration.NetworkRegistry").getDeclaredField("PAYLOAD_REGISTRATIONS") /* shortcut: NeoForge-only, so on Forge this check logs "skipped"; port to SimpleChannel when needed */;
             f.setAccessible(true);
             Map<Object, Map<ResourceLocation, ?>> regs = (Map<Object, Map<ResourceLocation, ?>>) f.get(null);
             boolean playSeen = false;
@@ -276,7 +271,7 @@ public final class SilentFailureChecks {
         if (!java.util.Arrays.equals(a, b)) out.add("two encodings of one LegacyPayload differ");
         if (!java.util.Arrays.equals(before, data)) out.add("encoding mutated the payload's byte array");
         FriendlyByteBuf buf = new FriendlyByteBuf(io.netty.buffer.Unpooled.wrappedBuffer(a));
-        LegacyPayload back = LegacyPayload.CODEC.decode(buf);
+        LegacyPayload back = LegacyPayload.read(buf);
         if (!back.version().equals(p.version()) || !back.channel().equals(p.channel()) || back.discriminator() != 77
                 || !java.util.Arrays.equals(back.data(), before)) out.add("decode(encode(payload)) differs from the payload");
         if (buf.isReadable()) out.add("decoding left unread bytes");
@@ -285,7 +280,7 @@ public final class SilentFailureChecks {
 
     private static byte[] encode(LegacyPayload p) {
         FriendlyByteBuf buf = new FriendlyByteBuf(io.netty.buffer.Unpooled.buffer());
-        LegacyPayload.CODEC.encode(buf, p);
+        p.write(buf);
         byte[] bytes = new byte[buf.readableBytes()];
         buf.getBytes(buf.readerIndex(), bytes);
         buf.release();

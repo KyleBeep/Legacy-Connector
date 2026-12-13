@@ -8,7 +8,6 @@ import legacyconnector.v1_12_2.net.minecraftforge.common.brewing.BrewingRecipe;
 import legacyconnector.v1_12_2.net.minecraftforge.common.brewing.BrewingRecipeRegistry;
 import legacyconnector.v1_12_2.net.minecraftforge.common.brewing.IBrewingRecipe;
 import legacyconnector.v1_12_2.net.minecraftforge.common.brewing.VanillaBrewingRecipe;
-import net.neoforged.neoforge.event.brewing.RegisterBrewingRecipesEvent;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -26,40 +25,23 @@ public final class Brewing1122 {
     public static synchronized void ensureListener() {
         if (listening) return;
         listening = true;
-        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(RegisterBrewingRecipesEvent.class, Brewing1122::register);
+        // Forge 1.20.1 keeps one static recipe list (no per-server rebuild event): the legacy recipes go in once, when the first server starts
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener((net.minecraftforge.event.server.ServerAboutToStartEvent e) -> register());
     }
 
-    private static void register(RegisterBrewingRecipesEvent event) {
-        var builder = event.getBuilder();
+    private static boolean registered;
+
+    private static synchronized void register() {
+        if (registered) return;
+        registered = true;
         int mixes = 0, recipes = 0;
-        // containers mods added to PotionHelper.POTION_ITEMS (the vanilla bottles are the modern defaults)
-        for (var ingredient : java.util.List.copyOf(PotionHelper.POTION_ITEMS)) {
-            try {
-                for (ItemStack s : ingredient.getMatchingStacks()) {
-                    var item = Stacks1122.toModern(s).getItem();
-                    if (item != net.minecraft.world.item.Items.AIR && item != net.minecraft.world.item.Items.POTION && item != net.minecraft.world.item.Items.SPLASH_POTION
-                            && item != net.minecraft.world.item.Items.LINGERING_POTION) {
-                        builder.addContainer(item);
-                    }
-                }
-            } catch (RuntimeException | LinkageError e) {
-                LOG.warn("Cannot add a legacy potion container: {}", e.toString());
-            }
-        }
+        // shortcut: containers mods add to PotionHelper.POTION_ITEMS are not brewable (PotionBrewing.addContainer is private in 1.20.1); add an
+        // access transformer if a 1.12.2 mod's own bottle must hold potions
+        if (!PotionHelper.POTION_ITEMS.isEmpty()) LOG.debug("{} legacy potion container(s) are not added on Forge 1.20.1", PotionHelper.POTION_ITEMS.size());
         for (PotionHelper.MixPredicate<PotionType> mix : PotionHelper.mcc$mixes()) {
             try {
-                var from = mix.mcc$input() == null ? null : mix.mcc$input().mcc$modern();
-                var to = mix.mcc$output() == null ? null : mix.mcc$output().mcc$modern();
-                ItemStack[] reagents = mix.reagent.getMatchingStacks();
-                if (from != null && to != null && reagents.length > 0) {
-                    java.util.Set<net.minecraft.world.item.Item> done = new java.util.HashSet<>();
-                    for (ItemStack r : reagents) {
-                        var item = Stacks1122.toModern(r).getItem();
-                        if (item != net.minecraft.world.item.Items.AIR && done.add(item)) builder.addMix(from, item, to);
-                    }
-                } else {
-                    builder.addRecipe(new LegacyMix(mix));
-                }
+                // vanilla's own mixes are private in 1.20.1: every legacy mix is matched through the legacy objects
+                net.minecraftforge.common.brewing.BrewingRecipeRegistry.addRecipe(new LegacyMix(mix));
                 mixes++;
             } catch (RuntimeException | LinkageError e) {
                 LOG.warn("Cannot add a legacy potion mix: {}", e.toString());
@@ -69,18 +51,18 @@ public final class Brewing1122 {
             if (recipe instanceof VanillaBrewingRecipe) continue;
             try {
                 if (recipe instanceof BrewingRecipe simple && simple.getInput().getMetadata() != 32767 && simple.getIngredient().getMetadata() != 32767) {
-                    // stack to stack: a plain modern recipe (recipe viewers show it); potion inputs match on their components
+                    // stack to stack: a plain modern recipe (recipe viewers show it); potion inputs match on their NBT
                     var input = Stacks1122.toModern(simple.getInput());
                     var ingredient = Stacks1122.toModern(simple.getIngredient());
                     var output = Stacks1122.toModern(simple.getOutput());
                     if (!input.isEmpty() && !ingredient.isEmpty() && !output.isEmpty()) {
-                        builder.addRecipe(net.neoforged.neoforge.common.crafting.DataComponentIngredient.of(false, input),
-                                net.neoforged.neoforge.common.crafting.DataComponentIngredient.of(false, ingredient), output);
+                        net.minecraftforge.common.brewing.BrewingRecipeRegistry.addRecipe(net.minecraftforge.common.crafting.StrictNBTIngredient.of(input),
+                                net.minecraftforge.common.crafting.StrictNBTIngredient.of(ingredient), output);
                         recipes++;
                         continue;
                     }
                 }
-                builder.addRecipe(new LegacyRecipe(recipe));
+                net.minecraftforge.common.brewing.BrewingRecipeRegistry.addRecipe(new LegacyRecipe(recipe));
                 recipes++;
             } catch (RuntimeException | LinkageError e) {
                 LOG.warn("Cannot add a legacy brewing recipe {}: {}", recipe.getClass().getName(), e.toString());
@@ -90,7 +72,7 @@ public final class Brewing1122 {
     }
 
     /** A potion mix involving a type with no modern potion: matched on the legacy stacks. */
-    private record LegacyMix(PotionHelper.MixPredicate<PotionType> mix) implements net.neoforged.neoforge.common.brewing.IBrewingRecipe {
+    private record LegacyMix(PotionHelper.MixPredicate<PotionType> mix) implements net.minecraftforge.common.brewing.IBrewingRecipe {
         @Override
         public boolean isInput(net.minecraft.world.item.ItemStack input) {
             return !input.isEmpty() && PotionUtils.getPotionFromItem(Stacks1122.fromModern(input)) == mix.mcc$input();
@@ -109,7 +91,7 @@ public final class Brewing1122 {
     }
 
     /** A Forge brewing recipe of a legacy mod, asked through legacy stacks. */
-    private record LegacyRecipe(IBrewingRecipe recipe) implements net.neoforged.neoforge.common.brewing.IBrewingRecipe {
+    private record LegacyRecipe(IBrewingRecipe recipe) implements net.minecraftforge.common.brewing.IBrewingRecipe {
         @Override
         public boolean isInput(net.minecraft.world.item.ItemStack input) {
             return !input.isEmpty() && recipe.isInput(Stacks1122.fromModern(input));

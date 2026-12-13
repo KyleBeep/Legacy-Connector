@@ -5,7 +5,6 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.AbstractCookingRecipe;
-import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
 import org.kylepitcock.legacyconnector.v1_12_2.bridge.CoremodSites1122;
 import org.spongepowered.asm.mixin.Mixin;
@@ -20,11 +19,11 @@ import org.kylepitcock.legacyconnector.mixinplugin.CoremodHook;
 @Mixin(AbstractFurnaceBlockEntity.class)
 public abstract class FurnaceResultHookMixin {
     @WrapOperation(method = "burn", at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/world/item/crafting/AbstractCookingRecipe;assemble(Lnet/minecraft/world/item/crafting/SingleRecipeInput;Lnet/minecraft/core/HolderLookup$Provider;)"
-                    + "Lnet/minecraft/world/item/ItemStack;"), require = 0)
-    private static ItemStack legacyconnector$coremodSmeltResult(AbstractCookingRecipe recipe, SingleRecipeInput input, HolderLookup.Provider registries,
-            Operation<ItemStack> original) {
+            target = "Lnet/minecraft/world/item/crafting/Recipe;assemble(Lnet/minecraft/world/Container;Lnet/minecraft/core/RegistryAccess;)Lnet/minecraft/world/item/ItemStack;"),
+            require = 0)
+    private ItemStack legacyconnector$coremodSmeltResult(net.minecraft.world.item.crafting.Recipe<?> recipe, net.minecraft.world.Container input,
+            net.minecraft.core.RegistryAccess registries, Operation<ItemStack> original) {
         ItemStack result = original.call(recipe, input, registries);
-        return CoremodSites1122.SMELT_RESULT.listed() ? CoremodSites1122.smeltResult(input.item(), result) : result;
+        return CoremodSites1122.SMELT_RESULT.listed() ? CoremodSites1122.smeltResult(input.getItem(0), result) : result;
     }
 }

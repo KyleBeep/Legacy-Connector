@@ -38,7 +38,7 @@ public class CommandReplaceItem extends CommandBase {
     @Override
     public void execute(MinecraftServer server, ICommandSender sender, String[] args) throws CommandException {
         if (args.length < 3) throw new WrongUsageException("commands.replaceitem.usage");
-        var m = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
+        var m = net.minecraftforge.server.ServerLifecycleHooks.getCurrentServer();
         if (m == null) return;
         String command;
         int itemAt;

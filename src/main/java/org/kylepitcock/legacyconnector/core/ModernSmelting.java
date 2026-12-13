@@ -45,7 +45,7 @@ public final class ModernSmelting {
         try {
             var pack = net.minecraft.server.packs.repository.ServerPacksSource.createVanillaPackSource();
             List<JsonObject> recipes = new ArrayList<>();
-            pack.listResources(PackType.SERVER_DATA, "minecraft", "recipe", (id, supplier) -> {
+            pack.listResources(PackType.SERVER_DATA, "minecraft", "recipes", (id, supplier) -> {
                 try (var in = new InputStreamReader(supplier.get(), StandardCharsets.UTF_8)) {
                     JsonElement json = JsonParser.parseReader(in);
                     if (json.isJsonObject() && "minecraft:smelting".equals(string(json.getAsJsonObject(), "type"))) recipes.add(json.getAsJsonObject());
@@ -54,12 +54,12 @@ public final class ModernSmelting {
                 }
             });
             Map<ResourceLocation, JsonObject> tags = new HashMap<>();
-            pack.listResources(PackType.SERVER_DATA, "minecraft", "tags/item", (id, supplier) -> {
+            pack.listResources(PackType.SERVER_DATA, "minecraft", "tags/items", (id, supplier) -> {
                 try (var in = new InputStreamReader(supplier.get(), StandardCharsets.UTF_8)) {
                     JsonElement json = JsonParser.parseReader(in);
                     if (json.isJsonObject()) {
-                        String path = id.getPath(); // tags/item/<name>.json
-                        tags.put(ResourceLocation.fromNamespaceAndPath(id.getNamespace(), path.substring("tags/item/".length(), path.length() - ".json".length())), json.getAsJsonObject());
+                        String path = id.getPath(); // tags/items/<name>.json (1.20.1 folder)
+                        tags.put(ResourceLocation.fromNamespaceAndPath(id.getNamespace(), path.substring("tags/items/".length(), path.length() - ".json".length())), json.getAsJsonObject());
                     }
                 } catch (IOException | RuntimeException e) {
                     // an unreadable tag is left out
