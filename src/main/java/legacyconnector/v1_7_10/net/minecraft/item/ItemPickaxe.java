@@ -13,6 +13,6 @@ public class ItemPickaxe extends ItemTool {
     }
 
     protected ItemPickaxe(Item.ToolMaterial material) {
-        super(1.0F, material, effectiveBlocks);
+        super(2.0F, material, effectiveBlocks);
     }
 }
