@@ -2479,6 +2479,20 @@
    "date": "2026-12-12",
    "open": true,
    "awaiting_retest": true
+  },
+  {
+   "issue": 524,
+   "mod": "Simple Corn",
+   "reported_as": "Simple Corn 2.5.12 (1.12.2)",
+   "mc": "1.12.2",
+   "status": "fails",
+   "basis": "form",
+   "details": "Fails to load completely.",
+   "lc": "0fc7633",
+   "neoforge": "21.1.268",
+   "link": "https://www.curseforge.com/minecraft/mc-mods/simple-corn/download/2854990",
+   "date": "2026-12-13",
+   "open": true
   }
  ]
 }
