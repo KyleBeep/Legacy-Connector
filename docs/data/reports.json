@@ -2564,6 +2564,20 @@
    "link": "https://www.curseforge.com/minecraft/mc-mods/mrcrayfishs-gun-mod/files/2854400",
    "date": "2026-12-13",
    "open": false
+  },
+  {
+   "issue": 541,
+   "mod": "Alex's Mobs",
+   "reported_as": "Alex's Mobs 1.22.9 (1.20.1)",
+   "mc": "1.20.1",
+   "status": "partial",
+   "basis": "form",
+   "details": "The Guide Book doesn’t open (the game crashes)",
+   "lc": "legacyconnector-0.5.7-nightly.429.3cc1b…",
+   "neoforge": "21.1.268",
+   "link": "https://www.curseforge.com/minecraft/mc-mods/alexs-mobs",
+   "date": "2026-12-13",
+   "open": true
   }
  ]
 }
