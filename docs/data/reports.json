@@ -2459,7 +2459,8 @@
    "neoforge": "21.1.268",
    "link": "https://www.curseforge.com/minecraft/mc-mods/alexs-caves",
    "date": "2026-12-12",
-   "open": true
+   "open": true,
+   "awaiting_retest": true
   },
   {
    "issue": 520,
