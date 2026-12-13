@@ -394,10 +394,12 @@ public final class ClientEvents1122 {
             manager.viewerPosZ = origin.z;
         }
         var buffers = mc.renderBuffers().bufferSource();
-        // turned to the camera (only the event's model-view holds the camera rotation at this stage), from the legacy origin
+        // turned to the camera, from the legacy origin: Forge 1.20.1 hands AFTER_LEVEL the projection/bobbing stack, not the view one,
+        // so the rotation is rebuilt as GameRenderer.renderLevel applies it (roll, pitch, yaw + 180); without it sky objects followed the view
         var pose = new com.mojang.blaze3d.vertex.PoseStack();
-        pose.last().pose().set(e.getPoseStack().last().pose());
-        pose.last().normal().set(e.getPoseStack().last().normal());
+        var camera = e.getCamera();
+        pose.mulPose(com.mojang.math.Axis.XP.rotationDegrees(camera.getXRot()));
+        pose.mulPose(com.mojang.math.Axis.YP.rotationDegrees(camera.getYRot() + 180.0F));
         pose.translate(origin.x - cam.x, origin.y - cam.y, origin.z - cam.z);
         RenderContext.beginWorld(pose, buffers, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
         try {

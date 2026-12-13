@@ -463,7 +463,13 @@ public final class ReflectionCompat {
         else UNFINALIZED.remove(new FieldRef(field, null));
     }
 
+    /** The shim's stand-in for a field it does not have (ReflectionHelper$Dummy.value, an Object): primitive writes to it are dropped, as Object writes are. */
+    private static boolean standIn(Field field) {
+        return field.getType() == Object.class && field.getDeclaringClass().getName().endsWith(".ReflectionHelper$Dummy");
+    }
+
     public static void setInt(Field field, Object target, int value) throws IllegalAccessException {
+        if (standIn(field)) return;
         if (field.equals(MODIFIERS_PLACEHOLDER)) {
             if (target instanceof Field f) setModifierBits(f, value);
             return;
@@ -497,6 +503,7 @@ public final class ReflectionCompat {
     }
 
     public static void setBoolean(Field field, Object target, boolean value) throws IllegalAccessException {
+        if (standIn(field)) return;
         try {
             field.setBoolean(target, value);
         } catch (IllegalAccessException e) {
@@ -505,6 +512,7 @@ public final class ReflectionCompat {
     }
 
     public static void setLong(Field field, Object target, long value) throws IllegalAccessException {
+        if (standIn(field)) return;
         try {
             field.setLong(target, value);
         } catch (IllegalAccessException e) {
@@ -514,6 +522,7 @@ public final class ReflectionCompat {
     }
 
     public static void setFloat(Field field, Object target, float value) throws IllegalAccessException {
+        if (standIn(field)) return;
         try {
             field.setFloat(target, value);
         } catch (IllegalAccessException e) {
@@ -523,6 +532,7 @@ public final class ReflectionCompat {
     }
 
     public static void setDouble(Field field, Object target, double value) throws IllegalAccessException {
+        if (standIn(field)) return;
         try {
             field.setDouble(target, value);
         } catch (IllegalAccessException e) {

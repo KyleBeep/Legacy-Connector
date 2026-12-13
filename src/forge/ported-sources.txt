@@ -4098,3 +4098,5 @@ org/kylepitcock/legacyconnector/core/MixinSelfCheckHook.java
 org/kylepitcock/legacyconnector/mixinplugin/MixinSelfCheck.java
 org/kylepitcock/legacyconnector/mixinplugin/LegacyMixinRegistration.java
 org/kylepitcock/legacyconnector/mixin/BlockStateLargeCollisionMixin.java
+org/kylepitcock/legacyconnector/v1_7_10/bridge/BuildHeight.java
+legacyconnector/v1_7_10/net/minecraft/world/ChunkCache.java

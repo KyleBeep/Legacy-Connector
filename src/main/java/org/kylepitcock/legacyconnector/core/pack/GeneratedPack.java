@@ -54,7 +54,24 @@ public final class GeneratedPack implements PackResources {
     private GeneratedPack(String location, PackType type, boolean recipes, boolean metadataOnly) {
         this.location = location;
         this.type = type;
-        if (metadataOnly) return;
+        this.recipes = recipes;
+        // the content is built on first use (pack screen and repository scans open the pack only for pack.mcmeta and the icon)
+        if (metadataOnly) built = true;
+    }
+
+    private final boolean recipes;
+    private boolean built;
+
+    /** The pack's files, generated the first time any content is read. */
+    private synchronized TreeMap<String, Supplier<byte[]>> files() {
+        if (!built) {
+            built = true;
+            build();
+        }
+        return files;
+    }
+
+    private void build() {
         if (type == PackType.CLIENT_RESOURCES) {
             GameResourcesFolderPack.setTranslatedBlockstates(Map.of());
             GeneratedTranslations.contribute(files);
@@ -132,7 +149,6 @@ public final class GeneratedPack implements PackResources {
     }
 
     private static void addPack(AddPackFindersEvent event, String id, String title, PackType type, boolean recipes, Pack.Position position) {
-        // shortcut: 1.20.1 has one open() for metadata and content, so perf.lazyPackMetadata no longer applies; split if pack scans get slow
         Pack.ResourcesSupplier supplier = location -> new GeneratedPack(location, type, recipes);
         Pack pack = Pack.readMetaAndCreate(id, Component.literal(title), true, supplier, type, position, PackSource.BUILT_IN);
         if (pack != null) event.addRepositorySource(consumer -> consumer.accept(pack));
@@ -161,7 +177,7 @@ public final class GeneratedPack implements PackResources {
     @Override
     public IoSupplier<InputStream> getResource(PackType packType, ResourceLocation location) {
         if (packType != type) return null;
-        Supplier<byte[]> data = files.get(packType.getDirectory() + "/" + location.getNamespace() + "/" + location.getPath());
+        Supplier<byte[]> data = files().get(packType.getDirectory() + "/" + location.getNamespace() + "/" + location.getPath());
         return data == null ? null : stream(data);
     }
 
@@ -170,7 +186,7 @@ public final class GeneratedPack implements PackResources {
         if (packType != type) return;
         String prefix = packType.getDirectory() + "/" + namespace + "/" + path + "/";
         String root = packType.getDirectory() + "/" + namespace + "/";
-        for (var e : files.tailMap(prefix, true).entrySet()) {
+        for (var e : files().tailMap(prefix, true).entrySet()) {
             if (!e.getKey().startsWith(prefix)) break;
             ResourceLocation rl = ResourceLocation.tryBuild(namespace, e.getKey().substring(root.length()));
             if (rl != null) output.accept(rl, stream(e.getValue()));
@@ -182,7 +198,7 @@ public final class GeneratedPack implements PackResources {
         Set<String> out = new HashSet<>();
         if (packType != type) return out;
         String dir = packType.getDirectory() + "/";
-        for (String k : files.keySet()) {
+        for (String k : files().keySet()) {
             int slash = k.indexOf('/', dir.length());
             if (k.startsWith(dir) && slash > 0) out.add(k.substring(dir.length(), slash));
         }
@@ -215,7 +231,7 @@ public final class GeneratedPack implements PackResources {
         Set<String> names = new java.util.TreeSet<>();
         Map<String, StringBuilder> original = new TreeMap<>();
         String dir = type.getDirectory() + "/";
-        for (String k : files.keySet()) {
+        for (String k : files().keySet()) {
             if (!k.startsWith(dir) || !k.endsWith(".json")) continue;
             int slash = k.indexOf('/', dir.length());
             if (slash < 0 || !k.startsWith("/blockstates/", slash) || k.indexOf('/', slash + "/blockstates/".length()) >= 0) continue;

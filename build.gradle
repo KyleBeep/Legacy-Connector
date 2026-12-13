@@ -193,3 +193,20 @@ def generateShimIndex = tasks.register('generateShimIndex', JavaExec) {
 }
 sourceSets.main.resources.srcDir(layout.buildDirectory.dir('generated/shimIndex'))
 tasks.named('processResources') { dependsOn generateShimIndex }
+
+// Legacy mods were compiled with FML access transformers applied to Minecraft; the shim mirrors that by making its
+// classes and members public and non-final after compilation (see ShimAccessWidener). Same step as the NeoForge build.
+tasks.named('compileJava', JavaCompile) {
+    dependsOn ':loader:classes'
+    // The widener rewrites the compiled classes in place; an incremental compile would read them back (widened) as sources' dependencies.
+    options.incremental = false
+    def loaderClasspath = project(':loader').sourceSets.main.runtimeClasspath
+    doLast {
+        project.javaexec {
+            executable = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }.get().executablePath.asFile.absolutePath
+            classpath = loaderClasspath
+            mainClass = 'org.kylepitcock.legacyconnector.loader.shim.ShimAccessWidener'
+            args destinationDirectory.get().asFile.absolutePath
+        }
+    }
+}

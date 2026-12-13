@@ -47,6 +47,7 @@ public final class DataFormat120 {
     public static void apply(Map<String, Supplier<byte[]>> files) {
         Map<String, Supplier<byte[]>> out = new TreeMap<>();
         files.forEach((p, data) -> {
+            if (p.contains("/tags/enchantment/")) return; // 1.20.1 has no enchantment tags (enchanting table/loot use the enchantment's own flags)
             String np = path(p);
             Supplier<byte[]> nd = p.endsWith(".json") ? () -> content(data.get()) : data;
             out.merge(np, nd, (a, b) -> a);

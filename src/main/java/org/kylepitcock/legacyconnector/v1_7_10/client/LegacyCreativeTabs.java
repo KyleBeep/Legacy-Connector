@@ -20,22 +20,37 @@ public final class LegacyCreativeTabs {
 
     private LegacyCreativeTabs() {}
 
-    /** Registers the sheet the first time anything binds it (render thread). */
-    public static void ensure() {
-        if (done || !RenderSystem.isOnRenderThread()) return;
+    /** The sheet in legacy layout, registered under its own name: vanilla 1.20.1's creative screen keeps reading the real file. */
+    public static final ResourceLocation LEGACY = ResourceLocation.fromNamespaceAndPath("legacyconnector", "textures/gui/legacy_creative_tabs.png");
+
+    /** Registers the legacy-layout sheet the first time legacy code binds the tabs (render thread); null keeps the real file. */
+    public static ResourceLocation ensure() {
+        if (done) return LEGACY;
+        if (!RenderSystem.isOnRenderThread()) return null;
         done = true;
-        // the host still ships the sheet (Minecraft before 1.20.2): composing it would replace the real one with an empty one
-        if (net.minecraft.client.Minecraft.getInstance().getResourceManager().getResource(LOCATION).isPresent()) return;
         try {
             NativeImage sheet = new NativeImage(NativeImage.Format.RGBA, 256, 256, true);
-            String[] rows = {"tab_top_unselected_", "tab_top_selected_", "tab_bottom_unselected_", "tab_bottom_selected_"};
-            for (int row = 0; row < rows.length; row++) {
-                for (int column = 0; column < 7; column++) put(sheet, "container/creative_inventory/" + rows[row] + (column + 1), column * 28, row * 32);
+            var real = Minecraft.getInstance().getResourceManager().getResource(LOCATION);
+            if (real.isPresent()) {
+                // 1.19.3+ sheet: tabs 26 wide at x = 26 * column; legacy mods cut 28-wide cells at x = 28 * column
+                try (InputStream in = real.get().open(); NativeImage modern = NativeImage.read(in)) {
+                    for (int row = 0; row < 4; row++) {
+                        for (int column = 0; column < 7; column++) {
+                            modern.copyRect(sheet, column * 26, row * 32, column * 28, row * 32, 26, 32, false, false);
+                        }
+                    }
+                }
+            } else {
+                String[] rows = {"tab_top_unselected_", "tab_top_selected_", "tab_bottom_unselected_", "tab_bottom_selected_"};
+                for (int row = 0; row < rows.length; row++) {
+                    for (int column = 0; column < 7; column++) put(sheet, "container/creative_inventory/" + rows[row] + (column + 1), column * 28, row * 32);
+                }
             }
-            Minecraft.getInstance().getTextureManager().register(LOCATION, new DynamicTexture(sheet));
-        } catch (RuntimeException e) {
+            Minecraft.getInstance().getTextureManager().register(LEGACY, new DynamicTexture(sheet));
+        } catch (java.io.IOException | RuntimeException e) {
             LoggerFactory.getLogger("LegacyConnector/Gui").warn("Could not compose the legacy creative tabs sheet: {}", e.toString());
         }
+        return LEGACY;
     }
 
     private static void put(NativeImage sheet, String sprite, int x, int y) {

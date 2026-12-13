@@ -686,7 +686,10 @@ public final class RenderContext {
         // sheet here directly: Techguns' redstone and security buttons drew the missing texture as their frame)
         if (rl != null && "minecraft".equals(rl.getNamespace())) {
             if (rl.equals(LegacyWidgets.LOCATION)) LegacyWidgets.ensure();
-            else if (rl.equals(LegacyCreativeTabs.LOCATION)) LegacyCreativeTabs.ensure();
+            else if (rl.equals(LegacyCreativeTabs.LOCATION)) {
+                ResourceLocation legacyTabs = LegacyCreativeTabs.ensure();
+                if (legacyTabs != null) rl = legacyTabs; // the legacy 28-wide layout, not 1.20.1's 26-wide sheet
+            }
             else if (rl.equals(LegacyIcons.LOCATION)) LegacyIcons.ensure();
         }
         checkExists(rl);

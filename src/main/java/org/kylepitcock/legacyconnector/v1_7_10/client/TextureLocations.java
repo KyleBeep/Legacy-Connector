@@ -91,7 +91,10 @@ public final class TextureLocations {
         if (ns.equals("minecraft") && p.equals("textures/entity/bat.png")) return LegacyEntityTextures.bat();
         if (ns.equals("minecraft") && p.equals("textures/gui/icons.png")) LegacyIcons.ensure();
         if (ns.equals("minecraft") && p.equals("textures/gui/widgets.png")) LegacyWidgets.ensure();
-        if (ns.equals("minecraft") && p.equals("textures/gui/container/creative_inventory/tabs.png")) LegacyCreativeTabs.ensure();
+        if (ns.equals("minecraft") && p.equals("textures/gui/container/creative_inventory/tabs.png")) {
+            ResourceLocation legacyTabs = LegacyCreativeTabs.ensure();
+            if (legacyTabs != null) return legacyTabs;
+        }
         if (ns.equals("minecraft") && (p.startsWith("textures/particle/") || p.equals("textures/entity/explosion.png"))) {
             ResourceLocation sheet = LegacyParticleSheets.forPath(p);
             if (sheet != null) return sheet;
