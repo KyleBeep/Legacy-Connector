@@ -2627,6 +2627,20 @@
    "link": "https://www.curseforge.com/minecraft/mc-mods/doot/files/2549462",
    "date": "2026-12-13",
    "open": true
+  },
+  {
+   "issue": 546,
+   "mod": "Coralreef",
+   "reported_as": "CoralReef 2.5 (1.12.2)",
+   "mc": "1.12.2",
+   "status": "partial",
+   "basis": "form",
+   "details": "Mod works almost perfectly, and everything is generating in the ocean biomes in the way you would expect. However the blocks have some minor issues in both the way they generate and the particles they create. 1.) The way the coral from this mod generates seems to have it \"fight\" with normal vanilla minecraft seaweed, causing strange behaviour. The two main issues I found are A.) sometimes vanilla…",
+   "lc": "0.5.8",
+   "neoforge": "21.1.268",
+   "link": "https://www.curseforge.com/minecraft/mc-mods/coralreef/download/2560552",
+   "date": "2026-12-13",
+   "open": true
   }
  ]
 }
