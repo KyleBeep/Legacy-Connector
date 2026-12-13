@@ -21,6 +21,8 @@ public final class Stacks1122 {
             var twin = TwinOres1122.deepslateForm(modern);
             if (twin != null) modern = twin;
         }
+        // an item that never reached the registry (a dropped duplicate): Forge's ItemStack constructor throws on it, so it has no modern stack
+        if (net.minecraftforge.registries.ForgeRegistries.ITEMS.getDelegate(modern).isEmpty()) return net.minecraft.world.item.ItemStack.EMPTY;
         var out = new net.minecraft.world.item.ItemStack(modern, stack.getCount());
         // a subtype item that merely claims isDamageable (CoFH's multi-tier items, for the charge bar) has its metadata in the item, not in a damage the
         // modern item would clamp to its durability (every tier above Hardened became Hardened, #311)

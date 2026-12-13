@@ -97,7 +97,7 @@ public final class CreativeTabBridge1122 {
         }
         for (var s : raw) {
             var modern = Stacks1122.toModern(s);
-            if (!modern.isEmpty() && registered(modern)) {
+            if (!modern.isEmpty() && registered(modern.getItem())) {
                 out.add(modern);
                 var deep = deepslate(modern);
                 if (deep != null) out.add(deep);
@@ -109,13 +109,13 @@ public final class CreativeTabBridge1122 {
     /** The stack of a mod ore's deepslate variant, listed after the ore, or null. */
     private static net.minecraft.world.item.ItemStack deepslate(net.minecraft.world.item.ItemStack ore) {
         var twin = TwinOres1122.twinItem(ore.getItem());
-        return twin == null ? null : new net.minecraft.world.item.ItemStack(twin);
+        return twin == null || !registered(twin) ? null : new net.minecraft.world.item.ItemStack(twin);
     }
 
     /** A stack of an item that was never registered (a dropped duplicate) must stay out of the tabs: the search trees read each item's registry key. */
-    private static boolean registered(net.minecraft.world.item.ItemStack stack) {
-        // Forge keys tab entries by its registry delegate; an unregistered item still has a bound vanilla holder on Forge
-        return net.minecraftforge.registries.ForgeRegistries.ITEMS.getDelegate(stack.getItem()).isPresent();
+    private static boolean registered(net.minecraft.world.item.Item item) {
+        // Forge's ItemStack constructor and tab entries need its registry delegate; an unregistered item still has a bound vanilla holder on Forge
+        return net.minecraftforge.registries.ForgeRegistries.ITEMS.getDelegate(item).isPresent();
     }
 
     private static ResourceKey<CreativeModeTab> vanillaKey(String label) {
@@ -135,8 +135,9 @@ public final class CreativeTabBridge1122 {
         // the buckets of 1.12.2 fluids (Forge listed its universal bucket's fluids in the misc tab; modern buckets are tools)
         if (event.getTabKey().equals(CreativeModeTabs.TOOLS_AND_UTILITIES)) {
             for (var bucket : FluidBridge1122.generatedBuckets().keySet()) {
+                if (!registered(bucket)) continue;
                 var stack = new net.minecraft.world.item.ItemStack(bucket);
-                if (!registered(stack) || event.getEntries().contains(stack)) continue;
+                if (event.getEntries().contains(stack)) continue;
                 try {
                     event.accept(stack);
                 } catch (IllegalArgumentException | IllegalStateException duplicate) {
@@ -148,8 +149,10 @@ public final class CreativeTabBridge1122 {
         // modern spawn egg items are not in any tab by themselves: Techguns' NPCs could only be summoned by command)
         if (event.getTabKey().equals(CreativeModeTabs.SPAWN_EGGS)) {
             for (var id : org.kylepitcock.legacyconnector.v1_12_2.entity.Hosts1122.spawnEggIds()) {
-                var stack = new net.minecraft.world.item.ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(id));
-                if (stack.isEmpty() || !registered(stack) || event.getEntries().contains(stack)) continue;
+                var egg = net.minecraft.core.registries.BuiltInRegistries.ITEM.get(id);
+                if (!registered(egg)) continue;
+                var stack = new net.minecraft.world.item.ItemStack(egg);
+                if (stack.isEmpty() || event.getEntries().contains(stack)) continue;
                 try {
                     event.accept(stack);
                 } catch (IllegalArgumentException | IllegalStateException duplicate) {
@@ -173,11 +176,11 @@ public final class CreativeTabBridge1122 {
             }
             for (var s : list) {
                 var modern = Stacks1122.toModern(s);
-                if (modern.isEmpty() || !registered(modern) || event.getEntries().contains(modern) || false) continue;
+                if (modern.isEmpty() || !registered(modern.getItem()) || event.getEntries().contains(modern) || false) continue;
                 try {
                     event.accept(modern);
                     var deep = deepslate(modern);
-                    if (deep != null && registered(deep)) event.accept(deep);
+                    if (deep != null) event.accept(deep);
                 } catch (IllegalArgumentException | IllegalStateException duplicate) {
                     // already in the tab
                 }
