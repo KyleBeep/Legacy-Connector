@@ -2551,6 +2551,20 @@
    "open": false,
    "note": "closed as fixed",
    "awaiting_retest": true
+  },
+  {
+   "issue": 536,
+   "mod": "MrCrayfish's Gun",
+   "reported_as": "MrCrayfish's Gun Mod",
+   "mc": "1.12.2",
+   "status": "works",
+   "basis": "form",
+   "details": "- All guns and grenades can be used - The added Workbench opens without UI glitches and crafting works - No broken models <img width=\"1920\" height=\"1080\" alt=\"2026-12-13_20 31 17\" src=\"https://github.com/user-attachments/assets/0578ff93-0b47-4bf0-b1e0-824dcf55afd6\" />",
+   "lc": "commit fe8f5fd",
+   "neoforge": "21.1.268",
+   "link": "https://www.curseforge.com/minecraft/mc-mods/mrcrayfishs-gun-mod/files/2854400",
+   "date": "2026-12-13",
+   "open": true
   }
  ]
 }
