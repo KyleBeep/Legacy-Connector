@@ -1997,8 +1997,7 @@
    "neoforge": "21.1.268",
    "link": "",
    "date": "2026-12-11",
-   "open": true,
-   "awaiting_retest": true
+   "open": true
   },
   {
    "issue": 473,
@@ -2484,7 +2483,7 @@
    "mod": "Simple Corn",
    "reported_as": "Simple Corn 2.5.12 (1.12.2)",
    "mc": "1.12.2",
-   "status": "partial",
+   "status": "loads",
    "basis": "label",
    "details": "Fails to load completely.",
    "lc": "",
@@ -2598,63 +2597,6 @@
    "date": "2026-12-13",
    "open": true,
    "awaiting_retest": true
-  },
-  {
-   "issue": 544,
-   "mod": "Warriros Of Past Epoch on load",
-   "reported_as": "Warriros Of Past Epoch 2.0 on load",
-   "mc": "1.20.1",
-   "status": "crashes",
-   "basis": "label",
-   "details": "crash game",
-   "lc": "",
-   "neoforge": "21.1.267",
-   "link": "https://www.curseforge.com/minecraft/mc-mods/warriors-of-past-epoch/download/10254714",
-   "date": "2026-12-13",
-   "open": true,
-   "awaiting_retest": true
-  },
-  {
-   "issue": 545,
-   "mod": "Trumpet Skeleton Missing knockback and arm animation",
-   "reported_as": "Trumpet Skeleton 1.12-1.0.2.1 (1.12.2) - Missing knockback and arm animation",
-   "mc": "1.12.2",
-   "status": "partial",
-   "basis": "label",
-   "details": "Trumpet Skeleton works almost perfectly under Legacy Connector 0.5.8, but I've noticed two issues: Trumpet Skeletons do not knock back nearby mobs or players when playing their trumpets. Trumpet Skeletons do not raise their arms when using their trumpets. The trumpet sound plays correctly. I tested the original mod on Forge 1.12.2 to confirm both differences. Everything else I've tested seems to …",
-   "lc": "",
-   "neoforge": "21.1.268",
-   "link": "https://www.curseforge.com/minecraft/mc-mods/doot/files/2549462",
-   "date": "2026-12-13",
-   "open": true
-  },
-  {
-   "issue": 546,
-   "mod": "Coralreef",
-   "reported_as": "CoralReef 2.5 (1.12.2)",
-   "mc": "1.12.2",
-   "status": "partial",
-   "basis": "label",
-   "details": "Mod works almost perfectly, and everything is generating in the ocean biomes in the way you would expect. However the blocks have some minor issues in both the way they generate and the particles they create. 1.) The way the coral from this mod generates seems to have it \"fight\" with normal vanilla minecraft seaweed, causing strange behaviour. The two main issues I found are A.) sometimes vanilla…",
-   "lc": "",
-   "neoforge": "21.1.268",
-   "link": "https://www.curseforge.com/minecraft/mc-mods/coralreef/download/2560552",
-   "date": "2026-12-13",
-   "open": true
-  },
-  {
-   "issue": 547,
-   "mod": "Hardcore Ender Expansion",
-   "reported_as": "HardcoreEnderExpansion MC-1.7.10 v1.8.6",
-   "mc": "1.7.10",
-   "status": "partial",
-   "basis": "form",
-   "details": "- Mod loads properly; blocks, items, and custom music discs appear in the creative tab with working textures. - Custom music discs detect the optional \"Music for Hardcore Ender Expansion\" resource pack (updated to 1.21.1 `sounds/` folder and lowercase filenames) and confirm custom music is enabled in their tooltips. - Running `/playsound hardcoreenderexpansion:records.qwertygiy.cryingsoul master …",
-   "lc": "0.5.8",
-   "neoforge": "21.1.268",
-   "link": "https://www.curseforge.com/minecraft/mc-mods/hardcore-ender-expansion/files/all?page=1&pageSize=20&showAlphaFiles=show",
-   "date": "2026-12-13",
-   "open": true
   }
  ]
 }
