@@ -50,14 +50,14 @@ public final class LegacyConnectorForge {
     private static final DeferredRegister<net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType> STRUCTURE_PIECES =
             DeferredRegister.create(Registries.STRUCTURE_PIECE, MOD_ID);
     static {
-        CHUNK_GENERATORS.register("legacy", () -> org.kylepitcock.legacyconnector.v1_7_10.dimension.LegacyChunkGenerator.CODEC.codec());
-        CHUNK_GENERATORS.register("legacy_end", () -> org.kylepitcock.legacyconnector.v1_7_10.dimension.LegacyEndChunkGenerator.CODEC.codec());
-        CHUNK_GENERATORS.register("legacy_1122", () -> org.kylepitcock.legacyconnector.v1_12_2.dimension.LegacyChunkGenerator1122.CODEC.codec());
-        CHUNK_GENERATORS.register("legacy_1122_switch", () -> org.kylepitcock.legacyconnector.v1_12_2.dimension.SwitchGenerator1122.CODEC.codec());
-        BIOME_SOURCES.register("legacy", () -> org.kylepitcock.legacyconnector.v1_7_10.dimension.LegacyBiomeSource.CODEC.codec());
-        BIOME_SOURCES.register("legacy_1122_switch", () -> org.kylepitcock.legacyconnector.v1_12_2.dimension.SwitchBiomeSource1122.CODEC.codec());
-        BIOME_SOURCES.register("legacy_1122", () -> org.kylepitcock.legacyconnector.v1_12_2.dimension.LegacyBiomeSource1122.CODEC.codec());
-        BIOME_SOURCES.register("legacy_layers", () -> org.kylepitcock.legacyconnector.v1_7_10.bridge.LegacyLayeredBiomeSource.CODEC.codec());
+        CHUNK_GENERATORS.register("legacy", () -> org.kylepitcock.legacyconnector.v1_7_10.dimension.LegacyChunkGenerator.REGISTERED_CODEC);
+        CHUNK_GENERATORS.register("legacy_end", () -> org.kylepitcock.legacyconnector.v1_7_10.dimension.LegacyEndChunkGenerator.REGISTERED_CODEC);
+        CHUNK_GENERATORS.register("legacy_1122", () -> org.kylepitcock.legacyconnector.v1_12_2.dimension.LegacyChunkGenerator1122.REGISTERED_CODEC);
+        CHUNK_GENERATORS.register("legacy_1122_switch", () -> org.kylepitcock.legacyconnector.v1_12_2.dimension.SwitchGenerator1122.REGISTERED_CODEC);
+        BIOME_SOURCES.register("legacy", () -> org.kylepitcock.legacyconnector.v1_7_10.dimension.LegacyBiomeSource.REGISTERED_CODEC);
+        BIOME_SOURCES.register("legacy_1122_switch", () -> org.kylepitcock.legacyconnector.v1_12_2.dimension.SwitchBiomeSource1122.REGISTERED_CODEC);
+        BIOME_SOURCES.register("legacy_1122", () -> org.kylepitcock.legacyconnector.v1_12_2.dimension.LegacyBiomeSource1122.REGISTERED_CODEC);
+        BIOME_SOURCES.register("legacy_layers", () -> org.kylepitcock.legacyconnector.v1_7_10.bridge.LegacyLayeredBiomeSource.REGISTERED_CODEC);
         STRUCTURE_TYPES.register("legacy_generator_structure", () -> {
             net.minecraft.world.level.levelgen.structure.StructureType<org.kylepitcock.legacyconnector.core.worldgen.LegacyGeneratorStructure> t =
                     () -> org.kylepitcock.legacyconnector.core.worldgen.LegacyGeneratorStructure.CODEC.codec();

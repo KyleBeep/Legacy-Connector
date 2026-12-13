@@ -145,7 +145,9 @@ public class MinecraftServer implements legacyconnector.v1_12_2.net.minecraft.co
     @Override
     public boolean isCallingFromMinecraftThread() {
         var m = modern();
-        return m == null || m.isSameThread();
+        // no server yet: on a client that is the client's thread, not the server's (Fapcraft's side check asked this from the main menu)
+        if (m == null) return !net.minecraftforge.fml.loading.FMLEnvironment.dist.isClient();
+        return m.isSameThread();
     }
 
     // the server as a command sender (the console)

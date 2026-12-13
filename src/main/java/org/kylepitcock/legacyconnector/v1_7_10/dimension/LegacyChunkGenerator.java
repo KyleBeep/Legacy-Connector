@@ -87,8 +87,11 @@ public class LegacyChunkGenerator extends ChunkGenerator {
         return worldType;
     }
 
+    /** The one codec instance, registered and returned by codec(): the registry finds a codec by identity (a fresh CODEC.codec() made saving fail). */
+    public static final com.mojang.serialization.Codec<LegacyChunkGenerator> REGISTERED_CODEC = CODEC.codec();
+
     @Override
-    protected com.mojang.serialization.Codec<? extends ChunkGenerator> codec() { return CODEC.codec();
+    protected com.mojang.serialization.Codec<? extends ChunkGenerator> codec() { return REGISTERED_CODEC;
     }
 
     /** The mod's chunk provider (created once, from the provider of the dimension's level). */

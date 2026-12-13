@@ -54,8 +54,11 @@ public class LegacyEndChunkGenerator extends NoiseBasedChunkGenerator {
         return central(pos.x, pos.z);
     }
 
+    /** The one codec instance, registered and returned by codec(): the registry finds a codec by identity (a fresh CODEC.codec() made saving fail). */
+    public static final com.mojang.serialization.Codec<LegacyEndChunkGenerator> REGISTERED_CODEC = CODEC.codec();
+
     @Override
-    protected com.mojang.serialization.Codec<? extends ChunkGenerator> codec() { return CODEC.codec();
+    protected com.mojang.serialization.Codec<? extends ChunkGenerator> codec() { return REGISTERED_CODEC;
     }
 
     @Override
