@@ -2538,6 +2538,20 @@
    "date": "2026-12-13",
    "open": true,
    "awaiting_retest": true
+  },
+  {
+   "issue": 531,
+   "mod": "Electroblob's Wizardry Redux",
+   "reported_as": "Electroblob's Wizardry Redux [1.20.1]",
+   "mc": "1.20.1",
+   "status": "crashes",
+   "basis": "form",
+   "details": "I launched the game, tried to enter the world, and it crashed.",
+   "lc": "legacyconnector-0.5.6-nightly.417.8962e…",
+   "neoforge": "21.1.265",
+   "link": "https://www.curseforge.com/minecraft/mc-mods/electroblobs-wizardry-redux",
+   "date": "2026-12-13",
+   "open": true
   }
  ]
 }
