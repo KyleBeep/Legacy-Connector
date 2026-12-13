@@ -72,4 +72,25 @@ public class EntityOcelot extends EntityTameable {
     public EntityAgeable createChild(EntityAgeable mate) {
         return null;
     }
+
+    // 1.7.10 vanilla sounds: mods' subclasses (OreSpawn's cows...) inherit them
+    @Override
+    protected String getLivingSound() {
+        return isTamed() ? "mob.cat.meow" : "";
+    }
+
+    @Override
+    protected String getHurtSound() {
+        return "mob.cat.hitt";
+    }
+
+    @Override
+    protected String getDeathSound() {
+        return "mob.cat.hitt";
+    }
+
+    @Override
+    protected float getSoundVolume() {
+        return 0.4F;
+    }
 }

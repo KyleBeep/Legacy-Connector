@@ -119,4 +119,30 @@ public class EntityWolf extends EntityTameable {
         if (mcc$entity instanceof net.minecraft.world.entity.animal.Wolf w && !mcc$hosted()) return w.getWetShade(partialTicks);
         return 1.0F;
     }
+
+    // 1.7.10 vanilla sounds: mods' subclasses (OreSpawn's cows...) inherit them
+    @Override
+    protected String getLivingSound() {
+        return isAngry() ? "mob.wolf.growl" : "mob.wolf.bark";
+    }
+
+    @Override
+    protected String getHurtSound() {
+        return "mob.wolf.hurt";
+    }
+
+    @Override
+    protected String getDeathSound() {
+        return "mob.wolf.death";
+    }
+
+    @Override
+    protected void playStepSound(int x, int y, int z, legacyconnector.v1_7_10.net.minecraft.block.Block block) {
+        playSound("mob.wolf.step", 0.15F, 1.0F);
+    }
+
+    @Override
+    protected float getSoundVolume() {
+        return 0.4F;
+    }
 }

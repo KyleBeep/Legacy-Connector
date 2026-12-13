@@ -34,4 +34,20 @@ public class EntityBlaze extends EntityMob {
         byte flags = dataWatcher.getWatchableObjectByte(16);
         dataWatcher.updateObject(16, (byte) (onFire ? flags | 1 : flags & -2));
     }
+
+    // 1.7.10 vanilla sounds: mods' subclasses (OreSpawn's cows...) inherit them
+    @Override
+    protected String getLivingSound() {
+        return "mob.blaze.breathe";
+    }
+
+    @Override
+    protected String getHurtSound() {
+        return "mob.blaze.hit";
+    }
+
+    @Override
+    protected String getDeathSound() {
+        return "mob.blaze.death";
+    }
 }

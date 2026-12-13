@@ -216,4 +216,25 @@ public class EntityZombie extends EntityMob {
     public boolean isAIEnabled() {
         return true;
     }
+
+    // 1.7.10 vanilla sounds: mods' subclasses (OreSpawn's cows...) inherit them
+    @Override
+    protected String getLivingSound() {
+        return "mob.zombie.say";
+    }
+
+    @Override
+    protected String getHurtSound() {
+        return "mob.zombie.hurt";
+    }
+
+    @Override
+    protected String getDeathSound() {
+        return "mob.zombie.death";
+    }
+
+    @Override
+    protected void playStepSound(int x, int y, int z, legacyconnector.v1_7_10.net.minecraft.block.Block block) {
+        playSound("mob.zombie.step", 0.15F, 1.0F);
+    }
 }

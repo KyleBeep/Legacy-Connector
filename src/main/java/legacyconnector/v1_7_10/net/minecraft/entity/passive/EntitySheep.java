@@ -138,4 +138,25 @@ public class EntitySheep extends EntityAnimal implements legacyconnector.v1_7_10
         playSound("mob.sheep.shear", 1.0F, 1.0F);
         return drops;
     }
+
+    // 1.7.10 vanilla sounds: mods' subclasses (OreSpawn's cows...) inherit them
+    @Override
+    protected String getLivingSound() {
+        return "mob.sheep.say";
+    }
+
+    @Override
+    protected String getHurtSound() {
+        return "mob.sheep.say";
+    }
+
+    @Override
+    protected String getDeathSound() {
+        return "mob.sheep.say";
+    }
+
+    @Override
+    protected void playStepSound(int x, int y, int z, legacyconnector.v1_7_10.net.minecraft.block.Block block) {
+        playSound("mob.sheep.step", 0.15F, 1.0F);
+    }
 }

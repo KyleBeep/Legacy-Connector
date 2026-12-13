@@ -155,4 +155,20 @@ public class EntityEnderman extends EntityMob {
         if (mcc$enderman() != null) return;
         dataWatcher.updateObject(18, (byte) (screaming ? 1 : 0));
     }
+
+    // 1.7.10 vanilla sounds: mods' subclasses (OreSpawn's cows...) inherit them
+    @Override
+    protected String getLivingSound() {
+        return isScreaming() ? "mob.endermen.scream" : "mob.endermen.idle";
+    }
+
+    @Override
+    protected String getHurtSound() {
+        return "mob.endermen.hit";
+    }
+
+    @Override
+    protected String getDeathSound() {
+        return "mob.endermen.death";
+    }
 }

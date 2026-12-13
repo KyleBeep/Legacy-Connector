@@ -190,4 +190,20 @@ public class EntityVillager extends EntityAgeable implements legacyconnector.v1_
     public boolean isAIEnabled() {
         return true;
     }
+
+    // 1.7.10 vanilla sounds: mods' subclasses (OreSpawn's cows...) inherit them
+    @Override
+    protected String getLivingSound() {
+        return "mob.villager.idle";
+    }
+
+    @Override
+    protected String getHurtSound() {
+        return "mob.villager.hit";
+    }
+
+    @Override
+    protected String getDeathSound() {
+        return "mob.villager.death";
+    }
 }

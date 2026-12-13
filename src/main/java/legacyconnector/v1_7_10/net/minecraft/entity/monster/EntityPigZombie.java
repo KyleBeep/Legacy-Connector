@@ -36,4 +36,20 @@ public class EntityPigZombie extends EntityZombie {
     public boolean isAIEnabled() {
         return false;
     }
+
+    // 1.7.10 vanilla sounds: mods' subclasses (OreSpawn's cows...) inherit them
+    @Override
+    protected String getLivingSound() {
+        return "mob.zombiepig.zpig";
+    }
+
+    @Override
+    protected String getHurtSound() {
+        return "mob.zombiepig.zpighurt";
+    }
+
+    @Override
+    protected String getDeathSound() {
+        return "mob.zombiepig.zpigdeath";
+    }
 }
