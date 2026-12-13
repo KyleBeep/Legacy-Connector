@@ -178,8 +178,9 @@ public class Block extends IForgeRegistryEntry.Impl<Block> {
 
     public static Block getBlockFromName(String name) {
         if (name == null) return null;
-        Block b = REGISTRY.getObject(new legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation(name));
-        if (b != null) return b;
+        // as 1.12: an unknown name is null, not the registry's default (air); mods test for null (ElevatorMod's camo "" became air = invisible)
+        var key = new legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation(name);
+        if (REGISTRY.containsKey(key)) return REGISTRY.getObject(key);
         try {
             return getBlockById(Integer.parseInt(name));
         } catch (NumberFormatException e) {

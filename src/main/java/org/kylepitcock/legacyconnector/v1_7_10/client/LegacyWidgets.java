@@ -23,6 +23,8 @@ public final class LegacyWidgets {
     public static void ensure() {
         if (done || !RenderSystem.isOnRenderThread()) return;
         done = true;
+        // the host still ships the sheet (Minecraft before 1.20.2): composing it would replace the real one with an empty one
+        if (net.minecraft.client.Minecraft.getInstance().getResourceManager().getResource(LOCATION).isPresent()) return;
         try {
             NativeImage sheet = new NativeImage(NativeImage.Format.RGBA, 256, 256, true);
             put(sheet, "hud/hotbar", 0, 0);
