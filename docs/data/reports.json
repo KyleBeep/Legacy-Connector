@@ -2613,6 +2613,20 @@
    "date": "2026-12-13",
    "open": true,
    "awaiting_retest": true
+  },
+  {
+   "issue": 545,
+   "mod": "Trumpet Skeleton Missing knockback and arm animation",
+   "reported_as": "Trumpet Skeleton 1.12-1.0.2.1 (1.12.2) - Missing knockback and arm animation",
+   "mc": "1.12.2",
+   "status": "partial",
+   "basis": "form",
+   "details": "Trumpet Skeleton works almost perfectly under Legacy Connector 0.5.8, but I've noticed two issues: Trumpet Skeletons do not knock back nearby mobs or players when playing their trumpets. Trumpet Skeletons do not raise their arms when using their trumpets. The trumpet sound plays correctly. I tested the original mod on Forge 1.12.2 to confirm both differences. Everything else I've tested seems to …",
+   "lc": "legacyconnector-0.5.6.jar",
+   "neoforge": "21.1.268",
+   "link": "https://www.curseforge.com/minecraft/mc-mods/doot/files/2549462",
+   "date": "2026-12-13",
+   "open": true
   }
  ]
 }
