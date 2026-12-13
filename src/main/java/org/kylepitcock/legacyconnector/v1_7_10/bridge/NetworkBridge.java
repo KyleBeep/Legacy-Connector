@@ -129,7 +129,7 @@ public final class NetworkBridge {
             LegacyPayload payload = encode(message);
             // A mod's mob that "sends to the server" from its own server-side tick (Advanced Lightsabers' Sith ghost throwing its saber): FML's
             // integrated server looped such a message back through the client's channel; the modern client-to-server send throws on the server.
-            var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
+            var server = net.minecraftforge.server.ServerLifecycleHooks.getCurrentServer();
             if (server != null && server.isSameThread()) {
                 var players = server.getPlayerList().getPlayers();
                 if (players.isEmpty()) return;

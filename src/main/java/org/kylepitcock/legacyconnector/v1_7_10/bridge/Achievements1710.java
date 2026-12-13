@@ -207,7 +207,7 @@ public final class Achievements1710 {
         try {
             var server = sp.getServer();
             if (server == null) return false;
-            var holder = server.getAdvancements().get(idOf(a));
+            var holder = server.getAdvancements().getAdvancement(idOf(a));
             return holder != null && !sp.getAdvancements().getOrStartProgress(holder).isDone();
         } catch (RuntimeException e) {
             return false;

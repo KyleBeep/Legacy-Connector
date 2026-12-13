@@ -116,7 +116,7 @@ public class DataWatcher {
         if (id == 7 && modern() instanceof LivingEntity l && l.level() != null) {
             float r = 0, g = 0, b = 0, total = 0;
             for (var e : l.getActiveEffects()) {
-                int color = e.getEffect().value().getColor();
+                int color = e.getEffect().getColor();
                 for (int i = 0; i <= e.getAmplifier(); i++) {
                     r += (color >> 16 & 255) / 255.0F;
                     g += (color >> 8 & 255) / 255.0F;

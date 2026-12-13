@@ -517,7 +517,7 @@ public class Item {
     public int getMaxItemUseDuration(ItemStack stack) {
         if (mcc$vanillaShell() && stack != null) {
             try {
-                return stack.mcc$modern().getUseDuration(null);
+                return stack.mcc$modern().getUseDuration();
             } catch (RuntimeException e) {
                 return 0;
             }
@@ -682,7 +682,7 @@ public class Item {
             try {
                 var lines = new java.util.ArrayList<net.minecraft.network.chat.Component>();
                 var modern = stack.mcc$modern();
-                modern.getItem().appendHoverText(modern, net.minecraft.world.item.Item.TooltipContext.EMPTY, lines,
+                modern.getItem().appendHoverText(modern, null, lines,
                         advanced ? net.minecraft.world.item.TooltipFlag.ADVANCED : net.minecraft.world.item.TooltipFlag.NORMAL);
                 for (var line : lines) list.add(line.getString());
             } catch (RuntimeException e) {
@@ -769,7 +769,6 @@ public class Item {
             try {
                 var modern = stack.mcc$modern();
                 boolean hit = modern.getItem().hurtEnemy(modern, t, a);
-                if (hit) modern.getItem().postHurtEnemy(modern, t, a);
                 return hit;
             } catch (RuntimeException e) {
                 return false;

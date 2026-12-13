@@ -44,8 +44,8 @@ public final class EntitySelfTest {
         // Every type is spawned, the mods' primed explosives too (LOTR's orc bombs, AbyssalCraft's ODBs): legacy explosions break blocks whatever
         // mobGriefing says, and one run left a crater into the deepslate and 10,000 dropped blocks whose collisions stalled the server for minutes.
         // The blast still happens (damage, knockback, the mods' own effects); only the test area's blocks stay.
-        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.level.ExplosionEvent.Detonate e) -> {
-            if (area != null && e.getLevel() == area.level() && area.contains(e.getExplosion().center())) e.getAffectedBlocks().clear();
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener((net.minecraftforge.event.level.ExplosionEvent.Detonate e) -> {
+            if (area != null && e.getLevel() == area.level() && area.contains(e.getExplosion().getPosition())) e.getAffectedBlocks().clear();
         });
         // Other dev fixtures may stop the server early: report what there is.
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener((net.minecraftforge.event.server.ServerStoppingEvent e) -> {
