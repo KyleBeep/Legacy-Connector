@@ -275,6 +275,8 @@ def syncLegacyLibs = tasks.register('syncLegacyLibs', Sync) {
 tasks.named('jar') {
     // developer consoles that run JavaScript inside the game: development runs only, never shipped
     exclude 'org/kylepitcock/legacyconnector/core/DevScript*', 'org/kylepitcock/legacyconnector/core/Server*Script*'
+    // dev runs get the access transformer from legacyForge.accessTransformers; a released jar needs it inside, or private game fields fail with IllegalAccessError
+    from('src/forge') { include 'accesstransformer.cfg'; into 'META-INF' }
 }
 
 apply from: 'gradle/embed-jar.gradle'
