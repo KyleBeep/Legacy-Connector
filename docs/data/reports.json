@@ -2578,6 +2578,20 @@
    "link": "https://www.curseforge.com/minecraft/mc-mods/alexs-mobs",
    "date": "2026-12-13",
    "open": true
+  },
+  {
+   "issue": 542,
+   "mod": "Invasion Mod",
+   "reported_as": "Invasion Mod 1.1.2 (1.7.10)",
+   "mc": "1.7.10",
+   "status": "partial",
+   "basis": "form",
+   "details": "The mod loads and runs, and the invasion mechanics work (mobs spawn, pathfind toward the Nexus, dig through walls, and attack it). However, I encountered two issues during testing.",
+   "lc": "0.5.7-nightly.424.fe8f5fd",
+   "neoforge": "21.1.268",
+   "link": "https://www.curseforge.com/minecraft/mc-mods/invasions/files/2758834",
+   "date": "2026-12-13",
+   "open": true
   }
  ]
 }
