@@ -573,10 +573,10 @@ public final class EventBridge1710 {
                 }
             }
         });
-        // Forge's ISpecialArmor: worn pieces that absorb damage by their own rules (ProjectE's matter armour: 80% less damage, none from
-        // lava, drowning or mobs) take their share before the modern armour maths runs on what is left.
+        // 1.7.10 armour absorbs by Forge 1.7.10's rules: ISpecialArmor pieces by their own (ProjectE's matter armour: 80% less damage, none from
+        // lava, drowning or mobs), plain ItemArmor a flat damageReduceAmount/25 of any hit (the modern maths shrinks armour against big hits:
+        // OreSpawn's best armour died to one Mobzilla hit). The modern maths then runs on what is left with only the modern pieces' points.
         gameBus.addListener((net.minecraftforge.event.entity.living.LivingHurtEvent e) -> specialArmor(e));
-        gameBus.addListener((net.minecraftforge.event.entity.living.LivingDamageEvent e) -> wearLegacyArmor(e));
         gameBus.addListener((net.minecraftforge.event.entity.living.LivingDeathEvent e) -> {
             if (!wants(forge(), LivingDeathEvent.class)) return;
             if (forge().post(new LivingDeathEvent((EntityLivingBase) EntityBridge.wrap(e.getEntity()), legacySource(e.getSource())))) e.setCanceled(true);
@@ -1344,29 +1344,17 @@ public final class EventBridge1710 {
     private static int armorTickFailures;
     private static int specialArmorFailures;
 
-    /**
-     * 1.7.10 {@code EntityPlayer.damageArmor}: every worn {@code ItemArmor} loses max(1, damage / 4) durability for a hit that does not
-     * bypass armor. The modern game wears down only {@code ArmorItem}s, which a legacy armor item (an adapter) is not, so mods' armor
-     * (IC2's bronze, Thaumcraft's thaumium) never lost durability. {@code ISpecialArmor} pieces take theirs in {@link #specialArmor}
-     * (Forge's {@code damageArmor} of the piece).
-     */
-    private static void wearLegacyArmor(net.minecraftforge.event.entity.living.LivingDamageEvent e) {
-        if (!(e.getEntity() instanceof net.minecraft.world.entity.player.Player player) || player.level().isClientSide()) return;
-        var source = e.getSource();
-        if (source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_ARMOR) || e.getAmount() <= 0.0F) return;
-        int amount = Math.max(1, (int) (e.getAmount() / 4.0F));
+    /** The armour points of the 1.7.10 pieces a living entity wears: {@link #specialArmor} applies them, so the modern maths leaves them out. */
+    public static float legacyArmorPoints(net.minecraft.world.entity.LivingEntity living) {
+        float points = 0;
         for (var slot : ARMOR_SLOTS) {
-            var stack = player.getItemBySlot(slot);
-            if (stack.isEmpty() || stack.getItem() instanceof net.minecraft.world.item.ArmorItem || !stack.isDamageableItem()
-                    || !(stack.getItem() instanceof org.kylepitcock.legacyconnector.v1_7_10.adapter.LegacyItemAdapter adapter)
-                    || !(adapter.legacyItem() instanceof legacyconnector.v1_7_10.net.minecraft.item.ItemArmor)
-                    || adapter.legacyItem() instanceof legacyconnector.v1_7_10.net.minecraftforge.common.ISpecialArmor) continue;
-            if (source.is(net.minecraft.tags.DamageTypeTags.IS_FIRE) && stack.getItem().isFireResistant()) continue;
-            stack.hurtAndBreak(amount, player, mcc$e -> mcc$e.broadcastBreakEvent(slot));
+            if (living.getItemBySlot(slot).getItem() instanceof org.kylepitcock.legacyconnector.v1_7_10.adapter.LegacyItemAdapter adapter
+                    && adapter.legacyItem() instanceof legacyconnector.v1_7_10.net.minecraft.item.ItemArmor armor) points += armor.damageReduceAmount;
         }
+        return points;
     }
 
-    /** Applies the {@code ISpecialArmor} pieces a living entity wears to incoming damage (1.7.10 slots: 0 boots .. 3 helmet). */
+    /** Applies the 1.7.10 armour a living entity wears to incoming damage, as Forge 1.7.10's ApplyArmor (1.7.10 slots: 0 boots .. 3 helmet). */
     private static void specialArmor(net.minecraftforge.event.entity.living.LivingHurtEvent e) {
         if (e.isCanceled() || e.getAmount() <= 0.0F || specialArmorFailures > 20) return;
         var living = e.getEntity();
@@ -1374,7 +1362,8 @@ public final class EventBridge1710 {
         for (int i = 0; i < 4; i++) {
             var stack = living.getItemBySlot(ARMOR_SLOTS[3 - i]);
             if (stack.isEmpty() || !(stack.getItem() instanceof org.kylepitcock.legacyconnector.v1_7_10.adapter.LegacyItemAdapter adapter)
-                    || !(adapter.legacyItem() instanceof legacyconnector.v1_7_10.net.minecraftforge.common.ISpecialArmor)) continue;
+                    || !(adapter.legacyItem() instanceof legacyconnector.v1_7_10.net.minecraftforge.common.ISpecialArmor
+                        || adapter.legacyItem() instanceof legacyconnector.v1_7_10.net.minecraft.item.ItemArmor)) continue;
             if (worn == null) worn = new ItemStack[4];
             worn[i] = ItemStack.mcc$wrap(stack);
         }

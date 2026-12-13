@@ -63,6 +63,7 @@
     "FlyingMobTravelHookMixin",
     "BlockExplodedHookMixin",
     "LivingEntityTravelMixin",
+    "LivingEntityLegacyArmorMixin",
     "TargetingConditionsMixin",
     "JigsawStructureLegacyVillageMixin",
     "MultiNoiseBiomeSourceAccessor",
