@@ -2641,6 +2641,20 @@
    "link": "https://www.curseforge.com/minecraft/mc-mods/coralreef/download/2560552",
    "date": "2026-12-13",
    "open": true
+  },
+  {
+   "issue": 547,
+   "mod": "Hardcore Ender Expansion",
+   "reported_as": "HardcoreEnderExpansion MC-1.7.10 v1.8.6",
+   "mc": "1.7.10",
+   "status": "partial",
+   "basis": "form",
+   "details": "- Mod loads properly; blocks, items, and custom music discs appear in the creative tab with working textures. - Custom music discs detect the optional \"Music for Hardcore Ender Expansion\" resource pack (updated to 1.21.1 `sounds/` folder and lowercase filenames) and confirm custom music is enabled in their tooltips. - Running `/playsound hardcoreenderexpansion:records.qwertygiy.cryingsoul master …",
+   "lc": "0.5.8",
+   "neoforge": "21.1.268",
+   "link": "https://www.curseforge.com/minecraft/mc-mods/hardcore-ender-expansion/files/all?page=1&pageSize=20&showAlphaFiles=show",
+   "date": "2026-12-13",
+   "open": true
   }
  ]
 }
