@@ -2493,6 +2493,20 @@
    "link": "https://www.curseforge.com/minecraft/mc-mods/simple-corn/download/2854990",
    "date": "2026-12-13",
    "open": true
+  },
+  {
+   "issue": 525,
+   "mod": "Stygian End Biome Expansion",
+   "reported_as": "Stygian End: Biome Expansion 1.0.4 (1.12.2)",
+   "mc": "1.12.2",
+   "status": "partial",
+   "basis": "form",
+   "details": "Placing blocks and interacting with features in creative mode seems to be working fine, but flying around the end in creative for about ~30mins didn't seem to generate any features or biomes from the mod, additionally I could not find anything from the mod using the /locate command.",
+   "lc": "0fc7633",
+   "neoforge": "21.1.268",
+   "link": "https://www.curseforge.com/minecraft/mc-mods/stygian-end-biome-expansion/download/2650369",
+   "date": "2026-12-13",
+   "open": true
   }
  ]
 }
