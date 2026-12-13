@@ -2514,13 +2514,14 @@
    "reported_as": "The Erebus 1.0.32 (1.12.2)",
    "mc": "1.12.2",
    "status": "partial",
-   "basis": "form",
+   "basis": "label",
    "details": "Tested with The Erebus 1.0.32 + TerraBlender only, new world, Normal difficulty. The relevant LC code is unchanged on current master.",
-   "lc": "0.5.6-nightly.399.4314b03",
+   "lc": "",
    "neoforge": "21.1.268",
    "link": "https://www.curseforge.com/minecraft/mc-mods/the-erebus",
    "date": "2026-12-13",
-   "open": true
+   "open": true,
+   "awaiting_retest": true
   }
  ]
 }
