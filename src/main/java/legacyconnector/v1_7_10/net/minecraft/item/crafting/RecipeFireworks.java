@@ -11,9 +11,9 @@ import legacyconnector.v1_7_10.net.minecraft.world.World;
  */
 public class RecipeFireworks implements IRecipe {
     private static final net.minecraft.world.item.crafting.CraftingRecipe[] MODERN = {
-            new net.minecraft.world.item.crafting.FireworkRocketRecipe(net.minecraft.world.item.crafting.CraftingBookCategory.MISC),
-            new net.minecraft.world.item.crafting.FireworkStarRecipe(net.minecraft.world.item.crafting.CraftingBookCategory.MISC),
-            new net.minecraft.world.item.crafting.FireworkStarFadeRecipe(net.minecraft.world.item.crafting.CraftingBookCategory.MISC)};
+            new net.minecraft.world.item.crafting.FireworkRocketRecipe(new net.minecraft.resources.ResourceLocation("firework_rocket"), net.minecraft.world.item.crafting.CraftingBookCategory.MISC),
+            new net.minecraft.world.item.crafting.FireworkStarRecipe(new net.minecraft.resources.ResourceLocation("firework_star"), net.minecraft.world.item.crafting.CraftingBookCategory.MISC),
+            new net.minecraft.world.item.crafting.FireworkStarFadeRecipe(new net.minecraft.resources.ResourceLocation("firework_star_fade"), net.minecraft.world.item.crafting.CraftingBookCategory.MISC)};
 
     /** The result of the last grid that matched. */
     private ItemStack field_92102_a;
@@ -38,9 +38,9 @@ public class RecipeFireworks implements IRecipe {
         return false;
     }
 
-    private static net.minecraft.core.HolderLookup.Provider mcc$registries(net.minecraft.world.level.Level level) {
+    private static net.minecraft.core.RegistryAccess mcc$registries(net.minecraft.world.level.Level level) {
         if (level != null) return level.registryAccess();
-        var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
+        var server = net.minecraftforge.server.ServerLifecycleHooks.getCurrentServer();
         return server != null ? server.registryAccess() : net.minecraft.core.RegistryAccess.EMPTY;
     }
 

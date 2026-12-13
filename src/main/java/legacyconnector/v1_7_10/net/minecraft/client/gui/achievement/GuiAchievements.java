@@ -197,7 +197,7 @@ public class GuiAchievements extends GuiScreen implements IProgressMeter {
 
     private static net.minecraft.client.renderer.texture.TextureAtlasSprite blockSprite(String name) {
         return net.minecraft.client.Minecraft.getInstance().getTextureAtlas(net.minecraft.world.inventory.InventoryMenu.BLOCK_ATLAS)
-                .apply(net.minecraft.resources.ResourceLocation.withDefaultNamespace("block/" + name));
+                .apply(new net.minecraft.resources.ResourceLocation("block/" + name));
     }
 
     protected void drawAchievementScreen(int mouseX, int mouseY, float partialTicks) {
@@ -276,10 +276,11 @@ public class GuiAchievements extends GuiScreen implements IProgressMeter {
                 else if (steps == 4) shade = 0.1F;
                 else continue;
                 boolean done = unlocked(a);
-                String frame = "advancements/" + (a.getSpecial() ? "challenge" : "task") + "_frame_" + (done ? "obtained" : "unobtained");
+                // 1.20.1 widgets.png: frames at x 0 (task) / 26 (challenge), y 128 (obtained) / 154 (unobtained)
+                int frameU = a.getSpecial() ? 26 : 0, frameV = 128 + (done ? 0 : 26);
                 gui.setColor(shade, shade, shade, 1.0F);
                 com.mojang.blaze3d.systems.RenderSystem.enableBlend();
-                gui.blitSprite(net.minecraft.resources.ResourceLocation.withDefaultNamespace(frame), x - 2, y - 2, 26, 26);
+                gui.blit(new net.minecraft.resources.ResourceLocation("textures/gui/advancements/widgets.png"), x - 2, y - 2, frameU, frameV, 26, 26);
                 gui.setColor(1.0F, 1.0F, 1.0F, 1.0F);
                 if (a.theItemStack != null) {
                     gui.renderItem(a.theItemStack.mcc$modern(), x + 3, y + 3);

@@ -24,7 +24,7 @@ public class ServerListEntryNormal implements GuiListExtended.IGuiListEntry {
         return t;
     });
     private static final net.minecraft.client.multiplayer.ServerStatusPinger MCC_PINGER = new net.minecraft.client.multiplayer.ServerStatusPinger();
-    private static final net.minecraft.resources.ResourceLocation MCC_UNKNOWN_ICON = net.minecraft.resources.ResourceLocation.withDefaultNamespace(
+    private static final net.minecraft.resources.ResourceLocation MCC_UNKNOWN_ICON = new net.minecraft.resources.ResourceLocation(
             "textures/misc/unknown_server.png");
 
     protected final GuiMultiplayer field_148303_c;
@@ -79,7 +79,11 @@ public class ServerListEntryNormal implements GuiListExtended.IGuiListEntry {
             int bars = ms < 150L ? 5 : ms < 300L ? 4 : ms < 600L ? 3 : ms < 1000L ? 2 : 1;
             ping = "server_list/ping_" + bars;
         }
-        gui.blitSprite(net.minecraft.resources.ResourceLocation.withDefaultNamespace(ping), x + listWidth - 15, y, 10, 8);
+        // 1.20.1 icons.png: the ping column at x 0 (x 10 while pinging), bars 5..1 at y 176 + 8 * (5 - bars), "no connection" at y 216
+        int pingV = switch (ping) {
+            case "server_list/ping_5" -> 176; case "server_list/ping_4" -> 184; case "server_list/ping_3" -> 192;
+            case "server_list/ping_2" -> 200; case "server_list/ping_1" -> 208; default -> 216; };
+        gui.blit(new net.minecraft.resources.ResourceLocation("textures/gui/icons.png"), x + listWidth - 15, y, 0, pingV, 10, 8);
         mcc$updateIcon();
         net.minecraft.resources.ResourceLocation icon = mcc$icon != null && mcc$iconBytes != null ? mcc$icon.textureLocation() : MCC_UNKNOWN_ICON;
         com.mojang.blaze3d.systems.RenderSystem.enableBlend();
@@ -90,11 +94,12 @@ public class ServerListEntryNormal implements GuiListExtended.IGuiListEntry {
     private void mcc$ping() {
         String name = field_148301_e.serverName == null ? "" : field_148301_e.serverName;
         String ip = field_148301_e.serverIP == null ? "" : field_148301_e.serverIP;
-        mcc$modern = new net.minecraft.client.multiplayer.ServerData(name, ip, net.minecraft.client.multiplayer.ServerData.Type.OTHER);
+        mcc$modern = new net.minecraft.client.multiplayer.ServerData(name, ip, false);
+        mcc$modern.ping = -2L; // 1.20.1 has no ping state: below 0 until the pinger answers
         var modern = mcc$modern;
         field_148302_b.submit(() -> {
             try {
-                MCC_PINGER.pingServer(modern, () -> {}, () -> {});
+                MCC_PINGER.pingServer(modern, () -> {});
             } catch (java.net.UnknownHostException e) {
                 field_148301_e.pingToServer = -1L;
                 field_148301_e.serverMOTD = EnumChatFormatting.DARK_RED + "Can't resolve hostname";
@@ -110,15 +115,14 @@ public class ServerListEntryNormal implements GuiListExtended.IGuiListEntry {
         if (mcc$modern == null) return;
         MCC_PINGER.tick();
         var modern = mcc$modern;
-        var state = modern.state();
-        if (state == net.minecraft.client.multiplayer.ServerData.State.SUCCESSFUL || state == net.minecraft.client.multiplayer.ServerData.State.INCOMPATIBLE) {
+        if (modern.ping >= 0L) {
             field_148301_e.pingToServer = modern.ping;
             field_148301_e.serverMOTD = mcc$legacyText(modern.motd);
             field_148301_e.populationInfo = mcc$legacyText(modern.status);
             field_148301_e.gameVersion = modern.version == null ? "" : modern.version.getString();
             // 1.7.10's protocol is 5: a modern server answering in its own protocol reads as compatible here when it is the game's own
             field_148301_e.field_82821_f = modern.protocol == net.minecraft.SharedConstants.getCurrentVersion().getProtocolVersion() ? 5 : modern.protocol;
-        } else if (state == net.minecraft.client.multiplayer.ServerData.State.UNREACHABLE) {
+        } else if (modern.ping == -1L) {
             field_148301_e.pingToServer = -1L;
             if (modern.motd != null && field_148301_e.serverMOTD != null && field_148301_e.serverMOTD.isEmpty()) field_148301_e.serverMOTD = mcc$legacyText(modern.motd);
         }

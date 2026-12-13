@@ -58,6 +58,7 @@ public class TileEntity {
     }
 
     public static void addMapping(Class<?> cls, String id) {
+        if (cls == null) return; // 1.7.10 stored a null class without complaint (Iron Chest registers its WOOD type, which has no tile)
         // the bridge answers the id the class is saved under (the given one unless another class holds it)
         String used = TileEntityBridge.addMapping(cls, id);
         nameToClassMap.putIfAbsent(used, cls);

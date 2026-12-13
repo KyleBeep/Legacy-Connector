@@ -381,8 +381,11 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
 
     public static void mcc$set$lastTickPosX(Entity e, double v) {
         var m = e.mcc$entity;
-        if (m != null) m.xOld = v;
-        else e.mcc$local_lastTickPosX = v;
+        if (m != null) {
+            m.xOld = v;
+            if (m.level() != null && m.level().isClientSide()) m.xo = v; // 1.12's camera and render origin interpolated from lastTickPos, the modern camera from xo: a mod that moves the
+            // view for a frame (a first-person scene camera) set only lastTickPos and pos, and the camera stayed between the old and new spots
+        } else e.mcc$local_lastTickPosX = v;
     }
 
     public static double mcc$get$lastTickPosY(Entity e) {
@@ -392,8 +395,10 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
 
     public static void mcc$set$lastTickPosY(Entity e, double v) {
         var m = e.mcc$entity;
-        if (m != null) m.yOld = v;
-        else e.mcc$local_lastTickPosY = v;
+        if (m != null) {
+            m.yOld = v;
+            if (m.level() != null && m.level().isClientSide()) m.yo = v; // see mcc$set$lastTickPosX
+        } else e.mcc$local_lastTickPosY = v;
     }
 
     public static double mcc$get$lastTickPosZ(Entity e) {
@@ -403,8 +408,10 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
 
     public static void mcc$set$lastTickPosZ(Entity e, double v) {
         var m = e.mcc$entity;
-        if (m != null) m.zOld = v;
-        else e.mcc$local_lastTickPosZ = v;
+        if (m != null) {
+            m.zOld = v;
+            if (m.level() != null && m.level().isClientSide()) m.zo = v; // see mcc$set$lastTickPosX
+        } else e.mcc$local_lastTickPosZ = v;
     }
 
     public static double mcc$get$motionX(Entity e) {

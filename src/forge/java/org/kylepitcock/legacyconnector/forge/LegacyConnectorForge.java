@@ -127,7 +127,8 @@ public final class LegacyConnectorForge {
         });
         // block entity types exist by common setup; the providers attach to block entities created afterwards
         modBus.addListener((net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent e) -> e.enqueueWork(LegacyConnectorForge::registerCapabilities));
-        // shortcut: the 1.7.10 client (Client1710) and the config screen are not ported; 1.7.10 mods have no client rendering hooks yet.
+        // shortcut: the config screen is not ported.
+        if (FMLEnvironment.dist.isClient()) org.kylepitcock.legacyconnector.v1_7_10.client.Client1710.register(modBus);
         if (FMLEnvironment.dist.isClient()) org.kylepitcock.legacyconnector.v1_12_2.client.Client1122.register(modBus);
         if (FMLEnvironment.dist.isClient()) org.kylepitcock.legacyconnector.core.pack.ModernizedTextures.register();
         // LOWEST: legacy loading runs after every modern mod registered its own entries for that registry.
@@ -167,7 +168,7 @@ public final class LegacyConnectorForge {
         org.kylepitcock.legacyconnector.core.WorldStateReset.register(game);
         org.kylepitcock.legacyconnector.core.pack.LegacyRecipeSync.register(game);
         org.kylepitcock.legacyconnector.v1_7_10.bridge.EventBridge1710.register(game);
-        // shortcut: ForgeEvents1710 (legacy Forge events such as ItemExpire, CommandEvent, sleep, despawn) is not ported; 1.7.10 handlers of those events never fire.
+        org.kylepitcock.legacyconnector.v1_7_10.bridge.ForgeEvents1710.register(game);
         org.kylepitcock.legacyconnector.v1_7_10.bridge.DimensionPhysics1710.register(game);
         org.kylepitcock.legacyconnector.v1_12_2.bridge.DimensionPhysics1122.register(game);
         org.kylepitcock.legacyconnector.v1_7_10.compat.chromaticraft.ChromaDimensionBarriers.register(game);

@@ -9,10 +9,9 @@ import legacyconnector.v1_7_10.net.minecraftforge.common.MinecraftForge;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.resources.ResourceLocation;
-import net.neoforged.neoforge.client.event.RenderGuiEvent;
-import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
-import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
-import net.neoforged.neoforge.common.NeoForge;
+import net.minecraftforge.client.event.RenderGuiEvent;
+import net.minecraftforge.client.event.RenderGuiOverlayEvent;
+import net.minecraftforge.client.gui.overlay.VanillaGuiOverlay;
 
 /**
  * The 1.7.10 HUD events: {@code ElementType.ALL} around the whole HUD and the per-element types around their vanilla GUI
@@ -20,20 +19,20 @@ import net.neoforged.neoforge.common.NeoForge;
  */
 public final class HudEvents1710 {
     private static final Map<ResourceLocation, ElementType> LAYERS = Map.ofEntries(
-            Map.entry(VanillaGuiLayers.CROSSHAIR, ElementType.CROSSHAIRS),
-            Map.entry(VanillaGuiLayers.HOTBAR, ElementType.HOTBAR),
-            Map.entry(VanillaGuiLayers.PLAYER_HEALTH, ElementType.HEALTH),
-            Map.entry(VanillaGuiLayers.ARMOR_LEVEL, ElementType.ARMOR),
-            Map.entry(VanillaGuiLayers.FOOD_LEVEL, ElementType.FOOD),
-            Map.entry(VanillaGuiLayers.AIR_LEVEL, ElementType.AIR),
-            Map.entry(VanillaGuiLayers.EXPERIENCE_BAR, ElementType.EXPERIENCE),
-            Map.entry(VanillaGuiLayers.VEHICLE_HEALTH, ElementType.HEALTHMOUNT),
-            Map.entry(VanillaGuiLayers.JUMP_METER, ElementType.JUMPBAR),
-            Map.entry(VanillaGuiLayers.BOSS_OVERLAY, ElementType.BOSSHEALTH),
-            Map.entry(VanillaGuiLayers.CHAT, ElementType.CHAT),
-            Map.entry(VanillaGuiLayers.TAB_LIST, ElementType.PLAYER_LIST),
-            Map.entry(VanillaGuiLayers.DEBUG_OVERLAY, ElementType.DEBUG),
-            Map.entry(VanillaGuiLayers.CAMERA_OVERLAYS, ElementType.HELMET));
+            Map.entry(VanillaGuiOverlay.CROSSHAIR.id(), ElementType.CROSSHAIRS),
+            Map.entry(VanillaGuiOverlay.HOTBAR.id(), ElementType.HOTBAR),
+            Map.entry(VanillaGuiOverlay.PLAYER_HEALTH.id(), ElementType.HEALTH),
+            Map.entry(VanillaGuiOverlay.ARMOR_LEVEL.id(), ElementType.ARMOR),
+            Map.entry(VanillaGuiOverlay.FOOD_LEVEL.id(), ElementType.FOOD),
+            Map.entry(VanillaGuiOverlay.AIR_LEVEL.id(), ElementType.AIR),
+            Map.entry(VanillaGuiOverlay.EXPERIENCE_BAR.id(), ElementType.EXPERIENCE),
+            Map.entry(VanillaGuiOverlay.MOUNT_HEALTH.id(), ElementType.HEALTHMOUNT),
+            Map.entry(VanillaGuiOverlay.JUMP_BAR.id(), ElementType.JUMPBAR),
+            Map.entry(VanillaGuiOverlay.BOSS_EVENT_PROGRESS.id(), ElementType.BOSSHEALTH),
+            Map.entry(VanillaGuiOverlay.CHAT_PANEL.id(), ElementType.CHAT),
+            Map.entry(VanillaGuiOverlay.PLAYER_LIST.id(), ElementType.PLAYER_LIST),
+            Map.entry(VanillaGuiOverlay.DEBUG_TEXT.id(), ElementType.DEBUG),
+            Map.entry(VanillaGuiOverlay.HELMET.id(), ElementType.HELMET));
 
     private HudEvents1710() {}
 
@@ -42,20 +41,20 @@ public final class HudEvents1710 {
 
     public static void register() {
         registerLayers();
-        NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOW, (net.neoforged.neoforge.client.event.RenderFrameEvent.Pre e) -> {
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(net.minecraftforge.eventbus.api.EventPriority.LOW, (org.kylepitcock.legacyconnector.forge.compat.event.TickEvents.RenderFrameEvent.Pre e) -> {
             renderTickEndPosted = false;
             org.kylepitcock.legacyconnector.v1_7_10.bridge.EventBridge1710.renderTickStart(
-                    e.getPartialTick().getGameTimeDeltaPartialTick(false));
+                    e.getPartialTick());
         });
-        NeoForge.EVENT_BUS.addListener((RenderGuiEvent.Pre e) -> {
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener((RenderGuiEvent.Pre e) -> {
             // GuiIngameForge started every frame with the rows above the hotbar at 39; handlers that draw their own rows add to them.
             legacyconnector.v1_7_10.net.minecraftforge.client.GuiIngameForge.left_height = 39;
             legacyconnector.v1_7_10.net.minecraftforge.client.GuiIngameForge.right_height = 39;
-            if (wants(RenderGameOverlayEvent.Pre.class)) post(e.getGuiGraphics(), e.getPartialTick().getGameTimeDeltaPartialTick(false), ElementType.ALL, false);
+            if (wants(RenderGameOverlayEvent.Pre.class)) post(e.getGuiGraphics(), e.getPartialTick(), ElementType.ALL, false);
         });
         // 1.7.10 posted RenderTickEvent END and the ALL overlay after the whole HUD: lowest priority and a raised depth keep legacy
         // overlays (ChromatiCraft's progress cards, Thaumcraft's warp text) above the HUD of modern mods (minimaps draw at a raised z).
-        NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST, (RenderGuiEvent.Post e) -> {
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(net.minecraftforge.eventbus.api.EventPriority.LOWEST, (RenderGuiEvent.Post e) -> {
             e.getGuiGraphics().pose().pushPose();
             e.getGuiGraphics().pose().translate(0, 0, LEGACY_OVERLAY_Z);
             try {
@@ -64,11 +63,11 @@ public final class HudEvents1710 {
                 e.getGuiGraphics().pose().popPose();
             }
         });
-        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.RenderFrameEvent.Post e) -> {
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener((org.kylepitcock.legacyconnector.forge.compat.event.TickEvents.RenderFrameEvent.Post e) -> {
             if (!renderTickEndPosted) {
                 renderTickEndPosted = true;
                 org.kylepitcock.legacyconnector.v1_7_10.bridge.EventBridge1710.renderTickEndNoGui(
-                        e.getPartialTick().getGameTimeDeltaPartialTick(false));
+                        e.getPartialTick());
             }
         });
     }
@@ -80,8 +79,8 @@ public final class HudEvents1710 {
         {
             renderTickEndPosted = true;
             org.kylepitcock.legacyconnector.v1_7_10.bridge.EventBridge1710.renderTick(legacyconnector.v1_7_10.cpw.mods.fml.common.gameevent.TickEvent.Phase.END,
-                    e.getPartialTick().getGameTimeDeltaPartialTick(false), e.getGuiGraphics());
-            float partial = e.getPartialTick().getGameTimeDeltaPartialTick(false);
+                    e.getPartialTick(), e.getGuiGraphics());
+            float partial = e.getPartialTick();
             if (wants(RenderGameOverlayEvent.Text.class)) post(e.getGuiGraphics(), partial, ElementType.TEXT, false);
             if (wants(RenderGameOverlayEvent.Post.class)) post(e.getGuiGraphics(), partial, ElementType.ALL, true);
         }
@@ -99,34 +98,34 @@ public final class HudEvents1710 {
 
     private static void registerLayers() {
         // lowest priority: a layer another listener cancels gets no Post, which would leave the pose pushed
-        NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST, (RenderGuiLayerEvent.Pre e) -> {
-            ElementType type = LAYERS.get(e.getName());
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(net.minecraftforge.eventbus.api.EventPriority.LOWEST, (RenderGuiOverlayEvent.Pre e) -> {
+            ElementType type = LAYERS.get(e.getOverlay().id());
             org.joml.Matrix4f move = null;
             if (type != null && wants(RenderGameOverlayEvent.Pre.class) && drawnForMode(type)) {
                 preTransform = null;
-                if (post(e.getGuiGraphics(), e.getPartialTick().getGameTimeDeltaPartialTick(false), type, false)) {
+                if (post(e.getGuiGraphics(), e.getPartialTick(), type, false)) {
                     e.setCanceled(true);
                     return;
                 }
                 move = preTransform;
                 if (type == ElementType.EXPERIENCE) experienceTransform = move;
-            } else if (VanillaGuiLayers.EXPERIENCE_LEVEL.equals(e.getName())) {
+            } else if (false) { // 1.20.1 draws the level number inside the experience bar overlay
                 move = experienceTransform;
             }
             if (move != null) {
                 e.getGuiGraphics().pose().pushPose();
-                e.getGuiGraphics().pose().mulPose(move);
-                transformed = e.getName();
+                e.getGuiGraphics().pose().mulPoseMatrix(move);
+                transformed = e.getOverlay().id();
             }
         });
-        NeoForge.EVENT_BUS.addListener((RenderGuiLayerEvent.Post e) -> {
-            if (e.getName().equals(transformed)) {
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener((RenderGuiOverlayEvent.Post e) -> {
+            if (e.getOverlay().id().equals(transformed)) {
                 e.getGuiGraphics().pose().popPose();
                 transformed = null;
             }
-            ElementType type = LAYERS.get(e.getName());
+            ElementType type = LAYERS.get(e.getOverlay().id());
             if (type != null && drawnForMode(type)) advanceStack(type);
-            if (type != null && wants(RenderGameOverlayEvent.Post.class) && drawnForMode(type)) post(e.getGuiGraphics(), e.getPartialTick().getGameTimeDeltaPartialTick(false), type, true);
+            if (type != null && wants(RenderGameOverlayEvent.Post.class) && drawnForMode(type)) post(e.getGuiGraphics(), e.getPartialTick(), type, true);
         });
     }
 

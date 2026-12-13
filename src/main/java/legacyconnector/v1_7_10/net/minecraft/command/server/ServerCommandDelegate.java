@@ -21,7 +21,7 @@ public abstract class ServerCommandDelegate extends CommandBase {
 
     /** Whether the online player of that name is an operator. */
     protected static boolean mcc$isOperator(String name) {
-        var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
+        var server = net.minecraftforge.server.ServerLifecycleHooks.getCurrentServer();
         if (server == null) return false;
         var player = server.getPlayerList().getPlayerByName(name);
         return player != null && server.getPlayerList().isOp(player.getGameProfile());
@@ -49,7 +49,7 @@ public abstract class ServerCommandDelegate extends CommandBase {
 
     @Override
     public void processCommand(ICommandSender sender, String[] args) {
-        var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
+        var server = net.minecraftforge.server.ServerLifecycleHooks.getCurrentServer();
         if (server == null) return;
         args = mcc$translateArguments(args);
         String line = name + (args.length == 0 ? "" : " " + String.join(" ", args));

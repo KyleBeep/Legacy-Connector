@@ -42,13 +42,16 @@ public final class LootMetadata1122 {
     }
 
     /** Copies the source's modern-only table metadata onto replacement pools, without mutating either input. */
+    @SuppressWarnings("unchecked")
     public static LootTable withReplacementPools(LootTable source, LootTable replacement) {
         List<LootPool> pools = read(LootTable.class, "pools", replacement);
-        List<LootItemFunction> functions = read(LootTable.class, "functions", source);
-        Optional<ResourceLocation> sequence = read(LootTable.class, "randomSequence", source);
+        // Forge 1.20.1 keeps an array and a nullable id here (NeoForge 1.21.1: a List and an Optional)
+        Object functions = read(LootTable.class, "functions", source);
+        Object sequence = read(LootTable.class, "randomSequence", source);
         var builder = LootTable.lootTable().setParamSet(source.getParamSet());
-        sequence.ifPresent(builder::setRandomSequence);
-        for (var function : functions) builder.apply(() -> function);
+        if (sequence instanceof Optional<?> o) sequence = o.orElse(null);
+        if (sequence instanceof ResourceLocation id) builder.setRandomSequence(id);
+        for (var function : functions instanceof LootItemFunction[] array ? List.of(array) : (List<LootItemFunction>) functions) builder.apply(() -> function);
         LootTable result = builder.build();
         for (var pool : pools) result.addPool(pool);
         return result;

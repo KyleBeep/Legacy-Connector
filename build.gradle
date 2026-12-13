@@ -11,6 +11,7 @@ group = mod_group_id
 evaluationDependsOn(':loader')
 
 repositories {
+    exclusiveContent { forRepository { maven { url = 'https://api.modrinth.com/maven' } }; filter { includeGroup 'maven.modrinth' } }
     mavenLocal()
     mavenCentral()
     maven { url = 'https://maven.theillusivec4.top/' } // Curios (Baubles bridge)
@@ -107,25 +108,42 @@ legacyForge {
     }
 }
 
+configurations {
+    legacyLibs { transitive = false }
+    legacyLibsScala210 { transitive = false } // apart from 2.11: in one configuration Gradle's conflict resolution drops it
+}
+
 dependencies {
     // writes legacyconnector.refmap.json so the mixins also apply in the reobfuscated (SRG) jar
     annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
     // MixinExtras (@WrapOperation, @Local...): NeoForge ships it, Forge 1.20.1 does not; the layer's mixins need it
     compileOnly annotationProcessor('io.github.llamalad7:mixinextras-common:0.4.1')
-    // shortcut: production needs jarJar('io.github.llamalad7:mixinextras-forge:0.4.1'), add it with the packaging work
-    // the plain library sits on the boot layer in dev, where Mixin itself lives; the Forge jar is a mod jar and is not loaded from there
-    additionalRuntimeClasspath 'io.github.llamalad7:mixinextras-common:0.4.1'
+    // production: mixinextras-forge is an embedded library of the bundle, handed to FML by the loader (BundledLibraries, group "mixinextras")
+    legacyLibs 'io.github.llamalad7:mixinextras-forge:0.4.1'
+    // released 1.20.1 mods (SRG names) for dev tests: run/mods would load them unmapped, here they are remapped to the dev names
+    // -PdevMods: JEI + MezzConfig + Embeddium in the dev client (test of native mods beside legacy ones)
+    if (project.hasProperty('devMods')) {
+        modRuntimeOnly 'maven.modrinth:jei:8v3RFqan'
+        modRuntimeOnly 'maven.modrinth:mezzconfig:eqVRAF1i'
+        modRuntimeOnly 'maven.modrinth:embeddium:UTbfe5d1'
+    }
+    // dev takes it through the loader like production: a fixed dev copy clashed with mods that carry their own (Embeddium)
     // The loader must sit on the boot/service layer in development, exactly like in production.
     additionalRuntimeClasspath project(':loader')
 
     // Libraries Minecraft 1.7.10 / 1.12.2 shipped that the shim uses (see build.neoforge.gradle.txt for why they are not jar-in-jar).
-    // shortcut: plain implementation dependencies for now; the bundle/BundledLibraries handling comes back with bundleJar.
+    // In development they are on the class path; the bundle stores them as plain entries the loader hands to FML when a legacy mod uses them.
     for (lib in ['net.sf.trove4j:trove4j:3.0.3', 'javax.vecmath:vecmath:1.5.2',
                  'org.scala-lang:scala-library:2.11.1', 'org.scala-lang:scala-reflect:2.11.1',
-                 'com.typesafe:config:1.2.1', 'com.sun.activation:jakarta.activation:1.2.2', 'lzma:lzma:0.0.1']) {
+                 'org.scala-lang.modules:scala-parser-combinators_2.11:1.0.1', 'org.scala-lang.modules:scala-xml_2.11:1.0.2',
+                 'com.typesafe:config:1.2.1', 'com.typesafe.akka:akka-actor_2.11:2.3.3',
+                 'com.sun.activation:jakarta.activation:1.2.2', 'net.sourceforge.argo:argo:3.5', 'lzma:lzma:0.0.1']) {
+        legacyLibs lib
         implementation lib
         additionalRuntimeClasspath lib
     }
+    legacyLibsScala210 'org.scala-lang:scala-library:2.10.3'
+    legacyLibsScala210 'org.scala-lang:scala-reflect:2.10.3'
     implementation 'org.openjdk.nashorn:nashorn-core:15.4'
 
     // Optional integrations: only used when the mod is installed (legacy library bridges). Forge 1.20.1 builds.
@@ -200,6 +218,9 @@ tasks.named('compileJava', JavaCompile) {
     dependsOn ':loader:classes'
     // The widener rewrites the compiled classes in place; an incremental compile would read them back (widened) as sources' dependencies.
     options.incremental = false
+    // every legacy version's shim is one compilation unit: javac needs more heap than the Gradle daemon has
+    options.fork = true
+    options.forkOptions.memoryMaximumSize = '6g'
     def loaderClasspath = project(':loader').sourceSets.main.runtimeClasspath
     doLast {
         project.javaexec {
@@ -207,6 +228,92 @@ tasks.named('compileJava', JavaCompile) {
             classpath = loaderClasspath
             mainClass = 'org.kylepitcock.legacyconnector.loader.shim.ShimAccessWidener'
             args destinationDirectory.get().asFile.absolutePath
+        }
+    }
+}
+
+
+// ---------------------------------------------------------------------------------------------------------
+// Distribution: ONE jar for players (as in the NeoForge build). It is the loader (an FML service, picked up from the mods folder) with
+// the runtime mod's files inside; the loader assembles and registers the runtime mod at discovery time. No jar inside the jar:
+// the reobfuscated (SRG) runtime and the legacy libraries are stored as plain entries (gradle/embed-jar.gradle).
+// ---------------------------------------------------------------------------------------------------------
+def syncLegacyLibs = tasks.register('syncLegacyLibs', Sync) {
+    from(configurations.legacyLibs, configurations.legacyLibsScala210)
+    into layout.buildDirectory.dir('legacy-libs')
+    doLast {
+        // mixinextras-forge nests MixinExtras-<v>.jar (Forge jar-in-jar); the bundle holds no nested archives, so it is flattened into one
+        // GAMELIBRARY jar: the Forge wrapper (init mixin, mods.toml) plus the common classes
+        def mx = new File(destinationDir, 'mixinextras-forge-0.4.1.jar')
+        def flat = new File(temporaryDir, mx.name)
+        new java.util.zip.ZipFile(mx).withCloseable { outer ->
+            new java.util.zip.ZipOutputStream(new FileOutputStream(flat)).withCloseable { out ->
+                def seen = new HashSet<String>()
+                def copy = { String name, byte[] data -> if (seen.add(name)) { out.putNextEntry(new java.util.zip.ZipEntry(name)); out.write(data); out.closeEntry() } }
+                outer.entries().each { e ->
+                    if (e.directory || e.name.startsWith('META-INF/jarjar/')) return
+                    byte[] data = outer.getInputStream(e).withCloseable { it.readAllBytes() }
+                    if (e.name.startsWith('META-INF/jars/') && e.name.endsWith('.jar')) {
+                        new java.util.zip.ZipInputStream(new ByteArrayInputStream(data)).withCloseable { inner ->
+                            for (def ie = inner.nextEntry; ie != null; ie = inner.nextEntry) {
+                                if (!ie.directory && !ie.name.equals('META-INF/MANIFEST.MF')) copy(ie.name, inner.readAllBytes())
+                            }
+                        }
+                    } else copy(e.name, data)
+                }
+            }
+        }
+        java.nio.file.Files.copy(flat.toPath(), mx.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+        def names = destinationDir.listFiles().findAll { it.name.endsWith('.jar') }*.name.sort()
+        for (required in ['scala-library-2.10.3.jar', 'scala-library-2.11.1.jar', 'mixinextras-forge-0.4.1.jar']) {
+            if (!names.contains(required)) throw new GradleException("The bundled libraries lack ${required}")
+        }
+        new File(destinationDir, 'index.txt').text = names.join('\n') + '\n'
+    }
+}
+
+tasks.named('jar') {
+    // developer consoles that run JavaScript inside the game: development runs only, never shipped
+    exclude 'org/kylepitcock/legacyconnector/core/DevScript*', 'org/kylepitcock/legacyconnector/core/Server*Script*'
+}
+
+apply from: 'gradle/embed-jar.gradle'
+tasks.register('bundleJar', Jar) {
+    group = 'build'
+    description = 'Builds the single distributable jar (loader service + reobfuscated runtime mod).'
+    archiveBaseName = 'legacyconnector'
+    archiveVersion = project.version
+    archiveClassifier = 'forge-1.20.1'
+    destinationDirectory = layout.buildDirectory.dir('dist')
+    def loaderJar = project(':loader').tasks.named('jar')
+    def runtimeJar = tasks.named('reobfJar')
+    dependsOn loaderJar, runtimeJar, syncLegacyLibs
+    def libsDir = layout.buildDirectory.dir('legacy-libs')
+    inputs.dir libsDir
+    inputs.file runtimeJar.flatMap { it.archiveFile }
+    inputs.file 'gradle/embed-jar.gradle'
+    from(libsDir) {
+        include 'index.txt'
+        into 'META-INF/legacyconnector/libs'
+    }
+    from({ zipTree(loaderJar.get().archiveFile) }) {
+        exclude 'META-INF/MANIFEST.MF'
+    }
+    manifest {
+        attributes('Automatic-Module-Name': 'legacyconnector.loader', 'Implementation-Title': 'Legacy Connector', 'Implementation-Version': project.version)
+    }
+    // written through a zip file system, not a directory: some libraries have class names that differ only in case
+    doLast {
+        java.nio.file.FileSystems.newFileSystem(archiveFile.get().asFile.toPath(), (ClassLoader) null).withCloseable { fs ->
+            def root = fs.getPath('/')
+            embedJar(runtimeJar.get().archiveFile.get().asFile, root, 'META-INF/legacyconnector/runtime')
+            libsDir.get().asFile.listFiles().findAll { it.name.endsWith('.jar') }.sort().each {
+                embedJar(it, root, "META-INF/legacyconnector/libs/${it.name[0..-5]}")
+            }
+        }
+        new java.util.zip.ZipFile(archiveFile.get().asFile).withCloseable { zip ->
+            def nested = zip.entries().findAll { it.name ==~ /(?i).*\.(jar|zip)/ }*.name
+            if (nested) throw new GradleException("The distributable jar contains nested archives: ${nested}")
         }
     }
 }

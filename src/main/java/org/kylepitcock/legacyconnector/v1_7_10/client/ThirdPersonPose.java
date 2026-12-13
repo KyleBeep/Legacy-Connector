@@ -29,7 +29,7 @@ final class ThirdPersonPose {
         // ItemRenderer: the model's display transform, then the model's corner
         mc.getItemRenderer().getModel(stack, mc.level, null, 0).applyTransform(ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, applied, false);
         applied.translate(-0.5F, -0.5F, -0.5F);
-        pose.mulPose(new Matrix4f(applied.last().pose()).invert());
+        pose.mulPoseMatrix(new Matrix4f(applied.last().pose()).invert());
 
         // RenderPlayer.renderEquippedItems (RenderBiped placed mobs' items the same way)
         pose.translate(-0.0625F, 0.4375F, 0.0625F);

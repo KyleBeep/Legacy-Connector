@@ -74,7 +74,7 @@ public class C0EPacketClickWindow extends Packet {
     }
 
     /** The client-only part, in its own class so a dedicated server never loads the client player type while verifying this one. */
-    @net.neoforged.api.distmarker.OnlyIn(net.neoforged.api.distmarker.Dist.CLIENT)
+    @net.minecraftforge.api.distmarker.OnlyIn(net.minecraftforge.api.distmarker.Dist.CLIENT)
     private static final class Client {
         static void click(int windowId, int slotId, int button, int mode) {
             var mc = net.minecraft.client.Minecraft.getInstance();

@@ -10,7 +10,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.level.biome.MobSpawnSettings;
-import net.neoforged.neoforge.event.level.LevelEvent;
+import net.minecraftforge.event.level.LevelEvent;
 import org.kylepitcock.legacyconnector.core.degraded.LegacyCall;
 import org.kylepitcock.legacyconnector.v1_7_10.dimension.LegacyChunkGenerator;
 

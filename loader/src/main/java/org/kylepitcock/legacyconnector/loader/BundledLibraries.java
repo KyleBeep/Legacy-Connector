@@ -63,6 +63,8 @@ final class BundledLibraries {
             new Group("vecmath", "vecmath", List.of("vecmath-"), List.of("javax/vecmath/"), true, true),
             new Group("activation", "javax.activation", List.of("jakarta.activation-"), List.of("javax/activation/"), false, true),
             new Group("lzma", "lzma (LZMA.LzmaInputStream, a Forge 1.7.10 library)", List.of("lzma-"), List.of("LZMA/"), false, true),
+            // Forge 1.20.1 builds: the runtime's mixins use MixinExtras, which NeoForge ships and Forge does not; another mod's copy serves too.
+            new Group("mixinextras", "MixinExtras (Forge)", List.of("mixinextras-forge-"), List.of("com/llamalad7/mixinextras/"), true, true),
             new Group("argo", "argo JSON parser (a Minecraft 1.6.4 launcher library)", List.of("argo-"), List.of("argo/"), false, true));
 
     /** What was decided, for the log and the report. */
@@ -291,7 +293,11 @@ final class BundledLibraries {
         Set<String> out = new TreeSet<>();
         try (ZipInputStream in = new ZipInputStream(new ByteArrayInputStream(jar))) {
             ZipEntry e;
-            while ((e = in.getNextEntry()) != null) addPackage(out, e.getName());
+            // a jar-in-jar library can nest its own (mixinextras-forge carries MixinExtras common): its packages count too
+            while ((e = in.getNextEntry()) != null) {
+                if (isNestedLibraryJar(e.getName())) out.addAll(packages(in.readAllBytes()));
+                else addPackage(out, e.getName());
+            }
         }
         return out;
     }

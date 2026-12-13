@@ -395,6 +395,8 @@ public final class LegacyJarInspector {
     }
 
     static LegacyJar inspectForge1201(ZipFile zip, Path path, String tomlEntry) throws IOException {
+        // This build runs on Forge 1.20.1: its mods are native, so they are never legacy jars (not translated, not moved into mods/1.20.1)
+        if (true) return null;
         String text;
         try (InputStream in = zip.getInputStream(zip.getEntry(tomlEntry))) {
             text = new String(in.readAllBytes(), StandardCharsets.UTF_8);

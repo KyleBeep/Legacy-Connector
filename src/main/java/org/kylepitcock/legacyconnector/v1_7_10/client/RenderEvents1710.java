@@ -12,9 +12,8 @@ import legacyconnector.v1_7_10.net.minecraftforge.common.MinecraftForge;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.neoforged.neoforge.client.event.RenderHighlightEvent;
-import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
-import net.neoforged.neoforge.common.NeoForge;
+import net.minecraftforge.client.event.RenderHighlightEvent;
+import net.minecraftforge.client.event.RenderLevelStageEvent;
 import org.kylepitcock.legacyconnector.v1_7_10.bridge.EntityBridge;
 
 /**
@@ -25,10 +24,10 @@ public final class RenderEvents1710 {
     private RenderEvents1710() {}
 
     public static void register() {
-        NeoForge.EVENT_BUS.addListener(RenderEvents1710::onStage);
-        NeoForge.EVENT_BUS.addListener(RenderEvents1710::onHighlight);
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(RenderEvents1710::onStage);
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(RenderEvents1710::onHighlight);
         // legacy code reads the movement keys as plain fields of thePlayer.movementInput: mirror them before the client tick handlers run
-        NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.HIGHEST, (net.neoforged.neoforge.client.event.ClientTickEvent.Pre e) -> {
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(net.minecraftforge.eventbus.api.EventPriority.HIGHEST, (org.kylepitcock.legacyconnector.forge.compat.event.TickEvents.ClientTickEvent.Pre e) -> {
             var local = Minecraft.getInstance().player;
             if (local != null && EntityBridge.wrap(local) instanceof legacyconnector.v1_7_10.net.minecraft.client.entity.EntityPlayerSP sp) sp.mcc$syncInput();
         });
@@ -39,8 +38,8 @@ public final class RenderEvents1710 {
             legacyconnector.v1_7_10.net.minecraft.client.renderer.ActiveRenderInfo.mcc$update(e.getCamera().getYRot(), e.getCamera().getXRot());
             var window = Minecraft.getInstance().getWindow();
             legacyconnector.v1_7_10.net.minecraft.client.renderer.ActiveRenderInfo.mcc$updateMatrices(
-                    e.getModelViewMatrix(), e.getProjectionMatrix(), window.getWidth(), window.getHeight());
-            legacyconnector.v1_7_10.net.minecraft.util.Timer.mcc$frame(e.getPartialTick().getGameTimeDeltaPartialTick(false));
+                    view(e.getCamera()), e.getProjectionMatrix(), window.getWidth(), window.getHeight());
+            legacyconnector.v1_7_10.net.minecraft.util.Timer.mcc$frame(e.getPartialTick());
             legacyconnector.v1_7_10.net.minecraft.client.Minecraft.debugFPS = Minecraft.getInstance().getFps();
             // the camera, as 1.7.10 cached it every frame: legacy code draws world-space things relative to these (Fisk's
             // Heroes' tentacles, beams and trails were drawn as far from the player as the player is from the world origin)
@@ -65,19 +64,24 @@ public final class RenderEvents1710 {
         // holds the camera rotation (only the event's model-view does), so everything legacy code drew here was unrotated
         // (Thaumcraft's particles and beams appeared turned by the camera's pitch and yaw, away from where they belong).
         var pose = new com.mojang.blaze3d.vertex.PoseStack();
-        pose.last().pose().set(e.getModelViewMatrix());
-        pose.last().normal().set(new org.joml.Matrix3f(e.getModelViewMatrix()));
+        pose.last().pose().set(view(e.getCamera()));
+        pose.last().normal().set(new org.joml.Matrix3f(pose.last().pose()));
         RenderContext.beginWorld(pose, buffers, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
         RenderContext.disableLightmap();
         try {
             MinecraftForge.EVENT_BUS.post(new RenderWorldLastEvent(legacyconnector.v1_7_10.net.minecraft.client.Minecraft.getMinecraft().renderGlobal,
-                    e.getPartialTick().getGameTimeDeltaPartialTick(false)));
+                    e.getPartialTick()));
         } catch (RuntimeException | LinkageError ex) {
             org.slf4j.LoggerFactory.getLogger("LegacyConnector/Render").warn("A RenderWorldLastEvent handler failed: {}", ex.toString());
         } finally {
             RenderContext.end();
             buffers.endBatch();
         }
+    }
+
+    /** The camera's view rotation (the model-view matrix NeoForge hands the stage events). */
+    private static org.joml.Matrix4f view(net.minecraft.client.Camera camera) {
+        return new org.joml.Matrix4f().rotationX((float) Math.toRadians(camera.getXRot())).rotateY((float) Math.toRadians(camera.getYRot() + 180.0F));
     }
 
     private static void onHighlight(RenderHighlightEvent.Block e) {
@@ -95,7 +99,7 @@ public final class RenderEvents1710 {
         EntityPlayer player = (EntityPlayer) EntityBridge.wrap(Minecraft.getInstance().player);
         ItemStack held = ItemStack.mcc$wrap(Minecraft.getInstance().player.getMainHandItem());
         var legacy = new DrawBlockHighlightEvent(legacyconnector.v1_7_10.net.minecraft.client.Minecraft.getMinecraft().renderGlobal, player, target, 0, held,
-                Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false));
+                Minecraft.getInstance().getFrameTime());
         // Handlers draw in world space relative to the camera (Thaumcraft's goggles show the aspects of a jar or crucible
         // over it): without a render context their drawing went nowhere.
         var cam = e.getCamera().getPosition();

@@ -323,7 +323,7 @@ public final class RecipeBridge {
                 }
                 String ns = spec instanceof Shaped s ? s.owner : spec instanceof Shapeless s ? s.owner : spec instanceof Smelting s ? s.owner : spec instanceof Custom c ? c.owner : null;
                 String path = uniquePath(ns, spec, used);
-                byte[] bytes = GSON.toJson(json).getBytes(StandardCharsets.UTF_8);
+                byte[] bytes = GSON.toJson(withTagConditions(json)).getBytes(StandardCharsets.UTF_8);
                 out.put("data/" + ns + "/recipe/" + path + ".json", () -> bytes);
                 if (spec instanceof Smelting) keepModernSmelt(out, json);
                 ResourceLocation id = ResourceLocation.fromNamespaceAndPath(ns, path);
@@ -562,6 +562,40 @@ public final class RecipeBridge {
         o.addProperty("experience", s.xp);
         o.addProperty("cookingtime", 200);
         return o;
+    }
+
+    /**
+     * A copy that Forge loads only while every ore tag it names has items: 1.7.10 mods add recipes for every metal they support
+     * (Iron Chest: copper, silver, refined iron), which never matched there and only show as empty slots here.
+     */
+    static JsonObject withTagConditions(JsonObject recipe) {
+        Set<String> tags = new java.util.TreeSet<>();
+        collectTags(recipe, tags);
+        if (tags.isEmpty()) return recipe;
+        JsonObject copy = recipe.deepCopy();
+        com.google.gson.JsonArray conditions = new com.google.gson.JsonArray();
+        for (String tag : tags) {
+            JsonObject empty = new JsonObject();
+            empty.addProperty("type", "forge:tag_empty");
+            empty.addProperty("tag", tag);
+            JsonObject not = new JsonObject();
+            not.addProperty("type", "forge:not");
+            not.add("value", empty);
+            conditions.add(not);
+        }
+        copy.add("conditions", conditions);
+        return copy;
+    }
+
+    private static void collectTags(JsonElement e, Set<String> out) {
+        if (e instanceof JsonObject o) {
+            for (var entry : o.entrySet()) {
+                if (entry.getKey().equals("tag") && entry.getValue().isJsonPrimitive()) out.add(entry.getValue().getAsString());
+                else if (!entry.getKey().equals("result")) collectTags(entry.getValue(), out);
+            }
+        } else if (e instanceof com.google.gson.JsonArray a) {
+            for (JsonElement x : a) collectTags(x, out);
+        }
     }
 
     /** Ingredient JSON, or null if it cannot be expressed (recipe is then skipped with a warning). */

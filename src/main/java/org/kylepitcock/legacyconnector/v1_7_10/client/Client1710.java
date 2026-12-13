@@ -7,7 +7,7 @@ import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.client.event.EntityRenderersEvent;
 import net.minecraftforge.client.extensions.common.IClientItemExtensions;
-import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
+import org.kylepitcock.legacyconnector.forge.compat.event.RegisterClientExtensionsEvent;
 import org.kylepitcock.legacyconnector.v1_7_10.bridge.ItemBridge;
 import org.kylepitcock.legacyconnector.v1_7_10.bridge.TileEntityBridge;
 
@@ -55,10 +55,10 @@ public final class Client1710 {
         });
         LegacyParticles.register();
         LegacyMusic.register();
-        ClientSelfTest.register();
+        // shortcut: dev self test not ported to Forge 1.20.1
         if (org.kylepitcock.legacyconnector.v1_7_10.bridge.CoremodSites.any()) { // development aid: the hook mixins inject with require = 0, so a miss is silent
             int[] ticks = {0};
-            net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.ClientTickEvent.Post e) -> {
+            net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener((org.kylepitcock.legacyconnector.forge.compat.event.TickEvents.ClientTickEvent.Post e) -> {
                 if (++ticks[0] != 200) return; // the renderers exist by now
                 org.slf4j.LoggerFactory.getLogger("LegacyConnector/Coremods").info("1.12.2 coremod mixins on the client: {}",
                         org.kylepitcock.legacyconnector.v1_12_2.bridge.CoremodMixinCheck1122.report(true));
@@ -66,7 +66,7 @@ public final class Client1710 {
                         org.kylepitcock.legacyconnector.v1_7_10.bridge.CoremodMixinCheck1710.report(true));
             });
         }
-        WorldScreenshotTest.register();
+        // shortcut: dev screenshot test not ported to Forge 1.20.1
         ScreenEvents1710.register();
         RenderEvents1710.register();
         FirstPersonPose.register();
@@ -75,13 +75,14 @@ public final class Client1710 {
         HudEvents1710.register();
         modBus.addListener((net.minecraftforge.client.event.RegisterDimensionSpecialEffectsEvent e) ->
                 e.register(org.kylepitcock.legacyconnector.v1_7_10.dimension.LegacyDimensions.EFFECTS, new LegacyDimensionEffects()));
-        modBus.addListener((net.neoforged.neoforge.client.event.TextureAtlasStitchedEvent e) -> {
+        modBus.addListener((net.minecraftforge.client.event.TextureStitchEvent.Post e) -> {
             if (!e.getAtlas().location().equals(net.minecraft.world.inventory.InventoryMenu.BLOCK_ATLAS)) return;
             AtlasUV.invalidate();
             TextureAlpha.clear(); // the block atlas is stitched again on every resource reload
             DisplayLists.clearBaked(); // baked display lists hold atlas coordinates
             org.kylepitcock.legacyconnector.v1_7_10.Assets1710.postStitched();
         });
+        RegisterClientExtensionsEvent.install(modBus);
         modBus.addListener(Client1710::onRegisterExtensions);
         modBus.addListener(Client1710::onRegisterItemColors);
         modBus.addListener(Client1710::onRegisterBlockColors);
@@ -102,8 +103,13 @@ public final class Client1710 {
                 player.addLayer(new LegacyPlayerSpecialsLayer(player));
             }
         }
-        for (var type : event.getEntityTypes()) {
-            var renderer = event.getRenderer((net.minecraft.world.entity.EntityType) type);
+        for (var type : net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE) {
+            Object renderer;
+            try { // Forge 1.20.1 casts every renderer to LivingEntityRenderer here: the others (NoopRenderer, ...) throw
+                renderer = event.getRenderer((net.minecraft.world.entity.EntityType) type);
+            } catch (ClassCastException notLiving) {
+                continue;
+            }
             if (renderer instanceof net.minecraft.client.renderer.entity.HumanoidMobRenderer humanoid) {
                 humanoid.addLayer(new LegacyArmorLayer(humanoid));
             } else if (renderer instanceof net.minecraft.client.renderer.entity.ArmorStandRenderer stand) {

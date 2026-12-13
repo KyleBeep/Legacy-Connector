@@ -210,7 +210,7 @@ public final class TileProbe1710 {
             r.append(" use2=").append(b).append(" placed=").append(level.getBlockState(at).getBlock()).append(" stackSize=").append(legacyconnector.v1_7_10.net.minecraft.item.ItemStack.mcc$get$stackSize(stack));
             var be = level.getBlockEntity(at);
             r.append(" be=").append(be == null ? "null" : be.getClass().getSimpleName());
-            if (be != null) r.append(' ').append(be.saveWithoutMetadata(level.registryAccess()));
+            if (be != null) r.append(' ').append(be.saveWithoutMetadata());
         } catch (Throwable e) {
             r.append(" ERR ").append(e);
         }

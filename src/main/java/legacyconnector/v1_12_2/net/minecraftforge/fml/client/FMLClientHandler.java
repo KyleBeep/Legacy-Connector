@@ -23,12 +23,43 @@ public class FMLClientHandler {
     public static FMLClientHandler instance() {
         if (INSTANCE.resourcePackList == null) {
             try {
-                INSTANCE.resourcePackList = INSTANCE.getClient().mcc$defaultResourcePacks();
+                INSTANCE.resourcePackList = mcc$withModPacks(INSTANCE.getClient().mcc$defaultResourcePacks());
             } catch (RuntimeException | LinkageError e) {
                 // no client yet
             }
         }
         return INSTANCE;
+    }
+
+    /**
+     * 1.12 FML put one pack per mod jar in this list; GeckoLib 3 enumerates it to find every geo/animation file. The mod packs are
+     * only listed here, not served (the layer serves mod assets itself, translated); adds still go to the game's default packs.
+     */
+    private static java.util.List<legacyconnector.v1_12_2.net.minecraft.client.resources.IResourcePack> mcc$withModPacks(
+            java.util.List<legacyconnector.v1_12_2.net.minecraft.client.resources.IResourcePack> defaults) {
+        java.util.List<legacyconnector.v1_12_2.net.minecraft.client.resources.IResourcePack> mods = new java.util.ArrayList<>();
+        return new java.util.AbstractList<>() {
+            private void fill() {
+                if (!mods.isEmpty()) return;
+                for (var mod : legacyconnector.v1_12_2.net.minecraftforge.fml.common.Loader.instance().getActiveModList()) {
+                    java.io.File jar = mod.getSource();
+                    if (jar == null || !jar.isFile()) continue;
+                    var pack = new legacyconnector.v1_12_2.net.minecraft.client.resources.FileResourcePack(jar);
+                    pack.hasResourceName("pack.mcmeta"); // opens the zip: readers take it from the field
+                    mods.add(pack);
+                }
+            }
+            @Override public legacyconnector.v1_12_2.net.minecraft.client.resources.IResourcePack get(int i) {
+                fill();
+                return i < mods.size() ? mods.get(i) : defaults.get(i - mods.size());
+            }
+            @Override public int size() { fill(); return mods.size() + defaults.size(); }
+            @Override public void add(int i, legacyconnector.v1_12_2.net.minecraft.client.resources.IResourcePack pack) { defaults.add(pack); }
+            @Override public legacyconnector.v1_12_2.net.minecraft.client.resources.IResourcePack remove(int i) {
+                fill();
+                return i < mods.size() ? mods.remove(i) : defaults.remove(i - mods.size());
+            }
+        };
     }
 
     public Minecraft getClient() {

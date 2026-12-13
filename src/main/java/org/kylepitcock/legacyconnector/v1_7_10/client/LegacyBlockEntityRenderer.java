@@ -165,19 +165,21 @@ public class LegacyBlockEntityRenderer implements BlockEntityRenderer<LegacyBloc
      * The frustum cull box: the tile entity's {@code getRenderBoundingBox()}, as 1.7.10's RenderGlobal tested it (renderers that
      * draw beyond their block declare a bigger or the infinite box; the block's own cube cut them off whenever it left the view).
      */
-    @Override
-    public net.minecraft.world.phys.AABB getRenderBoundingBox(LegacyBlockEntity be) {
+    private static final net.minecraft.world.phys.AABB INFINITE_BOX = new net.minecraft.world.phys.AABB(Double.NEGATIVE_INFINITY, Double.NEGATIVE_INFINITY,
+            Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY, Double.POSITIVE_INFINITY, Double.POSITIVE_INFINITY);
+
+    public static net.minecraft.world.phys.AABB renderBox(LegacyBlockEntity be, net.minecraft.world.phys.AABB fallback) {
         TileEntity te = be.legacy();
         Vec3 camera = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
-        if (te == null || !placed(be, camera)) return BlockEntityRenderer.super.getRenderBoundingBox(be);
+        if (te == null || !placed(be, camera)) return fallback;
         try {
             var box = te.getRenderBoundingBox();
-            if (box == null) return BlockEntityRenderer.super.getRenderBoundingBox(be);
+            if (box == null) return fallback;
             if (Double.isInfinite(box.minX) || Double.isInfinite(box.minY) || Double.isInfinite(box.minZ) || Double.isInfinite(box.maxX)
-                    || Double.isInfinite(box.maxY) || Double.isInfinite(box.maxZ)) return net.minecraft.world.phys.AABB.INFINITE;
+                    || Double.isInfinite(box.maxY) || Double.isInfinite(box.maxZ)) return INFINITE_BOX;
             return new net.minecraft.world.phys.AABB(box.minX, box.minY, box.minZ, box.maxX, box.maxY, box.maxZ);
         } catch (RuntimeException | LinkageError e) {
-            return BlockEntityRenderer.super.getRenderBoundingBox(be);
+            return fallback;
         }
     }
 }

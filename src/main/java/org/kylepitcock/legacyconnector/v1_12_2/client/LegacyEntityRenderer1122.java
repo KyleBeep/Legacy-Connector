@@ -98,15 +98,30 @@ public class LegacyEntityRenderer1122 extends EntityRenderer<Entity> {
                 this.shadowRadius = renderer.mcc$shadowSize();
                 Vec3 cam = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
                 updateView(manager, partialTicks);
-                double x = Mth.lerp(partialTicks, entity.xOld, entity.getX()) - cam.x;
-                double y = Mth.lerp(partialTicks, entity.yOld, entity.getY()) - cam.y;
-                double z = Mth.lerp(partialTicks, entity.zOld, entity.getZ()) - cam.z;
+                // 1.12 drew entities relative to the viewer's feet (renderPosX), the eye offset lived in the view matrix: a renderer that places
+                // itself from the player's position (a mod's first-person scene) landed an eye height off, and huge, when we used the camera
+                Vec3 origin = viewerFeet(partialTicks, cam);
+                manager.viewerPosX = origin.x;
+                manager.viewerPosY = origin.y;
+                manager.viewerPosZ = origin.z;
+                manager.setRenderPosition(origin.x, origin.y, origin.z);
+                double x = Mth.lerp(partialTicks, entity.xOld, entity.getX()) - origin.x;
+                double y = Mth.lerp(partialTicks, entity.yOld, entity.getY()) - origin.y;
+                double z = Mth.lerp(partialTicks, entity.zOld, entity.getZ()) - origin.z;
                 int overlay = entity instanceof LivingEntity l ? LivingEntityRenderer.getOverlayCoords(l, 0.0F) : OverlayTexture.NO_OVERLAY;
                 RenderContext.beginWorld(pose, buffers, light, overlay, RenderContext.KIND_WORLD, org.kylepitcock.legacyconnector.v1_12_2.compat.OrbBoomPasses1122.needed(renderer));
                 pose.pushPose();
                 try {
                     legacyconnector.v1_12_2.net.minecraft.client.renderer.Tessellator.mcc$reset();
                     pose.translate(-x, -y, -z);
+                    var camera = Minecraft.getInstance().gameRenderer.getMainCamera();
+                    if (!camera.isDetached()) {
+                        // 1.12's orientCamera put the first-person eye 0.05 forward: a mod drawing a scene around the player (arms,
+                        // a partner up close) looked further away without it. shortcut: legacy entities only, the world itself
+                        // stays at the modern eye; move the whole camera if a mod needs block geometry lined up too
+                        var look = camera.getLookVector();
+                        pose.translate(-look.x() * 0.05F, -look.y() * 0.05F, -look.z() * 0.05F);
+                    }
                     renderer.setRenderOutlines(false);
                     renderer.doRender(legacy, x, y, z, Mth.lerp(partialTicks, entity.yRotO, entity.getYRot()), partialTicks);
                     FAILURES.remove(renderer.getClass());
@@ -123,6 +138,13 @@ public class LegacyEntityRenderer1122 extends EntityRenderer<Entity> {
             }
         }
         return drawn;
+    }
+
+    /** The camera entity's interpolated feet, 1.12's render origin; the camera itself when there is none. */
+    static Vec3 viewerFeet(float partialTicks, Vec3 cam) {
+        Entity viewer = Minecraft.getInstance().gameRenderer.getMainCamera().getEntity();
+        return viewer == null ? cam : new Vec3(Mth.lerp(partialTicks, viewer.xOld, viewer.getX()), Mth.lerp(partialTicks, viewer.yOld, viewer.getY()),
+                Mth.lerp(partialTicks, viewer.zOld, viewer.getZ()));
     }
 
     /** RenderManager's view of the frame (1.12 cached it in cacheActiveRenderInfo): camera, angles, viewer, pointed entity, world. */

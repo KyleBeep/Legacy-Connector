@@ -3,17 +3,17 @@ package org.kylepitcock.legacyconnector.v1_7_10.client;
 import legacyconnector.v1_7_10.net.minecraft.client.particle.EffectRenderer;
 import legacyconnector.v1_7_10.net.minecraft.client.particle.EntityFX;
 import net.minecraft.client.Minecraft;
-import net.neoforged.neoforge.client.event.ClientTickEvent;
-import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
-import net.neoforged.neoforge.common.NeoForge;
+import org.kylepitcock.legacyconnector.forge.compat.event.TickEvents.ClientTickEvent;
+import net.minecraftforge.client.event.RenderLevelStageEvent;
+import net.minecraftforge.common.MinecraftForge;
 
 /** Ticks legacy particles with the client and draws them right after vanilla particles. */
 public final class LegacyParticles {
     private LegacyParticles() {}
 
     public static void register() {
-        NeoForge.EVENT_BUS.addListener(LegacyParticles::onTick);
-        NeoForge.EVENT_BUS.addListener(LegacyParticles::onRender);
+        MinecraftForge.EVENT_BUS.addListener(LegacyParticles::onTick);
+        MinecraftForge.EVENT_BUS.addListener(LegacyParticles::onRender);
     }
 
     private static EffectRenderer effects() {
@@ -72,7 +72,7 @@ public final class LegacyParticles {
                 RenderContext.KIND_PARTICLES);
         try {
             RenderContext.setBlend(true);
-            effects().mcc$render(event.getPartialTick().getGameTimeDeltaPartialTick(false), rx, rxz, rz, ryz, rxy, event.getFrustum(), CULL_BUILT_IN, CULL_MODS);
+            effects().mcc$render(event.getPartialTick(), rx, rxz, rz, ryz, rxy, event.getFrustum(), CULL_BUILT_IN, CULL_MODS);
         } finally {
             RenderContext.end();
         }

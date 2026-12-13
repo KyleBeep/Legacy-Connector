@@ -124,7 +124,12 @@ public class LegacyItemRenderer extends BlockEntityWithoutLevelRenderer {
                         pose.mulPose(Axis.XP.rotationDegrees(30));
                         pose.mulPose(Axis.YP.rotationDegrees(-45)); // 1.7.10: rotate(45) then rotate(-90) about Y
                     } else {
-                        if (context == ItemDisplayContext.GUI) RenderContext.setFlatSlot(pose.last().copy());
+                        if (context == ItemDisplayContext.GUI) { // 1.20.1's Pose has no copy()
+                            var copy = new com.mojang.blaze3d.vertex.PoseStack();
+                            copy.last().pose().set(pose.last().pose());
+                            copy.last().normal().set(pose.last().normal());
+                            RenderContext.setFlatSlot(copy.last());
+                        }
                         pose.translate(0, 1, 0);
                         pose.scale(1 / 16F, -1 / 16F, 1 / 16F);
                     }

@@ -7,8 +7,8 @@ import net.minecraft.client.gui.screens.inventory.EffectRenderingInventoryScreen
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
-import net.neoforged.neoforge.client.extensions.common.IClientMobEffectExtensions;
-import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
+import net.minecraftforge.client.extensions.common.IClientMobEffectExtensions;
+import org.kylepitcock.legacyconnector.forge.compat.event.RegisterClientExtensionsEvent;
 import org.kylepitcock.legacyconnector.v1_7_10.bridge.PotionBridge;
 
 /**
@@ -19,7 +19,7 @@ import org.kylepitcock.legacyconnector.v1_7_10.bridge.PotionBridge;
  */
 public final class LegacyEffectIcons {
     /** Stands for 1.7.10's inventory.png while the potion picks its icon. */
-    private static final ResourceLocation VANILLA_SHEET = ResourceLocation.fromNamespaceAndPath("minecraft", "textures/gui/container/inventory.png");
+    private static final ResourceLocation VANILLA_SHEET = new net.minecraft.resources.ResourceLocation("minecraft", "textures/gui/container/inventory.png");
 
     private LegacyEffectIcons() {}
 
@@ -44,7 +44,7 @@ public final class LegacyEffectIcons {
     }
 
     private static void draw(MobEffectInstance instance, GuiGraphics graphics, int x, int y, float alpha) {
-        Potion potion = PotionBridge.legacyOf(instance.getEffect().value());
+        Potion potion = PotionBridge.legacyOf(instance.getEffect());
         if (potion == null) return;
         ResourceLocation previous = RenderContext.texture();
         try {

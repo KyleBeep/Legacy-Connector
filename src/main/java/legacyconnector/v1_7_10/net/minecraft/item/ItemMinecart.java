@@ -39,8 +39,8 @@ public class ItemMinecart extends Item {
             var level = org.kylepitcock.legacyconnector.v1_7_10.bridge.VanillaOps.server(world);
             if (level != null) {
                 var cart = net.minecraft.world.entity.vehicle.AbstractMinecart.createMinecart(level, x + 0.5D, y + 0.0625D, z + 0.5D,
-                        net.minecraft.world.entity.vehicle.AbstractMinecart.Type.values()[minecartType], stack.mcc$modern(),
-                        player != null && player.mcc$entity instanceof net.minecraft.world.entity.player.Player p ? p : null);
+                        net.minecraft.world.entity.vehicle.AbstractMinecart.Type.values()[minecartType]);
+                if (stack.mcc$modern().hasCustomHoverName()) cart.setCustomName(stack.mcc$modern().getHoverName());
                 level.addFreshEntity(cart);
             }
         }

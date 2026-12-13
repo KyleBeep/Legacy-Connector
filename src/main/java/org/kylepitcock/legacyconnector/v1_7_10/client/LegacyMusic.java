@@ -1,9 +1,8 @@
 package org.kylepitcock.legacyconnector.v1_7_10.client;
 
 import legacyconnector.v1_7_10.net.minecraft.client.audio.MusicTicker;
-import net.neoforged.neoforge.client.event.ClientTickEvent;
-import net.neoforged.neoforge.client.event.SelectMusicEvent;
-import net.neoforged.neoforge.common.NeoForge;
+import org.kylepitcock.legacyconnector.forge.compat.event.TickEvents.ClientTickEvent;
+import net.minecraftforge.common.MinecraftForge;
 import org.slf4j.LoggerFactory;
 
 /**
@@ -16,8 +15,7 @@ public final class LegacyMusic {
     private LegacyMusic() {}
 
     public static void register() {
-        NeoForge.EVENT_BUS.addListener(LegacyMusic::onTick);
-        NeoForge.EVENT_BUS.addListener(LegacyMusic::onSelectMusic);
+        MinecraftForge.EVENT_BUS.addListener(LegacyMusic::onTick);
     }
 
     private static MusicTicker replaced() {
@@ -28,6 +26,8 @@ public final class LegacyMusic {
     private static void onTick(ClientTickEvent.Post event) {
         MusicTicker ticker = replaced();
         if (ticker == null) return;
+        // Forge 1.20.1 has no SelectMusicEvent: keep the modern music manager silent while the legacy ticker owns the music
+        net.minecraft.client.Minecraft.getInstance().getMusicManager().stopPlaying();
         try {
             ticker.update();
         } catch (RuntimeException | LinkageError e) {
@@ -37,7 +37,4 @@ public final class LegacyMusic {
         }
     }
 
-    private static void onSelectMusic(SelectMusicEvent event) {
-        if (replaced() != null) event.setMusic(null);
-    }
 }

@@ -10,6 +10,18 @@ public class FMLCommonHandler {
     private static final FMLCommonHandler INSTANCE = new FMLCommonHandler();
     private static final ThreadLocal<Side> MCC_EFFECTIVE_SIDE = new ThreadLocal<>();
 
+    /** Runs a task queued for the main thread now (1.12 FML: GeckoLib registers its resource reload listener this way). */
+    public static void callFuture(java.util.concurrent.FutureTask<?> task) {
+        try {
+            task.run();
+            task.get();
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        } catch (java.util.concurrent.ExecutionException e) {
+            throw new RuntimeException(e.getCause());
+        }
+    }
+
     public static FMLCommonHandler instance() {
         return INSTANCE;
     }

@@ -25,9 +25,9 @@ import net.minecraft.world.level.WorldDataConfiguration;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
-import net.neoforged.neoforge.client.event.ClientTickEvent;
-import net.neoforged.neoforge.client.event.ScreenEvent;
-import net.neoforged.neoforge.common.NeoForge;
+import org.kylepitcock.legacyconnector.forge.compat.event.TickEvents.ClientTickEvent;
+import net.minecraftforge.client.event.ScreenEvent;
+import net.minecraftforge.common.MinecraftForge;
 import org.kylepitcock.legacyconnector.v1_7_10.adapter.LegacyBlockAdapter;
 import org.kylepitcock.legacyconnector.v1_7_10.bridge.ItemBridge;
 import org.slf4j.Logger;
@@ -59,11 +59,11 @@ public final class WorldScreenshotTest {
 
     public static void register() {
         if (Flags.SCREENSHOT_TEST.get() == null) return;
-        NeoForge.EVENT_BUS.addListener((ScreenEvent.Opening e) -> {
+        MinecraftForge.EVENT_BUS.addListener((ScreenEvent.Opening e) -> {
             // A fresh game directory opens the narrator/accessibility onboarding first and waits for a click: skip it.
             // So do the loading warnings (a legacy mod's missing dependency): the test goes on to the title screen.
             if (e.getNewScreen() instanceof net.minecraft.client.gui.screens.AccessibilityOnboardingScreen
-                    || e.getNewScreen() instanceof net.neoforged.neoforge.client.gui.LoadingErrorScreen) {
+                    || e.getNewScreen() instanceof net.minecraftforge.client.gui.LoadingErrorScreen) {
                 Minecraft.getInstance().options.onboardAccessibility = false;
                 e.setNewScreen(new TitleScreen());
             }
@@ -71,7 +71,7 @@ public final class WorldScreenshotTest {
             started = true;
             Minecraft.getInstance().tell(WorldScreenshotTest::begin);
         });
-        NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post e) -> onTick());
+        MinecraftForge.EVENT_BUS.addListener((ClientTickEvent.Post e) -> onTick());
     }
 
     private static int intProp(Flags key, int def) {
@@ -598,7 +598,7 @@ public final class WorldScreenshotTest {
 
     /** Summons the legacy entity types of the selected mods in rows on a platform, twelve per picture. */
     private static void queueEntityScenario() {
-        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent e) -> {
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener((net.minecraftforge.event.entity.EntityLeaveLevelEvent e) -> {
             if (e.getLevel().isClientSide() || e.getEntity() instanceof net.minecraft.world.entity.player.Player) return;
             var key = BuiltInRegistries.ENTITY_TYPE.getKey(e.getEntity().getType());
             if (!key.getNamespace().equals("minecraft")) LOG.info("Entity left the level: {} reason {} health {}", key, e.getEntity().getRemovalReason(),

@@ -20,6 +20,7 @@ import org.kylepitcock.legacyconnector.v1_7_10.client.RenderContext;
  * name field and the error arrow are the modern anvil sprites. Renaming updates the container on this side.
  */
 public class GuiRepair extends GuiContainer implements ICrafting {
+    private static final net.minecraft.resources.ResourceLocation MCC_ANVIL = new net.minecraft.resources.ResourceLocation("textures/gui/container/anvil.png");
     private static final ResourceLocation anvilResource = new ResourceLocation("textures/gui/container/anvil.png");
     private ContainerRepair anvil;
     private GuiTextField nameField;
@@ -113,10 +114,9 @@ public class GuiRepair extends GuiContainer implements ICrafting {
         gui.blit(org.kylepitcock.legacyconnector.v1_7_10.client.TextureLocations.modern(anvilResource.getResourceDomain(), anvilResource.getResourcePath()),
                 left, top, 0, 0, xSize, ySize);
         boolean hasInput = anvil.getSlot(0).getHasStack();
-        gui.blitSprite(net.minecraft.resources.ResourceLocation.withDefaultNamespace(hasInput ? "container/anvil/text_field" : "container/anvil/text_field_disabled"),
-                left + 59, top + 20, 110, 16);
+        gui.blit(MCC_ANVIL, left + 59, top + 20, 0, 166 + (hasInput ? 0 : 16), 110, 16);
         if ((hasInput || anvil.getSlot(1).getHasStack()) && !anvil.getSlot(2).getHasStack()) {
-            gui.blitSprite(net.minecraft.resources.ResourceLocation.withDefaultNamespace("container/anvil/error"), left + 99, top + 45, 28, 21);
+            gui.blit(MCC_ANVIL, left + 99, top + 45, 176, 0, 28, 21);
         }
     }
 

@@ -29,7 +29,7 @@ public class ItemMonsterPlacer extends Item {
 
     @Override
     public legacyconnector.v1_7_10.net.minecraft.util.IIcon getIconFromDamageForRenderPass(int damage, int pass) {
-        if (pass > 0 && mcc$vanilla == null && net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) {
+        if (pass > 0 && mcc$vanilla == null && net.minecraftforge.fml.loading.FMLEnvironment.dist.isClient()) {
             return EGG_ICONS.registerIcon("minecraft:spawn_egg_overlay");
         }
         return super.getIconFromDamageForRenderPass(damage, pass);

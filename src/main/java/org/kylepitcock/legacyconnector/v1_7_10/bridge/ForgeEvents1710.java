@@ -44,7 +44,7 @@ public final class ForgeEvents1710 {
             ItemStack stack = item.getEntityItem();
             int life = stack == null || stack.getItem() == null ? 6000 : stack.getItem().getEntityLifespan(stack, item.mcc$world());
             var legacy = new legacyconnector.v1_7_10.net.minecraftforge.event.entity.item.ItemExpireEvent(item, life);
-            if (forge().post(legacy) && legacy.extraLife > 0) e.addExtraLife(legacy.extraLife);
+            if (forge().post(legacy) && legacy.extraLife > 0) { e.setExtraLife(e.getExtraLife() + legacy.extraLife); e.setCanceled(true); }
         });
 
         game.addListener(EventPriority.LOW, (net.minecraftforge.event.CommandEvent e) -> {
@@ -148,7 +148,7 @@ public final class ForgeEvents1710 {
             if (legacy.displayname != null && !legacy.displayname.equals(current)) e.setDisplayname(net.minecraft.network.chat.Component.literal(legacy.displayname));
         });
 
-        game.addListener((net.neoforged.neoforge.event.entity.player.CanPlayerSleepEvent e) -> {
+        game.addListener((net.minecraftforge.event.entity.player.PlayerSleepInBedEvent e) -> {
             if (!wants(legacyconnector.v1_7_10.net.minecraftforge.event.entity.player.PlayerSleepInBedEvent.class)) return;
             EntityPlayer p = player(e.getEntity());
             if (p == null) return;
@@ -156,7 +156,7 @@ public final class ForgeEvents1710 {
             var legacy = new legacyconnector.v1_7_10.net.minecraftforge.event.entity.player.PlayerSleepInBedEvent(p, pos.getX(), pos.getY(), pos.getZ());
             forge().post(legacy);
             if (legacy.result == null) return;
-            e.setProblem(switch (legacy.result) {
+            e.setResult(switch (legacy.result) {
                 case OK -> null;
                 case NOT_POSSIBLE_HERE -> Player.BedSleepingProblem.NOT_POSSIBLE_HERE;
                 case NOT_POSSIBLE_NOW -> Player.BedSleepingProblem.NOT_POSSIBLE_NOW;
@@ -233,19 +233,19 @@ public final class ForgeEvents1710 {
         game.addListener(EventPriority.LOWEST, (net.minecraftforge.event.entity.living.LivingChangeTargetEvent e) -> {
             if (e.isCanceled() || !wants(legacyconnector.v1_7_10.net.minecraftforge.event.entity.living.LivingSetAttackTargetEvent.class)) return;
             if (!(EntityBridge.wrap(e.getEntity()) instanceof EntityLivingBase living)) return;
-            var target = e.getNewAboutToBeSetTarget() == null ? null : EntityBridge.wrap(e.getNewAboutToBeSetTarget());
+            var target = e.getNewTarget() == null ? null : EntityBridge.wrap(e.getNewTarget());
             forge().post(new legacyconnector.v1_7_10.net.minecraftforge.event.entity.living.LivingSetAttackTargetEvent(living,
                     target instanceof EntityLivingBase t ? t : null));
         });
 
-        game.addListener((net.neoforged.neoforge.event.entity.living.MobDespawnEvent e) -> {
+        game.addListener((net.minecraftforge.event.entity.living.MobSpawnEvent.AllowDespawn e) -> {
             if (!wants(legacyconnector.v1_7_10.net.minecraftforge.event.entity.living.LivingSpawnEvent.AllowDespawn.class)) return;
             // 1.7.10 asks only EntityLiving.despawnEntity: an EntityLivingBase subclass hosted as a modern mob never got this event, and handlers cast to EntityLiving
             if (!(EntityBridge.wrap(e.getEntity()) instanceof legacyconnector.v1_7_10.net.minecraft.entity.EntityLiving living)) return;
             var legacy = new legacyconnector.v1_7_10.net.minecraftforge.event.entity.living.LivingSpawnEvent.AllowDespawn(living);
             forge().post(legacy);
-            if (legacy.getResult() == Event.Result.ALLOW) e.setResult(net.neoforged.neoforge.event.entity.living.MobDespawnEvent.Result.ALLOW);
-            else if (legacy.getResult() == Event.Result.DENY) e.setResult(net.neoforged.neoforge.event.entity.living.MobDespawnEvent.Result.DENY);
+            if (legacy.getResult() == Event.Result.ALLOW) e.setResult(net.minecraftforge.eventbus.api.Event.Result.ALLOW);
+            else if (legacy.getResult() == Event.Result.DENY) e.setResult(net.minecraftforge.eventbus.api.Event.Result.DENY);
         });
 
         game.addListener((net.minecraftforge.event.entity.EntityStruckByLightningEvent e) -> {
@@ -322,7 +322,7 @@ public final class ForgeEvents1710 {
             list.add(entry);
         }
         var pos = e.getPos();
-        World world = e.getLevel() instanceof net.minecraft.world.level.LevelAccessor l ? World.mcc$wrap(l) : null;
+        World world = e.getLevel() == null ? null : World.mcc$wrap(e.getLevel());
         var legacy = new legacyconnector.v1_7_10.net.minecraftforge.event.world.WorldEvent.PotentialSpawns(world, type, pos.getX(), pos.getY(), pos.getZ(), list);
         if (forge().post(legacy)) {
             e.setCanceled(true);

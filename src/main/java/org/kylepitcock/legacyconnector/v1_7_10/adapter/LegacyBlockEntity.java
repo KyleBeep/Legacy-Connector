@@ -24,6 +24,13 @@ import org.slf4j.LoggerFactory;
  * so the legacy tile entity sees exactly the data it wrote, and forwards ticking and description packets.
  */
 public class LegacyBlockEntity extends BlockEntity implements org.kylepitcock.legacyconnector.core.perf.StaticTickers.Host {
+    /** Frustum cull box (Forge 1.20.1 asks the block entity; NeoForge asked the renderer): the legacy tile's own box. */
+    @Override
+    public net.minecraft.world.phys.AABB getRenderBoundingBox() {
+        var fallback = super.getRenderBoundingBox();
+        return level != null && level.isClientSide ? org.kylepitcock.legacyconnector.v1_7_10.client.LegacyBlockEntityRenderer.renderBox(this, fallback) : fallback;
+    }
+
     private TileEntity legacy;
     private CompoundTag pending;
     private boolean tickFailed;
