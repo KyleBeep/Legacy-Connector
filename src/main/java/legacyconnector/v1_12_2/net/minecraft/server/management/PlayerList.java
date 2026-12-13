@@ -275,6 +275,7 @@ public class PlayerList {
         if (target == null) return;
         if (target != sp.serverLevel()) sp.teleportTo(target, sp.getX(), sp.getY(), sp.getZ(), sp.getYRot(), sp.getXRot());
         if (teleporter != null) {
+            legacyconnector.v1_12_2.net.minecraft.world.Teleporter.mcc$loadDestination(target, sp.getX(), sp.getZ());
             teleporter.placeEntity(org.kylepitcock.legacyconnector.v1_12_2.bridge.WorldBridge1122.wrap(target), player, sp.getYRot());
             // the teleporter moved the server-side player: tell its client where it is now
             sp.connection.teleport(sp.getX(), sp.getY(), sp.getZ(), sp.getYRot(), sp.getXRot());
@@ -292,7 +293,10 @@ public class PlayerList {
             // shortcut: Forge 1.20.1 changeDimension goes through the vanilla portal placement; a modded teleporter below re-places the entity
             m.changeDimension(target);
         }
-        if (teleporter != null) teleporter.placeEntity(toWorldIn, entityIn, m.getYRot());
+        if (teleporter != null) {
+            legacyconnector.v1_12_2.net.minecraft.world.Teleporter.mcc$loadDestination(target, m.getX(), m.getZ());
+            teleporter.placeEntity(toWorldIn, entityIn, m.getYRot());
+        }
     }
 
     /** The modern level adds an arriving player to its chunk tracking itself. */
