@@ -1206,7 +1206,8 @@
    "neoforge": "21.1.265",
    "link": "https://www.curseforge.com/minecraft/mc-mods/angry-pixel-the-betweenlands-mod/files/all?page=1&pageSize=20&showAlphaFiles=show",
    "date": "2026-12-12",
-   "open": true
+   "open": true,
+   "awaiting_retest": true
   },
   {
    "issue": 317,
@@ -2131,7 +2132,8 @@
    "neoforge": "21.1.268",
    "link": "https://www.curseforge.com/minecraft/mc-mods/caveworld-2/files/2429756",
    "date": "2026-12-11",
-   "open": true
+   "open": true,
+   "awaiting_retest": true
   },
   {
    "issue": 486,
@@ -2542,29 +2544,14 @@
    "mod": "Electroblob's Wizardry Redux",
    "reported_as": "Electroblob's Wizardry Redux [1.20.1]",
    "mc": "1.20.1",
-   "status": "works",
-   "basis": "closed",
+   "status": "crashes",
+   "basis": "form",
    "details": "I launched the game, tried to enter the world, and it crashed.",
-   "lc": "",
+   "lc": "legacyconnector-0.5.6-nightly.417.8962e…",
    "neoforge": "21.1.265",
    "link": "https://www.curseforge.com/minecraft/mc-mods/electroblobs-wizardry-redux",
    "date": "2026-12-13",
-   "open": false,
-   "note": "closed as fixed"
-  },
-  {
-   "issue": 536,
-   "mod": "MrCrayfish's Gun",
-   "reported_as": "MrCrayfish's Gun Mod 0.15.3 (1.12.2)",
-   "mc": "1.12.2",
-   "status": "works",
-   "basis": "label",
-   "details": "- All guns and grenades can be used - The added Workbench opens without UI glitches and crafting works - No broken models <img width=\"1920\" height=\"1080\" alt=\"2026-12-13_20 31 17\" src=\"https://github.com/user-attachments/assets/0578ff93-0b47-4bf0-b1e0-824dcf55afd6\" />",
-   "lc": "",
-   "neoforge": "21.1.268",
-   "link": "https://www.curseforge.com/minecraft/mc-mods/mrcrayfishs-gun-mod/files/2854400",
-   "date": "2026-12-13",
-   "open": false
+   "open": true
   }
  ]
 }
