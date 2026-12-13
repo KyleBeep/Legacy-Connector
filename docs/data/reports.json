@@ -101,7 +101,8 @@
    "neoforge": "21.1.264",
    "link": "https://www.curseforge.com/minecraft/mc-mods/witchery/files/2234410",
    "date": "2026-12-11",
-   "open": true
+   "open": true,
+   "awaiting_retest": true
   },
   {
    "issue": 110,
@@ -138,15 +139,14 @@
    "mod": "ProjectE",
    "reported_as": "ProjectE 1.7.10-PE1.10.1 (1.7.10)",
    "mc": "1.7.10",
-   "status": "partial",
+   "status": "works",
    "basis": "label",
    "details": "Some items have their EMC value, but absolutely nothing else is added. <img width=\"199\" height=\"94\" alt=\"Image\" src=\"https://github.com/user-attachments/assets/981f5f83-6a92-4f63-92c7-d497c57e5ecf\" /> <img width=\"362\" height=\"131\" alt=\"Image\" src=\"https://github.com/user-attachments/assets/c2bb0b20-ac50-4c77-b28e-b244db900f39\" />",
    "lc": "",
    "neoforge": "21.1.265",
    "link": "https://www.curseforge.com/minecraft/mc-mods/projecte/files/all?page=1&pageSize=20&version=1.7.10&showAlphaFiles=hide",
-   "date": "2026-12-11",
-   "open": true,
-   "awaiting_retest": true
+   "date": "2026-12-12",
+   "open": true
   },
   {
    "issue": 113,
@@ -159,8 +159,8 @@
    "lc": "",
    "neoforge": "21.1.265",
    "link": "https://www.curseforge.com/minecraft/mc-mods/kindred-legacy",
-   "date": "2026-12-11",
-   "open": true
+   "date": "2026-12-12",
+   "open": false
   },
   {
    "issue": 114,
@@ -219,8 +219,7 @@
    "neoforge": "21.1.265",
    "link": "https://www.curseforge.com/minecraft/mc-mods/roguelike-dungeons/download/2294894",
    "date": "2026-12-11",
-   "open": true,
-   "awaiting_retest": true
+   "open": false
   },
   {
    "issue": 128,
@@ -339,7 +338,8 @@
    "neoforge": "21.1.265",
    "link": "https://www.curseforge.com/minecraft/mc-mods/huajiage-infinite-galaxy",
    "date": "2026-12-11",
-   "open": true
+   "open": true,
+   "awaiting_retest": true
   },
   {
    "issue": 148,
@@ -398,8 +398,7 @@
    "neoforge": "0.3.18",
    "link": "https://www.curseforge.com/minecraft/mc-mods/fiskheroes",
    "date": "2026-12-11",
-   "open": true,
-   "awaiting_retest": true
+   "open": true
   },
   {
    "issue": 152,
@@ -413,7 +412,7 @@
    "neoforge": "21.1.265",
    "link": "https://www.curseforge.com/minecraft/mc-mods/thaumcraft/download/2629023",
    "date": "2026-12-11",
-   "open": true,
+   "open": false,
    "awaiting_retest": true
   },
   {
@@ -676,14 +675,15 @@
    "mod": "LOTRMod The Lord of the Rings Legacy",
    "reported_as": "LOTRMod (The Lord of the Rings Mod: Legacy) 36.15 (1.7.10)",
    "mc": "1.7.10",
-   "status": "loads",
+   "status": "partial",
    "basis": "label",
    "details": "Does not load",
    "lc": "",
    "neoforge": "21.1.265",
    "link": "https://www.curseforge.com/minecraft/mc-mods/the-lord-of-the-rings-mod-legacy",
    "date": "2026-12-11",
-   "open": true
+   "open": true,
+   "awaiting_retest": true
   },
   {
    "issue": 246,
@@ -952,7 +952,7 @@
    "neoforge": "21.1.266",
    "link": "https://www.curseforge.com/minecraft/mc-mods/colored-redstone",
    "date": "2026-12-11",
-   "open": true,
+   "open": false,
    "awaiting_retest": true
   },
   {
@@ -960,14 +960,14 @@
    "mod": "Candy World",
    "reported_as": "Candy World 1.1.5 (1.12.2)",
    "mc": "1.12.2",
-   "status": "partial",
+   "status": "works",
    "basis": "label",
    "details": "gummy bear and gummy mouse dont spawn in the gummy swamp they should spawn on gummy blocks ill send pictures of the original spawning them based on testing i suspect the clear gummy block layer that spawns on the surface of this biome that isn't obtainable without silk touch i suspect it may be considered the spawning block cookie ore doesn't spawn in the overworld liquid candy acts like water in…",
    "lc": "",
    "neoforge": "21.1.266",
    "link": "https://www.curseforge.com/minecraft/mc-mods/candy-world",
-   "date": "2026-12-11",
-   "open": true,
+   "date": "2026-12-12",
+   "open": false,
    "awaiting_retest": true
   },
   {
@@ -1199,13 +1199,13 @@
    "mod": "The Betweenlands",
    "reported_as": "The Betweenlands The Betweenlands v3.9.6 (1.12.2)",
    "mc": "1.12.2",
-   "status": "crashes",
+   "status": "partial",
    "basis": "label",
    "details": "The game hang in the dimension. Not only that but the skybox render over the blocks of the game limiting the view to a small bubble some vegetation of the dimension does not render and appear transparent or the purple black box [debug.log](https://github.com/user-attachments/files/35052363/debug.log) [instance_audit.txt](https://github.com/user-attachments/files/35052365/instance_audit.txt)",
    "lc": "",
    "neoforge": "21.1.265",
    "link": "https://www.curseforge.com/minecraft/mc-mods/angry-pixel-the-betweenlands-mod/files/all?page=1&pageSize=20&showAlphaFiles=show",
-   "date": "2026-12-11",
+   "date": "2026-12-12",
    "open": true,
    "awaiting_retest": true
   },
@@ -1306,7 +1306,7 @@
    "mc": "1.7.10",
    "status": "works",
    "basis": "label",
-   "details": "**IC2Classic-1.7.10-1.2.6:** Minor issues remaining: Various graphical bugs Explosion quirks with dynamite and machines ~Claude said to post reply updates in original issue but I don't think it actually checks replies after closing.~ ~Original issues:~ ~https://github.com/kylepitcock/Legacy-Connector/issues/233 (1.12)~ ~https://github.com/kylepitcock/Legacy-Connector/issues/292 (1.7.10)~ ~IC2 1.1…",
+   "details": "No major issues remain as of 12/12/'26. Running the mod is an identical experience to 1.7.10 ~Claude said to post reply updates in original issue but I don't think it actually checks replies after closing.~ ~Original issues:~ ~https://github.com/kylepitcock/Legacy-Connector/issues/233 (1.12)~ ~https://github.com/kylepitcock/Legacy-Connector/issues/292 (1.7.10)~ ~IC2 1.12.2-1.5.15:~ ~Many features…",
    "lc": "",
    "neoforge": "21.1.266",
    "link": "",
@@ -1401,7 +1401,7 @@
    "neoforge": "21.1.267",
    "link": "https://www.curseforge.com/minecraft/mc-mods/the-erebus/files/2305035",
    "date": "2026-12-11",
-   "open": true,
+   "open": false,
    "awaiting_retest": true
   },
   {
@@ -1416,7 +1416,7 @@
    "neoforge": "21.1.266",
    "link": "https://www.curseforge.com/minecraft/mc-mods/management-wanted",
    "date": "2026-12-11",
-   "open": true,
+   "open": false,
    "awaiting_retest": true
   },
   {
@@ -1461,7 +1461,8 @@
    "neoforge": "21.1.267",
    "link": "https://www.curseforge.com/minecraft/mc-mods/gtce-tj-edition",
    "date": "2026-12-11",
-   "open": true
+   "open": true,
+   "awaiting_retest": true
   },
   {
    "issue": 345,
@@ -1534,9 +1535,8 @@
    "lc": "",
    "neoforge": "21.1.265",
    "link": "https://www.feed-the-beast.com/modpacks/70-direwolf20-147/mods",
-   "date": "2026-12-11",
-   "open": true,
-   "awaiting_retest": true
+   "date": "2026-12-12",
+   "open": false
   },
   {
    "issue": 359,
@@ -1585,7 +1585,7 @@
   },
   {
    "issue": 376,
-   "mod": "Tetra",
+   "mod": "tetra",
    "reported_as": "Tetra 6.17.0",
    "mc": "1.20.1",
    "status": "loads",
@@ -1595,7 +1595,7 @@
    "neoforge": "21.1.265",
    "link": "https://www.curseforge.com/minecraft/mc-mods/tetra",
    "date": "2026-12-11",
-   "open": true,
+   "open": false,
    "awaiting_retest": true
   },
   {
@@ -1640,7 +1640,7 @@
    "neoforge": "21.1.265",
    "link": "https://www.curseforge.com/minecraft/mc-mods/betteranimalsplus/download/2933382",
    "date": "2026-12-11",
-   "open": true,
+   "open": false,
    "awaiting_retest": true
   },
   {
@@ -1715,7 +1715,7 @@
    "neoforge": "21.1.265",
    "link": "https://www.curseforge.com/minecraft/mc-mods/animal-bikes/download/2659790",
    "date": "2026-12-11",
-   "open": true,
+   "open": false,
    "awaiting_retest": true
   },
   {
@@ -1745,7 +1745,7 @@
    "neoforge": "21.1.265",
    "link": "https://www.curseforge.com/minecraft/mc-mods/megaloot/download/2742465",
    "date": "2026-12-11",
-   "open": true,
+   "open": false,
    "awaiting_retest": true
   },
   {
@@ -1795,18 +1795,17 @@
   },
   {
    "issue": 396,
-   "mod": "Berezka's library",
-   "reported_as": "Berezka's library 1.2.9.8-forge (1.20.1)",
+   "mod": "Berezka's library(Berezka api",
+   "reported_as": "Berezka's library(Berezka api) 1.2.9.8-forge (1.20.1)",
    "mc": "1.20.1",
-   "status": "partial",
+   "status": "works",
    "basis": "label",
    "details": "The game crashes.",
    "lc": "",
    "neoforge": "21.1.268",
    "link": "https://www.curseforge.com/minecraft/mc-mods/berezka-library",
-   "date": "2026-12-11",
-   "open": true,
-   "awaiting_retest": true
+   "date": "2026-12-12",
+   "open": false
   },
   {
    "issue": 397,
@@ -1834,7 +1833,7 @@
    "neoforge": "21.265",
    "link": "https://www.curseforge.com/minecraft/mc-mods/skewers/download/2642244",
    "date": "2026-12-11",
-   "open": true
+   "open": false
   },
   {
    "issue": 401,
@@ -1848,7 +1847,7 @@
    "neoforge": "21.1.265",
    "link": "https://www.curseforge.com/minecraft/mc-mods/primitive-mobs/download/2658551",
    "date": "2026-12-11",
-   "open": true,
+   "open": false,
    "awaiting_retest": true
   },
   {
@@ -1993,13 +1992,12 @@
    "mc": "1.12.2",
    "status": "partial",
    "basis": "label",
-   "details": "Seems as though Functional issues: ~~Crafty crate doesnt craft. Tested with the recipe for iron nuggets with a 1x1 shape and iron blocks~~ ~~!!! Flowers could not be found while exploring the world, effectively making the mod unplayable since it cant be started without cheats, tested with default settings and dramatically increased spawn rates~~ Cosmetic issues: Generating and Functional flower i…",
+   "details": "Seems as though Functional issues: ~~Crafty crate doesnt craft. Tested with the recipe for iron nuggets with a 1x1 shape and iron blocks~~ ~~!!! Flowers could not be found while exploring the world, effectively making the mod unplayable since it cant be started without cheats, tested with default settings and dramatically increased spawn rates~~ Cosmetic issues: ~~Generating and Functional flower…",
    "lc": "",
    "neoforge": "21.1.268",
    "link": "",
    "date": "2026-12-11",
-   "open": true,
-   "awaiting_retest": true
+   "open": true
   },
   {
    "issue": 473,
@@ -2276,13 +2274,13 @@
    "mod": "Sync",
    "reported_as": "Sync 7.1.0 (1.12.2)",
    "mc": "1.12.2",
-   "status": "works",
+   "status": "partial",
    "basis": "label",
    "details": "Sync 7.1.0 loads successfully on Legacy Connector 0.5.6. **Working features:** - Game startup - Items are registered successfully - Blocks can be placed in the world **Issues:** - Sync machines render incorrectly when placed in the world. - An earlier compatibility report listed 19 synthesized API classes and 118 stubbed API members for iChunUtil. - iChunUtil also reported a missing texture: `min…",
    "lc": "",
    "neoforge": "21.1.268",
    "link": "https://www.curseforge.com/minecraft/mc-mods/sync/files/2682824",
-   "date": "2026-12-11",
+   "date": "2026-12-12",
    "open": true,
    "awaiting_retest": true
   },
@@ -2306,15 +2304,14 @@
    "mod": "Meulti's Backrooms INFINITE",
    "reported_as": "Meulti's Backrooms INFINITE 1.4.0",
    "mc": "1.20.1",
-   "status": "loads",
+   "status": "works",
    "basis": "label",
    "details": "Nothings works",
    "lc": "",
    "neoforge": "1.21.1",
    "link": "https://modrinth.com/project/tIbKXIj1",
    "date": "2026-12-11",
-   "open": true,
-   "awaiting_retest": true
+   "open": false
   },
   {
    "issue": 504,
@@ -2343,6 +2340,261 @@
    "neoforge": "21.1.264 (Arclight …",
    "link": "https://www.curseforge.com/minecraft/mc-mods/logistics-pipes",
    "date": "2026-12-11",
+   "open": true,
+   "awaiting_retest": true
+  },
+  {
+   "issue": 508,
+   "mod": "Hbm's Nuclear Tech",
+   "reported_as": "HBM's Nuclear Tech Mod (1.7.10)",
+   "mc": "1.7.10",
+   "status": "works",
+   "basis": "closed",
+   "details": "-UI interfaces from blocks seem to work properly -RBMK multi block structures work -Guns / turrets are semi-functional (Guns seemed to work fine at first but they stay rendered in your screen forever and bullets dont deal damage) -Oil deposits do not generate naturally in the world despite legacy connector saying height checks work with the world's build limit -Bedrock ore deposits generate at th…",
+   "lc": "",
+   "neoforge": "21.1.268",
+   "link": "https://github.com/HbmMods/Hbm-s-Nuclear-Tech-GIT/releases",
+   "date": "2026-12-11",
+   "open": false,
+   "note": "closed as fixed"
+  },
+  {
+   "issue": 509,
+   "mod": "Brutality",
+   "reported_as": "Brutality 0.8.4 connector 0.5.6",
+   "mc": "1.20.1",
+   "status": "loads",
+   "basis": "label",
+   "details": "game crashes",
+   "lc": "",
+   "neoforge": "21.1.268",
+   "link": "https://modrinth.com/mod/brutality-a-terramity-addon",
+   "date": "2026-12-12",
+   "open": true,
+   "awaiting_retest": true
+  },
+  {
+   "issue": 511,
+   "mod": "Roundabout GravityLivingEntityMixin rdbt$this crash",
+   "reported_as": "Roundabout 3.8.1 (1.20.1) GravityLivingEntityMixin rdbt$this crash",
+   "mc": "1.20.1",
+   "status": "loads",
+   "basis": "label",
+   "details": "Cant know. It instantly crashes so Nothing works. It also doesn't generate a Crash log.",
+   "lc": "",
+   "neoforge": "21.1.268",
+   "link": "https://modrinth.com/mod/roundabout_the_jojo_mod",
+   "date": "2026-12-12",
+   "open": true,
+   "awaiting_retest": true
+  },
+  {
+   "issue": 513,
+   "mod": "Botania",
+   "reported_as": "Botania (1.20.1)",
+   "mc": "1.20.1",
+   "status": "loads",
+   "basis": "label",
+   "details": "- Game crashes.",
+   "lc": "",
+   "neoforge": "21.1.265",
+   "link": "https://www.curseforge.com/minecraft/mc-mods/botania/files/8901969",
+   "date": "2026-12-12",
+   "open": true,
+   "awaiting_retest": true
+  },
+  {
+   "issue": 515,
+   "mod": "YAFNAFM and YAFNAFMEA main extra additions",
+   "reported_as": "YAFNAFM and YAFNAFMEA 2.0.0 (main mod) 1.0.0 (extra additions mod) (1.20.1)",
+   "mc": "1.20.1",
+   "status": "works",
+   "basis": "closed",
+   "details": "game loads, nothing happens, just the average mods I also installed",
+   "lc": "",
+   "neoforge": "1.21.1",
+   "link": "https://modrinth.com/mod/yet-another-fnaf-mod and https://modrinth.com/mod/yafnafmod2",
+   "date": "2026-12-12",
+   "open": false,
+   "note": "closed as fixed"
+  },
+  {
+   "issue": 516,
+   "mod": "OreSpawn",
+   "reported_as": "OreSpawn 1.7.10-20.3 (1.7.10)",
+   "mc": "1.7.10",
+   "status": "partial",
+   "basis": "label",
+   "details": "Follow-up to #52, which was closed after testing on 0.1.0. I retested OreSpawn on nightly 378 and found the following issues.",
+   "lc": "",
+   "neoforge": "21.1.268",
+   "link": "",
+   "date": "2026-12-12",
+   "open": true,
+   "awaiting_retest": true
+  },
+  {
+   "issue": 518,
+   "mod": "Better Combat Rebirth",
+   "reported_as": "Better Combat Rebirth 1.5.6 (1.12.2)",
+   "mc": "1.12.2",
+   "status": "partial",
+   "basis": "label",
+   "details": "Better Combat Rebirth works overall (dual wielding, attacks, damage), but three visual parts of its HUD/effects are broken. All three appear to stem from Legacy Connector's compatibility layer rather than the mod itself. Fixing them could also benefit other 1.12.2 mods that rely on the same vanilla assets and events.",
+   "lc": "",
+   "neoforge": "21.1.268",
+   "link": "https://www.curseforge.com/minecraft/mc-mods/better-combat-rebirth/files/2601052",
+   "date": "2026-12-12",
+   "open": false,
+   "awaiting_retest": true
+  },
+  {
+   "issue": 519,
+   "mod": "Alex's Caves",
+   "reported_as": "Alex's Caves 2.0.2 (1.20.1)",
+   "mc": "1.20.1",
+   "status": "loads",
+   "basis": "label",
+   "details": "The game doesn’t load.",
+   "lc": "",
+   "neoforge": "21.1.268",
+   "link": "https://www.curseforge.com/minecraft/mc-mods/alexs-caves",
+   "date": "2026-12-12",
+   "open": true,
+   "awaiting_retest": true
+  },
+  {
+   "issue": 520,
+   "mod": "Aquatic Abyss",
+   "reported_as": "Aquatic Abyss 1.1.1 (1.7.10)",
+   "mc": "1.7.10",
+   "status": "partial",
+   "basis": "label",
+   "details": "1.) Mobs from this spawn don't seem to naturally spawn within the ocean biomes, but work fine when spawned using spawn eggs. 2.) 1.7.10 Did not have water-logging in the same way that 1.13 update implemented, which means that even though the seaweed from this mod appears to be generating in the oceans, it either renders strangely with the water OR immediately breaks, causing a lot of drops to flo…",
+   "lc": "",
+   "neoforge": "21.1.268",
+   "link": "https://www.curseforge.com/minecraft/mc-mods/aquatic-abyss/download/2246032",
+   "date": "2026-12-12",
+   "open": true,
+   "awaiting_retest": true
+  },
+  {
+   "issue": 524,
+   "mod": "Simple Corn",
+   "reported_as": "Simple Corn 2.5.12 (1.12.2)",
+   "mc": "1.12.2",
+   "status": "loads",
+   "basis": "label",
+   "details": "Fails to load completely.",
+   "lc": "",
+   "neoforge": "21.1.268",
+   "link": "https://www.curseforge.com/minecraft/mc-mods/simple-corn/download/2854990",
+   "date": "2026-12-13",
+   "open": true,
+   "awaiting_retest": true
+  },
+  {
+   "issue": 525,
+   "mod": "Stygian End Biome Expansion",
+   "reported_as": "Stygian End: Biome Expansion 1.0.4 (1.12.2)",
+   "mc": "1.12.2",
+   "status": "partial",
+   "basis": "label",
+   "details": "Placing blocks and interacting with features in creative mode seems to be working fine, but flying around the end in creative for about ~30mins didn't seem to generate any features or biomes from the mod, additionally I could not find anything from the mod using the /locate command.",
+   "lc": "",
+   "neoforge": "21.1.268",
+   "link": "https://www.curseforge.com/minecraft/mc-mods/stygian-end-biome-expansion/download/2650369",
+   "date": "2026-12-13",
+   "open": true,
+   "awaiting_retest": true
+  },
+  {
+   "issue": 526,
+   "mod": "Erebus",
+   "reported_as": "The Erebus 1.0.32 (1.12.2)",
+   "mc": "1.12.2",
+   "status": "partial",
+   "basis": "label",
+   "details": "Tested with The Erebus 1.0.32 + TerraBlender only, new world, Normal difficulty. The relevant LC code is unchanged on current master.",
+   "lc": "",
+   "neoforge": "21.1.268",
+   "link": "https://www.curseforge.com/minecraft/mc-mods/the-erebus",
+   "date": "2026-12-13",
+   "open": true,
+   "awaiting_retest": true
+  },
+  {
+   "issue": 527,
+   "mod": "Monster Expansion",
+   "reported_as": "Monster Expansion 1.20.1-v0.7.6 (1.20.1)",
+   "mc": "1.20.1",
+   "status": "partial",
+   "basis": "label",
+   "details": "- Game starts and loads into a singleplayer world. - Hostile mobs from the mod (`Skrythe`, `monsterexpansion:skrythe`) can spawn. - Game crashes (`Ticking entity`) when a spawned mob attempts pathfinding (`BigMobNodeProcessor.getNeighbors` at `BigMobNodeProcessor.java:114`) due to a missing 1.20.1 `WalkNodeEvaluator.getCachedBlockType(Mob, int, int, int)` call: `org.kylepitcock.legacyconnector.v1…",
+   "lc": "",
+   "neoforge": "21.1.266",
+   "link": "https://modrinth.com/mod/monster-expansion/version/1.20.1-v0.7.6",
+   "date": "2026-12-13",
+   "open": true,
+   "awaiting_retest": true
+  },
+  {
+   "issue": 531,
+   "mod": "Electroblob's Wizardry Redux",
+   "reported_as": "Electroblob's Wizardry Redux [1.20.1]",
+   "mc": "1.20.1",
+   "status": "works",
+   "basis": "closed",
+   "details": "I launched the game, tried to enter the world, and it crashed.",
+   "lc": "",
+   "neoforge": "21.1.265",
+   "link": "https://www.curseforge.com/minecraft/mc-mods/electroblobs-wizardry-redux",
+   "date": "2026-12-13",
+   "open": false,
+   "note": "closed as fixed",
+   "awaiting_retest": true
+  },
+  {
+   "issue": 536,
+   "mod": "MrCrayfish's Gun",
+   "reported_as": "MrCrayfish's Gun Mod 0.15.3 (1.12.2)",
+   "mc": "1.12.2",
+   "status": "works",
+   "basis": "label",
+   "details": "- All guns and grenades can be used - The added Workbench opens without UI glitches and crafting works - No broken models <img width=\"1920\" height=\"1080\" alt=\"2026-12-13_20 31 17\" src=\"https://github.com/user-attachments/assets/0578ff93-0b47-4bf0-b1e0-824dcf55afd6\" />",
+   "lc": "",
+   "neoforge": "21.1.268",
+   "link": "https://www.curseforge.com/minecraft/mc-mods/mrcrayfishs-gun-mod/files/2854400",
+   "date": "2026-12-13",
+   "open": false
+  },
+  {
+   "issue": 541,
+   "mod": "Alex's Mobs",
+   "reported_as": "Alex's Mobs 1.22.9 (1.20.1)",
+   "mc": "1.20.1",
+   "status": "partial",
+   "basis": "label",
+   "details": "The Guide Book doesn’t open (the game crashes)",
+   "lc": "",
+   "neoforge": "21.1.268",
+   "link": "https://www.curseforge.com/minecraft/mc-mods/alexs-mobs",
+   "date": "2026-12-13",
+   "open": true,
+   "awaiting_retest": true
+  },
+  {
+   "issue": 542,
+   "mod": "Invasion Mod",
+   "reported_as": "Invasion Mod 1.1.2 (1.7.10)",
+   "mc": "1.7.10",
+   "status": "partial",
+   "basis": "label",
+   "details": "The mod loads and runs, and the invasion mechanics work (mobs spawn, pathfind toward the Nexus, dig through walls, and attack it). However, I encountered two issues during testing.",
+   "lc": "",
+   "neoforge": "21.1.268",
+   "link": "https://www.curseforge.com/minecraft/mc-mods/invasions/files/2758834",
+   "date": "2026-12-13",
    "open": true,
    "awaiting_retest": true
   }
