@@ -280,6 +280,20 @@ tasks.named('jar') {
 }
 
 apply from: 'gradle/embed-jar.gradle'
+// released games name Minecraft's members in SRG (f_/m_); the runtime's reflection by Mojang name goes through SrgReflect there
+def srgReflectJar = tasks.register('srgReflectJar', JavaExec) {
+    def reobf = tasks.named('reobfJar')
+    def out = layout.buildDirectory.file('srgreflect/legacyconnector-runtime.jar')
+    def tsrg = layout.buildDirectory.file('moddev/artifacts/namedToIntermediate.tsrg')
+    dependsOn reobf
+    inputs.file reobf.flatMap { it.archiveFile }
+    inputs.file tsrg
+    outputs.file out
+    classpath = project(':loader').sourceSets.main.runtimeClasspath
+    mainClass = 'org.kylepitcock.legacyconnector.loader.tools.SrgReflectRewriter'
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(17) }
+    argumentProviders.add({ [reobf.get().archiveFile.get().asFile.path, out.get().asFile.path, tsrg.get().asFile.path] } as CommandLineArgumentProvider)
+}
 tasks.register('bundleJar', Jar) {
     group = 'build'
     description = 'Builds the single distributable jar (loader service + reobfuscated runtime mod).'
@@ -288,11 +302,10 @@ tasks.register('bundleJar', Jar) {
     archiveClassifier = 'forge-1.20.1'
     destinationDirectory = layout.buildDirectory.dir('dist')
     def loaderJar = project(':loader').tasks.named('jar')
-    def runtimeJar = tasks.named('reobfJar')
-    dependsOn loaderJar, runtimeJar, syncLegacyLibs
+    dependsOn loaderJar, srgReflectJar, syncLegacyLibs
     def libsDir = layout.buildDirectory.dir('legacy-libs')
     inputs.dir libsDir
-    inputs.file runtimeJar.flatMap { it.archiveFile }
+    inputs.files srgReflectJar
     inputs.file 'gradle/embed-jar.gradle'
     from(libsDir) {
         include 'index.txt'
@@ -308,7 +321,7 @@ tasks.register('bundleJar', Jar) {
     doLast {
         java.nio.file.FileSystems.newFileSystem(archiveFile.get().asFile.toPath(), (ClassLoader) null).withCloseable { fs ->
             def root = fs.getPath('/')
-            embedJar(runtimeJar.get().archiveFile.get().asFile, root, 'META-INF/legacyconnector/runtime')
+            embedJar(srgReflectJar.get().outputs.files.singleFile, root, 'META-INF/legacyconnector/runtime')
             libsDir.get().asFile.listFiles().findAll { it.name.endsWith('.jar') }.sort().each {
                 embedJar(it, root, "META-INF/legacyconnector/libs/${it.name[0..-5]}")
             }
