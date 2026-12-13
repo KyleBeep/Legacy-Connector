@@ -1206,8 +1206,7 @@
    "neoforge": "21.1.265",
    "link": "https://www.curseforge.com/minecraft/mc-mods/angry-pixel-the-betweenlands-mod/files/all?page=1&pageSize=20&showAlphaFiles=show",
    "date": "2026-12-12",
-   "open": true,
-   "awaiting_retest": true
+   "open": true
   },
   {
    "issue": 317,
@@ -2460,8 +2459,7 @@
    "neoforge": "21.1.268",
    "link": "https://www.curseforge.com/minecraft/mc-mods/alexs-caves",
    "date": "2026-12-12",
-   "open": true,
-   "awaiting_retest": true
+   "open": true
   },
   {
    "issue": 520,
