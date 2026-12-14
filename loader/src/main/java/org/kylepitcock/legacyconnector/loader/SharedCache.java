@@ -37,7 +37,7 @@ import org.slf4j.LoggerFactory;
  * <p>Size: publishing hard-links the local files into the entry when both are on one volume (a copy otherwise), so a game folder and the shared
  * cache hold one copy of each translation. Every entry a launch reads, publishes or finds already in its local cache is marked as used (the
  * entry directory's modification time); after the launch {@link #prune} deletes entries unused for {@code sharedCacheMaxAgeDays} and, above
- * {@code sharedCacheMaxMb}, the least recently used ones, never one this launch used. A deleted entry is renamed away first, so a game reading
+ * {@code sharedCacheMaxMb} (when set), the least recently used ones, never one this launch used. A deleted entry is renamed away first, so a game reading
  * it at that moment sees a miss and translates.</p>
  */
 final class SharedCache {

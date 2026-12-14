@@ -1108,7 +1108,7 @@ public final class LegacyModLocator implements IModFileCandidateLocator {
             org.kylepitcock.legacyconnector.loader.transform.CoremodAdditionMixins.clear();
             if (shared != null) {
                 LOG.info("Legacy Connector: {}", shared.summary());
-                String pruned = shared.prune(LoaderFlags.SHARED_CACHE_MAX_AGE_DAYS.getInt(30), LoaderFlags.SHARED_CACHE_MAX_MB.getInt(20480) * 1024L * 1024L,
+                String pruned = shared.prune(LoaderFlags.SHARED_CACHE_MAX_AGE_DAYS.getInt(30), LoaderFlags.SHARED_CACHE_MAX_MB.getInt(0) * 1024L * 1024L,
                         System.currentTimeMillis());
                 if (!pruned.isEmpty()) LOG.info("Legacy Connector: {}", pruned);
             }
