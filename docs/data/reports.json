@@ -2641,7 +2641,8 @@
    "neoforge": "21.1.268",
    "link": "https://www.curseforge.com/minecraft/mc-mods/coralreef/download/2560552",
    "date": "2026-12-13",
-   "open": true
+   "open": true,
+   "awaiting_retest": true
   },
   {
    "issue": 547,
