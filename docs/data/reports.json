@@ -2688,6 +2688,20 @@
    "link": "https://www.curseforge.com/minecraft/mc-mods/roundabout-the-jojo-mod/files/10105210",
    "date": "2026-12-14",
    "open": true
+  },
+  {
+   "issue": 567,
+   "mod": "Advanced Lightsabers",
+   "reported_as": "Advanced Lightsabers 1.2.2 (1.7.10)",
+   "mc": "1.7.10",
+   "status": "partial",
+   "basis": "form",
+   "details": "Inventory has different order then original lightsaber blades when ignited are broken but look better then they used to lightsabers are held slightly wrong the red default double lightsaber changes to a deep blue graflex double lightsaber when put into the inventory trying to combine two lightsabers gives a deep blue graflex double lightsaber instead of custom one shock and force lightning do cor…",
+   "lc": "legacyconnector-0.5.6-nightly.417.8962e…",
+   "neoforge": "21.1.268",
+   "link": "https://www.curseforge.com/minecraft/mc-mods/advanced-lightsabers/files/all?page=1&pageSize=20&sortBy=name&sortOrder=desc",
+   "date": "2026-12-14",
+   "open": true
   }
  ]
 }
