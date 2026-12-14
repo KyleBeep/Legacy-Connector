@@ -10,6 +10,7 @@ import java.lang.reflect.Method;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.attribute.FileTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -149,5 +150,57 @@ class SharedCacheTest {
         assertEquals("new", Files.readString(dst.get("jar")));
         assertFalse(Files.exists(dst.get("deps")));
         assertFalse(Files.exists(dst.get("risk")));
+    }
+    @Test
+    void publishLinksInsteadOfCopyingOnOneVolume() throws Exception {
+        SharedCache c = new SharedCache(dir.resolve("shared"));
+        Map<String, Path> src = translation(dir.resolve("a"), "m", "translated bytes");
+        assertTrue(c.publish("m-1", src));
+        assertTrue(Files.isSameFile(src.get("jar"), dir.resolve("shared/m-1/jar")), "the shared entry is a hard link to the local file");
+    }
+
+    @Test
+    void publishFallsBackToACopyWhenLinkingFails() throws Exception {
+        SharedCache c = new SharedCache(dir.resolve("shared"), (link, existing) -> { throw new IOException("other volume"); });
+        Map<String, Path> src = translation(dir.resolve("a"), "m", "translated bytes");
+        assertTrue(c.publish("m-1", src));
+        assertFalse(Files.isSameFile(src.get("jar"), dir.resolve("shared/m-1/jar")));
+        assertEquals("translated bytes", Files.readString(dir.resolve("shared/m-1/jar")));
+    }
+
+    @Test
+    void pruneDropsOldAndOverCapEntriesButKeepsWhatThisLaunchUsed() throws Exception {
+        Path root = dir.resolve("shared");
+        SharedCache writer = new SharedCache(root);
+        for (String k : List.of("old-1", "mid-1", "new-1", "used-1")) writer.publish(k, translation(dir.resolve(k), "m", "x".repeat(1000)));
+        long now = System.currentTimeMillis();
+        long day = 86_400_000L;
+        Files.setLastModifiedTime(root.resolve("old-1"), FileTime.fromMillis(now - 40 * day));
+        Files.setLastModifiedTime(root.resolve("mid-1"), FileTime.fromMillis(now - 5 * day));
+        Files.setLastModifiedTime(root.resolve("new-1"), FileTime.fromMillis(now - day));
+        Files.setLastModifiedTime(root.resolve("used-1"), FileTime.fromMillis(now - 90 * day));
+        Path leftover = Files.createDirectories(root.resolve(".tmp-dead"));
+        Files.setLastModifiedTime(leftover, FileTime.fromMillis(now - 2 * day));
+
+        SharedCache launch = new SharedCache(root);
+        launch.touch("used-1");
+        String summary = launch.prune(30, 0, now);
+        assertFalse(Files.exists(root.resolve("old-1")), "unused for 40 days");
+        assertTrue(Files.exists(root.resolve("mid-1")));
+        assertTrue(Files.exists(root.resolve("used-1")), "used by this launch, however old");
+        assertFalse(Files.exists(leftover), "a crashed publisher's leftover");
+        assertTrue(summary.contains("deleted 1"), summary);
+
+        // a cap below what three entries take: the least recently used unused entry goes first
+        long entry = 0;
+        try (var s = Files.walk(root.resolve("mid-1"))) {
+            for (Path f : s.toList()) if (Files.isRegularFile(f)) entry += Files.size(f);
+        }
+        launch.prune(0, entry * 2 + entry / 2, now);
+        assertFalse(Files.exists(root.resolve("mid-1")));
+        assertTrue(Files.exists(root.resolve("new-1")));
+        assertTrue(Files.exists(root.resolve("used-1")));
+        assertTrue(launch.has("used-1"));
+        assertEquals("", new SharedCache(root).prune(0, 0, now), "no limits: nothing to delete");
     }
 }

@@ -7,6 +7,7 @@ import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.nio.file.attribute.FileTime;
 import java.security.MessageDigest;
 import java.util.ArrayList;
 import java.util.HexFormat;
@@ -14,6 +15,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.stream.Stream;
@@ -31,6 +33,12 @@ import org.slf4j.LoggerFactory;
  * immutable: a publisher builds the directory under a temporary name next to the others and renames it into place atomically, never replacing
  * an existing entry (the loser of a race discards its copy), and no lock is held while translating. A reader verifies size and hash of every
  * file and ignores (and logs) an entry that does not match.</p>
+ *
+ * <p>Size: publishing hard-links the local files into the entry when both are on one volume (a copy otherwise), so a game folder and the shared
+ * cache hold one copy of each translation. Every entry a launch reads, publishes or finds already in its local cache is marked as used (the
+ * entry directory's modification time); after the launch {@link #prune} deletes entries unused for {@code sharedCacheMaxAgeDays} and, above
+ * {@code sharedCacheMaxMb}, the least recently used ones, never one this launch used. A deleted entry is renamed away first, so a game reading
+ * it at that moment sees a miss and translates.</p>
  */
 final class SharedCache {
     private static final Logger LOG = LoggerFactory.getLogger("Legacy Connector");
@@ -53,6 +61,8 @@ final class SharedCache {
     final AtomicInteger published = new AtomicInteger();
     final AtomicInteger corrupt = new AtomicInteger();
     final AtomicLong bytesSaved = new AtomicLong();
+    /** Keys this launch read, published or holds locally: never pruned by this process. */
+    private final java.util.Set<String> used = ConcurrentHashMap.newKeySet();
 
     SharedCache(Path root) {
         this(root, Files::createLink);
@@ -121,6 +131,7 @@ final class SharedCache {
             }
             hits.incrementAndGet();
             bytesSaved.addAndGet(total);
+            touch(key);
             return true;
         } catch (IOException | RuntimeException e) {
             corrupt.incrementAndGet();
@@ -158,7 +169,10 @@ final class SharedCache {
      */
     boolean publish(String key, Map<String, Path> sources) {
         Path finalDir = root.resolve(key);
-        if (has(key)) return false;
+        if (has(key)) {
+            touch(key);
+            return false;
+        }
         for (String r : REQUIRED) if (sources.get(r) == null || !Files.isRegularFile(sources.get(r))) return false;
         Path tmp = root.resolve(".tmp-" + UUID.randomUUID());
         try {
@@ -167,7 +181,13 @@ final class SharedCache {
             for (var e : sources.entrySet()) {
                 if (e.getValue() == null || !Files.isRegularFile(e.getValue())) continue;
                 Path copy = tmp.resolve(e.getKey());
-                Files.copy(e.getValue(), copy);
+                // one copy on disk when the game folder and the shared cache share a volume (both files are only ever replaced, never edited)
+                try {
+                    linker.link(copy, e.getValue());
+                } catch (IOException | UnsupportedOperationException | SecurityException linkFailed) {
+                    Files.deleteIfExists(copy);
+                    Files.copy(e.getValue(), copy);
+                }
                 manifest.append(e.getKey()).append('\t').append(Files.size(copy)).append('\t').append(hash(copy)).append('\n');
             }
             Files.writeString(tmp.resolve(MANIFEST), manifest, StandardCharsets.UTF_8);
@@ -182,6 +202,7 @@ final class SharedCache {
                 throw e;
             }
             published.incrementAndGet();
+            touch(key);
             return true;
         } catch (IOException | RuntimeException e) {
             LOG.warn("Legacy Connector: could not publish {} to the shared cache: {}", key, e.toString());
@@ -189,6 +210,87 @@ final class SharedCache {
         } finally {
             deleteTree(tmp);
         }
+    }
+
+    /** Marks the entry of {@code key} as used now (this launch keeps it; the age sweep counts from here). Missing entries are ignored. */
+    void touch(String key) {
+        used.add(key);
+        Path d = root.resolve(key);
+        try {
+            if (Files.isDirectory(d)) Files.setLastModifiedTime(d, FileTime.fromMillis(System.currentTimeMillis()));
+        } catch (IOException | RuntimeException ignored) {
+            // read-only or racing deletion: the entry is only older than it should be
+        }
+    }
+
+    /**
+     * Deletes entries not used for {@code maxAgeDays} days (0: none by age), then, while the entries take more than {@code maxBytes} (0: no cap),
+     * the least recently used ones. Entries this launch used are kept; leftover temporary directories of crashed publishers older than a day go.
+     * Returns a one-line summary (empty when nothing was deleted). Never throws.
+     */
+    String prune(int maxAgeDays, long maxBytes, long nowMillis) {
+        record Entry(Path dir, String key, long used, long bytes) {}
+        List<Entry> entries = new ArrayList<>();
+        int removed = 0;
+        long freed = 0;
+        try (Stream<Path> s = Files.list(root)) {
+            for (Path d : s.toList()) {
+                if (!Files.isDirectory(d)) continue;
+                String name = d.getFileName().toString();
+                long mtime = Files.getLastModifiedTime(d).toMillis();
+                if (name.startsWith(".")) {
+                    // .tmp- / .del- leftovers of a process that died between steps
+                    if (nowMillis - mtime > 86_400_000L) freed += deleteTree(d);
+                    continue;
+                }
+                if (used.contains(name)) continue;
+                entries.add(new Entry(d, name, mtime, treeSize(d)));
+            }
+        } catch (IOException | RuntimeException e) {
+            LOG.debug("Legacy Connector: could not list the shared cache {}", root, e);
+            return "";
+        }
+        entries.sort(java.util.Comparator.comparingLong(Entry::used));
+        long total = 0;
+        for (Entry e : entries) total += e.bytes();
+        try (Stream<Path> s = Files.list(root)) {
+            for (Path d : s.toList()) if (Files.isDirectory(d) && used.contains(d.getFileName().toString())) total += treeSize(d);
+        } catch (IOException | RuntimeException ignored) {
+            // the cap is then checked against the unused entries alone
+        }
+        for (Entry e : entries) {
+            boolean tooOld = maxAgeDays > 0 && nowMillis - e.used() > maxAgeDays * 86_400_000L;
+            boolean overCap = maxBytes > 0 && total > maxBytes;
+            if (!tooOld && !overCap) continue;
+            long gone = remove(e.dir());
+            if (gone < 0) continue;
+            removed++;
+            freed += gone;
+            total -= e.bytes();
+        }
+        return removed == 0 ? "" : "shared cache " + root + ": deleted " + removed + " unused entr" + (removed == 1 ? "y" : "ies") + " ("
+                + (freed / (1024 * 1024)) + " MB)";
+    }
+
+    /** Renames the entry away (readers then see a miss), then deletes it; the bytes deleted, or -1 when it could not be taken. */
+    private long remove(Path entry) {
+        Path gone = root.resolve(".del-" + UUID.randomUUID());
+        try {
+            Files.move(entry, gone, StandardCopyOption.ATOMIC_MOVE);
+        } catch (IOException | RuntimeException e) {
+            return -1; // in use or already gone
+        }
+        return deleteTree(gone);
+    }
+
+    private static long treeSize(Path dir) {
+        long size = 0;
+        try (Stream<Path> s = Files.walk(dir)) {
+            for (Path p : s.toList()) if (Files.isRegularFile(p)) size += Files.size(p);
+        } catch (IOException | RuntimeException ignored) {
+            // part of it vanished: counted as far as it was read
+        }
+        return size;
     }
 
     String summary() {
@@ -206,13 +308,19 @@ final class SharedCache {
         return HexFormat.of().formatHex(md.digest());
     }
 
-    private static void deleteTree(Path dir) {
-        if (!Files.exists(dir)) return;
+    private static long deleteTree(Path dir) {
+        if (!Files.exists(dir)) return 0;
+        long bytes = 0;
         try (Stream<Path> s = Files.walk(dir)) {
             List<Path> all = new ArrayList<>(s.toList());
-            for (int i = all.size() - 1; i >= 0; i--) Files.deleteIfExists(all.get(i));
+            for (int i = all.size() - 1; i >= 0; i--) {
+                Path p = all.get(i);
+                long size = Files.isRegularFile(p) ? Files.size(p) : 0;
+                if (Files.deleteIfExists(p)) bytes += size;
+            }
         } catch (IOException | RuntimeException ignored) {
-            // a leftover .tmp- directory is harmless: readers only look at <key>/entry.txt
+            // a leftover .tmp- or .del- directory is harmless: readers only look at <key>/entry.txt, and the next sweep retries it
         }
+        return bytes;
     }
 }

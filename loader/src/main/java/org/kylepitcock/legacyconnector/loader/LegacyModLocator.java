@@ -938,9 +938,10 @@ public final class LegacyModLocator implements IModFileCandidateLocator {
             for (LegacyJar jar : legacy) {
                 if (skipReason(jar) != null || LibraryBridges.replacing(jar, bridges) != null || LibraryBridges.obsoleteReason(jar) != null) continue;
                 Path cached = cacheDir.resolve(cacheName(jar, modSet.get(jar.version)));
-                if (shared != null && !cachedOk.test(jar, cached)) {
+                if (shared != null) {
                     String key = sharedKey(jar, modSet.get(jar.version));
-                    if (shared.fetch(key, sharedParts(cached))) LOG.info("Legacy Connector: {} taken from the shared cache ({})", jar.fileName(), key.substring(key.length() - 12));
+                    if (cachedOk.test(jar, cached)) shared.touch(key); // still in use here: the age and size sweep keeps it
+                    else if (shared.fetch(key, sharedParts(cached))) LOG.info("Legacy Connector: {} taken from the shared cache ({})", jar.fileName(), key.substring(key.length() - 12));
                 }
                 if (proofTarget != null && proofTarget.equals(jar.path) && Files.exists(cached)
                         && Files.exists(cached.resolveSibling(cached.getFileName() + ".synth.txt"))) {
@@ -1002,6 +1003,8 @@ public final class LegacyModLocator implements IModFileCandidateLocator {
                     Path riskFile = out.resolveSibling(out.getFileName() + ".risk.txt");
                     if (!cachedOk.test(jar, out)) {
                         translating = true;
+                        // the old output may be hard links into the shared cache: drop the names first, so writing the new one never edits that entry
+                        for (Path part : sharedParts(out).values()) Files.deleteIfExists(part);
                         if (!peers.containsKey(jar.version)) progress.step("reading all legacy jars");
                         Map<String, ClassInfo> jarPeers = peers.computeIfAbsent(jar.version, v -> scanPeers(transformer, legacy, v, bridges));
                         progress.starting(jar.fileName());
@@ -1103,7 +1106,12 @@ public final class LegacyModLocator implements IModFileCandidateLocator {
             // every jar is translated: the coremod changes (a before and an after tree of each class a coremod touched, about 15k
             // ClassNodes and 230 MB in a 35-mod pack) are not read again and must not stay for the game's life
             org.kylepitcock.legacyconnector.loader.transform.CoremodAdditionMixins.clear();
-            if (shared != null) LOG.info("Legacy Connector: {}", shared.summary());
+            if (shared != null) {
+                LOG.info("Legacy Connector: {}", shared.summary());
+                String pruned = shared.prune(LoaderFlags.SHARED_CACHE_MAX_AGE_DAYS.getInt(30), LoaderFlags.SHARED_CACHE_MAX_MB.getInt(20480) * 1024L * 1024L,
+                        System.currentTimeMillis());
+                if (!pruned.isEmpty()) LOG.info("Legacy Connector: {}", pruned);
+            }
 
             // providers that take classes from the user's copy of a legacy mod: the copy is translated (never loaded as a mod) and the listed
             // classes go into a copy of the provider jar, which loads in its place
