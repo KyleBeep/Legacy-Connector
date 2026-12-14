@@ -2655,7 +2655,8 @@
    "neoforge": "21.1.268",
    "link": "https://www.curseforge.com/minecraft/mc-mods/hardcore-ender-expansion/files/all?page=1&pageSize=20&showAlphaFiles=show",
    "date": "2026-12-13",
-   "open": true
+   "open": true,
+   "awaiting_retest": true
   }
  ]
 }
