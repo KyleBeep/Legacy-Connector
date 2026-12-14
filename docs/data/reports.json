@@ -2626,7 +2626,8 @@
    "neoforge": "21.1.268",
    "link": "https://www.curseforge.com/minecraft/mc-mods/doot/files/2549462",
    "date": "2026-12-13",
-   "open": true
+   "open": true,
+   "awaiting_retest": true
   },
   {
    "issue": 546,
