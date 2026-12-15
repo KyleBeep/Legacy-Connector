@@ -2716,6 +2716,20 @@
    "link": "https://www.curseforge.com/minecraft/mc-mods/botania/files/8901969",
    "date": "2026-12-15",
    "open": true
+  },
+  {
+   "issue": 577,
+   "mod": "Structure Gel API",
+   "reported_as": "The Farlanders + structure gel API",
+   "mc": "1.20.1",
+   "status": "partial",
+   "basis": "form",
+   "details": "Mod's villages don't have their data structure blocks processed, so there are no mobs in farlander villages",
+   "lc": "0.5.8",
+   "neoforge": "21.1.267",
+   "link": "https://www.curseforge.com/minecraft/mc-mods/farlanders",
+   "date": "2026-12-15",
+   "open": true
   }
  ]
 }
