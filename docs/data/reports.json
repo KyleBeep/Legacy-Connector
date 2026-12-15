@@ -2702,6 +2702,20 @@
    "link": "https://www.curseforge.com/minecraft/mc-mods/advanced-lightsabers/files/all?page=1&pageSize=20&sortBy=name&sortOrder=desc",
    "date": "2026-12-14",
    "open": true
+  },
+  {
+   "issue": 576,
+   "mod": "Botania",
+   "reported_as": "Botania (1.20.1)",
+   "mc": "1.20.1",
+   "status": "partial",
+   "basis": "form",
+   "details": "Botania creative tab texture fails to load. I can see why this is missed as I think Botania is the only mod I've seen change how the creative tab looks. It has a search bar with a custom look, but I think the rest was untouched. it also looks like the incense sticks are missing something in the model but I need to look in a 1.20.1 environment to compare first. Other than that, everything else I'v…",
+   "lc": "0.5.8",
+   "neoforge": "21.1.267",
+   "link": "https://www.curseforge.com/minecraft/mc-mods/botania/files/8901969",
+   "date": "2026-12-15",
+   "open": true
   }
  ]
 }
