@@ -2733,7 +2733,7 @@
   {
    "issue": 585,
    "mod": "OreSpawn",
-   "reported_as": "orespawn 20.3 (1.7.10)",
+   "reported_as": "orespawn 1.710-20.3 (1.7.10)",
    "mc": "1.7.10",
    "status": "works",
    "basis": "label",
