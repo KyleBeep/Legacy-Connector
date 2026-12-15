@@ -2801,6 +2801,20 @@
    "link": "https://www.curseforge.com/minecraft/mc-mods/heroesexpansion",
    "date": "2026-12-15",
    "open": true
+  },
+  {
+   "issue": 634,
+   "mod": "PymTech",
+   "reported_as": "pymtech 1.0.2 1.12.2",
+   "mc": "1.12.2",
+   "status": "partial",
+   "basis": "form",
+   "details": "crouching doesn’t change perspective Shrinking/growing doesn’t change mob/player model size",
+   "lc": "legacyconnector-0.5.8-nightly.512.08952…",
+   "neoforge": "21.1.268",
+   "link": "https://www.curseforge.com/minecraft/mc-mods/pymtech",
+   "date": "2026-12-15",
+   "open": true
   }
  ]
 }
