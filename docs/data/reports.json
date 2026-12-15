@@ -2735,14 +2735,14 @@
    "mod": "OreSpawn",
    "reported_as": "orespawn-1.7.10-20.3.jar",
    "mc": "1.7.10",
-   "status": "crashes",
-   "basis": "form",
+   "status": "works",
+   "basis": "label",
    "details": "when trying to go into the red ant dimension game server stops with essential",
-   "lc": "0.5.7",
+   "lc": "",
    "neoforge": "21.1.254",
    "link": "",
    "date": "2026-12-15",
-   "open": true
+   "open": false
   }
  ]
 }
