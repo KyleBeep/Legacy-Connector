@@ -2743,6 +2743,20 @@
    "link": "",
    "date": "2026-12-15",
    "open": false
+  },
+  {
+   "issue": 602,
+   "mod": "PymTech",
+   "reported_as": "PymTech-1.12.2-1.0.2",
+   "mc": "1.12.2",
+   "status": "partial",
+   "basis": "form",
+   "details": "it loads up and everything works but the resizing which cant use pymtech without the resizing",
+   "lc": "0.5.3",
+   "neoforge": "21.1.268",
+   "link": "https://www.curseforge.com/minecraft/mc-mods/pymtech",
+   "date": "2026-12-15",
+   "open": true
   }
  ]
 }
