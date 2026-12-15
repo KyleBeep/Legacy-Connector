@@ -2757,6 +2757,20 @@
    "link": "https://www.curseforge.com/minecraft/mc-mods/pymtech",
    "date": "2026-12-15",
    "open": true
+  },
+  {
+   "issue": 611,
+   "mod": "Ancient elements",
+   "reported_as": "Ancient elements 1.4.5",
+   "mc": "1.7.10",
+   "status": "works",
+   "basis": "form",
+   "details": "crashed after trying installing sable",
+   "lc": "5.4.8 493",
+   "neoforge": "21.1.268",
+   "link": "https://www.curseforge.com/minecraft/mc-mods/ancient-elements",
+   "date": "2026-12-15",
+   "open": true
   }
  ]
 }
