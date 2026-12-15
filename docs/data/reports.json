@@ -2815,6 +2815,20 @@
    "link": "https://www.curseforge.com/minecraft/mc-mods/pymtech",
    "date": "2026-12-15",
    "open": true
+  },
+  {
+   "issue": 635,
+   "mod": "SpeedsterHeroes",
+   "reported_as": "speedsterheroes 2.2.1 1.12.2",
+   "mc": "1.12.2",
+   "status": "partial",
+   "basis": "form",
+   "details": "Particle accelerator goes invisible after using it Again just like heroes expansion can’t make the suits because of the instructions Jumping is a little bugged Crouching is just bugged on this version of legacy connector Water running isn’t working Phasing isn’t working Wall running isn’t working When using savitars claw weapon it makes 90% of the screen gray and doesn’t give you the weapon When …",
+   "lc": "legacyconnector-0.5.8-nightly.512.08952…",
+   "neoforge": "21.1.268",
+   "link": "https://www.curseforge.com/minecraft/mc-mods/speedster-heroes",
+   "date": "2026-12-15",
+   "open": true
   }
  ]
 }
