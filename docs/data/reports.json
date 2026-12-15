@@ -2777,14 +2777,15 @@
    "mod": "IndustrialCraft 2 Classic",
    "reported_as": "IC2 Classic (1.19.2) crash",
    "mc": "1.19.2",
-   "status": "crashes",
-   "basis": "form",
+   "status": "works",
+   "basis": "closed",
    "details": "crash",
-   "lc": "legacyconnector-0.5.8-nightly.493.a40e1…",
+   "lc": "",
    "neoforge": "21.1.268",
    "link": "https://www.curseforge.com/minecraft/mc-mods/ic2-classic",
    "date": "2026-12-15",
-   "open": true
+   "open": false,
+   "note": "closed as fixed"
   }
  ]
 }
