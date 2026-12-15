@@ -2723,7 +2723,7 @@
    "mc": "1.20.1",
    "status": "partial",
    "basis": "form",
-   "details": "Mod's villages don't have their data structure blocks processed, so there are no mobs in farlander villages",
+   "details": "Mod's villages don't have their data structure blocks processed, so there are no mobs in farlander villages trading with farlanders causes the game to crash.",
    "lc": "0.5.8",
    "neoforge": "21.1.267",
    "link": "https://www.curseforge.com/minecraft/mc-mods/farlanders",
