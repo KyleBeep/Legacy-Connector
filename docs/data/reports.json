@@ -1902,14 +1902,13 @@
    "reported_as": "Mana and Artifice 3.1.11 (1.20.1)",
    "mc": "1.20.1",
    "status": "works",
-   "basis": "closed",
+   "basis": "label",
    "details": "I could not test anything in-game. The game crashes during mod loading, before reaching the main menu. Error: NoClassDefFoundError for legacyconnector/v1_20_1/net/minecraftforge/registries/IForgeRegistry$MissingFactory.",
    "lc": "",
    "neoforge": "21.1.268",
    "link": "https://www.curseforge.com/minecraft/mc-mods/mana-and-artifice",
-   "date": "2026-12-10",
-   "open": false,
-   "note": "closed as fixed"
+   "date": "2026-12-16",
+   "open": false
   },
   {
    "issue": 464,
@@ -1962,14 +1961,13 @@
    "reported_as": "Koushin-General-Mod-1.1.jar",
    "mc": "1.7.10",
    "status": "works",
-   "basis": "closed",
+   "basis": "label",
    "details": "- While there are some minor issues, it generally functions as expected. - The ignited TNT that should appear when Nuke is triggered fails to spawn. - The small white rectangular object (Holy6Letter) that should appear when the \"Holy 6 Letter\" item is used fails to spawn.",
    "lc": "",
    "neoforge": "21.1.268",
    "link": "https://github.com/Koushinkyo-Minecraft-Department/Koushin-General-Mod/releases/tag/v1.1",
-   "date": "2026-12-11",
-   "open": false,
-   "note": "closed as fixed"
+   "date": "2026-12-16",
+   "open": false
   },
   {
    "issue": 469,
@@ -1977,14 +1975,13 @@
    "reported_as": "scape and run parasite 1.10.9 (1.12.2)",
    "mc": "1.12.2",
    "status": "works",
-   "basis": "closed",
+   "basis": "label",
    "details": "i cant see due to crashes before game opens",
    "lc": "",
    "neoforge": "21.1.268",
    "link": "https://www.curseforge.com/minecraft/mc-mods/scape-and-run-parasites",
-   "date": "2026-12-09",
-   "open": false,
-   "note": "closed as fixed"
+   "date": "2026-12-16",
+   "open": false
   },
   {
    "issue": 470,
@@ -2022,14 +2019,13 @@
    "reported_as": "Thermal Cultivation (1.20.1)",
    "mc": "1.20.1",
    "status": "works",
-   "basis": "closed",
+   "basis": "label",
    "details": "Game does not load with Thermal Cultivation",
    "lc": "",
    "neoforge": "21.1.268",
    "link": "https://www.curseforge.com/minecraft/mc-mods/thermal-cultivation",
-   "date": "2026-12-11",
-   "open": false,
-   "note": "closed as fixed"
+   "date": "2026-12-16",
+   "open": false
   },
   {
    "issue": 477,
@@ -2037,14 +2033,13 @@
    "reported_as": "Mana and Artifice 3.1.11 (1.20.1)",
    "mc": "1.20.1",
    "status": "works",
-   "basis": "closed",
+   "basis": "label",
    "details": "Game and world can be loaded. In Creative Mode, loading certain items in the menu will crash the game. Unsure as to which.",
    "lc": "",
    "neoforge": "21.1.268",
    "link": "https://www.curseforge.com/minecraft/mc-mods/mana-and-artifice",
-   "date": "2026-12-10",
-   "open": false,
-   "note": "closed as fixed"
+   "date": "2026-12-16",
+   "open": false
   },
   {
    "issue": 478,
@@ -2052,14 +2047,13 @@
    "reported_as": "The Craften Files: A Walten Files Mod 1.2.0 BETA",
    "mc": "1.20.1",
    "status": "works",
-   "basis": "closed",
+   "basis": "label",
    "details": "Nothing works.",
    "lc": "",
    "neoforge": "1.21.1",
    "link": "https://modrinth.com/project/UL3vh4JK",
-   "date": "2026-12-11",
-   "open": false,
-   "note": "closed as fixed"
+   "date": "2026-12-16",
+   "open": false
   },
   {
    "issue": 479,
@@ -2157,14 +2151,13 @@
    "reported_as": "Scape and Run Parasites (1.12.2)",
    "mc": "1.12.2",
    "status": "works",
-   "basis": "closed",
+   "basis": "label",
    "details": "The following bugs exist: ・Changes in phase are not reflected in the game. (The types of enemies that appear do not change.) ・The inside of the Cyst cannot be opened. Please excuse any awkward phrasing, as this has been translated from Japanese.",
    "lc": "",
    "neoforge": "21.1.268",
    "link": "https://www.curseforge.com/minecraft/mc-mods/scape-and-run-parasites/files/8787918",
-   "date": "2026-12-11",
-   "open": false,
-   "note": "closed as fixed"
+   "date": "2026-12-16",
+   "open": false
   },
   {
    "issue": 488,
@@ -2292,14 +2285,13 @@
    "reported_as": "Mutant Creatures 1.21 (1.7.10)",
    "mc": "1.7.10",
    "status": "works",
-   "basis": "closed",
+   "basis": "label",
    "details": "Items all appear correctly, all mobs function, Chemical X appears to work.",
    "lc": "",
    "neoforge": "21.1.268",
    "link": "https://www.curseforge.com/minecraft/mc-mods/mutant-creatures-mod",
-   "date": "2026-12-11",
-   "open": false,
-   "note": "closed as fixed"
+   "date": "2026-12-16",
+   "open": false
   },
   {
    "issue": 503,
@@ -2351,14 +2343,13 @@
    "reported_as": "HBM's Nuclear Tech Mod (1.7.10)",
    "mc": "1.7.10",
    "status": "works",
-   "basis": "closed",
+   "basis": "label",
    "details": "-UI interfaces from blocks seem to work properly -RBMK multi block structures work -Guns / turrets are semi-functional (Guns seemed to work fine at first but they stay rendered in your screen forever and bullets dont deal damage) -Oil deposits do not generate naturally in the world despite legacy connector saying height checks work with the world's build limit -Bedrock ore deposits generate at th…",
    "lc": "",
    "neoforge": "21.1.268",
    "link": "https://github.com/HbmMods/Hbm-s-Nuclear-Tech-GIT/releases",
-   "date": "2026-12-11",
-   "open": false,
-   "note": "closed as fixed"
+   "date": "2026-12-16",
+   "open": false
   },
   {
    "issue": 509,
@@ -2411,14 +2402,13 @@
    "reported_as": "YAFNAFM and YAFNAFMEA 2.0.0 (main mod) 1.0.0 (extra additions mod) (1.20.1)",
    "mc": "1.20.1",
    "status": "works",
-   "basis": "closed",
+   "basis": "label",
    "details": "game loads, nothing happens, just the average mods I also installed",
    "lc": "",
    "neoforge": "1.21.1",
    "link": "https://modrinth.com/mod/yet-another-fnaf-mod and https://modrinth.com/mod/yafnafmod2",
-   "date": "2026-12-12",
-   "open": false,
-   "note": "closed as fixed"
+   "date": "2026-12-16",
+   "open": false
   },
   {
    "issue": 516,
@@ -2650,12 +2640,12 @@
    "reported_as": "HardcoreEnderExpansion MC-1.7.10 v1.8.6",
    "mc": "1.7.10",
    "status": "partial",
-   "basis": "form",
+   "basis": "label",
    "details": "- Mod loads properly; blocks, items, and custom music discs appear in the creative tab with working textures. - Custom music discs detect the optional \"Music for Hardcore Ender Expansion\" resource pack (updated to 1.21.1 `sounds/` folder and lowercase filenames) and confirm custom music is enabled in their tooltips. - Running `/playsound hardcoreenderexpansion:records.qwertygiy.cryingsoul master …",
-   "lc": "0.5.8",
+   "lc": "",
    "neoforge": "21.1.268",
    "link": "https://www.curseforge.com/minecraft/mc-mods/hardcore-ender-expansion/files/all?page=1&pageSize=20&showAlphaFiles=show",
-   "date": "2026-12-13",
+   "date": "2026-12-16",
    "open": true,
    "awaiting_retest": true
   },
@@ -2680,12 +2670,12 @@
    "reported_as": "Roundabout (1.20.1)",
    "mc": "1.20.1",
    "status": "partial",
-   "basis": "form",
+   "basis": "label",
    "details": "Some textures are broken and for some reason when i place or open a furnace, smoker or blast furnace minecraft just crashes",
-   "lc": "0.5.8",
+   "lc": "",
    "neoforge": "21.1.268",
    "link": "https://www.curseforge.com/minecraft/mc-mods/roundabout-the-jojo-mod/files/10105210",
-   "date": "2026-12-14",
+   "date": "2026-12-16",
    "open": true
   },
   {
@@ -2694,12 +2684,12 @@
    "reported_as": "Advanced Lightsabers 1.2.2 (1.7.10)",
    "mc": "1.7.10",
    "status": "partial",
-   "basis": "form",
+   "basis": "label",
    "details": "Inventory has different order then original lightsaber blades when ignited are broken but look better then they used to lightsabers are held slightly wrong the red default double lightsaber changes to a deep blue graflex double lightsaber when put into the inventory trying to combine two lightsabers gives a deep blue graflex double lightsaber instead of custom one shock and force lightning do cor…",
-   "lc": "legacyconnector-0.5.6-nightly.417.8962e…",
+   "lc": "",
    "neoforge": "21.1.268",
    "link": "https://www.curseforge.com/minecraft/mc-mods/advanced-lightsabers/files/all?page=1&pageSize=20&sortBy=name&sortOrder=desc",
-   "date": "2026-12-14",
+   "date": "2026-12-16",
    "open": true
   },
   {
@@ -2708,12 +2698,12 @@
    "reported_as": "Botania (1.20.1)",
    "mc": "1.20.1",
    "status": "partial",
-   "basis": "form",
+   "basis": "label",
    "details": "Botania creative tab texture fails to load. I can see why this is missed as I think Botania is the only mod I've seen change how the creative tab looks. It has a search bar with a custom look, but I think the rest was untouched. it also looks like the incense sticks are missing something in the model but I need to look in a 1.20.1 environment to compare first. Other than that, everything else I'v…",
-   "lc": "0.5.8",
+   "lc": "",
    "neoforge": "21.1.267",
    "link": "https://www.curseforge.com/minecraft/mc-mods/botania/files/8901969",
-   "date": "2026-12-15",
+   "date": "2026-12-16",
    "open": true
   },
   {
@@ -2722,12 +2712,12 @@
    "reported_as": "The Farlanders + structure gel API",
    "mc": "1.20.1",
    "status": "partial",
-   "basis": "form",
+   "basis": "label",
    "details": "Mod's villages don't have their data structure blocks processed, so there are no mobs in farlander villages trading with farlanders causes the game to crash.",
-   "lc": "0.5.8",
+   "lc": "",
    "neoforge": "21.1.267",
    "link": "https://www.curseforge.com/minecraft/mc-mods/farlanders",
-   "date": "2026-12-15",
+   "date": "2026-12-16",
    "open": true
   },
   {
@@ -2750,12 +2740,12 @@
    "reported_as": "pymtech 1.0.2 1.12.2",
    "mc": "1.12.2",
    "status": "partial",
-   "basis": "form",
+   "basis": "label",
    "details": "it loads up and everything works but the resizing which cant use pymtech without the resizing",
-   "lc": "0.5.7",
+   "lc": "",
    "neoforge": "21.1.268",
    "link": "https://www.curseforge.com/minecraft/mc-mods/pymtech",
-   "date": "2026-12-15",
+   "date": "2026-12-16",
    "open": true
   },
   {
@@ -2764,14 +2754,13 @@
    "reported_as": "Ancient elements 1.4.5",
    "mc": "1.7.10",
    "status": "works",
-   "basis": "closed",
+   "basis": "label",
    "details": "crashed after trying installing sable",
    "lc": "",
    "neoforge": "21.1.268",
    "link": "https://www.curseforge.com/minecraft/mc-mods/ancient-elements",
-   "date": "2026-12-15",
-   "open": false,
-   "note": "closed as fixed"
+   "date": "2026-12-16",
+   "open": false
   },
   {
    "issue": 614,
@@ -2779,14 +2768,13 @@
    "reported_as": "IC2 Classic (1.19.2) crash",
    "mc": "1.19.2",
    "status": "works",
-   "basis": "closed",
+   "basis": "label",
    "details": "crash",
    "lc": "",
    "neoforge": "21.1.268",
    "link": "https://www.curseforge.com/minecraft/mc-mods/ic2-classic",
-   "date": "2026-12-15",
-   "open": false,
-   "note": "closed as fixed"
+   "date": "2026-12-16",
+   "open": false
   },
   {
    "issue": 633,
@@ -2794,12 +2782,12 @@
    "reported_as": "heroes expansion 1.3.5 (1.12.2)",
    "mc": "1.12.2",
    "status": "partial",
-   "basis": "form",
+   "basis": "label",
    "details": "Heroes expansion Can’t make super soldier injection but can make the fluid to make the injection you need to combine the bucket of super soldier serum with a empty injection Can’t make kree hybrid injection and can’t make kryptonian injection just gives back a empty injection Can’t go through the portals using the portal device Blindness super power only gives night vision I will attach a screens…",
-   "lc": "legacyconnector-0.5.8-nightly.512.08952…",
+   "lc": "",
    "neoforge": "21.1.268",
    "link": "https://www.curseforge.com/minecraft/mc-mods/heroesexpansion",
-   "date": "2026-12-15",
+   "date": "2026-12-16",
    "open": true
   },
   {
@@ -2808,12 +2796,12 @@
    "reported_as": "pymtech 1.0.2 1.12.2",
    "mc": "1.12.2",
    "status": "partial",
-   "basis": "form",
+   "basis": "label",
    "details": "crouching doesn’t change perspective Shrinking/growing doesn’t change mob/player model size",
-   "lc": "legacyconnector-0.5.8-nightly.512.08952…",
+   "lc": "",
    "neoforge": "21.1.268",
    "link": "https://www.curseforge.com/minecraft/mc-mods/pymtech",
-   "date": "2026-12-15",
+   "date": "2026-12-16",
    "open": true
   },
   {
@@ -2822,12 +2810,12 @@
    "reported_as": "speedsterheroes 2.2.1 1.12.2",
    "mc": "1.12.2",
    "status": "partial",
-   "basis": "form",
+   "basis": "label",
    "details": "Particle accelerator goes invisible after using it Again just like heroes expansion can’t make the suits because of the instructions Jumping is a little bugged Crouching is just bugged on this version of legacy connector Water running isn’t working Phasing isn’t working Wall running isn’t working When using savitars claw weapon it makes 90% of the screen gray and doesn’t give you the weapon When …",
-   "lc": "legacyconnector-0.5.8-nightly.512.08952…",
+   "lc": "",
    "neoforge": "21.1.268",
    "link": "https://www.curseforge.com/minecraft/mc-mods/speedster-heroes",
-   "date": "2026-12-15",
+   "date": "2026-12-16",
    "open": true
   },
   {
