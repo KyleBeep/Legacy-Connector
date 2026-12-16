@@ -2837,7 +2837,7 @@
    "mc": "1.6.4",
    "status": "partial",
    "basis": "form",
-   "details": "<html> <body> <!--StartFragment--><div class=\"qk-md-paragraph\" style=\"--tw-border-spacing-x: 0; --tw-border-spacing-y: 0; --tw-translate-x: 0; --tw-translate-y: 0; --tw-rotate: 0; --tw-skew-x: 0; --tw-skew-y: 0; --tw-scale-x: 1; --tw-scale-y: 1; --tw-pan-x: ; --tw-pan-y: ; --tw-pinch-zoom: ; --tw-scroll-snap-strictness: proximity; --tw-gradient-from-position: ; --tw-gradient-via-position: ; --tw-…",
+   "details": "Works: the mod loads with 0 failures, all four custom dimensions register and are reachable (portals, teleport and respawn all work fine), terrain and world generation run normally, RioV entities exist and can be summoned with spawn eggs or commands, and their renderers work. RioV mobs also spawn naturally in the Overworld, the Nether and the End. Doesn't work: no mob spawns naturally inside any …",
    "lc": "legacyconnector-0.5.8-nightly.515.82cb7…",
    "neoforge": "21.1.222",
    "link": "https://dl2.worldofmods.com/en/manual/4411/1796802627/1126a8e3c4c5c1be3259919b7cb7163a19b5c2b9/",
