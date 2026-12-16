@@ -2845,6 +2845,20 @@
    "link": "https://www.curseforge.com/minecraft/mc-mods/visceral-ragdoll-gore/files/10019962",
    "date": "2026-12-16",
    "open": true
+  },
+  {
+   "issue": 654,
+   "mod": "Thaumic Tinkerer",
+   "reported_as": "Thaumic Tinkerer 164",
+   "mc": "1.7.10",
+   "status": "partial",
+   "basis": "label",
+   "details": "This bug was already present in older versions of Legacy-Connector, and it persists in the new version as well. The Levitational Locomotive only moves back and forth across a distance of two blocks, regardless of how far apart the Levitational Locomotive Relays are placed.",
+   "lc": "",
+   "neoforge": "21.1.267",
+   "link": "https://www.curseforge.com/minecraft/mc-mods/thaumic-tinkerer/files/2232793",
+   "date": "2026-12-16",
+   "open": true
   }
  ]
 }
