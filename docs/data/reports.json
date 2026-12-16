@@ -2843,6 +2843,20 @@
    "link": "https://dl2.worldofmods.com/en/manual/4411/1796802627/1126a8e3c4c5c1be3259919b7cb7163a19b5c2b9/",
    "date": "2026-12-16",
    "open": true
+  },
+  {
+   "issue": 645,
+   "mod": "Visceral",
+   "reported_as": "Visceral 1.1.2",
+   "mc": "1.20.1",
+   "status": "fails",
+   "basis": "form",
+   "details": "<img width=\"1920\" height=\"1032\" alt=\"Screenshot 2026-12-16 181522\" src=\"https://github.com/user-attachments/assets/b731b9ea-cd11-41de-8e2a-eec99a0bde3f\" />",
+   "lc": "0.5.8",
+   "neoforge": "21.1.268",
+   "link": "https://www.curseforge.com/minecraft/mc-mods/visceral-ragdoll-gore/files/10019962",
+   "date": "2026-12-16",
+   "open": true
   }
  ]
 }
