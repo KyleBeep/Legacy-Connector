@@ -2859,6 +2859,20 @@
    "link": "https://www.curseforge.com/minecraft/mc-mods/thaumic-tinkerer/files/2232793",
    "date": "2026-12-16",
    "open": true
+  },
+  {
+   "issue": 655,
+   "mod": "Gadomancy",
+   "reported_as": "gadomancy-1.0.7.3",
+   "mc": "1.7.10",
+   "status": "partial",
+   "basis": "label",
+   "details": "This issue was already present in the old version of Legacy-Connector, where an entire mod failed to appear. In the new version of Legacy-Connector, the mod does show up; however, it is missing from the Thaumonomicon. Furthermore, the Silverwood Golem is absent, it is impossible to craft the Gate of the Voidwalkers, and some textures are not displaying correctly.",
+   "lc": "",
+   "neoforge": "21.1.267",
+   "link": "https://www.curseforge.com/minecraft/mc-mods/gadomancy/files/2338768",
+   "date": "2026-12-16",
+   "open": true
   }
  ]
 }
