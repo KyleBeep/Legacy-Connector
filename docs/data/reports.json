@@ -2957,6 +2957,20 @@
    "link": "https://www.curseforge.com/minecraft/mc-mods/galacticraft-legacy/files/4501439",
    "date": "2026-12-18",
    "open": true
+  },
+  {
+   "issue": 667,
+   "mod": "Malisis' Doors",
+   "reported_as": "MalisisDoors 1.13.2 (1.7.10)",
+   "mc": "1.7.10",
+   "status": "fails",
+   "basis": "label",
+   "details": "it fails in preinit",
+   "lc": "",
+   "neoforge": "21.1.268",
+   "link": "https://www.curseforge.com/minecraft/mc-mods/malisisdoors/files/2284380/",
+   "date": "2026-12-18",
+   "open": true
   }
  ]
 }
