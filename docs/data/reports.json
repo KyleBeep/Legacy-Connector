@@ -2943,6 +2943,20 @@
    "link": "https://web.archive.org/web/20190716021153/https://forum.minecraftuser.jp/download/file.php?id=23348\n\nif wayback machine is down use [morefireworks_1.4.7.2.zip](https://github.com/user-attachments/files/36557440/morefireworks_1.4.7.2.zip)",
    "date": "2026-12-18",
    "open": true
+  },
+  {
+   "issue": 666,
+   "mod": "Galacticraft Legacy",
+   "reported_as": "Galacticraft Legacy 3.0.12.504 (1.7.10)",
+   "mc": "1.7.10",
+   "status": "partial",
+   "basis": "label",
+   "details": "1. Rockets Don't Render in hand in third person and 2. can't be placed on launch pad",
+   "lc": "",
+   "neoforge": "21.1.268",
+   "link": "https://www.curseforge.com/minecraft/mc-mods/galacticraft-legacy/files/4501439",
+   "date": "2026-12-18",
+   "open": true
   }
  ]
 }
