@@ -2915,6 +2915,20 @@
    "link": "https://www.curseforge.com/minecraft/mc-mods/illage-and-spillage-finally-ported     https://www.curseforge.com/minecraft/mc-mods/illage-and-spell-age",
    "date": "2026-12-18",
    "open": true
+  },
+  {
+   "issue": 662,
+   "mod": "alien evo",
+   "reported_as": "alien evo 1.20.1",
+   "mc": "1.20.1",
+   "status": "crashes",
+   "basis": "label",
+   "details": "crash",
+   "lc": "",
+   "neoforge": "21.1.268",
+   "link": "https://modrinth.com/mod/alienevo",
+   "date": "2026-12-18",
+   "open": true
   }
  ]
 }
