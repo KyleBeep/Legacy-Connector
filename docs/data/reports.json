@@ -2901,6 +2901,20 @@
    "link": "https://modrinth.com/mod/ripples-of-the-past",
    "date": "2026-12-17",
    "open": true
+  },
+  {
+   "issue": 661,
+   "mod": "Illage and Spell-age Iron's Spells Addon Illage and Spillage Respillaged",
+   "reported_as": "Illage and Spell-age: Iron's Spells Addon Illage and Spillage: Respillaged 1.20…",
+   "mc": "1.20.1",
+   "status": "fails",
+   "basis": "label",
+   "details": "无法生成报告文件，旧方法无效 <img width=\"1071\" height=\"319\" alt=\"屏幕截图 2026-12-18 123333\" src=\"https://github.com/user-attachments/assets/92be5c80-8aa8-4412-8b63-20cedd9f54ca\" /> <img width=\"1590\" height=\"848\" alt=\"屏幕截图 2026-12-18 123317\" src=\"https://github.com/user-attachments/assets/9a6b3e49-e523-4f4d-8748-4dcbd261e865\" />",
+   "lc": "",
+   "neoforge": "21.1.248",
+   "link": "https://www.curseforge.com/minecraft/mc-mods/illage-and-spillage-finally-ported     https://www.curseforge.com/minecraft/mc-mods/illage-and-spell-age",
+   "date": "2026-12-18",
+   "open": true
   }
  ]
 }
