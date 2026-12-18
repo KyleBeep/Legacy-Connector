@@ -2971,6 +2971,20 @@
    "link": "https://www.curseforge.com/minecraft/mc-mods/malisisdoors/files/2284380/",
    "date": "2026-12-18",
    "open": true
+  },
+  {
+   "issue": 668,
+   "mod": "MoreCreeps and Weirdos",
+   "reported_as": "More Creeps and Weirdos 2.12 (b1.7.3), tons of wacky mobs!",
+   "mc": "b1.7.3",
+   "status": "partial",
+   "basis": "label",
+   "details": "a classic mod for b1.7.3 that adds tons of wacky mobs! to the game as some problems 1. some don't render, 2. no sounds, 3. they don't spawn",
+   "lc": "",
+   "neoforge": "21.1.268",
+   "link": "https://mcarchive.net/mods/morecreepsandweirdos?gvsn=b1.7.3",
+   "date": "2026-12-18",
+   "open": true
   }
  ]
 }
