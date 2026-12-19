@@ -3013,6 +3013,20 @@
    "link": "https://www.curseforge.com/minecraft/mc-mods/tinkers-construct/files/8944121",
    "date": "2026-12-19",
    "open": true
+  },
+  {
+   "issue": 672,
+   "mod": "Tinkers Construct — Tinkers and vanilla item advancements are granted immediate…",
+   "reported_as": "Tinkers' Construct 3.12.1.231 (1.20.1) — Tinkers and vanilla item advancements …",
+   "mc": "1.20.1",
+   "status": "partial",
+   "basis": "label",
+   "details": "The mod loads and the world can be entered. However, 14 advancements are granted immediately when entering a newly created world, with an empty inventory and no tools crafted. (The root advancement \"Tinkers' Introduction\" is also granted, but that is normal behaviour.) This includes vanilla advancements, not just Tinkers ones: ・Vanilla: \"Suit Up\", \"Serious Dedication\", \"Cover Me In Debris\", \"Isn'…",
+   "lc": "",
+   "neoforge": "21.1.268",
+   "link": "https://www.curseforge.com/minecraft/mc-mods/tinkers-construct/files/8944121",
+   "date": "2026-12-19",
+   "open": true
   }
  ]
 }
