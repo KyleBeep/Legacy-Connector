@@ -2999,6 +2999,20 @@
    "link": "https://b2.mcarchive.net/file/mcarchive/1b457c1e6d076c65556497bfb0c7f67af5c2b9a967f0e3c7226f7ec7bd443e72/More_Pistons-1.5.0-1.6.4.zip",
    "date": "2026-12-18",
    "open": true
+  },
+  {
+   "issue": 671,
+   "mod": "Tinkers Construct — blue slimes on slime islands have a greatly oversized hitbo…",
+   "reported_as": "Tinkers' Construct 3.12.1.231 (1.20.1) — blue slimes on slime islands have a gr…",
+   "mc": "1.20.1",
+   "status": "partial",
+   "basis": "label",
+   "details": "Slime islands generate correctly. However, the blue slimes spawning on them have a hitbox that is much larger than their visible model: ・Slimes hover at the very edge of the island, outside it, without falling. ・A slime can be seen landing in mid-air, completely away from the island, with landing particles spread over an area many times wider than the slime itself (see attached screenshot). ・This…",
+   "lc": "",
+   "neoforge": "21.1.268",
+   "link": "https://www.curseforge.com/minecraft/mc-mods/tinkers-construct/files/8944121",
+   "date": "2026-12-19",
+   "open": true
   }
  ]
 }
