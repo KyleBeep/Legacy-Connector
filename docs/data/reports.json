@@ -3114,6 +3114,20 @@
    "link": "https://github.com/MatchlighterMods/Boxes/releases/tag/v0.8.1 and https://github.com/MatchlighterMods/MLCore/releases/tag/v0.8.2",
    "date": "2026-12-20",
    "open": false
+  },
+  {
+   "issue": 685,
+   "mod": "Butchercraft",
+   "reported_as": "Butchercraft 1.0 (1.11.2)",
+   "mc": "1.11.2",
+   "status": "works",
+   "basis": "label",
+   "details": "works fine",
+   "lc": "",
+   "neoforge": "21.1.268",
+   "link": "https://www.curseforge.com/minecraft/mc-mods/butchercraft/files/2409790",
+   "date": "2026-12-20",
+   "open": false
   }
  ]
 }
