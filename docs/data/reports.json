@@ -3128,6 +3128,20 @@
    "link": "https://www.curseforge.com/minecraft/mc-mods/butchercraft/files/2409790",
    "date": "2026-12-20",
    "open": false
+  },
+  {
+   "issue": 687,
+   "mod": "Emerald Pack",
+   "reported_as": "Emerald Pack+ (1.11.2)",
+   "mc": "1.11.2",
+   "status": "works",
+   "basis": "label",
+   "details": "works fine",
+   "lc": "",
+   "neoforge": "21.1.268",
+   "link": "https://www.curseforge.com/minecraft/mc-mods/emerald-pack/files/2393998",
+   "date": "2026-12-20",
+   "open": false
   }
  ]
 }
