@@ -2691,7 +2691,8 @@
    "neoforge": "21.1.268",
    "link": "https://www.curseforge.com/minecraft/mc-mods/advanced-lightsabers/files/all?page=1&pageSize=20&sortBy=name&sortOrder=desc",
    "date": "2026-12-16",
-   "open": true
+   "open": true,
+   "awaiting_retest": true
   },
   {
    "issue": 576,
@@ -2862,7 +2863,8 @@
    "neoforge": "21.1.267",
    "link": "https://www.curseforge.com/minecraft/mc-mods/thaumic-tinkerer/files/2232793",
    "date": "2026-12-16",
-   "open": true
+   "open": true,
+   "awaiting_retest": true
   },
   {
    "issue": 655,
@@ -2876,7 +2878,8 @@
    "neoforge": "21.1.267",
    "link": "https://www.curseforge.com/minecraft/mc-mods/gadomancy/files/2338768",
    "date": "2026-12-16",
-   "open": true
+   "open": true,
+   "awaiting_retest": true
   },
   {
    "issue": 656,
