@@ -3142,6 +3142,20 @@
    "link": "https://www.curseforge.com/minecraft/mc-mods/emerald-pack/files/2393998",
    "date": "2026-12-20",
    "open": false
+  },
+  {
+   "issue": 691,
+   "mod": "RotaryCraft",
+   "reported_as": "Rotarycraft v34a (1.7.10)",
+   "mc": "1.7.10",
+   "status": "fails",
+   "basis": "label",
+   "details": "Rotarycraft failed the pre-init step according to the chat ingame. Thaumcraft 4.2.3.5 is present as well, although I’m not sure if that matters here.",
+   "lc": "",
+   "neoforge": "21.1.268",
+   "link": "https://www.curseforge.com/minecraft/mc-mods/rotarycraft/files/all?page=1&pageSize=20&showAlphaFiles=hide",
+   "date": "2026-12-20",
+   "open": true
   }
  ]
 }
