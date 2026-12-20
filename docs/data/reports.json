@@ -2676,7 +2676,8 @@
    "neoforge": "21.1.268",
    "link": "https://www.curseforge.com/minecraft/mc-mods/roundabout-the-jojo-mod/files/10105210",
    "date": "2026-12-16",
-   "open": true
+   "open": true,
+   "awaiting_retest": true
   },
   {
    "issue": 567,
@@ -2830,7 +2831,8 @@
    "neoforge": "21.1.222",
    "link": "https://dl2.worldofmods.com/en/manual/4411/1796802627/1126a8e3c4c5c1be3259919b7cb7163a19b5c2b9/",
    "date": "2026-12-16",
-   "open": true
+   "open": true,
+   "awaiting_retest": true
   },
   {
    "issue": 645,
@@ -2844,7 +2846,8 @@
    "neoforge": "21.1.268",
    "link": "https://www.curseforge.com/minecraft/mc-mods/visceral-ragdoll-gore/files/10019962",
    "date": "2026-12-16",
-   "open": true
+   "open": true,
+   "awaiting_retest": true
   },
   {
    "issue": 654,
@@ -2914,7 +2917,8 @@
    "neoforge": "21.1.248",
    "link": "https://www.curseforge.com/minecraft/mc-mods/illage-and-spillage-finally-ported     https://www.curseforge.com/minecraft/mc-mods/illage-and-spell-age",
    "date": "2026-12-18",
-   "open": true
+   "open": true,
+   "awaiting_retest": true
   },
   {
    "issue": 662,
@@ -2928,7 +2932,8 @@
    "neoforge": "21.1.268",
    "link": "https://modrinth.com/mod/alienevo",
    "date": "2026-12-18",
-   "open": true
+   "open": true,
+   "awaiting_retest": true
   },
   {
    "issue": 665,
@@ -2956,7 +2961,8 @@
    "neoforge": "21.1.268",
    "link": "https://www.curseforge.com/minecraft/mc-mods/galacticraft-legacy/files/4501439",
    "date": "2026-12-18",
-   "open": true
+   "open": true,
+   "awaiting_retest": true
   },
   {
    "issue": 667,
@@ -2970,7 +2976,8 @@
    "neoforge": "21.1.268",
    "link": "https://www.curseforge.com/minecraft/mc-mods/malisisdoors/files/2284380/",
    "date": "2026-12-18",
-   "open": true
+   "open": true,
+   "awaiting_retest": true
   },
   {
    "issue": 668,
@@ -2984,7 +2991,8 @@
    "neoforge": "21.1.268",
    "link": "https://mcarchive.net/mods/morecreepsandweirdos?gvsn=b1.7.3",
    "date": "2026-12-18",
-   "open": true
+   "open": true,
+   "awaiting_retest": true
   },
   {
    "issue": 669,
@@ -2998,7 +3006,8 @@
    "neoforge": "21.1.268",
    "link": "https://b2.mcarchive.net/file/mcarchive/1b457c1e6d076c65556497bfb0c7f67af5c2b9a967f0e3c7226f7ec7bd443e72/More_Pistons-1.5.0-1.6.4.zip",
    "date": "2026-12-18",
-   "open": true
+   "open": true,
+   "awaiting_retest": true
   },
   {
    "issue": 671,
@@ -3026,7 +3035,8 @@
    "neoforge": "21.1.268",
    "link": "https://www.curseforge.com/minecraft/mc-mods/tinkers-construct/files/8944121",
    "date": "2026-12-19",
-   "open": true
+   "open": true,
+   "awaiting_retest": true
   },
   {
    "issue": 673,
@@ -3054,7 +3064,8 @@
    "neoforge": "21.1.265",
    "link": "https://www.curseforge.com/minecraft/mc-mods/extrabiomesxl/files/2273301",
    "date": "2026-12-19",
-   "open": true
+   "open": true,
+   "awaiting_retest": true
   }
  ]
 }
