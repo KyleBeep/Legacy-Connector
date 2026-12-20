@@ -2789,7 +2789,8 @@
    "neoforge": "21.1.268",
    "link": "https://www.curseforge.com/minecraft/mc-mods/heroesexpansion",
    "date": "2026-12-16",
-   "open": true
+   "open": true,
+   "awaiting_retest": true
   },
   {
    "issue": 634,
@@ -2928,13 +2929,13 @@
    "mod": "alien evo",
    "reported_as": "alien evo 1.20.1",
    "mc": "1.20.1",
-   "status": "crashes",
+   "status": "partial",
    "basis": "label",
    "details": "crash",
    "lc": "",
    "neoforge": "21.1.268",
    "link": "https://modrinth.com/mod/alienevo",
-   "date": "2026-12-18",
+   "date": "2026-12-20",
    "open": true,
    "awaiting_retest": true
   },
