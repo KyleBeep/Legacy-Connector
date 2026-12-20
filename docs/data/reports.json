@@ -3156,6 +3156,20 @@
    "link": "https://www.curseforge.com/minecraft/mc-mods/rotarycraft/files/all?page=1&pageSize=20&showAlphaFiles=hide",
    "date": "2026-12-20",
    "open": false
+  },
+  {
+   "issue": 694,
+   "mod": "TooMuchTnT",
+   "reported_as": "TooMuchTnT 2.9 (1.7.10)",
+   "mc": "1.7.10",
+   "status": "partial",
+   "basis": "label",
+   "details": "Some TNTS like House TNT does not work at bellow y 0 such as in a flatworld where you are at y -60",
+   "lc": "",
+   "neoforge": "21.1.268",
+   "link": "https://minecrafttntstuffsmods.weebly.com/too-much-tnt---downloads.html",
+   "date": "2026-12-20",
+   "open": true
   }
  ]
 }
