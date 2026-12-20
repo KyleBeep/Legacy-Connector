@@ -3071,6 +3071,20 @@
    "date": "2026-12-19",
    "open": true,
    "awaiting_retest": true
+  },
+  {
+   "issue": 680,
+   "mod": "Billund can't place lego bricks down",
+   "reported_as": "Billund 1.01 (1.6.4): can't place lego bricks down",
+   "mc": "1.6.4",
+   "status": "partial",
+   "basis": "label",
+   "details": "All Items Show Up Fine but you can't place any lego bricks https://github.com/user-attachments/assets/75f6edd7-9dcb-4e4f-aca6-8e089c59fdab",
+   "lc": "",
+   "neoforge": "21.1.268",
+   "link": "https://www.curseforge.com/minecraft/mc-mods/billund-67503",
+   "date": "2026-12-20",
+   "open": true
   }
  ]
 }
