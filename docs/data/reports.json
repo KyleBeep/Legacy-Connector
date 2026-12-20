@@ -1685,8 +1685,7 @@
    "neoforge": "21.1.265",
    "link": "https://www.feed-the-beast.com/modpacks/70-direwolf20-147/mods",
    "date": "2026-12-11",
-   "open": true,
-   "awaiting_retest": true
+   "open": false
   },
   {
    "issue": 383,
