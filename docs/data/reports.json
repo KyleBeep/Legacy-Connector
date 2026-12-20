@@ -3086,6 +3086,21 @@
    "link": "https://www.curseforge.com/minecraft/mc-mods/billund-67503",
    "date": "2026-12-20",
    "open": true
+  },
+  {
+   "issue": 681,
+   "mod": "Boxes",
+   "reported_as": "Boxes Mod (1.5.2)",
+   "mc": "1.5.2",
+   "status": "works",
+   "basis": "closed",
+   "details": "it works fine i can place boxes and stuff stays in them https://github.com/user-attachments/assets/87ead1a8-206c-4ed0-84f3-e487131e7126",
+   "lc": "",
+   "neoforge": "21.1.268",
+   "link": "https://www.minecraftforum.net/forums/mapping-and-modding-java-edition/minecraft-mods/1288036-1-6-4-boxes-updated-5-2-14-lockboxes",
+   "date": "2026-12-20",
+   "open": false,
+   "note": "closed as fixed"
   }
  ]
 }
