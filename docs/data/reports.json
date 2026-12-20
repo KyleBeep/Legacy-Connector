@@ -3170,6 +3170,20 @@
    "link": "https://minecrafttntstuffsmods.weebly.com/too-much-tnt---downloads.html",
    "date": "2026-12-20",
    "open": true
+  },
+  {
+   "issue": 695,
+   "mod": "QuantumFlux",
+   "reported_as": "QuantumFlux 2.0.18 (1.12.2)",
+   "mc": "1.12.2",
+   "status": "partial",
+   "basis": "form",
+   "details": "Worldgen ore spawns but only stone variant no deepslate variant <img width=\"1920\" height=\"1009\" alt=\"2026-12-20_22 50 32\" src=\"https://github.com/user-attachments/assets/46fc1d80-54d5-4527-a501-73dbd225b76a\" /> it also only spawns in deepslate which is to be expected because in 1.12.2 it would generate closer to bedrock Neither block tag or item tag show it as an ore which might be the cause <img…",
+   "lc": "0.6.0-nightly.580.b2c349c",
+   "neoforge": "21.1.265",
+   "link": "https://www.curseforge.com/minecraft/mc-mods/quantumflux/files/2703415",
+   "date": "2026-12-20",
+   "open": true
   }
  ]
 }
