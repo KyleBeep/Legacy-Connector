@@ -3100,6 +3100,20 @@
    "link": "https://www.minecraftforum.net/forums/mapping-and-modding-java-edition/minecraft-mods/1288036-1-6-4-boxes-updated-5-2-14-lockboxes\n\nfor 1.5.2 \n\n[Boxes-Mod-1.5.2.zip](https://github.com/user-attachments/files/36613500/Boxes-Mod-1.5.2.zip)\n[MLCore-1.5.2.zip](https://github.com/user-attachments/files/36613501/MLCore-1.5.2.zip)",
    "date": "2026-12-20",
    "open": false
+  },
+  {
+   "issue": 684,
+   "mod": "Boxes",
+   "reported_as": "Boxes Mod (1.6.4)",
+   "mc": "1.6.4",
+   "status": "works",
+   "basis": "label",
+   "details": "works fine",
+   "lc": "",
+   "neoforge": "21.1.268",
+   "link": "https://github.com/MatchlighterMods/Boxes/releases/tag/v0.8.1 and https://github.com/MatchlighterMods/MLCore/releases/tag/v0.8.2",
+   "date": "2026-12-20",
+   "open": false
   }
  ]
 }
