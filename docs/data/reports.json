@@ -3090,14 +3090,14 @@
   {
    "issue": 681,
    "mod": "Boxes",
-   "reported_as": "Boxes Mod (1.5.2 and 1.6.4)",
+   "reported_as": "Boxes Mod (1.5.2)",
    "mc": "1.5.2",
    "status": "works",
    "basis": "label",
-   "details": "both the 1.5.2 and 1.6.4 versions work it works fine i can place boxes and stuff stays in them https://github.com/user-attachments/assets/87ead1a8-206c-4ed0-84f3-e487131e7126",
+   "details": "it works fine i can place boxes and stuff stays in them https://github.com/user-attachments/assets/87ead1a8-206c-4ed0-84f3-e487131e7126",
    "lc": "",
    "neoforge": "21.1.268",
-   "link": "https://www.minecraftforum.net/forums/mapping-and-modding-java-edition/minecraft-mods/1288036-1-6-4-boxes-updated-5-2-14-lockboxes\n\nnow found here:\nfor 1.6.4\nhttps://github.com/MatchlighterMods/Boxes/releases/tag/v0.8.1\nhttps://github.com/MatchlighterMods/MLCore/releases/tag/v0.8.2\n\nfor 1.5.2 \n\n[Boxes-Mod-1.5.2.zip](https://github.com/user-attachments/files/36613500/Boxes-Mod-1.5.2.zip)\n[MLCore-1.5.2.zip](https://github.com/user-attachments/files/36613501/MLCore-1.5.2.zip)",
+   "link": "https://www.minecraftforum.net/forums/mapping-and-modding-java-edition/minecraft-mods/1288036-1-6-4-boxes-updated-5-2-14-lockboxes\n\nfor 1.5.2 \n\n[Boxes-Mod-1.5.2.zip](https://github.com/user-attachments/files/36613500/Boxes-Mod-1.5.2.zip)\n[MLCore-1.5.2.zip](https://github.com/user-attachments/files/36613501/MLCore-1.5.2.zip)",
    "date": "2026-12-20",
    "open": false
   }
