@@ -3303,7 +3303,7 @@
    "mc": "1.8.9",
    "status": "fails",
    "basis": "label",
-   "details": "mod fails to load preinit error yet, it seems it got far enougth for some items to be registered <img width=\"854\" height=\"480\" alt=\"2026-12-21_21 12 39\" src=\"https://github.com/user-attachments/assets/4c6b7b71-3b98-4e75-b6d9-29e115416a5b\" /> also this mod is ment for 1.8 not 1.8.9 like https://github.com/KyleBeep/Legacy-Connector/issues/707",
+   "details": "mod fails to load preinit error yet, it seems it got far enougth for some items to be registered the preinit error is [21:10:05,modloading-sync-worker/ERROR,Legacy Connector/]: Legacy mod McFood (Minecraft 1.8.9, hosted on the 1.12.2 layer, from McFood_4.1.0-9631866c31f2b412.jar) failed during preInit: java.lang.ClassCastException: class java.lang.Integer cannot be cast to class legacyconnector.v…",
    "lc": "",
    "neoforge": "21.1.268",
    "link": "https://www.curseforge.com/minecraft/mc-mods/mcfood-mod-1-8/files/2248401\n\n[McFood 4.1.0.zip](https://github.com/user-attachments/files/36676288/McFood.4.1.0.zip)",
