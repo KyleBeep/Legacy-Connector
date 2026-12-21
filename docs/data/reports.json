@@ -3274,11 +3274,11 @@
    "reported_as": "Drinkcraft 1.0 (1.7.10)",
    "mc": "1.7.10",
    "status": "partial",
-   "basis": "form",
+   "basis": "label",
    "details": "it loads but no items are registered they are ment to be on the food tab but are not, the mod was made with mcreator and knowing mcreator during the 1.7.10 era it likly uses item.ItemRegistry.addobject(int,string,object) to register items food tab 1.7.10 <img width=\"1920\" height=\"1080\" alt=\"2026-12-21_20 55 42\" src=\"https://github.com/user-attachments/assets/2b022b1d-f6a3-461b-9a00-bb5192c02816\" …",
-   "lc": "0.6.0-nightly.632.db60d5a",
+   "lc": "",
    "neoforge": "21.1.268",
-   "link": "https://www.curseforge.com/minecraft/mc-mods/drinkcraft-mod/files/2229065",
+   "link": "https://www.curseforge.com/minecraft/mc-mods/drinkcraft-mod/files/2229065\n\n[DrinkCraft Mod v1.0.zip](https://github.com/user-attachments/files/36675425/DrinkCraft.Mod.v1.0.zip)",
    "date": "2026-12-21",
    "open": true
   }
