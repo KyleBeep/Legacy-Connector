@@ -3062,15 +3062,14 @@
    "mod": "Extrabiomes XL",
    "reported_as": "Extrabiomes XL 3.16.4 (1.7.10)",
    "mc": "1.7.10",
-   "status": "partial",
+   "status": "works",
    "basis": "label",
    "details": "The biomes and all expected plants/trees spawn <img width=\"1920\" height=\"1009\" alt=\"2026-12-19_18 01 21\" src=\"https://github.com/user-attachments/assets/637a5014-a18e-415f-963e-70d75b969c26\" /> <img width=\"1920\" height=\"1009\" alt=\"2026-12-19_18 01 30\" src=\"https://github.com/user-attachments/assets/bd5c7178-d3b3-4118-b93e-ac357f278e00\" /> <img width=\"1920\" height=\"1009\" alt=\"2026-12-19_18 01 48\" …",
    "lc": "",
    "neoforge": "21.1.265",
    "link": "https://www.curseforge.com/minecraft/mc-mods/extrabiomesxl/files/2273301",
-   "date": "2026-12-19",
-   "open": true,
-   "awaiting_retest": true
+   "date": "2026-12-21",
+   "open": true
   },
   {
    "issue": 680,
