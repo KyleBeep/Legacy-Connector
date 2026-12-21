@@ -3309,6 +3309,20 @@
    "link": "https://www.curseforge.com/minecraft/mc-mods/mcfood-mod-1-8/files/2248401\n\n[McFood 4.1.0.zip](https://github.com/user-attachments/files/36676288/McFood.4.1.0.zip)",
    "date": "2026-12-21",
    "open": true
+  },
+  {
+   "issue": 712,
+   "mod": "TooMuchTnT",
+   "reported_as": "TooMuchTnT 3.0 (1.8)",
+   "mc": "1.8.9",
+   "status": "partial",
+   "basis": "label",
+   "details": "all tnt seem to work except they don't play the tnt lit sound only the explode sound also it comes up with stub warnings here is a video showing what i mean https://github.com/user-attachments/assets/666b513e-9e16-40cb-b7d4-cfcc849e06d1",
+   "lc": "",
+   "neoforge": "21.1.268",
+   "link": "https://eu2.contabostorage.com/f9f5ea7cee6e4089be6fd576f7af4a70:mcmodarchive/Mods/T/toomuchtnt/1.8.x/TooMuchTNT%20v3.0_MC18x.jar",
+   "date": "2026-12-21",
+   "open": true
   }
  ]
 }
