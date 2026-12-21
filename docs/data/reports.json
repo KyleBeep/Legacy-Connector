@@ -3184,6 +3184,20 @@
    "link": "https://www.curseforge.com/minecraft/mc-mods/quantumflux/files/2703415",
    "date": "2026-12-20",
    "open": false
+  },
+  {
+   "issue": 703,
+   "mod": "MrCrayfish Furniture Community Edition",
+   "reported_as": "MrCrayfish Furniture Mod Community Edition",
+   "mc": "?",
+   "status": "partial",
+   "basis": "label",
+   "details": "this is a 1.8.9 mod, support for that is in alpha but so far it seems good the problems are the water in fishtank does not tint and the fish is not there, potions can't be put in the bottle block, paintings are invisabke when placed on canvas block and can't sit in office chair(entity support does not seem to have been added yet) and info pencil gui does not open and models render incrorrectly in…",
+   "lc": "",
+   "neoforge": "21.1.268",
+   "link": "https://www.planetminecraft.com/mod/mrcrayfish-furniture-mod-1-8-9/",
+   "date": "2026-12-21",
+   "open": true
   }
  ]
 }
