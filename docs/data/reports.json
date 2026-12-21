@@ -3162,14 +3162,14 @@
    "mod": "TooMuchTnT",
    "reported_as": "TooMuchTnT 2.9 (1.7.10)",
    "mc": "1.7.10",
-   "status": "partial",
+   "status": "works",
    "basis": "label",
    "details": "Some TNTS like House TNT does not work at bellow y 0 such as in a flatworld where you are at y -60",
    "lc": "",
    "neoforge": "21.1.268",
    "link": "https://eu2.contabostorage.com/f9f5ea7cee6e4089be6fd576f7af4a70:mcmodarchive/Mods/T/toomuchtnt/1.7.10/TooMuchTNT%20v2.9_MC1710.jar",
-   "date": "2026-12-20",
-   "open": true
+   "date": "2026-12-21",
+   "open": false
   },
   {
    "issue": 695,
