@@ -8773,7 +8773,7 @@
    "source": "probe",
    "date": "2026-12-21",
    "status": "fails",
-   "notes": "Automated check 0.6.0-nightly.47.4ccd48b: needs code from another mod or API that is not available or does not match: cc.tweaked.patch.framework.transform.RemapMethod.mcc$superMethodInsn(ILjava.lang.String;Ljava.lang.String;Ljava.lang.String;)V."
+   "notes": "Automated check 0.6.0-nightly.48.76ba1d8: needs code from another mod or API that is not available or does not match: cc.tweaked.patch.framework.transform.RemapMethod.mcc$superMethodInsn(ILjava.lang.String;Ljava.lang.String;Ljava.lang.String;)V."
   },
   {
    "name": "CC: Tweaked",
@@ -9749,7 +9749,7 @@
    "source": "probe",
    "date": "2026-12-21",
    "status": "loads",
-   "notes": "Automated check 0.6.0-nightly.47.4ccd48b: translates offline and everything it uses exists (99 classes). 2 minor feature(s) it uses are empty placeholders. The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.0-nightly.48.76ba1d8: translates offline and everything it uses exists (99 classes). 2 minor feature(s) it uses are empty placeholders. The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "Classical Alchemy",
@@ -10374,7 +10374,7 @@
    "source": "probe",
    "date": "2026-12-21",
    "status": "loads",
-   "notes": "Automated check 0.6.0-nightly.47.4ccd48b: translates offline and everything it uses exists (148 classes). 4 minor feature(s) it uses are empty placeholders. The game was not started: this only shows the jar translates, not that it works. Listed by its coremod's mod container (no @Mod)."
+   "notes": "Automated check 0.6.0-nightly.48.76ba1d8: translates offline and everything it uses exists (148 classes). 4 minor feature(s) it uses are empty placeholders. The game was not started: this only shows the jar translates, not that it works. Listed by its coremod's mod container (no @Mod)."
   },
   {
    "name": "CodeChicken Lib",
@@ -15497,7 +15497,7 @@
    "source": "probe",
    "date": "2026-12-21",
    "status": "loads",
-   "notes": "Automated check 0.6.0-nightly.47.4ccd48b: translates offline and everything it uses exists (43 classes). The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.0-nightly.48.76ba1d8: translates offline and everything it uses exists (43 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "DonutAntiESP",
@@ -23642,7 +23642,7 @@
    "source": "probe",
    "date": "2026-12-21",
    "status": "loads",
-   "notes": "Automated check 0.6.0-nightly.47.4ccd48b: translates offline and everything it uses exists (160 classes). The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.0-nightly.48.76ba1d8: translates offline and everything it uses exists (160 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "Grimoire of Gaia 3",
@@ -24804,7 +24804,7 @@
    "source": "probe",
    "date": "2026-12-21",
    "status": "loads",
-   "notes": "Automated check 0.6.0-nightly.47.4ccd48b: translates offline and everything it uses exists (18 classes). The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.0-nightly.48.76ba1d8: translates offline and everything it uses exists (18 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "Horse Expert",
@@ -43596,7 +43596,7 @@
    "source": "probe",
    "date": "2026-12-21",
    "status": "loads",
-   "notes": "Automated check 0.6.0-nightly.47.4ccd48b: translates offline and everything it uses exists (23 classes). The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.0-nightly.48.76ba1d8: translates offline and everything it uses exists (23 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "Purescale",
