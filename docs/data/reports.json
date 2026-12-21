@@ -3323,6 +3323,20 @@
    "link": "https://eu2.contabostorage.com/f9f5ea7cee6e4089be6fd576f7af4a70:mcmodarchive/Mods/T/toomuchtnt/1.8.x/TooMuchTNT%20v3.0_MC18x.jar\n\n[TooMuchTNT v3.0_MC18x.zip](https://github.com/user-attachments/files/36677574/TooMuchTNT.v3.0_MC18x.zip)",
    "date": "2026-12-21",
    "open": true
+  },
+  {
+   "issue": 713,
+   "mod": "BaymaxMod",
+   "reported_as": "BaymaxMod (1.7.10)",
+   "mc": "1.7.10",
+   "status": "partial",
+   "basis": "label",
+   "details": "again no items just like https://github.com/KyleBeep/Legacy-Connector/issues/710 and https://github.com/KyleBeep/Legacy-Connector/issues/709 blocks from mcreator mods seem to register and mobs but not items <img width=\"854\" height=\"480\" alt=\"2026-12-21_21 41 18\" src=\"https://github.com/user-attachments/assets/be1ab1ac-83ea-44e4-b7fa-7a8cdf9ee412\" /> <img width=\"854\" height=\"480\" alt=\"2026-12-21_2…",
+   "lc": "",
+   "neoforge": "21.1.268",
+   "link": "https://web.archive.org/web/20150202233226/http://mcreator.pylo.si:80/sites/default/files/modifications/Baymax%20Mod%201.7.10.jar\n\n[Baymax Mod 1.7.10.zip](https://github.com/user-attachments/files/36677957/Baymax.Mod.1.7.10.zip)",
+   "date": "2026-12-21",
+   "open": true
   }
  ]
 }
