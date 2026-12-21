@@ -3062,15 +3062,14 @@
    "mod": "Extrabiomes XL",
    "reported_as": "Extrabiomes XL 3.16.4 (1.7.10)",
    "mc": "1.7.10",
-   "status": "partial",
+   "status": "works",
    "basis": "label",
    "details": "The biomes and all expected plants/trees spawn <img width=\"1920\" height=\"1009\" alt=\"2026-12-19_18 01 21\" src=\"https://github.com/user-attachments/assets/637a5014-a18e-415f-963e-70d75b969c26\" /> <img width=\"1920\" height=\"1009\" alt=\"2026-12-19_18 01 30\" src=\"https://github.com/user-attachments/assets/bd5c7178-d3b3-4118-b93e-ac357f278e00\" /> <img width=\"1920\" height=\"1009\" alt=\"2026-12-19_18 01 48\" …",
    "lc": "",
    "neoforge": "21.1.265",
    "link": "https://www.curseforge.com/minecraft/mc-mods/extrabiomesxl/files/2273301",
-   "date": "2026-12-19",
-   "open": true,
-   "awaiting_retest": true
+   "date": "2026-12-21",
+   "open": false
   },
   {
    "issue": 680,
@@ -3162,14 +3161,14 @@
    "mod": "TooMuchTnT",
    "reported_as": "TooMuchTnT 2.9 (1.7.10)",
    "mc": "1.7.10",
-   "status": "partial",
+   "status": "works",
    "basis": "label",
    "details": "Some TNTS like House TNT does not work at bellow y 0 such as in a flatworld where you are at y -60",
    "lc": "",
    "neoforge": "21.1.268",
    "link": "https://eu2.contabostorage.com/f9f5ea7cee6e4089be6fd576f7af4a70:mcmodarchive/Mods/T/toomuchtnt/1.7.10/TooMuchTNT%20v2.9_MC1710.jar",
-   "date": "2026-12-20",
-   "open": true
+   "date": "2026-12-21",
+   "open": false
   },
   {
    "issue": 695,
@@ -3184,6 +3183,90 @@
    "link": "https://www.curseforge.com/minecraft/mc-mods/quantumflux/files/2703415",
    "date": "2026-12-20",
    "open": false
+  },
+  {
+   "issue": 703,
+   "mod": "MrCrayFish Furniture Community Edition",
+   "reported_as": "MrCrayFish Furniture Mod Community Edition 1.0.1 (1.8.9)",
+   "mc": "1.8.9",
+   "status": "partial",
+   "basis": "label",
+   "details": "this is a 1.8.9 mod, support for that is in alpha but so far it seems good the problems are the water in fishtank does not tint and the fish is not there, potions can't be put in the bottle block, paintings are invisabke when placed on canvas block and can't sit in office chair(entity support does not seem to have been added yet) and info pencil gui does not open and models render incrorrectly in…",
+   "lc": "",
+   "neoforge": "21.1.268",
+   "link": "https://www.planetminecraft.com/mod/mrcrayfish-furniture-mod-1-8-9/",
+   "date": "2026-12-21",
+   "open": true
+  },
+  {
+   "issue": 704,
+   "mod": "MrCrayfish's Skateboarding",
+   "reported_as": "MrCrayfish's Skateboarding Mod (1.9.4)",
+   "mc": "1.9.4",
+   "status": "crashes",
+   "basis": "label",
+   "details": "crashes when loading a world the mod uses RenderPlayerAPI",
+   "lc": "",
+   "neoforge": "21.1.268",
+   "link": "https://www.planetminecraft.com/mod/181710-mrcrayfishs-skateboarding-mod-in-development/\n\nhere is the mod and its required dependency\n[Render-Player-API-Core-1.9.4.zip](https://github.com/user-attachments/files/36659289/Render-Player-API-Core-1.9.4.zip)\n[Skateboarding-Mod-1.9.4.zip](https://github.com/user-attachments/files/36659290/Skateboarding-Mod-1.9.4.zip)",
+   "date": "2026-12-21",
+   "open": true
+  },
+  {
+   "issue": 705,
+   "mod": "MrCrayFish Furniture",
+   "reported_as": "MrCrayFish Furniture Mod 4.0.1 (1.8.9)",
+   "mc": "1.8.9",
+   "status": "fails",
+   "basis": "label",
+   "details": "mod fails to load at preinit due to failed during preInit: java.lang.ClassCastException: class org.kylepitcock.legacyconnector.v1_12_2.bridge.Vanilla1122$VanillaItem cannot be cast to class legacyconnector.v1_12_2.net.minecraft.item.ItemRecord",
+   "lc": "",
+   "neoforge": "21.1.268",
+   "link": "https://www.mrcrayfish.com/mods/cfm/download/00b7d829a53cfd3c5ab70d2669f3bdc9185cdee8",
+   "date": "2026-12-21",
+   "open": true
+  },
+  {
+   "issue": 706,
+   "mod": "Paint This!",
+   "reported_as": "Paint This! 0.0.3 (1.8.9)",
+   "mc": "1.8.9",
+   "status": "partial",
+   "basis": "label",
+   "details": "items and blocks Register fine, can't put canvas onto the Easel and palelet icon does not change when dyes are added to it trying to put canvas on easel <img width=\"854\" height=\"480\" alt=\"2026-12-21_15 37 04\" src=\"https://github.com/user-attachments/assets/0550ed08-7c1d-4322-95cf-101b32034acc\" /> putting dyes on palete <img width=\"854\" height=\"480\" alt=\"2026-12-21_15 37 37\" src=\"https://github.co…",
+   "lc": "",
+   "neoforge": "21.1.268",
+   "link": "https://www.curseforge.com/minecraft/mc-mods/paint-this/files/2323745",
+   "date": "2026-12-21",
+   "open": true
+  },
+  {
+   "issue": 707,
+   "mod": "Subway",
+   "reported_as": "Subway Mod 0.3 (1.8)",
+   "mc": "1.8.9",
+   "status": "partial",
+   "basis": "label",
+   "details": "technically for 1.8 not 1.8.9 it works fine under the 1.8.9 shim where on real 1.8.9 it errors saying the mod requires 1.8, so year it works fine",
+   "lc": "",
+   "neoforge": "21.1.268",
+   "link": "https://www.planetminecraft.com/mod/147-subway-restaurant-mod-v05/",
+   "date": "2026-12-21",
+   "open": true
+  },
+  {
+   "issue": 708,
+   "mod": "Tinkers' Construct",
+   "reported_as": "Tinkers' Construct (1.12.2) UI elements",
+   "mc": "1.12.2",
+   "status": "partial",
+   "basis": "label",
+   "details": "What I am mostly reporting in this is GUI element issues. Block GUIs have the inventory slots, player included, off-center. This causes the inventory to overlap, for example, the buttons for the Tool Station. Blocks effected: >Tool Station >Stencil Table >Smeltery Controller >Part Builder >Part Chest >Pattern Chest >Crafting Station >Tool Forge >Anything else I missed you get the idea <img width=…",
+   "lc": "",
+   "neoforge": "21.1.265",
+   "link": "https://www.curseforge.com/minecraft/mc-mods/tinkers-construct/files/2902483",
+   "date": "2026-12-21",
+   "open": true
   }
  ]
 }
