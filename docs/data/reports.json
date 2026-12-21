@@ -3187,9 +3187,9 @@
   },
   {
    "issue": 703,
-   "mod": "MrCrayfish Furniture Community Edition",
-   "reported_as": "MrCrayfish Furniture Mod Community Edition",
-   "mc": "?",
+   "mod": "MrCrayFish Furniture Community Edition",
+   "reported_as": "MrCrayFish Furniture Mod Community Edition 1.0.1 (1.8.9)",
+   "mc": "1.8.9",
    "status": "partial",
    "basis": "label",
    "details": "this is a 1.8.9 mod, support for that is in alpha but so far it seems good the problems are the water in fishtank does not tint and the fish is not there, potions can't be put in the bottle block, paintings are invisabke when placed on canvas block and can't sit in office chair(entity support does not seem to have been added yet) and info pencil gui does not open and models render incrorrectly in…",
