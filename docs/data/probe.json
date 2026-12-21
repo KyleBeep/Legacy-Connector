@@ -151078,6 +151078,32 @@
    "source": "modrinth"
   },
   {
+   "mc": "1.9.4",
+   "date": "2026-12-21",
+   "version": "0.6.0-nightly.47.4ccd48b",
+   "counts": {
+    "links": 0,
+    "soft": 0,
+    "stubs": 0,
+    "gap_shim": 0,
+    "gap_mod": 0,
+    "gap_lib": 0,
+    "gap_version": 0,
+    "obsolete": 0,
+    "native": 0,
+    "engine": 0
+   },
+   "env": {
+    "layer": "0.6.0-nightly.47.4ccd48b",
+    "jars": 238,
+    "minecraft": "1.21.1",
+    "neoforge": "21.1.268",
+    "shim": "7fee4c838817"
+   },
+   "mods": [],
+   "source": "modrinth"
+  },
+  {
    "mc": "b1.7.3",
    "date": "2026-11-08",
    "version": "",
