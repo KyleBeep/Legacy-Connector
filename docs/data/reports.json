@@ -3202,14 +3202,14 @@
   {
    "issue": 704,
    "mod": "MrCrayfish's Skateboarding",
-   "reported_as": "MrCrayfish's Skateboarding Mod",
+   "reported_as": "MrCrayfish's Skateboarding Mod (1.9.4)",
    "mc": "1.9.4",
    "status": "crashes",
    "basis": "label",
    "details": "crashes when loading a world the mod uses RenderPlayerAPI",
    "lc": "",
    "neoforge": "21.1.268",
-   "link": "https://www.planetminecraft.com/mod/181710-mrcrayfishs-skateboarding-mod-in-development/",
+   "link": "https://www.planetminecraft.com/mod/181710-mrcrayfishs-skateboarding-mod-in-development/\n\nhere is the mod and its required dependency\n[Render-Player-API-Core-1.9.4.zip](https://github.com/user-attachments/files/36659289/Render-Player-API-Core-1.9.4.zip)\n[Skateboarding-Mod-1.9.4.zip](https://github.com/user-attachments/files/36659290/Skateboarding-Mod-1.9.4.zip)",
    "date": "2026-12-21",
    "open": true
   }
