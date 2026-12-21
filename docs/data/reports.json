@@ -398,7 +398,8 @@
    "neoforge": "0.3.18",
    "link": "https://www.curseforge.com/minecraft/mc-mods/fiskheroes",
    "date": "2026-12-11",
-   "open": true
+   "open": true,
+   "awaiting_retest": true
   },
   {
    "issue": 152,
