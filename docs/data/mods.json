@@ -5544,9 +5544,9 @@
    "version": "0.0.0-legacy",
    "mc": "b1.7.3",
    "source": "probe",
-   "date": "2026-12-21",
+   "date": "2026-12-22",
    "status": "fails",
-   "notes": "Automated check 0.6.0-nightly.48.76ba1d8: needs code from another mod or API that is not available or does not match: argo.jdom.JsonNodeFactories.aJsonString(Ljava.lang.String;)Largo.jdom.JsonStringNode;."
+   "notes": "Automated check 0.6.1-nightly.49.fe18dc4: needs code from another mod or API that is not available or does not match: argo.jdom.JsonNodeFactories.aJsonString(Ljava.lang.String;)Largo.jdom.JsonStringNode;."
   },
   {
    "name": "Better Achievements",
@@ -5680,9 +5680,9 @@
    "version": "0.0.0-legacy",
    "mc": "b1.7.3",
    "source": "probe",
-   "date": "2026-12-21",
+   "date": "2026-12-22",
    "status": "loads",
-   "notes": "Automated check 0.6.0-nightly.48.76ba1d8: translates offline and everything it uses exists (15 classes). But 27 features it uses are empty placeholders, so large parts probably do nothing. The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.1-nightly.49.fe18dc4: translates offline and everything it uses exists (15 classes). But 27 features it uses are empty placeholders, so large parts probably do nothing. The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "Better Command",
@@ -7568,9 +7568,9 @@
    "version": "0.0.0-legacy",
    "mc": "b1.7.3",
    "source": "probe",
-   "date": "2026-12-21",
+   "date": "2026-12-22",
    "status": "loads",
-   "notes": "Automated check 0.6.0-nightly.48.76ba1d8: translates offline and everything it uses exists (16 classes). 8 minor feature(s) it uses are empty placeholders. The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.1-nightly.49.fe18dc4: translates offline and everything it uses exists (16 classes). 8 minor feature(s) it uses are empty placeholders. The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "Bookling Gear",
@@ -18221,9 +18221,9 @@
    "version": "0.0.0-legacy",
    "mc": "b1.7.3",
    "source": "probe",
-   "date": "2026-12-21",
+   "date": "2026-12-22",
    "status": "loads",
-   "notes": "Automated check 0.6.0-nightly.48.76ba1d8: translates offline and everything it uses exists (78 classes). But 175 features it uses are empty placeholders, so large parts probably do nothing. The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.1-nightly.49.fe18dc4: translates offline and everything it uses exists (78 classes). But 175 features it uses are empty placeholders, so large parts probably do nothing. The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "ee-v3.53-ModEqEx3.53scok",
@@ -21974,9 +21974,9 @@
    "version": "0.0.0-legacy",
    "mc": "b1.7.3",
    "source": "probe",
-   "date": "2026-12-21",
+   "date": "2026-12-22",
    "status": "loads",
-   "notes": "Automated check 0.6.0-nightly.48.76ba1d8: translates offline and everything it uses exists (106 classes). But 183 features it uses are empty placeholders, so large parts probably do nothing. The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.1-nightly.49.fe18dc4: translates offline and everything it uses exists (106 classes). But 183 features it uses are empty placeholders, so large parts probably do nothing. The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "Feature NBT Deadlock Be Gone",
@@ -22429,9 +22429,9 @@
    "version": "0.0.0-legacy",
    "mc": "b1.7.3",
    "source": "probe",
-   "date": "2026-12-21",
+   "date": "2026-12-22",
    "status": "loads",
-   "notes": "Automated check 0.6.0-nightly.48.76ba1d8: translates offline and everything it uses exists (4 classes). 8 minor feature(s) it uses are empty placeholders. The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.1-nightly.49.fe18dc4: translates offline and everything it uses exists (4 classes). 8 minor feature(s) it uses are empty placeholders. The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "Floral Enchantment",
@@ -38002,9 +38002,9 @@
    "version": "0.0.0-legacy",
    "mc": "b1.7.3",
    "source": "probe",
-   "date": "2026-12-21",
+   "date": "2026-12-22",
    "status": "loads",
-   "notes": "Automated check 0.6.0-nightly.48.76ba1d8: translates offline and everything it uses exists (1 classes). But 71 features it uses are empty placeholders, so large parts probably do nothing. The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.1-nightly.49.fe18dc4: translates offline and everything it uses exists (1 classes). But 71 features it uses are empty placeholders, so large parts probably do nothing. The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "Mod Tweaker",
@@ -41758,9 +41758,9 @@
    "version": "0.0.0-legacy",
    "mc": "b1.7.3",
    "source": "probe",
-   "date": "2026-12-21",
+   "date": "2026-12-22",
    "status": "loads",
-   "notes": "Automated check 0.6.0-nightly.48.76ba1d8: translates offline and everything it uses exists (12 classes). But 12 features it uses are empty placeholders, so large parts probably do nothing. The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.1-nightly.49.fe18dc4: translates offline and everything it uses exists (12 classes). But 12 features it uses are empty placeholders, so large parts probably do nothing. The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "Never Enough Candy",
