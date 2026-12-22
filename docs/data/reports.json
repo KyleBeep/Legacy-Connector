@@ -3261,15 +3261,14 @@
    "mod": "Tinkers' Construct",
    "reported_as": "Tinkers' Construct (1.12.2) UI elements",
    "mc": "1.12.2",
-   "status": "partial",
+   "status": "works",
    "basis": "label",
    "details": "What I am mostly reporting in this is GUI element issues. Block GUIs have the inventory slots, player included, off-center. This causes the inventory to overlap, for example, the buttons for the Tool Station. Blocks effected: >Tool Station >Stencil Table >Smeltery Controller >Part Builder >Part Chest >Pattern Chest >Crafting Station >Tool Forge >Anything else I missed you get the idea <img width=…",
    "lc": "",
    "neoforge": "21.1.265",
    "link": "https://www.curseforge.com/minecraft/mc-mods/tinkers-construct/files/2902483",
-   "date": "2026-12-21",
-   "open": true,
-   "awaiting_retest": true
+   "date": "2026-12-22",
+   "open": false
   },
   {
    "issue": 709,
