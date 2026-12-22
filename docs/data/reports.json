@@ -3277,30 +3277,28 @@
    "mod": "Drinkcraft",
    "reported_as": "Drinkcraft 1.0 (1.7.10)",
    "mc": "1.7.10",
-   "status": "partial",
+   "status": "works",
    "basis": "label",
    "details": "it loads but no items are registered they are ment to be on the food tab but are not, the mod was made with mcreator and knowing mcreator during the 1.7.10 era it likly uses item.ItemRegistry.addobject(int,string,object) to register items food tab 1.7.10 <img width=\"1920\" height=\"1080\" alt=\"2026-12-21_20 55 42\" src=\"https://github.com/user-attachments/assets/2b022b1d-f6a3-461b-9a00-bb5192c02816\" …",
    "lc": "",
    "neoforge": "21.1.268",
    "link": "https://www.curseforge.com/minecraft/mc-mods/drinkcraft-mod/files/2229065\n\n[DrinkCraft Mod v1.0.zip](https://github.com/user-attachments/files/36675425/DrinkCraft.Mod.v1.0.zip)",
-   "date": "2026-12-21",
-   "open": true,
-   "awaiting_retest": true
+   "date": "2026-12-22",
+   "open": true
   },
   {
    "issue": 710,
    "mod": "MinecraftDonaldsMod",
    "reported_as": "MinecraftDonaldsMod 6.0 (1.7.10)",
    "mc": "1.7.10",
-   "status": "partial",
+   "status": "works",
    "basis": "label",
    "details": "it loads and shows in mod menu and does not show any errors in logs yet no items are registered just like https://github.com/KyleBeep/Legacy-Connector/issues/709 is also a mcreator mod",
    "lc": "",
    "neoforge": "21.1.268",
    "link": "https://www.minecraftforum.net/forums/mapping-and-modding-java-edition/minecraft-mods/2307602-1-7-10-minecraftdonalds-mod-v6-0-retired-hd\n\n[MinecraftDonaldsMod.zip](https://github.com/user-attachments/files/36675916/MinecraftDonaldsMod.zip)",
-   "date": "2026-12-21",
-   "open": true,
-   "awaiting_retest": true
+   "date": "2026-12-22",
+   "open": true
   },
   {
    "issue": 711,
@@ -3337,15 +3335,14 @@
    "mod": "BaymaxMod",
    "reported_as": "BaymaxMod (1.7.10)",
    "mc": "1.7.10",
-   "status": "partial",
+   "status": "works",
    "basis": "label",
    "details": "again no items just like https://github.com/KyleBeep/Legacy-Connector/issues/710 and https://github.com/KyleBeep/Legacy-Connector/issues/709 blocks from mcreator mods seem to register and mobs but not items <img width=\"854\" height=\"480\" alt=\"2026-12-21_21 41 18\" src=\"https://github.com/user-attachments/assets/be1ab1ac-83ea-44e4-b7fa-7a8cdf9ee412\" /> <img width=\"854\" height=\"480\" alt=\"2026-12-21_2…",
    "lc": "",
    "neoforge": "21.1.268",
    "link": "https://web.archive.org/web/20150202233226/http://mcreator.pylo.si:80/sites/default/files/modifications/Baymax%20Mod%201.7.10.jar\n\n[Baymax Mod 1.7.10.zip](https://github.com/user-attachments/files/36677957/Baymax.Mod.1.7.10.zip)",
-   "date": "2026-12-21",
-   "open": true,
-   "awaiting_retest": true
+   "date": "2026-12-22",
+   "open": true
   },
   {
    "issue": 714,
