@@ -398,8 +398,7 @@
    "neoforge": "0.3.18",
    "link": "https://www.curseforge.com/minecraft/mc-mods/fiskheroes",
    "date": "2026-12-11",
-   "open": true,
-   "awaiting_retest": true
+   "open": true
   },
   {
    "issue": 152,
@@ -3196,8 +3195,7 @@
    "neoforge": "21.1.268",
    "link": "https://www.planetminecraft.com/mod/mrcrayfish-furniture-mod-1-8-9/",
    "date": "2026-12-21",
-   "open": true,
-   "awaiting_retest": true
+   "open": true
   },
   {
    "issue": 704,
@@ -3240,8 +3238,7 @@
    "neoforge": "21.1.268",
    "link": "https://www.curseforge.com/minecraft/mc-mods/paint-this/files/2323745",
    "date": "2026-12-21",
-   "open": true,
-   "awaiting_retest": true
+   "open": true
   },
   {
    "issue": 707,
@@ -3255,8 +3252,7 @@
    "neoforge": "21.1.268",
    "link": "https://www.planetminecraft.com/mod/147-subway-restaurant-mod-v05/",
    "date": "2026-12-21",
-   "open": true,
-   "awaiting_retest": true
+   "open": true
   },
   {
    "issue": 708,
@@ -3360,8 +3356,7 @@
    "neoforge": "21.1.268",
    "link": "https://legacy.curseforge.com/minecraft/mc-mods/glasscraft/files/2354170\n\n[Glasscraftmod v1.01 - MC1.10.2 Forge.zip](https://github.com/user-attachments/files/36678732/Glasscraftmod.v1.01.-.MC1.10.2.Forge.zip)",
    "date": "2026-12-21",
-   "open": true,
-   "awaiting_retest": true
+   "open": true
   },
   {
    "issue": 716,
@@ -3389,8 +3384,7 @@
    "neoforge": "21.1.268",
    "link": "https://www.curseforge.com/minecraft/mc-mods/so-many-enchantments/files/9950253",
    "date": "2026-12-22",
-   "open": true,
-   "awaiting_retest": true
+   "open": true
   }
  ]
 }
