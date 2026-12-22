@@ -72729,6 +72729,3201 @@
    "date": "2026-12-22",
    "status": "loads",
    "notes": "Automated check 0.6.2-nightly.654.8e72a72: translates offline and everything it uses exists (4 classes). For 1.0 this is weak evidence: the layer for it still fills many game members with empty placeholders, so a jar can link and do nothing. The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "6 Stairs",
+   "version": "1-mcmeta-4-26_1.13-1.20.4+mod",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "[SBM] Growmeal",
+   "version": "1.0.2",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (2 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "abc: recraftables",
+   "version": "3",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Additional Banners",
+   "version": "3.0.5",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (4 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Adrenaline Rush : Second Chance",
+   "version": "1.6",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "All Stone To Tools",
+   "version": "2.0.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "AnvilRepair",
+   "version": "1.0.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Auto keepInventory",
+   "version": "1.2",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "auto lucky block",
+   "version": "3.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Auto Torch",
+   "version": "1.12.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "fails",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: needs Minecraft or Forge features the layer does not have yet: com.mojang.brigadier.context.CommandContext.getNodes, net.minecraft.client.Camera.func_178806_a, net.minecraft.client.multiplayer.MultiPlayerGameMode.func_187099_a, net.minecraft.server.level.ServerLevel.func_195584_a, net.minecraft.world.level.block.state.BlockState.func_185896_q. 5 of them sit on the load path and stop the mod from loading: com.mojang.brigadier.context.CommandContext.getNodes()Ljava.util.Map; (in AutoTorchClientCommands), net.minecraft.client.Camera.func_178806_a(Lnet.minecraft.world.entity.Entity;D)Lnet.minecraft.world.phys.Vec3; (in AutoTorchForgeClient), net.minecraft.client.multiplayer.MultiPlayerGameMode.func_187099_a(Lnet.minecraft.client.player.LocalPlayer;Lnet.minecraft.client.multiplayer.ClientLevel;Lnet.minecraft.core.BlockPos;Lnet.minecraft.core.Direction;Lnet.minecraft.world.phys.Vec3;Lnet.minecraft.world.InteractionHand;)Lnet.minecraft.world.InteractionResult; (in NearbyAutoTorch), net.minecraft.server.level.ServerLevel.func_195584_a(Lnet.minecraft.world.level.block.state.BlockState;Lnet.minecraft.core.BlockPos;)Z (in UnderwaterLightingPass), net.minecraft.world.level.block.state.BlockState.func_185896_q()Z (in SlimeSpawnRules)."
+  },
+  {
+   "name": "Bacterium Forge mod",
+   "version": "1.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: starts: its 1 unresolved reference(s) sit only in code that nothing runs at startup (optional integrations that are off: optional integrations; the layer's stand-ins throw only if that code is used). The game was not started: this is a structural verdict, not a play test."
+  },
+  {
+   "name": "Bad Mobs",
+   "version": "2.0.19",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (3 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Balkon's WeaponMod: Legacy",
+   "version": "1.26.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "fails",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: needs Minecraft or Forge features the layer does not have yet: net.minecraft.nbt.ListTag.func_197649_b, net.minecraft.world.effect.MobEffect.func_76398_f, net.minecraft.world.entity.Entity.func_174822_a, net.minecraft.world.entity.Entity.func_70011_f, net.minecraft.world.entity.EntityType$Builder.customSpawning (+24 more). 4 of them sit on the load path and stop the mod from loading: net.minecraft.world.entity.EntityType$Builder.customSpawning(Ljava.util.function.Function;Z)Lnet.minecraft.world.entity.EntityType$Builder; (in BalkonsWeaponMod), net.minecraft.world.entity.vehicle.Boat.<init>(Lnet.minecraft.world.level.Level;)V (in EntityCannon), net.minecraft.world.level.Explosion.<init>(Lnet.minecraft.world.level.Level;Lnet.minecraft.world.entity.Entity;DDDFZZ)V (in AdvancedExplosion), net.neoforged.fml.loading.moddiscovery.AbstractJarFileLocator (in WMJarFileLocator)."
+  },
+  {
+   "name": "Battle Royale",
+   "version": "4",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Bedrock to Obsidian",
+   "version": "2.1",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Beet - Sugar",
+   "version": "1.0-beta.AI",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Better Crafting Recipes ( whwdzg's Recipe)",
+   "version": "1.9.2.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Better dispenser crafting recipe",
+   "version": "1.13",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Better Mob Drop",
+   "version": "1.2.5.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Better Mob Drop(No Advancements Version)",
+   "version": "1.2.4.0-NAV",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Better Ore Smelting",
+   "version": "1.1",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Better Sprinting",
+   "version": "3.0.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "fails",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: needs Minecraft or Forge features the layer does not have yet: net.minecraft.client.Options$Options, net.minecraft.client.gui.screens.options.controls.KeyBindsList$CategoryEntry.name, net.minecraft.client.gui.screens.options.controls.KeyBindsList.field_195087_v, net.minecraft.client.player.Input.func_78898_a, net.minecraft.locale.Language.getElement (+2 more)."
+  },
+  {
+   "name": "Biomes O' Plenty",
+   "version": "",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "fails",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: needs Minecraft or Forge features the layer does not have yet: net.minecraft.client.renderer.BiomeColors.func_180286_a, net.minecraft.client.renderer.BiomeColors.func_180287_b, net.minecraft.client.renderer.entity.ThrownItemRenderer.<init>, net.minecraft.client.renderer.entity.model.IMultipassModel, net.minecraft.world.biome.BiomeCache (+1098 more). 1049 of them sit on the load path and stop the mod from loading: biomesoplenty.common.biome.end.EndPlainsBiome.field_201913_h:Lorg.kylepitcock.legacyconnector.v1_17_1.world.FeatureDecorator1171; (in EndPlainsBiome), biomesoplenty.common.biome.end.EndPlainsBiome.field_201917_l:Lorg.kylepitcock.legacyconnector.v1_17_1.world.FeatureDecorator1171; (in EndPlainsBiome), biomesoplenty.common.biome.end.EndPlainsBiome.field_203955_aj:Lorg.kylepitcock.legacyconnector.v1_16_5.migrate.SurfaceBuilder1165; (in EndPlainsBiome), biomesoplenty.common.biome.end.EndPlainsBiome.field_205410_at:Lorg.kylepitcock.legacyconnector.v1_16_5.migrate.SurfaceBuilderConfig1165; (in EndPlainsBiome), biomesoplenty.common.biome.overworld.AlpsBiome.field_201882_B:Lorg.kylepitcock.legacyconnector.v1_17_1.world.FeatureDecorator1171; (in AlpsBiome)."
+  },
+  {
+   "name": "Blaze Rod Recipe",
+   "version": "1.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Block Minestrator Notification",
+   "version": "2.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (7 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Bottle o' Enchanting Recipe",
+   "version": "1.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Bouncing Balls",
+   "version": "5.0.1",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (16 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Brain Over Brawn",
+   "version": "0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Caelus",
+   "version": "1.13.2-0.5",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "native",
+   "notes": "Use the native 1.21.1 version: a NeoForge 1.21.1 build of this mod exists, so the 1.13.2 jar should not be loaded. The layer skips the 1.13.2 library jar when the native build is installed."
+  },
+  {
+   "name": "Cake Chomps",
+   "version": "1.13.2-2.0-pre1",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "CalcMod",
+   "version": "1.3.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "fails",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: needs Minecraft or Forge features the layer does not have yet: net.minecraft.world.item.crafting.RecipeManager.func_199511_c."
+  },
+  {
+   "name": "Chance Globe",
+   "version": "v1.2.1",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "fails",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: needs code from another mod or API that is not available or does not match: net.neoforged.neoforge.client.ClientHooks.handleCameraTransforms."
+  },
+  {
+   "name": "Cheap Arrows",
+   "version": "1.13-1.19",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Cheaper Golden Apple",
+   "version": "1.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Cheaper Golden Apple Recipe",
+   "version": "1-Cheaper_Golden_Apple_Recipe",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Chronos Backups",
+   "version": "1.2.1",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "fails",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: needs Minecraft or Forge features the layer does not have yet: net.minecraft.server.MinecraftServer.func_71267_a, net.minecraft.server.level.ServerLevel.func_72860_G, com.google.gson.stream.JsonWriter.value. 3 of them sit on the load path and stop the mod from loading: com.google.gson.stream.JsonWriter.value(F)Lcom.google.gson.stream.JsonWriter; (in GsonGenerator), net.minecraft.server.MinecraftServer.func_71267_a(Z)V (in ForgeBackupWorldController), net.minecraft.server.level.ServerLevel.func_72860_G()Lorg.kylepitcock.legacyconnector.v1_15_2.migrate.LegacyLevelStorage1152; (in ForgeServerEnvironment)."
+  },
+  {
+   "name": "clover",
+   "version": "2024.0128.1",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Cobbled Dirt",
+   "version": "1",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Cobweb Recipe",
+   "version": "1.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "CoffeeG's Wall Climbing",
+   "version": "2.2.1",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Colytra",
+   "version": "1.13.2-2.0-beta2",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: starts: its 2 unresolved reference(s) sit only in code that nothing runs at startup (optional integrations that are off: optional integrations; the layer's stand-ins throw only if that code is used). The game was not started: this is a structural verdict, not a play test."
+  },
+  {
+   "name": "Combustive Fishing",
+   "version": "1.13.2-2.0-beta1",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "fails",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: needs Minecraft or Forge features the layer does not have yet: net.minecraft.client.renderer.entity.MobRenderer.setupRotations, net.minecraft.entity.passive.IAnimal, net.minecraft.world.entity.EntityType.func_208049_a, net.minecraft.world.entity.SpawnPlacements.func_209346_a, net.minecraft.world.entity.animal.Ocelot.func_70912_b (+26 more)."
+  },
+  {
+   "name": "Comforts",
+   "version": "1.13.2-2.0-beta2",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "fails",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: needs Minecraft or Forge features the layer does not have yet: net.minecraft.server.level.ServerLevel.func_73056_e, net.minecraft.world.entity.player.Player$BedSleepingProblem.OK, net.minecraft.world.entity.player.Player.field_71081_bT, net.minecraft.world.entity.player.Player.field_71082_cx, net.minecraft.world.entity.player.Player.func_180469_a (+4 more)."
+  },
+  {
+   "name": "Command Block Crafting",
+   "version": "1.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Cook Big Things Now",
+   "version": "1.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Coords",
+   "version": "1.2.2",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Corail Tombstone",
+   "version": "3.5.2",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "fails",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: needs Minecraft or Forge features the layer does not have yet: com.mojang.blaze3d.platform.GlStateManager.fogMode, net.minecraft.client.model.SkullModel.render, net.minecraft.commands.CommandFunction$Entry, net.minecraft.core.BlockPos.func_177954_c, net.minecraft.core.BlockPos.func_185332_f (+61 more). 27 of them sit on the load path and stop the mod from loading: net.minecraft.core.BlockPos.func_177954_c(DDD)D (in SpawnHelper), net.minecraft.network.protocol.game.ClientboundRespawnPacket.<init>(Lorg.kylepitcock.legacyconnector.v1_15_2.migrate.LegacyDimensionType1152;Lnet.minecraft.world.Difficulty;Lorg.kylepitcock.legacyconnector.v1_15_2.migrate.LegacyLevelType1152;Lnet.minecraft.world.level.GameType;)V (in TeleportUtils), net.minecraft.server.level.ServerLevel.field_175740_d:Lnet.minecraft.world.entity.ai.village.VillageSiege; (in CommandTBSiege), net.minecraft.server.level.ServerLevel.findNearestMapFeature(Ljava.lang.String;Lnet.minecraft.core.BlockPos;IZ)Lnet.minecraft.core.BlockPos; (in Helper), net.minecraft.server.level.ServerLevel.func_72860_G()Lorg.kylepitcock.legacyconnector.v1_15_2.migrate.LegacyLevelStorage1152; (in CommandTBRecovery). Dead code (func_152344_a, PlayerDropsEvent): held only by private methods that nothing in the jar calls (no call, method handle, lambda or name in a string); the rating does not count on it."
+  },
+  {
+   "name": "Coral Revitalization",
+   "version": "1",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Cosmetic Beds",
+   "version": "1.13.2-2.0-beta2",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: starts: its 1 unresolved reference(s) sit only in code that nothing runs at startup (optional integrations that are off: optional integrations; the layer's stand-ins throw only if that code is used). The game was not started: this is a structural verdict, not a play test."
+  },
+  {
+   "name": "Craftable Bedrock",
+   "version": "1.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Craftable Elytra",
+   "version": "1.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Craftable Enchanted Golden Apple",
+   "version": "1.1",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Craftable Horse Armor",
+   "version": "1.1",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "craftable horse items",
+   "version": "1",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Craftable Mushrooms",
+   "version": "1",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Craftable Name Tag",
+   "version": "2.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Craftable Saddles",
+   "version": "1.1",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "craftable totem of undying",
+   "version": "1",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Craftable Trident",
+   "version": "1.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Crafting+",
+   "version": "26.2",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Creatures Love Beacons",
+   "version": "1.13.2-2.0-beta1",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: starts: its 2 unresolved reference(s) sit only in code that nothing runs at startup (optional integrations that are off: optional integrations; the layer's stand-ins throw only if that code is used). The game was not started: this is a structural verdict, not a play test."
+  },
+  {
+   "name": "Creeper Confetti",
+   "version": "2.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "fails",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: needs Minecraft or Forge features the layer does not have yet: net.minecraft.client.particle.FireworkParticles$Starter.<init>, net.minecraft.world.level.Explosion.<init>."
+  },
+  {
+   "name": "CrNOBr",
+   "version": "0.0.2",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (2 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "CTD Core",
+   "version": "2.0.3",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: starts: its 2 unresolved reference(s) sit only in code that nothing runs at startup (optional integrations that are off: optional integrations; the layer's stand-ins throw only if that code is used). The game was not started: this is a structural verdict, not a play test. Dead code (CTDFluid): held only by private methods that nothing in the jar calls (no call, method handle, lambda or name in a string); the rating does not count on it."
+  },
+  {
+   "name": "ctLib",
+   "version": "0.1.13",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: starts: its 1 unresolved reference(s) sit only in code that nothing runs at startup (optional integrations that are off: optional integrations; the layer's stand-ins throw only if that code is used). The game was not started: this is a structural verdict, not a play test."
+  },
+  {
+   "name": "Curio of Undying",
+   "version": "1.13.2-1.1",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (3 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Curios API",
+   "version": "1.13.2-0.12",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "native",
+   "notes": "Use the native 1.21.1 version: a NeoForge 1.21.1 build of this mod exists, so the 1.13.2 jar should not be loaded. The layer skips the 1.13.2 library jar when the native build is installed."
+  },
+  {
+   "name": "Curious Elytra",
+   "version": "1.13.2-0.4",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: starts: its 1 unresolved reference(s) sit only in code that nothing runs at startup (optional integrations that are off: optional integrations; the layer's stand-ins throw only if that code is used). The game was not started: this is a structural verdict, not a play test."
+  },
+  {
+   "name": "Curious Shulker Boxes",
+   "version": "1.13.2-0.4",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: starts: its 3 unresolved reference(s) sit only in code that nothing runs at startup (optional integrations that are off: optional integrations; the layer's stand-ins throw only if that code is used). The game was not started: this is a structural verdict, not a play test."
+  },
+  {
+   "name": "Cushion Backport",
+   "version": "1.0.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: starts: its 4 unresolved reference(s) sit only in code that nothing runs at startup (optional integrations that are off: optional integrations; the layer's stand-ins throw only if that code is used). The game was not started: this is a structural verdict, not a play test."
+  },
+  {
+   "name": "Deadline",
+   "version": "6",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Default Configurations",
+   "version": "1.0.3",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "native",
+   "notes": "Use the native 1.21.1 version: a NeoForge 1.21.1 build of this mod exists, so the 1.13.2 jar should not be loaded. The layer skips the 1.13.2 library jar when the native build is installed."
+  },
+  {
+   "name": "Delete items after death",
+   "version": "1",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Dirt Tools and Armor",
+   "version": "24.07.19",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (11 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Disable Ores Smelting",
+   "version": "1.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Disable TNT",
+   "version": "1.0.0-old",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Dolphins dont die of drowning",
+   "version": "1.0.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "DONTUSECOMMAND",
+   "version": "1.0.1",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (3 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Dot Coldown",
+   "version": "1-V1.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Double Jump",
+   "version": "2.7",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "dragon egg craft",
+   "version": "2",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Drop Head",
+   "version": "1.1.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Dye Tweaks",
+   "version": "1",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "e4mc Retro",
+   "version": "1.0.2",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "fails",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: needs code from another mod or API that is not available or does not match: dev.xhyrom.e4mc.shadow.io.netty.internal.tcnative.AsyncSSLPrivateKeyMethod, dev.xhyrom.e4mc.shadow.io.netty.internal.tcnative.AsyncTask, dev.xhyrom.e4mc.shadow.io.netty.internal.tcnative.Buffer, dev.xhyrom.e4mc.shadow.io.netty.internal.tcnative.CertificateCallback, dev.xhyrom.e4mc.shadow.io.netty.internal.tcnative.CertificateCompressionAlgo (+10 more). 8 of them sit on the load path and stop the mod from loading: dev.xhyrom.e4mc.shadow.io.netty.internal.tcnative.AsyncTask (in ReferenceCountedOpenSslEngine$AsyncTaskDecorator), dev.xhyrom.e4mc.shadow.io.netty.internal.tcnative.Buffer (in OpenSsl), dev.xhyrom.e4mc.shadow.io.netty.internal.tcnative.CertificateVerifier (in OpenSslCertificateException), dev.xhyrom.e4mc.shadow.io.netty.internal.tcnative.Library (in OpenSsl), dev.xhyrom.e4mc.shadow.io.netty.internal.tcnative.ResultCallback (in ReferenceCountedOpenSslContext$AsyncPrivateKeyMethod$ResultCallbackListener)."
+  },
+  {
+   "name": "Early Game Shulker",
+   "version": "1.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Easter Rabbits",
+   "version": "v1.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Easyflint",
+   "version": "1.0.04",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "EasyСraft+",
+   "version": "1.0.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Elytra Crafting Recipe",
+   "version": "1.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Elytra Flight Toggle",
+   "version": "1.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (2 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "EmbellishCraft",
+   "version": "1.13.2-0.0.1",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "fails",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: needs Minecraft or Forge features the layer does not have yet: net.minecraft.world.gen.IChunkGenerator, net.minecraft.world.level.levelgen.feature.ConfiguredFeature.<init>, net.minecraft.world.level.levelgen.feature.configurations.OreConfiguration.field_202441_a, net.minecraft.world.level.levelgen.placement.nether.CountRangeDecorator. 1 of them sit on the load path and stop the mod from loading: net.minecraft.world.level.levelgen.feature.ConfiguredFeature.<init>(Lnet.minecraft.world.level.levelgen.feature.Feature;Lnet.minecraft.world.level.levelgen.feature.configurations.FeatureConfiguration;Lorg.kylepitcock.legacyconnector.v1_17_1.world.FeatureDecorator1171;Lorg.kylepitcock.legacyconnector.v1_17_1.world.DecoratorConfiguration1171;)V (in DimensionCompositeFeature)."
+  },
+  {
+   "name": "Enchantd Golden Apple Recipe",
+   "version": "1.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Enchantment Descriptions",
+   "version": "1.2.7",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Ender Pearl Recipe",
+   "version": "1.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Essentials",
+   "version": "1.13.2-2.0.2",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "fails",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: needs Minecraft or Forge features the layer does not have yet: net.minecraft.client.renderer.texture.TextureAtlas.getTexture, net.minecraft.world.Container.getDisplayName, net.minecraft.world.entity.player.Player.func_71007_a, net.minecraft.world.inventory.ContainerListener.func_175173_a, net.minecraft.world.inventory.HopperMenu.<init> (+15 more)."
+  },
+  {
+   "name": "Even Harder Eye Of Ender",
+   "version": "1.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Extra Recipe",
+   "version": "4.0.1-4",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Fair Fishing Loot",
+   "version": "1",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Flower Tweaks",
+   "version": "1",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "FokusAPI",
+   "version": "2.5",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "ForeverLoveSword Mod",
+   "version": "1.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (4 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Friendly Fire",
+   "version": "2.0.2",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: starts: its 1 unresolved reference(s) sit only in code that nothing runs at startup (optional integrations that are off: optional integrations; the layer's stand-ins throw only if that code is used). The game was not started: this is a structural verdict, not a play test."
+  },
+  {
+   "name": "Futurepack",
+   "version": "27.0.3",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "fails",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: needs Minecraft or Forge features the layer does not have yet: com.mojang.blaze3d.platform.GLX.useVbo, com.mojang.blaze3d.vertex.VertexFormatElement$Usage.postDraw, com.mojang.blaze3d.vertex.VertexFormatElement$Usage.preDraw, net.minecraft.advancements.Criterion.<init>, net.minecraft.block.BlockEmptyDrops (+308 more). 90 of them sit on the load path and stop the mod from loading: futurepack.common.entity.EntityMiner.field_70178_ae:Z (in EntityMiner), futurepack.common.gui.inventory.GuiMonocart$ContainerMonocart.slots:Ljava.util.List; (in GuiMonocart$ContainerMonocart), futurepack.world.dimensions.biomes.BiomeBase.field_201883_C:Lorg.kylepitcock.legacyconnector.v1_17_1.world.FeatureDecorator1171; (in BiomeBase), futurepack.world.dimensions.biomes.BiomeBase.field_201885_E:Lorg.kylepitcock.legacyconnector.v1_17_1.world.FeatureDecorator1171; (in BiomeBase), futurepack.world.dimensions.biomes.BiomeBase.field_201911_f:Lorg.kylepitcock.legacyconnector.v1_17_1.world.FeatureDecorator1171; (in BiomeBase)."
+  },
+  {
+   "name": "GemsPlusPlus",
+   "version": "1.2",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "fails",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: needs Minecraft or Forge features the layer does not have yet: net.minecraft.world.gen.IChunkGenerator, net.minecraft.world.level.block.NetherPortalBlock$PortalShape, net.minecraft.world.level.levelgen.feature.ConfiguredFeature.<init>, net.minecraft.world.level.levelgen.feature.configurations.OreConfiguration.field_202441_a, net.minecraft.world.level.levelgen.placement.nether.CountRangeDecorator. 1 of them sit on the load path and stop the mod from loading: net.minecraft.world.level.levelgen.feature.ConfiguredFeature.<init>(Lnet.minecraft.world.level.levelgen.feature.Feature;Lnet.minecraft.world.level.levelgen.feature.configurations.FeatureConfiguration;Lorg.kylepitcock.legacyconnector.v1_17_1.world.FeatureDecorator1171;Lorg.kylepitcock.legacyconnector.v1_17_1.world.DecoratorConfiguration1171;)V (in OreGeneration)."
+  },
+  {
+   "name": "Ghast Tear Recipe",
+   "version": "1.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Ghast Tweaks",
+   "version": "1",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Global Block Hardness",
+   "version": "1.16.5-1.0.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "fails",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: needs code from another mod or API that is not available or does not match: net.neoforged.fml.ModLoadingContext.registerConfig. 1 of them sit on the load path and stop the mod from loading: net.neoforged.fml.ModLoadingContext.registerConfig(Lnet.neoforged.fml.config.ModConfig$Type;Lnet.neoforged.neoforge.common.ModConfigSpec;)V (in ModConfig)."
+  },
+  {
+   "name": "Global XP",
+   "version": "v1.4.3",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "fails",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: needs Minecraft or Forge features the layer does not have yet: net.minecraft.world.level.storage.LevelData.func_202836_i, net.neoforged.neoforge.client.ClientHooks.handleCameraTransforms, bl4ckscor3.mod.globalxp.renderer.TileEntityXPBlockRenderer.blockEntityRenderDispatcher, bl4ckscor3.mod.globalxp.renderer.TileEntityXPBlockRenderer.renderNameTag."
+  },
+  {
+   "name": "Glowing Players",
+   "version": "1.0.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Glowstone Dust Recipe",
+   "version": "1.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Glowstone Recipe",
+   "version": "1.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Glue Arrows",
+   "version": "1-V1.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Gold Nugget Recycling",
+   "version": "1.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Gravel Recipe",
+   "version": "1.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Gravel Tweaks",
+   "version": "1",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Guess The Block Minigame",
+   "version": "2.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Gunpowder Crafting",
+   "version": "1.21.7.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (0 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Hammer Lib",
+   "version": "2.1.2.1",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "fails",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: needs Minecraft or Forge features the layer does not have yet: com.mojang.blaze3d.platform.GLX.field_148824_g, com.mojang.blaze3d.platform.GlStateManager.func_179086_m, com.mojang.blaze3d.platform.NativeImage.upload, com.mojang.blaze3d.platform.TextureUtil.func_110991_a, com.mojang.blaze3d.platform.TextureUtil.func_180600_a (+51 more). 2 of them sit on the load path and stop the mod from loading: net.minecraft.world.level.Level.func_175661_b(Ljava.lang.Class;Ljava.util.function.Predicate;)Ljava.util.List; (in HCNet), net.neoforged.neoforgespi.language.ModFileScanData.getAnnotations()Ljava.util.List; (in ProxySetup). Dead code (newInstance): held only by private methods that nothing in the jar calls (no call, method handle, lambda or name in a string); the rating does not count on it."
+  },
+  {
+   "name": "Harder eye of ender",
+   "version": "1.5",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Heart of the sea recipe",
+   "version": "1.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Highway",
+   "version": "1.1-fix",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Horse Armor Craft",
+   "version": "1-v2.88.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "ID System",
+   "version": "4",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Improvable Skills 3",
+   "version": "3.70r",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "fails",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: needs Minecraft or Forge features the layer does not have yet: com.mojang.blaze3d.platform.NativeImage.upload, com.mojang.blaze3d.platform.TextureUtil.func_180600_a, net.minecraft.client.gui.screens.inventory.EnchantmentNames.getRandomName, net.minecraft.client.model.BookModel.render, net.minecraft.client.player.LocalPlayer.getEntityData (+31 more). 5 of them sit on the load path and stop the mod from loading: net.minecraft.world.entity.player.Player.func_70091_d(Lnet.minecraft.world.entity.MoverType;DDD)V (in SkillLadderKing), net.minecraft.world.inventory.AnvilMenu.<init>(Lnet.minecraft.world.entity.player.Inventory;Lnet.minecraft.world.level.Level;Lnet.minecraft.core.BlockPos;Lnet.minecraft.world.entity.player.Player;)V (in ContainerSkilledAnvil), net.minecraft.world.inventory.AnvilMenu.<init>(Lnet.minecraft.world.entity.player.Inventory;Lnet.minecraft.world.level.Level;Lnet.minecraft.world.entity.player.Player;)V (in ContainerSkilledAnvil), net.minecraft.world.inventory.CraftingMenu.<init>(Lnet.minecraft.world.entity.player.Inventory;Lnet.minecraft.world.level.Level;Lnet.minecraft.core.BlockPos;)V (in GuiCrafter), net.minecraft.world.inventory.EnchantmentMenu.<init>(Lnet.minecraft.world.entity.player.Inventory;Lnet.minecraft.world.level.Level;Lnet.minecraft.core.BlockPos;)V (in ContainerPortableEnchantment)."
+  },
+  {
+   "name": "Industrial Foregoing",
+   "version": "",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "fails",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: needs Minecraft or Forge features the layer does not have yet: net.minecraft.client.model.EntityModel.func_178686_a, net.minecraft.client.renderer.texture.TextureAtlas.getTexture, net.minecraft.client.resources.model.UnbakedModel.bake, net.minecraft.core.BlockPos.func_177954_c, net.minecraft.core.BlockPos.func_185332_f (+20 more). 2 of them sit on the load path and stop the mod from loading: net.minecraft.client.resources.model.UnbakedModel.bake(Ljava.util.function.Function;Ljava.util.function.Function;Lorg.kylepitcock.legacyconnector.v1_14_4.client.model.IModelState1144;ZLcom.mojang.blaze3d.vertex.VertexFormat;)Lnet.minecraft.client.resources.model.BakedModel; (in IFClientEvents), net.neoforged.neoforge.fluids.FluidTank (in FluidConveyorTESR)."
+  },
+  {
+   "name": "Infinity & Mending Book",
+   "version": "1.13-1.20.6",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Infinity mending",
+   "version": "1",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Invis item frame",
+   "version": "1",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Invisible Lights",
+   "version": "1.1.2",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "fails",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: needs code from another mod or API that is not available or does not match: net.neoforged.neoforge.client.event.RenderHighlightEvent.getPlayer, com.troblecodings.invisiblelights.blocks.BlockCustomLight.func_196259_b."
+  },
+  {
+   "name": "Iron Apples",
+   "version": "2.0.1.1",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (12 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Iron block Elevator",
+   "version": "1-v1.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Iron Nugget Recycling",
+   "version": "1.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Ironfish",
+   "version": "1-mcmeta-4-41_1.13-1.20.5",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Just Redstone Waterlog",
+   "version": "1.1.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (5 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Leaves Tweaks",
+   "version": "1",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Legendary Item",
+   "version": "24.10.09",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (8 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "LenientCreepers",
+   "version": "v1.0.1",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (2 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Let Your Friend Eating!",
+   "version": "1.1.3",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "fails",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: needs Minecraft or Forge features the layer does not have yet: net.minecraft.item.ItemAppleGold, net.minecraft.server.level.ServerLevel.func_212409_a, net.minecraft.server.level.ServerLevel.func_212411_a. 2 of them sit on the load path and stop the mod from loading: net.minecraft.server.level.ServerLevel.func_212409_a(Lorg.kylepitcock.legacyconnector.v1_15_2.migrate.LegacyDimensionType1152;Ljava.lang.String;Lnet.minecraft.world.level.saveddata.SavedData;)V (in FeedStatsSavedData), net.minecraft.server.level.ServerLevel.func_212411_a(Lorg.kylepitcock.legacyconnector.v1_15_2.migrate.LegacyDimensionType1152;Ljava.util.function.Function;Ljava.lang.String;)Lnet.minecraft.world.level.saveddata.SavedData; (in FeedStatsSavedData)."
+  },
+  {
+   "name": "Limit God Apples",
+   "version": "1.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Literally Nothing",
+   "version": "1.0.6",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Lodeway",
+   "version": "2026b26",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1119 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Loyal Items",
+   "version": "1.0.3",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Magma Cream Recipe",
+   "version": "1.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Master Spawn",
+   "version": "1.0.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Minecraft But It's Impossible to Die",
+   "version": "1.3",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "MineMenu",
+   "version": "1.13.2-1.7.3",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "fails",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: needs Minecraft or Forge features the layer does not have yet: net.minecraft.client.Minecraft.setFocus, net.minecraft.world.inventory.Slot.getBackgroundSprite, dmillerw.menu.gui.menu.GuiPickItem.func_175175_a, dmillerw.menu.gui.menu.list.GuiControlList$CategoryEntry.func_195001_c, dmillerw.menu.gui.menu.list.GuiControlList$KeyEntry.func_195001_c (+1 more)."
+  },
+  {
+   "name": "Missiles",
+   "version": "0.1",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "MMD OreSpawn",
+   "version": "4.1.7.113021",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "fails",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: needs Minecraft or Forge features the layer does not have yet: net.minecraft.client.gui.screens.Screen.drawHoveringText, net.minecraft.server.MinecraftServer.halt, net.minecraft.server.level.ChunkMap.func_72694_a, net.minecraft.server.level.ServerChunkCache.field_73247_e, net.minecraft.server.level.ServerChunkCache.func_186025_d (+61 more). 28 of them sit on the load path and stop the mod from loading: net.minecraft.server.MinecraftServer.halt()V (in WorldgenBenchmark), net.minecraft.server.level.ChunkMap.func_72694_a(Lnet.minecraft.server.level.ServerPlayer;II)Z (in AdminJobs$Job), net.minecraft.server.level.ServerChunkCache.func_186025_d(IIZZ)Lnet.minecraft.world.level.chunk.LevelChunk; (in AdminWorldAccess), net.minecraft.server.level.ServerLevel.func_175661_b(Ljava.lang.Class;Ljava.util.function.Predicate;)Ljava.util.List; (in WorldMaterialWeather), net.minecraft.server.level.ServerLevel.func_175664_x(Lnet.minecraft.core.BlockPos;)Z (in AdminJobs$Job)."
+  },
+  {
+   "name": "Mo' Glowstone",
+   "version": "2.0.1",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (8 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Modern Mixins",
+   "version": "1.0.0+mc1.13.2-forge",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "fails",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: needs Minecraft or Forge features the layer does not have yet: net.minecraft.launchwrapper.IClassNameTransformer, net.minecraft.launchwrapper.IClassTransformer, net.minecraft.launchwrapper.ITweaker, net.minecraft.launchwrapper.Launch, net.minecraft.launchwrapper.LaunchClassLoader (+5 more). 1 of them sit on the load path and stop the mod from loading: net.minecraft.launchwrapper.LaunchClassLoader (in MixinServiceLaunchWrapperBootstrap)."
+  },
+  {
+   "name": "More Anvil Recipes",
+   "version": "1.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "More beets!",
+   "version": "1.0-release",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "More Blocks",
+   "version": "1.21.5.1",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (0 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "More Mining Fatigue",
+   "version": "4",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "MoreVanillaArmor",
+   "version": "1.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (7 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Mushroom Tweaks",
+   "version": "1",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Mystical Garden Cloches",
+   "version": "1.2.1",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Nautilus Shell Recipe",
+   "version": "1.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Need More Structures",
+   "version": "5.1",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Nekorelay",
+   "version": "0.0.24",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (16 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Nether Quartz Recipe",
+   "version": "1.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "New NameTag Recipe",
+   "version": "1.0.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Nie's Improved Recipes",
+   "version": "1.1",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "No Allay",
+   "version": "1.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "No Armadillo",
+   "version": "1.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "No Axolotl",
+   "version": "1.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "No Bat",
+   "version": "1.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "No Bee",
+   "version": "1.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "No Blaze",
+   "version": "1.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "No Bogged",
+   "version": "1.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "No Breeze",
+   "version": "1.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "No Camel",
+   "version": "1.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "No Camel Husk",
+   "version": "1.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "No Cat",
+   "version": "1.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "No Cave Spider",
+   "version": "1.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "No Chicken",
+   "version": "1.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "No Cod",
+   "version": "1.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "No Copper Golem",
+   "version": "1.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "No Coral Decay",
+   "version": "1.0.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "fails",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: needs Minecraft or Forge features the layer does not have yet: net.minecraft.world.level.GameRules$Type.BOOLEAN_VALUE, net.minecraft.world.level.GameRules$ValueDefinition, net.minecraft.world.level.GameRules.func_196231_c. 1 of them sit on the load path and stop the mod from loading: net.minecraft.world.level.GameRules.func_196231_c()Ljava.util.TreeMap; (in NoCoralDecay)."
+  },
+  {
+   "name": "No Cow",
+   "version": "1.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "No Creaking",
+   "version": "1.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "No Creeper",
+   "version": "1.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "No Crop Trample",
+   "version": "1",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "No Dolphin",
+   "version": "1.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "No Donkey",
+   "version": "1.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "No Drowned",
+   "version": "1.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "No Elder Guardian",
+   "version": "1.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "no elytra boosting",
+   "version": "1-V1.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "No Ender Pearl Damage",
+   "version": "2",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "No Enderman",
+   "version": "1.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "No Endermite",
+   "version": "1.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "No Evoker",
+   "version": "1.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "no f3",
+   "version": "4",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "No F3/Debug Screen",
+   "version": "1.0.5",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "No Fox",
+   "version": "1.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "No Frog",
+   "version": "1.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "No Ghast",
+   "version": "1.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "No Glow Squid",
+   "version": "1.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "No Goat",
+   "version": "1.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "No Guardian",
+   "version": "1.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "No Happy Ghast",
+   "version": "1.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "No Helmets",
+   "version": "1",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "No Hoglin",
+   "version": "1.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "No Horse",
+   "version": "1.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "No Husk",
+   "version": "1.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "No Invisible Particles",
+   "version": "5",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "No Iron Golem",
+   "version": "1.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "No Iron Golem Poppy Drops",
+   "version": "1",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "No Levitation",
+   "version": "1",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "No Llama",
+   "version": "1.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "No Magma Cube",
+   "version": "1.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "No Mining Fatigue",
+   "version": "2",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "No Mooshroom",
+   "version": "1.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "no more mistake",
+   "version": "4",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "No more mistake with color",
+   "version": "1",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "No Mule",
+   "version": "1.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "No Nautilus",
+   "version": "1.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "No Ocelot",
+   "version": "1.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "No Panda",
+   "version": "1.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "No Parched",
+   "version": "1.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "No Parrot",
+   "version": "1.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "No Phantom",
+   "version": "1.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "No Pig",
+   "version": "1.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "No Piglin",
+   "version": "1.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "No Piglin Brute",
+   "version": "1.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "No Pillager",
+   "version": "1.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "No Player Nametags",
+   "version": "4",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "No Polar Bear",
+   "version": "1.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "No Pufferfish",
+   "version": "1.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "No Rabbit",
+   "version": "1.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "No Ravager",
+   "version": "1.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "No Salmon",
+   "version": "1.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "No Sheep",
+   "version": "1.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "No Shulker",
+   "version": "1.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "No Silverfish",
+   "version": "1.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "No Skeleton",
+   "version": "1.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "No Skeleton Horse",
+   "version": "1.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "No Slime",
+   "version": "1.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "No Sniffer",
+   "version": "1.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "No Snow Golem",
+   "version": "1.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "No Spider",
+   "version": "1.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "No Squid",
+   "version": "1.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "No Stray",
+   "version": "1.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "No Strider",
+   "version": "1.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "No Tadpole",
+   "version": "1.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "No Trader Llama",
+   "version": "1.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "No Tropical Fish",
+   "version": "1.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "No Turtle",
+   "version": "1.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "No Vex",
+   "version": "1.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "No Villager",
+   "version": "1.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "No Villager Trades",
+   "version": "4",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "No Vindicator",
+   "version": "1.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "No Wandering Trader",
+   "version": "1.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "No Warden",
+   "version": "1.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "No Witch",
+   "version": "1.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "No Wither Skeleton",
+   "version": "1.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "No Wolf",
+   "version": "1.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "No Zoglin",
+   "version": "1.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "No Zombie",
+   "version": "1.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "No Zombie Horse",
+   "version": "1.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "No Zombie Nautilus",
+   "version": "1.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "No Zombie Villager",
+   "version": "1.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "No Zombified Piglin",
+   "version": "1.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "No AI Spawn Eggs",
+   "version": "2.01",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (2 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Nostalgic Fishing",
+   "version": "1.21.7.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (0 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Nyctophobia Dread",
+   "version": "1",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Omnisearch",
+   "version": "2.2.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (651 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Only Survival Mode",
+   "version": "1.0.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Op Dirt",
+   "version": "2.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Ownership Improved",
+   "version": "1",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Passthrough Signs",
+   "version": "",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "fails",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: needs Minecraft or Forge features the layer does not have yet: net.minecraft.world.entity.EntityType.func_201760_c, net.minecraft.world.level.block.state.BlockState.func_196943_a. 1 of them sit on the load path and stop the mod from loading: net.minecraft.world.entity.EntityType.func_201760_c()Ljava.lang.Class; (in PassthroughSignsAPI)."
+  },
+  {
+   "name": "Path Craft",
+   "version": "1",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Phantom Membrane",
+   "version": "1.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Ping!",
+   "version": "",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "fails",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: needs Minecraft or Forge features the layer does not have yet: com.mojang.blaze3d.platform.GlStateManager._getMatrix, net.minecraft.client.player.LocalPlayer.func_70011_f. 1 of them sit on the load path and stop the mod from loading: net.minecraft.client.player.LocalPlayer.func_70011_f(DDD)D (in PingHandler)."
+  },
+  {
+   "name": "Player Plates",
+   "version": "1.13.2-1.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (8 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Playtime Tracker",
+   "version": "2023.0611",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "PlayTimeStatistics",
+   "version": "1.13.x-zh-CN",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Progressive Ender Eyes",
+   "version": "1.5",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "ProxyCompatibleForge",
+   "version": "1.3.1",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (418 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Raw Ores Processing",
+   "version": "1.6",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Realistic Horse Genetics",
+   "version": "1.13.2-1.0.3",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "fails",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: needs Minecraft or Forge features the layer does not have yet: net.minecraft.client.model.EntityModel.func_78086_a, net.minecraft.client.renderer.texture.LayeredTexture, net.minecraft.world.entity.animal.horse.AbstractHorse.func_110254_bY, net.minecraft.world.entity.animal.horse.AbstractHorse.func_204210_a, net.minecraft.world.entity.animal.horse.AbstractHorse.updateEquipment (+11 more)."
+  },
+  {
+   "name": "Recycle Leather",
+   "version": "1-v1.88.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Reload Feedback",
+   "version": "1.0.4",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Reverse Glass Block & Panel Craft",
+   "version": "4",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Rich Husk",
+   "version": "1-mcmeta-4-41_1.13-1.20.5",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "rtx mod",
+   "version": "1.0.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (8 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Saddle Crafting Backport",
+   "version": "1.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "SaddleBack",
+   "version": "1.0.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Sapling Tweaks",
+   "version": "1",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Scaling Health",
+   "version": "2.0.4+12",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "fails",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: needs Minecraft or Forge features the layer does not have yet: net.minecraft.client.particle.Particle.render, net.minecraft.core.BlockPos.func_196233_m, net.minecraft.core.particles.ParticleType.<init>, net.minecraft.entity.passive.IAnimal, net.minecraft.server.level.ServerLevel.func_175644_a (+31 more). 13 of them sit on the load path and stop the mod from loading: net.minecraft.core.BlockPos.func_196233_m(Lnet.minecraft.core.Vec3i;)D (in AreaDifficultyMode$1), net.minecraft.core.particles.ParticleType.<init>(Lnet.minecraft.resources.ResourceLocation;ZLorg.kylepitcock.legacyconnector.v1_20_1.migrate.LegacyParticleDeserializer;)V (in ModParticleType), net.minecraft.server.level.ServerLevel.func_175644_a(Ljava.lang.Class;Ljava.util.function.Predicate;)Ljava.util.List; (in RecalculateCommand), net.minecraft.world.entity.Mob.func_204210_a(Lnet.minecraft.world.DifficultyInstance;Lnet.minecraft.world.entity.SpawnGroupData;Lnet.minecraft.nbt.CompoundTag;)Lnet.minecraft.world.entity.SpawnGroupData; (in SummonCommand), net.minecraft.world.level.GameRules.func_82764_b(Ljava.lang.String;Ljava.lang.String;Lnet.minecraft.server.MinecraftServer;)V (in ModGameRules)."
+  },
+  {
+   "name": "Scarecrows",
+   "version": "v1.0.6",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: starts: its 3 unresolved reference(s) sit only in code that nothing runs at startup (optional integrations that are off: optional integrations; the layer's stand-ins throw only if that code is used). The game was not started: this is a structural verdict, not a play test."
+  },
+  {
+   "name": "SecurityCraft",
+   "version": "v1.8.13",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "fails",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: needs Minecraft or Forge features the layer does not have yet: net.minecraft.client.gui.GuiYesNoCallback, net.minecraft.client.model.SignModel, net.minecraft.core.Registry.func_82595_a, net.minecraft.nbt.ListTag.func_197649_b, net.minecraft.network.protocol.game.ServerboundSignUpdatePacket.<init> (+47 more). 6 of them sit on the load path and stop the mod from loading: net.minecraft.nbt.ListTag.func_197649_b(I)V (in CustomizableSCTE), net.minecraft.server.level.ServerLevel.func_152344_a(Ljava.lang.Runnable;)Lcom.google.common.util.concurrent.ListenableFuture; (in WorldUtils), net.minecraft.world.entity.animal.Ocelot.isSitting()Z (in BlockKeypadChest), net.minecraft.world.entity.player.Player.func_71007_a(Lnet.minecraft.world.Container;)V (in BlockKeypadChest), net.minecraft.world.entity.projectile.AbstractHurtingProjectile.<init>(Lnet.minecraft.world.entity.EntityType;Lnet.minecraft.world.level.Level;FF)V (in EntityIMSBomb)."
+  },
+  {
+   "name": "Seed Tweaks",
+   "version": "1",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Seeded Grass",
+   "version": "1",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "ServerConfigCleaner",
+   "version": "1.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "fails",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: needs Minecraft or Forge features the layer does not have yet: net.minecraft.client.Minecraft.func_71356_B, net.minecraft.client.Minecraft.func_71410_x, net.neoforged.fml.ExtensionPoint, net.neoforged.fml.ModLoadingContext.registerConfig, net.neoforged.fml.ModLoadingContext.registerExtensionPoint (+5 more). 9 of them sit on the load path and stop the mod from loading: net.minecraft.client.Minecraft.func_71356_B()Z (in ModClient), net.minecraft.client.Minecraft.func_71410_x()Lnet.minecraft.client.Minecraft; (in ModClient), net.neoforged.fml.ExtensionPoint (in ModMain), net.neoforged.fml.ModLoadingContext.registerConfig(Lnet.neoforged.fml.config.ModConfig$Type;Lnet.neoforged.neoforge.common.ModConfigSpec;)V (in ModMain), net.neoforged.fml.ModLoadingContext.registerExtensionPoint(Lnet.neoforged.fml.ExtensionPoint;Ljava.util.function.Supplier;)V (in ModMain)."
+  },
+  {
+   "name": "Sherds+",
+   "version": "1.21.7.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (0 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Shulkers Drop Boxes",
+   "version": "1",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Silent Gear",
+   "version": "1.0.12+24",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "fails",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: needs Minecraft or Forge features the layer does not have yet: net.minecraft.client.renderer.LevelRenderer.func_72731_b, net.minecraft.client.renderer.block.BlockRenderDispatcher.func_175020_a, net.minecraft.client.renderer.texture.TextureAtlas.getTexture, net.minecraft.client.resources.model.UnbakedModel.bake, net.minecraft.world.IWorldEventListener (+22 more). 4 of them sit on the load path and stop the mod from loading: net.minecraft.world.item.crafting.RecipeManager.getRecipe(Lnet.minecraft.world.Container;Lnet.minecraft.world.level.Level;Lnet.minecraft.world.item.crafting.RecipeType;)Lnet.minecraft.world.item.crafting.Recipe; (in ContainerCraftingStation), net.minecraft.world.level.block.FlowerBlock.<init>(Lnet.minecraft.world.level.block.state.BlockBehaviour$Properties;)V (in Flower), net.minecraft.world.level.chunk.LevelChunk.func_201587_a(Lnet.minecraft.world.level.LightLayer;Lnet.minecraft.core.BlockPos;Z)I (in GearEvents), org.kylepitcock.legacyconnector.v1_14_4.migrate.TreeFeature1144.<init>(Z)V (in NetherwoodTreeFeature)."
+  },
+  {
+   "name": "Silent Lib",
+   "version": "4.0.10+27",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "fails",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: needs Minecraft or Forge features the layer does not have yet: net.minecraft.core.BlockPos.func_196233_m, net.minecraft.world.entity.EntityType.func_201760_c, net.minecraft.world.entity.player.Player.getEntityData, net.minecraft.world.gen.IChunkGenerator, net.minecraft.world.item.crafting.RecipeSerializer.field_199575_a (+7 more)."
+  },
+  {
+   "name": "Silent Mobs/Minecarts",
+   "version": "3.1",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Silver's Better Wood Cutting Stone Cutter",
+   "version": "1.7",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Simple Day Display",
+   "version": "4",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Simple Glowing",
+   "version": "1.0.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Simple Player Freeze",
+   "version": "1.0.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Simple Quarry",
+   "version": "30r",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "fails",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: needs Minecraft or Forge features the layer does not have yet: net.minecraft.client.renderer.block.BlockRenderDispatcher.func_195475_a, net.minecraft.nbt.ListTag.func_197647_c, net.minecraft.world.inventory.FurnaceFuelSlot.<init>, net.minecraft.world.level.block.Block.canSilkHarvest, net.minecraft.world.level.chunk.LevelChunk.field_76635_g (+3 more)."
+  },
+  {
+   "name": "SimpleWhitelist",
+   "version": "2.1.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (920 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Sit",
+   "version": "v1.1.2",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (3 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Skip Sleep",
+   "version": "1.0.0+old",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Skip The Wither",
+   "version": "1",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Smelted Leather",
+   "version": "1-Smelted_Leather",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Snowball Recipe",
+   "version": "1.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Snowmancy",
+   "version": "v1.0.1",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "fails",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: needs Minecraft or Forge features the layer does not have yet: net.minecraft.world.entity.monster.Enemy.field_82192_a, bl4ckscor3.mod.snowmancy.entity.ai.SnowmanAIAttackMelee.attackTime."
+  },
+  {
+   "name": "Solar Flux Reborn",
+   "version": "43rf",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "fails",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: needs Minecraft or Forge features the layer does not have yet: net.minecraft.client.ClientRecipeBook.setupCollections, net.minecraft.client.Minecraft.func_193987_a, net.minecraft.client.Options.ambientOcclusion, net.minecraft.client.renderer.texture.TextureAtlasSprite.<init>, net.minecraft.client.searchtree.ReloadableSearchTree (+7 more)."
+  },
+  {
+   "name": "Space's craftable Chainmail armor",
+   "version": "1.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Space's day counter",
+   "version": "1.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Sponge Recipe",
+   "version": "1.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Stats Keeper",
+   "version": "",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "fails",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: needs Minecraft or Forge features the layer does not have yet: net.minecraft.world.effect.MobEffect.func_76400_d, terrails.statskeeper.potion.PotionNoAppetite.func_76399_b. 1 of them sit on the load path and stop the mod from loading: terrails.statskeeper.potion.PotionNoAppetite.func_76399_b(II)Lnet.minecraft.world.effect.MobEffect; (in PotionNoAppetite)."
+  },
+  {
+   "name": "StuffASockInIt",
+   "version": "2.0.4",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (5 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "subpocket",
+   "version": "1.13-3.0.0.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "fails",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: needs Minecraft or Forge features the layer does not have yet: com.mojang.blaze3d.pipeline.RenderTarget.<init>, com.mojang.blaze3d.pipeline.RenderTarget.func_147613_a, com.mojang.blaze3d.platform.GLX.field_176077_E, com.mojang.blaze3d.platform.GLX.field_176078_F, com.mojang.blaze3d.platform.GLX.field_176092_v (+15 more). 3 of them sit on the load path and stop the mod from loading: com.mojang.blaze3d.pipeline.RenderTarget.<init>(IIZ)V (in GuiSubpocket), com.mojang.blaze3d.platform.GLX.func_148822_b()Z (in GuiSubpocket), net.minecraft.world.inventory.Slot.setBackgroundName(Ljava.lang.String;)V (in ContainerSubpocket)."
+  },
+  {
+   "name": "Survival Weather Control",
+   "version": "1",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "SwapArmor",
+   "version": "1.0.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Sword Blocking Combat",
+   "version": "1.0.2",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "fails",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: needs Minecraft or Forge features the layer does not have yet: net.minecraft.client.renderer.ItemInHandRenderer.renderItem."
+  },
+  {
+   "name": "Tablist Health Indicator",
+   "version": "1",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "TC-Redstone",
+   "version": "3.2.5.2",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (12 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "The Plopper",
+   "version": "v1.2.1",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "fails",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: needs Minecraft or Forge features the layer does not have yet: net.minecraft.world.entity.item.ItemEntity.setShortLifeTime. 1 of them sit on the load path and stop the mod from loading: net.minecraft.world.entity.item.ItemEntity.setShortLifeTime()V (in TileEntityPlopper)."
+  },
+  {
+   "name": "The Rings of Power",
+   "version": "24.07.19",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (12 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Time Adjustment",
+   "version": "2.1.1",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "TNTimer",
+   "version": "3.0.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "fails",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: needs Minecraft or Forge features the layer does not have yet: net.minecraft.client.renderer.GameRenderer.func_189692_a, net.minecraft.client.renderer.entity.EntityRenderDispatcher.field_78728_n, net.minecraft.client.renderer.entity.EntityRenderDispatcher.field_78730_l, net.minecraft.client.renderer.entity.EntityRenderDispatcher.field_78731_m, net.minecraft.client.renderer.entity.EntityRenderDispatcher.field_78734_h. 1 of them sit on the load path and stop the mod from loading: net.minecraft.client.renderer.GameRenderer.func_189692_a(Lnet.minecraft.client.gui.Font;Ljava.lang.String;FFFIFFZZ)V (in TNTWorldRenderer)."
+  },
+  {
+   "name": "Trash Slot",
+   "version": "1.0.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (4 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Tree Builder",
+   "version": "1.1",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Tree trimmer",
+   "version": "10",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Trident Craft",
+   "version": "1",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Trident Recipe",
+   "version": "1.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "TriggerTPA",
+   "version": "1-v1",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Uncraftables Datapack",
+   "version": "1.3.1-backport",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Useful Snowball",
+   "version": "2.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Vanilama's DeathCounter",
+   "version": "1.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Vein Miner with Preview",
+   "version": "1.5.5-legacy",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Waddles",
+   "version": "1.13.2-0.7.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "fails",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: needs Minecraft or Forge features the layer does not have yet: net.minecraft.world.entity.animal.Animal.func_205020_a."
+  },
+  {
+   "name": "Wandering Netherite",
+   "version": "1.0.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (2 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "WGIYV",
+   "version": "1.0.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (5 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Wither Fix",
+   "version": "4",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Wool Pressure Plates",
+   "version": "v1.1",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (2 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Wool Recipes",
+   "version": "1.6",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "World Start Commands",
+   "version": "1-Simple_V1",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "World Stripper",
+   "version": "1.7.0-1.13.2",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (14 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "WorldsMH Fast-smelter",
+   "version": "1-V1.5",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Wrenchest",
+   "version": "v1.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (3 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "xCraft",
+   "version": "2.2.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "fails",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: needs Minecraft or Forge features the layer does not have yet: net.minecraft.world.entity.animal.Cow.<init>. 1 of them sit on the load path and stop the mod from loading: net.minecraft.world.entity.animal.Cow.<init>(Lnet.minecraft.world.level.Level;)V (in SelfTest)."
+  },
+  {
+   "name": "Xerca's Music Mod",
+   "version": "1.13.2-1.3",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (52 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "xokz's Glowing Toggle",
+   "version": "1.1",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "xpclearer",
+   "version": "1.0",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (0 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "YDMs Weaponmaster",
+   "version": "4.2.3",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "fails",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: needs Minecraft or Forge features the layer does not have yet: com.mojang.blaze3d.platform.GLX.field_77478_a, net.minecraft.client.model.geom.ModelPart.<init>."
+  },
+  {
+   "name": "Yeth's TPA",
+   "version": "1.0.1",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (15 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Zet's Grace: Craft Equipment",
+   "version": "1.0.2",
+   "mc": "1.13.2",
+   "source": "probe",
+   "date": "2026-12-22",
+   "status": "loads",
+   "notes": "Automated check 0.6.2-nightly.662.ef3a543: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
   }
  ],
  "hidden": [
