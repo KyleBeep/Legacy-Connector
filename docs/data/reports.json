@@ -2950,7 +2950,8 @@
    "neoforge": "21.1.268",
    "link": "https://web.archive.org/web/20190716021153/https://forum.minecraftuser.jp/download/file.php?id=23348\n\nif wayback machine is down use [morefireworks_1.4.7.2.zip](https://github.com/user-attachments/files/36557440/morefireworks_1.4.7.2.zip)",
    "date": "2026-12-18",
-   "open": true
+   "open": true,
+   "awaiting_retest": true
   },
   {
    "issue": 666,
@@ -2964,7 +2965,8 @@
    "neoforge": "21.1.268",
    "link": "https://www.curseforge.com/minecraft/mc-mods/galacticraft-legacy/files/4501439",
    "date": "2026-12-22",
-   "open": true
+   "open": true,
+   "awaiting_retest": true
   },
   {
    "issue": 667,
@@ -2978,7 +2980,8 @@
    "neoforge": "21.1.268",
    "link": "https://www.curseforge.com/minecraft/mc-mods/malisisdoors/files/2284380/",
    "date": "2026-12-20",
-   "open": true
+   "open": true,
+   "awaiting_retest": true
   },
   {
    "issue": 668,
@@ -3007,7 +3010,8 @@
    "neoforge": "21.1.268",
    "link": "https://b2.mcarchive.net/file/mcarchive/1b457c1e6d076c65556497bfb0c7f67af5c2b9a967f0e3c7226f7ec7bd443e72/More_Pistons-1.5.0-1.6.4.zip",
    "date": "2026-12-18",
-   "open": true
+   "open": true,
+   "awaiting_retest": true
   },
   {
    "issue": 671,
@@ -3078,7 +3082,8 @@
    "neoforge": "21.1.268",
    "link": "https://www.curseforge.com/minecraft/mc-mods/billund-67503",
    "date": "2026-12-20",
-   "open": true
+   "open": true,
+   "awaiting_retest": true
   },
   {
    "issue": 681,
@@ -3190,7 +3195,8 @@
    "neoforge": "21.1.268",
    "link": "https://www.planetminecraft.com/mod/mrcrayfish-furniture-mod-1-8-9/",
    "date": "2026-12-21",
-   "open": true
+   "open": true,
+   "awaiting_retest": true
   },
   {
    "issue": 704,
@@ -3232,7 +3238,8 @@
    "neoforge": "21.1.268",
    "link": "https://www.curseforge.com/minecraft/mc-mods/paint-this/files/2323745",
    "date": "2026-12-21",
-   "open": true
+   "open": true,
+   "awaiting_retest": true
   },
   {
    "issue": 707,
@@ -3346,7 +3353,8 @@
    "neoforge": "21.1.268",
    "link": "https://legacy.curseforge.com/minecraft/mc-mods/glasscraft/files/2354170\n\n[Glasscraftmod v1.01 - MC1.10.2 Forge.zip](https://github.com/user-attachments/files/36678732/Glasscraftmod.v1.01.-.MC1.10.2.Forge.zip)",
    "date": "2026-12-21",
-   "open": true
+   "open": true,
+   "awaiting_retest": true
   },
   {
    "issue": 716,
