@@ -3390,6 +3390,20 @@
    "link": "",
    "date": "2026-12-22",
    "open": true
+  },
+  {
+   "issue": 721,
+   "mod": "Thaumcraft",
+   "reported_as": "Thaumcraft 3.0.3 (1.4.7)",
+   "mc": "1.4.7",
+   "status": "partial",
+   "basis": "label",
+   "details": "Most JEI icons are 2D instead of 3D <img width=\"1920\" height=\"1009\" alt=\"2026-12-22_20 11 51\" src=\"https://github.com/user-attachments/assets/a9abdc7f-8e2a-412a-8c15-061147f804c7\" /> <img width=\"1920\" height=\"1009\" alt=\"2026-12-22_20 11 57\" src=\"https://github.com/user-attachments/assets/7c4a3ed2-ed38-4b8e-961b-11d761d4b282\" /> <img width=\"1920\" height=\"1009\" alt=\"2026-12-22_20 11 58\" src=\"https:…",
+   "lc": "",
+   "neoforge": "21.1.265",
+   "link": "https://www.feed-the-beast.com/modpacks/70-direwolf20-147/mods",
+   "date": "2026-12-22",
+   "open": true
   }
  ]
 }
