@@ -3211,15 +3211,14 @@
    "mod": "MrCrayFish Furniture",
    "reported_as": "MrCrayFish Furniture Mod 4.0.1 (1.8.9)",
    "mc": "1.8.9",
-   "status": "loads",
+   "status": "partial",
    "basis": "label",
    "details": "mod fails to load at preinit due to failed during preInit: java.lang.ClassCastException: class org.kylepitcock.legacyconnector.v1_12_2.bridge.Vanilla1122$VanillaItem cannot be cast to class legacyconnector.v1_12_2.net.minecraft.item.ItemRecord",
    "lc": "",
    "neoforge": "21.1.268",
    "link": "https://www.mrcrayfish.com/mods/cfm/download/00b7d829a53cfd3c5ab70d2669f3bdc9185cdee8",
-   "date": "2026-12-21",
-   "open": true,
-   "awaiting_retest": true
+   "date": "2026-12-22",
+   "open": true
   },
   {
    "issue": 706,
