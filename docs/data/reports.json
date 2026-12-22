@@ -398,7 +398,8 @@
    "neoforge": "0.3.18",
    "link": "https://www.curseforge.com/minecraft/mc-mods/fiskheroes",
    "date": "2026-12-11",
-   "open": true
+   "open": true,
+   "awaiting_retest": true
   },
   {
    "issue": 152,
@@ -2905,8 +2906,7 @@
    "neoforge": "21.1.268",
    "link": "https://modrinth.com/mod/ripples-of-the-past",
    "date": "2026-12-17",
-   "open": true,
-   "awaiting_retest": true
+   "open": true
   },
   {
    "issue": 661,
@@ -3195,7 +3195,8 @@
    "neoforge": "21.1.268",
    "link": "https://www.planetminecraft.com/mod/mrcrayfish-furniture-mod-1-8-9/",
    "date": "2026-12-21",
-   "open": true
+   "open": true,
+   "awaiting_retest": true
   },
   {
    "issue": 704,
@@ -3238,7 +3239,8 @@
    "neoforge": "21.1.268",
    "link": "https://www.curseforge.com/minecraft/mc-mods/paint-this/files/2323745",
    "date": "2026-12-21",
-   "open": true
+   "open": true,
+   "awaiting_retest": true
   },
   {
    "issue": 707,
@@ -3252,7 +3254,8 @@
    "neoforge": "21.1.268",
    "link": "https://www.planetminecraft.com/mod/147-subway-restaurant-mod-v05/",
    "date": "2026-12-21",
-   "open": true
+   "open": true,
+   "awaiting_retest": true
   },
   {
    "issue": 708,
@@ -3356,21 +3359,22 @@
    "neoforge": "21.1.268",
    "link": "https://legacy.curseforge.com/minecraft/mc-mods/glasscraft/files/2354170\n\n[Glasscraftmod v1.01 - MC1.10.2 Forge.zip](https://github.com/user-attachments/files/36678732/Glasscraftmod.v1.01.-.MC1.10.2.Forge.zip)",
    "date": "2026-12-21",
-   "open": true
+   "open": true,
+   "awaiting_retest": true
   },
   {
    "issue": 716,
    "mod": "Wintercraft",
    "reported_as": "Wintercraft 1.1.3 (1.7.10)",
    "mc": "1.7.10",
-   "status": "partial",
+   "status": "works",
    "basis": "label",
    "details": "1. its ment to make biomes like birch forest snowy but does not under connector 2. the snow globe renders broken 3. its ment to change grass color in most biomes to cold snow globe 1.21.1 legacy connector <img width=\"1920\" height=\"1080\" alt=\"2026-12-21_22 07 16\" src=\"https://github.com/user-attachments/assets/1a82505d-c963-40c9-83af-21e70944e43b\" /> snow globe 1.7.10 <img width=\"1920\" height=\"108…",
    "lc": "",
    "neoforge": "21.1.268",
    "link": "https://www.curseforge.com/minecraft/mc-mods/wintercraft-gruntpie224/files/2266776",
-   "date": "2026-12-21",
-   "open": true
+   "date": "2026-12-22",
+   "open": false
   },
   {
    "issue": 717,
@@ -3384,7 +3388,8 @@
    "neoforge": "21.1.268",
    "link": "https://www.curseforge.com/minecraft/mc-mods/so-many-enchantments/files/9950253",
    "date": "2026-12-22",
-   "open": true
+   "open": true,
+   "awaiting_retest": true
   }
  ]
 }
