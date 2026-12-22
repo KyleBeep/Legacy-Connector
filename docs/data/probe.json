@@ -119250,410 +119250,7 @@
     "neoforge": "21.1.258",
     "shim": "dd86d0031212"
    },
-   "mods": [
-    [
-     "AIBlock",
-     "v1.0",
-     "links",
-     "4 synthesized stub(s)"
-    ],
-    [
-     "Applied Energistics",
-     "rv14.dev2",
-     "gap_mod",
-     "buildcraft.BuildCraftTransport.facadeItem:Llegacyconnector.v1_7_10.net.minecraft.item.Item;"
-    ],
-    [
-     "Ars Magica",
-     "5.52.002",
-     "stubs",
-     "10 synthesized stub(s)"
-    ],
-    [
-     "Backpacks!",
-     "1.5.2 - 1.2.0",
-     "links",
-     ""
-    ],
-    [
-     "BC Builders",
-     "3.7.4.1",
-     "links",
-     ""
-    ],
-    [
-     "BCMod (Brad16840.Common mod)",
-     "1.5.2 - 1.2.0",
-     "links",
-     ""
-    ],
-    [
-     "BiblioCraft",
-     "1.3.3",
-     "links",
-     "1 synthesized stub(s)"
-    ],
-    [
-     "Binnie Core",
-     "1.7.3b",
-     "links",
-     ""
-    ],
-    [
-     "bspkrsCore",
-     "v3.05(1.5.2)",
-     "links",
-     ""
-    ],
-    [
-     "Build Mod",
-     "v1.0",
-     "links",
-     ""
-    ],
-    [
-     "Carpenter's Blocks",
-     "v1.9.9",
-     "links",
-     ""
-    ],
-    [
-     "ChickenChunks",
-     "1.3.2.14",
-     "links",
-     ""
-    ],
-    [
-     "CoFHNetwork",
-     "1.5.2.1",
-     "links",
-     "2 synthesized stub(s)"
-    ],
-    [
-     "ComputerCraft Turtles",
-     "1.53",
-     "links",
-     "1 synthesized stub(s)"
-    ],
-    [
-     "CoroAI",
-     "v1.0",
-     "links",
-     "1 synthesized stub(s)"
-    ],
-    [
-     "CustomNpcs",
-     "0.8",
-     "links",
-     "1 synthesized stub(s)"
-    ],
-    [
-     "DartCraft",
-     "Beta 0.1.18",
-     "stubs",
-     "14 synthesized stub(s)"
-    ],
-    [
-     "Dimensional Anchors",
-     "55.0.3",
-     "links",
-     ""
-    ],
-    [
-     "Dirt Tools and Armor",
-     "24.07.19",
-     "links",
-     ""
-    ],
-    [
-     "Dragon Mounts Forge (WIP)",
-     "0.99.2",
-     "links",
-     ""
-    ],
-    [
-     "Enchanting Plus",
-     "1.15.6",
-     "links",
-     "1 synthesized stub(s)"
-    ],
-    [
-     "EnderStorage",
-     "1.4.2.16",
-     "links",
-     ""
-    ],
-    [
-     "Equivalent Exchange 3",
-     "pre1h (build 16)",
-     "links",
-     ""
-    ],
-    [
-     "Extended Mod Config",
-     "v1.0",
-     "links",
-     ""
-    ],
-    [
-     "Extended Renderer",
-     "v1.0",
-     "links",
-     ""
-    ],
-    [
-     "Forestry for Minecraft",
-     "2.2.8.4",
-     "links",
-     ""
-    ],
-    [
-     "Forge Microblocks",
-     "1.0.0.149",
-     "links",
-     ""
-    ],
-    [
-     "Grimoire of Gaia 2",
-     "1.2.0",
-     "links",
-     "1 synthesized stub(s)"
-    ],
-    [
-     "GuiAPI",
-     "0.15.6",
-     "links",
-     "3 synthesized stub(s)"
-    ],
-    [
-     "Hats",
-     "1.3.3",
-     "links",
-     ""
-    ],
-    [
-     "Immibis Core",
-     "55.1.6",
-     "links",
-     ""
-    ],
-    [
-     "Immibis's Microblocks (Checks for incorrect installation, ignore this)",
-     "55.0.7",
-     "links",
-     ""
-    ],
-    [
-     "Immibis's Peripherals",
-     "55.0.4",
-     "links",
-     "1 synthesized stub(s)"
-    ],
-    [
-     "InfiniTubes",
-     "55.0.6",
-     "links",
-     ""
-    ],
-    [
-     "Liquid XP",
-     "55.1.6",
-     "links",
-     ""
-    ],
-    [
-     "Logistics Pipes",
-     "0.7.3.7",
-     "gap_mod",
-     "buildcraft.core.TileBuffer.<init>()V"
-    ],
-    [
-     "Mekanism",
-     "5.5.6",
-     "links",
-     "2 synthesized stub(s)"
-    ],
-    [
-     "MekanismGenerators",
-     "5.5.6",
-     "links",
-     ""
-    ],
-    [
-     "MekanismTools",
-     "5.5.6",
-     "links",
-     ""
-    ],
-    [
-     "MiscPeripherals",
-     "3.3",
-     "links",
-     "3 synthesized stub(s)"
-    ],
-    [
-     "mod_Allocator",
-     "0.0.0-legacy",
-     "links",
-     "9 synthesized stub(s)"
-    ],
-    [
-     "mod_BlockHelper",
-     "0.0.0-legacy",
-     "links",
-     ""
-    ],
-    [
-     "mod_CreeperTrip",
-     "0.0.0-legacy",
-     "links",
-     "1 synthesized stub(s)"
-    ],
-    [
-     "mod_CuteMobModels",
-     "0.0.0-legacy",
-     "links",
-     "1 synthesized stub(s)"
-    ],
-    [
-     "mod_Gibbing",
-     "0.0.0-legacy",
-     "links",
-     "1 synthesized stub(s)"
-    ],
-    [
-     "mod_MOAPI",
-     "0.0.0-legacy",
-     "stubs",
-     "13 synthesized stub(s)"
-    ],
-    [
-     "mod_MorePlayerModels",
-     "0.0.0-legacy",
-     "links",
-     "7 synthesized stub(s)"
-    ],
-    [
-     "mod_ReiMinimap",
-     "0.0.0-legacy",
-     "links",
-     "2 synthesized stub(s)"
-    ],
-    [
-     "mod_SmartMoving",
-     "0.0.0-legacy",
-     "stubs",
-     "21 synthesized stub(s)"
-    ],
-    [
-     "mod_TooManyItems",
-     "0.0.0-legacy",
-     "links",
-     ""
-    ],
-    [
-     "More Pistons",
-     "1.3.2 for [1.5.2 Build Smeagol]",
-     "links",
-     ""
-    ],
-    [
-     "More Swords Mod",
-     "2.4.2",
-     "links",
-     ""
-    ],
-    [
-     "Multishot",
-     "3.1.0-a1",
-     "links",
-     ""
-    ],
-    [
-     "Mystcraft",
-     "0.10.5.00",
-     "links",
-     ""
-    ],
-    [
-     "Natura",
-     "2.1.5",
-     "links",
-     ""
-    ],
-    [
-     "PortalGun",
-     "1.5.2",
-     "links",
-     ""
-    ],
-    [
-     "RedLogic",
-     "55.4.1",
-     "links",
-     ""
-    ],
-    [
-     "Resource Engineering",
-     "0.5.17",
-     "links",
-     ""
-    ],
-    [
-     "Sprintable",
-     "1.0.0",
-     "links",
-     ""
-    ],
-    [
-     "The Twilight Forest",
-     "1.18.2",
-     "links",
-     "5 synthesized stub(s)"
-    ],
-    [
-     "Thermal Expansion",
-     "2.4.2.0",
-     "links",
-     ""
-    ],
-    [
-     "Timber!",
-     "1.5.2r1",
-     "links",
-     ""
-    ],
-    [
-     "Translocator",
-     "1.1.0.5",
-     "links",
-     ""
-    ],
-    [
-     "TreeCapitator",
-     "Forge 1.5.2.r14",
-     "links",
-     ""
-    ],
-    [
-     "Tropicraft",
-     "v5.0a for MC 1.5.2",
-     "links",
-     "3 synthesized stub(s)"
-    ],
-    [
-     "Tubestuff",
-     "55.0.5",
-     "links",
-     "1 synthesized stub(s)"
-    ],
-    [
-     "§3XyCraft",
-     "0.11.25",
-     "links",
-     "3 synthesized stub(s)"
-    ]
-   ],
+   "mods": [],
    "assets": {
     "checked": 67,
     "modsWithLayerProblems": 0,
@@ -122402,6 +121999,312 @@
    "vs": {
     "date": "2026-12-21",
     "version": "0.6.0-nightly.47.4ccd48b",
+    "regressed": [],
+    "fixed": [],
+    "regressedCount": 0,
+    "fixedCount": 0
+   }
+  },
+  {
+   "mc": "1.5.2",
+   "date": "2026-12-22",
+   "version": "0.6.1-nightly.49.fe18dc4",
+   "counts": {
+    "links": 41,
+    "soft": 0,
+    "stubs": 2,
+    "gap_shim": 0,
+    "gap_mod": 1,
+    "gap_lib": 0,
+    "gap_version": 0,
+    "obsolete": 0,
+    "native": 0,
+    "engine": 0
+   },
+   "env": {
+    "layer": "0.6.1-nightly.49.fe18dc4",
+    "jars": 72,
+    "minecraft": "1.21.1",
+    "neoforge": "21.1.268",
+    "shim": "35e260256fd6"
+   },
+   "mods": [
+    [
+     "Applied Energistics",
+     "rv14.dev2",
+     "gap_mod",
+     "ic2.api.item.ElectricItem.manager:Lic2.api.item.IElectricItemManager;"
+    ],
+    [
+     "BackportCraft",
+     "1.3.0",
+     "stubs",
+     "14 synthesized stub(s)"
+    ],
+    [
+     "BC Builders",
+     "3.7.4.1",
+     "links",
+     ""
+    ],
+    [
+     "Binnie Core",
+     "1.7.3b",
+     "stubs",
+     "50 synthesized stub(s)"
+    ],
+    [
+     "ChickenChunks",
+     "1.3.2.14",
+     "links",
+     ""
+    ],
+    [
+     "Classic Utilities",
+     "2.2.1",
+     "links",
+     "2 synthesized stub(s)"
+    ],
+    [
+     "CodeChicken Core",
+     "0.0.0-legacy",
+     "links",
+     "5 synthesized stub(s)"
+    ],
+    [
+     "ComputerCraft Turtles",
+     "1.53",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "CraftPresence",
+     "2.7.1",
+     "links",
+     ""
+    ],
+    [
+     "Customizable Player Models",
+     "0.6.28a",
+     "links",
+     "3 synthesized stub(s)"
+    ],
+    [
+     "Dimensional Anchors",
+     "55.0.3",
+     "links",
+     ""
+    ],
+    [
+     "Dirt Tools and Armor",
+     "24.07.19",
+     "links",
+     ""
+    ],
+    [
+     "DonutAntiESP",
+     "2.0.0",
+     "links",
+     ""
+    ],
+    [
+     "Dragon Mounts Forge (WIP)",
+     "0.99.2",
+     "links",
+     ""
+    ],
+    [
+     "Enchanting Plus",
+     "1.15.6",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "EnderStorage",
+     "1.4.2.16",
+     "links",
+     ""
+    ],
+    [
+     "Exploder Various Things Pack",
+     "0.1.0",
+     "links",
+     ""
+    ],
+    [
+     "ExtraButtons",
+     "1.5.2.0",
+     "links",
+     ""
+    ],
+    [
+     "Forge Microblocks",
+     "1.0.0.149",
+     "links",
+     ""
+    ],
+    [
+     "Grimoire of Gaia 2",
+     "1.2.0",
+     "links",
+     ""
+    ],
+    [
+     "Immibis Core",
+     "55.1.6",
+     "links",
+     ""
+    ],
+    [
+     "Immibis's Microblocks (Checks for incorrect installation, ignore this)",
+     "55.0.7",
+     "links",
+     ""
+    ],
+    [
+     "Immibis's Peripherals",
+     "55.0.4",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "InfiniTubes",
+     "55.0.6",
+     "links",
+     ""
+    ],
+    [
+     "Kingdom keys",
+     "0.3.0.1.5.2 Alpha",
+     "links",
+     ""
+    ],
+    [
+     "Legendary Item",
+     "24.10.09",
+     "links",
+     ""
+    ],
+    [
+     "Liquid XP",
+     "55.1.6",
+     "links",
+     ""
+    ],
+    [
+     "MiscPeripherals",
+     "3.3",
+     "links",
+     "3 synthesized stub(s)"
+    ],
+    [
+     "More Swords Mod",
+     "2.4.2",
+     "links",
+     ""
+    ],
+    [
+     "Multishot",
+     "3.1.0-a1",
+     "links",
+     ""
+    ],
+    [
+     "Mystcraft",
+     "0.10.5.00",
+     "links",
+     ""
+    ],
+    [
+     "Ninja's Cash",
+     "v1.1",
+     "links",
+     ""
+    ],
+    [
+     "PonySocks",
+     "0.3",
+     "links",
+     ""
+    ],
+    [
+     "RawInput Mod",
+     "1.0",
+     "links",
+     "3 synthesized stub(s)"
+    ],
+    [
+     "RedLogic",
+     "55.4.1",
+     "links",
+     ""
+    ],
+    [
+     "Resource Engineering",
+     "0.5.17",
+     "links",
+     ""
+    ],
+    [
+     "Sprintable",
+     "1.0.0",
+     "links",
+     ""
+    ],
+    [
+     "The Rings of Power",
+     "24.07.19",
+     "links",
+     ""
+    ],
+    [
+     "TNTimer",
+     "3.0.0",
+     "links",
+     ""
+    ],
+    [
+     "Toggle Sneak&Sprint",
+     "1.1.0",
+     "links",
+     ""
+    ],
+    [
+     "Translocator",
+     "1.1.0.5",
+     "links",
+     ""
+    ],
+    [
+     "Tubestuff",
+     "55.0.5",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "UniLib",
+     "1.2.1",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "xCraft",
+     "2.1.0",
+     "links",
+     ""
+    ]
+   ],
+   "assets": {
+    "checked": 44,
+    "modsWithLayerProblems": 0,
+    "layerRefs": 0,
+    "modsWithOwnProblems": 0,
+    "ownRefs": 0
+   },
+   "source": "modrinth",
+   "vs": {
+    "date": "2026-12-21",
+    "version": "0.6.0-nightly.48.76ba1d8",
     "regressed": [],
     "fixed": [],
     "regressedCount": 0,
