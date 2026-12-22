@@ -3305,14 +3305,15 @@
    "mod": "McFood",
    "reported_as": "McFood Mod 4.1.0 (1.8)",
    "mc": "1.8.9",
-   "status": "fails",
+   "status": "loads",
    "basis": "label",
    "details": "mod fails to load preinit error yet, it seems it got far enougth for some items to be registered the preinit error is [21:10:05,modloading-sync-worker/ERROR,Legacy Connector/]: Legacy mod McFood (Minecraft 1.8.9, hosted on the 1.12.2 layer, from McFood_4.1.0-9631866c31f2b412.jar) failed during preInit: java.lang.ClassCastException: class java.lang.Integer cannot be cast to class legacyconnector.v…",
    "lc": "",
    "neoforge": "21.1.268",
    "link": "https://www.curseforge.com/minecraft/mc-mods/mcfood-mod-1-8/files/2248401\n\n[McFood 4.1.0.zip](https://github.com/user-attachments/files/36676288/McFood.4.1.0.zip)",
-   "date": "2026-12-21",
-   "open": true
+   "date": "2026-12-22",
+   "open": true,
+   "awaiting_retest": true
   },
   {
    "issue": 712,
@@ -3326,7 +3327,8 @@
    "neoforge": "21.1.268",
    "link": "https://eu2.contabostorage.com/f9f5ea7cee6e4089be6fd576f7af4a70:mcmodarchive/Mods/T/toomuchtnt/1.8.x/TooMuchTNT%20v3.0_MC18x.jar\n\n[TooMuchTNT v3.0_MC18x.zip](https://github.com/user-attachments/files/36677574/TooMuchTNT.v3.0_MC18x.zip)",
    "date": "2026-12-21",
-   "open": true
+   "open": true,
+   "awaiting_retest": true
   },
   {
    "issue": 713,
