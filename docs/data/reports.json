@@ -3371,6 +3371,20 @@
    "link": "https://www.curseforge.com/minecraft/mc-mods/wintercraft-gruntpie224/files/2266776",
    "date": "2026-12-21",
    "open": true
+  },
+  {
+   "issue": 717,
+   "mod": "So Many Enchantments",
+   "reported_as": "So Many Enchantments 1.0.10 (1.12.2)",
+   "mc": "1.12.2",
+   "status": "crashes",
+   "basis": "label",
+   "details": "**A vanilla skeleton firing an arrow at me crashed the integrated server** on `nightly.643`. The same shot dealt damage normally on native Forge 1.12.2 with So Many Enchantments (SME) and on LC with SME removed. The crash was `java.lang.VerifyError: Bad local variable type` in the `EntityArrow` MixinExtras bridge for `soManyEnchantments_vanillaEntityArrow_shoot`. On a separate LC profile, `/summo…",
+   "lc": "",
+   "neoforge": "21.1.268",
+   "link": "https://www.curseforge.com/minecraft/mc-mods/so-many-enchantments/files/9950253",
+   "date": "2026-12-22",
+   "open": true
   }
  ]
 }
