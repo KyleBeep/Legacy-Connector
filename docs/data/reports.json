@@ -3464,14 +3464,15 @@
    "mod": "SoniCraft Demons X-Tras",
    "reported_as": "SoniCraft Demons X-Tras 0.5.0-beta1 (1.20.1)",
    "mc": "1.20.1",
-   "status": "works",
+   "status": "crashes",
    "basis": "label",
    "details": "The mod will not let the client or server even boot to main menu",
    "lc": "",
    "neoforge": "21.1.268",
    "link": "https://modrinth.com/mod/sonicraft-demons-x-tras/",
    "date": "2026-12-23",
-   "open": false
+   "open": true,
+   "crash": "gameplay"
   },
   {
    "issue": 728,
