@@ -3048,15 +3048,14 @@
    "mod": "tinkers consruc",
    "reported_as": "tinkers' consruc 2.13.0.183 (0.6.0)",
    "mc": "1.12.2",
-   "status": "partial",
+   "status": "works",
    "basis": "label",
    "details": "- slime garss is rendered worng like missing texture of grass - 3d model of vcet and other things that have differend model dont render properly - rest seems to work",
    "lc": "",
    "neoforge": "21.1.268",
    "link": "https://www.curseforge.com/minecraft/mc-mods/tinkers-construct",
-   "date": "2026-12-19",
-   "open": true,
-   "awaiting_retest": true
+   "date": "2026-12-23",
+   "open": false
   },
   {
    "issue": 674,
