@@ -3468,6 +3468,20 @@
    "date": "2026-12-23",
    "open": true,
    "awaiting_retest": true
+  },
+  {
+   "issue": 728,
+   "mod": "Biomancy alpha.0",
+   "reported_as": "Biomancy 2.9.0.1-alpha.0 (1.20.1)",
+   "mc": "1.20.1",
+   "status": "partial",
+   "basis": "label",
+   "details": "When open the Bio-Forge block clash the game. Other machine block seems to work without problem.",
+   "lc": "",
+   "neoforge": "21.1.268",
+   "link": "https://modrinth.com/mod/biomancy/version/2.9.0.1-alpha.0",
+   "date": "2026-12-23",
+   "open": true
   }
  ]
 }
