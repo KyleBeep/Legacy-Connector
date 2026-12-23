@@ -2788,7 +2788,8 @@
    "neoforge": "21.1.268",
    "link": "https://www.curseforge.com/minecraft/mc-mods/heroesexpansion",
    "date": "2026-12-16",
-   "open": true
+   "open": true,
+   "awaiting_retest": true
   },
   {
    "issue": 634,
@@ -3425,7 +3426,8 @@
    "neoforge": "21.1.265",
    "link": "https://www.curseforge.com/minecraft/mc-mods/constructs-armory/files/3174535",
    "date": "2026-12-23",
-   "open": true
+   "open": true,
+   "awaiting_retest": true
   }
  ]
 }
