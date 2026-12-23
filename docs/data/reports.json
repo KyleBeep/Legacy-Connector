@@ -3005,14 +3005,14 @@
    "mod": "More Pistons",
    "reported_as": "More Pistons 1.5.0 (1.6.4)",
    "mc": "1.6.4",
-   "status": "partial",
+   "status": "works",
    "basis": "label",
    "details": "Pistons don't extend correctly <img width=\"1920\" height=\"1016\" alt=\"2026-12-18_17 40 35\" src=\"https://github.com/user-attachments/assets/c27c9744-3fcc-4c9d-ad84-237fa56f1597\" />",
    "lc": "",
    "neoforge": "21.1.268",
    "link": "https://b2.mcarchive.net/file/mcarchive/1b457c1e6d076c65556497bfb0c7f67af5c2b9a967f0e3c7226f7ec7bd443e72/More_Pistons-1.5.0-1.6.4.zip",
-   "date": "2026-12-18",
-   "open": true,
+   "date": "2026-12-23",
+   "open": false,
    "awaiting_retest": true
   },
   {
