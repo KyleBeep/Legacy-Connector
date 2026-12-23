@@ -3427,6 +3427,20 @@
    "link": "https://www.curseforge.com/minecraft/mc-mods/constructs-armory/files/3174535",
    "date": "2026-12-23",
    "open": false
+  },
+  {
+   "issue": 724,
+   "mod": "SoniCraft",
+   "reported_as": "SoniCraft 1.10.1 (1.20.1)",
+   "mc": "1.20.1",
+   "status": "partial",
+   "basis": "form",
+   "details": "SoniCraft portals are wonky, the teleportation happens instantaneously when entering and exiting, and it means the world sometimes doesnt load correctly and forces the player to rejoin on the clientside to fix the loading.",
+   "lc": "0.6.2",
+   "neoforge": "21.1.268",
+   "link": "https://modrinth.com/mod/sonicraft/",
+   "date": "2026-12-23",
+   "open": true
   }
  ]
 }
