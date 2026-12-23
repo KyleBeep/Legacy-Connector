@@ -72,7 +72,8 @@
    "neoforge": "21.1.265",
    "link": "https://www.curseforge.com/minecraft/mc-mods/the-legends-mod/files/4361818",
    "date": "2026-12-11",
-   "open": true
+   "open": true,
+   "awaiting_retest": true
   },
   {
    "issue": 105,
@@ -1429,7 +1430,8 @@
    "neoforge": "21.1.266",
    "link": "https://www.curseforge.com/minecraft/mc-mods/galacticraft-legacy",
    "date": "2026-12-11",
-   "open": true
+   "open": true,
+   "awaiting_retest": true
   },
   {
    "issue": 337,
@@ -2815,7 +2817,8 @@
    "neoforge": "21.1.268",
    "link": "https://www.curseforge.com/minecraft/mc-mods/speedster-heroes",
    "date": "2026-12-16",
-   "open": true
+   "open": true,
+   "awaiting_retest": true
   },
   {
    "issue": 644,
