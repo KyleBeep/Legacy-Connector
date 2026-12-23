@@ -3055,7 +3055,8 @@
    "neoforge": "21.1.268",
    "link": "https://www.curseforge.com/minecraft/mc-mods/tinkers-construct",
    "date": "2026-12-19",
-   "open": true
+   "open": true,
+   "awaiting_retest": true
   },
   {
    "issue": 674,
@@ -3464,7 +3465,7 @@
    "mod": "SoniCraft Demons X-Tras",
    "reported_as": "SoniCraft Demons X-Tras 0.5.0-beta1 (1.20.1)",
    "mc": "1.20.1",
-   "status": "crashes",
+   "status": "works",
    "basis": "label",
    "details": "The mod will not let the client or server even boot to main menu",
    "lc": "",
@@ -3472,7 +3473,6 @@
    "link": "https://modrinth.com/mod/sonicraft-demons-x-tras/",
    "date": "2026-12-23",
    "open": true,
-   "crash": "startup",
    "awaiting_retest": true
   },
   {
