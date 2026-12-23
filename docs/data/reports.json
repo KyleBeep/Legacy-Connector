@@ -3418,15 +3418,14 @@
    "mod": "Construct's Armory",
    "reported_as": "Construct's Armory 1.2.5.10 (1.12.2)",
    "mc": "1.12.2",
-   "status": "partial",
+   "status": "works",
    "basis": "label",
    "details": "It seems the primary systems of the mod work fine, likely since they're a part of Tinkers' Construct. However, there are some display / UI problems. First off, the armor does not display properly on the player. The models are misaligned compared to the original 1.12.2 version, with the boots being too far apart, and I believe the gauntlets/gloves appear too large. Some component materials do not …",
    "lc": "",
    "neoforge": "21.1.265",
    "link": "https://www.curseforge.com/minecraft/mc-mods/constructs-armory/files/3174535",
    "date": "2026-12-23",
-   "open": true,
-   "awaiting_retest": true
+   "open": false
   }
  ]
 }
