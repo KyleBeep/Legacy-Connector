@@ -2536,7 +2536,7 @@
    "lc": "",
    "neoforge": "21.1.265",
    "link": "https://www.curseforge.com/minecraft/mc-mods/electroblobs-wizardry-redux",
-   "date": "2026-12-16",
+   "date": "2026-12-23",
    "open": true,
    "awaiting_retest": true
   },
@@ -2594,8 +2594,9 @@
    "lc": "",
    "neoforge": "21.1.267",
    "link": "https://www.curseforge.com/minecraft/mc-mods/warriors-of-past-epoch/download/10254714",
-   "date": "2026-12-13",
+   "date": "2026-12-23",
    "open": true,
+   "crash": "startup",
    "awaiting_retest": true
   },
   {
@@ -3208,8 +3209,9 @@
    "lc": "",
    "neoforge": "21.1.268",
    "link": "https://www.planetminecraft.com/mod/181710-mrcrayfishs-skateboarding-mod-in-development/\n\nhere is the mod and its required dependency\n[Render-Player-API-Core-1.9.4.zip](https://github.com/user-attachments/files/36659289/Render-Player-API-Core-1.9.4.zip)\n[Skateboarding-Mod-1.9.4.zip](https://github.com/user-attachments/files/36659290/Skateboarding-Mod-1.9.4.zip)",
-   "date": "2026-12-21",
-   "open": true
+   "date": "2026-12-23",
+   "open": true,
+   "crash": "gameplay"
   },
   {
    "issue": 705,
@@ -3469,6 +3471,7 @@
    "link": "https://modrinth.com/mod/sonicraft-demons-x-tras/",
    "date": "2026-12-23",
    "open": true,
+   "crash": "startup",
    "awaiting_retest": true
   },
   {
@@ -3512,7 +3515,8 @@
    "neoforge": "21.1.268",
    "link": "https://www.curseforge.com/minecraft/mc-mods/angry-pixel-the-betweenlands-mod",
    "date": "2026-12-23",
-   "open": true
+   "open": true,
+   "crash": "gameplay"
   },
   {
    "issue": 733,
