@@ -3456,6 +3456,20 @@
    "link": "https://www.planetminecraft.com/mod/181-crayfish-mod-v10/\n\n[crayfishmodv26.zip](https://github.com/user-attachments/files/36751132/crayfishmodv26.zip)",
    "date": "2026-12-23",
    "open": true
+  },
+  {
+   "issue": 726,
+   "mod": "SoniCraft Demons X-Tras",
+   "reported_as": "SoniCraft Demons X-Tras 0.5.0-beta1 (1.20.1)",
+   "mc": "1.20.1",
+   "status": "crashes",
+   "basis": "form",
+   "details": "The mod will not let the client or server even boot to main menu",
+   "lc": "0.6.2-nightly.691",
+   "neoforge": "21.1.268",
+   "link": "https://modrinth.com/mod/sonicraft-demons-x-tras/",
+   "date": "2026-12-23",
+   "open": true
   }
  ]
 }
