@@ -3491,14 +3491,15 @@
    "mod": "End Expansion The Lamented Islands",
    "reported_as": "End Expansion - The Lamented Islands 1.3 (1.12.2)",
    "mc": "1.12.2",
-   "status": "crashes",
+   "status": "partial",
    "basis": "label",
    "details": "appariton of the message showing the mod didn tload",
    "lc": "",
    "neoforge": "21.1.268",
    "link": "",
    "date": "2026-12-23",
-   "open": true
+   "open": true,
+   "awaiting_retest": true
   }
  ]
 }
