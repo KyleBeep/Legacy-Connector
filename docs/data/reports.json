@@ -399,7 +399,8 @@
    "neoforge": "0.3.18",
    "link": "https://www.curseforge.com/minecraft/mc-mods/fiskheroes",
    "date": "2026-12-11",
-   "open": true
+   "open": true,
+   "awaiting_retest": true
   },
   {
    "issue": 152,
@@ -2906,7 +2907,8 @@
    "neoforge": "21.1.268",
    "link": "https://modrinth.com/mod/ripples-of-the-past",
    "date": "2026-12-23",
-   "open": true
+   "open": true,
+   "awaiting_retest": true
   },
   {
    "issue": 661,
