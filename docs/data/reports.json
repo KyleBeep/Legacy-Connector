@@ -3382,8 +3382,7 @@
    "neoforge": "21.1.268",
    "link": "https://www.curseforge.com/minecraft/mc-mods/so-many-enchantments/files/9950253",
    "date": "2026-12-23",
-   "open": true,
-   "awaiting_retest": true
+   "open": false
   },
   {
    "issue": 720,
