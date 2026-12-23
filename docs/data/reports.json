@@ -3053,7 +3053,8 @@
    "neoforge": "21.1.268",
    "link": "https://www.curseforge.com/minecraft/mc-mods/tinkers-construct",
    "date": "2026-12-19",
-   "open": true
+   "open": true,
+   "awaiting_retest": true
   },
   {
    "issue": 674,
@@ -3381,7 +3382,8 @@
    "neoforge": "21.1.268",
    "link": "https://www.curseforge.com/minecraft/mc-mods/so-many-enchantments/files/9950253",
    "date": "2026-12-23",
-   "open": true
+   "open": true,
+   "awaiting_retest": true
   },
   {
    "issue": 720,
