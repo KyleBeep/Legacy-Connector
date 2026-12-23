@@ -398,8 +398,7 @@
    "neoforge": "0.3.18",
    "link": "https://www.curseforge.com/minecraft/mc-mods/fiskheroes",
    "date": "2026-12-11",
-   "open": true,
-   "awaiting_retest": true
+   "open": true
   },
   {
    "issue": 152,
@@ -1289,13 +1288,13 @@
    "mod": "Railcraft",
    "reported_as": "Railcraft 6.17.0.0 (1.4.7)",
    "mc": "1.4.7",
-   "status": "partial",
+   "status": "works",
    "basis": "label",
    "details": "No worldgen (ores) found <img width=\"1920\" height=\"1009\" alt=\"2026-11-21_16 38 05\" src=\"https://github.com/user-attachments/assets/cab09d4a-1762-48f2-9f33-b42592049f8d\" /> <img width=\"1920\" height=\"1009\" alt=\"2026-11-21_16 38 25\" src=\"https://github.com/user-attachments/assets/4cfeab17-779b-4e4f-9e2b-404f411c744c\" /> Railcraft breaks the cobblestone textures for some reason both in menu and in wo…",
    "lc": "",
    "neoforge": "21.1.265",
    "link": "https://www.feed-the-beast.com/modpacks/70-direwolf20-147/mods",
-   "date": "2026-12-11",
+   "date": "2026-12-23",
    "open": false,
    "awaiting_retest": true
   },
