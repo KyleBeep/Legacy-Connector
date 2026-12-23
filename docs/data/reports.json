@@ -1207,8 +1207,7 @@
    "neoforge": "21.1.265",
    "link": "https://www.curseforge.com/minecraft/mc-mods/angry-pixel-the-betweenlands-mod/files/all?page=1&pageSize=20&showAlphaFiles=show",
    "date": "2026-12-12",
-   "open": true,
-   "awaiting_retest": true
+   "open": true
   },
   {
    "issue": 317,
@@ -2898,15 +2897,14 @@
    "mod": "Ripples of the past",
    "reported_as": "Ripples of the past (1.16.5)",
    "mc": "1.16.5",
-   "status": "fails",
+   "status": "partial",
    "basis": "label",
    "details": "error",
    "lc": "",
    "neoforge": "21.1.268",
    "link": "https://modrinth.com/mod/ripples-of-the-past",
-   "date": "2026-12-17",
-   "open": true,
-   "awaiting_retest": true
+   "date": "2026-12-23",
+   "open": true
   },
   {
    "issue": 661,
