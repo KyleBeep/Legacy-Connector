@@ -3442,6 +3442,20 @@
    "date": "2026-12-23",
    "open": true,
    "awaiting_retest": true
+  },
+  {
+   "issue": 725,
+   "mod": "Crayfish",
+   "reported_as": "Crayfish Mod 2.6 (1.1)",
+   "mc": "?",
+   "status": "partial",
+   "basis": "label",
+   "details": "not all items seem to register as the crayfish claws are missing and the cray fish mobs drop barrier blacks and recipies for crafting are missing and they don't seem to spawn in a world normaly you have to do it with summon command",
+   "lc": "",
+   "neoforge": "21.1.268",
+   "link": "https://www.planetminecraft.com/mod/181-crayfish-mod-v10/\n\n[crayfishmodv26.zip](https://github.com/user-attachments/files/36751132/crayfishmodv26.zip)",
+   "date": "2026-12-23",
+   "open": true
   }
  ]
 }
