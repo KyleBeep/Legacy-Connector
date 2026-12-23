@@ -3500,6 +3500,20 @@
    "date": "2026-12-23",
    "open": true,
    "awaiting_retest": true
+  },
+  {
+   "issue": 732,
+   "mod": "The Betweenlands",
+   "reported_as": "TheBetweenlands 3.9.6 legacy 0.6.1",
+   "mc": "1.12.2",
+   "status": "crashes",
+   "basis": "label",
+   "details": "Works well unless use the item \"thebetweenlands:volarkite\", once used the game immediately crashed. Nothing happens if the item is merely crafted or held in hand. (single player and server) Also I want to add that there are compat issues that does not have a log or crash report to formally inform you: 1. the looting recipes from the Cragrock tower (a structure in game) is missing, items should be…",
+   "lc": "",
+   "neoforge": "21.1.268",
+   "link": "https://www.curseforge.com/minecraft/mc-mods/angry-pixel-the-betweenlands-mod",
+   "date": "2026-12-23",
+   "open": true
   }
  ]
 }
