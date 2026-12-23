@@ -457,8 +457,7 @@
    "neoforge": "21.1.257",
    "link": "",
    "date": "2026-12-23",
-   "open": true,
-   "awaiting_retest": true
+   "open": false
   },
   {
    "issue": 159,
@@ -3529,7 +3528,8 @@
    "neoforge": "21.1.268",
    "link": "https://www.curseforge.com/minecraft/mc-mods/derpy-squid-mod/files/all?page=1&pageSize=20&showAlphaFiles=show",
    "date": "2026-12-23",
-   "open": true
+   "open": true,
+   "awaiting_retest": true
   }
  ]
 }
