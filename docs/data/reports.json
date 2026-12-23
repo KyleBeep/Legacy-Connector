@@ -3513,6 +3513,20 @@
    "link": "https://www.curseforge.com/minecraft/mc-mods/angry-pixel-the-betweenlands-mod",
    "date": "2026-12-23",
    "open": true
+  },
+  {
+   "issue": 733,
+   "mod": "the derpy squid Universal",
+   "reported_as": "the derpy squid mod Universal 1.5.2(1.5.2)",
+   "mc": "1.5.2",
+   "status": "partial",
+   "basis": "label",
+   "details": "the mod is a zip containin two different folder, once you unzip it and start the game, the texture files doesn t load, also legacy connector doesnt create a 1.5.2 file. it also seems that one of the structure is missing(a mob tower with different boss) and since the mod has only two structure, it s a big problem",
+   "lc": "",
+   "neoforge": "21.1.268",
+   "link": "https://www.curseforge.com/minecraft/mc-mods/derpy-squid-mod/files/all?page=1&pageSize=20&showAlphaFiles=show",
+   "date": "2026-12-23",
+   "open": true
   }
  ]
 }
