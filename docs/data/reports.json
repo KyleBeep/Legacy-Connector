@@ -3604,6 +3604,20 @@
    "link": "https://www.curseforge.com/minecraft/mc-mods/depths-of-madness/files/all?page=1&pageSize=20&showAlphaFiles=show",
    "date": "2026-12-24",
    "open": true
+  },
+  {
+   "issue": 743,
+   "mod": "HBM's Nuclear Tech Mod",
+   "reported_as": "HBM NTM 1.0.27_X5911 (1.7.10)",
+   "mc": "1.7.10",
+   "status": "partial",
+   "basis": "label",
+   "details": "Some armor in HBM have special step sound effect (metal clanking) but with legacy connector its bugs out and this sound played nonstop on repeat, even if im standing as it clearly demonstrated in this video (video on google drive, because github free doesnt allow large files). https://drive.google.com/file/d/10YQlJtlq3h-B8J607SukJQfkxah7y50O/view?usp=sharing",
+   "lc": "",
+   "neoforge": "21.1.265",
+   "link": "https://github.com/HbmMods/Hbm-s-Nuclear-Tech-GIT/releases",
+   "date": "2026-12-24",
+   "open": true
   }
  ]
 }
