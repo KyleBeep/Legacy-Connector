@@ -3576,6 +3576,20 @@
    "link": "https://www.curseforge.com/minecraft/mc-mods/signpicture/",
    "date": "2026-12-24",
    "open": true
+  },
+  {
+   "issue": 740,
+   "mod": "Lucraft: Core",
+   "reported_as": "lucraft mods 2.4.17 1.12.2",
+   "mc": "1.12.2",
+   "status": "partial",
+   "basis": "form",
+   "details": "structures dont spawn for ANY lucraft thing",
+   "lc": "legacyconnector-0.6.0-nightly.624.e69cc…",
+   "neoforge": "21.1.268",
+   "link": "https://www.curseforge.com/minecraft/mc-mods/lucraft-core",
+   "date": "2026-12-24",
+   "open": true
   }
  ]
 }
