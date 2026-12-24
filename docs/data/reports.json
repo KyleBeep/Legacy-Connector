@@ -3635,8 +3635,8 @@
   },
   {
    "issue": 747,
-   "mod": "Scapecraft-Mod",
-   "reported_as": "Scapecraft-Mod-1.6.4",
+   "mod": "scapecraft",
+   "reported_as": "scapecraft (1.6.4)",
    "mc": "1.6.4",
    "status": "partial",
    "basis": "label",
