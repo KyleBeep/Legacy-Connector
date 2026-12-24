@@ -3541,7 +3541,7 @@
    "mc": "1.20.1",
    "status": "partial",
    "basis": "label",
-   "details": "everything works except when using sword the better combat particles ignore the direction https://github.com/user-attachments/assets/8f3476a5-a0c1-44ea-a45c-e33cb0623127",
+   "details": "everything works except when using sword the better combat particles ignore the direction and the bones kinda bugged on the screen https://github.com/user-attachments/assets/8f3476a5-a0c1-44ea-a45c-e33cb0623127",
    "lc": "",
    "neoforge": "21.1.268",
    "link": "https://www.curseforge.com/minecraft/mc-mods/lethality-a-terramity-addon",
