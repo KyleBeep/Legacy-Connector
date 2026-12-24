@@ -3590,6 +3590,20 @@
    "link": "https://www.curseforge.com/minecraft/mc-mods/lucraft-core",
    "date": "2026-12-24",
    "open": true
+  },
+  {
+   "issue": 741,
+   "mod": "The depth of madness",
+   "reported_as": "The depth of madness 0.2 (1.12.2)",
+   "mc": "1.12.2",
+   "status": "partial",
+   "basis": "label",
+   "details": "one the three mobs, the thraw (the human like one) doesn t to swim well and get cannot go down",
+   "lc": "",
+   "neoforge": "21.1.268",
+   "link": "https://www.curseforge.com/minecraft/mc-mods/depths-of-madness/files/all?page=1&pageSize=20&showAlphaFiles=show",
+   "date": "2026-12-24",
+   "open": true
   }
  ]
 }
