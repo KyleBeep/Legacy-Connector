@@ -3632,6 +3632,20 @@
    "link": "https://www.curseforge.com/minecraft/mc-mods/metallurgy-4-reforged/files/5279337",
    "date": "2026-12-24",
    "open": true
+  },
+  {
+   "issue": 747,
+   "mod": "Scapecraft-Mod",
+   "reported_as": "Scapecraft-Mod-1.6.4",
+   "mc": "1.6.4",
+   "status": "partial",
+   "basis": "label",
+   "details": "Not all the mobs are present, the name of item does not generate correctly and the structures doesn t spawn",
+   "lc": "",
+   "neoforge": "21.1.268",
+   "link": "",
+   "date": "2026-12-24",
+   "open": true
   }
  ]
 }
