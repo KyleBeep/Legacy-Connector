@@ -3562,6 +3562,20 @@
    "date": "2026-12-24",
    "open": true,
    "crash": "startup"
+  },
+  {
+   "issue": 739,
+   "mod": "SignPicture",
+   "reported_as": "SignPicture 2.8.1 (1.12.2)",
+   "mc": "1.12.2",
+   "status": "partial",
+   "basis": "label",
+   "details": "SignPicture does not cause crashes however its functionality doesn't work. The UI is off-centered and the mod softlocks forcing the player to close the client window manually.",
+   "lc": "",
+   "neoforge": "21.1.268",
+   "link": "https://www.curseforge.com/minecraft/mc-mods/signpicture/",
+   "date": "2026-12-24",
+   "open": true
   }
  ]
 }
