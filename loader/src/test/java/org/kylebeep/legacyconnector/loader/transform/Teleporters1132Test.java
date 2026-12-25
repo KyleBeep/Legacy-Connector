@@ -66,6 +66,23 @@ class Teleporters1132Test {
         assertEquals(List.of(HELPER), owners(m));
     }
 
+    /** Members a grave's search for a place asks: each goes to its replacement, none stays under its old id. */
+    @Test
+    void placesAndGear() {
+        String state = "L" + MC + "world/level/block/state/BlockState;", v = "org/kylebeep/legacyconnector/v1_13_2/migrate/";
+        MethodNode m = method("f", "()V");
+        String[][] calls = {{MC + "core/BlockPos", "func_177954_c", "(DDD)D"}, {MC + "core/BlockPos", "func_177957_d", "(DDD)D"},
+                {MC + "core/BlockPos", "func_185332_f", "(III)D"}, {MC + "server/level/ServerLevel", "func_175664_x", "(L" + MC + "core/BlockPos;)Z"},
+                {"org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyEnchantment", "func_185260_a", "(L" + MC + "world/entity/LivingEntity;)Ljava/util/List;"},
+                {MC + "world/level/block/Block", "func_149637_q", "(" + state + ")Z"}, {MC + "world/level/block/state/BlockState", "func_185898_k", "()Z"},
+                {MC + "world/level/block/state/BlockState", "func_185915_l", "()Z"}};
+        for (int i = calls.length - 1; i >= 0; i--) m.instructions.insert(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, calls[i][0], calls[i][1], calls[i][2], false));
+        migrate("1.13.2", "java/lang/Object", List.of(), m);
+        List<String> out = Arrays.stream(m.instructions.toArray()).filter(i -> i instanceof MethodInsnNode).map(i -> ((MethodInsnNode) i).name).toList();
+        assertEquals(List.of("distToLowCornerSqr", "distToCenterSqr", "distance", "checkLight", "enchantedGear", "isSolidCube", "isSolidCube", "isNormalCube"), out);
+        assertEquals(List.of(v + "World1132", v + "World1132", v + "Entity1132", v + "Blocks1132", v + "Blocks1132", v + "Blocks1132"), owners(m).subList(2, 8));
+    }
+
     /** Forge 25's own data of an entity had the name 1.14 gave to the data manager: told apart by what they answer. */
     @Test
     void anEntitysOwnData() {

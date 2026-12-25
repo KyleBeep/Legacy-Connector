@@ -34,6 +34,16 @@ public final class Entity1132 {
         return new net.minecraft.world.InteractionResultHolder<>(result, value);
     }
 
+    /** 1.13 {@code enchantment.getEntityEquipment(entity)}: what the entity has in the enchantment's slots, in their order, without the empty ones. */
+    public static java.util.List<ItemStack> enchantedGear(org.kylebeep.legacyconnector.v1_20_1.migrate.LegacyEnchantment enchantment, LivingEntity entity) {
+        java.util.List<ItemStack> out = new java.util.ArrayList<>();
+        for (EquipmentSlot slot : enchantment.mcc$slots()) {
+            ItemStack stack = entity.getItemBySlot(slot);
+            if (!stack.isEmpty()) out.add(stack);
+        }
+        return out;
+    }
+
     // ------------------------------------------------------------------ motionX/Y/Z (one vector since 1.14)
 
     public static double motionX(Entity entity) {

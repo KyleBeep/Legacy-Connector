@@ -81,6 +81,25 @@ public final class Blocks1132 {
         return isFullCube(state);
     }
 
+    /** 1.13 {@code Block.func_149637_q(state)}: a full cube of a material that blocks movement. */
+    @SuppressWarnings("deprecation")
+    public static boolean isSolidCube(BlockState state) {
+        return state.blocksMotion() && isFullCube(state);
+    }
+
+    public static boolean isSolidCube(Object block, BlockState state) {
+        return isSolidCube(state);
+    }
+
+    /** 1.13 {@code Block.isNormalCube(state)}: an opaque full cube that gives no redstone power itself; 1.21.1 keeps the first part per block. */
+    public static boolean isNormalCube(BlockState state) {
+        return state.isRedstoneConductor(EmptyBlockGetter.INSTANCE, BlockPos.ZERO) && !state.isSignalSource();
+    }
+
+    public static boolean isNormalCube(Object block, BlockState state) {
+        return isNormalCube(state);
+    }
+
     /** {@code super.isFullCube(state)}: asked while the state's cache is filled, so not through the state. */
     public static boolean superFullCube(Object block, BlockState state) {
         return Block.isShapeFullBlock(state.getShape(EmptyBlockGetter.INSTANCE, BlockPos.ZERO));
