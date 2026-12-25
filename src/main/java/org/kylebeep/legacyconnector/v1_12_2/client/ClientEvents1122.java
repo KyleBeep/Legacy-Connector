@@ -608,6 +608,25 @@ public final class ClientEvents1122 {
     }
 
     /**
+     * Runs world drawing of legacy code from 1.12's origin ({@link #renderOrigin}): {@code pose}, which is at the camera, moves there, and so does the
+     * render position legacy code reads.
+     */
+    public static void drawFromOrigin(com.mojang.blaze3d.vertex.PoseStack pose, float partial, Runnable draw) {
+        var camera = Minecraft.getInstance().gameRenderer.getMainCamera();
+        var cam = camera.getPosition();
+        var origin = renderOrigin(camera, partial);
+        pose.pushPose();
+        pose.translate(origin.x - cam.x, origin.y - cam.y, origin.z - cam.z);
+        setCamera(origin);
+        try {
+            draw.run();
+        } finally {
+            setCamera(cam);
+            pose.popPose();
+        }
+    }
+
+    /**
      * Where 1.12 had its GL origin while it drew the world: the view entity's interpolated position (the camera transform held the eye height
      * and the third-person distance). Handlers subtract that position themselves (Techguns' particles, LucraftCore's trail lines), so relative
      * to the camera everything they drew was an eye height too high, and behind the camera in third person.
@@ -1019,7 +1038,9 @@ public final class ClientEvents1122 {
     private static void onFog(net.neoforged.neoforge.client.event.ViewportEvent.RenderFog e) {
         boolean density = wants(EntityViewRenderEvent.FogDensity.class);
         boolean render = wants(EntityViewRenderEvent.RenderFogEvent.class);
-        if (!density && !render) return;
+        var placed = org.kylebeep.legacyconnector.v1_12_2.bridge.CoremodSitesWeather1122.FOG_SET;
+        boolean set = placed.listed() && placed.active();
+        if (!density && !render && !set) return;
         var entity = EntityBridge1122.wrap(e.getCamera().getEntity());
         if (entity == null) return;
         var state = stateAt(e.getCamera());
@@ -1031,12 +1052,14 @@ public final class ClientEvents1122 {
                     e.setNearPlaneDistance(0.0F);
                     e.setFarPlaneDistance(Math.min(e.getFarPlaneDistance(), LegacyFog.expEnd(event.getDensity())));
                     e.setCanceled(true);
-                    return;
+                    if (!set) return;
+                    render = false; // 1.12.2 posts RenderFogEvent only where no density was given
                 }
             }
-            if (!render) return;
+            if (!render && !set) return;
             int mode = e.getMode() == net.minecraft.client.renderer.FogRenderer.FogMode.FOG_SKY ? -1 : 0;
-            post(new EntityViewRenderEvent.RenderFogEvent(entityRenderer(), entity, state, e.getPartialTick(), mode, e.getFarPlaneDistance()), "fog");
+            if (render) post(new EntityViewRenderEvent.RenderFogEvent(entityRenderer(), entity, state, e.getPartialTick(), mode, e.getFarPlaneDistance()), "fog");
+            if (set) placed.fire(mode, (float) e.getPartialTick()); // setupFog's end
             boolean changed = false;
             if (!Float.isNaN(LegacyFog.start)) {
                 e.setNearPlaneDistance(LegacyFog.start);
