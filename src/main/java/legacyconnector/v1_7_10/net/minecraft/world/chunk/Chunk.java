@@ -494,7 +494,7 @@ public class Chunk {
 
     /**
      * Writes the columns whose legacy biome id changed into the modern chunk (every 4x4x4 biome cell that holds a changed
-     * column, over the full height, the way /fillbiome does) and sends the new biomes to the players watching the chunk.
+     * column, over the full height, the way /fillbiome does); the players watching the chunk get the new biomes at the end of the tick.
      */
     private void mcc$flushBiomes() {
         var chunk = mcc$liveChunk();
@@ -517,14 +517,7 @@ public class Chunk {
         }
         mcc$biomesRead = mcc$biomes.clone();
         if (!any) return;
-        int baseX = net.minecraft.core.QuartPos.fromBlock(chunk.getPos().getMinBlockX());
-        int baseZ = net.minecraft.core.QuartPos.fromBlock(chunk.getPos().getMinBlockZ());
-        chunk.fillBiomesFromNoise((qx, qy, qz, sampler) -> {
-            var replaced = cells[(qz - baseZ) << 2 | (qx - baseX)];
-            return replaced != null ? replaced : chunk.getNoiseBiome(qx, qy, qz);
-        }, level.getChunkSource().randomState().sampler());
-        chunk.setUnsaved(true);
-        level.getChunkSource().chunkMap.resendBiomesForChunks(java.util.List.of(chunk));
+        org.kylebeep.legacyconnector.v1_7_10.bridge.ChunkBiomes1710.write(level, chunk, cells);
     }
 
     /**
