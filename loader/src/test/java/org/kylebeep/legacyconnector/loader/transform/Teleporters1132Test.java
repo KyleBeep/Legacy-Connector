@@ -50,6 +50,24 @@ class Teleporters1132Test {
         assertTrue(node.interfaces.contains(HELPER + "$PortalPlacer"), node.interfaces.toString());
     }
 
+    /** A task's bits and the old path searches; the call names the mod's own task class, which inherits the method. */
+    @Test
+    void aTasksBitsAndPaths() {
+        String goals = "org/kylebeep/legacyconnector/v1_13_2/migrate/Goals1132", nav = MC + "world/entity/ai/navigation/PathNavigation";
+        String path = ")L" + MC + "world/level/pathfinder/Path;";
+        MethodNode m = method("f", "()V");
+        m.instructions.insert(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "mod/Own", "func_75248_a", "(I)V", false));
+        migrate("1.13.2", MC + "world/entity/ai/goal/Goal", List.of(), m);
+        assertEquals(List.of(goals), owners(m));
+        for (String call : List.of("func_75488_a(DDD", "createPath(L" + MC + "core/BlockPos;")) {
+            m = method("f", "()V");
+            int at = call.indexOf('(');
+            m.instructions.insert(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, nav, call.substring(0, at), call.substring(at) + path, false));
+            migrate("1.13.2", "java/lang/Object", List.of(), m);
+            assertEquals(List.of(goals), owners(m), call);
+        }
+    }
+
     @Test
     void theTravelCalls() {
         String player = MC + "server/level/ServerPlayer";
