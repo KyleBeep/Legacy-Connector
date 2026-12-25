@@ -106,6 +106,10 @@ public final class EventCensus1201 {
         } catch (IOException e) {
             names.clear();
         }
+        if (names.isEmpty()) {
+            org.slf4j.LoggerFactory.getLogger("LegacyConnector/Events").warn("The list of the events the layer makes (legacyconnector/shim-liveness.txt) is missing or "
+                    + "unreadable: the report cannot tell old events the layer never posts from those that did not come");
+        }
         return built = names;
     }
 
