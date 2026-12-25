@@ -19,6 +19,20 @@ net/minecraft/world/level/Level	$get$field_72996_f	()Ljava/util/List;	org/kylebe
 net/minecraft/world/level/Level	func_72800_K	()I	=	getMaxBuildHeight	()I
 net/minecraft/world/level/Level	func_72876_a	(Lnet/minecraft/world/entity/Entity;DDDFZ)Lnet/minecraft/world/level/Explosion;	org/kylebeep/legacyconnector/v1_13_2/migrate/World1132	explode	-
 net/minecraft/world/level/GameRules	func_82766_b	(Ljava/lang/String;)Z	org/kylebeep/legacyconnector/v1_13_2/migrate/World1132	gameRule	-
+# distances of a position: from its low corner, from its centre, and the plain distance between two
+net/minecraft/core/Vec3i	func_177954_c	(DDD)D	=	distToLowCornerSqr	(DDD)D
+net/minecraft/core/Vec3i	func_177957_d	(DDD)D	=	distToCenterSqr	(DDD)D
+net/minecraft/core/Vec3i	func_185332_f	(III)D	org/kylebeep/legacyconnector/v1_13_2/migrate/World1132	distance	(Lnet/minecraft/core/Vec3i;III)D
+net/minecraft/world/level/Level	func_175664_x	(Lnet/minecraft/core/BlockPos;)Z	org/kylebeep/legacyconnector/v1_13_2/migrate/World1132	checkLight	(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;)Z
+# what an enchantment finds on an entity: a list, by slot since 1.14
+org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyEnchantment	func_185260_a	(Lnet/minecraft/world/entity/LivingEntity;)Ljava/util/List;	org/kylebeep/legacyconnector/v1_13_2/migrate/Entity1132	enchantedGear	(Lorg/kylebeep/legacyconnector/v1_20_1/migrate/LegacyEnchantment;Lnet/minecraft/world/entity/LivingEntity;)Ljava/util/List;
+# a cube that blocks movement (func_149637_q), and one that carries redstone power (func_149721_r)
+net/minecraft/world/level/block/Block	func_149637_q	(Lnet/minecraft/world/level/block/state/BlockState;)Z@special	org/kylebeep/legacyconnector/v1_13_2/migrate/Blocks1132	superSolidCube	(Ljava/lang/Object;Lnet/minecraft/world/level/block/state/BlockState;)Z
+net/minecraft/world/level/block/Block	func_149637_q	(Lnet/minecraft/world/level/block/state/BlockState;)Z	org/kylebeep/legacyconnector/v1_13_2/migrate/Blocks1132	isSolidCube	(Ljava/lang/Object;Lnet/minecraft/world/level/block/state/BlockState;)Z
+net/minecraft/world/level/block/state/BlockState	func_185898_k	()Z	org/kylebeep/legacyconnector/v1_13_2/migrate/Blocks1132	isSolidCube	(Lnet/minecraft/world/level/block/state/BlockState;)Z
+net/minecraft/world/level/block/Block	func_149721_r	(Lnet/minecraft/world/level/block/state/BlockState;)Z@special	org/kylebeep/legacyconnector/v1_13_2/migrate/Blocks1132	superNormalCube	(Ljava/lang/Object;Lnet/minecraft/world/level/block/state/BlockState;)Z
+net/minecraft/world/level/block/Block	func_149721_r	(Lnet/minecraft/world/level/block/state/BlockState;)Z	org/kylebeep/legacyconnector/v1_13_2/migrate/Blocks1132	isNormalCube	(Ljava/lang/Object;Lnet/minecraft/world/level/block/state/BlockState;)Z
+net/minecraft/world/level/block/state/BlockState	func_185915_l	()Z	org/kylebeep/legacyconnector/v1_13_2/migrate/Blocks1132	isNormalCube	(Lnet/minecraft/world/level/block/state/BlockState;)Z
 # ray traces: one result class with public fields, null for a miss
 net/minecraft/world/level/Level	func_72933_a	(Lnet/minecraft/world/phys/Vec3;Lnet/minecraft/world/phys/Vec3;)Lnet/minecraft/world/phys/HitResult;	org/kylebeep/legacyconnector/v1_13_2/migrate/World1132	rayTrace	-
 net/minecraft/world/level/Level	func_200260_a	(Lnet/minecraft/world/phys/Vec3;Lnet/minecraft/world/phys/Vec3;Lnet/minecraft/world/level/ClipContext$Fluid;)Lnet/minecraft/world/phys/HitResult;	org/kylebeep/legacyconnector/v1_13_2/migrate/World1132	rayTrace	-
@@ -41,6 +55,8 @@ org/kylebeep/legacyconnector/v1_19_2/migrate/LegacyLootContextBuilder1192	func_1
 net/minecraft/world/item/crafting/RecipeSerializer	func_199573_a	(Lnet/minecraft/world/item/crafting/RecipeSerializer;)Lnet/minecraft/world/item/crafting/RecipeSerializer;	org/kylebeep/legacyconnector/v1_13_2/migrate/Recipes1132	register	(Lnet/minecraft/world/item/crafting/RecipeSerializer;)Lnet/minecraft/world/item/crafting/RecipeSerializer;
 org/kylebeep/legacyconnector/v1_19_2/migrate/LegacySimpleRecipeSerializer1192	<init>	(Ljava/lang/String;Ljava/util/function/Function;)V	=args	1;org/kylebeep/legacyconnector/v1_13_2/migrate/Recipes1132.named@0+1	(Ljava/util/function/Function;)V
 # entities: motion and size were fields
+# Forge's own data of an entity (saved as ForgeData); Forge 28 named it getPersistentData, away from 1.14's getEntityData of the data manager
+net/minecraft/world/entity/Entity	getEntityData	()Lnet/minecraft/nbt/CompoundTag;	=	getPersistentData	()Lnet/minecraft/nbt/CompoundTag;
 net/minecraft/world/entity/Entity	$get$field_70159_w	()D	org/kylebeep/legacyconnector/v1_13_2/migrate/Entity1132	motionX	-
 net/minecraft/world/entity/Entity	$set$field_70159_w	(D)V	org/kylebeep/legacyconnector/v1_13_2/migrate/Entity1132	setMotionX	-
 net/minecraft/world/entity/Entity	$get$field_70181_x	()D	org/kylebeep/legacyconnector/v1_13_2/migrate/Entity1132	motionY	-

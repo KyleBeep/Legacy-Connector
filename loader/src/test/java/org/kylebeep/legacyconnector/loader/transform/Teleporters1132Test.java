@@ -84,6 +84,50 @@ class Teleporters1132Test {
         assertEquals(List.of(HELPER), owners(m));
     }
 
+    /** Members a grave's search for a place asks: each goes to its replacement, none stays under its old id. */
+    @Test
+    void placesAndGear() {
+        String state = "L" + MC + "world/level/block/state/BlockState;", v = "org/kylebeep/legacyconnector/v1_13_2/migrate/";
+        MethodNode m = method("f", "()V");
+        String[][] calls = {{MC + "core/BlockPos", "func_177954_c", "(DDD)D"}, {MC + "core/BlockPos", "func_177957_d", "(DDD)D"},
+                {MC + "core/BlockPos", "func_185332_f", "(III)D"}, {MC + "server/level/ServerLevel", "func_175664_x", "(L" + MC + "core/BlockPos;)Z"},
+                {"org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyEnchantment", "func_185260_a", "(L" + MC + "world/entity/LivingEntity;)Ljava/util/List;"},
+                {MC + "world/level/block/Block", "func_149637_q", "(" + state + ")Z"}, {MC + "world/level/block/state/BlockState", "func_185898_k", "()Z"},
+                {MC + "world/level/block/state/BlockState", "func_185915_l", "()Z"}};
+        for (int i = calls.length - 1; i >= 0; i--) m.instructions.insert(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, calls[i][0], calls[i][1], calls[i][2], false));
+        migrate("1.13.2", "java/lang/Object", List.of(), m);
+        List<String> out = Arrays.stream(m.instructions.toArray()).filter(i -> i instanceof MethodInsnNode).map(i -> ((MethodInsnNode) i).name).toList();
+        assertEquals(List.of("distToLowCornerSqr", "distToCenterSqr", "distance", "checkLight", "enchantedGear", "isSolidCube", "isSolidCube", "isNormalCube"), out);
+        assertEquals(List.of(v + "World1132", v + "World1132", v + "Entity1132", v + "Blocks1132", v + "Blocks1132", v + "Blocks1132"), owners(m).subList(2, 8));
+    }
+
+    /** A block class that answers for its cubes itself is marked, and its super calls go to 1.13's own answer. */
+    @Test
+    void aBlocksOwnCubes() {
+        String state = "L" + MC + "world/level/block/state/BlockState;", block = MC + "world/level/block/Block", v = "org/kylebeep/legacyconnector/v1_13_2/migrate/Blocks1132";
+        for (String[] c : new String[][] {{"func_149637_q", "SolidCube"}, {"func_149721_r", "NormalCube"}}) {
+            MethodNode m = method(c[0], "(" + state + ")Z");
+            m.instructions.insert(new MethodInsnNode(Opcodes.INVOKESPECIAL, block, c[0], "(" + state + ")Z", false));
+            ClassNode node = migrate("1.13.2", block, List.of(), m);
+            assertTrue(node.interfaces.contains(v + "$" + c[1]), node.interfaces.toString());
+            // the guard every such super call gets (SuperCalls) is around it: the calls of the helper class are what counts
+            assertEquals(List.of("super" + c[1]), Arrays.stream(m.instructions.toArray()).filter(i -> i instanceof MethodInsnNode call && call.owner.equals(v))
+                    .map(i -> ((MethodInsnNode) i).name).toList());
+        }
+    }
+
+    /** Forge 25's own data of an entity had the name 1.14 gave to the data manager: told apart by what they answer. */
+    @Test
+    void anEntitysOwnData() {
+        String nbt = "()L" + MC + "nbt/CompoundTag;", synced = "()L" + MC + "network/syncher/SynchedEntityData;";
+        MethodNode m = method("f", "()V");
+        m.instructions.insert(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, MC + "server/level/ServerPlayer", "getEntityData", nbt, false));
+        m.instructions.insert(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, ENTITY, "getEntityData", synced, false));
+        migrate("1.13.2", "java/lang/Object", List.of(), m);
+        assertEquals(List.of("getEntityData(L" + ENTITY + ";)L" + MC + "network/syncher/SynchedEntityData;", "getPersistentData" + nbt),
+                Arrays.stream(m.instructions.toArray()).filter(i -> i instanceof MethodInsnNode).map(i -> ((MethodInsnNode) i).name + ((MethodInsnNode) i).desc).toList());
+    }
+
     private static List<String> owners(MethodNode m) {
         return Arrays.stream(m.instructions.toArray()).filter(i -> i instanceof MethodInsnNode).map(i -> ((MethodInsnNode) i).owner).toList();
     }

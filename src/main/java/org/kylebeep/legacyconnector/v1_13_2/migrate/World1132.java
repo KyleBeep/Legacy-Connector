@@ -246,6 +246,19 @@ public final class World1132 {
         return new OreConfiguration(oreTarget(target), state, size);
     }
 
+    /** 1.13 {@code pos.getDistance(x, y, z)}: the distance itself, not its square. */
+    public static double distance(net.minecraft.core.Vec3i pos, int x, int y, int z) {
+        return Math.sqrt(pos.distToLowCornerSqr(x, y, z));
+    }
+
+    /** 1.13 {@code world.checkLight(pos)}: the light there is worked out again; false when the 17 blocks around are not all loaded. */
+    @SuppressWarnings("deprecation")
+    public static boolean checkLight(net.minecraft.world.level.Level level, net.minecraft.core.BlockPos pos) {
+        if (!level.hasChunksAt(pos.offset(-17, -17, -17), pos.offset(17, 17, 17))) return false;
+        level.getLightEngine().checkBlock(pos);
+        return true;
+    }
+
     private static volatile LootContextParamSet anyParams;
 
     /** {@code lootContextBuilder.build()}: 1.13 checked no parameter set. */
