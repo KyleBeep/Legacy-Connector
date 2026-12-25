@@ -2859,6 +2859,9 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
     /** The last chunk view handed out (one per world; a record, so threads never see half of it). */
     private volatile McChunkView mcc$lastView;
 
+    /** The views before that one: mods go back and forth between neighbouring chunks. */
+    private final org.kylebeep.legacyconnector.core.ChunkViews<legacyconnector.v1_7_10.net.minecraft.world.chunk.Chunk> mcc$views = new org.kylebeep.legacyconnector.core.ChunkViews<>();
+
     /**
      * The legacy view of a modern chunk, the same one again for the same chunk: biome layers such as WorldEngine's (Alfheim) ask
      * {@code getChunkFromBlockCoords} once per biome lookup, and every view used to be built anew (with its 16 entity lists): a twelfth of
@@ -2867,6 +2870,13 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
     private legacyconnector.v1_7_10.net.minecraft.world.chunk.Chunk mcc$view(net.minecraft.world.level.chunk.ChunkAccess access) {
         McChunkView last = mcc$lastView;
         if (last != null && last.access() == access) return last.view();
+        var at = access.getPos();
+        var known = mcc$views.get(access, at.x, at.z);
+        if (known != null) {
+            known.mcc$askedAgain();
+            mcc$lastView = new McChunkView(access, known);
+            return known;
+        }
         // a loaded chunk keeps its view while it lives (mods key weak maps by the Chunk object: see ChunkViewAnchor); only when a coremod asks for it
         var anchor = access instanceof org.kylebeep.legacyconnector.core.ChunkViewAnchor a
                 && org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesCollision.CHANGE_ALLOWED.listed() ? a : null;
@@ -2876,6 +2886,7 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
         }
         var view = new legacyconnector.v1_7_10.net.minecraft.world.chunk.Chunk(this, access);
         if (anchor != null) anchor.mcc$anchorView(view);
+        mcc$views.put(access, at.x, at.z, view);
         mcc$lastView = new McChunkView(access, view);
         return view;
     }

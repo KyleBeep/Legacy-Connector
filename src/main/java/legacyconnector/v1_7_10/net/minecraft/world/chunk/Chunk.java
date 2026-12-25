@@ -112,6 +112,25 @@ public class Chunk {
     private byte[] mcc$biomes;
     /** For a live chunk: the biome ids {@link #getBiomeArray} handed out, to find the entries a mod changed. */
     private byte[] mcc$biomesRead;
+    /** This view was handed out again after another chunk's: its biomes are read anew before they are used. */
+    private boolean mcc$biomesOld;
+
+    /**
+     * The world hands this view out again after it handed out another one. Biomes can change without a word to the layer (/fillbiome, another mod), so
+     * the array a mod gets then holds what the chunk holds now, as that of a new view would; it stays the same array object, and an entry the mod
+     * changed and has not marked as modified yet stays changed.
+     */
+    public void mcc$askedAgain() {
+        if (mcc$biomesRead != null) mcc$biomesOld = true;
+    }
+
+    /** Brings {@code shown} up to {@code now} except where it was edited (differs from {@code read}); {@code read} becomes {@code now}. */
+    static void mcc$refresh(byte[] shown, byte[] read, byte[] now) {
+        for (int i = 0; i < now.length; i++) {
+            if (i < shown.length && shown[i] == read[i]) shown[i] = now[i];
+            read[i] = now[i];
+        }
+    }
 
     public static boolean mcc$get$isModified(Chunk c) {
         return c.mcc$modified;
@@ -456,7 +475,13 @@ public class Chunk {
      * returned on every call, and changes a mod writes into it are applied by {@link #setChunkModified} or {@code isModified = true}.
      */
     public byte[] getBiomeArray() {
-        if (mcc$biomes != null) return mcc$biomes;
+        if (mcc$biomes != null) {
+            if (mcc$biomesOld) {
+                mcc$biomesOld = false;
+                mcc$refresh(mcc$biomes, mcc$biomesRead, currentBiomeIds());
+            }
+            return mcc$biomes;
+        }
         if (mcc$blocks != null) return mcc$biomes = new byte[256];
         byte[] ids = currentBiomeIds();
         if (mcc$liveChunk() != null) {
@@ -487,7 +512,8 @@ public class Chunk {
     }
 
     public void setBiomeArray(byte[] biomes) {
-        if (mcc$liveChunk() != null && mcc$biomesRead == null) mcc$biomesRead = currentBiomeIds();
+        if (mcc$liveChunk() != null && (mcc$biomesRead == null || mcc$biomesOld)) mcc$biomesRead = currentBiomeIds();
+        mcc$biomesOld = false;
         this.mcc$biomes = biomes;
         mcc$flushBiomes();
     }
