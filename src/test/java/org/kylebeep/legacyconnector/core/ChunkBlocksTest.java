@@ -2,8 +2,6 @@ package org.kylebeep.legacyconnector.core;
 
 import static org.junit.jupiter.api.Assertions.assertSame;
 
-import net.minecraft.SharedConstants;
-import net.minecraft.server.Bootstrap;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -11,12 +9,12 @@ import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.level.chunk.PalettedContainer;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import org.kylebeep.legacyconnector.GameForTests;
 
 class ChunkBlocksTest {
     @BeforeAll
     static void boot() {
-        SharedConstants.tryDetectVersion();
-        Bootstrap.bootStrap();
+        GameForTests.boot();
     }
 
     private static LevelChunkSection section(PalettedContainer<BlockState> states) {
