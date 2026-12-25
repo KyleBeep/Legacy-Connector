@@ -41,6 +41,8 @@ org/kylebeep/legacyconnector/v1_19_2/migrate/LegacyLootContextBuilder1192	func_1
 net/minecraft/world/item/crafting/RecipeSerializer	func_199573_a	(Lnet/minecraft/world/item/crafting/RecipeSerializer;)Lnet/minecraft/world/item/crafting/RecipeSerializer;	org/kylebeep/legacyconnector/v1_13_2/migrate/Recipes1132	register	(Lnet/minecraft/world/item/crafting/RecipeSerializer;)Lnet/minecraft/world/item/crafting/RecipeSerializer;
 org/kylebeep/legacyconnector/v1_19_2/migrate/LegacySimpleRecipeSerializer1192	<init>	(Ljava/lang/String;Ljava/util/function/Function;)V	=args	1;org/kylebeep/legacyconnector/v1_13_2/migrate/Recipes1132.named@0+1	(Ljava/util/function/Function;)V
 # entities: motion and size were fields
+# Forge's own data of an entity (saved as ForgeData); Forge 28 named it getPersistentData, away from 1.14's getEntityData of the data manager
+net/minecraft/world/entity/Entity	getEntityData	()Lnet/minecraft/nbt/CompoundTag;	=	getPersistentData	()Lnet/minecraft/nbt/CompoundTag;
 net/minecraft/world/entity/Entity	$get$field_70159_w	()D	org/kylebeep/legacyconnector/v1_13_2/migrate/Entity1132	motionX	-
 net/minecraft/world/entity/Entity	$set$field_70159_w	(D)V	org/kylebeep/legacyconnector/v1_13_2/migrate/Entity1132	setMotionX	-
 net/minecraft/world/entity/Entity	$get$field_70181_x	()D	org/kylebeep/legacyconnector/v1_13_2/migrate/Entity1132	motionY	-

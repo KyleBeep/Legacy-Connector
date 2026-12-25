@@ -66,6 +66,18 @@ class Teleporters1132Test {
         assertEquals(List.of(HELPER), owners(m));
     }
 
+    /** Forge 25's own data of an entity had the name 1.14 gave to the data manager: told apart by what they answer. */
+    @Test
+    void anEntitysOwnData() {
+        String nbt = "()L" + MC + "nbt/CompoundTag;", synced = "()L" + MC + "network/syncher/SynchedEntityData;";
+        MethodNode m = method("f", "()V");
+        m.instructions.insert(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, MC + "server/level/ServerPlayer", "getEntityData", nbt, false));
+        m.instructions.insert(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, ENTITY, "getEntityData", synced, false));
+        migrate("1.13.2", "java/lang/Object", List.of(), m);
+        assertEquals(List.of("getEntityData" + synced, "getPersistentData" + nbt),
+                Arrays.stream(m.instructions.toArray()).filter(i -> i instanceof MethodInsnNode).map(i -> ((MethodInsnNode) i).name + ((MethodInsnNode) i).desc).toList());
+    }
+
     private static List<String> owners(MethodNode m) {
         return Arrays.stream(m.instructions.toArray()).filter(i -> i instanceof MethodInsnNode).map(i -> ((MethodInsnNode) i).owner).toList();
     }
