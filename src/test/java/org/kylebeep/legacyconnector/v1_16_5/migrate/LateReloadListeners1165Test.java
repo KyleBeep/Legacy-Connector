@@ -25,7 +25,7 @@ class LateReloadListeners1165Test {
     @Test
     void aLoaderOfTheStartRunsOnceWhenEveryModHeardIt() {
         LateReloadListeners1165.starting();
-        LateReloadListeners1165.ofOldServer(null).registerReloadListener(manager -> {
+        LateReloadListeners1165.ofOldServer(null).registerReloadListener((ResourceManagerReloadListener) manager -> {
             throw new IllegalStateException("a mod's own fault");
         });
         LateReloadListeners1165.ofOldServer(null).registerReloadListener(loader("a"));

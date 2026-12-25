@@ -105,7 +105,7 @@ class Teleporters1132Test {
         m.instructions.insert(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, MC + "server/level/ServerPlayer", "getEntityData", nbt, false));
         m.instructions.insert(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, ENTITY, "getEntityData", synced, false));
         migrate("1.13.2", "java/lang/Object", List.of(), m);
-        assertEquals(List.of("getEntityData" + synced, "getPersistentData" + nbt),
+        assertEquals(List.of("getEntityData(L" + ENTITY + ";)L" + MC + "network/syncher/SynchedEntityData;", "getPersistentData" + nbt),
                 Arrays.stream(m.instructions.toArray()).filter(i -> i instanceof MethodInsnNode).map(i -> ((MethodInsnNode) i).name + ((MethodInsnNode) i).desc).toList());
     }
 
