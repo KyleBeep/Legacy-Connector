@@ -1815,6 +1815,8 @@ public final class Legacy1122BlockCore {
             silk = EnchantmentHelper.getItemEnchantmentLevel(enchants.getOrThrow(Enchantments.SILK_TOUCH), tool) > 0;
         }
         final int fortuneLevel = fortune;
+        Float blast = params.getOptionalParameter(LootContextParams.EXPLOSION_RADIUS); // only where the game's own blocks lose drops too
+        final float chance = blast == null || blast <= 1.0F ? 1.0F : 1.0F / blast; // 1.12's Explosion.doExplosionB, for each stack
         World w = world(level);
         IBlockState legacyState = state(state);
         Entity breaker = params.getOptionalParameter(LootContextParams.THIS_ENTITY);
@@ -1825,8 +1827,9 @@ public final class Legacy1122BlockCore {
                 drops.add(legacy.mcc$silkTouchDrop(legacyState));
             } else {
                 drops = dropWithChance
-                        ? legacyconnector.v1_12_2.net.minecraft.block.Block.mcc$captureSpawns(() -> legacy.dropBlockAsItemWithChance(w, pos(pos), legacyState, 1.0F, fortuneLevel))
+                        ? legacyconnector.v1_12_2.net.minecraft.block.Block.mcc$captureSpawns(() -> legacy.dropBlockAsItemWithChance(w, pos(pos), legacyState, chance, fortuneLevel))
                         : legacyDrops(w, pos(pos), legacyState, fortune);
+                if (!dropWithChance && chance < 1.0F) drops = drops.stream().filter(s -> w.rand.nextFloat() <= chance).toList();
             }
         } catch (RuntimeException | LinkageError e) {
             LegacyCall.failed("getDrops", legacy, e, null);
