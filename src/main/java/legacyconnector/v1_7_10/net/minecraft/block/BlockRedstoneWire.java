@@ -87,4 +87,62 @@ public class BlockRedstoneWire extends legacyconnector.v1_7_10.net.minecraft.blo
         float blue = Math.max(0.0F, f * f * 0.6F - 0.7F);
         world.spawnParticle("reddust", px, py, pz, red, green, blue);
     }
+
+    /** 1.7.10: a placed wire takes its power, then tells the blocks above and below and the wires it can connect to. */
+    @Override
+    public void onBlockAdded(legacyconnector.v1_7_10.net.minecraft.world.World world, int x, int y, int z) {
+        super.onBlockAdded(world, x, y, z);
+        if (mcc$vanilla != null || world.isRemote) return;
+        mcc$updatePower(world, x, y, z);
+        world.notifyBlocksOfNeighborChange(x, y + 1, z, this);
+        world.notifyBlocksOfNeighborChange(x, y - 1, z, this);
+        for (int[] side : MCC$SIDES) mcc$tellWire(world, x + side[0], y, z + side[1]);
+        for (int[] side : MCC$SIDES) {
+            int nx = x + side[0], nz = z + side[1];
+            mcc$tellWire(world, nx, world.getBlock(nx, y, nz).isNormalCube() ? y + 1 : y - 1, nz);
+        }
+    }
+
+    private static final int[][] MCC$SIDES = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}};
+
+    /** {@code func_150177_e}: works the wire's power out again and, when it changed, tells the blocks around it and around its neighbours. */
+    private void mcc$updatePower(legacyconnector.v1_7_10.net.minecraft.world.World world, int x, int y, int z) {
+        int old = world.getBlockMetadata(x, y, z);
+        int source = world.getStrongestIndirectPower(x, y, z);
+        int power = mcc$stronger(world, x, y, z, 0);
+        if (source > 0 && source > power - 1) power = source;
+        int wires = 0;
+        boolean open = !world.getBlock(x, y + 1, z).isNormalCube();
+        for (int[] side : MCC$SIDES) {
+            int nx = x + side[0], nz = z + side[1];
+            wires = mcc$stronger(world, nx, y, nz, wires);
+            if (!world.getBlock(nx, y, nz).isNormalCube()) wires = mcc$stronger(world, nx, y - 1, nz, wires);
+            else if (open) wires = mcc$stronger(world, nx, y + 1, nz, wires);
+        }
+        power = wires > power ? wires - 1 : Math.max(0, power - 1);
+        if (source > power - 1) power = source;
+        if (power == old) return;
+        world.setBlockMetadataWithNotify(x, y, z, power, 2);
+        // a set, as in the original: its order is the order of the calls
+        var around = new java.util.HashSet<legacyconnector.v1_7_10.net.minecraft.world.ChunkPosition>();
+        around.add(new legacyconnector.v1_7_10.net.minecraft.world.ChunkPosition(x, y, z));
+        for (int[] d : new int[][] {{-1, 0, 0}, {1, 0, 0}, {0, -1, 0}, {0, 1, 0}, {0, 0, -1}, {0, 0, 1}}) {
+            around.add(new legacyconnector.v1_7_10.net.minecraft.world.ChunkPosition(x + d[0], y + d[1], z + d[2]));
+        }
+        for (var at : around) world.notifyBlocksOfNeighborChange(at.chunkPosX, at.chunkPosY, at.chunkPosZ, this);
+    }
+
+    /** {@code func_150178_a}: the power of a wire of this kind there, if it is more than {@code power}. */
+    private int mcc$stronger(legacyconnector.v1_7_10.net.minecraft.world.World world, int x, int y, int z, int power) {
+        return world.getBlock(x, y, z) == this ? Math.max(power, world.getBlockMetadata(x, y, z)) : power;
+    }
+
+    /** {@code func_150172_m}: a wire of this kind there tells its neighbours and theirs. */
+    private void mcc$tellWire(legacyconnector.v1_7_10.net.minecraft.world.World world, int x, int y, int z) {
+        if (world.getBlock(x, y, z) != this) return;
+        world.notifyBlocksOfNeighborChange(x, y, z, this);
+        for (int[] side : MCC$SIDES) world.notifyBlocksOfNeighborChange(x + side[0], y, z + side[1], this);
+        world.notifyBlocksOfNeighborChange(x, y - 1, z, this);
+        world.notifyBlocksOfNeighborChange(x, y + 1, z, this);
+    }
 }

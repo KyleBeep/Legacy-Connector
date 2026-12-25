@@ -52,6 +52,13 @@ public class BlockRedstoneDiode extends legacyconnector.v1_7_10.net.minecraft.bl
         int nx = x - legacyconnector.v1_7_10.net.minecraft.util.Direction.offsetX[dir];
         int nz = z - legacyconnector.v1_7_10.net.minecraft.util.Direction.offsetZ[dir];
         world.notifyBlockOfNeighborChange(nx, y, nz, this);
-        world.notifyBlocksOfNeighborChange(nx, y, nz, this, 4);
+        world.notifyBlocksOfNeighborChange(nx, y, nz, this, new int[] {3, 4, 2, 5}[dir]); // all but the side this block is on
+    }
+
+    /** 1.7.10: a placed diode tells the block it points at. */
+    @Override
+    public void onBlockAdded(legacyconnector.v1_7_10.net.minecraft.world.World world, int x, int y, int z) {
+        if (mcc$vanilla != null) super.onBlockAdded(world, x, y, z);
+        else func_149911_e(world, x, y, z);
     }
 }
