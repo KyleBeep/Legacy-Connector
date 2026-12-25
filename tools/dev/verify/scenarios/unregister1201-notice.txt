@@ -15,5 +15,5 @@ wait 20
 expect ^AGAIN 3 :: 'AGAIN '+lcChat().length+' '+lcChat().join(' | ')
 wait 100
 expect ^AGAIN 3 :: 'AGAIN '+lcChat().length+' '+lcChat().join(' | ')
-# last: the chat is empty after a picture
-shot unregister1201-notice
+# "chat": a picture empties the chat otherwise
+shot unregister1201-notice chat
