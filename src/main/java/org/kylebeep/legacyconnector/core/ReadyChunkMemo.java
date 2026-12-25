@@ -19,7 +19,9 @@ public final class ReadyChunkMemo {
 
     public boolean ready(ServerLevel level, int cx, int cz) {
         long key = ChunkPos.asLong(cx, cz);
-        var visible = level.getChunkSource().chunkMap.visibleChunkMap;
+        var chunks = level.getChunkSource().chunkMap;
+        if (chunks == null) return ReadyChunks.ready(level, cx, cz); // a level built without one (tests): nothing to remember by
+        var visible = chunks.visibleChunkMap;
         ChunkHolder known = slots.get(visible, key, cx, cz);
         if (known != null && full(known)) return true;
         if (!ReadyChunks.ready(level, cx, cz)) return false;
