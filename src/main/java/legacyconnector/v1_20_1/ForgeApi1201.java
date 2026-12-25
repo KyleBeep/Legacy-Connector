@@ -506,6 +506,7 @@ public final class ForgeApi1201 {
             // getter on a dedicated server) fails the whole registration. Its handlers are found in the class file and bound one by one instead.
             if (!otherDist(e)) throw e;
             try {
+                org.kylebeep.legacyconnector.v1_20_1.Subscriptions1201.detach(bus, target);
                 bus.unregister(target);
             } catch (RuntimeException | LinkageError notRegistered) {
                 // nothing was attached
@@ -515,10 +516,12 @@ public final class ForgeApi1201 {
         }
     }
 
-    /** {@code IEventBus.unregister(target)} of a translated mod: the target may be registered again afterwards, as in Forge. */
+    /**
+     * {@code IEventBus.unregister(target)} of a translated mod: every handler goes, those the layer put on the bus in the target's place too (a listener per
+     * handler method, a guarded or filtered consumer), and the target may be registered again afterwards, as in Forge.
+     */
     public static void busUnregister(net.neoforged.bus.api.IEventBus bus, Object target) {
         org.kylebeep.legacyconnector.v1_20_1.Subscriptions1201.release(bus, target);
-        org.kylebeep.legacyconnector.v1_20_1.ScreenBackgrounds1201.unregistered(target);
         bus.unregister(target);
     }
 
@@ -958,7 +961,7 @@ public final class ForgeApi1201 {
             // Forge delivered every subclass's event to a listener of an abstract one (BlockUI's RenderGuiOverlayEvent handler); NeoForge refuses the type
             java.util.List<Class<? extends net.neoforged.bus.api.Event>> types = java.lang.reflect.Modifier.isAbstract(eventType.getModifiers())
                     ? concreteEvents(eventType) : java.util.List.of(eventType);
-            for (Class<? extends net.neoforged.bus.api.Event> t : types) org.kylebeep.legacyconnector.v1_20_1.ScreenBackgrounds1201.addListener(where, sub.priority(), sub.receiveCanceled(), t, listener, target);
+            for (Class<? extends net.neoforged.bus.api.Event> t : types) org.kylebeep.legacyconnector.v1_20_1.ScreenBackgrounds1201.addListener(where, sub.priority(), sub.receiveCanceled(), t, listener, bus, target);
             if (modEvent) ROUTED.computeIfAbsent(target, k -> new java.util.ArrayList<>()).add(listener);
         }
     }
@@ -1375,6 +1378,7 @@ public final class ForgeApi1201 {
     public static <T extends net.neoforged.bus.api.Event> void busAddGenericListener(net.neoforged.bus.api.IEventBus bus, Class<?> filter,
             net.neoforged.bus.api.EventPriority priority, boolean receiveCancelled, Class<T> eventClass, Consumer<T> handler) {
         if (copyOnGameBus(bus, handler)) return;
+        net.neoforged.bus.api.IEventBus named = bus;
         Class type = eventClass != null ? eventClass : genericListenerType(handler);
         // an event the game never posts (NeverPosted1182): nothing to listen to
         if (org.kylebeep.legacyconnector.v1_18_2.migrate.NeverPosted1182.class.isAssignableFrom(type)) return;
@@ -1388,14 +1392,16 @@ public final class ForgeApi1201 {
         // a generic event Forge posted on the mod bus only (Forge 40's registry events), listened to on the game bus: Forge's game bus took the listener and
         // never called it (Titanium subscribes its registry handlers on either bus); NeoForge's game bus refuses it
         if (net.neoforged.fml.event.IModBusEvent.class.isAssignableFrom(type) && bus == net.neoforged.neoforge.common.NeoForge.EVENT_BUS) return;
-        bus.addListener(priority, receiveCancelled, type, (Consumer) (Object event) -> {
+        Consumer<Object> filtered = event -> {
             // the attach event is generic too, but filtered by the object: a mod may name a class below the event's type
             if (event instanceof legacyconnector.v1_20_1.net.minecraftforge.event.AttachCapabilitiesEvent<?> attach) {
                 if (!filter.isInstance(attach.getObject())) return;
             } else if (event instanceof legacyconnector.v1_20_1.net.minecraftforge.eventbus.api.IGenericEvent<?> generic && generic.getGenericType() != filter
                     && !sameGenericType(generic.getGenericType(), filter.getName())) return;
             handler.accept((T) event);
-        });
+        };
+        bus.addListener(priority, receiveCancelled, type, (Consumer) filtered);
+        org.kylebeep.legacyconnector.v1_20_1.Subscriptions1201.added(named, handler, bus, filtered);
     }
 
     /**
