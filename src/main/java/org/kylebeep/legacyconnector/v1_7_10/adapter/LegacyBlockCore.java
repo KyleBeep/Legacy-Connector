@@ -1050,6 +1050,10 @@ public final class LegacyBlockCore {
     @HostOverride
     protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean moving) {
         if (ADDED_NOW.remove(pos.asLong() ^ ((long) System.identityHashCode(level) << 40))) return;
+        if (sameFamily(oldState) && SetAgain1710.placed(level, pos, state)) {
+            setAgainAdded(level, pos);
+            return;
+        }
         // a metadata change moving the state to another flattened block of the same legacy block is no new block (1.7.10's setBlockMetadata)
         if (!sameFamily(oldState)) {
             legacy.onBlockAdded(world(level), pos.getX(), pos.getY(), pos.getZ());
@@ -1108,6 +1112,7 @@ public final class LegacyBlockCore {
 
     @HostOverride
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean moving) {
+        if (sameFamily(newState)) SetAgain1710.removed(level, pos, newState, () -> setAgainBroken(level, pos, state, newState));
         // another flattened block of the same legacy block: a metadata change; the tile entity stays (the host type accepts the whole family)
         if (newState.getBlock() != block && sameFamily(newState)) return;
         try {
@@ -1121,6 +1126,21 @@ public final class LegacyBlockCore {
             legacyFailure("breakBlock", e);
         }
         host.mcc$super$onRemove(state, level, pos, newState, moving);
+    }
+
+    /** The block is set again with another metadata ({@link SetAgain1710}): it breaks with the old one, then its tile entity says whether it goes. */
+    private void setAgainBroken(Level level, BlockPos pos, BlockState state, BlockState newState) {
+        preDestroy(level, pos, state);
+        try {
+            legacy.breakBlock(world(level), pos.getX(), pos.getY(), pos.getZ(), legacy, meta(state));
+        } catch (RuntimeException | LinkageError e) {
+            legacyFailure("breakBlock", e);
+        }
+        if (sameFamily(level.getBlockState(pos)) && level.getBlockEntity(pos) instanceof LegacyBlockEntity host) host.refreshForMeta(meta(state), meta(newState));
+    }
+
+    void setAgainAdded(Level level, BlockPos pos) {
+        legacy.onBlockAdded(world(level), pos.getX(), pos.getY(), pos.getZ());
     }
 
     /** A block of a generator's run that is undone: 1.7.10's {@code Chunk.func_150807_a} called {@code breakBlock} for every block that went. */

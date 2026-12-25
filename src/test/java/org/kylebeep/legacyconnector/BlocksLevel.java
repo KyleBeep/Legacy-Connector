@@ -132,6 +132,11 @@ public final class BlocksLevel extends ServerLevel implements org.kylebeep.legac
         public long getInhabitedTime() {
             return 0L;
         }
+
+        @Override
+        public net.minecraft.world.level.block.entity.BlockEntity getBlockEntity(BlockPos pos, EntityCreationType type) {
+            return in.writes ? null : super.getBlockEntity(pos, type);
+        }
     }
 
     @Override
@@ -275,6 +280,26 @@ public final class BlocksLevel extends ServerLevel implements org.kylebeep.legac
     @Override
     public void playSound(net.minecraft.world.entity.player.Player except, double x, double y, double z, net.minecraft.core.Holder<net.minecraft.sounds.SoundEvent> sound,
             net.minecraft.sounds.SoundSource source, float volume, float pitch) {}
+
+    /** Whether {@link #setBlock} writes, and asks the old and the new block in the order {@code LevelChunk.setBlockState} does; there are no block entities then. */
+    public boolean writes;
+
+    @Override
+    public boolean setBlock(BlockPos pos, BlockState state, int flags, int depth) {
+        if (!writes) return super.setBlock(pos, state, flags, depth);
+        BlockState old = getBlockState(pos);
+        if (old == state) return false;
+        put(pos, state);
+        old.onRemove(this, pos, state, false);
+        if (!getBlockState(pos).is(state.getBlock())) return false;
+        if (!captureBlockSnapshots) state.onPlace(this, pos, old, false);
+        return true;
+    }
+
+    @Override
+    public net.minecraft.world.level.block.entity.BlockEntity getBlockEntity(BlockPos pos) {
+        return writes ? null : super.getBlockEntity(pos);
+    }
 
     /** Every chunk is there: an item frame tells the comparators beside it when it is turned. */
     @Override
