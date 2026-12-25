@@ -17,7 +17,7 @@ class Particle1132PassTest {
         c.name = "mod/Smoke";
         c.superName = superName;
         MethodNode m = new MethodNode(Opcodes.ACC_PUBLIC, "<init>", "()V", null, null);
-        m.instructions.add(new MethodInsnNode(Opcodes.INVOKESPECIAL, superName, "<init>", "(Lnet/minecraft/client/multiplayer/ClientLevel;DDD)V", false));
+        m.instructions.add(new MethodInsnNode(Opcodes.INVOKESPECIAL, superName, "<init>", "(Lnet/minecraft/world/level/Level;DDD)V", false));
         m.instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, Particle1132Pass.PARTICLE, "remove", "()V", false));
         c.methods.add(m);
         return c;

@@ -16,6 +16,7 @@ import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import org.kylebeep.legacyconnector.v1_14_4.migrate.Particles1144;
 import org.kylebeep.legacyconnector.v1_20_1.migrate.CompatBufferBuilder;
@@ -42,13 +43,14 @@ public abstract class Particle1132 extends TextureSheetParticle {
     private Camera camera;
     private int shownCell = -1;
 
-    protected Particle1132(ClientLevel level, double x, double y, double z) {
-        super(level, x, y, z);
+    /** The mods' classes hand on the level their own constructors take, 1.13's {@code World}. */
+    protected Particle1132(Level level, double x, double y, double z) {
+        super((ClientLevel) level, x, y, z);
         old();
     }
 
-    public Particle1132(ClientLevel level, double x, double y, double z, double xd, double yd, double zd) {
-        super(level, x, y, z, xd, yd, zd);
+    public Particle1132(Level level, double x, double y, double z, double xd, double yd, double zd) {
+        super((ClientLevel) level, x, y, z, xd, yd, zd);
         old();
     }
 
