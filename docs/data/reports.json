@@ -3574,7 +3574,8 @@
    "neoforge": "21.1.268",
    "link": "https://www.curseforge.com/minecraft/mc-mods/signpicture/",
    "date": "2026-12-24",
-   "open": true
+   "open": true,
+   "awaiting_retest": true
   },
   {
    "issue": 740,
@@ -3651,15 +3652,15 @@
    "mod": "Scape and Run Parasites",
    "reported_as": "Scape and Run Parasites 1.10.9 (1.12.2)",
    "mc": "1.12.2",
-   "status": "crashes",
+   "status": "partial",
    "basis": "label",
    "details": "Cannot fully generate a world and play. It seems the internal server hangs for some reason, no chunks are generated, and the player falls endlessly into the void. This also prevents the player from being able to close the game via the menus, and the instance must be killed. <img width=\"2533\" height=\"1364\" alt=\"image\" src=\"https://github.com/user-attachments/assets/a26b4ab2-786f-41ae-bb9f-b6e56c2c…",
    "lc": "",
    "neoforge": "21.1.265",
    "link": "https://www.curseforge.com/minecraft/mc-mods/scape-and-run-parasites/files/8787918",
-   "date": "2026-12-24",
+   "date": "2026-12-25",
    "open": true,
-   "crash": "gameplay"
+   "awaiting_retest": true
   },
   {
    "issue": 758,
