@@ -35,6 +35,9 @@ public class LegacyEnchantmentCategory {
     public static final LegacyEnchantmentCategory CROSSBOW = new LegacyEnchantmentCategory("CROSSBOW", i -> i instanceof CrossbowItem);
     public static final LegacyEnchantmentCategory VANISHABLE = new LegacyEnchantmentCategory("VANISHABLE", i -> damageable(i) || wearable(i));
 
+    /** Not one of 1.20.1's: the mace's own enchantments, as a mod of 1.20.1 made a category for a weapon of its own. The name is no mod's. */
+    public static final LegacyEnchantmentCategory MACE = new LegacyEnchantmentCategory("LEGACYCONNECTOR_MACE", i -> i instanceof net.minecraft.world.item.MaceItem);
+
     private final String name;
     private final Predicate<Item> delegate;
     private final int ordinal;
