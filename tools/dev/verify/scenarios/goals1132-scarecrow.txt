@@ -27,6 +27,8 @@ js var CROW=function(){var n=0,a='';server.overworld().getAllEntities().forEach(
 expect ^SCARECROW 0$ :: server.submit(new (Java.type('java.util.function.Supplier'))(function(){return CROW();})).get()
 js mc.submit(new (Java.type('java.lang.Runnable'))({run:function(){var P=Java.type('net.minecraft.core.BlockPos'),V=Java.type('net.minecraft.world.phys.Vec3'),p=new P(0,150,0);mc.gameMode.useItemOn(mc.player,Java.type('net.minecraft.world.InteractionHand').MAIN_HAND,new (Java.type('net.minecraft.world.phys.BlockHitResult'))(new V(0.5,151,0.5),Java.type('net.minecraft.core.Direction').UP,p,false));}}))
 expect within 5 ^SCARECROW 1 at 0, 150, 0$ :: server.submit(new (Java.type('java.util.function.Supplier'))(function(){return CROW();})).get()
+# Forge 25 posted the model registry event, in which the mod registers its renderer, on the main bus (MainBus1132)
+expect within 10 ^RENDERER bl4ckscor3 :: (function(){var T=Java.type('net.minecraft.core.registries.BuiltInRegistries').ENTITY_TYPE.get(Java.type('net.minecraft.resources.ResourceLocation').parse('scarecrows:scarecrow'));var r='none';var c=mc.getEntityRenderDispatcher();mc.level.entitiesForRendering().forEach(function(e){if(e.getType()===T)r=c.getRenderer(e).getClass().getName();});return 'RENDERER '+r;})()
 cmd /tp @s 0.5 154 13.5 180 25
 cmd /clear @s
 cmd /tick freeze

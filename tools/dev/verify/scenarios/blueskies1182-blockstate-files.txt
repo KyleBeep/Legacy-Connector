@@ -34,6 +34,6 @@ shot blueskies1182-blockstate-files-xmas
 js season(false,true)
 expect within 90 ^true$ :: String(reloadedSkies&&mc.getOverlay()===null)
 wait 40
-expect ^REED glimmer_reed_top_halloween$ :: (function(){var r='REED '+skies('glimmer_reed','top=true');log.info(r);return r;})()
+expect ^REED glimmer_reed_top_halloween,glimmer_reed_top_halloween_glow$ :: (function(){var r='REED '+skies('glimmer_reed','top=true');log.info(r);return r;})()
 shot blueskies1182-blockstate-files-halloween
 js mc.options.hideGui=false; 'shown'
