@@ -1227,6 +1227,9 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
      */
     private static final ThreadLocal<Object[]> MCC_OWN_STATE = new ThreadLocal<>();
 
+    /** Which chunks are loaded, for the server thread's plain reads. */
+    private final org.kylebeep.legacyconnector.core.ReadyChunkMemo mcc$readyMemo = new org.kylebeep.legacyconnector.core.ReadyChunkMemo();
+
     /** Threads inside {@link #mcc$enterOwnState} right now: while none is, block reads skip the thread-local lookup. */
     private static final java.util.concurrent.atomic.AtomicInteger MCC_OWN_ACTIVE = new java.util.concurrent.atomic.AtomicInteger();
 
@@ -1250,9 +1253,10 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
      * of its own ({@link #mcc$bedrockFloor}).
      */
     private BlockState mcc$plainState(int x, int y, int z) {
+        // the block itself is still asked of the level: other mods hook that read
         if (!(lvl() instanceof ServerLevel level) || MCC_OWN_ACTIVE.get() != 0 || inDeepPass() || x == 0 && y == 0 && z == 0) return null;
         if (y < level.getMinBuildHeight() || !level.getServer().isSameThread()) return null;
-        if (!mcc$chunkReady(level, x >> 4, z >> 4)) {
+        if (!mcc$readyMemo.ready(level, x >> 4, z >> 4)) {
             boolean loads = MCC_LOAD_ON_READ.get() == Boolean.TRUE || org.kylebeep.legacyconnector.v1_7_10.bridge.TileTickReads.waits(level, x >> 4, z >> 4);
             return loads ? null : Blocks.AIR.defaultBlockState();
         }
