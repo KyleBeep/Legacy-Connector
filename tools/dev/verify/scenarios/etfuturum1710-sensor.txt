@@ -34,12 +34,7 @@ wait 60
 expect ^NIGHT \| etfuturum:daylight_detector_inverted high 6 lamp true \| minecraft:daylight_detector high 6 lamp true \| minecraft:daylight_detector high 6 lamp false$ :: sensor('NIGHT')
 shot etfuturum1710-sensor-night
 cmd /time set 6000
-cmd /give @s etfuturum:daylight_detector_inverted
-cmd /tp @s 0.5 -60 0.5 0 0
-wait 40
-shot etfuturum1710-sensor-hand
-cmd /clear @s
-cmd /tp @s 2.5 -60 1.5 facing 2.5 -59.8 3.5
+cmd /tp @s 2.5 -60 1.5 0 33
 wait 20
 use
 wait 60
