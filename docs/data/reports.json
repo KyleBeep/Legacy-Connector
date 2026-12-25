@@ -3660,6 +3660,20 @@
    "date": "2026-12-24",
    "open": true,
    "crash": "gameplay"
+  },
+  {
+   "issue": 758,
+   "mod": "Dragon block C Latest",
+   "reported_as": "Dragon block C Latest version (l1.7.10)",
+   "mc": "1.7.10",
+   "status": "partial",
+   "basis": "label",
+   "details": "- Feels buggy - Once you crouch, the model of your character goes back to the regular minecraft skin instead of the dbc model - performance bugs (memory leak most likely) - structures do not generate",
+   "lc": "",
+   "neoforge": "21.1.268",
+   "link": "",
+   "date": "2026-12-25",
+   "open": true
   }
  ]
 }
