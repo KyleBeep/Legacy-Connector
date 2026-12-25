@@ -317,7 +317,7 @@ public class Chunk {
         var live = mcc$liveChunk();
         // isClientSide, not the client level class: a dedicated server refuses (and logs) every load of that class
         if (live == null || !live.getLevel().isClientSide() || live.getMinBuildHeight() > y || live.getMaxBuildHeight() <= y) return null;
-        return live.getBlockState(new net.minecraft.core.BlockPos(wx(x), y, wz(z)));
+        return org.kylebeep.legacyconnector.core.ChunkBlocks.at(live, wx(x), y, wz(z));
     }
 
     /**
@@ -342,7 +342,7 @@ public class Chunk {
             var pending = worldObj.mcc$pendingFarWrite(wx(x), y, wz(z));
             if (pending != null) return pending;
         }
-        return modern.getBlockState(new net.minecraft.core.BlockPos(wx(x), y, wz(z)));
+        return org.kylebeep.legacyconnector.core.ChunkBlocks.at(live != null ? live : modern, wx(x), y, wz(z));
     }
 
     /** {@link #mcc$clientState} on a client, {@link #mcc$serverState} on a server. */
