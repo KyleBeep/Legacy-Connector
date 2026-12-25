@@ -365,8 +365,8 @@ public final class CoremodSitesRender {
     }
 
     /**
-     * {@link #SECTIONS_DIRTY} from LevelRenderer.setBlockDirty(pos) (1.7.10 markBlockForUpdate: the block and one around it) and setBlocksDirty
-     * (markBlockRangeForRenderUpdate: the range and one around it): the arguments 1.7.10's markBlocksForUpdate received. Fired once per modern call
+     * {@link #SECTIONS_DIRTY} from LevelRenderer.setBlockDirty(pos) (1.7.10 markBlockForUpdate: the block and one around it), setBlocksDirty
+     * (markBlockRangeForRenderUpdate: the range and one around it) and the ranges legacy code marks (RenderGlobal.markBlocksForUpdate): the arguments 1.7.10's markBlocksForUpdate received. Fired once per modern call
      * (1.7.10 fired once per section renderer that was not dirty yet; the modern renderer keeps no such state outside its section objects).
      */
     public static void sectionsDirty(int x1, int y1, int z1, int x2, int y2, int z2) {
