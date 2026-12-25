@@ -3618,7 +3618,8 @@
    "neoforge": "21.1.265",
    "link": "https://github.com/HbmMods/Hbm-s-Nuclear-Tech-GIT/releases",
    "date": "2026-12-24",
-   "open": true
+   "open": true,
+   "awaiting_retest": true
   },
   {
    "issue": 746,
@@ -3675,7 +3676,8 @@
    "neoforge": "21.1.268",
    "link": "",
    "date": "2026-12-25",
-   "open": true
+   "open": true,
+   "awaiting_retest": true
   }
  ]
 }
