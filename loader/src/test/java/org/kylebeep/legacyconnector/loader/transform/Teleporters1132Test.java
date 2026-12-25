@@ -92,8 +92,9 @@ class Teleporters1132Test {
             m.instructions.insert(new MethodInsnNode(Opcodes.INVOKESPECIAL, block, c[0], "(" + state + ")Z", false));
             ClassNode node = migrate("1.13.2", block, List.of(), m);
             assertTrue(node.interfaces.contains(v + "$" + c[1]), node.interfaces.toString());
-            MethodInsnNode call = (MethodInsnNode) Arrays.stream(m.instructions.toArray()).filter(i -> i instanceof MethodInsnNode).findFirst().orElseThrow();
-            assertEquals("super" + c[1], call.name);
+            // the guard every such super call gets (SuperCalls) is around it: the calls of the helper class are what counts
+            assertEquals(List.of("super" + c[1]), Arrays.stream(m.instructions.toArray()).filter(i -> i instanceof MethodInsnNode call && call.owner.equals(v))
+                    .map(i -> ((MethodInsnNode) i).name).toList());
         }
     }
 
