@@ -9,6 +9,9 @@ net/minecraft/client/Minecraft	func_152343_a	(Ljava/util/concurrent/Callable;)Lc
 net/minecraft/server/MinecraftServer	func_152344_a	(Ljava/lang/Runnable;)Lcom/google/common/util/concurrent/ListenableFuture;	org/kylebeep/legacyconnector/v1_13_2/migrate/World1132	schedule	(Ljava/lang/Object;Ljava/lang/Runnable;)Lcom/google/common/util/concurrent/ListenableFuture;
 net/minecraft/server/MinecraftServer	func_152343_a	(Ljava/util/concurrent/Callable;)Lcom/google/common/util/concurrent/ListenableFuture;	org/kylebeep/legacyconnector/v1_13_2/migrate/World1132	schedule	(Ljava/lang/Object;Ljava/util/concurrent/Callable;)Lcom/google/common/util/concurrent/ListenableFuture;
 legacyconnector/v1_20_1/net/minecraftforge/network/NetworkEvent$Context	enqueueWork	(Ljava/lang/Runnable;)Lcom/google/common/util/concurrent/ListenableFuture;	org/kylebeep/legacyconnector/v1_13_2/migrate/World1132	enqueueWork	-
+# getAllInBox gave a position of its own per step (getAllInBoxMutable is today's betweenClosed, one moving position)
+net/minecraft/core/BlockPos	func_177980_a	(Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/BlockPos;)Ljava/lang/Iterable;	org/kylebeep/legacyconnector/v1_13_2/migrate/World1132	allInBox	(Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/BlockPos;)Ljava/lang/Iterable;
+net/minecraft/core/BlockPos	func_191532_a	(IIIIII)Ljava/lang/Iterable;	org/kylebeep/legacyconnector/v1_13_2/migrate/World1132	allInBox	(IIIIII)Ljava/lang/Iterable;
 # levels
 net/minecraft/world/level/Level	addEntity	(Lnet/minecraft/world/entity/Entity;)Z	org/kylebeep/legacyconnector/v1_13_2/migrate/World1132	addEntity	-
 net/minecraft/world/level/Level	func_175698_g	(Lnet/minecraft/core/BlockPos;)Z	=args:removeBlock	0,false	(Lnet/minecraft/core/BlockPos;Z)Z

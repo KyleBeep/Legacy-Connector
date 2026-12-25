@@ -84,6 +84,22 @@ class Teleporters1132Test {
         assertEquals(List.of(HELPER), owners(m));
     }
 
+    /** 1.13's getAllInBox gave a new position per step, its mutable sister one moving position: only the second is today's betweenClosed. */
+    @Test
+    void thePositionsOfABox() {
+        String pos = MC + "core/BlockPos", pair = "(L" + pos + ";L" + pos + ";)Ljava/lang/Iterable;", ints = "(IIIIII)Ljava/lang/Iterable;";
+        MethodNode m = method("f", "()V");
+        m.instructions.insert(new MethodInsnNode(Opcodes.INVOKESTATIC, pos, "func_191532_a", ints, false));
+        m.instructions.insert(new MethodInsnNode(Opcodes.INVOKESTATIC, pos, "func_177980_a", pair, false));
+        migrate("1.13.2", "java/lang/Object", List.of(), m);
+        List<String> out = Arrays.stream(m.instructions.toArray()).filter(i -> i instanceof MethodInsnNode).map(i -> ((MethodInsnNode) i).name + ((MethodInsnNode) i).desc).toList();
+        assertEquals(List.of("allInBox" + pair, "allInBox" + ints), out);
+        Mcp1165Names names = Mcp1165Names.get("1.13.2");
+        org.junit.jupiter.api.Assumptions.assumeTrue(names.available(), "no 1.13.2 name table");
+        assertEquals("betweenClosed", names.memberName("func_177975_b"));
+        org.junit.jupiter.api.Assertions.assertNotEquals("betweenClosed", names.memberName("func_177980_a"));
+    }
+
     /** Members a grave's search for a place asks: each goes to its replacement, none stays under its old id. */
     @Test
     void placesAndGear() {
