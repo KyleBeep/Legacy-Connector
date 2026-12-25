@@ -9,10 +9,11 @@ failures: all
 wait 60
 js var lcChat=function(){var f=Java.type('net.minecraft.client.gui.components.ChatComponent').class.getDeclaredField('allMessages');f.setAccessible(true);var o=[];f.get(mc.gui.getChat()).forEach(function(m){o.push(String(m.content().getString()));});return o;}; "ready"
 expect ^LOADED true$ :: 'LOADED '+Java.type('net.neoforged.fml.ModList').get().isLoaded('ironfurnaces')
-expect ^START [0-9] :: 'START '+lcChat().length+' '+lcChat().join(' | ')
+expect ^START [01]$ :: 'START '+lcChat().filter(function(t){return t.indexOf('Iron Furnaces')>=0;}).length
 js mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var U=Java.type('ironfurnaces.update.UpdateChecker');mc.gui.getChat().clearMessages(true);U.checkFailed=false;U.needsUpdateNotify=true;U.updateVersionString='test-notice';U.threadFinished=true;new U();return 'registered';}catch(x){return 'js error '+x;}}})).get()
 wait 20
 expect ^AGAIN 3 :: 'AGAIN '+lcChat().length+' '+lcChat().join(' | ')
-shot unregister1201-notice
 wait 100
 expect ^AGAIN 3 :: 'AGAIN '+lcChat().length+' '+lcChat().join(' | ')
+# last: the chat is empty after a picture
+shot unregister1201-notice
