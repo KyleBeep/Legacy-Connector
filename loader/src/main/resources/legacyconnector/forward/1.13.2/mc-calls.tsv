@@ -27,8 +27,10 @@ net/minecraft/world/level/Level	func_175664_x	(Lnet/minecraft/core/BlockPos;)Z	o
 # what an enchantment finds on an entity: a list, by slot since 1.14
 org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyEnchantment	func_185260_a	(Lnet/minecraft/world/entity/LivingEntity;)Ljava/util/List;	org/kylebeep/legacyconnector/v1_13_2/migrate/Entity1132	enchantedGear	(Lorg/kylebeep/legacyconnector/v1_20_1/migrate/LegacyEnchantment;Lnet/minecraft/world/entity/LivingEntity;)Ljava/util/List;
 # a cube that blocks movement (func_149637_q), and one that carries redstone power (func_149721_r)
+net/minecraft/world/level/block/Block	func_149637_q	(Lnet/minecraft/world/level/block/state/BlockState;)Z@special	org/kylebeep/legacyconnector/v1_13_2/migrate/Blocks1132	superSolidCube	(Ljava/lang/Object;Lnet/minecraft/world/level/block/state/BlockState;)Z
 net/minecraft/world/level/block/Block	func_149637_q	(Lnet/minecraft/world/level/block/state/BlockState;)Z	org/kylebeep/legacyconnector/v1_13_2/migrate/Blocks1132	isSolidCube	(Ljava/lang/Object;Lnet/minecraft/world/level/block/state/BlockState;)Z
 net/minecraft/world/level/block/state/BlockState	func_185898_k	()Z	org/kylebeep/legacyconnector/v1_13_2/migrate/Blocks1132	isSolidCube	(Lnet/minecraft/world/level/block/state/BlockState;)Z
+net/minecraft/world/level/block/Block	func_149721_r	(Lnet/minecraft/world/level/block/state/BlockState;)Z@special	org/kylebeep/legacyconnector/v1_13_2/migrate/Blocks1132	superNormalCube	(Ljava/lang/Object;Lnet/minecraft/world/level/block/state/BlockState;)Z
 net/minecraft/world/level/block/Block	func_149721_r	(Lnet/minecraft/world/level/block/state/BlockState;)Z	org/kylebeep/legacyconnector/v1_13_2/migrate/Blocks1132	isNormalCube	(Ljava/lang/Object;Lnet/minecraft/world/level/block/state/BlockState;)Z
 net/minecraft/world/level/block/state/BlockState	func_185915_l	()Z	org/kylebeep/legacyconnector/v1_13_2/migrate/Blocks1132	isNormalCube	(Lnet/minecraft/world/level/block/state/BlockState;)Z
 # ray traces: one result class with public fields, null for a miss

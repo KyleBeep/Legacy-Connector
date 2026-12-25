@@ -83,6 +83,20 @@ class Teleporters1132Test {
         assertEquals(List.of(v + "World1132", v + "World1132", v + "Entity1132", v + "Blocks1132", v + "Blocks1132", v + "Blocks1132"), owners(m).subList(2, 8));
     }
 
+    /** A block class that answers for its cubes itself is marked, and its super calls go to 1.13's own answer. */
+    @Test
+    void aBlocksOwnCubes() {
+        String state = "L" + MC + "world/level/block/state/BlockState;", block = MC + "world/level/block/Block", v = "org/kylebeep/legacyconnector/v1_13_2/migrate/Blocks1132";
+        for (String[] c : new String[][] {{"func_149637_q", "SolidCube"}, {"func_149721_r", "NormalCube"}}) {
+            MethodNode m = method(c[0], "(" + state + ")Z");
+            m.instructions.insert(new MethodInsnNode(Opcodes.INVOKESPECIAL, block, c[0], "(" + state + ")Z", false));
+            ClassNode node = migrate("1.13.2", block, List.of(), m);
+            assertTrue(node.interfaces.contains(v + "$" + c[1]), node.interfaces.toString());
+            MethodInsnNode call = (MethodInsnNode) Arrays.stream(m.instructions.toArray()).filter(i -> i instanceof MethodInsnNode).findFirst().orElseThrow();
+            assertEquals("super" + c[1], call.name);
+        }
+    }
+
     /** Forge 25's own data of an entity had the name 1.14 gave to the data manager: told apart by what they answer. */
     @Test
     void anEntitysOwnData() {

@@ -35,6 +35,8 @@ class BlockShade1132Test {
                 Blocks.OAK_STAIRS.defaultBlockState()).map(Blocks1132::isSolidCube).toList());
         assertEquals(List.of(true, false, false, false), java.util.stream.Stream.of(stone, glass, redstone, Blocks.AIR.defaultBlockState())
                 .map(Blocks1132::isNormalCube).toList());
+        assertEquals(false, Blocks1132.isSolidCube((Blocks1132.SolidCube) s -> false, stone), "the block's own word");
+        assertEquals(true, Blocks1132.isNormalCube((Blocks1132.NormalCube) s -> true, glass));
     }
 
     @Test
