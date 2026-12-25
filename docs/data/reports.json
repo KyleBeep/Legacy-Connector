@@ -2982,7 +2982,8 @@
    "neoforge": "21.1.268",
    "link": "https://www.curseforge.com/minecraft/mc-mods/malisisdoors/files/2284380/",
    "date": "2026-12-20",
-   "open": true
+   "open": true,
+   "awaiting_retest": true
   },
   {
    "issue": 668,
@@ -3463,15 +3464,15 @@
    "mod": "SoniCraft Demons X-Tras",
    "reported_as": "SoniCraft Demons X-Tras 0.5.0-beta1 (1.20.1)",
    "mc": "1.20.1",
-   "status": "partial",
+   "status": "crashes",
    "basis": "label",
    "details": "The mod will not let the client or server even boot to main menu",
    "lc": "",
    "neoforge": "21.1.268",
    "link": "https://modrinth.com/mod/sonicraft-demons-x-tras/",
-   "date": "2026-12-25",
+   "date": "2026-12-23",
    "open": true,
-   "awaiting_retest": true
+   "crash": "gameplay"
   },
   {
    "issue": 728,
@@ -3544,23 +3545,22 @@
    "neoforge": "21.1.268",
    "link": "https://www.curseforge.com/minecraft/mc-mods/lethality-a-terramity-addon",
    "date": "2026-12-24",
-   "open": true,
-   "awaiting_retest": true
+   "open": true
   },
   {
    "issue": 737,
    "mod": "IndustrialCraft 2 Classic",
    "reported_as": "IC2Classic 1.19.2-2.1.3.5 (1.19.2)",
    "mc": "1.19.2",
-   "status": "partial",
+   "status": "crashes",
    "basis": "label",
    "details": "Crash during loading It was originally a full modpack, but this crash still occurs even after disabling most of the mods.",
    "lc": "",
    "neoforge": "21.1.268",
    "link": "https://www.curseforge.com/minecraft/mc-mods/ic2-classic/files/9532480",
-   "date": "2026-12-25",
+   "date": "2026-12-24",
    "open": true,
-   "awaiting_retest": true
+   "crash": "startup"
   },
   {
    "issue": 739,
@@ -3617,8 +3617,7 @@
    "neoforge": "21.1.265",
    "link": "https://github.com/HbmMods/Hbm-s-Nuclear-Tech-GIT/releases",
    "date": "2026-12-24",
-   "open": true,
-   "awaiting_retest": true
+   "open": true
   },
   {
    "issue": 746,
@@ -3675,22 +3674,7 @@
    "neoforge": "21.1.268",
    "link": "",
    "date": "2026-12-25",
-   "open": true,
-   "awaiting_retest": true
-  },
-  {
-   "issue": 762,
-   "mod": "M&M's",
-   "reported_as": "M&M's Mod 1.2 (1.7.10)",
-   "mc": "1.7.10",
-   "status": "works",
-   "basis": "label",
-   "details": "works fine <img width=\"1920\" height=\"1080\" alt=\"2026-12-25_19 30 38\" src=\"https://github.com/user-attachments/assets/08e9893c-3a6e-47e9-8a14-36f07a8fa7cf\" />",
-   "lc": "",
-   "neoforge": "21.1.268",
-   "link": "https://www.planetminecraft.com/mod/mms-mod-vikkehd-146/\n\n[MM-Mod-1.2.zip](https://github.com/user-attachments/files/36849521/MM-Mod-1.2.zip)",
-   "date": "2026-12-25",
-   "open": false
+   "open": true
   }
  ]
 }
