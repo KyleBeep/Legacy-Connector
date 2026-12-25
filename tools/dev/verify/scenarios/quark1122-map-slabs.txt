@@ -23,6 +23,10 @@ cmd /give @s minecraft:map
 wait 20
 slot 0
 useitem
+wait 20
+# in creative the empty map stays in the hand and the drawn one goes to the next slot: it only fills in while it is held
+slot 1
+expect ^HELD minecraft:filled_map$ :: 'HELD '+Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.getKey(mc.player.getMainHandItem().getItem())
 wait 400
 expect ^MAP grass 1 thatch 1,7,1 iron_plate 6,11,6 reed_block 13,13,13 duskbound_block 11,11,11 hardened_clay_tiles 15,15,15$ :: (function(){var M=Java.type('net.minecraft.world.item.MapItem'),d=null;Java.from(mc.player.getInventory().items).forEach(function(s){if(!s.isEmpty()&&d===null)d=M.getSavedData(s,mc.level);});if(d===null)return 'MAP none';var at=function(x,z){return (d.colors[(x+64)+(z+64)*128]&255)>>2;},r='MAP grass '+at(50,50);quarkFields.forEach(function(k,i){r+=' '+k+' '+[0,1,2].map(function(j){return at(-34+16*i,-18+16*j);}).join(',');});log.info(r);return r;})()
 shot quark1122-map-slabs-map
