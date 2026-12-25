@@ -84,6 +84,20 @@ class Teleporters1132Test {
         assertEquals(List.of(HELPER), owners(m));
     }
 
+    /** What a 1.13 effect says of itself, called on the mod's own class: setBeneficial, isBadEffect, an attribute modifier with a numbered operation. */
+    @Test
+    void whatAnEffectSaysOfItself() {
+        String effect = MC + "world/effect/MobEffect", v = "org/kylebeep/legacyconnector/v1_13_2/migrate/Entity1132";
+        for (String call : List.of("func_188413_j()L" + effect + ";", "func_76398_f()Z",
+                "func_111184_a(L" + MC + "world/entity/ai/attributes/Attribute;Ljava/lang/String;DI)L" + effect + ";")) {
+            MethodNode m = method("f", "()V");
+            int at = call.indexOf('(');
+            m.instructions.insert(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "mod/Own", call.substring(0, at), call.substring(at), false));
+            migrate("1.13.2", effect, List.of(), m);
+            assertEquals(List.of(v), owners(m), call);
+        }
+    }
+
     /** 1.13's getAllInBox gave a new position per step, its mutable sister one moving position: only the second is today's betweenClosed. */
     @Test
     void thePositionsOfABox() {
