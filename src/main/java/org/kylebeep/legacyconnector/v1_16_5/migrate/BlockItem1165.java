@@ -785,7 +785,7 @@ public final class BlockItem1165 {
      */
     public static void refreshContainer(ContainerListener listener, AbstractContainerMenu menu, NonNullList<ItemStack> items) {
         Class<?> owner = listener.getClass().getEnclosingClass();
-        if (owner != null && ServerPlayer.class.isAssignableFrom(owner)) {
+        if (listener instanceof ServerPlayer || owner != null && ServerPlayer.class.isAssignableFrom(owner)) {
             menu.sendAllDataToRemote();
             return;
         }
