@@ -142,6 +142,7 @@ public class EntityBoat extends Entity {
             super.onUpdate();
             return;
         }
+        mcc$statusBefore = getBoatStatus();
         if (getTimeSinceHit() > 0) setTimeSinceHit(getTimeSinceHit() - 1);
         if (getDamageTaken() > 0.0F) setDamageTaken(getDamageTaken() - 1.0F);
         super.onUpdate();
@@ -489,5 +490,81 @@ public class EntityBoat extends Entity {
         mcc$set$prevRotationYaw(entityToUpdate, mcc$get$prevRotationYaw(entityToUpdate) + change);
         mcc$set$rotationYaw(entityToUpdate, mcc$get$rotationYaw(entityToUpdate) + change);
         entityToUpdate.setRotationYawHead(mcc$get$rotationYaw(entityToUpdate));
+    }
+
+    /** Where the boat was when its tick began: what its landing goes by. */
+    private Status mcc$statusBefore;
+
+    /** Boats push each other unless one is on top of the other, anything else unless it is above the boat's floor. */
+    @Override
+    public void applyEntityCollision(Entity other) {
+        if (!mcc$hosted() || other == null) {
+            super.applyEntityCollision(other);
+            return;
+        }
+        double floor = other.getEntityBoundingBox().minY;
+        if (other instanceof EntityBoat ? floor < getEntityBoundingBox().maxY : floor <= getEntityBoundingBox().minY) super.applyEntityCollision(other);
+    }
+
+    /** The client's part of a hit. */
+    @Override
+    public void performHurtAnimation() {
+        if (!mcc$hosted()) {
+            super.performHurtAnimation();
+            return;
+        }
+        setForwardDirection(-getForwardDirection());
+        setTimeSinceHit(10);
+        setDamageTaken(getDamageTaken() * 11.0F);
+    }
+
+    @Override
+    public legacyconnector.v1_12_2.net.minecraft.util.EnumFacing getAdjustedHorizontalFacing() {
+        return getHorizontalFacing().rotateY();
+    }
+
+    @Override
+    protected boolean canFitPassenger(Entity passenger) {
+        return getPassengers().size() < 2;
+    }
+
+    @Override
+    public Entity getControllingPassenger() {
+        if (!mcc$hosted()) return super.getControllingPassenger();
+        var riders = getPassengers();
+        return riders.isEmpty() ? null : (Entity) riders.get(0);
+    }
+
+    /** One that was on land already when it comes down more than three blocks breaks into planks and sticks; above water it does not count as falling. */
+    @Override
+    protected void updateFallState(double y, boolean onGroundIn, legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState state,
+            legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos pos) {
+        if (!mcc$hosted()) {
+            super.updateFallState(y, onGroundIn, state, pos);
+            return;
+        }
+        lastYd = mcc$get$motionY(this);
+        if (isRiding()) return;
+        World world = mcc$get$world(this);
+        float fallen = mcc$get$fallDistance(this);
+        if (onGroundIn) {
+            if (fallen > 3.0F && mcc$statusBefore == Status.ON_LAND) {
+                fall(fallen, 1.0F);
+                if (!world.isRemote && !mcc$get$isDead(this)) {
+                    setDead();
+                    if (mcc$entity.level().getGameRules().getBoolean(net.minecraft.world.level.GameRules.RULE_DOENTITYDROPS)) {
+                        for (int i = 0; i < 3; i++) {
+                            entityDropItem(new legacyconnector.v1_12_2.net.minecraft.item.ItemStack(legacyconnector.v1_12_2.net.minecraft.item.Item.getItemFromBlock(
+                                    legacyconnector.v1_12_2.net.minecraft.init.Blocks.PLANKS), 1, getBoatType().getMetadata()), 0.0F);
+                        }
+                        for (int i = 0; i < 2; i++) dropItemWithOffset(legacyconnector.v1_12_2.net.minecraft.init.Items.STICK, 1, 0.0F);
+                    }
+                }
+            }
+            mcc$set$fallDistance(this, 0.0F);
+        } else if (y < 0.0D && world.getBlockState(new legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos(this).down()).getMaterial()
+                != legacyconnector.v1_12_2.net.minecraft.block.material.Material.WATER) {
+            mcc$set$fallDistance(this, (float) (fallen - y));
+        }
     }
 }

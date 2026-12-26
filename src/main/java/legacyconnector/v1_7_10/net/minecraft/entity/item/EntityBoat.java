@@ -338,4 +338,34 @@ public class EntityBoat extends Entity {
     public void setIsBoatEmpty(boolean empty) {
         this.isBoatEmpty = empty;
     }
+
+    @Override
+    public boolean mcc$answers(String method) {
+        return method.equals("updateFallState") || super.mcc$answers(method);
+    }
+
+    /** A boat that lands after more than three blocks breaks into planks and sticks; above water it does not count as falling. */
+    @Override
+    protected void updateFallState(double y, boolean onGround) {
+        if (!mcc$hosted()) {
+            super.updateFallState(y, onGround);
+            return;
+        }
+        World world = mcc$world();
+        float fallen = mcc$get$fallDistance(this);
+        if (onGround) {
+            if (fallen <= 3.0F) return;
+            fall(fallen);
+            if (!world.isRemote && !mcc$get$isDead(this)) {
+                setDead();
+                for (int i = 0; i < 3; i++) func_145778_a(legacyconnector.v1_7_10.net.minecraft.item.Item.getItemFromBlock(legacyconnector.v1_7_10.net.minecraft.init.Blocks.planks), 1, 0.0F);
+                for (int i = 0; i < 2; i++) func_145778_a(legacyconnector.v1_7_10.net.minecraft.init.Items.stick, 1, 0.0F);
+            }
+            mcc$set$fallDistance(this, 0.0F);
+        } else if (y < 0.0D && world.getBlock(legacyconnector.v1_7_10.net.minecraft.util.MathHelper.floor_double(mcc$get$posX(this)),
+                legacyconnector.v1_7_10.net.minecraft.util.MathHelper.floor_double(mcc$get$posY(this)) - 1,
+                legacyconnector.v1_7_10.net.minecraft.util.MathHelper.floor_double(mcc$get$posZ(this))).getMaterial() != legacyconnector.v1_7_10.net.minecraft.block.material.Material.water) {
+            mcc$set$fallDistance(this, (float) (fallen - y));
+        }
+    }
 }

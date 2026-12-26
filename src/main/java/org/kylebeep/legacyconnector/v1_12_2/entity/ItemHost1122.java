@@ -186,7 +186,7 @@ public class ItemHost1122 extends net.minecraft.world.entity.item.ItemEntity imp
 
     @Override
     public void push(net.minecraft.world.entity.Entity other) {
-        if (legacy != null && Hosts1122.overrides(legacy.getClass(), "applyEntityCollision", Entity.class)) {
+        if (legacy != null && Hosts1122.answers(legacy.getClass(), "applyEntityCollision", Entity.class)) {
             var wrapped = EntityBridge1122.wrap(other);
             if (wrapped != null) legacy.applyEntityCollision(wrapped);
         } else {
@@ -352,7 +352,7 @@ public class ItemHost1122 extends net.minecraft.world.entity.item.ItemEntity imp
 
     @Override
     public boolean shouldRenderAtSqrDistance(double distance) {
-        if (legacy != null && Hosts1122.overrides(legacy.getClass(), "isInRangeToRenderDist", double.class)) return legacy.isInRangeToRenderDist(distance);
+        if (legacy != null && Hosts1122.answers(legacy.getClass(), "isInRangeToRenderDist", double.class)) return legacy.isInRangeToRenderDist(distance);
         return super.shouldRenderAtSqrDistance(distance);
     }
 

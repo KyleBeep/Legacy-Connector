@@ -161,4 +161,9 @@ public class EntityEnderEye extends Entity {
     public boolean canAttackWithItem() {
         return false;
     }
+
+    @Override
+    public boolean mcc$answers(String method) {
+        return method.equals("isInRangeToRenderDist") || super.mcc$answers(method);
+    }
 }

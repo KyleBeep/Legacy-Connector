@@ -145,7 +145,7 @@ final class HookState1122 {
     }
 
     static boolean customFallState(Entity legacy) {
-        return Hosts1122.overrides(legacy.getClass(), "updateFallState", double.class, boolean.class,
+        return Hosts1122.answers(legacy.getClass(), "updateFallState", double.class, boolean.class,
                 legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState.class, legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos.class);
     }
 

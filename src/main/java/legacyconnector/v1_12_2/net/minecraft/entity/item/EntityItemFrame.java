@@ -11,8 +11,10 @@ import org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122;
 
 /** 1.12.2 item frame: a view of the modern item frame (item, rotation); {@code new EntityItemFrame(world, pos, facing)} is a modern one. */
 public class EntityItemFrame extends EntityHanging {
-    private ItemStack mcc$item = ItemStack.EMPTY;
-    private int mcc$rotation;
+    private static final legacyconnector.v1_12_2.net.minecraft.network.datasync.DataParameter<ItemStack> ITEM = legacyconnector.v1_12_2.net.minecraft.network.datasync.EntityDataManager.createKey(EntityItemFrame.class,
+            legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializers.ITEM_STACK);
+    private static final legacyconnector.v1_12_2.net.minecraft.network.datasync.DataParameter<Integer> ROTATION = legacyconnector.v1_12_2.net.minecraft.network.datasync.EntityDataManager.createKey(EntityItemFrame.class,
+            legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializers.VARINT);
     private float itemDropChance = 1.0F;
 
     public EntityItemFrame(World world) {
@@ -42,6 +44,41 @@ public class EntityItemFrame extends EntityHanging {
         }
     }
 
+    /** What it shows, and how it is turned, is known to the clients. */
+    @Override
+    protected void entityInit() {
+        dataManager.register(ITEM, ItemStack.EMPTY);
+        dataManager.register(ROTATION, 0);
+    }
+
+    /** On the client the shown stack knows its frame too (maps and clocks ask it). */
+    @Override
+    public void notifyDataManagerChange(legacyconnector.v1_12_2.net.minecraft.network.datasync.DataParameter<?> key) {
+        if (!ITEM.equals(key)) return;
+        ItemStack shown = getDisplayedItem();
+        if (!shown.isEmpty() && shown.getItemFrame() != this) shown.setItemFrame(this);
+    }
+
+    /** The first hit takes the item out, the next one the frame down; an explosion both at once. */
+    @Override
+    public boolean attackEntityFrom(legacyconnector.v1_12_2.net.minecraft.util.DamageSource source, float amount) {
+        if (!mcc$hosted()) return super.attackEntityFrom(source, amount);
+        if (isEntityInvulnerable(source)) return false;
+        if (source.isExplosion() || getDisplayedItem().isEmpty()) return super.attackEntityFrom(source, amount);
+        if (!mcc$get$world(this).isRemote) {
+            dropItemOrSelf(source.getTrueSource(), false);
+            playSound(legacyconnector.v1_12_2.net.minecraft.init.SoundEvents.ENTITY_ITEMFRAME_REMOVE_ITEM, 1.0F, 1.0F);
+            setDisplayedItem(ItemStack.EMPTY);
+        }
+        return true;
+    }
+
+    @Override
+    public boolean isInRangeToRenderDist(double distance) {
+        double range = 16.0D * 64.0D * getRenderDistanceWeight();
+        return distance < range * range;
+    }
+
     private net.minecraft.world.entity.decoration.ItemFrame mcc$frame() {
         return !mcc$hosted() && mcc$entity instanceof net.minecraft.world.entity.decoration.ItemFrame f ? f : null;
     }
@@ -63,7 +100,7 @@ public class EntityItemFrame extends EntityHanging {
 
     public ItemStack getDisplayedItem() {
         var f = mcc$frame();
-        return f != null ? Stacks1122.view(f.getItem()) : mcc$item;
+        return f != null ? Stacks1122.view(f.getItem()) : dataManager.get(ITEM);
     }
 
     public void setDisplayedItem(ItemStack stack) {
@@ -76,9 +113,13 @@ public class EntityItemFrame extends EntityHanging {
             f.setItem(Stacks1122.toModern(stack), f.isAddedToLevel() && (server == null || server.isSameThread()));
             return;
         }
-        mcc$item = stack == null ? ItemStack.EMPTY : stack.copy();
-        if (!mcc$item.isEmpty()) {
-            mcc$item.setCount(1);
+        ItemStack shown = stack == null ? ItemStack.EMPTY : stack.copy();
+        if (!shown.isEmpty()) {
+            shown.setCount(1);
+            shown.setItemFrame(this);
+        }
+        dataManager.set(ITEM, shown);
+        if (!shown.isEmpty()) {
             playSound(legacyconnector.v1_12_2.net.minecraft.init.SoundEvents.ENTITY_ITEMFRAME_ADD_ITEM, 1.0F, 1.0F);
         }
         mcc$updateComparators();
@@ -107,14 +148,14 @@ public class EntityItemFrame extends EntityHanging {
 
     public int getRotation() {
         var f = mcc$frame();
-        return f != null ? f.getRotation() : mcc$rotation;
+        return f != null ? f.getRotation() : dataManager.get(ROTATION);
     }
 
     public void setItemRotation(int rotation) {
         var f = mcc$frame();
         if (f != null) f.setRotation(rotation);
         else {
-            mcc$rotation = rotation % 8;
+            dataManager.set(ROTATION, rotation % 8);
             mcc$updateComparators();
         }
     }
@@ -179,8 +220,10 @@ public class EntityItemFrame extends EntityHanging {
             return;
         }
         if (tag.hasKey("Item", 10)) {
-            mcc$item = new ItemStack(tag.getCompoundTag("Item"));
-            mcc$rotation = tag.getByte("ItemRotation");
+            ItemStack shown = new ItemStack(tag.getCompoundTag("Item"));
+            if (!shown.isEmpty()) shown.setItemFrame(this);
+            dataManager.set(ITEM, shown);
+            dataManager.set(ROTATION, (int) tag.getByte("ItemRotation"));
             if (tag.hasKey("ItemDropChance", 99)) itemDropChance = tag.getFloat("ItemDropChance");
         }
     }

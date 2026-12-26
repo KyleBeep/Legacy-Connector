@@ -298,4 +298,36 @@ public abstract class EntityHanging extends Entity {
     protected boolean shouldSetPosAfterLoading() {
         return false;
     }
+
+    /** Lightning does nothing to it. */
+    @Override
+    public void onStruckByLightning(legacyconnector.v1_12_2.net.minecraft.entity.effect.EntityLightningBolt bolt) {
+        if (!mcc$hosted()) super.onStruckByLightning(bolt);
+    }
+
+    /** A turned building turns the side it hangs on too. */
+    @Override
+    public float getRotatedYaw(legacyconnector.v1_12_2.net.minecraft.util.Rotation rotation) {
+        if (!mcc$hosted()) return super.getRotatedYaw(rotation);
+        if (mcc$facing != null && mcc$facing.getAxis() != EnumFacing.Axis.Y) {
+            mcc$facing = switch (rotation) {
+                case CLOCKWISE_180 -> mcc$facing.getOpposite();
+                case COUNTERCLOCKWISE_90 -> mcc$facing.rotateYCCW();
+                case CLOCKWISE_90 -> mcc$facing.rotateY();
+                default -> mcc$facing;
+            };
+        }
+        float yaw = net.minecraft.util.Mth.wrapDegrees(mcc$get$rotationYaw(this));
+        return switch (rotation) {
+            case CLOCKWISE_180 -> yaw + 180.0F;
+            case COUNTERCLOCKWISE_90 -> yaw + 90.0F;
+            case CLOCKWISE_90 -> yaw + 270.0F;
+            default -> yaw;
+        };
+    }
+
+    @Override
+    public float getMirroredYaw(legacyconnector.v1_12_2.net.minecraft.util.Mirror mirror) {
+        return mcc$hosted() && mcc$facing != null ? getRotatedYaw(mirror.toRotation(mcc$facing)) : super.getMirroredYaw(mirror);
+    }
 }

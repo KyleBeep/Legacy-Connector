@@ -166,4 +166,20 @@ public class EntityFireworkRocket extends legacyconnector.v1_12_2.net.minecraft.
             if (!item.isEmpty()) saved.put("FireworksItem", org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.toModern(item).save(mcc$entity.registryAccess()));
         });
     }
+
+    @Override
+    public boolean canBeAttackedWithItem() {
+        return false;
+    }
+
+    /** Seen from 64 blocks, unless it pulls somebody. */
+    @Override
+    public boolean isInRangeToRenderDist(double distance) {
+        return distance < 4096.0D && !isAttachedToEntity();
+    }
+
+    @Override
+    public boolean isInRangeToRender3d(double x, double y, double z) {
+        return super.isInRangeToRender3d(x, y, z) && !isAttachedToEntity();
+    }
 }
