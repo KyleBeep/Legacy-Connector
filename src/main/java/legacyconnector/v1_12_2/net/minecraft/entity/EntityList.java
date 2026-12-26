@@ -165,12 +165,23 @@ public class EntityList {
             this.name = id == null ? null : mcc$eggName(id);
             this.primaryColor = primaryColor;
             this.secondaryColor = secondaryColor;
+            var kill = legacyconnector.v1_12_2.net.minecraft.stats.StatList.getStatKillEntity(this);
+            var killedBy = legacyconnector.v1_12_2.net.minecraft.stats.StatList.getStatEntityKilledBy(this);
+            // an egg made before its entity is registered had none; here it goes by the id
             String path = id == null ? "unknown" : id.getPath();
-            var entityName = new legacyconnector.v1_12_2.net.minecraft.util.text.TextComponentTranslation("entity." + path + ".name");
-            this.killEntityStat = new legacyconnector.v1_12_2.net.minecraft.stats.StatBase("stat.killEntity." + path,
-                    new legacyconnector.v1_12_2.net.minecraft.util.text.TextComponentTranslation("stat.entityKill", entityName));
-            this.entityKilledByStat = new legacyconnector.v1_12_2.net.minecraft.stats.StatBase("stat.entityKilledBy." + path,
-                    new legacyconnector.v1_12_2.net.minecraft.util.text.TextComponentTranslation("stat.entityKilledBy", entityName));
+            this.killEntityStat = kill != null ? kill : legacyconnector.v1_12_2.net.minecraft.stats.StatList.mcc$kills(id, path, false);
+            this.entityKilledByStat = killedBy != null ? killedBy : legacyconnector.v1_12_2.net.minecraft.stats.StatList.mcc$kills(id, path, true);
+        }
+
+        /** Forge's: with the statistics given. */
+        public EntityEggInfo(ResourceLocation id, int primaryColor, int secondaryColor, legacyconnector.v1_12_2.net.minecraft.stats.StatBase killEntityStatistic,
+                legacyconnector.v1_12_2.net.minecraft.stats.StatBase entityKilledByStatistic) {
+            this.spawnedID = id;
+            this.name = id == null ? null : mcc$eggName(id);
+            this.primaryColor = primaryColor;
+            this.secondaryColor = secondaryColor;
+            this.killEntityStat = killEntityStatistic;
+            this.entityKilledByStat = entityKilledByStatistic;
         }
     }
 
@@ -268,6 +279,14 @@ public class EntityList {
 
     public static boolean isRegistered(ResourceLocation name) {
         return name != null && ForgeRegistries.ENTITIES.containsKey(name);
+    }
+
+    /** The modern type of an entity by its 1.12.2 id, or null. */
+    public static net.minecraft.world.entity.EntityType<?> mcc$modernType(ResourceLocation name) {
+        if (name == null) return null;
+        String path = "minecraft".equals(name.getNamespace()) ? RENAMES.getOrDefault(name.getPath(), name.getPath()) : name.getPath();
+        var id = net.minecraft.resources.ResourceLocation.tryBuild(name.getNamespace(), path);
+        return id == null ? null : net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getOptional(id).orElse(null);
     }
 
     public static String getTranslationName(ResourceLocation name) {
