@@ -39,7 +39,8 @@ final class LevelBinding<L> {
 
     /** {@code level} is closed: false when the generator belongs to another one, else nothing is left of it and the next level may bind. */
     synchronized boolean release(L level) {
-        if (own != null && own != level) return false;
+        L bound = own();
+        if (bound != null && bound != level) return false;
         own = null;
         dropped();
         return true;

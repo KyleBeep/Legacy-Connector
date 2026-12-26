@@ -98,8 +98,9 @@ class BiomeNumbers1122Test {
         assertEquals(-1, Registries1122.BIOMES.getID(plain));
     }
 
+    /** The number the next biome gets: one a mod took from its biome stays in use, as in 1.12. */
     private static int firstFree() {
-        for (int id = 40; id < 256; id++) if (Biome.getBiomeForId(id) == null) return id;
+        for (int id = 40; id < 256; id++) if (Biome.getBiomeForId(id) == null && !Biome.mcc$takenIds().get(id)) return id;
         throw new AssertionError("no free number");
     }
 

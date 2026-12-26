@@ -52,7 +52,8 @@ public final class FmlChannelBridge1122 {
     }
 
     public static LegacyPayload payload(FMLProxyPacket packet) {
-        return new LegacyPayload(FAMILY, packet.channel(), 0, packet.mcc$bytes());
+        LegacyPayload simple = NetworkBridge1122.simple(packet.channel(), packet.mcc$bytes());
+        return simple != null ? simple : new LegacyPayload(FAMILY, packet.channel(), 0, packet.mcc$bytes());
     }
 
     private static ServerLevel level(int dimension) {
@@ -62,7 +63,11 @@ public final class FmlChannelBridge1122 {
 
     public static void send(FMLProxyPacket packet, FMLOutboundHandler.OutboundTarget target, Object args) {
         if (target == FMLOutboundHandler.OutboundTarget.DISPATCHER) {
-            if (args instanceof legacyconnector.v1_12_2.net.minecraftforge.fml.common.network.handshake.NetworkDispatcher d) d.sendProxy(packet);
+            if (args instanceof legacyconnector.v1_12_2.net.minecraftforge.fml.common.network.handshake.NetworkDispatcher d) {
+                LegacyPayload simple = NetworkBridge1122.simple(packet.channel(), packet.mcc$bytes());
+                if (simple != null) d.mcc$send(simple);
+                else d.sendProxy(packet);
+            }
             return;
         }
         send(payload(packet), target, args);

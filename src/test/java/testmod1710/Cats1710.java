@@ -48,5 +48,6 @@ public final class Cats1710 {
 
     public static class Seeded extends GridWorld1710 {
         @Override public long getSeed() { return 42L; }
+        @Override public boolean isAirBlock(int x, int y, int z) { return getBlock(x, y, z) == legacyconnector.v1_7_10.net.minecraft.init.Blocks.air; }
     }
 }

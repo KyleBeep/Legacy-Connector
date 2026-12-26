@@ -14,6 +14,5 @@ public class BiomeGenMushroomIsland extends BiomeGenBase {
         this.theBiomeDecorator.mushroomsPerChunk = 1;
         this.theBiomeDecorator.bigMushroomsPerChunk = 1;
         this.topBlock = legacyconnector.v1_7_10.net.minecraft.init.Blocks.mycelium;
-        this.spawnableCreatureList.add(new SpawnListEntry(legacyconnector.v1_7_10.net.minecraft.entity.passive.EntityMooshroom.class, 8, 4, 8));
     }
 }
