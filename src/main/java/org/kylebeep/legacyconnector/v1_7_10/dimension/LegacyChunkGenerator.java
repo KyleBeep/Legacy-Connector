@@ -529,6 +529,18 @@ public class LegacyChunkGenerator extends ChunkGenerator {
         });
     }
 
+    /** Whether a provider lays its structures out again for a chunk read from disk: a mod's own, and the old overworld and Nether generators (and what extends them). */
+    static boolean rebuildsStructures(Class<?> provider) {
+        try {
+            Class<?> declaring = Declared.publicMethod(provider, "recreateStructures", int.class, int.class).getDeclaringClass();
+            return declaring == legacyconnector.v1_7_10.net.minecraft.world.gen.ChunkProviderGenerate.class
+                    || declaring == legacyconnector.v1_7_10.net.minecraft.world.gen.ChunkProviderHell.class
+                    || !declaring.getName().startsWith("legacyconnector.") && !declaring.getName().startsWith("org.kylebeep.");
+        } catch (ReflectiveOperationException | LinkageError ignored) {
+            return false; // no such method: nothing to call
+        }
+    }
+
     private void drainRecreate(net.minecraft.server.level.ServerLevel level, java.util.Queue<Long> queue) {
         if (overridesRecreate == 2) {
             queue.clear();
@@ -540,13 +552,7 @@ public class LegacyChunkGenerator extends ChunkGenerator {
             return;
         }
         if (overridesRecreate == 0) {
-            boolean own = false;
-            try {
-                Class<?> declaring = Declared.publicMethod(provider.getClass(), "recreateStructures", int.class, int.class).getDeclaringClass();
-                own = !declaring.getName().startsWith("legacyconnector.") && !declaring.getName().startsWith("org.kylebeep.");
-            } catch (ReflectiveOperationException | LinkageError ignored) {
-                // no such method: nothing to call
-            }
+            boolean own = rebuildsStructures(provider.getClass());
             overridesRecreate = own ? 1 : 2;
             if (!own) {
                 queue.clear();

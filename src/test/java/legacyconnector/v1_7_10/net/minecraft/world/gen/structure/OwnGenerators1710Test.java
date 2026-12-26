@@ -94,4 +94,17 @@ class OwnGenerators1710Test {
         temple.mcc$modern(tag);
         assertEquals(0, tag.getInt("HPos"));
     }
+
+    @Test
+    void aBiomeAModTookOutGetsNoStronghold() {
+        var plains = legacyconnector.v1_7_10.net.minecraft.world.biome.BiomeGenBase.plains;
+        assertTrue(MapGenStronghold.mcc$biomes().contains(plains));
+        var out = legacyconnector.v1_7_10.net.minecraftforge.common.BiomeManager.strongHoldBiomesBlackList;
+        out.add(plains);
+        try {
+            assertEquals(false, MapGenStronghold.mcc$biomes().contains(plains));
+        } finally {
+            out.remove(plains);
+        }
+    }
 }

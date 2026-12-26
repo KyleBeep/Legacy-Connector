@@ -207,6 +207,12 @@ public class ChunkProviderFlat implements IChunkProvider {
     }
 
     @Override
+    public List getPossibleCreatures(legacyconnector.v1_7_10.net.minecraft.entity.EnumCreatureType type, int x, int y, int z) {
+        BiomeGenBase biome = worldObj.getBiomeGenForCoords(x, z);
+        return biome == null ? List.of() : biome.getSpawnableList(type);
+    }
+
+    @Override
     public void recreateStructures(int x, int z) {
     }
 
