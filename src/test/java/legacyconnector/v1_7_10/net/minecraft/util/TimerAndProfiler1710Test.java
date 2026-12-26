@@ -25,7 +25,7 @@ class TimerAndProfiler1710Test {
     @Test
     void aTimerOfAModCountsTheTicksThatPassed() {
         Timer timer = new Timer(20.0F);
-        long system = System.currentTimeMillis() + 5000L, precise = 100000L;
+        long system = System.currentTimeMillis() + 5000L, precise = System.nanoTime() / 1000000L + 5000L;
         timer.mcc$advance(system, precise); // too long ago: it only sets the clock
         assertEquals(0, timer.elapsedTicks);
         timer.mcc$advance(system + 125L, precise + 125L);
