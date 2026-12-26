@@ -42,7 +42,7 @@ public final class SimMods {
     /**
      * What a mod does before its terrain code can run, from {@code setup.txt} beside its jar: a line {@code class.staticField method} calls the method of the
      * object in that field with {@code argument} (the pre-init event, which mods load their options with); a line {@code class.arrayField = class.staticField}
-     * fills the empty places of the array with that object, for a mod's blocks and items, which are not registered here.
+     * fills the empty places of the array with that object, for a mod's blocks and items, which are not registered here; a class name alone loads that class, where the order of loading matters, and {@code <field> new} fills an empty field with an object nobody built (a silent logger).
      */
     public void setup(Path folder, Object argument) throws IOException {
         Path file = folder.resolve("setup.txt");
@@ -50,6 +50,27 @@ public final class SimMods {
         for (String line : java.nio.file.Files.readAllLines(file)) {
             if (line.isBlank() || line.startsWith("#")) continue;
             String[] words = line.trim().split(" +");
+            if (words.length == 2 && words[1].equals("new")) {
+                try {
+                    int dot = words[0].lastIndexOf('.');
+                    var field = Class.forName(words[0].substring(0, dot), false, loader).getDeclaredField(words[0].substring(dot + 1));
+                    field.setAccessible(true);
+                    if (field.get(null) == null) field.set(null, bare(field.getType()));
+                    System.out.println("SIM   setup " + line);
+                } catch (ReflectiveOperationException | LinkageError e) {
+                    System.out.println("SIM   setup " + line + " failed: " + root(e));
+                }
+                continue;
+            }
+            if (words.length == 1) {
+                try {
+                    Class.forName(words[0], true, loader);
+                    System.out.println("SIM   setup " + line);
+                } catch (ReflectiveOperationException | LinkageError e) {
+                    System.out.println("SIM   setup " + line + " failed: " + root(e));
+                }
+                continue;
+            }
             if (words.length == 3 && words[1].equals("=")) {
                 try {
                     Object array = value(words[0]), with = value(words[2]);
@@ -142,6 +163,11 @@ public final class SimMods {
             }
         }
         System.out.println("SIM   " + type.getSimpleName() + " made without its constructor: " + root(why));
+        return bare(type);
+    }
+
+    /** An object of the class that no constructor ran for: every field is empty. */
+    private static Object bare(Class<?> type) throws ReflectiveOperationException {
         var unsafe = sun.misc.Unsafe.class.getDeclaredField("theUnsafe");
         unsafe.setAccessible(true);
         return ((sun.misc.Unsafe) unsafe.get(null)).allocateInstance(type);

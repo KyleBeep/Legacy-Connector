@@ -7,6 +7,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.chunk.ChunkAccess;
+import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.chunk.ProtoChunk;
 import net.minecraft.world.level.chunk.UpgradeData;
 import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
@@ -14,6 +15,7 @@ import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.levelgen.blending.Blender;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
+import org.kylebeep.legacyconnector.core.LegacyConfig;
 import org.kylebeep.legacyconnector.mixin.NoiseGeneratorFillAccess;
 
 /** The bare land of a level's own noise, in chunks nobody else sees, and the old code of every version over it. */
@@ -30,6 +32,12 @@ public record OldLandMaker(ServerLevel level, NoiseBasedChunkGenerator generator
         public List<StructureStart> startsForStructure(ChunkPos pos, Predicate<Structure> which) {
             return List.of();
         }
+    }
+
+    /** Gives a new level's random state its old land, where a mod shapes some. */
+    public static void attach(ServerLevel level, ChunkGenerator generator, RandomState random) {
+        if (!(generator instanceof NoiseBasedChunkGenerator noise) || !LegacyConfig.oldLandAhead() || OldLand.of(level).isEmpty()) return;
+        ((OldLand.Keeper) (Object) random).legacyconnector$oldLand(new OldLand.Land(new OldLandMaker(level, noise, random)));
     }
 
     @Override

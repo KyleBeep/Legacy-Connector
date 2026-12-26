@@ -4,7 +4,6 @@ import it.unimi.dsi.fastutil.longs.Long2ObjectLinkedOpenHashMap;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.OptionalInt;
-import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -47,17 +46,14 @@ public final class OldLand {
         void legacyconnector$oldLand(Land land);
     }
 
-    private static final List<Shaper> SHAPERS = new CopyOnWriteArrayList<>();
+    private static final List<Shaper> SHAPERS = List.of(org.kylebeep.legacyconnector.v1_7_10.bridge.TerrainEvents1710.LAND,
+            org.kylebeep.legacyconnector.v1_12_2.bridge.TerrainEvents1122.LAND);
     /** The thread is at the old code: what that asks is answered as the game does. */
     private static final ThreadLocal<Boolean> BUSY = new ThreadLocal<>();
 
     private OldLand() {}
 
-    public static void add(Shaper shaper) {
-        SHAPERS.add(shaper);
-    }
-
-    /** The land of a level; null when no old code shapes it. */
+    /** The old code that shapes land in a level, in the order it runs over a chunk. */
     public static List<Shaper> of(ServerLevel level) {
         return SHAPERS.stream().filter(s -> s.wanted(level)).toList();
     }

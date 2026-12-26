@@ -496,7 +496,7 @@
     "PaneConnectHookMixin",
     "SkeletonSpawnedHookMixin",
     "SpiderSpawnedHookMixin",
-    "NoiseSurfaceHookMixin",
+    "NoiseSurfaceHookMixin", "NoiseGeneratorFillAccess", "RandomStateOldLandMixin",
     "VillagerOffersHookMixin",
     "VillagerOffersSavedMixin",
     "VillagerSoundHookMixin",

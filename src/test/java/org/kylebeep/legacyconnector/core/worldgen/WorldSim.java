@@ -186,8 +186,12 @@ public final class WorldSim {
         return out;
     }
 
-    /** What the old code did in one area, in columns. {@code wrong}: columns whose top the generator answers more than a block away from the land's. */
-    public record Result(int columns, int mine, int eventShaped, int eventOutside, int passShaped, int maxChange, int wrong, int maxWrong, double noiseMs, double oldMs) {}
+    /**
+     * What the old code did in one area, in columns. {@code wrong}: columns (one in 25 is asked) whose top the generator answers more than a block away from the
+     * land's; {@code wrongAhead}: the same with the old land known ahead ({@link OldLand}), as a world asks.
+     */
+    public record Result(int columns, int mine, int eventShaped, int eventOutside, int passShaped, int maxChange, int wrong, int maxWrong, int wrongAhead,
+            int maxWrongAhead, double noiseMs, double oldMs) {}
 
     Result run(Old old, Area area, int chunks, Path out, String name) throws Exception {
         int n = chunks * 16, x0 = (area.cx >> 4) - chunks / 2 << 4, z0 = (area.cz >> 4) - chunks / 2 << 4;
@@ -231,17 +235,35 @@ public final class WorldSim {
         }
         int columns = n * n;
         // the height a structure, a map or distant terrain is told before the land exists
+        var ahead = new OldLand.Land(new OldLand.Maker() {
+            @Override
+            public net.minecraft.world.level.chunk.ChunkAccess bare(int cx, int cz) {
+                return noise(cx, cz);
+            }
+
+            @Override
+            public void shape(net.minecraft.world.level.chunk.ChunkAccess chunk) {
+                old.before((ProtoChunk) chunk, area);
+            }
+        });
+        int wrongAhead = 0, maxWrongAhead = 0;
         for (int z = 2; z < n; z += 5) for (int x = 2; x < n; x += 5) {
             int told = generator.getBaseHeight(x0 + x, z0 + z, Heightmap.Types.WORLD_SURFACE_WG, HEIGHT, random) - 1, off = Math.abs(told - tops[z * n + x]);
             if (off > 1) wrong++;
             maxWrong = Math.max(maxWrong, off);
+            var shaped = ahead.answer(HEIGHT, x0 + x, z0 + z, null, Heightmap.Types.WORLD_SURFACE_WG.isOpaque());
+            off = Math.abs((shaped == null ? told : shaped.orElse(HEIGHT.getMinBuildHeight()) - 1) - tops[z * n + x]);
+            if (off > 1) wrongAhead++;
+            if (off > 1 && wrongAhead <= 24) System.out.println("SIM   " + (x0 + x) + " " + (z0 + z) + " in chunk " + (x0 + x & 15) + " " + (z0 + z & 15) + ": land " + tops[z * n + x] + ", ahead "
+                    + (shaped == null ? "the game's own " + told : "" + (shaped.orElse(HEIGHT.getMinBuildHeight()) - 1)));
+            maxWrongAhead = Math.max(maxWrongAhead, off);
         }
         if (out != null) {
             Files.createDirectories(out);
             map(tops, n, x0, z0, area, out.resolve(name + "-map.png").toFile());
             cut(land, chunks, n, x0, area, out.resolve(name + "-cut.png").toFile());
         }
-        return new Result(columns, mine, event, outside, pass, change, wrong, maxWrong, noiseMs, oldNanos / 1e6 / land.length);
+        return new Result(columns, mine, event, outside, pass, change, wrong, maxWrong, wrongAhead, maxWrongAhead, noiseMs, oldNanos / 1e6 / land.length);
     }
 
     /** The land from above: brighter is higher, shaded from the north west, water blue, the patch's edge red. */
@@ -298,6 +320,7 @@ public final class WorldSim {
             net.neoforged.fml.loading.FMLPaths.loadAbsolutePaths(java.nio.file.Files.createDirectories(out.toAbsolutePath().resolve("game")));
         }
         GameForTests.entities();
+        org.kylebeep.legacyconnector.core.data.TestComponents.bindLegacyMeta();
         var sim = new WorldSim(Long.parseLong(args[2]));
         int chunks = Integer.parseInt(args[3]);
         double radius = Double.parseDouble(args[4]);

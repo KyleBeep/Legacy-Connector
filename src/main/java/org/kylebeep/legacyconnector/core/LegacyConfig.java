@@ -74,6 +74,10 @@ public final class LegacyConfig {
             # such mods mostly make their own instead. false: the game's are made as well.
             worldgen.deniedKinds = true
 
+            # Land a legacy mod shapes itself (cliffs, plateaus) is known before its chunks exist: villages, other structures, maps and distant terrain
+            # ask for the height of the ground early. false: they are told the height of the game's own land there. The land itself is the same.
+            worldgen.oldLandAhead = true
+
             # A legacy mod's generators run once the trees and plants of all four chunks they build in stand, as up to 1.12 (the generators look for
             # trees, or for open ground). false: they run at the end of their own chunk's features, when three quarters of that land may still be bare.
             worldgen.latePopulation = true
@@ -671,6 +675,11 @@ public final class LegacyConfig {
     /** {@code worldgen.deniedKinds} (on): a legacy mod's denied DUNGEON or ICE population event stops the modern feature (DeniedKinds). */
     public static boolean deniedKinds() {
         return bool("worldgen.deniedKinds", true);
+    }
+
+    /** {@code worldgen.oldLandAhead} (on): structures and maps are told the height of the land old mods shape, before its chunks exist (OldLand). */
+    public static boolean oldLandAhead() {
+        return bool("worldgen.oldLandAhead", true);
     }
 
     /** {@code worldgen.latePopulation} (on): a chunk's legacy generators wait for the features of the chunks they build in (LatePopulation). */

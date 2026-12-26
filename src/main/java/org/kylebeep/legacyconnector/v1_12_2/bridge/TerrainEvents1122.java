@@ -286,6 +286,24 @@ public final class TerrainEvents1122 {
         return denied[0];
     }
 
+    /** The surface event over a chunk that is in no level yet (OldLand); the old code reads biomes and the seed, there are no blocks to read. */
+    public static final org.kylebeep.legacyconnector.core.worldgen.OldLand.Shaper LAND = new org.kylebeep.legacyconnector.core.worldgen.OldLand.Shaper() {
+        @Override
+        public boolean wanted(net.minecraft.server.level.ServerLevel level) {
+            var dimension = level.dimension();
+            return (dimension == net.minecraft.world.level.Level.OVERWORLD || dimension == net.minecraft.world.level.Level.NETHER
+                    || dimension == net.minecraft.world.level.Level.END)
+                    && (MinecraftForge.EVENT_BUS.mcc$hasListeners(ChunkGeneratorEvent.ReplaceBiomeBlocks.class)
+                    || MinecraftForge.EVENT_BUS.mcc$hasListeners(ChunkGeneratorEvent.class));
+        }
+
+        @Override
+        public void shape(net.minecraft.server.level.ServerLevel level, net.minecraft.world.level.chunk.ChunkAccess chunk) {
+            World world = WorldBridge1122.wrap(level);
+            exclusive(() -> postSurface(world, chunk, chunk.getPos().x, chunk.getPos().z, GeneratorProviders1122.forWorld(world, null)));
+        }
+    };
+
     static boolean postSurface(World world, net.minecraft.world.level.chunk.ChunkAccess chunk, int cx, int cz, IChunkGenerator generator) {
         var primer = new ChunkPrimer();
         var before = new IBlockState[65536];
