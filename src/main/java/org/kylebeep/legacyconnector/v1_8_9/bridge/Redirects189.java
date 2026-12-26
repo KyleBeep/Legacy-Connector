@@ -454,9 +454,9 @@ public final class Redirects189 {
 
     // ------------------------------------------------------------------ world and stacks
 
-    /** {@code ItemStack.loadItemStackFromNBT(nbt)}. */
+    /** {@code ItemStack.loadItemStackFromNBT(nbt)}: null for an item that is gone; the size is not looked at (1.8.9 bytecode, the same in 1.10.2). */
     public static ItemStack loadItemStackFromNBT(NBTTagCompound nbt) {
-        return new ItemStack(nbt);
+        return org.kylebeep.legacyconnector.v1_10_2.bridge.Redirects1102.loadItemStackFromNBT(nbt);
     }
 
     /** {@code stack.readFromNBT(nbt)}: an id that is no string is the item's number. */

@@ -71,11 +71,16 @@ public final class Redirects1102 {
         return player == null || hand == null ? null : out(player.getHeldItem(hand));
     }
 
-    /** {@code ItemStack.loadItemStackFromNBT(tag)}: 1.11 made it a constructor; an invalid or empty stack was null. */
+    /** {@code ItemStack.loadItemStackFromNBT(tag)}: 1.11 made it a constructor; a stack without an item was null, one of size 0 (a template) was not. */
     public static ItemStack loadItemStackFromNBT(NBTTagCompound tag) {
         if (tag == null) return null;
         ItemStack stack = new ItemStack(tag);
-        return stack.isEmpty() ? null : stack;
+        return getItem(stack) == null ? null : stack;
+    }
+
+    /** {@code stack.getItem()}: the item whatever the size, null for none; since 1.11 a used-up stack answers with air. */
+    public static legacyconnector.v1_12_2.net.minecraft.item.Item getItem(Object self) {
+        return outItem(((ItemStack) self).mcc$item());
     }
 
     /** 1.10 read {@code mainInventory} and the like as an {@code ItemStack[]}: a snapshot of the slots, empty ones null. */
@@ -97,7 +102,7 @@ public final class Redirects1102 {
     }
 
     private static boolean sameItem(ItemStack a, ItemStack b) {
-        return a.getItem() == b.getItem() && a.getMetadata() == b.getMetadata();
+        return a.mcc$item() == b.mcc$item() && a.getMetadata() == b.getMetadata();
     }
 
     // 1.10's comparisons: they knew null and the fields, not a size of 0
@@ -111,6 +116,18 @@ public final class Redirects1102 {
     public static boolean areItemsEqual(ItemStack a, ItemStack b) {
         if (outOwn(a) == null || outOwn(b) == null) return outOwn(a) == outOwn(b);
         return isItemEqual(a, b);
+    }
+
+    public static boolean isItemEqualIgnoreDurability(Object self, ItemStack other) {
+        ItemStack stack = (ItemStack) self;
+        if (!kept(stack) && !kept(other)) return stack.isItemEqualIgnoreDurability(in(other));
+        if (!stack.isItemStackDamageable()) return isItemEqual(stack, other);
+        return outOwn(other) != null && stack.mcc$item() == other.mcc$item();
+    }
+
+    public static boolean areItemsEqualIgnoreDurability(ItemStack a, ItemStack b) {
+        if (outOwn(a) == null || outOwn(b) == null) return outOwn(a) == outOwn(b);
+        return a == b || isItemEqualIgnoreDurability(a, b);
     }
 
     public static boolean areItemStackTagsEqual(ItemStack a, ItemStack b) {

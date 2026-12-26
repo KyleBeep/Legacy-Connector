@@ -30,7 +30,7 @@ class KeptStacks1102Test {
         ItemStack template = Redirects1102.outOwn(held.copy());
         Redirects1102.setStackSize(template, 0);
         template = Redirects1102.outOwn(template);
-        assertSame(held.getItem(), Redirects1102.outItem(template.getItem()));
+        assertSame(held.getItem(), Redirects1102.getItem(template));
         assertTrue(Redirects1102.isItemEqual(template, held));
         assertTrue(Redirects1102.isItemEqual(held, template));
         assertTrue(Redirects1102.areItemsEqual(held, template));
@@ -55,7 +55,7 @@ class KeptStacks1102Test {
         assertTrue(copy.isEmpty());
         copy.setCount(2);
         assertEquals(2, copy.getCount());
-        assertSame(used.getItem(), copy.getItem());
+        assertSame(stick(1).getItem(), copy.getItem());
         assertEquals(1, copy.getTagCompound().getInteger("a"));
         assertSame(ItemStack.EMPTY, ItemStack.EMPTY.copy());
     }
@@ -76,5 +76,35 @@ class KeptStacks1102Test {
         assertNull(Redirects1102.outOwn(ItemStack.EMPTY));
         assertFalse(Redirects1102.isItemEqual(stick(1), null));
         assertTrue(Redirects1102.areItemsEqual(null, null));
+    }
+
+    /** 1.11 and later say air for a used-up stack; 1.10.2 and before named the item whatever the size. */
+    @Test
+    void aUsedUpStackNamesItsItemOnlyUpTo1102() {
+        ItemStack used = stick(0);
+        assertSame(legacyconnector.v1_12_2.net.minecraft.init.Items.AIR, used.getItem());
+        assertSame(stick(1).getItem(), Redirects1102.getItem(used));
+        assertNull(Redirects1102.getItem(ItemStack.EMPTY));
+    }
+
+    @Test
+    void aStackOfSizeZeroIsReadFromItsTag() {
+        NBTTagCompound tag = Redirects1102.outOwn(stick(0)).writeToNBT(new NBTTagCompound());
+        ItemStack read = Redirects1102.loadItemStackFromNBT(tag);
+        assertSame(stick(1).getItem(), Redirects1102.getItem(read));
+        assertEquals(0, Redirects1102.getStackSize(read));
+        assertSame(stick(1).getItem(), Redirects1102.getItem(org.kylebeep.legacyconnector.v1_8_9.bridge.Redirects189.loadItemStackFromNBT(tag)));
+        assertNull(Redirects1102.loadItemStackFromNBT(new NBTTagCompound()));
+        assertNull(org.kylebeep.legacyconnector.v1_8_9.bridge.Redirects189.loadItemStackFromNBT(new NBTTagCompound()));
+    }
+
+    @Test
+    void wearIsIgnoredBetweenKeptStacks() {
+        Item sword = Item.getByNameOrId("minecraft:iron_sword");
+        ItemStack kept = new ItemStack(sword, 0, 0);
+        assertTrue(Redirects1102.isItemEqualIgnoreDurability(kept, new ItemStack(sword, 1, 7)));
+        assertFalse(Redirects1102.isItemEqualIgnoreDurability(kept, stick(1)));
+        assertTrue(Redirects1102.areItemsEqualIgnoreDurability(null, null));
+        assertFalse(Redirects1102.areItemsEqualIgnoreDurability(kept, null));
     }
 }
