@@ -845,7 +845,7 @@ public class LegacyMobHost extends PathfinderMob implements LegacyLivingHost, or
     @Override
     protected void tickDeath() {
         EntityLivingBase l = living();
-        if (l != null && LegacyHosts.overrides(legacy.getClass(), "onDeathUpdate")) l.mcc$onDeathUpdate();
+        if (l != null && (LegacyHosts.overrides(legacy.getClass(), "onDeathUpdate") || legacy.mcc$answers("onDeathUpdate"))) l.mcc$onDeathUpdate();
         else super.tickDeath();
     }
 
