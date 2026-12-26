@@ -640,7 +640,7 @@ public class World implements IBlockAccess {
      */
     public void mcc$building(String owner, Runnable generate) {
         boolean deep = shiftedPass();
-        if (!(lvl() instanceof net.minecraft.server.level.WorldGenRegion) || !deep && (inDeepPass() || MCC_ORE_SPLIT.get() != 2)) {
+        if (!(lvl() instanceof net.minecraft.server.level.WorldGenRegion) || !deep && (inDeepPass() || MCC_ORE_SPLIT.get() == 0)) {
             generate.run();
             return;
         }
