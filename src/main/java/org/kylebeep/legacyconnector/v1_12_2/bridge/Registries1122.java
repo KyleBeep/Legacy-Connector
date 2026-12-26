@@ -93,6 +93,12 @@ public final class Registries1122 {
         return vanillaEntityClassByName(name);
     }
 
+    /** The class the view of an entity of this type has, or the closest of its base classes. */
+    public static Class<? extends legacyconnector.v1_12_2.net.minecraft.entity.Entity> viewClass(net.minecraft.world.entity.EntityType<?> type) {
+        var concrete = vanillaEntityClass(type);
+        return concrete != null ? concrete : entityBase(type);
+    }
+
     static Class<? extends legacyconnector.v1_12_2.net.minecraft.entity.Entity> vanillaEntityClassByName(String name) {
         if (name == null) return null;
         Class<?> cls = org.kylebeep.legacyconnector.v1_12_2.entity.VanillaEntities1122.mcc$legacyClass(name);
@@ -175,8 +181,7 @@ public final class Registries1122 {
             if (!"minecraft".equals(id.getNamespace())) continue;
             String path = legacyName.getOrDefault(id.getPath(), id.getPath());
             var concrete = vanillaEntityClass(type);
-            var entry = new legacyconnector.v1_12_2.net.minecraftforge.fml.common.registry.EntityEntry(
-                    concrete != null ? concrete : entityBase(type), vanillaEntityName(path));
+            var entry = new legacyconnector.v1_12_2.net.minecraftforge.fml.common.registry.EntityEntry(viewClass(type), vanillaEntityName(path));
             entry.mcc$setConcreteVanillaClass(concrete != null);
             entry.setRegistryName(new ResourceLocation("minecraft", path));
             reg.registerVanilla(entry);
