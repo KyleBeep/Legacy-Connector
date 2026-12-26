@@ -217,6 +217,8 @@ unregister and handler disabling), and every per-tick bridge (`EntityTickEvent`,
 events) checks it before building a legacy event; legacy blocks are random-ticked only if `getTickRandomly()` is true (modern
 chunk sections skip random ticks for sections without such blocks).
 
+Two costs a tick no longer has: `ReflectionHelper` finds the accessor of a field once per class and field (listing a class's methods on each read copied all of them, and a 1.12.2 read of a plain field threw and caught an exception), and the loaders keep their mod list once the mods are loaded (`Loader.mcc$mods`), where every `getModList`, `getIndexedModList` and `fetchRuntimeMessages` made it anew. The gain is not measured yet; the samples that showed both are from the first seconds of a player in a world, not from a server at rest.
+
 ## When the server is slow: what the log says
 
 `core/ServerLagLog` (switch `legacyconnector.serverLagMs`, default 3000, 0 = off; see [Diagnostic switches](Diagnostic-Switches.md)) writes to
