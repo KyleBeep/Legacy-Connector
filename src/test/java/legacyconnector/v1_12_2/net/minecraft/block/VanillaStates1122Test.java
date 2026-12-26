@@ -45,6 +45,8 @@ class VanillaStates1122Test {
         }
     }
 
+    private static final Set<String> NOT_READ_BACK = Set.of("observer.powered", "piston_extension.type");
+
     @Test
     @SuppressWarnings({"unchecked", "rawtypes"})
     void everyVanillaBlockHasItsProperties() throws java.io.IOException {
@@ -77,6 +79,8 @@ class VanillaStates1122Test {
             }
             // what a template does: each value by name onto the default state, and the state's metadata goes there and back
             for (String key : expected.keySet()) {
+                // 1.12.2 wrote these into the metadata and did not read them back
+                if (NOT_READ_BACK.contains(parts[0] + "." + key)) continue;
                 IProperty property = block.getBlockState().getProperty(key);
                 for (String value : expected.get(key)) {
                     var parsed = property.parseValue(value);
