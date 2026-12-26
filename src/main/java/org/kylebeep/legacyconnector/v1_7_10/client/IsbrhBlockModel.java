@@ -100,7 +100,8 @@ public class IsbrhBlockModel extends BakedModelWrapper<BakedModel> {
         if (solid == null) return base;
         List<BakedQuad> translucent = pass1 ? capture(handler, level, pos, 1) : List.of();
         if (translucent == null) return base;
-        if (opaqueCube) {
+        // a full cube left to its tile entity's special renderer draws nothing here; 1.7.10 filled no face in
+        if (opaqueCube && !(solid.isEmpty() && translucent.isEmpty() && hasTileRenderer(level, pos))) {
             List<BakedQuad> filled = fillMissingFaces(level, pos, state, solid, translucent);
             if (!filled.isEmpty()) {
                 if (pass0) {
