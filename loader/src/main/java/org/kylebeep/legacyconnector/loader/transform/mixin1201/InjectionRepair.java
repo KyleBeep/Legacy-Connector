@@ -2940,7 +2940,9 @@ public final class InjectionRepair {
                 boolean variable = MODIFY_VARIABLE.equals(injector) && Type.getArgumentTypes(handler.desc).length > 1;
                 if ((REDIRECT.equals(injector) || WRAP_OPERATION.equals(injector) || variable) && o != null && !lk.declared().contains(o)) {
                     Outcome moved = movedByTable(idx, injector, handler, a, owner, prefix, name, o, lk);
-                    if (moved != null && moved.entry() != null && moved.entry().capture() >= 0) return moved;
+                    // one that takes the call's values alone needs no wrapper, but Mixin takes the first of several overloads (NeoForge's delegating
+                    // tesselateWithAO): the row names the one
+                    if (moved != null && (moved.entry() != null ? moved.entry().capture() >= 0 : lk.declared().size() > 1)) return moved;
                 }
                 if (hint != null && lk.declared().size() > 1 && lk.declared().contains(hint)) return Outcome.repair(prefix + name + hint, List.of());
                 // no refmap entry either (a Forge method, remap=false): a @ModifyConstant handler takes the target's leading parameters after the value, and
