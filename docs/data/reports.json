@@ -3829,6 +3829,20 @@
    "date": "2026-12-26",
    "open": true,
    "crash": "gameplay"
+  },
+  {
+   "issue": 777,
+   "mod": "Candy",
+   "reported_as": "mod_Candy (1.4.6)",
+   "mc": "1.4.7",
+   "status": "works",
+   "basis": "label",
+   "details": "is a 1.4.6 mod that works under 1.4.7 surprisingly <img width=\"1920\" height=\"1080\" alt=\"2026-12-26_14 40 55\" src=\"https://github.com/user-attachments/assets/766d1f5f-b1ab-46e7-af3c-4ad3e9beb7c5\" /> <img width=\"1920\" height=\"1080\" alt=\"2026-12-26_14 40 43\" src=\"https://github.com/user-attachments/assets/9b48f05b-01ef-4678-8231-dd5afb6b484a\" /> <img width=\"1920\" height=\"1080\" alt=\"2026-12-26_14 40 …",
+   "lc": "",
+   "neoforge": "21.1.268",
+   "link": "https://eu2.contabostorage.com/f9f5ea7cee6e4089be6fd576f7af4a70:mcmodarchive/Mods/C/candy/1.4.6/Candy%20%5B1.4.6%5D.zip",
+   "date": "2026-12-26",
+   "open": false
   }
  ]
 }
