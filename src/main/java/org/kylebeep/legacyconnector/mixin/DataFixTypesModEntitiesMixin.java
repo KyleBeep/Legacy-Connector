@@ -2,8 +2,10 @@ package org.kylebeep.legacyconnector.mixin;
 
 import com.mojang.datafixers.DataFixer;
 import com.mojang.serialization.Dynamic;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.util.datafix.fixes.References;
 import org.kylebeep.legacyconnector.core.EntityUpgrade;
@@ -24,7 +26,11 @@ public abstract class DataFixTypesModEntitiesMixin {
                 : type == DataFixTypes.ENTITY_CHUNK ? EntityUpgrade.Kind.ENTITY_CHUNK : type == DataFixTypes.STRUCTURE ? EntityUpgrade.Kind.STRUCTURE : null;
         if (kind == null) return;
         CompoundTag upgraded = EntityUpgrade.apart(kind, tag, rest -> type.update(fixer, rest, version, newVersion),
-                one -> (CompoundTag) fixer.update(References.ENTITY, new Dynamic<>(NbtOps.INSTANCE, one), version, newVersion).getValue());
+                one -> (CompoundTag) fixer.update(References.ENTITY, new Dynamic<>(NbtOps.INSTANCE, one), version, newVersion).getValue(),
+                id -> {
+                    ResourceLocation key = ResourceLocation.tryParse(id);
+                    return key != null && BuiltInRegistries.ENTITY_TYPE.containsKey(key);
+                });
         if (upgraded != null) cir.setReturnValue(upgraded);
     }
 }

@@ -1,5 +1,6 @@
 package org.kylebeep.legacyconnector.core;
 
+import java.util.function.Predicate;
 import java.util.function.UnaryOperator;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -22,10 +23,13 @@ public final class EntityUpgrade {
     /**
      * {@code root} upgraded, or null when it holds no mod's entity and the game can do it alone.
      *
-     * @param whole  the game's upgrade of the data around the entities
-     * @param entity the game's upgrade of one entity without passengers
+     * @param whole   the game's upgrade of the data around the entities
+     * @param entity  the game's upgrade of one entity without passengers
+     * @param present whether an entity id has its type here. One that has none is saved as a marker that keeps it ({@link UnreadHosted}), for the game
+     *                would drop it; a vehicle of a missing mod puts its riders down.
      */
-    public static CompoundTag apart(Kind kind, CompoundTag root, UnaryOperator<CompoundTag> whole, UnaryOperator<CompoundTag> entity) {
+    public static CompoundTag apart(Kind kind, CompoundTag root, UnaryOperator<CompoundTag> whole, UnaryOperator<CompoundTag> entity,
+            Predicate<String> present) {
         CompoundTag holder = holder(kind, root);
         String key = holder.contains("Entities", Tag.TAG_LIST) ? "Entities" : "entities";
         ListTag list = holder.getList(key, Tag.TAG_COMPOUND);
@@ -40,10 +44,13 @@ public final class EntityUpgrade {
             CompoundTag saved = list.getCompound(i);
             if (kind == Kind.STRUCTURE) {
                 CompoundTag entry = saved.copy();
-                entry.put("nbt", upgrade(saved.getCompound("nbt"), entity));
+                entry.put("nbt", upgrade(saved.getCompound("nbt"), entity, id -> true, null));
                 out.add(entry);
             } else {
-                out.add(upgrade(saved, entity));
+                ListTag down = new ListTag();
+                CompoundTag result = upgrade(saved, entity, present, down);
+                if (result != null) out.add(result);
+                out.addAll(down);
             }
         }
         // a chunk's entities change their place and name on the way: Level.Entities, then entities
@@ -71,16 +78,37 @@ public final class EntityUpgrade {
         return id.indexOf(':') > 0 && !id.startsWith("minecraft:");
     }
 
-    private static CompoundTag upgrade(CompoundTag saved, UnaryOperator<CompoundTag> entity) {
+    /** The upgraded entity; null when it is missing and, with its riders, went to {@code down} (a marker carries and rides nothing). */
+    private static CompoundTag upgrade(CompoundTag saved, UnaryOperator<CompoundTag> entity, Predicate<String> present, ListTag down) {
         CompoundTag alone = saved.copy();
         alone.remove("Passengers");
-        CompoundTag result = ofMod(saved.getString("id")) ? upgradeModded(alone, entity) : entity.apply(alone);
-        if (saved.contains("Passengers", Tag.TAG_LIST)) {
-            ListTag passengers = new ListTag();
-            for (Tag passenger : saved.getList("Passengers", Tag.TAG_COMPOUND)) passengers.add(upgrade((CompoundTag) passenger, entity));
-            result.put("Passengers", passengers);
+        String id = saved.getString("id");
+        CompoundTag result = ofMod(id) ? upgradeModded(alone, entity) : entity.apply(alone);
+        boolean missing = ofMod(id) && !present.test(id);
+        ListTag passengers = new ListTag();
+        for (Tag passenger : saved.getList("Passengers", Tag.TAG_COMPOUND)) {
+            CompoundTag rider = upgrade((CompoundTag) passenger, entity, present, down);
+            if (rider == null) continue;
+            if (missing) down.add(rider);
+            else passengers.add(rider);
         }
+        if (missing) {
+            down.add(marker(result));
+            return null;
+        }
+        if (!passengers.isEmpty()) result.put("Passengers", passengers);
         return result;
+    }
+
+    private static CompoundTag marker(CompoundTag kept) {
+        CompoundTag marker = new CompoundTag();
+        marker.putString("id", "minecraft:marker");
+        for (String key : new String[] {"Pos", "UUID"}) if (kept.contains(key)) marker.put(key, kept.get(key).copy());
+        CompoundTag persistent = new CompoundTag();
+        persistent.put(UnreadHosted.ENTITY_KEY, kept);
+        persistent.putBoolean(UnreadHosted.MISSING_KEY, true);
+        marker.put("NeoForgeData", persistent);
+        return marker;
     }
 
     /** As a zombie, for what every entity and living creature saves; its {@code Items} as a chest cart's, its {@code Item} as a dropped stack's. */
