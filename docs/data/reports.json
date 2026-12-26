@@ -3978,6 +3978,20 @@
    "link": "https://www.curseforge.com/minecraft/mc-mods/ancient-realms/files/all?page=1&pageSize=20&showAlphaFiles=show",
    "date": "2026-12-26",
    "open": true
+  },
+  {
+   "issue": 792,
+   "mod": "CarMod",
+   "reported_as": "mod_CarMod (1.5.2)",
+   "mc": "1.5.2",
+   "status": "fails",
+   "basis": "form",
+   "details": "fails in construction due to [20:32:05,modloading-sync-worker/ERROR,Legacy Connector/]: Legacy mod mod_CarMod (1.4.7, from 1.5.1_Car_mod_v3.0-a5f98670db6ce400.jar) failed during construction: java.lang.IncompatibleClassChangeError: class legacyconnector_extra.mod_carmod.root.EntityStreetCar can not implement legacyconnector.v1_7_10.net.minecraft.entity.Entity$EnumEntitySize, because it is not an …",
+   "lc": "0.6.3-nightly.792.1a2b624",
+   "neoforge": "21.1.268",
+   "link": "https://eu2.contabostorage.com/f9f5ea7cee6e4089be6fd576f7af4a70:mcmodarchive/Mods/C/car%20mod/1.5.2/1.5.1%20Car%20mod%20v3.0.zip\n\n[1.5.1 Car mod v3.0.zip](https://github.com/user-attachments/files/36876073/1.5.1.Car.mod.v3.0.zip)",
+   "date": "2026-12-26",
+   "open": true
   }
  ]
 }
