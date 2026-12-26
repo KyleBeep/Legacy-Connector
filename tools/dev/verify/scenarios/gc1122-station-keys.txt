@@ -16,36 +16,36 @@ expect ^FLOOR run=([4-9]|1\d) :: (function(){var r='';server.executeBlocking(fun
 wait 40
 js lcM()
 wait 20
-expect ^FLOORSTILL :: lcT("FLOORSTILL")
+expect ^FLOORSTILL 0\.0 :: lcT("FLOORSTILL")
 shot gc1122-keys-floor
 js lcM()
 walk forward 15
-expect ^FLOORWALK :: lcT("FLOORWALK")
+expect ^FLOORWALK ([1-9]|\d\d)\. :: lcT("FLOORWALK")
 wait 20
 js lcM()
 jump 10
 wait 10
-expect ^FLOORJUMP :: lcT("FLOORJUMP")
+expect ^FLOORJUMP \S+ up [0-9]*[1-9] :: lcT("FLOORJUMP")
 cmd /tp @s 40.5 120 40.5 0 20
 wait 20
 js lcM()
 wait 20
-expect ^FLOATSTILL :: lcT("FLOATSTILL")
+expect ^FLOATSTILL 0\.0 :: lcT("FLOATSTILL")
 js lcM()
 walk forward 40
-expect ^FLOATKEY :: lcT("FLOATKEY")
+expect ^FLOATKEY [3-5]\.\d+ up \S+ speed 0\.(1[5-9]|2) :: lcT("FLOATKEY")
 wait 45
-expect ^FLOATCOAST :: lcT("FLOATCOAST")
+expect ^FLOATCOAST 1[1-5]\. :: lcT("FLOATCOAST")
 shot gc1122-keys-float
 cmd /gamemode creative @s
 cmd /tp @s 40.5 120 40.5 0 20
 wait 20
 js lcM()
 wait 20
-expect ^CREATIVESTILL :: lcT("CREATIVESTILL")
+expect ^CREATIVESTILL 0\.0 :: lcT("CREATIVESTILL")
 js lcM()
 walk forward 40
-expect ^CREATIVEKEY :: lcT("CREATIVEKEY")
+expect ^CREATIVEKEY \S+ up \S+ speed (0\.[89]|1\.) :: lcT("CREATIVEKEY")
 logabsent NoSuchMethodError
 logabsent AbstractMethodError
 logabsent A mod has crashed while Minecraft was doing a normal player tick update
