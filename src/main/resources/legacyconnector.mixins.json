@@ -411,6 +411,7 @@
     "BlockEntityForgeCapsMixin",
     "BlockEntityOldForgeDataMixin", "BlockEntityTileData1182Mixin",
     "BlockEntityUnreadMixin",
+    "DataFixTypesModEntitiesMixin",
     "ChunkUnreadMixin",
     "EntityTypeUnreadMixin",
     "BlockEntityTileData1122Mixin",
