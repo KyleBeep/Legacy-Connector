@@ -1,0 +1,113 @@
+kind	member	mods	sites	example mods	example sites
+override-never-called	v1_7_10:net/minecraft/world/Explosion.doExplosionA()V	2	14	Improving Minecraft, Super TNT	imc/common/MiningExplosion.doExplosionA, MoreTNT/ExplosionCaca2.doExplosionA
+override-never-called	v1_7_10:net/minecraft/world/Explosion.doExplosionB(Z)V	2	14	Improving Minecraft, Super TNT	imc/common/MiningExplosion.doExplosionB, MoreTNT/ExplosionCaca2.doExplosionB
+override-never-called	v1_7_10:net/minecraft/block/Block.getEnableStats()Z	2	2	Immibis Core, Immibis's Microblocks	mods/immibis/core/api/multipart/util/BlockMultipartBase.getEnableStats, mods/immibis/core/api/multipart/util/BlockMultipartBase.getEnableStats
+override-never-called	v1_7_10:minetweaker/IUndoableAction.describeUndo()Ljava/lang/String;	1	58	Mod Tweaker 2	modtweaker2/util/BaseListAddition.describeUndo
+override-never-called	v1_7_10:minetweaker/IUndoableAction.getOverrideKey()Ljava/lang/Object;	1	37	Mod Tweaker 2	modtweaker2/util/BaseListAddition.getOverrideKey
+override-never-called	v1_7_10:net/minecraft/world/Explosion.func_77277_b()Ljava/util/Map;	1	13	Super TNT	MoreTNT/ExplosionCaca2.func_77277_b
+override-never-called	v1_7_10:net/minecraft/entity/EntityLivingBase.getDropItemId()I	1	9	Blood Magic: Alchemical Wizardry	WayofTime/alchemicalWizardry/common/entity/mob/EntityBileDemon.getDropItemId
+override-never-called	v1_7_10:net/minecraft/world/biome/BiomeGenBase.createMutation()Lnet/minecraft/world/biome/BiomeGenBase;	1	4	The Chaos Mod - Revamp	dna/theChaosMod/biomes/BiomeGenCaprice.createMutation
+override-never-called	v1_7_10:codechicken/nei/recipe/TemplateRecipeHandler.handleItemTooltip(Lcodechicken/nei/recipe/GuiRecipe;Lnet/minecraft/item/ItemStack;Ljava/util/List;I)Ljava/util/List;	1	3	Factorization Miscellaneous Nonsense	factorization/nei/RecipeGrinder.handleItemTooltip
+override-never-called	v1_7_10:net/minecraft/block/Block.getValidRotations(Lnet/minecraft/world/World;III)[Lnet/minecraftforge/common/util/ForgeDirection;	1	1	Factorization Miscellaneous Nonsense	factorization/shared/BlockFactorization.getValidRotations
+override-never-called	v1_7_10:net/minecraft/block/Block.requiresUpdates()Z	1	1	BC Builders	buildcraft/core/BlockSpring.requiresUpdates
+override-never-called	v1_7_10:net/minecraft/client/renderer/Tessellator.reset()V	1	1	Factorization Miscellaneous Nonsense	factorization/misc/WireframeTessellator.reset
+override-never-called	v1_7_10:net/minecraft/command/CommandBase.compareTo(Lnet/minecraft/command/ICommand;)I	1	1	Factorization Miscellaneous Nonsense	factorization/notify/MutterCommand.compareTo
+override-never-called	v1_7_10:net/minecraft/entity/Entity.setPositionAndRotation(DDDFF)V	1	1	Factorization Miscellaneous Nonsense	factorization/servo/ServoMotor.setPositionAndRotation
+override-never-called	v1_7_10:net/minecraft/entity/EntityBodyHelper.updateRenderAngles()V	1	1	Dragon Mounts	info/ata4/minecraft/dragon/server/entity/ai/DragonBodyHelper.updateRenderAngles
+override-never-called	v1_7_10:net/minecraft/inventory/Container.getSlotFromInventory(Lnet/minecraft/inventory/IInventory;I)Lnet/minecraft/inventory/Slot;	1	1	Mystcraft	com/xcompwiz/mystcraft/inventory/ContainerBook.getSlotFromInventory
+override-never-called	v1_7_10:net/minecraft/launchwrapper/ITweaker.acceptOptions(Ljava/util/List;Ljava/io/File;Ljava/io/File;Ljava/lang/String;)V	1	1	Clipper	ru/matter/visualizer/clipper/Bootstrap.acceptOptions
+override-never-called	v1_7_10:net/minecraft/launchwrapper/ITweaker.getLaunchArguments()[Ljava/lang/String;	1	1	Clipper	ru/matter/visualizer/clipper/Bootstrap.getLaunchArguments
+override-never-called	v1_7_10:net/minecraft/launchwrapper/ITweaker.getLaunchTarget()Ljava/lang/String;	1	1	Clipper	ru/matter/visualizer/clipper/Bootstrap.getLaunchTarget
+override-never-called	v1_7_10:net/minecraft/launchwrapper/ITweaker.injectIntoClassLoader(Lnet/minecraft/launchwrapper/LaunchClassLoader;)V	1	1	Clipper	ru/matter/visualizer/clipper/Bootstrap.injectIntoClassLoader
+override-never-called	v1_7_10:net/minecraft/world/WorldProvider.getDepartMessage()Ljava/lang/String;	1	1	Mystcraft	com/xcompwiz/mystcraft/world/WorldProviderMyst.getDepartMessage
+override-never-called	v1_7_10:net/minecraft/world/WorldProvider.getVoidFogYFactor()D	1	1	Mystcraft	com/xcompwiz/mystcraft/world/WorldProviderMyst.getVoidFogYFactor
+override-never-called	v1_7_10:net/minecraft/world/WorldProvider.getWelcomeMessage()Ljava/lang/String;	1	1	Mystcraft	com/xcompwiz/mystcraft/world/WorldProviderMyst.getWelcomeMessage
+override-never-called	v1_7_10:net/minecraft/world/WorldProvider.getWorldHasVoidParticles()Z	1	1	Mystcraft	com/xcompwiz/mystcraft/world/WorldProviderMyst.getWorldHasVoidParticles
+override-never-called	v1_7_10:net/minecraft/world/WorldProvider.getWorldTime()J	1	1	Mystcraft	com/xcompwiz/mystcraft/world/WorldProviderMyst.getWorldTime
+override-never-called	v1_7_10:net/minecraft/world/WorldProvider.setWorldTime(J)V	1	1	Mystcraft	com/xcompwiz/mystcraft/world/WorldProviderMyst.setWorldTime
+override-never-called	v1_7_10:net/minecraft/world/WorldType.isCustomizable()Z	1	1	Planetoid	tennox/planetoid/PlanetoidWorld.isCustomizable
+override-never-called	v1_7_10:net/minecraft/world/biome/BiomeGenBase.getTempCategory()Lnet/minecraft/world/biome/BiomeGenBase$TempCategory;	1	1	Mystcraft	com/xcompwiz/mystcraft/world/biome/BiomeWrapperMyst.getTempCategory
+override-never-called	v1_7_10:net/minecraft/world/biome/WorldChunkManager.getTemperatureAtHeight(FI)F	1	1	Mystcraft	com/xcompwiz/mystcraft/world/WorldChunkManagerMyst.getTemperatureAtHeight
+override-never-called	v1_7_10:net/minecraft/world/chunk/Chunk.getBlockTileEntityInChunk(III)Lnet/minecraft/tileentity/TileEntity;	1	1	Factorization Miscellaneous Nonsense	factorization/docs/DocWorld$1.getBlockTileEntityInChunk
+override-never-called	v1_7_10:net/minecraft/world/chunk/Chunk.getTileEntityUnsafe(III)Lnet/minecraft/tileentity/TileEntity;	1	1	Factorization Miscellaneous Nonsense	factorization/docs/DocWorld$1.getTileEntityUnsafe
+override-never-called	v1_7_10:net/minecraft/world/storage/DerivedWorldInfo.setTerrainType(Lnet/minecraft/world/WorldType;)V	1	1	Mystcraft	com/xcompwiz/mystcraft/world/storage/WorldInfoMyst.setTerrainType
+override-never-called	v1_7_10:net/minecraft/world/storage/WorldInfo.incrementTotalWorldTime(J)V	1	1	Mystcraft	com/xcompwiz/mystcraft/world/storage/WorldInfoMyst.incrementTotalWorldTime
+field-read-never-updated	v1_7_10:net/minecraft/client/renderer/ActiveRenderInfo.objectY:F	3	9	EnderStorage, Mystcraft, Tubestuff	codechicken/enderstorage/common/RenderCustomEndPortal.render, com/xcompwiz/mystcraft/client/render/RenderStarFissure.func_40446_a
+field-read-never-updated	v1_7_10:net/minecraft/client/renderer/ActiveRenderInfo.objectX:F	3	3	EnderStorage, Mystcraft, Tubestuff	codechicken/enderstorage/common/RenderCustomEndPortal.render, com/xcompwiz/mystcraft/client/render/RenderStarFissure.func_40446_a
+field-read-never-updated	v1_7_10:net/minecraft/client/renderer/ActiveRenderInfo.objectZ:F	3	3	EnderStorage, Mystcraft, Tubestuff	codechicken/enderstorage/common/RenderCustomEndPortal.render, com/xcompwiz/mystcraft/client/render/RenderStarFissure.func_40446_a
+field-read-never-updated	v1_7_10:net/minecraft/client/settings/GameSettings.forceUnicodeFont:Z	2	2	MineMenu, Ping	dmillerw/menu/gui/CompatibleScaledResolution.<init>, dmillerw/ping/client/gui/CompatibleScaledResolution.<init>
+field-read-never-updated	v1_7_10:net/minecraft/entity/effect/EntityLightningBolt.boltVertex:J	1	2	Mystcraft	com/xcompwiz/mystcraft/client/render/RenderLightningBoltAdv.doRenderLightningBolt
+field-read-never-updated	v1_7_10:net/minecraft/block/BlockFalling.fallInstantly:Z	1	1	Tubestuff	mods/immibis/tubestuff/BlockStorage.tryToFall
+field-read-never-updated	v1_7_10:net/minecraft/client/renderer/EntityRenderer.anaglyphField:I	1	1	Mystcraft	com/xcompwiz/mystcraft/client/render/CloudRendererMyst.renderCloudsFancy
+field-read-never-updated	v1_7_10:net/minecraft/client/renderer/entity/RenderItem.renderInFrame:Z	1	1	Factorization Miscellaneous Nonsense	factorization/ceramics/ItemRenderGlazeBucket.renderItem
+field-read-never-updated	v1_7_10:net/minecraft/client/resources/ResourcePackRepository.rprMetadataSerializer:Lnet/minecraft/client/resources/data/IMetadataSerializer;	1	1	Immibis Core	mods/immibis/core/impl/texslice/TextureSlice.<clinit>
+field-read-never-updated	v1_7_10:net/minecraft/client/settings/GameSettings.enableVsync:Z	1	1	Purescale	com/purescale/legacy/Renderer.beginFrame
+vfield-write-dropped	v1_7_10:net/minecraft/client/Minecraft.mcc$set$inGameHasFocus(Lnet/minecraft/client/Minecraft;Z)V  [empty setter]	1	4	MineMenu	dmillerw/menu/handler/KeyboardHandler.fireKey
+field-write-never-read	v1_7_10:net/minecraft/client/Minecraft.currentScreen:Lnet/minecraft/client/gui/GuiScreen;	1	2	MineMenu	dmillerw/menu/handler/KeyboardHandler.fireKey
+field-write-never-read	v1_7_10:net/minecraft/entity/Entity.fireResistance:I	1	2	Clienthax's ChocoCraft	chococraft/common/entities/EntityChocobo.updateEntityActionState
+field-write-never-read	v1_7_10:net/minecraft/entity/player/EntityPlayerMP.isChangingQuantityOnly:Z	1	2	Tubestuff	mods/immibis/tubestuff/ContainerBlackHoleChest.slotClick
+field-write-never-read	v1_7_10:net/minecraft/world/World.findingSpawnPoint:Z	1	2	Mystcraft	com/xcompwiz/mystcraft/world/WorldProviderMyst.verifySpawn
+field-write-never-read	v1_7_10:net/minecraft/client/Minecraft.memoryReserve:[B	1	1	Factorization Miscellaneous Nonsense	factorization/misc/MiscClientProxy.initializeClient
+field-write-never-read	v1_7_10:net/minecraft/client/audio/PositionedSound.attenuationType:Lnet/minecraft/client/audio/ISound$AttenuationType;	1	1	Mystcraft	com/xcompwiz/mystcraft/client/audio/MovingSoundMeteor.<init>
+field-write-never-read	v1_7_10:net/minecraft/client/audio/PositionedSound.pitch:F	1	1	Mystcraft	com/xcompwiz/mystcraft/client/audio/MovingSoundMeteor.<init>
+field-write-never-read	v1_7_10:net/minecraft/client/audio/PositionedSound.repeatDelay:I	1	1	Mystcraft	com/xcompwiz/mystcraft/client/audio/MovingSoundMeteor.<init>
+field-write-never-read	v1_7_10:net/minecraft/client/gui/GuiScreen.allowUserInput:Z	1	1	EnderStorage	codechicken/enderstorage/storage/item/GuiEnderItemStorage.<init>
+field-write-never-read	v1_7_10:net/minecraft/client/multiplayer/PlayerControllerMP.currentItemHittingBlock:Lnet/minecraft/item/ItemStack;	1	1	Factorization Miscellaneous Nonsense	factorization/weird/TileEntityDayBarrel.handleMessageFromServer
+field-write-never-read	v1_7_10:net/minecraft/entity/Entity.riddenByEntity:Lnet/minecraft/entity/Entity;	1	1	Clienthax's ChocoCraft	chococraft/common/network/serverSide/ChocoboMount$Handler.onMessage
+field-write-never-read	v1_7_10:net/minecraft/entity/Entity.ridingEntity:Lnet/minecraft/entity/Entity;	1	1	The Chaos Mod - Revamp	dna/theChaosMod/entity/ChaoticWither.mountEntity
+field-write-never-read	v1_7_10:net/minecraftforge/fluids/FluidTank.tile:Lnet/minecraft/tileentity/TileEntity;	1	1	BC Builders	buildcraft/core/fluids/Tank.<init>
+call-to-stub	v1_7_10:net/minecraft/world/gen/ChunkProviderServer.unloadChunksIfNotNearSpawn(II)V  [empty body]	2	2	Dimensional Anchors, Mystcraft	mods/immibis/chunkloader/porting/ChunkLoadInterface132.removeChunk, com/xcompwiz/mystcraft/command/CommandRegenerateChunk.processCommand
+call-to-stub	v1_7_10:cpw/mods/fml/common/registry/GameRegistry.addAlias(Ljava/lang/String;Ljava/lang/String;Lcpw/mods/fml/common/registry/GameRegistry$Type;)V  [empty body]	1	2	Factorization Miscellaneous Nonsense	factorization/common/Registry.registerDerpyAliases
+call-to-stub	v1_7_10:net/minecraft/network/NetworkSystem.addLanEndpoint(Ljava/net/InetAddress;I)V  [empty body]	1	1	EasyLAN	org/xiaoxian/lan/ShareToLan.startLanPort
+call-to-stub	v1_7_10:net/minecraft/server/management/PlayerManager.removePlayer(Lnet/minecraft/entity/player/EntityPlayerMP;)V  [empty body]	1	1	Mystcraft	com/xcompwiz/mystcraft/linking/LinkController.teleportEntity
+call-to-stub	v1_7_10:net/minecraft/server/management/ServerConfigurationManager.func_72375_a(Lnet/minecraft/entity/player/EntityPlayerMP;Lnet/minecraft/world/WorldServer;)V  [empty body]	1	1	Mystcraft	com/xcompwiz/mystcraft/linking/LinkController.teleportEntity
+call-to-stub	v1_7_10:net/minecraft/server/management/ServerConfigurationManager.updateTimeAndWeatherForPlayer(Lnet/minecraft/entity/player/EntityPlayerMP;Lnet/minecraft/world/WorldServer;)V  [empty body]	1	1	Mystcraft	com/xcompwiz/mystcraft/linking/LinkController.teleportEntity
+call-to-stub	v1_7_10:net/minecraft/world/World.onEntityRemoved(Lnet/minecraft/entity/Entity;)V  [empty body]	1	1	Mystcraft	com/xcompwiz/mystcraft/linking/LinkController.removeEntityFromWorld
+call-to-stub	v1_7_10:net/minecraft/world/chunk/Chunk.enqueueRelightChecks()V  [empty body]	1	1	Planetoid	tennox/planetoid/PlanetoidChunkManager.populate
+call-to-stub	v1_7_10:net/minecraft/world/chunk/Chunk.removeEntity(Lnet/minecraft/entity/Entity;)V  [empty body]	1	1	Mystcraft	com/xcompwiz/mystcraft/linking/LinkController.removeEntityFromWorld
+call-to-stub	v1_7_10:net/minecraft/world/gen/ChunkProviderServer.unloadAllChunks()V  [empty body]	1	1	Mystcraft	com/xcompwiz/mystcraft/world/WorldProviderMyst.updateWeather
+reflection-phantom-field	v1_7_10:net/minecraft/entity/EntityLivingBase.recentlyHit|recentlyHit [field]	1	2	Liquid XP	mods/immibis/lxp/CatalyzerTile.updateEntity
+reflection-phantom-field	v1_7_10:net/minecraft/client/Minecraft.isGamePaused|isGamePaused [field]	1	1	Immibis's Peripherals	mods/immibis/ccperiphs/speaker/ClientSpeaker.tick
+reflection-phantom-field	v1_7_10:net/minecraft/client/settings/KeyBinding.pressTime|pressTime|i [field]	1	1	MineMenu	dmillerw/menu/helper/KeyReflectionHelper.gatherFields
+reflection-phantom-field	v1_7_10:net/minecraft/client/settings/KeyBinding.pressed|pressed|h [field]	1	1	MineMenu	dmillerw/menu/helper/KeyReflectionHelper.gatherFields
+call-to-constant-stub	v1_7_10:net/minecraft/client/resources/LanguageManager.isCurrentLocaleUnicode()Z  [returns constant 0]	2	2	MineMenu, Ping	dmillerw/menu/gui/CompatibleScaledResolution.<init>, dmillerw/ping/client/gui/CompatibleScaledResolution.<init>
+call-to-constant-stub	v1_7_10:net/minecraftforge/fluids/BlockFluidBase.getMaxRenderHeightMeta()I  [returns constant 0]	2	2	BC Builders, Mystcraft	buildcraft/factory/TileFloodGate.placeFluid, com/xcompwiz/mystcraft/data/SymbolDataFluids.initialize
+call-to-constant-stub	v1_7_10:net/minecraftforge/fluids/Fluid.getColor()I  [returns constant 16777215]	1	4	Mystcraft	com/xcompwiz/mystcraft/block/BlockFluidMyst.getRenderColor
+call-to-constant-stub	v1_7_10:net/minecraft/client/renderer/OpenGlHelper.isFramebufferEnabled()Z  [returns constant 1]	1	3	Multishot	fi/dy/masa/minecraft/mods/multishot/worker/MsSaveScreenshot.readBuffer
+call-to-constant-stub	v1_7_10:net/minecraftforge/fluids/Fluid.getSpriteNumber()I  [returns constant 0]	1	3	Mystcraft	com/xcompwiz/mystcraft/client/gui/GuiUtils.drawFluid
+call-to-constant-stub	v1_7_10:net/minecraft/block/Block.isBurning(Lnet/minecraft/world/IBlockAccess;III)Z  [returns constant 0]	1	1	Factorization Miscellaneous Nonsense	factorization/api/Coord.isBlockBurning
+call-to-constant-stub	v1_7_10:net/minecraft/client/renderer/culling/Frustrum.isBoundingBoxInFrustum(Lnet/minecraft/util/AxisAlignedBB;)Z  [returns constant 1]	1	1	Ping	dmillerw/ping/client/PingHandler.onRenderWorld
+call-to-constant-stub	v1_7_10:net/minecraft/server/MinecraftServer.getMinecraftVersion()Ljava/lang/String;  [returns constant 1.7.10]	1	1	EasyLAN	org/xiaoxian/lan/ShareToLan.lambda$updateApiInfo$2
+call-to-constant-stub	v1_7_10:net/minecraft/world/ColorizerFoliage.getFoliageColorBirch()I  [returns constant 8431445]	1	1	Immibis's Microblocks	mods/immibis/microblocks/PartTypeLeaves.getLeafColour
+call-to-constant-stub	v1_7_10:net/minecraft/world/ColorizerFoliage.getFoliageColorPine()I  [returns constant 6396257]	1	1	Immibis's Microblocks	mods/immibis/microblocks/PartTypeLeaves.getLeafColour
+call-to-constant-stub	v1_7_10:net/minecraft/world/gen/ChunkProviderServer.makeString()Ljava/lang/String;  [returns constant ServerChunkCache]	1	1	Mystcraft	com/xcompwiz/mystcraft/command/CommandRegenerateChunk.processCommand
+call-to-constant-stub	v1_7_10:org/lwjgl/input/Keyboard.isCreated()Z  [returns constant 1]	1	1	Dinged	dinged/EarlyReload.poll
+call-to-constant-stub	v1_7_10:org/lwjgl/opengl/Display.getTitle()Ljava/lang/String;  [returns constant Minecraft_1.7.10]	1	1	Improving Minecraft	imc/common/BlockMicrosoftCarpet.registerBlockIcons
+override-shim-only	v1_7_10:net/minecraft/world/chunk/IChunkProvider.chunkExists(II)Z	3	5	Mystcraft, Planetoid, The Chaos Mod - Revamp	tennox/planetoid/PlanetoidChunkManager.chunkExists, com/xcompwiz/mystcraft/world/ChunkProviderMyst.chunkExists
+override-shim-only	v1_7_10:net/minecraft/world/chunk/IChunkProvider.makeString()Ljava/lang/String;	3	5	Mystcraft, Planetoid, The Chaos Mod - Revamp	tennox/planetoid/PlanetoidChunkManager.makeString, com/xcompwiz/mystcraft/world/ChunkProviderMyst.makeString
+override-shim-only	v1_7_10:net/minecraft/item/Item.setUnlocalizedName(Ljava/lang/String;)Lnet/minecraft/item/Item;	2	3	BC Builders, Factorization Miscellaneous Nonsense	factorization/shared/ItemFactorization.setUnlocalizedName, buildcraft/core/ItemBuildCraft.setUnlocalizedName
+override-shim-only	v1_7_10:net/minecraftforge/fluids/Fluid.getColor()I	2	2	Blood Magic: Alchemical Wizardry, Mystcraft	WayofTime/alchemicalWizardry/common/LifeEssence.getColor, com/xcompwiz/mystcraft/fluids/FluidMyst.getColor
+override-shim-only	v1_7_10:net/minecraft/block/BlockPortal.tryToCreatePortal(Lnet/minecraft/world/World;III)Z	1	8	The Chaos Mod - Revamp	dna/theChaosMod/BlockCapricePortal.tryToCreatePortal
+override-shim-only	v1_7_10:net/minecraft/inventory/Slot.isSlotInInventory(Lnet/minecraft/inventory/IInventory;I)Z	1	2	Mystcraft	com/xcompwiz/mystcraft/inventory/SlotFiltered.isSlotInInventory
+override-shim-only	v1_7_10:codechicken/lib/packet/PacketCustom$IClientPacketHandler.handlePacket(Lcodechicken/lib/packet/PacketCustom;Lnet/minecraft/client/Minecraft;Lnet/minecraft/network/play/INetHandlerPlayClient;)V	1	1	EnderStorage	codechicken/enderstorage/internal/EnderStorageCPH.handlePacket
+override-shim-only	v1_7_10:codechicken/lib/packet/PacketCustom$IServerPacketHandler.handlePacket(Lcodechicken/lib/packet/PacketCustom;Lnet/minecraft/entity/player/EntityPlayerMP;Lnet/minecraft/network/play/INetHandlerPlayServer;)V	1	1	EnderStorage	codechicken/enderstorage/internal/EnderStorageSPH.handlePacket
+override-shim-only	v1_7_10:cpw/mods/fml/common/eventhandler/Event.setResult(Lcpw/mods/fml/common/eventhandler/Event$Result;)V	1	1	Kingdom Keys	mods/battlegear2/api/PlayerEventChild.setResult
+override-shim-only	v1_7_10:net/minecraft/client/gui/inventory/GuiContainer.getSlotAtPosition(II)Lnet/minecraft/inventory/Slot;	1	1	BC Builders	buildcraft/core/gui/GuiBuildCraft.getSlotAtPosition
+override-shim-only	v1_7_10:net/minecraft/entity/player/InventoryPlayer.getFirstEmptyStack()I	1	1	Factorization Miscellaneous Nonsense	factorization/weird/ContainerPocket$1.getFirstEmptyStack
+override-shim-only	v1_7_10:net/minecraft/world/World.getSkyBlockTypeBrightness(Lnet/minecraft/world/EnumSkyBlock;III)I	1	1	Factorization Miscellaneous Nonsense	factorization/docs/DocWorld.getSkyBlockTypeBrightness
+override-shim-only	v1_7_10:net/minecraft/world/WorldProvider.calculateInitialWeather()V	1	1	Mystcraft	com/xcompwiz/mystcraft/world/WorldProviderMyst.calculateInitialWeather
+override-shim-only	v1_7_10:net/minecraft/world/WorldProvider.drawClouds(F)Lnet/minecraft/util/Vec3;	1	1	Mystcraft	com/xcompwiz/mystcraft/world/WorldProviderMyst.drawClouds
+override-shim-only	v1_7_10:net/minecraft/world/WorldProvider.getSaveFolder()Ljava/lang/String;	1	1	Mystcraft	com/xcompwiz/mystcraft/world/WorldProviderMyst.getSaveFolder
+override-shim-only	v1_7_10:net/minecraft/world/biome/BiomeGenBase.isHighHumidity()Z	1	1	Mystcraft	com/xcompwiz/mystcraft/world/biome/BiomeWrapperMyst.isHighHumidity
+override-shim-only	v1_7_10:net/minecraft/world/gen/structure/StructureVillagePieces$Village.getVillagerType(I)I	1	1	Mystcraft	com/xcompwiz/mystcraft/world/gen/structure/ComponentVillageArchivistHouse.getVillagerType
+override-shim-only	v1_7_10:net/minecraft/world/storage/DerivedWorldInfo.getAdditionalProperty(Ljava/lang/String;)Lnet/minecraft/nbt/NBTBase;	1	1	Mystcraft	com/xcompwiz/mystcraft/world/storage/WorldInfoMyst.getAdditionalProperty
+override-shim-only	v1_7_10:net/minecraft/world/storage/DerivedWorldInfo.getVanillaDimension()I	1	1	Mystcraft	com/xcompwiz/mystcraft/world/storage/WorldInfoMyst.getVanillaDimension
+override-shim-only	v1_7_10:net/minecraft/world/storage/DerivedWorldInfo.setSpawnPosition(III)V	1	1	Mystcraft	com/xcompwiz/mystcraft/world/storage/WorldInfoMyst.setSpawnPosition
+field-write-self-read	v1_7_10:net/minecraft/world/biome/BiomeGenBase.field_150609_ah:I	2	13	Mystcraft, The Chaos Mod - Revamp	com/xcompwiz/mystcraft/world/biome/BiomeWrapperMyst.<init>, dna/theChaosMod/biomes/BiomeGenCaprice.<init>
+field-write-self-read	v1_7_10:net/minecraft/util/Timer.timerSpeed:F	1	2	Factorization Miscellaneous Nonsense	factorization/misc/MiscClientProxy.handleTpsReport
+field-write-self-read	v1_7_10:net/minecraft/world/gen/ChunkProviderServer.currentChunkLoader:Lnet/minecraft/world/chunk/storage/IChunkLoader;	1	2	Mystcraft	com/xcompwiz/mystcraft/command/CommandRegenerateChunk.processCommand
+field-write-self-read	v1_7_10:net/minecraft/client/gui/GuiCreateWorld.field_146334_a:Ljava/lang/String;	1	1	Planetoid	tennox/planetoid/GuiCreatePlanetoidWorld.actionPerformed
+field-write-self-read	v1_7_10:net/minecraft/client/renderer/Tessellator.drawMode:I	1	1	Factorization Miscellaneous Nonsense	factorization/misc/WireframeTessellator.draw
+field-write-self-read	v1_7_10:net/minecraft/world/biome/BiomeGenBase.fillerBlockMetadata:I	1	1	Mystcraft	com/xcompwiz/mystcraft/world/biome/BiomeWrapperMyst.<init>
+field-write-self-read	v1_7_10:net/minecraft/world/biome/BiomeGenBase.topBlockMetadata:I	1	1	Mystcraft	com/xcompwiz/mystcraft/world/biome/BiomeWrapperMyst.<init>
+field-write-self-read	v1_7_10:net/minecraftforge/event/entity/EntityEvent$CanUpdate.canUpdate:Z	1	1	Dimensional Anchors	mods/immibis/chunkloader/porting/ChunkLoadInterface132.checkEntityUpdate

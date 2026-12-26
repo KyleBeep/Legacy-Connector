@@ -249130,6 +249130,384 @@
    }
   },
   {
+   "mc": "1.7.2",
+   "date": "2026-12-26",
+   "version": "0.6.3-nightly.58.be52326",
+   "counts": {
+    "links": 54,
+    "soft": 0,
+    "stubs": 1,
+    "gap_shim": 0,
+    "gap_mod": 0,
+    "gap_lib": 0,
+    "gap_version": 0,
+    "obsolete": 0,
+    "native": 0,
+    "engine": 0
+   },
+   "env": {
+    "layer": "0.6.3-nightly.58.be52326",
+    "jars": 102,
+    "minecraft": "1.21.1",
+    "neoforge": "21.1.268",
+    "shim": "58d092c5f352"
+   },
+   "mods": [
+    [
+     "AltimitmineMod",
+     "0.0.1",
+     "links",
+     ""
+    ],
+    [
+     "AutoFood",
+     "58.1.1",
+     "links",
+     ""
+    ],
+    [
+     "BC Builders",
+     "6.0.16",
+     "links",
+     ""
+    ],
+    [
+     "Better Title Screen",
+     "1.7.10-1.1",
+     "links",
+     ""
+    ],
+    [
+     "Blood Magic: Alchemical Wizardry",
+     "v1.0.2",
+     "links",
+     ""
+    ],
+    [
+     "Clienthax's ChocoCraft",
+     "4.1.4",
+     "links",
+     ""
+    ],
+    [
+     "Clipper",
+     "1.1",
+     "stubs",
+     "10 synthesized stub(s)"
+    ],
+    [
+     "Cloud Storage",
+     "58.1.1",
+     "links",
+     ""
+    ],
+    [
+     "Craftable Horse Armour [CHA&S]",
+     "1.1",
+     "links",
+     ""
+    ],
+    [
+     "CrNOBr",
+     "0.0.2",
+     "links",
+     ""
+    ],
+    [
+     "Cute Mob Models",
+     "1.0.7",
+     "links",
+     ""
+    ],
+    [
+     "Dimensional Anchors",
+     "58.1.3",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "Dinged",
+     "2.0.0-experimental.14",
+     "links",
+     "7 synthesized stub(s)"
+    ],
+    [
+     "DonutAntiESP",
+     "2.0.0",
+     "links",
+     ""
+    ],
+    [
+     "Dragon Mounts",
+     "r40-backport-1.7.2",
+     "links",
+     ""
+    ],
+    [
+     "e4mc Retro",
+     "1.0.2",
+     "links",
+     ""
+    ],
+    [
+     "EasyLAN",
+     "1.6",
+     "links",
+     ""
+    ],
+    [
+     "Enchanting Plus",
+     "1.7.2-2.0.4",
+     "links",
+     ""
+    ],
+    [
+     "Ender Utilities",
+     "0.1.1",
+     "links",
+     ""
+    ],
+    [
+     "EnderStorage",
+     "1.4.4.8",
+     "links",
+     ""
+    ],
+    [
+     "ExtraButtons",
+     "1.7.10.1",
+     "links",
+     ""
+    ],
+    [
+     "Factorization Miscellaneous Nonsense",
+     "1.7.2-0.8.82",
+     "links",
+     "3 synthesized stub(s)"
+    ],
+    [
+     "Immibis Core",
+     "58.1.4",
+     "links",
+     ""
+    ],
+    [
+     "Immibis's Microblocks",
+     "58.1.5",
+     "links",
+     ""
+    ],
+    [
+     "Immibis's Peripherals",
+     "58.1.0",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "Improving Minecraft",
+     "1.6",
+     "links",
+     ""
+    ],
+    [
+     "InfiniTubes",
+     "58.1.1",
+     "links",
+     ""
+    ],
+    [
+     "InputMethodBlocker",
+     "1.5.0",
+     "links",
+     ""
+    ],
+    [
+     "Kingdom Keys",
+     "PRE2-0.6.0.1.7.2",
+     "links",
+     ""
+    ],
+    [
+     "Let's Encrypt Craft",
+     "@VERSION@",
+     "links",
+     ""
+    ],
+    [
+     "Liquid XP",
+     "58.1.1",
+     "links",
+     ""
+    ],
+    [
+     "matter's armor hud",
+     "1.1",
+     "links",
+     ""
+    ],
+    [
+     "MineCamera",
+     "1.0.1",
+     "links",
+     ""
+    ],
+    [
+     "MineLights",
+     "2.4.2",
+     "links",
+     ""
+    ],
+    [
+     "MineMenu",
+     "1.1.7",
+     "links",
+     ""
+    ],
+    [
+     "MixinConBooter-Legacy",
+     "1.3",
+     "links",
+     ""
+    ],
+    [
+     "Mod Tweaker 2",
+     "0.7",
+     "links",
+     ""
+    ],
+    [
+     "More Swords Mod",
+     "2.6.1",
+     "links",
+     ""
+    ],
+    [
+     "Multishot",
+     "3.1.0-a5",
+     "links",
+     ""
+    ],
+    [
+     "Mystcraft",
+     "0.10.15.00",
+     "links",
+     ""
+    ],
+    [
+     "Nekorelay",
+     "0.0.25",
+     "links",
+     ""
+    ],
+    [
+     "Ping",
+     "1.0.3",
+     "links",
+     ""
+    ],
+    [
+     "Planetoid",
+     "0.9.10",
+     "links",
+     ""
+    ],
+    [
+     "Plants vs Zombies: Minecraft Warfare",
+     "Alpha 1.4.2",
+     "links",
+     ""
+    ],
+    [
+     "Purescale",
+     "1.3.6",
+     "links",
+     ""
+    ],
+    [
+     "RedLogic",
+     "58.1.3",
+     "links",
+     ""
+    ],
+    [
+     "Simple Recycling",
+     "58.0.0",
+     "links",
+     ""
+    ],
+    [
+     "Super TNT",
+     "0.4.0",
+     "links",
+     ""
+    ],
+    [
+     "The Chaos Mod - Revamp",
+     "1.6",
+     "links",
+     ""
+    ],
+    [
+     "The Last Sword You Will Ever Need Mod",
+     "3.1",
+     "links",
+     ""
+    ],
+    [
+     "TooMuchRain",
+     "%VERSION%",
+     "links",
+     ""
+    ],
+    [
+     "Tubestuff",
+     "58.1.3",
+     "links",
+     ""
+    ],
+    [
+     "Warp Book",
+     "1.0.35",
+     "links",
+     ""
+    ],
+    [
+     "xCraft",
+     "2.1.0",
+     "links",
+     ""
+    ],
+    [
+     "Yeth's TPA",
+     "1.0.1",
+     "links",
+     ""
+    ]
+   ],
+   "assets": {
+    "checked": 55,
+    "modsWithLayerProblems": 0,
+    "layerRefs": 0,
+    "modsWithOwnProblems": 0,
+    "ownRefs": 0
+   },
+   "source": "modrinth",
+   "vs": {
+    "date": "2026-12-23",
+    "version": "0.6.2-nightly.54.26e5533",
+    "regressed": [],
+    "fixed": [
+     [
+      "EnderStorage",
+      "stubs",
+      "links"
+     ]
+    ],
+    "regressedCount": 0,
+    "fixedCount": 1
+   }
+  },
+  {
    "mc": "1.8.9",
    "date": "2026-12-21",
    "version": "0.6.0-nightly.47.4ccd48b",
