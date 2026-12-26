@@ -14,7 +14,7 @@ public class GenLayerBiomeEdge extends GenLayerNeighbors {
     }
 
     /** Whether the two may touch: the same kind, or temperatures not two steps apart. The extreme hills are temperate, so their edge biome hardly ever comes. */
-    private static boolean canBeNeighbors(int a, int b) {
+    private boolean canBiomesBeNeighbors(int a, int b) {
         if (biomesEqualOrMesaPlateau(a, b)) return true;
         Biome ba = Biome.getBiome(a);
         Biome bb = Biome.getBiome(b);
@@ -32,7 +32,7 @@ public class GenLayerBiomeEdge extends GenLayerNeighbors {
     int transform(int c, int n, int e, int w, int s, int nw, int ne, int sw, int se) {
         int hills = id(Biomes.EXTREME_HILLS);
         if (biomesEqualOrMesaPlateau(c, hills)) {
-            return canBeNeighbors(n, hills) && canBeNeighbors(e, hills) && canBeNeighbors(w, hills) && canBeNeighbors(s, hills) ? c : id(Biomes.EXTREME_HILLS_EDGE);
+            return canBiomesBeNeighbors(n, hills) && canBiomesBeNeighbors(e, hills) && canBiomesBeNeighbors(w, hills) && canBiomesBeNeighbors(s, hills) ? c : id(Biomes.EXTREME_HILLS_EDGE);
         }
         if (c == id(Biomes.MESA_ROCK) || c == id(Biomes.MESA_CLEAR_ROCK)) return allSame(c, n, e, w, s) ? c : id(Biomes.MESA);
         if (c == id(Biomes.REDWOOD_TAIGA)) return allSame(c, n, e, w, s) ? c : id(Biomes.TAIGA);

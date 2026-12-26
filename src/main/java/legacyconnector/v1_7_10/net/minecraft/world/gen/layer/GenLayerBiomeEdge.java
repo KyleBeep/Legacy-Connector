@@ -13,7 +13,7 @@ public class GenLayerBiomeEdge extends GenLayerNeighbors {
     }
 
     /** Whether the two may touch: the same kind, or temperatures not two steps apart. The extreme hills are temperate, so their edge biome hardly ever comes. */
-    private static boolean canBeNeighbors(int a, int b) {
+    private boolean canBiomesBeNeighbors(int a, int b) {
         if (compareBiomesById(a, b)) return true;
         BiomeGenBase ba = biome(a);
         BiomeGenBase bb = biome(b);
@@ -31,7 +31,7 @@ public class GenLayerBiomeEdge extends GenLayerNeighbors {
     int transform(int c, int n, int e, int w, int s, int nw, int ne, int sw, int se) {
         int hills = BiomeGenBase.extremeHills.biomeID;
         if (compareBiomesById(c, hills)) {
-            return canBeNeighbors(n, hills) && canBeNeighbors(e, hills) && canBeNeighbors(w, hills) && canBeNeighbors(s, hills) ? c : BiomeGenBase.extremeHillsEdge.biomeID;
+            return canBiomesBeNeighbors(n, hills) && canBiomesBeNeighbors(e, hills) && canBiomesBeNeighbors(w, hills) && canBiomesBeNeighbors(s, hills) ? c : BiomeGenBase.extremeHillsEdge.biomeID;
         }
         if (c == BiomeGenBase.mesaPlateau_F.biomeID || c == BiomeGenBase.mesaPlateau.biomeID) return allSame(c, n, e, w, s) ? c : BiomeGenBase.mesa.biomeID;
         if (c == BiomeGenBase.megaTaiga.biomeID) return allSame(c, n, e, w, s) ? c : BiomeGenBase.taiga.biomeID;
