@@ -3899,6 +3899,20 @@
    "date": "2026-12-26",
    "open": false,
    "note": "closed as fixed"
+  },
+  {
+   "issue": 783,
+   "mod": "The Sugar Rush",
+   "reported_as": "The Sugar Rush Mod (1.5.1)",
+   "mc": "1.5.2",
+   "status": "fails",
+   "basis": "label",
+   "details": "1.5.1 mod tested under 1.5.2 and yep like 1.6.2 to 1.6.4 it seems mojang made enough changes to change the mappings becuase mod devs compiled aginest the obfuscated names and not srg at this point [15:57:38,Worker-Main-5/ERROR,Legacy Connector/]: === 1 legacy mod(s) partly loaded (their content is in the game, loading stopped in the phase shown): mod_SugarRush (init). === [15:57:38,Worker-Main-5/…",
+   "lc": "",
+   "neoforge": "21.1.268",
+   "link": "https://www.planetminecraft.com/mod/147modloaderthe-sugar-rush-mod/?googsrc=ai-uk\n\n[151The-Sugar-Rush-Mod_5236996.zip](https://github.com/user-attachments/files/36870649/151The-Sugar-Rush-Mod_5236996.zip)",
+   "date": "2026-12-26",
+   "open": true
   }
  ]
 }
