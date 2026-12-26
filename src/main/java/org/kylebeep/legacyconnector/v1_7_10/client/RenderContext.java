@@ -1619,7 +1619,7 @@ public final class RenderContext {
     public static void applyBlend(int src, int dst) {
         if (usesConstant(src) || usesConstant(dst)) {
             State s = st();
-            // org.lwjgl.opengl.GL14.glBlendColor(s.blendR, s.blendG, s.blendB, s.blendA);
+            org.lwjgl.opengl.GL14.glBlendColor(s.blendR, s.blendG, s.blendB, s.blendA);
         }
         if ((src | dst) >>> 16 == 0) RenderSystem.blendFunc(src, dst);
         else RenderSystem.blendFuncSeparate(blendRgb(src), blendRgb(dst), blendAlpha(src), blendAlpha(dst));
