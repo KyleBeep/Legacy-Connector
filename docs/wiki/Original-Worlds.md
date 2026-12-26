@@ -47,6 +47,9 @@ saves the same format as RoughlyEnoughIDs).
 disk space as the world takes; if that fails, the world stays closed), and then the world itself is converted. Conversion happens chunk by chunk as
 they are loaded, so a large world takes no longer to open than the backup does. To keep playing it in the old game, use the zip file or a copy.
 
+**A world converted with an earlier build:** convert it again from the backup zip. Machines and pipes get their contents back by themselves, but the
+copied looks of covers and similar blocks only return that way.
+
 **A mod that is missing at the first opening:** the question names it. Its blocks and entities are set aside and come back when the mod is
 installed later (blocks only where nothing has been built since); its items stay where they are as placeholders ("Item of a missing mod") and turn
 into the mod's items then.
