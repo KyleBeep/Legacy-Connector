@@ -115,7 +115,7 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
     private final org.kylebeep.legacyconnector.core.worldgen.RegionRef mcc$level;
 
     protected World(LevelAccessor level) {
-        this.mcc$level = level == null ? null : new org.kylebeep.legacyconnector.core.worldgen.RegionRef(level);
+        this.mcc$level = level == null ? null : new org.kylebeep.legacyconnector.core.worldgen.RegionRef(level, this);
         this.isRemote = level != null && level.isClientSide();
         org.kylebeep.legacyconnector.core.StoppedServerViews.track(this, level);
     }
@@ -244,7 +244,10 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
         LevelAccessor own = mcc$level.get();
         LevelAccessor region = REGIONS.get() == 0 ? null : REGION.get();
         if (region != null && region != own && own instanceof Level full && mcc$fullLevel(region) == full) return region;
-        if (own instanceof net.minecraft.server.level.WorldGenRegion gen && mcc$regionOver(gen)) return gen.getLevel();
+        if (own instanceof net.minecraft.server.level.WorldGenRegion gen && mcc$regionOver(gen)) {
+            mcc$level.outlived();
+            return gen.getLevel();
+        }
         return own;
     }
 
