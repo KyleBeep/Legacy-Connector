@@ -30,6 +30,6 @@ public class ItemCloth extends ItemBlock {
     @Override
     public legacyconnector.v1_7_10.net.minecraft.util.IIcon getIconFromDamage(int damage) {
         if (mcc$vanilla != null || blockInstance == null) return super.getIconFromDamage(damage);
-        return blockInstance.getIcon(2, legacyconnector.v1_7_10.net.minecraft.block.BlockColored.func_150032_b(damage));
+        return blockInstance.getItemIcon(2, legacyconnector.v1_7_10.net.minecraft.block.BlockColored.func_150032_b(damage));
     }
 }

@@ -196,6 +196,7 @@ public class EntityRegistry {
         return nextGlobalId++;
     }
 
+    /** As in FML up to 1.7.10: the mob's first entry in each biome takes the new numbers, and another entry is added all the same. */
     public static void addSpawn(Class<?> entityClass, int weightedProb, int min, int max, EnumCreatureType typeOfCreature, BiomeGenBase... biomes) {
         if (entityClass == null || typeOfCreature == null || biomes == null) return;
         List<BiomeGenBase> list = new ArrayList<>();
@@ -206,24 +207,20 @@ public class EntityRegistry {
                 list.add(b);
                 continue;
             }
-            // FML changed the entry of a mob that was on the biome's list, and added one otherwise
             int weight = mcc$ofGame(entityClass)
                     ? org.kylebeep.legacyconnector.v1_7_10.bridge.LegacyEntitySpawns.gameMobWeight(registering(entityClass), weightedProb, typeOfCreature, b) : weightedProb;
-            boolean listed = false;
             for (var e : entries) {
                 if (e == null || e.entityClass != entityClass) continue;
                 e.itemWeight = weight;
                 e.minGroupCount = min;
                 e.maxGroupCount = max;
-                listed = true;
                 break;
             }
-            if (listed) continue;
             if (mcc$ofGame(entityClass)) entries.add(new BiomeGenBase.SpawnListEntry(entityClass, weight, min, max));
             else list.add(b);
         }
         synchronized (SPAWNS) {
-            mcc$forget(entityClass, typeOfCreature, list);
+            for (BiomeGenBase b : list) mcc$changeFirst(entityClass, weightedProb, min, max, typeOfCreature, b);
             if (!list.isEmpty()) SPAWNS.add(new Spawn(entityClass, weightedProb, min, max, typeOfCreature, list));
         }
     }
@@ -231,6 +228,19 @@ public class EntityRegistry {
     /** A mob of the game: its entries stand in the biomes' own lists, where the game's others are. */
     private static boolean mcc$ofGame(Class<?> entityClass) {
         return entityClass.getName().startsWith("legacyconnector.v1_7_10.net.minecraft.entity.");
+    }
+
+    /** Gives the mob's first entry for the biome, if it has one, new numbers; the entry's other biomes keep theirs. */
+    private static void mcc$changeFirst(Class<?> entityClass, int weight, int min, int max, EnumCreatureType type, BiomeGenBase biome) {
+        for (int i = 0; i < SPAWNS.size(); i++) {
+            Spawn s = SPAWNS.get(i);
+            if (s.entityClass() != entityClass || s.type() != type || !s.biomes().contains(biome)) continue;
+            List<BiomeGenBase> left = new ArrayList<>(s.biomes());
+            left.remove(biome);
+            SPAWNS.set(i, new Spawn(entityClass, weight, min, max, type, List.of(biome)));
+            if (!left.isEmpty()) SPAWNS.add(i, new Spawn(entityClass, s.weight(), s.min(), s.max(), type, left));
+            return;
+        }
     }
 
     /** Takes the biomes out of the mob's earlier entries. */

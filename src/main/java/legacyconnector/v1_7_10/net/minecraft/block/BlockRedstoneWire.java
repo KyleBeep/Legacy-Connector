@@ -133,8 +133,8 @@ public class BlockRedstoneWire extends legacyconnector.v1_7_10.net.minecraft.blo
             boolean other = nx != fromX || nz != fromZ;
             if (other) wires = func_150178_a(world, nx, y, nz, wires);
             if (world.getBlock(nx, y, nz).isNormalCube()) {
-                if (!world.getBlock(x, y + 1, z).isNormalCube() && (other || y >= fromY)) wires = func_150178_a(world, nx, y + 1, nz, wires);
-            } else if (other || y <= fromY) {
+                if (!world.getBlock(x, y + 1, z).isNormalCube() && other && y >= fromY) wires = func_150178_a(world, nx, y + 1, nz, wires);
+            } else if (other && y <= fromY) {
                 wires = func_150178_a(world, nx, y - 1, nz, wires);
             }
         }
