@@ -81,14 +81,26 @@ public class EntityItem extends Entity {
         getDataWatcher().addObjectByDataType(10, 5);
     }
 
+    /**
+     * An item entity without a level. It is given a stack at once: another mod's hook may ask the entity's level then, an empty stack may pass it and the
+     * mod's own come later. A test puts such a hook here.
+     */
+    public static java.util.function.Supplier<ItemEntity> mcc$levelless = () -> {
+        ItemEntity e = new ItemEntity(net.minecraft.world.entity.EntityType.ITEM, null);
+        e.setItem(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.STONE));
+        return e;
+    };
+
     /** Mods build detached items for rendering (no world yet): the entity then has no level until it is spawned. */
     private static ItemEntity mcc$make(World world, double x, double y, double z, net.minecraft.world.item.ItemStack stack) {
         if (world == null) {
-            ItemEntity e;
             try {
-                e = new ItemEntity(net.minecraft.world.entity.EntityType.ITEM, null);
+                ItemEntity e = mcc$levelless.get();
+                e.setPos(x, y, z);
+                e.setItem(stack);
+                return e;
             } catch (Throwable t) {
-                // a mixin of another mod dereferences the level in the Entity constructor (Data Anchor): build it against a level that
+                // a mixin of another mod dereferences the level in the Entity constructor (Data Anchor) or when the entity gets its stack: build it against a level that
                 // exists (constructing never adds it to that level), so it still holds its item for the mod's renderer
                 var level = mcc$anyLevel();
                 if (level != null) {
@@ -109,9 +121,6 @@ public class EntityItem extends Entity {
                     throw new RuntimeException(t);
                 }
             }
-            e.setPos(x, y, z);
-            e.setItem(stack);
-            return e;
         }
         // the level as an object only (entity construction; a generator's region view is allowed), and no draw from the level's random,
         // which throws when a generation thread shares it with the server thread
