@@ -17,9 +17,9 @@ public final class WorldFolders {
 
     /** Writes the shown name into the world's {@code level.dat}; the folder keeps its name. */
     public static void rename(File saves, String folder, String shown) {
-        Path level = new File(new File(saves, folder), "level.dat").toPath();
-        if (!Files.exists(level)) return;
         try {
+            Path level = new File(new File(saves, folder), "level.dat").toPath();
+            if (!Files.exists(level)) return;
             CompoundTag root = NbtIo.readCompressed(level, NbtAccounter.unlimitedHeap());
             if (!root.contains("Data", net.minecraft.nbt.Tag.TAG_COMPOUND)) return;
             root.getCompound("Data").putString("LevelName", shown);
@@ -39,10 +39,17 @@ public final class WorldFolders {
     }
 
     static boolean delete(File saves, String folder, Path running) {
-        Path root = saves.toPath().toAbsolutePath().normalize(), world = new File(root.toFile(), folder).toPath().normalize();
-        if (!root.equals(world.getParent())) return false;
-        if (!Files.exists(world)) return true;
-        if (running != null && running.toAbsolutePath().normalize().equals(world)) return false;
+        Path world;
+        try {
+            Path root = saves.toPath().toAbsolutePath().normalize();
+            world = new File(root.toFile(), folder).toPath().normalize();
+            if (!root.equals(world.getParent())) return false;
+            if (!Files.exists(world)) return true;
+            // the same folder may have several names ("World", "world.")
+            if (running != null && (running.toAbsolutePath().normalize().equals(world) || Files.exists(running) && Files.isSameFile(running, world))) return false;
+        } catch (IOException | RuntimeException e) {
+            return false; // no name of a folder
+        }
         try (var files = Files.walk(world)) {
             for (Path p : files.sorted(Comparator.reverseOrder()).toList()) Files.deleteIfExists(p);
             return true;

@@ -48,6 +48,8 @@ class WorldFoldersTest {
         assertFalse(WorldFolders.delete(saves, "", null), "all worlds");
         assertFalse(WorldFolders.delete(saves, "../saves", null));
         assertFalse(WorldFolders.delete(saves, "one/region", null));
+        assertFalse(WorldFolders.delete(saves, "no\0name", null), "no folder can be called that");
+        WorldFolders.rename(saves, "no\0name", "Home");
         assertTrue(Files.exists(one.resolve("region").resolve("r.0.0.mca")));
         assertTrue(WorldFolders.delete(saves, "one", two));
         assertFalse(Files.exists(one));

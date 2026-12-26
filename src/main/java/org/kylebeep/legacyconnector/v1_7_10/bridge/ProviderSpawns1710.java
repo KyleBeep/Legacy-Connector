@@ -53,7 +53,7 @@ public final class ProviderSpawns1710 {
             if (type.mcc$modern() != category) continue;
             try {
                 List<?> list = provider.getPossibleCreatures(type, pos.getX(), pos.getY(), pos.getZ());
-                if (replace && !cleared) {
+                if ((replace || structuresList(provider, list, biomeList(level, type, pos.getX(), pos.getZ()))) && !cleared) {
                     cleared = true;
                     for (var old : List.copyOf(e.getSpawnerDataList())) e.removeSpawnerData(old);
                 }
@@ -70,6 +70,16 @@ public final class ProviderSpawns1710 {
                 LegacyCall.failed("getPossibleCreatures", provider, failure, null);
             }
         }
+    }
+
+    /** The old game's own generator answers with its biome's list, or, inside a hut or a fortress, with that structure's alone: nothing of the biome joins it. */
+    static boolean structuresList(IChunkProvider provider, List<?> answer, List<?> biomes) {
+        return provider.getClass().getName().startsWith("legacyconnector.") && answer != null && !answer.isEmpty() && biomes != null && answer != biomes;
+    }
+
+    private static List<?> biomeList(ServerLevel level, EnumCreatureType type, int x, int z) {
+        BiomeGenBase biome = legacyconnector.v1_7_10.net.minecraft.world.World.mcc$wrap(level).getBiomeGenForCoords(x, z);
+        return biome == null ? null : biome.getSpawnableList(type);
     }
 
     /**
