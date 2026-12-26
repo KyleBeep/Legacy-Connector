@@ -276,6 +276,12 @@ public class EntityShulker extends EntityGolem implements IMob {
         return new BodyHelper(this);
     }
 
+    /** Its body never turns, and the client never glides it to the server's position. */
+    @Override
+    public boolean mcc$answers(String method) {
+        return method.equals("createBodyHelper") || method.equals("setPositionAndRotationDirect") || super.mcc$answers(method);
+    }
+
     @Override
     public legacyconnector.v1_12_2.net.minecraft.entity.IEntityLivingData onInitialSpawn(legacyconnector.v1_12_2.net.minecraft.world.DifficultyInstance difficulty, legacyconnector.v1_12_2.net.minecraft.entity.IEntityLivingData livingdata) {
         if (mcc$hosted()) {

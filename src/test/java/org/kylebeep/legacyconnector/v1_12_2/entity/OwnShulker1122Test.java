@@ -40,6 +40,19 @@ class OwnShulker1122Test {
         return shulker;
     }
 
+    /** {@code EntityShulker$BodyHelper.updateRenderAngles} is empty, and {@code setPositionAndRotationDirect} only sets the steps to go to 0. */
+    @Test
+    void itNeitherTurnsNorGlides() throws Exception {
+        var shulker = shulker(new HashMap<>());
+        var host = HostedMob1122.host(shulker);
+        host.yBodyRot = 180.0F;
+        host.setYRot(20.0F);
+        host.tickHeadTurn(90.0F, 1.0F);
+        assertEquals(180.0F, host.yBodyRot);
+        host.lerpTo(8, 70, 8, 90.0F, 0.0F, 3);
+        assertEquals(0.5, host.lerpTargetX());
+    }
+
     @Test
     void itsShellGrowsAwayFromTheBlockItHolds() throws Exception {
         var shulker = shulker(new HashMap<>(Map.of(new net.minecraft.core.BlockPos(0, 65, 0), Blocks.STONE.defaultBlockState())));

@@ -362,7 +362,7 @@ public final class EventBridge1710 {
             var p = e.getEntity().blockPosition();
             PlayerInteractEvent legacy = new PlayerInteractEvent(player(e.getEntity()), PlayerInteractEvent.Action.RIGHT_CLICK_AIR,
                     p.getX(), p.getY(), p.getZ(), -1, World.mcc$wrap(e.getLevel()));
-            forge().post(legacy);
+            org.kylebeep.legacyconnector.core.AfterClick.before(() -> forge().post(legacy)); // 1.7.10 posted it before the click's packet
             boolean refused = legacy.isCanceled() || legacy.useItem == Event.Result.DENY;
             if (refused) e.setCanceled(true);
             org.kylebeep.legacyconnector.core.BlockClickOnce.mainHand(e.getEntity(), new org.kylebeep.legacyconnector.core.BlockClickOnce.Answer(
@@ -428,7 +428,7 @@ public final class EventBridge1710 {
             var p = e.getPos();
             PlayerInteractEvent legacy = new PlayerInteractEvent(player(e.getEntity()), PlayerInteractEvent.Action.LEFT_CLICK_BLOCK,
                     p.getX(), p.getY(), p.getZ(), e.getFace() == null ? -1 : e.getFace().get3DDataValue(), World.mcc$wrap(e.getLevel()));
-            forge().post(legacy);
+            org.kylebeep.legacyconnector.core.AfterClick.before(() -> forge().post(legacy));
             if (legacy.isCanceled()) e.setCanceled(true);
         });
 
@@ -750,7 +750,10 @@ public final class EventBridge1710 {
                     && sl.getChunkSource().getGenerator() instanceof org.kylebeep.legacyconnector.v1_7_10.dimension.LegacyChunkGenerator g) g.bind(sl);
         });
         gameBus.addListener((LevelEvent.Load e) -> worldEvent(e.getLevel(), WorldEvent.Load::new));
-        gameBus.addListener((LevelEvent.Unload e) -> worldEvent(e.getLevel(), WorldEvent.Unload::new));
+        gameBus.addListener((LevelEvent.Unload e) -> {
+            worldEvent(e.getLevel(), WorldEvent.Unload::new);
+            if (e.getLevel() instanceof net.minecraft.world.level.Level level && level.isClientSide()) org.kylebeep.legacyconnector.core.LoadedChunks.ended(level);
+        });
         gameBus.addListener((LevelEvent.Save e) -> worldEvent(e.getLevel(), WorldEvent.Save::new));
         gameBus.addListener((LevelEvent.CreateSpawnPosition e) -> {
             if (wants(forge(), WorldEvent.CreateSpawnPosition.class)) {

@@ -2351,7 +2351,7 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
         if (drawOnly) mcc$tell(l -> l.markBlockForRenderUpdate(x, y, z));
         else mcc$tell(l -> l.markBlockForUpdate(x, y, z));
         BlockState s = level.getBlockState(p);
-        level.sendBlockUpdated(p, s, s, 3);
+        org.kylebeep.legacyconnector.core.BlockChangeTells.told(() -> level.sendBlockUpdated(p, s, s, 3));
         // an unchanged state brings no light check to the client, where 1.7.10 re-checked the light of every updated block
         if (!level.isClientSide() && s.getBlock() instanceof org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyBlockAdapter adapter
                 && adapter.dynamicLight()) org.kylebeep.legacyconnector.core.network.LightRecheck.check(level, p);
@@ -3412,13 +3412,20 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
         return level != null && level.isDay();
     }
 
-    /** Registers a listener for world changes: it hears what legacy code does through this world, and the entities that come and go. */
+    /** Registers a listener for world changes: it hears of every changed block, what legacy code does through this world, and the entities that come and go. */
     public void addWorldAccess(IWorldAccess access) {
         if (access == null) return;
         mcc$anyListener = true;
         if (isRemote) org.kylebeep.legacyconnector.v1_12_2.client.LightSets1122.listening = true;
+        org.kylebeep.legacyconnector.core.BlockChangeTells.listen(MCC_BLOCK_CHANGES);
         worldAccesses.add(access);
     }
+
+    /** 1.7.10's {@code markAndNotifyBlock} and {@code setBlockMetadataWithNotify}: a change with flag 2 marks the block for every listener. */
+    private static final org.kylebeep.legacyconnector.core.BlockChangeTells.Teller MCC_BLOCK_CHANGES = (level, pos, before, after, flags) -> {
+        World world = mcc$wrap(level);
+        if (world != null) world.mcc$tell(l -> l.markBlockForUpdate(pos.getX(), pos.getY(), pos.getZ()));
+    };
 
     /** Whether any world was ever given a listener (the entity events are not looked at before that). */
     public static volatile boolean mcc$anyListener;

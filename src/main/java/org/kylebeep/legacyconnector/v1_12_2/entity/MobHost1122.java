@@ -1243,7 +1243,8 @@ public class MobHost1122 extends PathfinderMob implements LivingHost1122, org.ky
     @Override
     protected float tickHeadTurn(float yaw, float movement) {
         EntityLivingBase l = living();
-        if (l != null && (Hosts1122.overrides(l.getClass(), "updateDistance", float.class, float.class) || Hosts1122.overrides(l.getClass(), "createBodyHelper")))
+        if (l != null && (Hosts1122.overrides(l.getClass(), "updateDistance", float.class, float.class) || Hosts1122.overrides(l.getClass(), "createBodyHelper")
+                || l.mcc$answers("createBodyHelper")))
             return l.mcc$turnBody(yaw, movement);
         return super.tickHeadTurn(yaw, movement);
     }
