@@ -50,9 +50,10 @@ public class FastTransferManager {
             }
         }
         if (to < 0) return;
+        boolean takesBack = from.isItemValid(stack);
         clickSlot(window, fromIndex);
         if (NEIClientUtils.getHeldItem() == null) return;
-        if (!from.isItemValid(stack)) {
+        if (!takesBack) {
             clickSlot(window, to);
             return;
         }

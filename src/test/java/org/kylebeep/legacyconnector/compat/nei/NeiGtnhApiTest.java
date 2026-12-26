@@ -56,7 +56,7 @@ class NeiGtnhApiTest {
         assertEquals(180, info.getWidth());
 
         assertTrue(RecipeCatalysts.getRecipeCatalysts("some.Handler").isEmpty());
-        RecipeCatalysts.putRecipeCatalysts("some.Handler", List.of(coal, stick));
+        RecipeCatalysts.putRecipeCatalysts("some.Handler", java.util.Arrays.asList(coal, null, stick));
         assertEquals(2, RecipeCatalysts.getRecipeCatalysts("some.Handler").size());
         RecipeCatalysts.loadCatalystInfo();
         assertTrue(RecipeCatalysts.containsCatalyst("some.Handler", stick));

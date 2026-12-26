@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import legacyconnector.v1_7_10.codechicken.nei.PositionedStack;
 import legacyconnector.v1_7_10.codechicken.nei.api.IConfigureNEI;
 import legacyconnector.v1_7_10.codechicken.nei.api.ItemInfo;
@@ -452,7 +453,7 @@ public final class NeiBridge {
     }
 
     public static synchronized void putCatalysts(String handlerId, List<ItemStack> stacks) {
-        if (handlerId != null && stacks != null) CATALYSTS.put(handlerId, new ArrayList<>(stacks));
+        if (handlerId != null && stacks != null) CATALYSTS.put(handlerId, new ArrayList<>(stacks.stream().filter(Objects::nonNull).toList()));
     }
 
     public static synchronized List<ItemStack> catalysts(String handlerId) {
