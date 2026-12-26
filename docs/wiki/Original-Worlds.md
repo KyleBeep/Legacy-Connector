@@ -8,6 +8,8 @@ mods are installed. Code: `core/original`.
 For worlds of **1.7.10** and **1.12.2** Forge, checked against worlds saved by the original server. Worlds of 1.8.9 to 1.11.2 and 1.7.2 go the same
 way and have not been tried.
 
+**Converted a 1.8.9 to 1.12.2 world with an earlier nightly?** Those builds turned mods' blocks and items with variants (colors, ore types, facing) into the first variant. The game says so when you open such a world. Unpack the zip made before the conversion and open that copy with the current build; what you built or changed since is not in it.
+
 **Comes over**, for the mods installed here:
 
 - blocks with their metadata, also with numbers above 255 and, with an ID extender, above 4095 (metadata above 15 is not);
