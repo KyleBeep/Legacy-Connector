@@ -54,11 +54,6 @@ public final class Mc1192Jars {
      */
     static String evidence(ZipFile zip, Path path, String mc, int forgeMajor) throws IOException {
         if (!enabled()) return null;
-        // MEASURING ONLY (not for master): LC_SUB_FORCE=2 takes 1.19.3 and 1.19.4 jars as 1.19.2 jars (forward stage C)
-        if ("2".equals(System.getenv("LC_SUB_FORCE")) && (mc != null && !mc.contains("${") && !LegacyJarInspector.rangeContains(mc, new int[] {1, 19, 2})
-                && !LegacyJarInspector.rangeContains(mc, new int[] {1, 20, 1})
-                && (LegacyJarInspector.rangeContains(mc, new int[] {1, 19, 3}) || LegacyJarInspector.rangeContains(mc, new int[] {1, 19, 4}))
-                || forgeMajor == 44 || forgeMajor == 45)) return "FORCED as 1.19.2";
         // an unfilled build-template placeholder ("${minecraft_version_range}", Iron Furnaces 1.19.2) states no range either
         boolean wide = mc == null || mc.isBlank() || mc.strip().equals("*") || mc.contains("${");
         if (!wide) {
@@ -82,6 +77,19 @@ public final class Mc1192Jars {
         if (classes == null && !wide && forgeMajor >= 41 && forgeMajor <= 43) classes = templateEvidence(zip, path, forgeMajor);
         if (classes == null) classes = nameEvidence(zip, path);
         return classes == null ? null : declared + classes;
+    }
+
+    /**
+     * "1.19.3" or "1.19.4" for a jar made for those releases and no other the layer hosts: its {@code minecraft} range holds neither 1.19.2 nor 1.20.1,
+     * or it names no range and needs Forge 44 (1.19.3) or 45 (1.19.4). Null for every other jar.
+     */
+    static String laterRelease(String mc, int forgeMajor) {
+        if (!enabled()) return null;
+        if (mc == null || mc.isBlank() || mc.strip().equals("*") || mc.contains("${")) return forgeMajor == 44 ? "1.19.3" : forgeMajor == 45 ? "1.19.4" : null;
+        if (LegacyJarInspector.rangeContains(mc, new int[] {1, 19, 2}) || LegacyJarInspector.rangeContains(mc, new int[] {1, 20, 1})) return null;
+        // the oldest release the range holds: its names are the ones the jar was built with
+        if (LegacyJarInspector.rangeContains(mc, new int[] {1, 19, 3}) || mc.strip().equals("1.19.3")) return "1.19.3";
+        return LegacyJarInspector.rangeContains(mc, new int[] {1, 19, 4}) || mc.strip().equals("1.19.4") ? "1.19.4" : null;
     }
 
     /**

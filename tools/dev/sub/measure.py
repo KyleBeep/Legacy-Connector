@@ -63,7 +63,7 @@ def recognise(v, dest, force):
 
 
 def probe(v, dest, variant=""):
-    force = v in ("1.20", "1.19.4", "1.19.3")
+    force = v in ()
     env = {**os.environ, "LC_SUB_FORCE": "2" if variant else "1" if force else "0"}
     mc = lane(v)
     if mc in OBFUSCATED:
@@ -86,10 +86,8 @@ if __name__ == "__main__":
         try:
             d = download(v)
             recognise(v, d, False)
-            if v in ("1.20", "1.19.4", "1.19.3"):
+            if v in ():
                 recognise(v, d, True)
             probe(v, d)
-            if v in ("1.19.4", "1.19.3"):
-                probe(v, d, ".as1192")
-        except Exception as x:
+                    except Exception as x:
             print(v, "FAILED", x, flush=True)
