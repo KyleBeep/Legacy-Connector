@@ -31,7 +31,7 @@ public class EntitySheep extends EntityAnimal implements legacyconnector.v1_7_10
 
     public EntitySheep(World world) {
         super(world);
-        setSize(0.9F, 1.3F);
+        mcc$kindSize(0.9F, 1.3F);
         mcc$avoidWater();
         mcc$vanillaTasks();
     }

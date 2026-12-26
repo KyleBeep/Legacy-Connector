@@ -2119,6 +2119,14 @@ public abstract class Entity implements ICommandSender {
         return null;
     }
 
+    /**
+     * The size a class of the game gives its entity in its constructor. An entity a mod (or a mod's host) made takes it; the game's own entity seen
+     * through this class has its size already, which may be another one than its kind's smallest (a grown slime, a baby).
+     */
+    protected final void mcc$kindSize(float width, float height) {
+        if (mcc$entity == null || mcc$entity instanceof org.kylebeep.legacyconnector.v1_7_10.entity.LegacyHost) setSize(width, height);
+    }
+
     public void setSize(float width, float height) {
         var host = mcc$host();
         if (host != null) host.mcc$setSize(width, height);
