@@ -138,7 +138,8 @@ class Server:
     def __init__(self, java, jar, folder):
         self.lines = queue.Queue()
         self.log = []
-        self.process = subprocess.Popen([java, "-Xmx2G", "-Dlog4j2.formatMsgNoLookups=true", "-Dfml.queryResult=confirm", "-jar", jar, "nogui"],
+        launch = [jar] if jar.startswith("@") else ["-jar", jar]
+        self.process = subprocess.Popen([java, "-Xmx2G", "-Dlog4j2.formatMsgNoLookups=true", "-Dfml.queryResult=confirm"] + launch + ["nogui"],
                                         cwd=folder, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
         threading.Thread(target=self.read, daemon=True).start()
 
@@ -193,6 +194,20 @@ def java8():
     raise SystemExit("original_world: set JAVA8_HOME to a Java 8 (the original servers need it)")
 
 
+def modern(mc):
+    """1.13 on: names in the chunks instead of numbers, and from 1.17 a newer Java."""
+    return int(mc.split(".")[1]) >= 13
+
+
+def java_for(mc):
+    if int(mc.split(".")[1]) < 17:
+        return java8()
+    home = os.environ.get("JAVA17_HOME") or os.environ.get("JAVA_HOME_17_X64")
+    if not home:
+        raise SystemExit("original_world: set JAVA17_HOME to a Java 17 (Forge %s needs it)" % mc)
+    return os.path.join(home, "bin", "java")
+
+
 def install(mc, forge):
     folder = os.path.join(CACHE, forge)
     jar_name = re.compile(r"forge-%s.*(universal)?\.jar$" % re.escape(mc))
@@ -201,6 +216,15 @@ def install(mc, forge):
         found = [n for n in os.listdir(folder) if jar_name.match(n) and "installer" not in n] if os.path.isdir(folder) else []
         return os.path.join(folder, sorted(found)[0]) if found else None
 
+    # from 1.17 the installer leaves an argument file for Java instead of a jar
+    arguments = "libraries/net/minecraftforge/forge/%s/unix_args.txt" % forge
+    if int(mc.split(".")[1]) >= 17:
+        if not os.path.isfile(os.path.join(folder, arguments)):
+            os.makedirs(folder, exist_ok=True)
+            url = FORGE % (forge, forge)
+            installer = download(url, os.path.join(CACHE, "forge-%s-installer.jar" % forge), fetch(url + ".sha1").decode().strip())
+            subprocess.run([java_for(mc), "-jar", os.path.abspath(installer), "--installServer"], cwd=folder, check=True, timeout=900)
+        return folder, "@" + arguments
     if server_jar():
         return folder, server_jar()
     os.makedirs(folder, exist_ok=True)
@@ -362,9 +386,9 @@ def fill(command, ids, base):
     return re.sub(r"<([\w|]+:\w+)>", number, command)
 
 
-def start(folder, jar, before):
+def start(folder, jar, before, java=None):
     """A started server; `before` is the one whose output it goes on with."""
-    server = Server(java8(), os.path.basename(jar), folder)
+    server = Server(java or java8(), jar if jar.startswith("@") else os.path.basename(jar), folder)
     if before is not None:
         server.log = before.log
     try:
@@ -433,7 +457,8 @@ def build(spec, destination, jars):
     folder, jar = install(plan["mc"], plan["forge"])
     fresh(folder, jars, plan["level-type"], plan["seed"])
     world = os.path.join(folder, "world")
-    server = start(folder, jar, None)
+    java = java_for(plan["mc"])
+    server = start(folder, jar, None, java)
     try:
         if "spawn" in plan:
             # spawn chunks are what stays loaded without a player, and a new world's spawn can be anywhere: set it, and start again
@@ -441,7 +466,7 @@ def build(spec, destination, jars):
             time.sleep(2)
             server.save()
             stop(server)
-            server = start(folder, jar, server)
+            server = start(folder, jar, server, java)
         server.save()
         ids = item_ids(world) if plan["mc"].startswith("1.7") else {}
         data = level_dat(world)["Data"]
