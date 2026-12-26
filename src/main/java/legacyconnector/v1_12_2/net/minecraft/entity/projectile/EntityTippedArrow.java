@@ -15,7 +15,52 @@ import org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122;
  */
 public class EntityTippedArrow extends EntityArrow {
     private final Set<PotionEffect> customPotionEffects = new HashSet<>();
-    private int mcc$color = -1;
+    /** The clients draw the particles by it. */
+    private static final legacyconnector.v1_12_2.net.minecraft.network.datasync.DataParameter<Integer> COLOR =
+            legacyconnector.v1_12_2.net.minecraft.network.datasync.EntityDataManager.createKey(EntityTippedArrow.class,
+                    legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializers.VARINT);
+
+    @Override
+    protected void entityInit() {
+        super.entityInit();
+        dataManager.register(COLOR, -1);
+    }
+
+    /** Its effects trail behind a mod's arrow in their colour, and leave it after half a minute in the ground. */
+    @Override
+    public void onUpdate() {
+        super.onUpdate();
+        if (!mcc$hosted()) return;
+        World world = mcc$get$world(this);
+        if (world.isRemote) {
+            if (!inGround) spawnPotionParticles(2);
+            else if (timeInGround % 5 == 0) spawnPotionParticles(1);
+        } else if (inGround && timeInGround != 0 && !customPotionEffects.isEmpty() && timeInGround >= 600) {
+            world.setEntityState(this, (byte) 0);
+            potion = legacyconnector.v1_12_2.net.minecraft.init.PotionTypes.EMPTY;
+            customPotionEffects.clear();
+            dataManager.set(COLOR, -1);
+        }
+    }
+
+    private void spawnPotionParticles(int count) {
+        int color = getColor();
+        if (color == -1) return;
+        World world = mcc$get$world(this);
+        float wide = mcc$get$width(this);
+        float tall = mcc$get$height(this);
+        for (int i = 0; i < count; i++) {
+            world.spawnParticle(legacyconnector.v1_12_2.net.minecraft.util.EnumParticleTypes.SPELL_MOB, mcc$get$posX(this) + (rand.nextDouble() - 0.5D) * wide,
+                    mcc$get$posY(this) + rand.nextDouble() * tall, mcc$get$posZ(this) + (rand.nextDouble() - 0.5D) * wide,
+                    (color >> 16 & 255) / 255.0D, (color >> 8 & 255) / 255.0D, (color & 255) / 255.0D);
+        }
+    }
+
+    @Override
+    public void handleStatusUpdate(byte id) {
+        if (id == 0 && mcc$hosted()) spawnPotionParticles(20);
+        else super.handleStatusUpdate(id);
+    }
 
     public EntityTippedArrow(World world) {
         super(world);
@@ -51,7 +96,7 @@ public class EntityTippedArrow extends EntityArrow {
         } else if (modern.is(net.minecraft.world.item.Items.ARROW)) {
             potion = legacyconnector.v1_12_2.net.minecraft.init.PotionTypes.EMPTY;
             customPotionEffects.clear();
-            mcc$color = -1;
+            dataManager.set(COLOR, -1);
         }
     }
 
@@ -64,12 +109,12 @@ public class EntityTippedArrow extends EntityArrow {
             return;
         }
         customPotionEffects.add(effect);
-        mcc$color = legacyconnector.v1_12_2.net.minecraft.potion.PotionUtils.getPotionColorFromEffectList(legacyconnector.v1_12_2.net.minecraft.potion.PotionUtils.mergeEffects(potion, customPotionEffects));
+        dataManager.set(COLOR, legacyconnector.v1_12_2.net.minecraft.potion.PotionUtils.getPotionColorFromEffectList(legacyconnector.v1_12_2.net.minecraft.potion.PotionUtils.mergeEffects(potion, customPotionEffects)));
     }
 
     public int getColor() {
         var a = mcc$modernArrow();
-        return a != null ? a.getColor() : mcc$color;
+        return a != null ? a.getColor() : dataManager.get(COLOR);
     }
 
     /** The colour a tipped arrow item shows (its custom colour, else its effects' mix). */
@@ -133,12 +178,12 @@ public class EntityTippedArrow extends EntityArrow {
 
     private void refreshColor() {
         fixedColor = false;
-        mcc$color = legacyconnector.v1_12_2.net.minecraft.potion.PotionUtils.getPotionColorFromEffectList(legacyconnector.v1_12_2.net.minecraft.potion.PotionUtils.mergeEffects(potion, customPotionEffects));
+        dataManager.set(COLOR, legacyconnector.v1_12_2.net.minecraft.potion.PotionUtils.getPotionColorFromEffectList(legacyconnector.v1_12_2.net.minecraft.potion.PotionUtils.mergeEffects(potion, customPotionEffects)));
     }
 
     private void setFixedColor(int color) {
         fixedColor = true;
-        mcc$color = color;
+        dataManager.set(COLOR, color);
     }
 
     /** What the arrow in the game or an arrow item carries. */
@@ -165,7 +210,7 @@ public class EntityTippedArrow extends EntityArrow {
         }
         modern.set(net.minecraft.core.component.DataComponents.POTION_CONTENTS, new net.minecraft.world.item.alchemy.PotionContents(
                 potion == null || potion == legacyconnector.v1_12_2.net.minecraft.init.PotionTypes.EMPTY ? java.util.Optional.empty() : java.util.Optional.ofNullable(potion.mcc$modern()),
-                fixedColor ? java.util.Optional.of(mcc$color) : java.util.Optional.empty(), effects));
+                fixedColor ? java.util.Optional.of(dataManager.get(COLOR)) : java.util.Optional.empty(), effects));
         return modern;
     }
 }

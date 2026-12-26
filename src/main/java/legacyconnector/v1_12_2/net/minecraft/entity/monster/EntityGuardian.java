@@ -263,11 +263,12 @@ public class EntityGuardian extends EntityMob {
 
         if (!moving || !water) return;
         var look = getLook(0.0F);
-        float width = mcc$get$width(this), height = mcc$get$height(this);
+        float wide = mcc$get$width(this);
+        float tall = mcc$get$height(this);
         for (int i = 0; i < 2; i++) {
             mcc$world().spawnParticle(legacyconnector.v1_12_2.net.minecraft.util.EnumParticleTypes.WATER_BUBBLE,
-                    mcc$x() + (rand.nextDouble() - 0.5D) * width - look.x * 1.5D, mcc$y() + rand.nextDouble() * height - look.y * 1.5D,
-                    mcc$z() + (rand.nextDouble() - 0.5D) * width - look.z * 1.5D, 0.0D, 0.0D, 0.0D);
+                    mcc$x() + (rand.nextDouble() - 0.5D) * wide - look.x * 1.5D, mcc$y() + rand.nextDouble() * tall - look.y * 1.5D,
+                    mcc$z() + (rand.nextDouble() - 0.5D) * wide - look.z * 1.5D, 0.0D, 0.0D, 0.0D);
         }
     }
 
@@ -330,5 +331,59 @@ public class EntityGuardian extends EntityMob {
     @Override
     public float getEyeHeight() {
         return mcc$hosted() ? mcc$get$height(this) * 0.5F : super.getEyeHeight();
+    }
+
+    @Override
+    public int getTalkInterval() {
+        return 160;
+    }
+
+    @Override
+    protected boolean canTriggerWalking() {
+        return false;
+    }
+
+    @Override
+    public int getVerticalFaceSpeed() {
+        return 180;
+    }
+
+    /** It likes water. */
+    @Override
+    public float getBlockPathWeight(legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos pos) {
+        World world = mcc$get$world(this);
+        return mcc$hosted() && world.getBlockState(pos).getMaterial() == legacyconnector.v1_12_2.net.minecraft.block.material.Material.WATER
+                ? 10.0F + world.getLightBrightness(pos) - 0.5F : super.getBlockPathWeight(pos);
+    }
+
+    /** It spawns in the light too. */
+    @Override
+    protected boolean isValidLightLevel() {
+        return true;
+    }
+
+    @Override
+    public boolean isNotColliding() {
+        if (!mcc$hosted()) return super.isNotColliding();
+        World world = mcc$get$world(this);
+        return world.checkNoEntityCollision(getEntityBoundingBox(), this) && world.getCollisionBoxes(this, getEntityBoundingBox()).isEmpty();
+    }
+
+    /** Under the open sky one in twenty. */
+    @Override
+    public boolean getCanSpawnHere() {
+        if (!mcc$hosted()) return super.getCanSpawnHere();
+        return (rand.nextInt(20) == 0 || !mcc$get$world(this).canBlockSeeSky(new legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos(this))) && super.getCanSpawnHere();
+    }
+
+    /** At rest its spikes hurt who hits it by hand; hit, it soon swims off. */
+    @Override
+    public boolean attackEntityFrom(DamageSource source, float amount) {
+        if (mcc$hosted()) {
+            if (!isMoving() && !source.isMagicDamage() && source.getImmediateSource() instanceof legacyconnector.v1_12_2.net.minecraft.entity.EntityLivingBase by
+                    && !source.isExplosion()) by.attackEntityFrom(DamageSource.causeThornsDamage(this), 2.0F);
+            if (wander != null) wander.makeUpdate();
+        }
+        return super.attackEntityFrom(source, amount);
     }
 }

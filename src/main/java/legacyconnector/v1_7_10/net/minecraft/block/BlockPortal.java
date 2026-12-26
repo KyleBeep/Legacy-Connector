@@ -160,4 +160,14 @@ public class BlockPortal extends legacyconnector.v1_7_10.net.minecraft.block.Blo
     public legacyconnector.v1_7_10.net.minecraft.item.Item getItem(legacyconnector.v1_7_10.net.minecraft.world.World world, int x, int y, int z) {
         return mcc$vanilla != null ? super.getItem(world, x, y, z) : null;
     }
+
+    /**
+     * 1.7.10 looked for a whole frame filled with fire and the nether portal's own block, which a mod's portal is not: one that leaves this method to the
+     * game goes out at the next change beside it, unless its metadata names no direction the game knows. (Up to 1.6.4 the game counted the block itself.)
+     */
+    @Override
+    public void onNeighborBlockChange(legacyconnector.v1_7_10.net.minecraft.world.World world, int x, int y, int z, Block block) {
+        if (mcc$vanilla != null || legacyconnector.v1_6_4.net.minecraft.util.Ids.idEraClass(getClass())) super.onNeighborBlockChange(world, x, y, z, block);
+        else if (func_149999_b(world.getBlockMetadata(x, y, z)) != 3) world.setBlock(x, y, z, legacyconnector.v1_7_10.net.minecraft.init.Blocks.air);
+    }
 }
