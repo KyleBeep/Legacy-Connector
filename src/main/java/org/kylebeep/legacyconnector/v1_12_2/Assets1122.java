@@ -1308,6 +1308,39 @@ public final class Assets1122 implements GeneratedPack.Contributor {
         }
     }
 
+    /**
+     * An item drawn from a variant with submodels, or with a turn about x or y (AE2's wireless access point: the block's default state): Forge baked
+     * the item from the whole variant ({@code ModelLoader.WeightedRandomModel}: {@code Variant.process} adds the submodels, {@code getState} turns), so
+     * the item is every part of it, turned, in the poses of the variant's own model. Null for a variant that is its model alone.
+     */
+    private static JsonObject turnedItemModel(Acc acc, JsonObject alt, ResourceLocation id, String variant, Map<String, Supplier<byte[]>> out) {
+        boolean parts = !acc.subs.isEmpty() || alt.has(ALT_SUBS) && !alt.getAsJsonArray(ALT_SUBS).isEmpty();
+        if (!parts && rotationOf(alt) == null) return null;
+        Acc one = new Acc(); // an item shows the first of several alternatives
+        one.alts.add(alt);
+        one.subs = acc.subs;
+        Res res = finish(one, id, "item_" + variant, null, out);
+        if (res.fallback != null || res.model == null) return null;
+        List<JsonElement> pieces = new ArrayList<>();
+        pieces.add(res.model.isJsonArray() ? res.model.getAsJsonArray().get(0) : res.model);
+        pieces.addAll(res.parts);
+        JsonObject children = new JsonObject();
+        for (JsonElement piece : pieces) children.add("part" + children.size(), rotated(piece.getAsJsonObject()));
+        JsonObject model = new JsonObject();
+        model.add("parent", pieces.get(0).getAsJsonObject().get("model")); // the particle texture and the poses
+        model.addProperty("transform", "identity");
+        model.addProperty("loader", "neoforge:composite");
+        model.add("children", children);
+        applyItemTransform(model, alt, out);
+        return model;
+    }
+
+    /** Whether a legacy block model location is one of a vanilla {@code multipart} file, whose model has no quads without a block state. */
+    public static boolean isMultipart(legacyconnector.v1_12_2.net.minecraft.client.renderer.block.model.ModelResourceLocation location) {
+        JsonObject file = readOriginal(ResourceLocation.fromNamespaceAndPath(Ids.namespace(location.getNamespace()), Ids.normalizePath(location.getPath())));
+        return file != null && file.has("multipart");
+    }
+
     private static JsonObject blockstateItemModel(legacyconnector.v1_12_2.net.minecraft.client.renderer.block.model.ModelResourceLocation mrl,
             Map<String, Supplier<byte[]>> out, JsonObject source, boolean ignoreItemFile) {
         String ns = Ids.namespace(mrl.getNamespace());
@@ -1401,6 +1434,8 @@ public final class Assets1122 implements GeneratedPack.Contributor {
             // a model with no file comes from the mod's own model loader (The Betweenlands' "internal/" models): without textures of its own the variant
             // has nothing to draw here, and naming the file anyway drew the missing model over the loader's (#316)
             if (!ownTextures && !mNs.equals("minecraft") && !modelPresent(parent, out)) return null;
+            JsonObject whole = turnedItemModel(acc, alt, ResourceLocation.fromNamespaceAndPath(ns, path), variant, out);
+            if (whole != null) return whole;
         }
         JsonObject model = new JsonObject();
         model.addProperty("parent", parent);
@@ -3454,6 +3489,11 @@ public final class Assets1122 implements GeneratedPack.Contributor {
                 // a bare parent is looked up in the model's own namespace first (item/generated and the like are vanilla's)
                 if (pc < 0 && !modelExists(ns, ppath)) pns = "minecraft";
                 queue.add(pns + ":" + ppath);
+            }
+            if (json.has("children") && json.get("children").isJsonObject()) { // an item of several parts (turnedItemModel)
+                for (var child : json.getAsJsonObject("children").entrySet()) {
+                    if (child.getValue() instanceof JsonObject c && c.has("model") && c.get("model").isJsonPrimitive()) queue.add(c.get("model").getAsString());
+                }
             }
             if (json.has("overrides") && json.get("overrides").isJsonArray()) {
                 for (JsonElement o : json.getAsJsonArray("overrides")) {

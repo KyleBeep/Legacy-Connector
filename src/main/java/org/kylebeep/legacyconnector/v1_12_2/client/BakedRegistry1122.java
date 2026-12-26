@@ -87,7 +87,7 @@ public final class BakedRegistry1122 extends legacyconnector.v1_12_2.net.minecra
                         && model.getOverrides() != net.minecraft.client.renderer.block.model.ItemOverrides.EMPTY) {
                     return Models1122.legacyListing(model, jsonOverrides(name));
                 }
-                return Models1122.legacy(model);
+                return Models1122.legacyVariant(name, modern, model);
             }
         }
         return null;
@@ -132,6 +132,7 @@ public final class BakedRegistry1122 extends legacyconnector.v1_12_2.net.minecra
         }
         for (var location : Models1122.modernLocations(key)) {
             if (beyondMeta && !"inventory".equals(location.getVariant())) continue;
+            if (Models1122.isVariantView(value) && "inventory".equals(location.getVariant())) continue; // put back unchanged: the item keeps its own model
             models.put(location, modern);
             replaced++;
         }
