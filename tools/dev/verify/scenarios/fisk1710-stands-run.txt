@@ -1,0 +1,72 @@
+# #151: twenty of the display stands of Fisk's Superheroes in view, each with another suit, cost a fifth of the reporter's frame: one buffer upload for every change
+# of the texture. Everything one renderer draws goes up at once now (DrawRun, perf.drawRuns), drawn in the same order: the picture must be the same to the pixel.
+# The world stands still (tick freeze), so "off again" against "off" shows what changes by itself. The frame rates and profiles are for reading, not a pass mark:
+# a machine without a graphics card spends most of the frame filling pixels.
+failures: all
+mods: 1.7.10 FiskHeroes-1.7.10-2.4.0
+wait 60
+cmd /gamemode creative
+cmd /time set noon
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /gamerule doMobSpawning false
+cmd /tp @s 5005.0 151 5000.5 0 5
+expect within 60 ^chunk true$ :: (function(){return 'chunk '+mc.level.getChunkSource().hasChunk(312,312);})()
+cmd /fill 4996 149 4996 5014 149 5010 minecraft:stone
+cmd /fill 4998 152 5006 5012 152 5006 minecraft:glass
+cmd /tp @s 5005.0 151 4999.5 0 -2
+wait 40
+expect ^placed 20 suits 20$ :: (function(){try{return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var P=server.getPlayerList().getPlayers().get(0),p=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge').wrap(P),W=p.getEntityWorld();var cl=Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').class.getClassLoader(),Str=Java.type('java.lang.String');var H=cl.loadClass('com.fiskmods.heroes.common.hero.Hero'),IA=cl.loadClass('com.fiskmods.heroes.common.hero.ItemHeroArmor'),It=cl.loadClass('legacyconnector.v1_7_10.net.minecraft.item.Item');var by=H.getMethod('getHeroFromName',Str.class),create=IA.getMethod('create',It,H,Java.type('boolean').class);var R=Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK,BB=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.BlockBridge'),it=R.iterator(),b=null;while(it.hasNext()&&b==null){var m=it.next(),k=''+R.getKey(m);if(k.indexOf('fiskheroes:')==0&&k.indexOf('display_stand')>0){var l=BB.legacyBlock(m.defaultBlockState());if(l!=null&&l.getBaseHalf()==l)b=l;}}if(b==null)return 'no stand';var names='agent_liberty ant_man arrow atom batman_dceu black_lightning black_panther captain_america captain_cold deathstroke_dceu doctor_octopus falcon firestorm iron_man martian_manhunter reverse_flash spider_man the_flash savitar the_monitor'.split(' '),n=0,suits=0,bad='';for(var i=0;i<20;i++){var x=5000+(i%10),y=150+3*Math.floor(i/10),z=5006;W.setBlock(x,y,z,b,0,3);b.onBlockPlacedBy(W,x,y,z,p,p.getHeldItem());var t=W.getTileEntity(x,y,z);if(t==null)continue;n++;var h=by.invoke(null,'fiskheroes:'+names[i]);if(h==null){bad+=' '+names[i];continue;}for(var s=0;s<4;s++){var a=h.getItem(s);if(a!=null)t.setInventorySlotContents(s,create.invoke(null,a,h,false));}t.markDirty();W.markBlockForUpdate(x,y,z);suits++;}return 'placed '+n+' suits '+suits+bad;}catch(e){return 'err '+e;}}})).get();}catch(e){return 'err '+e;}})()
+wait 100
+expect ^ready$ :: (function(){var r='none';mc.executeBlocking(function(){try{mc.options.hideGui=true;mc.options.framerateLimit().set(260);mc.options.enableVsync().set(false);r='ready';}catch(e){r='err '+e;}});return r;})()
+cmd /tick freeze
+wait 40
+expect ^runs false$ :: (function(){var r='none';mc.executeBlocking(function(){try{Java.type('org.kylebeep.legacyconnector.v1_7_10.client.DrawRun').on=false;r='runs false';}catch(e){r='err '+e;}});return r;})()
+wait 20
+expect ^kept :: (function(){var r='none';mc.executeBlocking(function(){try{var S=Java.type('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget());Java.type('java.lang.System').getProperties().put('lctest.off',S);r='kept '+S.getWidth()+'x'+S.getHeight();}catch(e){r='err '+e;}});return r;})()
+shot stands-single
+expect ^runs true$ :: (function(){var r='none';mc.executeBlocking(function(){try{Java.type('org.kylebeep.legacyconnector.v1_7_10.client.DrawRun').on=true;r='runs true';}catch(e){r='err '+e;}});return r;})()
+wait 20
+expect ^kept :: (function(){var r='none';mc.executeBlocking(function(){try{var S=Java.type('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget());Java.type('java.lang.System').getProperties().put('lctest.on',S);r='kept '+S.getWidth()+'x'+S.getHeight();}catch(e){r='err '+e;}});return r;})()
+shot stands-runs
+expect ^runs [1-9][0-9]* parts [1-9][0-9]+$ :: (function(){var r='none';mc.executeBlocking(function(){try{var D=Java.type('org.kylebeep.legacyconnector.v1_7_10.client.DrawRun');r='runs '+D.runs+' parts '+D.parts;}catch(e){r='err '+e;}});return r;})()
+expect ^runs false$ :: (function(){var r='none';mc.executeBlocking(function(){try{Java.type('org.kylebeep.legacyconnector.v1_7_10.client.DrawRun').on=false;r='runs false';}catch(e){r='err '+e;}});return r;})()
+wait 20
+expect ^kept :: (function(){var r='none';mc.executeBlocking(function(){try{var S=Java.type('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget());Java.type('java.lang.System').getProperties().put('lctest.again',S);r='kept '+S.getWidth()+'x'+S.getHeight();}catch(e){r='err '+e;}});return r;})()
+expect ^still differ 0 of :: (function(){var r='none';mc.executeBlocking(function(){try{var P=Java.type('java.lang.System').getProperties(),A=P.get('lctest.off').getPixelsRGBA(),B=P.get('lctest.again').getPixelsRGBA(),n=0,m=0;for(var i=0;i<A.length;i++)if(A[i]!=B[i]){n++;for(var k=0;k<24;k+=8)m=Math.max(m,Math.abs((A[i]>>k&255)-(B[i]>>k&255)));}r='still differ '+n+' of '+A.length+' most '+m;}catch(e){r='err '+e;}});return r;})()
+expect ^picture differ 0 of :: (function(){var r='none';mc.executeBlocking(function(){try{var P=Java.type('java.lang.System').getProperties(),A=P.get('lctest.off').getPixelsRGBA(),B=P.get('lctest.on').getPixelsRGBA(),n=0,m=0;for(var i=0;i<A.length;i++)if(A[i]!=B[i]){n++;for(var k=0;k<24;k+=8)m=Math.max(m,Math.abs((A[i]>>k&255)-(B[i]>>k&255)));}r='picture differ '+n+' of '+A.length+' most '+m;}catch(e){r='err '+e;}});return r;})()
+expect ^runs false$ :: (function(){var r='none';mc.executeBlocking(function(){try{Java.type('org.kylebeep.legacyconnector.v1_7_10.client.DrawRun').on=false;r='runs false';}catch(e){r='err '+e;}});return r;})()
+wait 40
+expect ^profiling$ :: Java.type('org.kylebeep.legacyconnector.v1_7_10.client.FrameProfile').start(java.lang.Thread.getAllStackTraces().keySet().stream().filter(function(t){return t.getName()=='Render thread';}).findFirst().get(),5000,5)
+wait 120
+expect ^single0 fps :: 'single0 fps '+mc.getFps()+' '+Java.type('org.kylebeep.legacyconnector.v1_7_10.client.FrameProfile').top(false,'RenderType|DrawRun|LegacyBlockEntityRenderer|RenderDisplayStand|BufferUploader|VertexBuffer|swapBuffers|flipFrame',30)
+expect ^runs true$ :: (function(){var r='none';mc.executeBlocking(function(){try{Java.type('org.kylebeep.legacyconnector.v1_7_10.client.DrawRun').on=true;r='runs true';}catch(e){r='err '+e;}});return r;})()
+wait 40
+expect ^profiling$ :: Java.type('org.kylebeep.legacyconnector.v1_7_10.client.FrameProfile').start(java.lang.Thread.getAllStackTraces().keySet().stream().filter(function(t){return t.getName()=='Render thread';}).findFirst().get(),5000,5)
+wait 120
+expect ^run0 fps :: 'run0 fps '+mc.getFps()+' '+Java.type('org.kylebeep.legacyconnector.v1_7_10.client.FrameProfile').top(false,'RenderType|DrawRun|LegacyBlockEntityRenderer|RenderDisplayStand|BufferUploader|VertexBuffer|swapBuffers|flipFrame',30)
+expect ^runs false$ :: (function(){var r='none';mc.executeBlocking(function(){try{Java.type('org.kylebeep.legacyconnector.v1_7_10.client.DrawRun').on=false;r='runs false';}catch(e){r='err '+e;}});return r;})()
+wait 40
+expect ^profiling$ :: Java.type('org.kylebeep.legacyconnector.v1_7_10.client.FrameProfile').start(java.lang.Thread.getAllStackTraces().keySet().stream().filter(function(t){return t.getName()=='Render thread';}).findFirst().get(),5000,5)
+wait 120
+expect ^single1 fps :: 'single1 fps '+mc.getFps()+' '+Java.type('org.kylebeep.legacyconnector.v1_7_10.client.FrameProfile').top(false,'RenderType|DrawRun|LegacyBlockEntityRenderer|RenderDisplayStand|BufferUploader|VertexBuffer|swapBuffers|flipFrame',30)
+expect ^runs true$ :: (function(){var r='none';mc.executeBlocking(function(){try{Java.type('org.kylebeep.legacyconnector.v1_7_10.client.DrawRun').on=true;r='runs true';}catch(e){r='err '+e;}});return r;})()
+wait 40
+expect ^profiling$ :: Java.type('org.kylebeep.legacyconnector.v1_7_10.client.FrameProfile').start(java.lang.Thread.getAllStackTraces().keySet().stream().filter(function(t){return t.getName()=='Render thread';}).findFirst().get(),5000,5)
+wait 120
+expect ^run1 fps :: 'run1 fps '+mc.getFps()+' '+Java.type('org.kylebeep.legacyconnector.v1_7_10.client.FrameProfile').top(false,'RenderType|DrawRun|LegacyBlockEntityRenderer|RenderDisplayStand|BufferUploader|VertexBuffer|swapBuffers|flipFrame',30)
+expect ^runs false$ :: (function(){var r='none';mc.executeBlocking(function(){try{Java.type('org.kylebeep.legacyconnector.v1_7_10.client.DrawRun').on=false;r='runs false';}catch(e){r='err '+e;}});return r;})()
+wait 40
+expect ^profiling$ :: Java.type('org.kylebeep.legacyconnector.v1_7_10.client.FrameProfile').start(java.lang.Thread.getAllStackTraces().keySet().stream().filter(function(t){return t.getName()=='Render thread';}).findFirst().get(),5000,5)
+wait 120
+expect ^single2 fps :: 'single2 fps '+mc.getFps()+' '+Java.type('org.kylebeep.legacyconnector.v1_7_10.client.FrameProfile').top(false,'RenderType|DrawRun|LegacyBlockEntityRenderer|RenderDisplayStand|BufferUploader|VertexBuffer|swapBuffers|flipFrame',30)
+expect ^runs true$ :: (function(){var r='none';mc.executeBlocking(function(){try{Java.type('org.kylebeep.legacyconnector.v1_7_10.client.DrawRun').on=true;r='runs true';}catch(e){r='err '+e;}});return r;})()
+wait 40
+expect ^profiling$ :: Java.type('org.kylebeep.legacyconnector.v1_7_10.client.FrameProfile').start(java.lang.Thread.getAllStackTraces().keySet().stream().filter(function(t){return t.getName()=='Render thread';}).findFirst().get(),5000,5)
+wait 120
+expect ^run2 fps :: 'run2 fps '+mc.getFps()+' '+Java.type('org.kylebeep.legacyconnector.v1_7_10.client.FrameProfile').top(false,'RenderType|DrawRun|LegacyBlockEntityRenderer|RenderDisplayStand|BufferUploader|VertexBuffer|swapBuffers|flipFrame',30)
+cmd /tick unfreeze
+cmd /tp @s 4996.5 151 5001.5 -50 0
+wait 40
+shot stands-side
+expect ^shown$ :: (function(){var r='none';mc.executeBlocking(function(){try{mc.options.hideGui=false;r='shown';}catch(e){r='err '+e;}});return r;})()
