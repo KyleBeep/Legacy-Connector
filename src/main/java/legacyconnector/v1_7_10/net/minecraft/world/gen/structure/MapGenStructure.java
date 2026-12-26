@@ -60,7 +60,7 @@ public abstract class MapGenStructure extends MapGenBase {
     }
 
     @Override
-    public void generate(legacyconnector.v1_7_10.net.minecraft.world.chunk.IChunkProvider provider, World world, int chunkX, int chunkZ, Block[] blocks) {
+    public synchronized void generate(legacyconnector.v1_7_10.net.minecraft.world.chunk.IChunkProvider provider, World world, int chunkX, int chunkZ, Block[] blocks) {
         if (org.kylebeep.legacyconnector.v1_7_10.bridge.MapGenStructures1710.modern(this, world, false)) return;
         super.generate(provider, world, chunkX, chunkZ, blocks);
     }
@@ -86,7 +86,13 @@ public abstract class MapGenStructure extends MapGenBase {
     }
 
     public boolean hasStructureAt(int x, int y, int z) {
+        mcc$loadKnown();
         return this.func_143028_c(x, y, z) != null;
+    }
+
+    /** The saved starts, once the generator knows its world (without one they would be looked for nowhere, for good). */
+    private void mcc$loadKnown() {
+        if (this.worldObj != null) func_143027_a(this.worldObj);
     }
 
     protected StructureStart func_143028_c(int x, int y, int z) {
@@ -102,6 +108,7 @@ public abstract class MapGenStructure extends MapGenBase {
     }
 
     public boolean func_142038_b(int x, int y, int z) {
+        mcc$loadKnown();
         for (Object o : this.structureMap.values()) {
             StructureStart start = (StructureStart) o;
             if (start != null && start.isSizeableStructure() && start.getBoundingBox().intersectsWith(x, z, x, z)) return true;
@@ -109,7 +116,7 @@ public abstract class MapGenStructure extends MapGenBase {
         return false;
     }
 
-    public ChunkPosition getNearestInstance(World world, int x, int y, int z) {
+    public synchronized ChunkPosition getNearestInstance(World world, int x, int y, int z) {
         this.worldObj = world;
         this.rand.setSeed(world.getSeed());
         long l = this.rand.nextLong();
