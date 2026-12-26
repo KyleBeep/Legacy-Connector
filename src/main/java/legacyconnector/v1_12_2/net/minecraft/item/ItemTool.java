@@ -18,6 +18,8 @@ public class ItemTool extends Item {
     protected float attackDamage;
     protected float attackSpeed;
     protected final ToolMaterial toolMaterial;
+    /** Forge: the class of a pickaxe, axe or shovel, whatever else the mod sets with {@link #setHarvestLevel}. */
+    private final String toolClass;
 
     protected ItemTool(ToolMaterial material, Set<Block> effectiveBlocks) {
         this(0.0F, 0.0F, material, effectiveBlocks);
@@ -31,8 +33,7 @@ public class ItemTool extends Item {
         this.efficiency = material.getEfficiency();
         this.attackDamage = attackDamage + material.getAttackDamage();
         this.attackSpeed = attackSpeed;
-        String toolClass = this instanceof ItemPickaxe ? "pickaxe" : this instanceof ItemAxe ? "axe" : this instanceof ItemSpade ? "shovel" : null;
-        if (toolClass != null && material != null) setHarvestLevel(toolClass, material.getHarvestLevel());
+        toolClass = this instanceof ItemPickaxe ? "pickaxe" : this instanceof ItemAxe ? "axe" : this instanceof ItemSpade ? "shovel" : null;
         // 1.12 put it in this tab unless the mod chose another
         setCreativeTab(legacyconnector.v1_12_2.net.minecraft.creativetab.CreativeTabs.TOOLS);
     }
@@ -48,6 +49,17 @@ public class ItemTool extends Item {
         } catch (RuntimeException | LinkageError e) {
             return 1.0F;
         }
+    }
+
+    @Override
+    public int getHarvestLevel(ItemStack stack, String toolClass, legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer player, IBlockState blockState) {
+        int level = super.getHarvestLevel(stack, toolClass, player, blockState); // what the mod set with setHarvestLevel comes first
+        return level == -1 && toolClass != null && toolClass.equals(this.toolClass) ? toolMaterial.getHarvestLevel() : level;
+    }
+
+    @Override
+    public java.util.Set<String> getToolClasses(ItemStack stack) {
+        return toolClass != null ? java.util.Set.of(toolClass) : super.getToolClasses(stack);
     }
 
     /** The modern block tag of the blocks a Forge tool class mines, or null for other classes. */
