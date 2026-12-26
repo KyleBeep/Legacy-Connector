@@ -207,7 +207,8 @@ public final class LegacyConnector {
     public LegacyConnector(IEventBus modBus, ModContainer container) {
         // legacy ModLauncher services (1.20.1 service jars): on a client they ran before the options were read (ClientLegacyServicesMixin)
         org.kylebeep.legacyconnector.v1_20_1.LegacyServices1201.runEarly();
-        BETA_ENTITIES.register(modBus);
+        // hosts for the entities of Beta mods: there with a Beta mod only, like the hosts of 1.7.10 and 1.12.2 (LegacyHosts, Hosts1122)
+        if (!org.kylebeep.legacyconnector.core.LegacyMods.presentIdsOnDisk("b1.7.3").isEmpty()) BETA_ENTITIES.register(modBus);
         // what the mixin plugin found during class transforms (it must not load the report classes there)
         org.kylebeep.legacyconnector.mixinplugin.LegacyMixinPlugin.recordDroppedInjections();
         modBus.addListener(net.neoforged.fml.event.lifecycle.FMLLoadCompleteEvent.class,
