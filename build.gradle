@@ -8,6 +8,9 @@ plugins {
     id 'net.neoforged.moddev' version '2.0.148'
 }
 
+// tools/dev/check_older_host.py: the game classes of another NeoForge build (-Pneo_version) go to a build folder of their own and leave build/ alone
+if (project.hasProperty('hostBuildDir')) layout.buildDirectory = file(project.property('hostBuildDir'))
+
 // The main source set's classes are the widened copy of javac's output (task widenShimClasses, defined with compileJava below), set
 // before anything reads them. javac's own output stays unwidened, so compiles are incremental.
 def widenedClasses = layout.buildDirectory.dir('classes/java/widened')
@@ -1108,6 +1111,24 @@ tasks.register('linkAuditPlatform') {
         f.parentFile.mkdirs()
         f.text = entries.join(System.lineSeparator()) + System.lineSeparator()
         println "LinkAudit platform: ${entries.size()} entries in ${f}"
+    }
+}
+
+// Class path list of an installation of another NeoForge build, without the layer (called by tools/dev/check_older_host.py):
+// ./gradlew -Pneo_version=<version> -PhostBuildDir=<dir> hostPlatform writes <dir>/host-platform.txt
+tasks.register('hostPlatform') {
+    dependsOn tasks.named('createMinecraftArtifacts')
+    def out = layout.buildDirectory.file('host-platform.txt')
+    outputs.file out
+    outputs.upToDateWhen { false }
+    doLast {
+        if (!project.hasProperty('hostBuildDir')) throw new GradleException('hostPlatform needs -PhostBuildDir=<dir>: it would replace the game classes in build/')
+        def entries = new LinkedHashSet<String>()
+        fileTree(dir: layout.buildDirectory.dir('moddev/artifacts'), include: "neoforge-${neo_version}*.jar", exclude: ['*-sources.jar', '*-client-extra-*.jar']).files.sort().each { entries << it.absolutePath }
+        sourceSets.main.runtimeClasspath.files.findAll { it.name.endsWith('.jar') }.sort().each { entries << it.absolutePath }
+        def f = out.get().asFile
+        f.parentFile.mkdirs()
+        f.text = entries.join(System.lineSeparator()) + System.lineSeparator()
     }
 }
 
