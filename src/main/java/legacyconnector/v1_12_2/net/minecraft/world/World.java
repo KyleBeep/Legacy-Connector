@@ -2407,6 +2407,10 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
             }
             return;
         }
+        if (org.kylebeep.legacyconnector.v1_12_2.bridge.LegacyMovingPiston1122.put(this, p, tileEntity)) {
+            mcc$tileListKey = Long.MIN_VALUE;
+            return;
+        }
         var be = acc().getBlockEntity(p);
         if (be instanceof org.kylebeep.legacyconnector.v1_12_2.adapter.Legacy1122BlockEntity host) {
             tileEntity.setPos(pos);
