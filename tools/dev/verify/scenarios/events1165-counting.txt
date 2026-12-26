@@ -13,7 +13,7 @@ cmd /gamemode survival @s
 cmd /clear @s
 wait 10
 slot 0
-js lcT=Java.type; lcSY=lcT("java.lang.System"); lcClear=function(){lcSY.clearProperty("lcev");lcSY.clearProperty("lcexp");lcSY.clearProperty("lcallow");["lcspeed","lcharvest","lccancel","lcfuel"].forEach(function(k){lcSY.clearProperty(k);});return 1;}; lcOn=function(f){var o="";server.executeBlocking(function(){try{o=String(f(server.getPlayerList().getPlayers().get(0)));}catch(x){o="failed "+x;}});return o;}; lcPick=function(re){var p=new RegExp(re),m={};String(lcSY.getProperty("lcev","")).split(";").forEach(function(s){if(s&&p.test(s))m[s]=(m[s]||0)+1;});return "EV "+Object.keys(m).sort().map(function(k){return k+"="+m[k];}).join(" ");}; "ready"
+js lcT=Java.type; lcSY=lcT("java.lang.System"); lcClear=function(){lcSY.clearProperty("lcev");lcSY.clearProperty("lcexp");lcSY.clearProperty("lcallow");["lcspeed","lcharvest","lccancel","lcfuel","lchide"].forEach(function(k){lcSY.clearProperty(k);});return 1;}; lcOn=function(f){var o="";server.executeBlocking(function(){try{o=String(f(server.getPlayerList().getPlayers().get(0)));}catch(x){o="failed "+x;}});return o;}; lcPick=function(re){var p=new RegExp(re),m={};String(lcSY.getProperty("lcev","")).split(";").forEach(function(s){if(s&&p.test(s))m[s]=(m[s]||0)+1;});return "EV "+Object.keys(m).sort().map(function(k){return k+"="+m[k];}).join(" ");}; "ready"
 # tick events: each phase of each kind, on the sides Forge 1.16.5 posted them
 js lcSY.clearProperty("lcev"); 1
 wait 30
@@ -221,3 +221,33 @@ js lcSY.setProperty("lcfuel","1234"); 1
 expect ^burn 1234$ :: lcOn(function(p){return "burn "+new (lcT("net.minecraft.world.item.ItemStack"))(lcT("net.minecraft.world.item.Items").STICK).getBurnTime(lcT("net.minecraft.world.item.crafting.RecipeType").SMELTING);})
 js lcClear()
 expect ^main$ :: String(lcSY.getProperty("lcloot"))
+# client events: keys, mouse buttons, screens (a closing screen has its event up to 1.18.2)
+cmd /tp @s 0.5 150 -1.5 0 0
+wait 20
+js lcSY.clearProperty("lcev"); 1
+holdkey key.jump 3
+wait 30
+expect ^EV C:Key\.0=1 C:Key\.1=1$ :: lcPick("Key")
+js lcSY.clearProperty("lcev"); 1
+button 2 2
+wait 30
+expect ^EV C:Mouse\.0=1 C:Mouse\.1=1$ :: lcPick("Mouse")
+js lcSY.clearProperty("lcev"); 1
+inv
+wait 10
+close
+wait 30
+expect ^EV C:Draw=1 C:Init=1 C:Open\.none=1 C:Open\.screen=1$ :: lcPick("Open|Init|Draw")
+# the HUD elements a subscriber is asked about, then the experience element cancelled: its bar and its number are gone
+cmd /xp set @s 27 levels
+cmd /xp set @s 5 points
+wait 30
+js lcSY.clearProperty("lcev"); 1
+wait 20
+js lcPick("^C:Hud")
+js lcPick("Stage|WorldLast")
+shot events1165-counting-hud
+js lcSY.setProperty("lchide","EXPERIENCE"); 1
+wait 20
+shot events1165-counting-hud-no-experience
+js lcClear()
