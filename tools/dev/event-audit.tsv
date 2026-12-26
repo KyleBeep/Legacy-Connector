@@ -67,3 +67,6 @@ version	event	jars	how	original	ours	verdict
 1.14.4-1.20.1	LootTableLoadEvent	74	bytecode	server on data load; game tables name their pools main, pool1, pool2	the first of several pools was pool0	fixed; unit test
 1.13.2-1.18.2	GuiOpenEvent	41	source patches	also with no screen when one closes; cancel keeps it	NeoForge posts only for an opening screen	fixed
 1.19.2-1.20.1	RenderGuiOverlayEvent	48	code	every overlay every frame; the experience overlay had the level number	a cancelled experience overlay left the number	fixed
+1.14.4-1.20.1	InputEvent$Key/MouseButton	128	code	client, press and release	NeoForge's events	ok; counted in game 1.16.5 and 1.20.1
+1.14.4-1.20.1	ScreenEvent$Init/Render	79	code	client, per screen and per frame	NeoForge's events	ok; counted in game 1.16.5 and 1.20.1
+1.16.5-1.20.1	RenderWorldLastEvent/RenderLevelStageEvent	130	code	client, once per frame and stage	NeoForge's RenderLevelStageEvent	ok; counted in game 1.16.5 and 1.20.1
