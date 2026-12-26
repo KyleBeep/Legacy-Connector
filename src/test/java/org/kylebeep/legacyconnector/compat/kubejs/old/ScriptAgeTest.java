@@ -29,6 +29,13 @@ class ScriptAgeTest {
     }
 
     @Test
+    void aBlockStateIsNoItemWithComponents() {
+        assertEquals(Kind.OLD, judge("onEvent('x', event => {\n  event.set('minecraft:lever[face=floor,powered=true]')\n})"));
+        assertEquals(Kind.NEW, judge("ServerEvents.recipes(event => {\n  event.shapeless(\"minecraft:stick[custom_name='1']\", ['minecraft:dirt'])\n})"));
+        assertEquals(Kind.NEW, judge("ServerEvents.recipes(event => {\n  event.shapeless('minecraft:shears[damage=5]', ['minecraft:dirt'])\n})"));
+    }
+
+    @Test
     void whatEveryVersionUnderstandsIsNeutral() {
         assertEquals(Kind.NEUTRAL, judge("ServerEvents.recipes(event => {\n  event.shapeless('minecraft:stick', ['minecraft:dirt'])\n})"));
     }

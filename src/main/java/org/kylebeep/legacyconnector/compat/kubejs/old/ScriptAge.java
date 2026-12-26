@@ -66,7 +66,8 @@ public final class ScriptAge {
     private static final List<Sign> NEW_STRINGS = List.of(
             sign("^net\\.neoforged\\.", "a NeoForge class"),
             sign("^neoforge:", "a neoforge: id"),
-            sign("^(?:\\d+x\\s+)?[a-z0-9_.\\-]+:[a-z0-9_./\\-]+\\[[a-z0-9_:.\\-]+=", "an item with components"));
+            sign("^(?:\\d+x\\s+)?[a-z0-9_.\\-]+:[a-z0-9_./\\-]+\\[(?:[a-z0-9_.\\-]+:[a-z0-9_./\\-]+=|[a-z_]+=[^\\]]*[{\"'\\[(]"
+                    + "|(?:damage|max_damage|max_stack_size|custom_model_data|repair_cost|rarity|potion_contents)=)", "an item with components"));  // not a block state
 
     private ScriptAge() {
     }
