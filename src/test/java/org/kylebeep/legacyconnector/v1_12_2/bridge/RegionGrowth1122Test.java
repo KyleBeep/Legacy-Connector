@@ -84,8 +84,22 @@ class RegionGrowth1122Test {
         isSapling(AT, BlockPlanks.EnumType.BIRCH, 1);
     }
 
+    /** The soil is the modern game's dirt tag, which no data pack has bound here. */
     @Test
-    void anOakGrowsOnGrassAndNotOnStone() {
+    void anOakGrowsOnGrassAndNotOnStone() throws ReflectiveOperationException {
+        var bind = net.minecraft.core.Holder.Reference.class.getDeclaredMethod("bindTags", java.util.Collection.class);
+        bind.setAccessible(true);
+        var grass = net.minecraft.world.level.block.Blocks.GRASS_BLOCK.builtInRegistryHolder();
+        var before = grass.tags().toList();
+        bind.invoke(grass, java.util.List.of(net.minecraft.tags.BlockTags.DIRT));
+        try {
+            growOaks();
+        } finally {
+            bind.invoke(grass, before);
+        }
+    }
+
+    private void growOaks() {
         world.setBlockState(AT.down(), Blocks.GRASS.getDefaultState(), 2);
         world.setBlockState(AT, sapling(BlockPlanks.EnumType.OAK, 1), 2);
         sapling.grow(world, AT, world.getBlockState(AT), new Shows(1, 0));
