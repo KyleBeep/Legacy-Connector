@@ -1677,6 +1677,10 @@ public abstract class EntityLivingBase extends Entity {
         return isChild() ? (rand.nextFloat() - rand.nextFloat()) * 0.2F + 1.5F : (rand.nextFloat() - rand.nextFloat()) * 0.2F + 1.0F;
     }
 
+    public final void mcc$playHurtSound(DamageSource source) {
+        playHurtSound(source);
+    }
+
     protected void playHurtSound(DamageSource source) {
         var sound = getHurtSound(source);
         if (sound != null) playSound(sound, getSoundVolume(), getSoundPitch());
@@ -2127,11 +2131,20 @@ public abstract class EntityLivingBase extends Entity {
         var l = mcc$living();
         if (l == null || stack == null || stack.isEmpty()) return;
         var modern = org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.toModern(stack);
+        if (stack.getItem() instanceof legacyconnector.v1_12_2.net.minecraft.item.ItemArmor worn && worn.getArmorMaterial() != null
+                && worn.getArmorMaterial().getSoundEvent() != null) {
+            playSound(worn.getArmorMaterial().getSoundEvent(), 1.0F, 1.0F);
+            return;
+        }
         var equippable = modern.getItem() instanceof net.minecraft.world.item.ArmorItem armor ? armor.getEquipSound().value() : net.minecraft.sounds.SoundEvents.ARMOR_EQUIP_GENERIC.value();
         l.playSound(equippable, 1.0F, 1.0F);
     }
 
     /** Turns the body towards the movement direction, at most 75 degrees from the head; returns the walk animation direction. */
+    public final float mcc$turnBody(float yaw, float distance) {
+        return updateDistance(yaw, distance);
+    }
+
     protected float updateDistance(float yaw, float distance) {
         float body = mcc$get$renderYawOffset(this);
         float f = net.minecraft.util.Mth.wrapDegrees(yaw - body);

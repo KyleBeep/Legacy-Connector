@@ -78,6 +78,7 @@ public final class Client1710 {
         }
         WorldScreenshotTest.register();
         ScreenEvents1710.register();
+        org.kylebeep.legacyconnector.core.client.TooltipOnTop.register();
         RenderEvents1710.register();
         FirstPersonPose.register();
         LegacyKeyConflicts.register();
@@ -93,6 +94,14 @@ public final class Client1710 {
             DisplayLists.clearBaked(); // baked display lists hold atlas coordinates
             org.kylebeep.legacyconnector.v1_7_10.Assets1710.postStitched();
         });
+        // after the game's own listeners (the models are the new ones then): answers taken from the packs before are asked again
+        modBus.addListener((net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent e) -> e.registerReloadListener(
+                (net.minecraft.server.packs.resources.ResourceManagerReloadListener) manager -> {
+                    VanillaModelIcons.clear();
+                    ClasspathTextures.reloaded();
+                    LegacyParticleSheets.reloaded();
+                    BoundTextureSize.reloaded();
+                }));
         modBus.addListener(Client1710::onRegisterExtensions);
         modBus.addListener(Client1710::onRegisterItemColors);
         modBus.addListener(Client1710::onRegisterBlockColors);
@@ -125,6 +134,7 @@ public final class Client1710 {
     }
 
     private static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
+        org.kylebeep.legacyconnector.core.client.ReplacedSignRenderer.add(new SignRenderer1710());
         if (TileEntityBridge.type() != null) event.registerBlockEntityRenderer(TileEntityBridge.type(), ctx -> new LegacyBlockEntityRenderer());
         for (var type : org.kylebeep.legacyconnector.v1_7_10.entity.LegacyHosts.allTypes()) {
             @SuppressWarnings("unchecked")
@@ -205,13 +215,26 @@ public final class Client1710 {
     /** Legacy items tinted per render pass (spawn eggs, dyed items): layer N of the item model is pass N. */
     private static final java.util.Set<String> TINT_FAILED = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
+    /**
+     * A mod item of a vanilla class that colours its icon itself (a potion's liquid, a firework charge, an egg): it need not override
+     * {@code getColorFromItemStack} to be tinted (ChromatiCraft's crystal potions only answer {@code getColorFromDamage}, which the potion asks).
+     */
+    static boolean coloursItself(Item item) {
+        return item instanceof legacyconnector.v1_7_10.net.minecraft.item.ItemPotion
+                || item instanceof legacyconnector.v1_7_10.net.minecraft.item.ItemFireworkCharge
+                || item instanceof legacyconnector.v1_7_10.net.minecraft.item.ItemMonsterPlacer
+                || item instanceof legacyconnector.v1_7_10.net.minecraft.item.ItemColored
+                || item instanceof legacyconnector.v1_7_10.net.minecraft.item.ItemLeaves
+                || item instanceof legacyconnector.v1_7_10.net.minecraft.item.ItemLilyPad;
+    }
+
     private static void onRegisterItemColors(net.neoforged.neoforge.client.event.RegisterColorHandlersEvent.Item event) {
         for (Item item : ItemBridge.modItems()) {
             try {
                 boolean tintedBlock = item instanceof legacyconnector.v1_7_10.net.minecraft.item.ItemBlock ib && ib.mcc$block() != null
                         && org.kylebeep.legacyconnector.v1_7_10.Assets1710.tinted(ib.mcc$block());
                 boolean colouredArmour = item instanceof legacyconnector.v1_7_10.net.minecraft.item.ItemArmor armour && armour.mcc$coloured();
-                if (!tintedBlock && !colouredArmour && !org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyBlockAdapter.overrides(item, "getColorFromItemStack",
+                if (!tintedBlock && !colouredArmour && !coloursItself(item) && !org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyBlockAdapter.overrides(item, "getColorFromItemStack",
                         legacyconnector.v1_7_10.net.minecraft.item.ItemStack.class, int.class)) continue;
             } catch (RuntimeException | LinkageError e) {
                 continue;

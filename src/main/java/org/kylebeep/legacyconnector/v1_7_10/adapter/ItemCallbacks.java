@@ -161,7 +161,8 @@ public final class ItemCallbacks {
 
     static UseAnim useAnimation(Item legacy, net.minecraft.world.item.ItemStack stack) {
         ItemStack view = ItemStack.mcc$wrap(stack);
-        return view == null ? UseAnim.NONE : legacy.getItemUseAction(view).mcc$modern();
+        var action = view == null ? null : legacy.getItemUseAction(view);
+        return action == null ? UseAnim.NONE : action.mcc$modern(); // 1.7.10 only compared the answer: null posed nothing
     }
 
     static void releaseUsing(Item legacy, net.minecraft.world.item.ItemStack stack, Level level, LivingEntity entity, int timeLeft) {
@@ -425,8 +426,10 @@ public final class ItemCallbacks {
 
     static net.minecraft.world.item.ItemStack remainder(Item legacy, net.minecraft.world.item.ItemStack stack) {
         ItemStack view = ItemStack.mcc$wrap(stack);
+        if (view != null) view.mcc$resetWear();
         ItemStack r = view == null ? null : legacy.getContainerItem(view);
-        return r == null ? net.minecraft.world.item.ItemStack.EMPTY : r.mcc$modern().copy();
+        // Forge: a damageable remainder worn past its maximum is used up
+        return r == null || r.mcc$brokenByCrafting() ? net.minecraft.world.item.ItemStack.EMPTY : r.mcc$modern().copy();
     }
 
     static boolean hasRemainder(Item legacy, net.minecraft.world.item.ItemStack stack) {

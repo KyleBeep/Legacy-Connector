@@ -104,6 +104,13 @@ public class ForgeEventFactory {
         return dropChance;
     }
 
+    /** Asks the handlers of {@code PlayerSleepInBedEvent} whether the player may sleep; null leaves it to the game. Called by code that lies a player down itself. */
+    public static EntityPlayer.SleepResult onPlayerSleepInBed(EntityPlayer player, BlockPos pos) {
+        var event = new legacyconnector.v1_12_2.net.minecraftforge.event.entity.player.PlayerSleepInBedEvent(player, pos);
+        legacyconnector.v1_12_2.net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(event);
+        return event.getResultStatus();
+    }
+
     /** Whether an entity may change blocks (the mobGriefing rule, as other mods decide). */
     public static boolean getMobGriefingEvent(World world, Entity entity) {
         var level = world == null ? null : world.mcc$level();
@@ -181,7 +188,11 @@ public class ForgeEventFactory {
 
     /** Whether a mod wants the fluid to make a source block here (the fluid's own rule otherwise). */
     public static boolean canCreateFluidSource(World world, BlockPos pos, IBlockState state, boolean def) {
-        return def;
+        var event = new legacyconnector.v1_12_2.net.minecraftforge.event.world.BlockEvent.CreateFluidSourceEvent(world, pos, state);
+        legacyconnector.v1_12_2.net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(event);
+        var result = event.getResult();
+        return result == legacyconnector.v1_12_2.net.minecraftforge.fml.common.eventhandler.Event.Result.DEFAULT ? def
+                : result == legacyconnector.v1_12_2.net.minecraftforge.fml.common.eventhandler.Event.Result.ALLOW;
     }
 
     /**

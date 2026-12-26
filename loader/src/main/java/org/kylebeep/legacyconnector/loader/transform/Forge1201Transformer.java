@@ -1,5 +1,6 @@
 package org.kylebeep.legacyconnector.loader.transform;
 
+import org.kylebeep.legacyconnector.loader.ClassRefs;
 import org.kylebeep.legacyconnector.loader.ArchiveBudget;
 import org.kylebeep.legacyconnector.loader.LoaderFlags;
 import org.kylebeep.legacyconnector.loader.transform.compat.AlienEvoBeamAbilityParticles1201;
@@ -225,7 +226,8 @@ public final class Forge1201Transformer {
 
     /** The MCP to Mojang renaming of a 1.16.5 jar ({@link Mcp1165Names}) while one is translated (its chain starts with stage A1), else null. */
     private Mcp1165Names mcpNames() {
-        if (!ForwardStage.chainFrom(source).contains(ForwardStage.A1_1165)) return null;
+        // a Fabric jar has Mojang's names of its version already (FabricNames)
+        if (source.startsWith("fabric-") || !ForwardStage.chainFrom(source).contains(ForwardStage.A1_1165)) return null;
         String v = ForwardStage.chainFrom(source).contains(ForwardStage.Y0_1132) ? "1.13.2" : ForwardStage.chainFrom(source).contains(ForwardStage.Z0_1144) ? "1.14.4" : ForwardStage.chainFrom(source).contains(ForwardStage.A0_1152) ? "1.15.2" : "1.16.5";
         Mcp1165Names names = Mcp1165Names.get(v);
         if (!names.available()) throw new IllegalStateException("This build has no " + v + " name tables (legacyconnector/mappings/" + v + "): Forge " + v + " jars cannot be translated");
@@ -945,8 +947,11 @@ public final class Forge1201Transformer {
             info.mixinInterfaces = SoftLink1201.mixinInterfaces(node);
         } else if ((node.access & org.objectweb.asm.Opcodes.ACC_INTERFACE) != 0) {
             info.interfaceMethods = new HashSet<>();
+            info.defaultMethods = new java.util.TreeSet<>();
             for (MethodNode m : node.methods) {
-                if ((m.access & (org.objectweb.asm.Opcodes.ACC_STATIC | org.objectweb.asm.Opcodes.ACC_PRIVATE)) == 0) info.interfaceMethods.add(m.name + m.desc);
+                if ((m.access & (org.objectweb.asm.Opcodes.ACC_STATIC | org.objectweb.asm.Opcodes.ACC_PRIVATE)) != 0) continue;
+                info.interfaceMethods.add(m.name + m.desc);
+                if ((m.access & org.objectweb.asm.Opcodes.ACC_ABSTRACT) == 0) info.defaultMethods.add(m.name + m.desc);
             }
         }
         return info;
@@ -1233,8 +1238,9 @@ public final class Forge1201Transformer {
                 boolean nestedJar = n.endsWith(".jar") && (n.startsWith("META-INF/jars/") || n.startsWith("META-INF/jarjar/"));
                 if (!cls && !nestedJar) continue;
                 try (InputStream in = zip.getInputStream(e)) {
-                    if (cls) classes.put(n.substring(0, n.length() - 6), budget.read(in));
-                    else other.put(n, budget.read(in));
+                    byte[] data = budget.read(in);
+                    if (!cls) other.put(n, data);
+                    else if (ClassRefs.isClassFile(data)) classes.put(n.substring(0, n.length() - 6), data);
                 }
             }
         }
@@ -1313,14 +1319,14 @@ public final class Forge1201Transformer {
         try (ZipFile zip = new ZipFile(jar.existing().toFile())) {
             for (Enumeration<? extends ZipEntry> en = zip.entries(); en.hasMoreElements(); ) {
                 ZipEntry e = en.nextElement();
-                if (e.isDirectory()) continue;
+                if (e.isDirectory() || ClassRefs.isMacFile(e.getName())) continue;
                 byte[] data;
                 try (InputStream in = zip.getInputStream(e)) {
                     data = budget.read(in);
                 }
                 String name = e.getName();
                 if (name.equals("META-INF/MANIFEST.MF")) manifest = new Manifest(new ByteArrayInputStream(data));
-                else if (name.endsWith(".class") && !name.startsWith("META-INF/")) classes.put(name.substring(0, name.length() - 6), data);
+                else if (name.endsWith(".class") && !name.startsWith("META-INF/") && ClassRefs.isClassFile(data)) classes.put(name.substring(0, name.length() - 6), data);
                 else other.put(name, data);
             }
         }
@@ -1438,6 +1444,9 @@ public final class Forge1201Transformer {
                 result.notes.add("Skipped unreadable class " + e.getKey() + ": " + ex);
                 continue;
             }
+            // a library's own class that a table renames onto a JDK class (its users extend Object now): written under that name it was a
+            // java/lang/Object in the jar, its own super class, and every walk up the jar's hierarchy never ended
+            if (PeerClasses.renamedOntoJdk(node.name)) continue;
             // a Scala class's pickled signature names the classes it used before the renames: the same renaming (ScalaPickles)
             scalaPickles += ScalaPickles.apply(node, n -> mapper.map(mcp != null ? mcp.classes.getOrDefault(n, n) : n));
             if (registryEntry && ForwardStage.chainFrom(source).contains(ForwardStage.B_1182)) rewrites += RegistryEntry1182Pass.apply(node, entryType);
@@ -1663,6 +1672,8 @@ public final class Forge1201Transformer {
                     node.interfaces = new ArrayList<>(new java.util.LinkedHashSet<>(node.interfaces));
                     viaCalls++;
                 }
+                // 1.13.2: instanceof IAnimal, a marker 1.14 dropped
+                if (ForwardStage.chainFrom(source).contains(ForwardStage.Y0_1132)) viaCalls += Animal1132Pass.apply(node);
                 // 1.18.2: java.util.Random where 1.19 takes RandomSource (calls, fields, overrides)
                 if (ForwardStage.chainFrom(source).contains(ForwardStage.B_1182)) viaCalls += Random1182Pass.apply(node, hierarchy, Mc1201Tables.forSource(source).calls.keySet(), Mc1201Tables.forSource(source));
                 // 1.18.2 / 1.19.2: a biome source handing its biomes to BiomeSource's old constructor (collectPossibleBiomes since 1.19.3)
@@ -1742,7 +1753,12 @@ public final class Forge1201Transformer {
             // a class put onto the implementation of a class that became an interface (WritableRegistry -> MappedRegistry) gives up its own overrides
             if (olderSource()) viaCalls += StageInterfaces.retireOverrides(node, hierarchy);
             if (olderSource() && ForwardStage.chainFrom(source).contains(ForwardStage.B_1182)) viaCalls += StructureFeatureRead1182Pass.relaxCasts(node);
+            if (olderSource() && ForwardStage.chainFrom(source).contains(ForwardStage.B_1182)) viaCalls += StructureFeatureRead1182Pass.viewCasts(node);
             viaCalls += shape.apply(node, hierarchy);
+            // a baked model's own quad caches: chunk meshing threads fill them at once
+            viaCalls += ModelCaches.apply(node, name -> hierarchy.isSubclassOf(name, ModelCaches.BAKED_MODEL));
+            // FluidStack.equals and hashCode, which NeoForge's class does not have
+            viaCalls += FluidEquality1201.apply(node);
             // addGenericListener(filter, lambda): the lambda's event type, which Forge read with typetools (not in NeoForge 1.21.1)
             viaCalls += GenericListenerType1201.apply(node);
             // Forge's EventAccessTransformer: non-private @SubscribeEvent methods (and their class) were public at load, so its bus registered them
@@ -2189,6 +2205,8 @@ public final class Forge1201Transformer {
             // an exhaustive switch over a game enum that gained constants: an override answers a new constant as the game does (EnumSwitchDefault1201)
             int switchDefaults = EnumSwitchDefault1201.apply(node, nodeByName, hierarchy);
             if (switchDefaults > 0) migrated.merge(node, switchDefaults, Integer::sum);
+            // a held-key test in code a dedicated server runs too: no client class, no key down there (the stack at branch targets stays)
+            KeyQuestions1201.apply(node);
             int softened = soft == null ? 0 : soft.apply(node);
             if (soft != null && Datagen1201.keptOrNested(node.name, datagen.kept)) {
                 // a data generation class kept for run-time use must link. A method with any stand-in (one that throws, or a no-op that would generate wrong

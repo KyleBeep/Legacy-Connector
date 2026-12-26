@@ -79,7 +79,7 @@ public class LegacyMobHost extends PathfinderMob implements LegacyLivingHost, or
     /** Forge {@code getPickedResult}: the stack the middle click gives. */
     @Override
     public net.minecraft.world.item.ItemStack getPickResult() {
-        return LegacyHosts.customPick(legacy) ? LegacyHosts.pick(legacy) : super.getPickResult();
+        return LegacyHosts.customPick(legacy) ? LegacyHosts.pick(legacy) : LegacySpawnEggs.listed(super.getPickResult());
     }
 
     /**
@@ -771,7 +771,7 @@ public class LegacyMobHost extends PathfinderMob implements LegacyLivingHost, or
     @Override
     protected float getDamageAfterMagicAbsorb(DamageSource source, float amount) {
         EntityLivingBase l = living();
-        if (l != null && LegacyHosts.overrides(legacy.getClass(), "applyPotionDamageCalculations", DAMAGE_PARAMS)) {
+        if (l != null && (LegacyHosts.overrides(legacy.getClass(), "applyPotionDamageCalculations", DAMAGE_PARAMS) || legacy.mcc$answers("applyPotionDamageCalculations"))) {
             return l.mcc$applyPotionDamageCalculations(legacyconnector.v1_7_10.net.minecraft.util.DamageSource.mcc$wrap(source), amount);
         }
         return super.getDamageAfterMagicAbsorb(source, amount);
@@ -975,6 +975,14 @@ public class LegacyMobHost extends PathfinderMob implements LegacyLivingHost, or
         return legacy instanceof EntityLiving l ? SoundBridge.sound(l.mcc$livingSound()) : super.getAmbientSound();
     }
 
+    /** 1.7.10 turned the body in {@code func_110146_f}, which mods override (a turret that keeps facing one way). */
+    @Override
+    protected float tickHeadTurn(float yaw, float movement) {
+        EntityLivingBase l = living();
+        if (l != null && LegacyHosts.overrides(l.getClass(), "func_110146_f", float.class, float.class)) return l.mcc$turnBody(yaw, movement);
+        return super.tickHeadTurn(yaw, movement);
+    }
+
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
         EntityLivingBase l = living();
@@ -1067,8 +1075,7 @@ public class LegacyMobHost extends PathfinderMob implements LegacyLivingHost, or
             mcc$spawnerAllowed = false;
             return true;
         }
-        if (org.kylebeep.legacyconnector.v1_7_10.bridge.LegacyEntitySpawns.listedAs(legacy.getClass(),
-                legacyconnector.v1_7_10.net.minecraft.entity.EnumCreatureType.waterCreature)) {
+        if (org.kylebeep.legacyconnector.v1_7_10.bridge.LegacyEntitySpawns.listedInWater(legacy.getClass())) {
             return level.isUnobstructed(this);
         }
         return super.checkSpawnObstruction(level);
@@ -1202,7 +1209,21 @@ public class LegacyMobHost extends PathfinderMob implements LegacyLivingHost, or
     protected float getEquipmentDropChance(net.minecraft.world.entity.EquipmentSlot slot) {
         showDropChances();
         float chance = super.getEquipmentDropChance(slot);
-        return legacy instanceof EntityLiving ? org.kylebeep.legacyconnector.core.OwnDropChances.rolled(chance) : chance;
+        if (!(legacy instanceof EntityLiving)) return chance;
+        return replacing ? org.kylebeep.legacyconnector.core.OwnDropChances.replaced(chance, random) : org.kylebeep.legacyconnector.core.OwnDropChances.rolled(chance);
+    }
+
+    /** While a picked up item takes the place of what the mob has: that drops by a rule of its own. */
+    private boolean replacing;
+
+    @Override
+    public net.minecraft.world.item.ItemStack equipItemIfPossible(net.minecraft.world.item.ItemStack stack) {
+        replacing = true;
+        try {
+            return super.equipItemIfPossible(stack);
+        } finally {
+            replacing = false;
+        }
     }
 
     @Override
@@ -1229,7 +1250,7 @@ public class LegacyMobHost extends PathfinderMob implements LegacyLivingHost, or
         showDropChances();
         super.addAdditionalSaveData(tag);
         if (legacy instanceof EntityLiving) org.kylebeep.legacyconnector.core.OwnDropChances.mark(tag);
-        if (legacy != null) {
+        if (legacy != null && !unread.write(tag)) {
             // a throwing writeEntityToNBT must not fail the chunk save: the last good legacy keys are saved instead
             lastGoodNbt = org.kylebeep.legacyconnector.core.NbtSaveGuard.guardInPlace(tag, lastGoodNbt, () -> {
                 legacy.mcc$writeEntityToNBT(new NBTTagCompound(tag));
@@ -1243,6 +1264,8 @@ public class LegacyMobHost extends PathfinderMob implements LegacyLivingHost, or
         return super.shouldBeSaved() && LegacyHosts.legacyKeeps(this);
     }
 
+    private final org.kylebeep.legacyconnector.core.UnreadEntityNbt unread = new org.kylebeep.legacyconnector.core.UnreadEntityNbt();
+
     /** The legacy keys of this entity's last successful save (see NbtSaveGuard). */
     private CompoundTag lastGoodNbt;
 
@@ -1251,12 +1274,10 @@ public class LegacyMobHost extends PathfinderMob implements LegacyLivingHost, or
         super.readAdditionalSaveData(tag);
         readDropChances(tag);
         if (legacy != null && !LegacyHosts.bareTag(tag)) {
-            try {
-                legacy.mcc$readEntityFromNBT(new NBTTagCompound(tag));
-                legacy.mcc$loadExtended(new NBTTagCompound(tag));
-            } catch (RuntimeException | LinkageError e) {
-                LegacyHosts.nbtFailure(this, "reading", e);
-            }
+            unread.read(tag, saved -> {
+                legacy.mcc$readEntityFromNBT(new NBTTagCompound(saved));
+                legacy.mcc$loadExtended(new NBTTagCompound(saved));
+            }, e -> LegacyHosts.nbtFailure(this, "reading", e));
         }
     }
 
@@ -1407,6 +1428,20 @@ public class LegacyMobHost extends PathfinderMob implements LegacyLivingHost, or
 
     // ------------------------------------------------------------------ hooks only a mod's own override answers (HostForwards1710)
 
+    @Override
+    public boolean shouldBlockExplode(net.minecraft.world.level.Explosion explosion, net.minecraft.world.level.BlockGetter level, net.minecraft.core.BlockPos pos,
+            net.minecraft.world.level.block.state.BlockState state, float power) {
+        Boolean own = HostForwards1710.explosionDestroys(legacy, explosion, pos, state, power);
+        return own != null ? own : super.shouldBlockExplode(explosion, level, pos, state, power);
+    }
+
+    @Override
+    public float getBlockExplosionResistance(net.minecraft.world.level.Explosion explosion, net.minecraft.world.level.BlockGetter level, net.minecraft.core.BlockPos pos,
+            net.minecraft.world.level.block.state.BlockState state, net.minecraft.world.level.material.FluidState fluid, float resistance) {
+        Float own = HostForwards1710.explosionResistance(legacy, explosion, pos, state);
+        return own != null ? own : super.getBlockExplosionResistance(explosion, level, pos, state, fluid, resistance);
+    }
+
     /** {@code canRenderOnFire}: whether flames are drawn on the entity. */
     @Override
     public boolean displayFireAnimation() {
@@ -1534,5 +1569,17 @@ public class LegacyMobHost extends PathfinderMob implements LegacyLivingHost, or
         } finally {
             inTeam = false;
         }
+    }
+
+    @Override
+    public boolean isInvulnerableTo(net.minecraft.world.damagesource.DamageSource source) {
+        return super.isInvulnerableTo(source)
+                || !source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY) && HostForwards1710.invulnerable(legacy);
+    }
+
+    @Override
+    public boolean shouldRenderAtSqrDistance(double distanceSq) {
+        Boolean own = HostForwards1710.inRenderRange(legacy, distanceSq);
+        return own != null ? own : super.shouldRenderAtSqrDistance(distanceSq);
     }
 }

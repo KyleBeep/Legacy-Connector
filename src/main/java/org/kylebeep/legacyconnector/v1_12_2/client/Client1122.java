@@ -197,6 +197,7 @@ public final class Client1122 {
         // 1.12 told its resource reload listeners again after every resource reload
         modBus.addListener((net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent e) -> e.registerReloadListener(
                 (net.minecraft.server.packs.resources.ResourceManagerReloadListener) manager -> {
+                    PostShaders1122.clear();
                     // 1.12's startGame registered the game's font renderer: its width tables are read again with the resources
                     legacyconnector.v1_12_2.net.minecraft.client.gui.FontRenderer.mcc$INSTANCE.onResourceManagerReload(null);
                     if (legacyconnector.v1_12_2.net.minecraft.client.Minecraft.getMinecraft().getResourceManager()
@@ -216,7 +217,9 @@ public final class Client1122 {
     /** ModelBakeEvent: mods look up and replace baked models by legacy location. */
     private static void onModifyBaking(net.neoforged.neoforge.client.event.ModelEvent.ModifyBakingResult event) {
         if (!present()) return;
+        Models1122.reloaded();
         Models1122.invalidate();
+        OrphanVariants1122.clear(); // their quads point into the atlas before this reload
         CustomModels1122.setBaking(event.getModels());
         var textureGetter = event.getTextureGetter();
         Sprites1122.setBaking(id -> textureGetter.apply(new net.minecraft.client.resources.model.Material(TextureAtlas.LOCATION_BLOCKS, id)));
@@ -231,17 +234,24 @@ public final class Client1122 {
             var baked = event.getModels().get(source);
             if (baked != null) event.getModels().put(destination, baked);
         }
+        TwinOreModels1122 twinOres = null;
+        try {
+            twinOres = new TwinOreModels1122(event.getModels());
+        } catch (RuntimeException | LinkageError e) {
+            RenderErrors1122.report("the models of deepslate ores", e);
+        }
         BakedRegistry1122 registry = new BakedRegistry1122(event.getModels());
         var meshesBefore = DynamicItemMeshes1122.registered();
         try {
-            MinecraftForge.EVENT_BUS.post(new legacyconnector.v1_12_2.net.minecraftforge.client.event.ModelBakeEvent(
-                    legacyconnector.v1_12_2.net.minecraft.client.renderer.block.model.ModelManager.mcc$instance(), registry,
-                    legacyconnector.v1_12_2.net.minecraftforge.client.model.ModelLoader.VanillaLoader.INSTANCE.getLoader()));
+            // Forge 1.12.2 posted it from the resource reload on the game's thread; handlers make GL objects there (HBM's Nuclear Tech Mod its models')
+            org.kylebeep.legacyconnector.client.GameThreadCalls.run("ModelBakeEvent", () -> MinecraftForge.EVENT_BUS.post(new legacyconnector.v1_12_2.net.minecraftforge.client.event.ModelBakeEvent(
+                            legacyconnector.v1_12_2.net.minecraft.client.renderer.block.model.ModelManager.mcc$instance(), registry,
+                            legacyconnector.v1_12_2.net.minecraftforge.client.model.ModelLoader.VanillaLoader.INSTANCE.getLoader())));
         } catch (RuntimeException | LinkageError e) {
             RenderErrors1122.report("posting ModelBakeEvent", e);
         }
+        if (twinOres != null) twinOres.shareBlocks();
         CustomModels1122.setBaking(null);
-        Sprites1122.setBaking(null);
         try {
             ActualStateModels1122.wrap(event.getModels(), registry.stateModels);
         } catch (RuntimeException | LinkageError e) {
@@ -272,6 +282,9 @@ public final class Client1122 {
         } catch (RuntimeException | LinkageError e) {
             RenderErrors1122.report("installing the held models of items", e);
         }
+        if (twinOres != null) twinOres.shareItems();
+        // not before: the steps above ask the mods' models for quads, which may be built only then, and keep them; the atlas shows these sprites later
+        Sprites1122.setBaking(null);
         if (registry.replaced > 0) org.slf4j.LoggerFactory.getLogger("LegacyConnector/Models").info("1.12.2 mods replaced {} baked model(s)", registry.replaced);
     }
 
@@ -312,6 +325,7 @@ public final class Client1122 {
     }
 
     private static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
+        org.kylebeep.legacyconnector.core.client.ReplacedSignRenderer.add(new SignRenderer1122());
         if (TileEntityBridge1122.type() != null) event.registerBlockEntityRenderer(TileEntityBridge1122.type(), ctx -> new LegacyBlockEntityRenderer1122());
         // 1.12.2 mod entities: drawn by the legacy renderer their mod registered (RenderingRegistry)
         for (var type : org.kylebeep.legacyconnector.v1_12_2.entity.Hosts1122.allTypes()) {

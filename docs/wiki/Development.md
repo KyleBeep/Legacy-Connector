@@ -108,6 +108,7 @@ python3 tools/extract_legacy_hierarchy.py 1.7.10
   missing state widens everything again. "The widener's own classes" are the ones `ShimAccessWidener` reaches (class references followed
   through the loader jar and its libraries) plus the MCP tables it reads, hashed by content, so other loader changes (forward tables,
   passes) keep the incremental path.
+  A test that needs the widened game cannot run against the plain merged jar: it fails with `IncompatibleClassChangeError: ... cannot inherit from final class` (run it through Gradle).
   `--rerun` forces a full recompile, needed only if the incremental state is suspect. Then
   `./gradlew generateShimIndex`, which catches "phantom field access" errors: shim code must read legacy fields that exist only as virtual
   fields through the `mcc$get$`/`mcc$set$` accessors.
@@ -570,8 +571,11 @@ after a pause (at most 4 tries); a compile error, a missing artifact and everyth
   ground). `samegen-return1122` and `samegen-return1710` (`# env: LC_FINGERPRINT_RETURN=1`, two launches with one world) let the chunks of the mods' dimensions be
   saved and unloaded, ask for them again and compare every block, state and tile entity place, then once more after the restart: a difference fails the suite. No
   player goes there, so what a player's arrival does is not covered.
+- **A library of the wrong version**: `library-mismatch1201` runs a 1.20.1 mod with the 1.21.1 build of its library and checks the console message, that each
+  dropped handler is named once (a `# reject-log:` may span lines and refer back, `(...)[\s\S]*\1`), and that mobs jump and tick (`server-scripts/jump-handlers.js`).
 - **Fabric mods**: suite lines `fabric-1.20.1 <jar>`, with Sinytra Connector and Forgified Fabric API as `lib` lines ([Fabric 1.20.1](Fabric-1.20.1.md), "More mods").
-- **Published** per job: `metrics.json`, `report.md`, and `log.txt` (the layer's lines, errors, first frames of each trace; no full log).
+- **Published** per job: `metrics.json`, `report.md`, and `log.txt` (the layer's lines, errors, first frames of each trace). A failed job also uploads the
+  whole `latest.log` and game output, gzipped, as `suite-<name>-full-log` (kept 5 days).
 - **A new or changed suite**: `tools/dev/verify.sh --list <suite> > list.txt`, `python tools/dev/verify/suite_jars.py pin list.txt` (asks Modrinth by file
   hash), then `suite_jars.py check` and `suite_jars.py table`. `check` also runs before every workflow run: a changed suite file needs a new manifest.
 - The baselines were recorded on Windows: a difference seen only on the runners may be the platform's, so compare with a local run before calling it a defect.
@@ -594,7 +598,7 @@ of `tools/dev/verify/scenarios` under Xvfb with Mesa's software OpenGL, OpenAL's
   result or game log fail.
 - Artifacts per job: `client-<first scenario>` (`result.json`, `report.md`, trimmed `log.txt`, 30 days) and `client-shots-<first scenario>` (the screenshots, PNG only, 3 days; only when the run is started with `-f screenshots=true`, because they show mod textures). A PASS says
   nothing about looks: open the pictures of a scenario that takes them. Better let an `expect` decide: `gc1122-sensor-overlay` and `botania1144-world-last` read the frame's
-  pixels back, and a comment says what only a picture shows. Jars, translated classes and full logs never leave the runner.
+  pixels back, and a comment says what only a picture shows. Jars and translated classes never leave the runner.
 
 ### Release pre-flight and startup smoke suites
 
@@ -726,7 +730,7 @@ The window stays hidden (`legacyconnector.testWindow`) and the client is silent:
 null backend (`ALSOFT_DRIVERS=null`) and set `soundCategory_master:0.0`, `narrator:0` and `pauseOnLostFocus:false` in the test game directory's
 `options.txt` (`-PtestSound=true` keeps the sound). To keep jars and game directories off the system drive: `SEARCH_EXTRA` (jar folders searched first, separated by `;` on any system)
 and `VERIFY_CLIENT_DIR` (where the game directories go; no spaces in the path); `VERIFY_WORLD_TIMEOUT` (seconds, default 480, the build
-included) gives a slow first start more time; `VERIFY_KEEP_SAVES=1` keeps the game directory's saves from the previous run (a scenario that reopens a world saved by another build or setting, `id-prefix-world`); `VERIFY_EXTRA` adds Gradle properties to the client (`-PembeddedLibs` for a scenario with
+included) gives a slow first start more time; `VERIFY_KEEP_CACHE=1` keeps the translations of the previous run (a player's second start); `VERIFY_KEEP_SAVES=1` keeps the game directory's saves from the previous run (a scenario that reopens a world saved by another build or setting, `id-prefix-world`); `VERIFY_EXTRA` adds Gradle properties to the client (`-PembeddedLibs` for a scenario with
 a native Scala language provider: without it the layer's own Scala library on the development class path clashes with its module). A crash report written during the run (a crash at mod loading leaves the game open on its error screen) fails the scenario at once with the report's path and failure message, instead of after the world timeout. `JAVA_TOOL_OPTIONS` reaches the game JVM: `-Xlog:exceptions=info` logs every
 exception with each frame it unwinds through, which finds the caller of an exception mod code swallows (with `-Djoml.debug=true`, JOML throws
 on a heap buffer instead of reading its raw address; that found the xycraft147 crash). The 1.16.5 smoke test `botania1165` (Botania, Patchouli and Curios from
@@ -988,7 +992,14 @@ install it (status `native`). `--all-builds` probes everything in one set anyway
 `--only <regex>` probes a left out build alone. The 1.13.2 to 1.20.1 probes use the gap report, which this does not change.
 
 - `--mc 1.20.1` (Forge 1.20.1 jars) runs `./gradlew gap1201` instead (no shim to link against: the jar is renamed like the layer does and every reference is resolved against Minecraft 1.21.1 + NeoForge + the other jars) and records the same kinds; corpus: `tools/compat/corpus1201.py test-mods-1201`, ranking: `tools/compat/gap1201_rank.py`, results in [Legacy-1.20.1-Corpus](Legacy-1.20.1-Corpus.md).
-- A 1.16.5 to 1.20.1 probe (and `tools/compat/atm9_run.py`, which calls it) needs `build/moddev/artifacts/neoforge-*-merged.jar` and the layer's classes: in a
+- **Fabric.** `--mc "1.20.1 Fabric"` (also 1.19.2, 1.18.2; 1.16.5 once the lane has it) runs `./gradlew gapFabric`: the folder's Fabric jars go through the lane's own
+  translator as one set (`FabricSurvey`, the rules of `FabricLane`) and what is left is checked like the Forge jars, against Minecraft 1.21.1, NeoForge, the
+  layer's helpers, Sinytra Connector and Forgified Fabric API, Kotlin and Cardinal Components for 1.21.1 (`fabric_probe.py` downloads the builds the
+  regression sets pin, SHA-512 checked, into `build/fabric-probe`). The jars inside a jar count as its code. `<report>.status.tsv` has a line for every jar without a
+  link result (`refused`, `version`, `failed`), for a needed mod nobody provides (`needs`: rated `missing-dependency`, Connector stops the game at it) and for
+  what the translation took out (`lost`: in the mod's note, not in the rating). A failed or missing jar is a layer gap, never "links"; the Forge reports write the
+  same file. `fetch_probe_mods.py "1.20.1 Fabric" <dir>` takes content mods and libraries that no Forge build and no 1.21.1 build covers (`fabric_only_mods.py`).
+- A 1.13.2 to 1.20.1 probe (and `tools/compat/atm9_run.py`, which calls it) needs `build/moddev/artifacts/neoforge-*-merged.jar` and the layer's classes: in a
   checkout without an earlier build (a fresh clone, a remote job's worktree) run `./gradlew -q createMinecraftArtifacts compileJava generateShimIndex` first, or the
   probe stops with "no build/moddev/artifacts/neoforge-*-merged.jar" (wiki [ATM 9 run](Legacy-1.20.1-ATM9-Run.md), "How to re-run").
 - It runs `./gradlew checkLegacyMod -PlegacyJar=... -PcheckJson=<file>` on all jars as ONE mod set (mods that extend each other link), then
@@ -1068,8 +1079,9 @@ install it (status `native`). `--all-builds` probes everything in one set anyway
   public API (SHA-1 checked). The jars are only for the probe: keep them in a gitignored or temporary folder, never commit or redistribute them.
   Mods only on CurseForge: `tools/compat/fetch_curseforge.py <slug>[@fileId] ... --mc <version> --out <dir> [--all] [--list]` takes the
   project's file list from cfwidget and the jar from CurseForge's CDN (no API key; size and zip checked). Same rule for the jars.
-- **CI.** `.github/workflows/probe.yml` runs fetch + probe for every supported version (1.2.5 in a separate, non-failing step: MCArchive jars, mapping download at build time; 1.15.2, 1.14.4, 1.3.2, 1.1 and 1.0 in the second job `probe-new`, which starts after the first because both write the same data files) on every published release, weekly and on demand
-  (`workflow_dispatch`, input `limit`), then commits `docs/data/mods.json` and `docs/data/probe.json`. The jars exist only on the runner.
+- **CI.** `.github/workflows/probe.yml` runs fetch + probe for every supported version (1.2.5 in a separate, non-failing step: MCArchive jars, mapping download at build time; 1.15.2, 1.14.4, 1.13.2, the Fabric versions, 1.3.2, 1.1 and 1.0 in the second job `probe-new`, which starts after the first because both write the same data files) on every published release, weekly and on demand
+  (`workflow_dispatch`, input `limit`; the input `versions`, e.g. `1.20.1 Fabric, 1.19.2 Fabric`, probes only those and skips the first job; one version is
+  `tools/compat/probe_ci.sh <version>`), then commits `docs/data/mods.json` and `docs/data/probe.json`. The jars exist only on the runner.
   Local runs against your own corpus (`test-mods2`) work the same way, only the committed results matter.
 
 ## Copy survey (could the old game's own code fill the stubs?)
@@ -1256,6 +1268,10 @@ the classes of each source version (its docstring says which downloads it needs)
 Across the in-place stages (1.16.5 -> 1.17.1 -> 1.18.2 -> 1.19.2 -> 1.20.1) a row applies to its stage's source and every older one, because each
 chain holds every later stage: put a row in the newest stage whose source still has the shape. A copy of a later stage's row is redundant
 (`Mc1201TablesAuditTest.noForwardStageRepeatsARowOfALaterStage` fails on one; `python3 tools/dev/dedup_forward_tables.py --apply` removes them). A row in a too old stage is a gap for the newer sources:
+`python3 tools/compat/renamed_overrides.py` lists the rows that rename a method a mod can override (`mc-calls.tsv` "=" and `mc-members.tsv`) without the
+`mc-bridges.tsv` row that keeps an override called; `--jars <dir> --mappings <loader.jar>` shows which of them the jars' classes override.
+`check_forward_tables.py` prints the ones not yet in the reviewed list `tools/compat/renamed-overrides.txt` (`--update`), without failing.
+
 `python3 tools/compat/dead_overrides.py <version> <jar dir>` lists methods that the jars' classes override and 1.21.1 no longer has, without a bridge row: they link, load and are
 never called. A loader pass written in Java may still handle one, and a mixin class shows up as a false finding.
 

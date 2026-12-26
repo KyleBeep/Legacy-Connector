@@ -4,7 +4,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import net.minecraft.resources.ResourceLocation;
 import org.junit.jupiter.api.Test;
 
 class OreHostTest {
@@ -32,6 +34,27 @@ class OreHostTest {
         assertEquals("", OreHost.of(List.of("oreSomething", "Something"), "shovel"));
     }
 
+    /** Metallurgy's nether ores (#746): no name says so, the blockstate file draws the vein on netherrack. */
+    @Test
+    void thePictureTellsTheGround() {
+        String ore = "{\"forge_marker\":1,\"defaults\":{\"textures\":{\"filler\":\"minecraft:blocks/%s\",\"vein\":\"metals:blocks/x\"}},"
+                + "\"variants\":{\"normal\":{\"model\":\"metals:ore\"}}}";
+        assertEquals("netherrack", drawnOn(Map.of("blockstates/x", ore.formatted("netherrack"))));
+        assertEquals("end_stone", drawnOn(Map.of("blockstates/x", ore.formatted("end_stone"))));
+        assertNull(drawnOn(Map.of("blockstates/x", ore.formatted("stone"))));
+        assertNull(drawnOn(Map.of()));
+        // through the models; a model that is its own parent ends
+        String state = "{\"variants\":{\"normal\":{\"model\":\"metals:deep_x\"}}}";
+        String model = "{\"parent\":\"metals:block/deep_x\",\"textures\":{\"all\":\"blocks/netherrack\"}}";
+        assertEquals("netherrack", drawnOn(Map.of("blockstates/x", state, "models/block/deep_x", model)));
+        assertNull(drawnOn(Map.of("blockstates/x", state, "models/block/deep_x", model.replace("blocks/netherrack", "metals:blocks/x"))));
+    }
+
+    private static String drawnOn(Map<String, String> files) {
+        return OreHost.drawnOn(ResourceLocation.fromNamespaceAndPath("metals", "x"),
+                path -> files.get(path.replaceFirst("^assets/metals/", "").replaceFirst("\\.json$", "")));
+    }
+
     @Test
     void hostFromRegistryPathsAndDensityWords() {
         assertEquals("netherrack", OreHost.of(List.of("nether_copper_ore", "dense_nether_iron_ore"), null));
@@ -46,5 +69,12 @@ class OreHostTest {
         assertNull(OreHost.of(List.of("dense_copper_ore", "oreDenseCopper", "poor_iron_ore", "sample_tin_ore"), "pickaxe"));
         // "ender" is not "end", "stone" alone is the default host
         assertNull(OreHost.of(List.of("ender_ore", "stone_copper_ore", "oreEnderium"), null));
+    }
+
+    @Test
+    void anOreInARockOfItsOwnHasNoDeepslateForm() {
+        org.junit.jupiter.api.Assertions.assertTrue(OreHost.inOtherRock(List.of("oreUranium", "uranium_ore_5", "tile.artifice.oreuranium.limestone.reddish")));
+        org.junit.jupiter.api.Assertions.assertTrue(OreHost.inOtherRock(List.of("tile.oreBasalt")));
+        org.junit.jupiter.api.Assertions.assertFalse(OreHost.inOtherRock(List.of("oreUranium", "Uranium Ore", "tile.oreMarbleous", "tile.translated")));
     }
 }

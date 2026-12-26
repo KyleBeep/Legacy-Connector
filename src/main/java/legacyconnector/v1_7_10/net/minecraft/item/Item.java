@@ -25,7 +25,7 @@ public class Item {
     /** Forge: stable handle to this item. */
     public final legacyconnector.v1_7_10.cpw.mods.fml.common.registry.RegistryDelegate<Item> delegate =
             new legacyconnector.v1_7_10.cpw.mods.fml.common.registry.RegistryDelegate.Delegate<>(this, Item.class, itemRegistry);
-    protected static final UUID field_111210_e = UUID.fromString("CB3F55D3-645C-4F38-A497-9C13A33DB5CF");
+    protected static final UUID itemModifierUUID = UUID.fromString("CB3F55D3-645C-4F38-A497-9C13A33DB5CF");
     protected static Random itemRand = new Random();
 
     protected int maxStackSize = 64;
@@ -118,18 +118,26 @@ public class Item {
 
     // ------------------------------------------------------------------ builder-style setters
 
+    /** Set after registration (a constructor that registers the item first): the modern item's durability and stack size follow. */
+    private void mcc$defaultsChanged() {
+        if (mcc$variants != null && !mcc$variants.isEmpty()) org.kylebeep.legacyconnector.v1_7_10.bridge.ItemBridge.followDurability(this);
+    }
+
     public Item setMaxStackSize(int size) {
         this.maxStackSize = size;
+        mcc$defaultsChanged();
         return this;
     }
 
     public Item setHasSubtypes(boolean subtypes) {
         this.hasSubtypes = subtypes;
+        mcc$defaultsChanged();
         return this;
     }
 
     public Item setMaxDamage(int damage) {
         this.maxDamage = damage;
+        mcc$defaultsChanged();
         return this;
     }
 
@@ -534,7 +542,6 @@ public class Item {
                 || this == legacyconnector.v1_7_10.net.minecraft.init.Items.gold_ingot || this == legacyconnector.v1_7_10.net.minecraft.init.Items.iron_ingot;
     }
 
-    public static final java.util.UUID itemModifierUUID = java.util.UUID.fromString("CB3F55D3-645C-4F38-A497-9C13A33DB5CF");
 
     public int getItemEnchantability() {
         if (mcc$row != null && mcc$vanillaShell()) return mcc$row.enchantability();

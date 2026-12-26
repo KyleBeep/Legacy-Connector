@@ -58,6 +58,7 @@ public final class Textures152 {
             Map.entry("mob/slime.png", "textures/entity/slime/slime.png"),
             Map.entry("mob/ghast.png", "textures/entity/ghast/ghast.png"),
             Map.entry("mob/blaze.png", "textures/entity/blaze.png"),
+            Map.entry("mob/fire.png", "textures/entity/blaze.png"), // its name up to 1.4.7
             Map.entry("achievement/bg.png", "textures/gui/achievement/achievement_background.png"),
             Map.entry("title/mclogo.png", "textures/gui/title/minecraft.png"),
             Map.entry("gui/alchemy.png", "textures/gui/container/brewing_stand.png"),
@@ -90,7 +91,15 @@ public final class Textures152 {
 
     private static final java.util.Map<String, Boolean> MISSING = new java.util.concurrent.ConcurrentHashMap<>();
 
+    private static final java.util.Set<String> ENTITY_SHEETS = VANILLA.entrySet().stream().filter(e -> e.getValue().startsWith("textures/entity/"))
+            .map(Map.Entry::getKey).collect(java.util.stream.Collectors.toUnmodifiableSet());
+
     private Textures152() {}
+
+    /** The old paths of the game's entity skins, without a leading slash. */
+    static java.util.Set<String> entitySheets() {
+        return ENTITY_SHEETS;
+    }
 
     /** Whether no resource pack has the asset; only a definite answer (the resource manager is up and has the pack) counts. */
     private static boolean assetMissing(ResourceLocation asset) {
@@ -128,7 +137,7 @@ public final class Textures152 {
     }
 
     /** Whether the path is one of the two sheets 1.5 replaced by stitched atlases of the same path. */
-    static boolean isVanillaSheet(String path) {
+    public static boolean isVanillaSheet(String path) {
         if (path == null || !path.endsWith(".png")) return false;
         String sheet = SpriteSheets147.normalize(path);
         return sheet.equals(SpriteSheets147.TERRAIN) || sheet.equals(SpriteSheets147.ITEMS);
@@ -138,7 +147,7 @@ public final class Textures152 {
      * Whether a mod written for this version draws a vanilla sheet by tile position. 1.5 bound its stitched atlases by the same two paths and drew
      * with the UVs of an {@code Icon}, which are atlas positions already; 1.6 no longer binds by path. Empty (no translated jar): as 1.4.7.
      */
-    static boolean drawsSheetTiles(String writtenFor) {
+    public static boolean drawsSheetTiles(String writtenFor) {
         return writtenFor == null || !(writtenFor.startsWith("1.5") || writtenFor.startsWith("1.6") || writtenFor.startsWith("1.7"));
     }
 
@@ -183,8 +192,22 @@ public final class Textures152 {
         };
     }
 
+    /**
+     * The file a texture path names: up to 1.5.2 a path could start with {@code %blur%} and {@code %clamp%}, which told the render engine how to
+     * sample the image and were cut off before it was read.
+     */
+    public static String file(String path) {
+        while (path != null && path.startsWith("%")) {
+            if (path.startsWith("%blur%")) path = path.substring("%blur%".length());
+            else if (path.startsWith("%clamp%")) path = path.substring("%clamp%".length());
+            else break;
+        }
+        return path;
+    }
+
     public static ResourceLocation location(String path) {
         if (path == null) return null;
+        path = file(path);
         int colon = path.indexOf(':');
         if (colon > 0 && path.indexOf('/') != 0) return new ResourceLocation(path.substring(0, colon), path.substring(colon + 1));
         String p = path.replace('\\', '/');
