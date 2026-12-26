@@ -54,6 +54,11 @@ public final class Mc1192Jars {
      */
     static String evidence(ZipFile zip, Path path, String mc, int forgeMajor) throws IOException {
         if (!enabled()) return null;
+        // MEASURING ONLY (not for master): LC_SUB_FORCE=2 takes 1.19.3 and 1.19.4 jars as 1.19.2 jars (forward stage C)
+        if ("2".equals(System.getenv("LC_SUB_FORCE")) && (mc != null && !mc.contains("${") && !LegacyJarInspector.rangeContains(mc, new int[] {1, 19, 2})
+                && !LegacyJarInspector.rangeContains(mc, new int[] {1, 20, 1})
+                && (LegacyJarInspector.rangeContains(mc, new int[] {1, 19, 3}) || LegacyJarInspector.rangeContains(mc, new int[] {1, 19, 4}))
+                || forgeMajor == 44 || forgeMajor == 45)) return "FORCED as 1.19.2";
         // an unfilled build-template placeholder ("${minecraft_version_range}", Iron Furnaces 1.19.2) states no range either
         boolean wide = mc == null || mc.isBlank() || mc.strip().equals("*") || mc.contains("${");
         if (!wide) {

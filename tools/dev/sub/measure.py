@@ -62,18 +62,18 @@ def recognise(v, dest, force):
     print(v, "forced" if force else "as released", "taken", sum(l.split("\t")[2] == "taken" for l in rows), "of", len(rows), flush=True)
 
 
-def probe(v, dest):
+def probe(v, dest, variant=""):
     force = v in ("1.20", "1.19.4", "1.19.3")
-    env = {**os.environ, "LC_SUB_FORCE": "1" if force else "0"}
+    env = {**os.environ, "LC_SUB_FORCE": "2" if variant else "1" if force else "0"}
     mc = lane(v)
     if mc in OBFUSCATED:
         env["ORG_GRADLE_PROJECT_mappings125"] = "1"
     cmd = [sys.executable, str(ROOT / "tools/compat/probe.py"), str(dest), "--mc", mc, "--version", "sub", "--source", "sub", "--dry-run", "--no-history",
-           "--no-native", "--json", str(OUT / (v + ".json"))]
+           "--no-native", "--json", str(OUT / (v + variant + ".json"))]
     if mc.split(".")[1] >= "13" and len(mc.split(".")[1]) == 2:
-        cmd += ["--detail", str(OUT / (v + ".detail.tsv"))]
+        cmd += ["--detail", str(OUT / (v + variant + ".detail.tsv"))]
     r = subprocess.run(cmd, cwd=ROOT, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
-    print(v, mc, "probe exit", r.returncode, flush=True)
+    print(v + variant, mc, "probe exit", r.returncode, flush=True)
     print(r.stdout[-3000:], flush=True)
 
 
@@ -89,5 +89,7 @@ if __name__ == "__main__":
             if v in ("1.20", "1.19.4", "1.19.3"):
                 recognise(v, d, True)
             probe(v, d)
+            if v in ("1.19.4", "1.19.3"):
+                probe(v, d, ".as1192")
         except Exception as x:
             print(v, "FAILED", x, flush=True)
