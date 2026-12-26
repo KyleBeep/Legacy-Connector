@@ -37,6 +37,9 @@ MOD = {
                 }
             }
         }
+        // a door as old generators write it: its id twice, one above the other, without the upper half's bit 8
+        world.c(x + 7, 31, z + 7, 64);
+        world.c(x + 7, 32, z + 7, 64);
     }
 }""",
     "mod_LcTestOres": """public class mod_LcTestOres extends BaseMod {

@@ -1713,6 +1713,13 @@ public class World implements IBlockAccess {
         try {
             var halfProp = net.minecraft.world.level.block.DoorBlock.HALF;
             boolean upper = state.getValue(halfProp) == net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER;
+            // Generators that leave out bit 8 write two lower halves on each other, which a modern door takes down at the first update
+            if (!upper && lvl() instanceof net.minecraft.server.level.WorldGenRegion && !outsideRegion(p.below())) {
+                BlockState under = lvl().getBlockState(p.below());
+                if (under.getBlock() == state.getBlock() && under.getValue(halfProp) == net.minecraft.world.level.block.state.properties.DoubleBlockHalf.LOWER) {
+                    return under.setValue(halfProp, net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER);
+                }
+            }
             BlockPos otherPos = upper ? p.below() : p.above();
             if (outsideRegion(otherPos)) return state;
             BlockState other = lvl().getBlockState(otherPos);
