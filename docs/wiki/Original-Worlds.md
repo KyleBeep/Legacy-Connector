@@ -54,6 +54,8 @@ contents back by itself; everything else, like the copied looks of covers, retur
 installed later (blocks only where nothing has been built since); its items stay where they are as placeholders ("Item of a missing mod") and turn
 into the mod's items then.
 
+**Not yet: worlds of 1.13 to 1.20.4 with mods.** In a chunk that holds a creature of a mod, upgrading loses data for good: up to 1.16.5 all creatures, item frames and dropped items of that chunk, from 1.17 on the extra data (names, enchantments) of items in frames, on armor stands and on the ground. Blocks and chests are not affected. A fix is being made; until then, please open only a copy of such a world.
+
 ## Which worlds
 
 - A `level.dat` with FML's table and no `DataVersion`, or one up to 1343 (1.12.2). `core/OriginalWorld` puts such a world to the player before
