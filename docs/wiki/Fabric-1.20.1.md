@@ -106,6 +106,11 @@ Traps in plain code, handled in `ConnectorCode`, `compat/FabricAsmEnums` and the
 - Forgified Fabric API's `RegistryIdRemapCallback.event` throws "Not implemented on NeoForge". The call goes to `FabricRegistryEvents`, which fires on NeoForge's `IdMappingEvent`.
 - Fabric-ASM, a library mods nest, adds enum constants with the constructor of 1.20.1. Where 1.21.1 changed it (`Pose` has a network id now), `EnumExtensions` adds the old
   constructor, which calls the new one: a new number is the ordinal, a new text the lower-case name. Without a constructor that fits, the constants are left out.
+  The library itself (`mm`, `mm_shedaniel`) is hosted as it is: it works on Fabric Loader's and Mixin's insides, not on the game. Its additions to an enum
+  1.21.1 no longer has go to the layer's stand-in (`GoneEnums`: enchantment categories work; any other such enum is named in a warning and left out), and
+  `ClassTinkerers.getEnum` of a stand-in is answered by the layer. Not seen in a game.
+- `RegistryEntryRemovedCallback` (gone from Fabric API) is a stand-in that never fires: `LegacyEntryRemovedCallback`.
+- A `fabric-gametest` generator of a mod that fails (porting_lib_gametest builds 1.20.1's `TestFunction`) is left out with a log line (`FabricGameTestGeneratorMixin`).
 - The model providers of the old `ModelLoadingRegistry` (`legacyconnector/fabric/api-classes.tsv`) go through a `ModelLoadingPlugin`.
 
 ## Status
@@ -243,6 +248,10 @@ Limits known so far:
 - The set is translated on one thread.
 - Libraries (Cloth Config, Architectury, GeckoLib, Trinkets...) need their Fabric or NeoForge 1.21.1 build; calls to API they changed are not adapted beyond the
   `lib-*` rows of the 1.20.1 stage.
+- Architectury: the NeoForge 1.21.1 build is the one to install (a Fabric mod's `architectury` dependency is met by it). Sinytra Connector runs Fabric entrypoints
+  before NeoForge has a mod list, so what a mod registers through Architectury at its start is kept and put on its event bus when the layer's own mod is made
+  (`compat/architectury/EarlyArchitectury`, only with hosted Fabric mods installed; what it registers there goes into the game's registry at once, and
+  `Platform.getMod` answers from the list of mods FML found). Connector Extras has no Architectury bridge for 1.21.1.
 - Trinkets 3.10 names the slot of a trinket by id instead of UUID and takes attribute holders. A mod's own `getModifiers` with the UUID is called through a bridge (rows in
   `forward/1.20.1/lib-*.tsv`, runtime `AccessoryModifiers`, shared with Curios); `TrinketInventory.getModifiers()` still answers with ids as keys.
 
@@ -263,6 +272,30 @@ the classes of both sides, and mods are told that they run in a development envi
 `TranslateFabric <shim-index.txt> <output folder> [api=<forgified-fabric-api jar>] [game=<Mojang's 1.21.1 jar>;<NeoForge's>] <jar>...` (or `@list.txt`), Gradle:
 `./gradlew translateFabric -PfabricJars=a.jar,b.jar -PfabricOut=<folder>`. Prints the notes per jar and each Minecraft, or with `api=` Fabric API, symbol without a
 counterpart.
+
+### Connector's transformer and Mixin, without the game
+
+`python3 tools/dev/connector_check.py <translated jar or folder>...` runs Connector's own transformer with its adapter over the translator's output
+(`TranslateFabric`, `gapFabric -Pgap.translated.dir`), applies the mixins of what came out to the game's classes and lets the JVM verify them. No game and
+no code of the mods (their mixin plugins are taken out, so a mixin a plugin would switch off can show up). It needs a JDK 21, the jars of
+`createMinecraftArtifacts` and the layer's classes (`--help` for the paths). Stages of a finding: `transform` (Connector stops on the jar), `read`, `apply-verify`
+(a game class does not verify with the mixins in it) end a start or crash in play; `apply-optional` is a hook that does not apply; `verify-mixin` is a mixin
+class looked at by itself, which only matters when it shows as `apply-verify` too.
+
+### What the lane changes in mixins before Connector's adapter reads them
+
+`ConnectorMixins.fit`, run after the translation. The adapter reads shapes, so each change has to leave one it can read:
+
+| Change | Why the adapter takes it |
+| --- | --- |
+| `require = 0` on an injector | only a value of the annotation |
+| an injector's annotation removed (no place in 1.21.1, or the adapter would break it) | the handler is a private method of the mixin, which no patch looks at |
+| `at` retargeted to the call of NeoForge's static hook | the same annotation with another `target` |
+| handler made static | frames, locals and annotations move with the parameters (`InjectionRepair.makeStatic`); the class is read back before it is kept |
+| unread parameters of a handler cut off, frames with them | Mixin takes a handler with fewer arguments; frames follow (`FrameLocals`) |
+| `MethodParameters` added where they are missing | the adapter wants them for handlers |
+| anonymous game class as a target written with dots | same class for Mixin; `DynamicAnonClassIndexPatch` finds no class file and leaves it |
+| client code taken out on a server | methods throw, their injectors go as above |
 
 ## Older versions
 

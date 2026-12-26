@@ -460,6 +460,20 @@ def run_gap_fabric(jar_dir, out, keep_detail=None, mc="1.20.1 Fabric"):
         shutil.copyfile(detail, keep_detail)
         shutil.copyfile(status_file(detail), status_file(keep_detail))
     records_1201(jars, detail, out, keep_detail, translated, mc=mc)
+    if os.environ.get("FABRIC_PROBE_CONNECTOR_CHECK", "0") != "0":
+        connector_summary(translated, mc)
+
+
+def connector_summary(translated, mc):
+    """Connector's own transformer and Mixin over the translated jars (tools/dev/connector_check.py): printed only, no rating depends on it yet."""
+    sys.path.insert(0, str(ROOT / "tools/dev"))
+    import connector_check
+    try:
+        findings, summary, _ = connector_check.check([translated], heap=os.environ.get("FABRIC_CHECK_HEAP", "4g"), timeout=1800)
+    except (SystemExit, Exception) as e:   # an optional step: the probe's results stand without it
+        print(f"Connector check of {mc} did not run: {e}", flush=True)
+        return
+    print(f"Connector check of {mc} (does not change the ratings)\n{summary}\n{connector_check.table(findings)}", flush=True)
 
 
 def status_file(detail):
@@ -594,12 +608,16 @@ SHIM_PREFIXES = ("legacyconnector.v1_", "net.minecraft.", "net.minecraftforge.",
                  "codechicken.nei.", "codechicken.lib.", "baubles.", "mcp.mobius.waila.")
 
 
+INTERMEDIARY = re.compile(r"net\.minecraft\.(.*\.)?class_\d+")
+
+
 def cause(missing, fabric=False):
     """gap_shim (needs old Minecraft/Forge functionality), gap_mod (another mod's API) or gap_lib (removed Java/library code).
     A class the game cannot define (it overrides a final method or extends a final class, whoever owns that) is the layer's to look at, not missing code."""
     if any("<final" in m for m in missing):
         return "gap_shim"
-    if any(m.startswith(SHIM_PREFIXES + (("net.fabricmc.",) if fabric else ())) for m in missing):   # an old Fabric API member is the lane's to translate
+    ours = missing if fabric else [m for m in missing if not INTERMEDIARY.match(m)]   # a Forge jar naming Fabric's intermediary classes: no Forge had them either
+    if any(m.startswith(SHIM_PREFIXES + (("net.fabricmc.",) if fabric else ())) for m in ours):   # an old Fabric API member is the lane's to translate
         return "gap_shim"
     if any(not m.startswith(LIB_PREFIXES) for m in missing):
         return "gap_mod"
@@ -1050,6 +1068,7 @@ def main():
     ap.add_argument("--all-builds", action="store_true", help="probe every archive, also several builds of one mod (their classes then answer for each other)")
     ap.add_argument("--resolve-deps", type=int, default=0, metavar="ROUNDS", help="after the probe, download the mods it found missing (declared mod ids, other mods' API packages; "
                     "tools/compat/resolve_probe_deps.py, Modrinth) and probe again, up to ROUNDS times, so no mod is rated by another mod's absence")
+    ap.add_argument("--audit-worklist", action="store_true", help="write docs/data/audit-worklist-<mc>.tsv also for a run with --source (CI)")
     a = ap.parse_args()
     NATIVE["lookup"] = native_lookup.Lookup(online=not a.no_native, refresh=a.refresh_native) if a.mc in native_lookup.NATIVE_MC else None
     if a.from_json:
@@ -1097,12 +1116,12 @@ def main():
             if r.get("mc") == "1.7.10":
                 r["mc"] = "1.7.2"
     annotate_engine(records)
-    if any("audit" in r for r in records) and not a.dry_run and not a.source:   # the translation-time audit's ranked worklist (docs/wiki/Diagnostics.md)
+    # the translation-time audit's ranked worklist (docs/wiki/Diagnostics.md): from the maintainer's corpus, or a labelled run that asks for it
+    if not a.dry_run and (not a.source or a.audit_worklist):
         import audit_report
-        mods = audit_report.load([path], a.mc)
-        if mods:
-            audit_report.write_tsv(audit_report.rank(mods), ROOT / "docs" / "data" / f"audit-worklist-{a.mc}.tsv", 150)
-            print(f"audit worklist: {len(mods)} mods -> docs/data/audit-worklist-{a.mc}.tsv")
+        written = audit_report.write_worklist(records, a.mc, ROOT / "docs" / "data")   # the records as relabelled above, not the file
+        if written:
+            print(f"audit worklist: {written[1]} mods -> docs/data/{written[0].name}")
     if NATIVE["lookup"]:
         NATIVE["lookup"].save()
     counts = result_counts(records)

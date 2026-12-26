@@ -280,6 +280,10 @@ def bad_control_answer(answer):
     return a.startswith(("error:", "unknown command", "use: no block", "screenshot failed", "holdkey: no key", "connect failed"))
 
 
+SKIPPED = verify.SKIPPED  # exit code of a run that failed nothing but did not run everything it was asked for
+tally = verify.tally
+
+
 def format_result(name, status, detail=""):
     return "%-22s %s%s" % (name, status, (" " + detail) if detail else "")
 
@@ -633,6 +637,9 @@ def perf_jars(perf, mods_dir):
 def prepare(jars, game_dir, scripts=(), data=()):
     # VERIFY_KEEP_SAVES=1: keep the saves of an earlier run (a scenario that reopens a world an earlier build or setting saved)
     keep = ("saves",) if os.environ.get("VERIFY_KEEP_SAVES") else ()
+    # VERIFY_KEEP_CACHE=1: keep the translations of an earlier run, as a player's second start has them (every scenario translates anew otherwise)
+    if os.environ.get("VERIFY_KEEP_CACHE"):
+        keep += (os.path.join(".legacyconnector", "cache"),)
     for sub in tuple(x for x in ("mods", "saves", "logs", "control", "crash-reports", "legacy-scripts", os.path.join(".legacyconnector", "cache"),
                 os.path.join(".legacyconnector", "kubejs"), os.path.join("kubejs", "server_scripts")) if x not in keep):
         shutil.rmtree(os.path.join(game_dir, sub), ignore_errors=True)
@@ -1487,7 +1494,9 @@ def main(argv):
     os.makedirs(out_root, exist_ok=True)
     with open(os.path.join(out_root, "report.txt"), "w", encoding="utf-8") as f:
         f.write("\n".join(lines) + "\n")
-    return 1 if failed else 0
+    skipped = [n for n, line in zip(names, lines) if line.split()[1:2] == ["SKIP"]]
+    print(tally(len(names), sum(1 for n in names if results[n][1]), skipped, "scenario"), flush=True)
+    return 1 if failed else SKIPPED if skipped else 0
 
 
 def check_main(argv):

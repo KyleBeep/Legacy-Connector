@@ -29,6 +29,8 @@ Back to [Home](Home.md); see also [Entities](Entities.md). The GL emulation is c
   `ISimpleBlockRenderingHandler` get a model that runs the handler while the chunk is meshed: the Tessellator
   captures its quads (`RenderBlocks` implements the face renderers) and they become the block's baked quads.
   Tile entity special renderers (`TileEntitySpecialRenderer`) run in the render context like entity renderers.
+  A renderer a mod bound to the game's `TileEntitySign` draws the game's signs (`core/client/ReplacedSignRenderer`, 1.12.2 and 1.7.10 families); its `super`
+  call draws the modern sign. For the game's other tile entities (chests, skulls, banners) a mod's renderer is not used yet.
 - **Items:** Forge `IItemRenderer`s and 3D `ISimpleBlockRenderingHandler` inventory renders draw through a
   `builtin/entity` model. `AdvancedModelLoader` loads Wavefront OBJ models for renderers. Items whose icon follows the stack
   draw through that model too; a tool among them (`isFull3D`, no item renderer) gets item/handheld's hand transforms, so it is held
@@ -41,6 +43,8 @@ Back to [Home](Home.md); see also [Entities](Entities.md). The GL emulation is c
 - **Immediate mode in the core profile:** `GL11` emulates every vertex, texture coordinate, normal and colour overload (`glVertex2d`/`3i`/`4f`...,
   `glTexCoord2i`, `glNormal3b`, `glColor4b`...) and `glTexGeni`; an overload left out falls back to a no-op, which lost DragonAPI's GUI frames
   (`drawRectFrame` draws `GL_LINES` with `glVertex2d`). `glLineStipple` has no core counterpart and draws solid lines.
+  Lines are `glLineWidth` window pixels wide in a screen too, however far the mod has scaled it (a line one unit wide filled ChromatiCraft's
+  scaled book pages), and lines in the world write depth when `glDepthMask` is on, so what lies behind them does not cover them later.
 - **Mods' own texture objects:** a legacy `AbstractTexture` subclass given to `TextureManager.loadTexture` loads itself and is registered as a modern
   texture showing its GL texture (`LegacyGlTexture`); an `ITickableTextureObject` (a mod's own animated atlas, Shadow World's inventory tab) is ticked
   every client tick. `TextureUtil.allocateTextureImpl` allocates the texture with its mip levels pinned and nearest filters, as 1.7.10's upload set

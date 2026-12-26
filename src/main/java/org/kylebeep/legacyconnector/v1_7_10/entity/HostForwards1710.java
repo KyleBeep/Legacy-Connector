@@ -74,7 +74,7 @@ public final class HostForwards1710 {
     public static net.minecraft.sounds.SoundEvent splashSound(Entity legacy) {
         if (!declares(legacy, "getSplashSound")) return null;
         String name = guarded(legacy, "getSplashSound", legacy::mcc$splashSound);
-        return name == null ? null : SoundBridge.sound(name);
+        return name == null ? null : SoundBridge.soundOrSilence(name);
     }
 
     /** {@code handleWaterMovement}: whether the entity is in water after it; the splash runs when the game's own method finds the entity falling in. */
@@ -137,6 +137,17 @@ public final class HostForwards1710 {
     /** {@code allowLeashing}: whether a lead can be put on the mob. */
     public static Boolean leashable(Entity legacy) {
         return legacy instanceof EntityLiving living ? guarded(legacy, "allowLeashing", living::allowLeashing) : null;
+    }
+
+    /** {@code isEntityInvulnerable}: what the mod's class refuses all damage with. */
+    public static boolean invulnerable(Entity legacy) {
+        return declares(legacy, "isEntityInvulnerable") && Boolean.TRUE.equals(guarded(legacy, "isEntityInvulnerable", legacy::isEntityInvulnerable));
+    }
+
+    /** {@code isInRangeToRenderDist}: how far off the mod's entity is still drawn; null when its class says nothing of its own. */
+    public static Boolean inRenderRange(Entity legacy, double distanceSq) {
+        if (!declares(legacy, "isInRangeToRenderDist", double.class)) return null;
+        return guarded(legacy, "isInRangeToRenderDist", () -> legacy.isInRangeToRenderDist(distanceSq));
     }
 
     /** Whether the mod's class has a {@code collideWithNearbyEntities} of its own. */
