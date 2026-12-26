@@ -23,8 +23,8 @@ public abstract class AttackArrowCheckHookMixin {
     private Entity val$entity;
 
     // The instanceof itself is wrapped: @ModifyExpressionValue types this target Class, so a boolean handler failed at class load. Not an @Expression:
-    // MixinExtras 0.4.1 (NeoForge 21.1.172 and older) does not know them.
-    @WrapOperation(method = "onAttack", constant = @Constant(classValue = AbstractArrow.class), require = 0)
+    // MixinExtras 0.4.1 (NeoForge 21.1.172 and older) does not know them. The first of two: the second is the cast behind it, which cannot be wrapped.
+    @WrapOperation(method = "onAttack", constant = @Constant(classValue = AbstractArrow.class, ordinal = 0), require = 0)
     private boolean legacyconnector$coremodAttackArrow(Object target, Operation<Boolean> original) {
         return original.call(target) && !(CoremodSites.ARROW_TARGET.listed() && !CoremodSites.isArrowTarget(val$entity));
     }
