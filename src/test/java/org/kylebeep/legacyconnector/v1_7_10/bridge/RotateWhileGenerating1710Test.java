@@ -36,9 +36,8 @@ class RotateWhileGenerating1710Test {
             }
 
             @Override
-            public boolean setBlockMetadataWithNotify(int x, int y, int z, int meta, int flags) {
-                writes.add(x + " " + y + " " + z + " meta " + meta + " flags " + flags);
-                return true;
+            public void mcc$restate(int x, int y, int z, BlockState turned) { // writes into the region
+                writes.add(x + " " + y + " " + z + " meta " + BlockBridge.legacyMeta(turned));
             }
         };
     }
@@ -48,7 +47,7 @@ class RotateWhileGenerating1710Test {
         var writes = new ArrayList<String>();
         // metadata 0 climbs east, 2 climbs south: a quarter turn seen from above
         assertTrue(Blocks.oak_stairs.rotateBlock(region(BlockBridge.toModern(Blocks.oak_stairs, 0), writes), 1, 2, 3, ForgeDirection.UP));
-        assertEquals(List.of("1 2 3 meta 2 flags 3"), writes);
+        assertEquals(List.of("1 2 3 meta 2"), writes);
     }
 
     @Test
