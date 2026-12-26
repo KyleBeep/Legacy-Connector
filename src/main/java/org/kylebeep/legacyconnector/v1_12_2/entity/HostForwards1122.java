@@ -20,6 +20,11 @@ public final class HostForwards1122 {
         return legacy != null && Hosts1122.overrides(legacy.getClass(), name, params);
     }
 
+    /** The mod's class or the old game's class of that kind has its own answer. */
+    private static boolean answers(Entity legacy, String name, Class<?>... params) {
+        return legacy != null && Hosts1122.answers(legacy.getClass(), name, params);
+    }
+
     private static Object run(Entity legacy, String what, java.util.function.Supplier<Object> call) {
         try {
             return call.get();
@@ -72,7 +77,7 @@ public final class HostForwards1122 {
 
     /** {@code canFitPassenger}: how many riders the entity takes (a two-seat vehicle). */
     public static Boolean canFit(Entity legacy, net.minecraft.world.entity.Entity passenger) {
-        if (!declares(legacy, "canFitPassenger", Entity.class)) return null;
+        if (legacy == null || !Hosts1122.answers(legacy.getClass(), "canFitPassenger", Entity.class)) return null;
         Entity rider = EntityBridge1122.wrap(passenger);
         return rider == null ? null : (Boolean) run(legacy, "canFitPassenger", () -> legacy.mcc$canFitPassenger(rider));
     }
@@ -243,7 +248,7 @@ public final class HostForwards1122 {
 
     /** {@code isImmuneToExplosions}: explosions neither hurt nor push the entity (the modern {@code ignoreExplosion}). */
     public static Boolean immuneToExplosions(Entity legacy) {
-        return declares(legacy, "isImmuneToExplosions") ? (Boolean) guarded(legacy, "isImmuneToExplosions", legacy::isImmuneToExplosions) : null;
+        return answers(legacy, "isImmuneToExplosions") ? (Boolean) guarded(legacy, "isImmuneToExplosions", legacy::isImmuneToExplosions) : null;
     }
 
     /**
@@ -306,7 +311,7 @@ public final class HostForwards1122 {
 
     /** {@code getPushReaction}: what a piston does to the entity (the modern {@code getPistonPushReaction}). */
     public static net.minecraft.world.level.material.PushReaction pushReaction(Entity legacy) {
-        if (!declares(legacy, "getPushReaction")) return null;
+        if (!answers(legacy, "getPushReaction")) return null;
         Object r = guarded(legacy, "getPushReaction", legacy::getPushReaction);
         if (!(r instanceof Enum<?> e)) return null;
         try {
@@ -352,7 +357,7 @@ public final class HostForwards1122 {
 
     /** {@code collideWithNearbyEntities} of a living entity: true when the mod's method ran in place of the modern {@code pushEntities}. */
     public static boolean pushesEntities(Entity legacy) {
-        if (!(legacy instanceof legacyconnector.v1_12_2.net.minecraft.entity.EntityLivingBase living) || !declares(legacy, "collideWithNearbyEntities")) return false;
+        if (!(legacy instanceof legacyconnector.v1_12_2.net.minecraft.entity.EntityLivingBase living) || !answers(legacy, "collideWithNearbyEntities")) return false;
         return guarded(legacy, "collideWithNearbyEntities", () -> {
             living.mcc$collideWithNearbyEntities();
             return Boolean.TRUE;

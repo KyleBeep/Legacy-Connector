@@ -148,11 +148,49 @@ public class EntityBoat extends Entity {
         // as the modern boat: the side that steers it (the rider's client, else the server) moves it, the other follows
         if (!m.isControlledByLocalInstance()) {
             m.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+            mcc$meet();
             return;
         }
         updateMotion();
         if (m.level().isClientSide && m.getControllingPassenger() != null) controlBoat();
         move(legacyconnector.v1_12_2.net.minecraft.entity.MoverType.SELF, mcc$get$motionX(this), mcc$get$motionY(this), mcc$get$motionZ(this));
+        mcc$meet();
+    }
+
+    /** What it touches: a small mob gets in while there is room and no player steers, everything else is pushed. */
+    private void mcc$meet() {
+        var world = mcc$get$world(this);
+        java.util.List<?> near = world.getEntitiesInAABBexcluding(this, getEntityBoundingBox().grow(0.20000000298023224D, -0.009999999776482582D, 0.20000000298023224D),
+                legacyconnector.v1_12_2.net.minecraft.util.EntitySelectors.getTeamCollisionPredicate(this));
+        if (near.isEmpty()) return;
+        boolean takes = !world.isRemote && !(getControllingPassenger() instanceof legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer);
+        for (Object o : near) {
+            Entity other = (Entity) o;
+            if (other.isPassenger(this)) continue;
+            if (takes && getPassengers().size() < 2 && !other.isRiding() && mcc$get$width(other) < mcc$get$width(this)
+                    && other instanceof legacyconnector.v1_12_2.net.minecraft.entity.EntityLivingBase
+                    && !(other instanceof legacyconnector.v1_12_2.net.minecraft.entity.passive.EntityWaterMob)
+                    && !(other instanceof legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer)) other.startRiding(this);
+            else applyEntityCollision(other);
+        }
+    }
+
+    /** A boat has two seats. */
+    @Override
+    protected boolean canFitPassenger(Entity passenger) {
+        return getPassengers().size() < 2;
+    }
+
+    /** What stands on the boat is not pushed off it, and another boat only from the side. */
+    @Override
+    public void applyEntityCollision(Entity other) {
+        if (!mcc$hosted() || other == null) {
+            super.applyEntityCollision(other);
+            return;
+        }
+        var its = other.getEntityBoundingBox();
+        var own = getEntityBoundingBox();
+        if (other instanceof EntityBoat ? its.minY < own.maxY : its.minY <= own.minY) super.applyEntityCollision(other);
     }
 
     @Override
@@ -179,9 +217,26 @@ public class EntityBoat extends Entity {
             super.updatePassenger(passenger);
             return;
         }
-        passenger.mcc$entity.setPos(mcc$entity.getX(), mcc$entity.getY() + getMountedYOffset() + passenger.getYOffset(), mcc$entity.getZ());
+        // with two aboard the first sits in front, the other behind; an animal a little further on
+        var aboard = getPassengers();
+        boolean animal = passenger instanceof legacyconnector.v1_12_2.net.minecraft.entity.passive.EntityAnimal;
+        float ahead = 0.0F;
+        if (aboard.size() > 1) {
+            ahead = aboard.indexOf(passenger) == 0 ? 0.2F : -0.6F;
+            if (animal) ahead = (float) (ahead + 0.2D);
+        }
+        double height = (float) ((mcc$get$isDead(this) ? 0.009999999776482582D : getMountedYOffset()) + passenger.getYOffset());
+        var seat = new legacyconnector.v1_12_2.net.minecraft.util.math.Vec3d(ahead, 0.0D, 0.0D).rotateYaw(-mcc$get$rotationYaw(this) * 0.017453292F - 1.5707964F);
+        passenger.mcc$entity.setPos(mcc$entity.getX() + seat.x, mcc$entity.getY() + height, mcc$entity.getZ() + seat.z);
         passenger.mcc$entity.setYRot(passenger.mcc$entity.getYRot() + mcc$turn);
+        passenger.setRotationYawHead(passenger.getRotationYawHead() + mcc$turn);
         applyYawToEntity(passenger);
+        if (animal && aboard.size() > 1) {
+            int across = passenger.getEntityId() % 2 == 0 ? 90 : 270;
+            passenger.setRenderYawOffset(legacyconnector.v1_12_2.net.minecraft.entity.EntityLivingBase.mcc$get$renderYawOffset(
+                    (legacyconnector.v1_12_2.net.minecraft.entity.EntityLivingBase) passenger) + across);
+            passenger.setRotationYawHead(passenger.getRotationYawHead() + across);
+        }
     }
 
     /** The height of the water the hull sits in, or negative infinity out of water. */

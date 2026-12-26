@@ -364,12 +364,17 @@ public abstract class EntityLiving extends EntityLivingBase {
         if (region != null) {
             var pos = m.blockPosition().below();
             var ground = region.getBlockState(pos);
-            return ground.isValidSpawn(region, pos, m.getType()) && !org.kylebeep.legacyconnector.v1_12_2.entity.ForgeEvents1122.refusesSpawn(ground, m);
+            return mcc$bears(ground, region, pos, m) && !org.kylebeep.legacyconnector.v1_12_2.entity.ForgeEvents1122.refusesSpawn(ground, m);
         }
         var level = m.level();
         var below = m.blockPosition().below();
         var ground = level.getBlockState(below);
-        return ground.isValidSpawn(level, below, m.getType()) && !org.kylebeep.legacyconnector.v1_12_2.entity.ForgeEvents1122.refusesSpawn(ground, m);
+        return mcc$bears(ground, level, below, m) && !org.kylebeep.legacyconnector.v1_12_2.entity.ForgeEvents1122.refusesSpawn(ground, m);
+    }
+
+    /** The game refuses a liquid as ground; 1.12.2's {@code Block.canEntitySpawn} says yes to it, which mobs of the water rely on. */
+    private static boolean mcc$bears(net.minecraft.world.level.block.state.BlockState ground, net.minecraft.world.level.BlockGetter level, net.minecraft.core.BlockPos pos, Mob m) {
+        return ground.liquid() || ground.isValidSpawn(level, pos, m.getType());
     }
 
     /** Whether the spawn spot is free of blocks, liquids and other entities. */

@@ -428,7 +428,7 @@ public class MobHost1122 extends PathfinderMob implements LivingHost1122, org.ky
      */
     @Override
     public void kill() {
-        if (legacy != null && Hosts1122.overrides(legacy.getClass(), "onKillCommand")) {
+        if (legacy != null && Hosts1122.answers(legacy.getClass(), "onKillCommand")) {
             legacy.onKillCommand();
             return;
         }
