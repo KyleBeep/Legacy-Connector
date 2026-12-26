@@ -47,6 +47,9 @@ saves the same format as RoughlyEnoughIDs).
 disk space as the world takes; if that fails, the world stays closed), and then the world itself is converted. Conversion happens chunk by chunk as
 they are loaded, so a large world takes no longer to open than the backup does. To keep playing it in the old game, use the zip file or a copy.
 
+**A world converted with an earlier build:** convert it again from the backup zip. A machine that has not changed since then gets its
+contents back by itself; everything else, like the copied looks of covers, returns only that way. What is in a machine now is never replaced.
+
 **A mod that is missing at the first opening:** the question names it. Its blocks and entities are set aside and come back when the mod is
 installed later (blocks only where nothing has been built since); its items stay where they are as placeholders ("Item of a missing mod") and turn
 into the mod's items then.
@@ -64,8 +67,13 @@ into the mod's items then.
 `FML.Registries."minecraft:blocks"` and `"minecraft:items"` (Forge's `FMLContainer`). The game drops `FML` with its first write of `level.dat`, so the
 table is written back under `legacyconnector_original` and stays for as long as the world does: a chunk may be read for the first time years later.
 
-A 1.7.10 mod's own data names blocks and items by number (an inventory in a block entity, a list of ids). The layer keeps old numbers per world anyway
-(`core/numbers`), so an original world starts with the numbers of its table, and such data reads as it was written.
+A mod's own data names blocks and items by number (an inventory in a 1.7.10 block entity, a list of ids, the block a cover or a mixed block shows), and
+1.12.2 saved enchantments and potion effects that way too. The layer keeps old numbers per world anyway (`core/numbers`), so an original world starts with
+the numbers of its table, and such data reads as it was written. 1.7.10 gave mods' blocks every number its own did not use, from 165 on. A 1.12.2 world
+that an earlier build of the layer has opened keeps the numbers it got then.
+
+A block whose number the table of a 1.7.10 world does not list, and that 1.7.10 itself did not have, was air there. It is noted like a block of a missing
+mod (`unlisted:<number>`) and its place is left empty: the game's upgrade would make a block of it that came after 1.7.10 (188 is a fence).
 
 ## Chunks
 

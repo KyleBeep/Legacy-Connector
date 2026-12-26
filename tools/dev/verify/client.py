@@ -959,6 +959,7 @@ def run_scenarios(scs, out_root, without=()):
     prepare(jars, game_dir, first.scripts, data)
     if first.original:
         try:
+            original_world.write_config(first.original, game_dir)
             saves = os.path.join(game_dir, "saves", "original-" + first.original)
             made = os.environ.get("ORIGINAL_WORLDS")  # made by an earlier step (ci_client.py --original)
             if made and os.path.isdir(os.path.join(made, first.original)):
