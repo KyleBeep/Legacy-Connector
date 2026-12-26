@@ -36,7 +36,7 @@ import org.slf4j.LoggerFactory;
 
 /**
  * Fabric mods of Minecraft 1.20.1, and first steps for 1.19.2, 1.18.2 and 1.16.5 ({@link FabricSource}), in the game (docs/wiki/Fabric-1.20.1.md; off unless
- * {@code versions.fabric1201=true}, {@code versions.fabric1192=true}, {@code versions.fabric1182=true}, {@code versions.fabric1165}, on by default). The jars of {@code mods/fabric-1.20.1/} (and {@code mods/fabric-1.19.2/}, {@code mods/fabric-1.18.2/}, {@code mods/fabric-1.16.5/}) are translated into the cache and handed to Sinytra Connector through its {@code connector.additionalModLocations} setting,
+ * {@code versions.fabric1201} and {@code versions.fabric1165}, on by default, {@code versions.fabric1192=true}, {@code versions.fabric1182=true}). The jars of {@code mods/fabric-1.20.1/} (and {@code mods/fabric-1.19.2/}, {@code mods/fabric-1.18.2/}, {@code mods/fabric-1.16.5/}) are translated into the cache and handed to Sinytra Connector through its {@code connector.additionalModLocations} setting,
  * which it reads after every mod locator has run, so in the same launch. Connector and Forgified Fabric API are the player's to install.
  */
 public final class FabricLane {
@@ -161,12 +161,12 @@ public final class FabricLane {
             refuse(jar, "a Fabric mod for Minecraft " + source.mc + " is translated from mods/" + source.folder + "/ only; move it there yourself (" + why + ")");
         }
         placeholders(modsDir, sort);
-        if (FabricSource.MC_1_20_1.enabled()) for (Path jar : open) olderNames(jar);
         Map<String, Path> byId = new HashMap<>();
         for (FabricSource source : FabricSource.values()) if (source.enabled()) collect(modsDir, source, loader, byId);
         for (Path jar : List.copyOf(jars)) libraries(jar);
         // about Connector's own jars the lane speaks only where the player uses it: it has a jar of its own, or a version was switched on
         if (!jars.isEmpty() || java.util.Arrays.stream(FabricSource.values()).anyMatch(s -> !s.byDefault && s.enabled())) {
+            if (FabricSource.MC_1_20_1.enabled()) for (Path jar : open) olderNames(jar);
             unreadable.forEach((jar, why) -> {
                 refuse(jar, why);
                 notices.add(why);

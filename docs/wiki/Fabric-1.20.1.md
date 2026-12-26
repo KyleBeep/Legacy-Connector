@@ -1,6 +1,6 @@
 # Fabric mods of Minecraft 1.20.1
 
-Back to [Home](Home.md). Started 2026-12-22. **Off by default** (`versions.fabric1201=true` turns it on). About 30 mods have started in the automatic server and
+Back to [Home](Home.md). Started 2026-12-22. **On by default** since 2026-12-26 (`versions.fabric1201=false` turns it off; a `false` that an earlier build wrote as its default is switched on once). About 30 mods have started in the automatic server and
 client tests; nobody has played with them (see [Status](#status)).
 
 Sinytra Connector loads Fabric mods of 1.21.1 on NeoForge 1.21.1. This lane turns a Fabric mod of 1.20.1 into one of 1.21.1 and hands it to Connector, which
