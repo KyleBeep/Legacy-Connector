@@ -3992,6 +3992,21 @@
    "link": "https://eu2.contabostorage.com/f9f5ea7cee6e4089be6fd576f7af4a70:mcmodarchive/Mods/C/car%20mod/1.5.2/1.5.1%20Car%20mod%20v3.0.zip\n\n[1.5.1 Car mod v3.0.zip](https://github.com/user-attachments/files/36876073/1.5.1.Car.mod.v3.0.zip)",
    "date": "2026-12-26",
    "open": true
+  },
+  {
+   "issue": 793,
+   "mod": "Flans",
+   "reported_as": "Flans Mod 4.10.0 (1.7.10)",
+   "mc": "1.7.10",
+   "status": "crashes",
+   "basis": "label",
+   "details": "ok,items from content packs have no textures,vehicles are invisable and crash the game when entered <img width=\"1920\" height=\"1080\" alt=\"2026-12-26_20 42 12\" src=\"https://github.com/user-attachments/assets/d96e0746-8df4-4e57-bdb5-fb5de0389f92\" /> <img width=\"1920\" height=\"1080\" alt=\"2026-12-26_20 42 00\" src=\"https://github.com/user-attachments/assets/9e02afe1-09c1-4480-a4fe-4570db203081\" /> <img …",
+   "lc": "",
+   "neoforge": "21.1.268",
+   "link": "https://eu2.contabostorage.com/f9f5ea7cee6e4089be6fd576f7af4a70:mcmodarchive/Mods/F/flans%20mod/1.7.10/Flans%20Mod-1.7.10-4.10.0.jar\n\n[Flans Mod-1.7.10-4.10.0.zip](https://github.com/user-attachments/files/36876331/Flans.Mod-1.7.10-4.10.0.zip)\n[Flans-Simple-Parts-Pack-1.7.10.zip](https://github.com/user-attachments/files/36876332/Flans-Simple-Parts-Pack-1.7.10.zip)\n[\\[Minecraft-INSIDE.com\\] manus_civil_package_1.7.10b_for_flan_4.5.1.zip](https://github.com/user-attachments/files/36876333/Minecraft-INSIDE.com.manus_civil_package_1.7.10b_for_flan_4.5.1.zip)",
+   "date": "2026-12-26",
+   "open": true,
+   "crash": "gameplay"
   }
  ]
 }
