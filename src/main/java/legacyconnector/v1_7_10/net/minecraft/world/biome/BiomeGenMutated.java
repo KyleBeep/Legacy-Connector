@@ -23,6 +23,11 @@ public class BiomeGenMutated extends BiomeGenBase {
         this.spawnableWaterCreatureList.addAll(base.spawnableWaterCreatureList);
     }
 
+    @Override
+    public Class<? extends BiomeGenBase> getBiomeClass() {
+        return baseBiome.getBiomeClass();
+    }
+
     /** The base biome's colour. 1.7.10 passed y in place of z, so it does here. */
     @Override
     public int getBiomeGrassColor(int x, int y, int z) {

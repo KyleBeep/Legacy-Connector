@@ -28,7 +28,7 @@ class BigTree1122Test {
 
     @Test
     void itGrowsOfItsOwnBlocks() throws ReflectiveOperationException {
-        var level = BlocksLevel.of(Map.of(AT.below(), Blocks.GRASS_BLOCK.defaultBlockState())).withServer().withWrites();
+        var level = BlocksLevel.of(Map.of(AT.below(), Blocks.FARMLAND.defaultBlockState())).withServer().withWrites();
         var tree = new Blossom1122();
         assertTrue(tree.grow(WorldBridge1122.wrap(level), OLD, 7L));
         assertTrue(tree.leaves > 20, tree.leaves + " leaves");
@@ -42,7 +42,7 @@ class BigTree1122Test {
     void itNeedsSoilAndRoom() throws ReflectiveOperationException {
         var bare = BlocksLevel.of(Map.of(AT.below(), Blocks.STONE.defaultBlockState())).withServer().withWrites();
         assertFalse(new Blossom1122().grow(WorldBridge1122.wrap(bare), OLD, 7L));
-        var blocks = new HashMap<BlockPos, BlockState>(Map.of(AT.below(), Blocks.GRASS_BLOCK.defaultBlockState(), AT.above(3), Blocks.STONE.defaultBlockState()));
+        var blocks = new HashMap<BlockPos, BlockState>(Map.of(AT.below(), Blocks.FARMLAND.defaultBlockState(), AT.above(3), Blocks.STONE.defaultBlockState()));
         var low = new Blossom1122();
         assertFalse(low.grow(WorldBridge1122.wrap(BlocksLevel.of(blocks).withServer().withWrites()), OLD, 7L));
         assertEquals(0, low.wood);

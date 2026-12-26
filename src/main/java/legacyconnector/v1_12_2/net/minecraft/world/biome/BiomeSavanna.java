@@ -46,4 +46,10 @@ public class BiomeSavanna extends Biome {
         }
         super.decorate(worldIn, rand, pos);
     }
+
+    /** One class for all its kinds, also a mod's own: the biome edges compare it. */
+    @Override
+    public Class<? extends Biome> getBiomeClass() {
+        return BiomeSavanna.class;
+    }
 }

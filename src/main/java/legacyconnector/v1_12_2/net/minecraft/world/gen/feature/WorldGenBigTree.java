@@ -8,7 +8,6 @@ import legacyconnector.v1_12_2.net.minecraft.block.BlockLeaves;
 import legacyconnector.v1_12_2.net.minecraft.block.BlockLog;
 import legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState;
 import legacyconnector.v1_12_2.net.minecraft.init.Blocks;
-import legacyconnector.v1_12_2.net.minecraft.util.EnumFacing;
 import legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos;
 import legacyconnector.v1_12_2.net.minecraft.world.World;
 
@@ -73,9 +72,7 @@ public class WorldGenBigTree extends WorldGenAbstractTree {
     }
 
     private boolean validLocation() {
-        BlockPos below = basePos.down();
-        IBlockState soil = world.getBlockState(below);
-        if (!soil.getBlock().canSustainPlant(soil, world, below, EnumFacing.UP, (legacyconnector.v1_12_2.net.minecraftforge.common.IPlantable) Blocks.SAPLING)) return false;
+        if (!mcc$canSustain(world, basePos.down())) return false;
         int free = checkBlockLine(basePos, basePos.up(heightLimit - 1));
         if (free == -1) return true;
         if (free < 6) return false;
