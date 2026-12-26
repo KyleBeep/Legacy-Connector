@@ -8,7 +8,14 @@ cmd /time set noon
 cmd /tp @s 0.5 150 0.5 0 0
 wait 40
 expect ^gave 3$ :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var R=Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM,S=Java.type('net.minecraft.world.item.ItemStack'),it=R.iterator(),w={'Avolite Defence Beam':3,'Aura Locus':4,'Power Crystal':5},n=0;while(it.hasNext()){var s=new S(it.next());if(!/^chromaticraft:/.test(''+R.getKey(s.getItem())))continue;var k=w[''+s.getHoverName().getString()];if(k){mc.player.getInventory().setItem(k,s);mc.gameMode.handleCreativeModeItemAdd(s,36+k);n++;}}return 'gave '+n;}catch(e){return 'ERR '+e;}}})).get()
-expect ^scale 4 :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{mc.options.guiScale().set(4);mc.options.tutorialStep=mc.options.tutorialStep;mc.resizeDisplay();return 'scale '+mc.getWindow().getGuiScale();}catch(e){return 'ERR '+e;}}})).get()
+js (function(){mc.executeBlocking(function(){mc.getWindow().setWindowed(1280,720);mc.options.guiScale().set(3);mc.resizeDisplay();});return 'asked';})()
+expect within 10 ^window 1280x720 scale 3 :: 'window '+mc.getWindow().getWidth()+'x'+mc.getWindow().getHeight()+' scale '+mc.getWindow().getGuiScale()
 slot 0
 wait 40
 shot chroma-icon-lines
+slot 3
+wait 40
+shot chroma-beam-held
+inv
+wait 40
+shot chroma-icon-lines-window
