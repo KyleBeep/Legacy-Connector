@@ -1962,11 +1962,13 @@ public class Block {
      * item, a flattened wool colour its damage); the modern pick item maps back to exactly that legacy item and damage.
      */
     private ItemStack mcc$vanillaPick(World world, int x, int y, int z) {
-        net.minecraft.world.level.Level level = world == null ? null : world.mcc$fullLevel();
+        // null while land generates: the real level would wait for the chunk being generated
+        net.minecraft.world.level.Level level = world == null ? null : world.mcc$liveLevel();
         var pos = new net.minecraft.core.BlockPos(x, y, z);
         net.minecraft.world.level.block.state.BlockState state = null;
         try {
             if (level != null) state = level.getBlockState(pos);
+            else if (world != null) state = world.mcc$modernState(x, y, z);
         } catch (RuntimeException e) {
             state = null;
         }
