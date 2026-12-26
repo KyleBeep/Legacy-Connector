@@ -103,6 +103,11 @@ public final class LegacyConfig {
             # makes now. false: the order is the game's, which is chance, and the other item cannot be crafted.
             recipes.sameGrid = true
 
+            # Recipes of an old mod's NEI page that differ only by one item (the same upgrade for every armor or tool, or from any of several materials) share one page of JEI or
+            # EMI, whose item and result change together; looking one item up shows that item's recipe. Only the pages change, not the recipes.
+            # false: a page for each.
+            recipes.groupPages = true
+
             # The same thing from different mods counts as one, as packs did with the ore dictionary: a legacy mod's plant, flower, sapling,
             # leaves, log, planks, food or seed and another mod's (or vanilla's) with the same English name share a tag
             # (legacyconnector:same/<kind>/<name>), and legacy recipes take any of them. Tools, armor, machines, ores and materials are never
@@ -989,6 +994,11 @@ public final class LegacyConfig {
     /** {@code perf.sweepRemovedPlayers}: views of players removed for good (died and respawned, logged out) are swept. */
     public static boolean perfSweepRemovedPlayers() {
         return bool("perf.sweepRemovedPlayers", true);
+    }
+
+    /** {@code recipes.groupPages}: recipes of an old mod that differ only by one item share a page of the recipe viewer (RecipeGroups). */
+    public static boolean groupRecipePages() {
+        return bool("recipes.groupPages", true);
     }
 
     /** {@code perf.sweepDeadViews}: views of closed connections and 1.12.2 views of removed block entities are swept. */

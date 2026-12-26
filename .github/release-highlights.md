@@ -92,3 +92,4 @@
 - **Items show what the server knows about them** (1.13.2 to 1.20.1), such as the arrows in a quiver.
 - **Swimming mobs of 1.12.2 mods dive again** instead of being thrown back to the surface.
 - **Data packs inside a mod are converted too** (1.13.2 to 1.20.1): Ancient Aether creates its worlds instead of crashing.
+- **One page instead of dozens for the same upgrade (1.7.10 and older mods):** recipes that differ only by the upgraded item, such as ChromatiCraft's double jump for every pair of boots, share one page in EMI and JEI. Every recipe can still be crafted, and looking up one item shows its own recipe.
