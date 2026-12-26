@@ -82,6 +82,51 @@ class ClassScansTest {
     }
 
     @Test
+    void aResultInUseIsNotSharedWithAnother() {
+        Object first = ClassScans.scan(new Graph("g"));
+        assertNotSame(first, ClassScans.scan(new Graph("g")));
+    }
+
+    @Test
+    void aResultThatIsNeverClosedGoesWithItsUser() throws InterruptedException {
+        var ref = new java.lang.ref.WeakReference<>(ClassScans.scan(new Graph("h")));
+        for (int i = 0; i < 50 && ref.get() != null; i++) {
+            System.gc();
+            Thread.sleep(20);
+        }
+        assertEquals(null, ref.get());
+    }
+
+    @Test
+    void aResultClosedPastTheHelperIsForgotten() {
+        Result result = (Result) ClassScans.scan(new Graph("i"));
+        int before = ClassScans.known();
+        result.close();
+        assertEquals(before - 1, ClassScans.known());
+    }
+
+    public static class OtherVersion {
+        public static class Result {
+            boolean ended;
+
+            public void close() {
+                ended = true;
+            }
+        }
+
+        public Result scan() {
+            return new Result();
+        }
+    }
+
+    @Test
+    void aResultThatDoesNotSayWhetherItIsClosedIsClosedAtOnce() {
+        var result = (OtherVersion.Result) ClassScans.scan(new OtherVersion());
+        ClassScans.close(result);
+        assertTrue(result.ended);
+    }
+
+    @Test
     void aFailureReachesTheMod() {
         Graph graph = new Graph("f");
         graph.failure = new IllegalArgumentException("x");

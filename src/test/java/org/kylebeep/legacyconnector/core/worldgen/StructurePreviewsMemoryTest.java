@@ -1,9 +1,11 @@
 package org.kylebeep.legacyconnector.core.worldgen;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -19,5 +21,19 @@ class StructurePreviewsMemoryTest {
         assertEquals(Set.of(), StructurePreviews.read(file, "two"), "another mod set builds them again");
         Files.write(file, new byte[0]);
         assertEquals(Set.of(), StructurePreviews.read(file, "one"));
+    }
+
+    @Test
+    void anotherSettingIsAnotherMarkAnotherDateIsNot(@TempDir Path config) throws Exception {
+        List<String> mods = List.of("mod.jar:1:10@5");
+        Path file = Files.createDirectories(config.resolve("mod")).resolve("mod.cfg");
+        Files.writeString(file, "# Monday\nI:block=1\n");
+        String first = StructurePreviews.mark(mods, config);
+        Files.writeString(file, "# Tuesday\r\n\r\n    I:block=1\r\n");
+        assertEquals(first, StructurePreviews.mark(mods, config));
+        Files.writeString(file, "# Tuesday\nI:block=2\n");
+        assertNotEquals(first, StructurePreviews.mark(mods, config));
+        assertNotEquals(StructurePreviews.mark(mods, config), StructurePreviews.mark(List.of(), config));
+        assertEquals(StructurePreviews.mark(mods, config.resolve("none")), StructurePreviews.mark(mods, config.resolve("none")));
     }
 }

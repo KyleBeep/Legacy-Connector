@@ -1,5 +1,6 @@
 package org.kylebeep.legacyconnector.compat.jdk;
 
+import java.lang.ref.WeakReference;
 import java.lang.reflect.Array;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
@@ -18,7 +19,8 @@ import java.util.concurrent.TimeUnit;
  * Class path scans of ClassGraph, the scanner some old mods bundle: one scan reads every class of the game and of all mods, and a mod that looks for the
  * implementations of each of its interfaces makes the same scan again and again while the game starts. A scan with the same settings, made by the
  * same class loaders, gives the same result as the one before (mounted jars do not change), so its result is handed out again instead. The mod's
- * {@code close()} gives it back; it is closed when nobody asked for it for a while. The library is reached by reflection, since each mod brings its
+ * {@code close()} gives it back; it is closed when nobody asked for it for a while. One user has it at a time, so closing it in a way not seen here
+ * hurts nobody else, and meanwhile it is held weakly: one that is never closed goes with its user. The library is reached by reflection, since each mod brings its
  * own copy; a copy that looks different is simply scanned with. No game classes are referenced: this also runs in the legacy coremod pass.
  */
 public final class ClassScans {
@@ -39,13 +41,14 @@ public final class ClassScans {
 
     private static final class Kept {
         final List<Object> key;
-        final Object result;
-        int users;
+        final WeakReference<Object> result;
+        /** The result while nobody has it, null while it is lent. */
+        Object free;
         long used;
 
         Kept(List<Object> key, Object result) {
             this.key = key;
-            this.result = result;
+            this.result = new WeakReference<>(result);
         }
     }
 
@@ -63,29 +66,40 @@ public final class ClassScans {
         }
         if (key == null) return call(classGraph, "scan");
         synchronized (KEPT) { // a second thread with the same scan waits for the first
+            KEPT.removeIf(ClassScans::gone);
             for (Kept kept : KEPT) {
-                if (kept.key.equals(key) && !closed(kept.result)) return lend(kept);
+                if (kept.free == null || !kept.key.equals(key)) continue;
+                Object result = kept.free;
+                kept.free = null;
+                return result;
             }
             Object result = call(classGraph, "scan");
-            if (result == null) return null;
-            Kept kept = new Kept(key, result);
-            KEPT.add(kept);
-            return lend(kept);
+            if (result == null || closed(result)) return result; // also a version of the library that does not say whether a result is closed
+            KEPT.add(new Kept(key, result));
+            return result;
         }
     }
 
-    private static Object lend(Kept kept) {
-        kept.users++;
-        kept.used = System.nanoTime();
-        return kept.result;
+    /** Closed past this class, or no longer held by the one who had it. */
+    private static boolean gone(Kept kept) {
+        Object result = kept.result.get();
+        return result == null || closed(result);
+    }
+
+    /** How many results are known (for tests). */
+    static int known() {
+        synchronized (KEPT) {
+            KEPT.removeIf(ClassScans::gone);
+            return KEPT.size();
+        }
     }
 
     /** {@code result.close()} of the caller: the result stays open while it may be asked for again. */
     public static void close(Object result) {
         synchronized (KEPT) {
             for (Kept kept : KEPT) {
-                if (kept.result != result) continue;
-                if (kept.users > 0) kept.users--;
+                if (kept.result.get() != result) continue;
+                kept.free = result;
                 kept.used = System.nanoTime();
                 later();
                 return;
@@ -102,11 +116,12 @@ public final class ClassScans {
     static void release(long seconds) {
         List<Object> done = new ArrayList<>();
         synchronized (KEPT) {
+            KEPT.removeIf(ClassScans::gone);
             for (var it = KEPT.iterator(); it.hasNext(); ) {
                 Kept kept = it.next();
-                if (kept.users > 0 || System.nanoTime() - kept.used < TimeUnit.SECONDS.toNanos(seconds)) continue;
+                if (kept.free == null || System.nanoTime() - kept.used < TimeUnit.SECONDS.toNanos(seconds)) continue;
                 it.remove();
-                done.add(kept.result);
+                done.add(kept.free);
             }
         }
         for (Object result : done) if (!closed(result)) call(result, "close");
@@ -128,7 +143,7 @@ public final class ClassScans {
         throw (T) e;
     }
 
-    /** Whether the result was closed past this class (by the library itself, or through another type). */
+    /** Whether the result was closed past this class (by the library itself, or through another type); true when it cannot be told. */
     private static boolean closed(Object result) {
         try {
             Field field = result.getClass().getDeclaredField("closed");

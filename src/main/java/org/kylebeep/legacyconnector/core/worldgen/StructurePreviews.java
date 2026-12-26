@@ -45,7 +45,7 @@ import org.slf4j.LoggerFactory;
  * ({@link RegionChunks#preview}), from which nothing reaches the level. Its top block is that of the mod's biomes first (many a structure stands on
  * nothing else), then the game's own. A structure that stands on none of them gets its file when one is built in the world, as before.
  * One thread works them off, one after the other, some seconds after the server started. Which ones stood on no ground is kept in the world
- * ({@link #NONE_FILE}): with the same mods they do so again, and trying them at every start took half a minute of a processor core in a large pack.
+ * ({@link #NONE_FILE}): with the same mods and settings they do so again, and trying them at every start took half a minute of a processor core in a large pack.
  * Switch: {@code structures.files}.
  */
 public final class StructurePreviews {
@@ -55,7 +55,7 @@ public final class StructurePreviews {
     /** The first block of air above the ground. */
     static final int SURFACE = 64;
     private static final int FAR = 60_000;
-    /** In the world's data folder: the mod files it was written with, then the structures that stood on no ground, one per line. */
+    /** In the world's data folder: a mark of the mods and settings it was written with, then the structures that stood on no ground, one per line. */
     static final String NONE_FILE = "legacyconnector_structures_without_file.txt";
     private static final long WAIT_MS = 10_000, PAUSE_MS = 50;
 
@@ -78,7 +78,7 @@ public final class StructurePreviews {
         int made = 0;
         List<String> none = new ArrayList<>(), big = new ArrayList<>();
         java.nio.file.Path file = server.getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT).resolve("data").resolve(NONE_FILE);
-        String mods = modFiles();
+        String mods = mark(modFiles(), net.neoforged.fml.loading.FMLPaths.CONFIGDIR.get());
         Set<String> before = read(file, mods), tried = new LinkedHashSet<>(before);
         try {
             Thread.sleep(WAIT_MS);
@@ -87,10 +87,11 @@ public final class StructurePreviews {
                 ResourceLocation id = e.getKey();
                 if (before.contains(id.toString()) || LegacyStructureFiles.present(server, id)) continue;
                 Result result = Result.NOTHING;
+                boolean[] failed = {false};
                 for (ServerLevel level : levels(server, id.getNamespace())) {
                     for (Ground ground : grounds(id.getNamespace())) {
                         if (!server.isRunning()) return;
-                        result = build(level, ground, id, e.getValue());
+                        result = build(level, ground, id, e.getValue(), failed);
                         if (result != Result.NOTHING) break;
                     }
                     if (result != Result.NOTHING) break;
@@ -98,7 +99,7 @@ public final class StructurePreviews {
                 if (result == Result.BUILT) made++;
                 else if (result == Result.TOO_BIG) big.add(id.toString()); // as big on any other ground
                 else none.add(id.toString());
-                if (result != Result.BUILT) tried.add(id.toString());
+                if (result == Result.TOO_BIG || result == Result.NOTHING && !failed[0]) tried.add(id.toString()); // after an error it is tried again
                 Thread.sleep(PAUSE_MS);
             }
         } catch (InterruptedException e) {
@@ -115,7 +116,7 @@ public final class StructurePreviews {
     }
 
     /** The mod files of this start with their sizes and dates: another set, or another build of one, may build what this one did not. */
-    private static String modFiles() {
+    private static List<String> modFiles() {
         List<String> out = new ArrayList<>();
         for (var info : net.neoforged.fml.ModList.get().getModFiles()) {
             java.nio.file.Path path = info.getFile().getFilePath();
@@ -128,6 +129,29 @@ public final class StructurePreviews {
             out.add(info.getFile().getFileName() + ":" + info.versionString() + ":" + mark);
         }
         java.util.Collections.sort(out);
+        return out;
+    }
+
+    /**
+     * The mods with the settings old mods keep in {@code .cfg}, {@code .conf} and {@code .properties} files: a mod told to use other blocks may build what
+     * it did not. By their text without comments, since such files are written anew at every start, often with the date in a comment.
+     */
+    static String mark(List<String> mods, java.nio.file.Path config) {
+        List<String> out = new ArrayList<>(mods);
+        try (var files = java.nio.file.Files.walk(config)) {
+            for (var file : files.filter(f -> f.toString().matches("(?i).*\\.(cfg|conf|properties)")).filter(java.nio.file.Files::isRegularFile).sorted().toList()) {
+                out.add(config.relativize(file).toString());
+                try {
+                    for (String line : java.nio.file.Files.readString(file, java.nio.charset.StandardCharsets.ISO_8859_1).split("\\R")) {
+                        if (!line.isBlank() && !line.stripLeading().startsWith("#")) out.add(line.strip());
+                    }
+                } catch (java.io.IOException e) {
+                    // unreadable now: only its name counts
+                }
+            }
+        } catch (java.io.IOException | java.io.UncheckedIOException e) {
+            // no settings
+        }
         return java.util.UUID.nameUUIDFromBytes(String.join("\n", out).getBytes(java.nio.charset.StandardCharsets.UTF_8)).toString();
     }
 
@@ -174,7 +198,7 @@ public final class StructurePreviews {
 
     private enum Result { NOTHING, BUILT, TOO_BIG }
 
-    private static Result build(ServerLevel level, Ground ground, ResourceLocation id, String className) {
+    private static Result build(ServerLevel level, Ground ground, ResourceLocation id, String className, boolean[] failed) {
         Registry<Biome> biomes = level.registryAccess().registryOrThrow(Registries.BIOME);
         Holder<Biome> biome = biomes.getHolder(ground.biome()).map(h -> (Holder<Biome>) h).orElseGet(() -> biomes.getHolderOrThrow(Biomes.PLAINS));
         Land land = Land.of(level, ground.top(), biome, biomes);
@@ -184,7 +208,7 @@ public final class StructurePreviews {
             RegionChunks.previewing(land, () -> {
                 LegacyStructureFiles.Run run = LegacyStructureFiles.beginPreview(land);
                 try {
-                    LegacyStructureClasses.place(land, className, at, id.hashCode());
+                    LegacyStructureClasses.place(land, className, at, id.hashCode(), failed);
                 } finally {
                     LegacyStructureFiles.end(run);
                 }
@@ -196,6 +220,7 @@ public final class StructurePreviews {
                 }
             });
         } catch (RuntimeException | LinkageError e) {
+            failed[0] = true;
             LOG.debug("Preview of {} on {} failed: {}", id, ground.top(), e.toString());
         }
         return result[0];
