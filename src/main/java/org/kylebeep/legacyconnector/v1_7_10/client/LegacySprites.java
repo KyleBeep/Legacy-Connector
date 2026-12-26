@@ -130,9 +130,12 @@ public final class LegacySprites {
             // then the resource packs the player chose, above the mods' jars and the game
             IResource chosen = chosen(ns, path);
             if (chosen != null) return chosen;
+            boolean originals = path.endsWith(".json") && (path.startsWith("models/") || path.startsWith("blockstates/"));
             for (var file : ModList.get().getModFiles()) {
                 // Legacy resource names are case sensitive (structures/ntmruinsA.nbt); the generated pack lower-cases.
-                Path p = file.getFile().findResource("assets", ns, rawPath);
+                // The kept original of a models/*.json that is no model comes first, as in 1.12.2's manager.
+                Path p = originals ? file.getFile().findResource("legacyconnector_raw", "assets", ns, path) : null;
+                if (p == null || !Files.isRegularFile(p)) p = file.getFile().findResource("assets", ns, rawPath);
                 if (p == null || !Files.isRegularFile(p)) p = file.getFile().findResource("assets", ns, path);
                 if (p != null && Files.isRegularFile(p)) {
                     byte[] stored = Files.readAllBytes(p);
