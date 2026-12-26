@@ -50,8 +50,14 @@ public class BlockObserver extends BlockDirectional {
         updateNeighborsInFront(worldIn, pos, state);
     }
 
-    /** The block it watches changed: pulse in two ticks. */
+    /** Forge's hook of every block; the observer's own method of the game answers it. */
+    @Override
     public void observedNeighborChange(IBlockState observerState, World world, BlockPos observerPos, Block changedBlock, BlockPos changedBlockPos) {
+        observedNeighborChanged(observerState, world, observerPos, changedBlock, changedBlockPos);
+    }
+
+    /** The block it watches changed: pulse in two ticks. */
+    public void observedNeighborChanged(IBlockState observerState, World world, BlockPos observerPos, Block changedBlock, BlockPos changedBlockPos) {
         if (!world.isRemote && observerPos.offset(observerState.getValue(FACING)).equals(changedBlockPos)) startSignal(observerState, world, observerPos);
     }
 

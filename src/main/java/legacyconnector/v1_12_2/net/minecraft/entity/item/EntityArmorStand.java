@@ -542,6 +542,20 @@ public class EntityArmorStand extends legacyconnector.v1_12_2.net.minecraft.enti
         return isInvisible();
     }
 
+    /** The visibility it was given, which its effects do not change. */
+    private boolean canInteract;
+
+    @Override
+    public void setInvisible(boolean invisible) {
+        canInteract = invisible;
+        super.setInvisible(invisible);
+    }
+
+    @Override
+    protected void updatePotionMetadata() {
+        setInvisible(canInteract);
+    }
+
     @Override
     public legacyconnector.v1_12_2.net.minecraft.block.material.EnumPushReaction getPushReaction() {
         return hasMarker() ? legacyconnector.v1_12_2.net.minecraft.block.material.EnumPushReaction.IGNORE : super.getPushReaction();

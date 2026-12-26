@@ -464,7 +464,8 @@ public class EntityWither extends legacyconnector.v1_12_2.net.minecraft.entity.m
 
     @Override
     public void attackEntityWithRangedAttack(legacyconnector.v1_12_2.net.minecraft.entity.EntityLivingBase target, float distanceFactor) {
-        if (mcc$entity instanceof net.minecraft.world.entity.monster.RangedAttackMob r && target != null && target.mcc$entity instanceof net.minecraft.world.entity.LivingEntity l) {
+        // the host of a mod's wither asks this method itself
+        if (!mcc$hosted() && mcc$entity instanceof net.minecraft.world.entity.monster.RangedAttackMob r && target != null && target.mcc$entity instanceof net.minecraft.world.entity.LivingEntity l) {
             r.performRangedAttack(l, distanceFactor);
             return;
         }

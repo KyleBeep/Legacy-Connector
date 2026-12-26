@@ -660,6 +660,54 @@ public class MobHost1122 extends PathfinderMob implements LivingHost1122, org.ky
     }
 
     @Override
+    public void mcc$superTickEffects() {
+        super.tickEffects();
+    }
+
+    @Override
+    public void mcc$superEffectsDirty() {
+        super.updateEffectVisibility();
+    }
+
+    @Override
+    public void mcc$superEffectMetadata() {
+        super.updateInvisibilityStatus();
+    }
+
+    @Override
+    public void mcc$superRemoveBubbles() {
+        super.removeEffectParticles();
+    }
+
+    /** 1.12's {@code updatePotionEffects}, {@code markPotionsDirty} is the modern flag's. */
+    @Override
+    protected void tickEffects() {
+        EntityLivingBase l = living();
+        if (l != null && Hosts1122.overrides(legacy.getClass(), "updatePotionEffects")) l.mcc$updatePotionEffects();
+        else super.tickEffects();
+    }
+
+    /** 1.12's {@code updatePotionMetadata} (an armour stand stays as visible as it was made). */
+    @Override
+    protected void updateInvisibilityStatus() {
+        EntityLivingBase l = living();
+        if (l != null && Hosts1122.answers(legacy.getClass(), "updatePotionMetadata")) l.mcc$updatePotionMetadata();
+        else super.updateInvisibilityStatus();
+    }
+
+    @Override
+    public void onEnterCombat() {
+        super.onEnterCombat();
+        if (living() != null) living().sendEnterCombat();
+    }
+
+    @Override
+    public void onLeaveCombat() {
+        super.onLeaveCombat();
+        if (living() != null) living().sendEndCombat();
+    }
+
+    @Override
     public void performRangedAttack(LivingEntity target, float power) {
         if (legacy instanceof legacyconnector.v1_12_2.net.minecraft.entity.IRangedAttackMob r
                 && EntityBridge1122.wrap(target) instanceof EntityLivingBase t) {
