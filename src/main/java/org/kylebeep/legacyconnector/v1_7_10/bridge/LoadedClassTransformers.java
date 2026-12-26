@@ -29,7 +29,8 @@ public final class LoadedClassTransformers {
         List<IClassTransformer> all = Launch.classLoader == null ? List.of() : Launch.classLoader.getTransformers();
         if (all.isEmpty() || !ofAMod(loaded.getName())) return;
         Class<?> caller = CALLERS.walk(frames -> frames.map(StackWalker.StackFrame::getDeclaringClass)
-                .filter(c -> c != LoadedClassTransformers.class && !c.getName().startsWith("java.") && !c.getName().startsWith("jdk.")
+                // (a translated mod's Class.forName goes through the layer's own, ReflectionCompat)
+                .filter(c -> c != LoadedClassTransformers.class && !c.getName().startsWith("org.kylebeep.legacyconnector.compat.jdk.") && !c.getName().startsWith("java.") && !c.getName().startsWith("jdk.")
                         && !ClassLoader.class.isAssignableFrom(c)).findFirst().orElse(null));
         if (caller != null) show(loaded, List.copyOf(all).stream().filter(t -> sameJar(t.getClass(), caller)).toList());
     }

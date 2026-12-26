@@ -41,7 +41,7 @@ public class LoadedClassTransformers1710Test {
                     package %1$s;
                     public class Mod implements java.util.function.Consumer<Object[]> {
                         public void accept(Object[] o) {
-                            try { o[1] = Class.forName((String) o[1], false, (ClassLoader) o[0]); } catch (ClassNotFoundException e) { throw new IllegalStateException(e); }
+                            try { o[1] = org.kylebeep.legacyconnector.compat.jdk.ReflectionCompat.forName((String) o[1], false, (ClassLoader) o[0]); } catch (ClassNotFoundException e) { throw new IllegalStateException(e); }
                         }
                     }""");
 
@@ -66,6 +66,7 @@ public class LoadedClassTransformers1710Test {
 
     @Test
     void theLoadingModsOwnTransformersSeeTheClassOnce(@TempDir Path one, @TempDir Path two) throws Exception {
+        if (net.neoforged.fml.loading.FMLPaths.GAMEDIR.get() == null) net.neoforged.fml.loading.FMLPaths.loadAbsolutePaths(one);
         var transformers = Launch.classLoader.getTransformers();
         var before = List.copyOf(transformers);
         SEEN.clear();
