@@ -205,8 +205,7 @@ public class RenderGlobal implements legacyconnector.v1_7_10.net.minecraft.world
 
     /** Rebuilds every chunk's geometry (mods call it after changing how their blocks draw, e.g. a config toggle). */
     public void loadRenderers() {
-        var renderer = net.minecraft.client.Minecraft.getInstance().levelRenderer;
-        if (renderer != null) renderer.allChanged();
+        org.kylebeep.legacyconnector.client.RendererReload.request();
     }
 
     /**
