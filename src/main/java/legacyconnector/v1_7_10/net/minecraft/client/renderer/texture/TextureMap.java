@@ -64,10 +64,10 @@ public class TextureMap extends AbstractTexture implements IIconRegister, ITicka
     /**
      * The sprite ids ("domain:folder/name", the file being {@code textures/folder/name.png}) of every icon registered so far in the block
      * and item atlases and in mods' own atlases: a pack that cannot list its files (a mod's custom pack) lists these, so the modern
-     * atlas finds the icons only that pack has.
+     * atlas finds the icons only that pack has. Each with the file 1.7.10 read for it, the name as the mod wrote it ({@code textures/icons/Fire_0.png}).
      */
-    public static java.util.Set<String> mcc$spriteIds() {
-        java.util.Set<String> out = new java.util.HashSet<>();
+    public static java.util.Map<String, String> mcc$spriteFiles() {
+        java.util.Map<String, String> out = new java.util.HashMap<>();
         java.util.List<TextureMap> maps = new java.util.ArrayList<>(MOD_MAPS.values());
         try {
             maps.add(org.kylebeep.legacyconnector.v1_7_10.Assets1710.blockAtlas());
@@ -77,15 +77,23 @@ public class TextureMap extends AbstractTexture implements IIconRegister, ITicka
         }
         for (TextureMap map : maps) {
             if (map == null) continue;
-            Object[] sprites;
+            java.util.List<Map.Entry<?, ?>> sprites = new java.util.ArrayList<>();
             synchronized (map) {
-                sprites = map.mapRegisteredSprites.values().toArray();
+                for (Object o : map.mapRegisteredSprites.entrySet()) sprites.add(new java.util.AbstractMap.SimpleEntry<>((Map.Entry<?, ?>) o));
             }
-            for (Object o : sprites) {
-                if (o instanceof TextureAtlasSprite sprite && sprite.getIconName() != null && sprite.getIconName().indexOf(':') > 0) out.add(sprite.getIconName());
+            for (Map.Entry<?, ?> e : sprites) {
+                if (e.getValue() instanceof TextureAtlasSprite sprite && sprite.getIconName() != null && sprite.getIconName().indexOf(':') > 0)
+                    out.putIfAbsent(sprite.getIconName(), mcc$file(map.basePath, String.valueOf(e.getKey())));
             }
         }
         return out;
+    }
+
+    /** The file of an icon, as 1.7.10 named it: the atlas's folder and the registered name without its domain. */
+    static String mcc$file(String basePath, String name) {
+        String base = basePath == null ? "" : basePath;
+        while (base.endsWith("/")) base = base.substring(0, base.length() - 1);
+        return (base.isEmpty() ? "" : base + "/") + name.substring(name.indexOf(':') + 1) + ".png";
     }
 
     /** The atlas of a sprite number: a mod's own, or the item atlas as 1.7.10 used for any type but blocks. */
