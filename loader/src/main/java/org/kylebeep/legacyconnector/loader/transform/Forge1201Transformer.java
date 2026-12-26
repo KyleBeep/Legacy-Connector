@@ -2547,6 +2547,7 @@ public final class Forge1201Transformer {
                 List<String> listed = new ArrayList<>();
                 config = listUnlistedAccessors(config, outClasses, mixinStats.droppedClasses, listedMixins, listed);
                 if (!listed.isEmpty()) result.notes.add("Accessor mixins of " + name + " its config did not list, listed (a call to an unlisted one fails as an illegal classload): " + listed);
+                removeGivenUpFromScannedPackage(json, outClasses, mixinStats.droppedClasses);
                 data = config.getBytes(StandardCharsets.UTF_8);
                 name = cfgRename.getOrDefault(name, name);
             } else if (coremodScripts.contains(name)) {
@@ -2915,6 +2916,24 @@ public final class Forge1201Transformer {
         if (targets.isEmpty()) return false;
         for (String t : targets) if (!classes.containsKey(t + ".class")) return false;
         return true;
+    }
+
+    /**
+     * A config with a plugin and no mixin of its own: the plugin finds its mixins by looking through the package (lib39's AutoMixin). A class given up cannot
+     * be taken off such a list, and Mixin refuses one without {@code @Mixin} ("has no @Mixin annotation"), so it leaves the jar.
+     */
+    static void removeGivenUpFromScannedPackage(String json, Map<String, byte[]> classes, Set<String> dropped) {
+        try {
+            JsonObject root = JsonParser.parseString(json).getAsJsonObject();
+            if (!(root.get("package") instanceof com.google.gson.JsonPrimitive p) || !root.has("plugin")) return;
+            for (String section : new String[] {"mixins", "client", "server"}) {
+                if (root.get(section) instanceof JsonArray a && !a.isEmpty()) return;
+            }
+            String pkg = p.getAsString().replace('.', '/') + "/";
+            for (String internal : dropped) if (internal.startsWith(pkg)) classes.remove(internal + ".class");
+        } catch (RuntimeException e) {
+            // not a config we can read; Mixin reports it
+        }
     }
 
     /**

@@ -20,7 +20,7 @@ wait 40
 expect tabs\s[1-9] :: (function(){var B=Java.type('net.minecraft.core.registries.BuiltInRegistries').CREATIVE_MODE_TAB;var r=[];var it=B.keySet().iterator();while(it.hasNext()){var k=''+it.next();if(k.indexOf('yttr:')==0)r.push(k);}return 'tabs '+r.length+' '+r.join(' ');})()
 inv
 wait 20
-expect selected\s.*\s[1-9] :: (function(){var S=Java.type('net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen'),B=Java.type('net.minecraft.core.registries.BuiltInRegistries').CREATIVE_MODE_TAB,T=Java.type('net.minecraft.world.item.CreativeModeTab'),m=S.class.getDeclaredMethod('selectTab',T.class);m.setAccessible(true);var found=null;var it=B.keySet().iterator();while(it.hasNext()){var k=it.next();if((''+k.getNamespace())=='yttr'&&found==null)found=B.get(k);}m.invoke(mc.screen,found);return 'selected '+found.getDisplayName().getString()+' '+mc.screen.getMenu().items.size();})()
+expect selected\s.*\s[1-9] :: (function(){var S=Java.type('net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen'),B=Java.type('net.minecraft.core.registries.BuiltInRegistries').CREATIVE_MODE_TAB,T=Java.type('net.minecraft.world.item.CreativeModeTab'),m=S.class.getDeclaredMethod('selectTab',T.class);m.setAccessible(true);var found=null;var it=B.keySet().iterator();while(it.hasNext()){var k=it.next();if((''+k.getNamespace())=='yttr'&&found==null)found=B.get(k);}if(found==null)return 'selected none';m.invoke(mc.screen,found);return 'selected '+found.getDisplayName().getString()+' '+mc.screen.getMenu().items.size();})()
 wait 20
 shot fabric1201-yttr-tab
 close
