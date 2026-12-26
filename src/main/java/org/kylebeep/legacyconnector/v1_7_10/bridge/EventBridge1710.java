@@ -1273,7 +1273,8 @@ public final class EventBridge1710 {
         if (!wantsPlayerSpecials()) return;
         if (!(EntityBridge.wrap(player) instanceof legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayer legacy)) return;
         double[] at = legacyRenderPos(pose, player, partial);
-        double x = at[0], y = at[1], z = at[2];
+        double[] shift = originShift(at, partial); // the matrix stays the model's, the place is told from the origin
+        double x = at[0] - shift[0], y = at[1] - shift[1], z = at[2] - shift[2];
         viewerShiftY = player == net.minecraft.client.Minecraft.getInstance().player ? frameShiftY : 0;
         org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.beginWorld(pose, buffers, light, net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY);
         double renderPosY = legacyconnector.v1_7_10.net.minecraft.client.renderer.entity.RenderManager.renderPosY;
