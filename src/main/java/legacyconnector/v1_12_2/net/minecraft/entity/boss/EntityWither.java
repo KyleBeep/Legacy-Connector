@@ -33,7 +33,7 @@ public class EntityWither extends legacyconnector.v1_12_2.net.minecraft.entity.m
         bossInfo = new legacyconnector.v1_12_2.net.minecraft.world.BossInfoServer(getDisplayName(), legacyconnector.v1_12_2.net.minecraft.world.BossInfo.Color.PURPLE, legacyconnector.v1_12_2.net.minecraft.world.BossInfo.Overlay.PROGRESS);
         bossInfo.setDarkenSky(true);
         setHealth(getMaxHealth());
-        setSize(0.9F, 3.5F);
+        mcc$kindSize(0.9F, 3.5F);
         if (getNavigator() instanceof legacyconnector.v1_12_2.net.minecraft.pathfinding.PathNavigateGround ground) ground.setCanSwim(true);
         experienceValue = 50;
     }

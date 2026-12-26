@@ -6,7 +6,7 @@ import legacyconnector.v1_12_2.net.minecraft.world.World;
 public class EntityLlamaSpit extends legacyconnector.v1_12_2.net.minecraft.entity.Entity implements legacyconnector.v1_12_2.net.minecraft.entity.IProjectile {
     public EntityLlamaSpit(World world) {
         super(world);
-        setSize(0.25F, 0.25F);
+        mcc$kindSize(0.25F, 0.25F);
     }
 
     /** Spit from the mouth of the llama. */

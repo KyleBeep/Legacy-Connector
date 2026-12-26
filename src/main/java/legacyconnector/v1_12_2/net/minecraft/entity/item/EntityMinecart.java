@@ -32,7 +32,7 @@ public abstract class EntityMinecart extends Entity implements legacyconnector.v
     public EntityMinecart(World world) {
         super(world);
         mcc$set$preventEntitySpawning(this, true);
-        setSize(0.98F, 0.7F);
+        mcc$kindSize(0.98F, 0.7F);
     }
 
     public EntityMinecart(World world, double x, double y, double z) {

@@ -18,7 +18,7 @@ public class EntityFireworkRocket extends Entity {
 
     public EntityFireworkRocket(World world) {
         super(world);
-        setSize(0.25F, 0.25F);
+        mcc$kindSize(0.25F, 0.25F);
     }
 
     /** Flies for {@code Flight} of the stack's {@code Fireworks} tag, whatever item it is, and explodes as the tag says. */

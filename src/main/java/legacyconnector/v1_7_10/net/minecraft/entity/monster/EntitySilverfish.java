@@ -20,7 +20,7 @@ public class EntitySilverfish extends EntityMob {
 
     public EntitySilverfish(World world) {
         super(world);
-        setSize(0.3F, 0.7F);
+        mcc$kindSize(0.3F, 0.7F);
     }
 
     @Override

@@ -81,7 +81,7 @@ public class EntityVillager extends EntityAgeable implements INpc, IMerchant {
         // a view of an existing villager keeps its profession: views are also made before the villager is added to the level (a
         // legacy EntityJoinWorldEvent handler sees villagers loaded from disk or just spawned), so "not added yet" does not mean new
         if (!mcc$existingNativeView()) setProfession(professionId);
-        setSize(0.6F, 1.95F);
+        mcc$kindSize(0.6F, 1.95F);
         if (mcc$villager() == null) {
             if (getNavigator() instanceof legacyconnector.v1_12_2.net.minecraft.pathfinding.PathNavigateGround ground) ground.setBreakDoors(true);
             setCanPickUpLoot(true);

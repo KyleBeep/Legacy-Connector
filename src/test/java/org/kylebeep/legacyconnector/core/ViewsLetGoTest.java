@@ -72,6 +72,22 @@ class ViewsLetGoTest {
         inventoryGoes(legacyconnector.v1_12_2.net.minecraft.inventory.IInventory.class, org.kylebeep.legacyconnector.v1_12_2.gui.LegacyInventory1122::of);
     }
 
+    /** Mods make slots on no inventory at all (Thermal Expansion's augment slots); the window has to open all the same. */
+    @Test
+    void aSlotMayStandOnNoInventory() {
+        List<net.minecraft.world.Container> none = List.of(org.kylebeep.legacyconnector.v1_7_10.gui.LegacyInventoryContainer.of(null),
+                org.kylebeep.legacyconnector.v1_12_2.gui.LegacyInventory1122.of(null));
+        for (var view : none) {
+            assertEquals(0, view.getContainerSize());
+            assertTrue(view.isEmpty());
+            assertTrue(view.getItem(0).isEmpty());
+            assertTrue(view.removeItem(0, 1).isEmpty());
+            view.setItem(0, net.minecraft.world.item.ItemStack.EMPTY);
+            view.setChanged();
+            view.clearContent();
+        }
+    }
+
     @Test
     void aWorldBorderGoesWithItsWorldAndKeepsTheListenersOfAMod() throws Exception {
         var border = new net.minecraft.world.level.border.WorldBorder();

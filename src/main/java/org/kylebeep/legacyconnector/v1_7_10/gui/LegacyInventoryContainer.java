@@ -17,7 +17,7 @@ public final class LegacyInventoryContainer implements net.minecraft.world.World
     /** One view per inventory while anybody holds the view. The view holds its inventory (a tile entity, a player), so the map must not hold the view. */
     private static final Map<IInventory, LegacyInventoryContainer> VIEWS =
             new com.google.common.collect.MapMaker().weakKeys().weakValues().makeMap();
-    /** What a slot without an inventory shows: 1.7.10 took such a slot (one that keeps its stack itself), nothing asked its inventory. */
+    /** What a slot stands on that a mod gave no inventory (Thermal Expansion's augment slots). */
     private static final LegacyInventoryContainer NONE = new LegacyInventoryContainer(null);
     private final IInventory inv;
 
@@ -61,7 +61,7 @@ public final class LegacyInventoryContainer implements net.minecraft.world.World
 
     @Override
     public boolean isEmpty() {
-        for (int i = 0; i < getContainerSize(); i++) if (inv.getStackInSlot(i) != null) return false;
+        for (int i = 0, n = getContainerSize(); i < n; i++) if (inv.getStackInSlot(i) != null) return false;
         return true;
     }
 
@@ -152,6 +152,6 @@ public final class LegacyInventoryContainer implements net.minecraft.world.World
 
     @Override
     public void clearContent() {
-        for (int i = 0; i < getContainerSize(); i++) inv.setInventorySlotContents(i, null);
+        for (int i = 0, n = getContainerSize(); i < n; i++) inv.setInventorySlotContents(i, null);
     }
 }

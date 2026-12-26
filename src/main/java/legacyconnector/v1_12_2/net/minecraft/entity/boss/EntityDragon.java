@@ -19,7 +19,7 @@ import net.minecraft.sounds.SoundEvents;
 public class EntityDragon extends legacyconnector.v1_12_2.net.minecraft.entity.EntityLiving implements legacyconnector.v1_12_2.net.minecraft.entity.IEntityMultiPart, legacyconnector.v1_12_2.net.minecraft.entity.monster.IMob {
     public EntityDragon(World world) {
         super(world);
-        setSize(16.0F, 8.0F);
+        mcc$kindSize(16.0F, 8.0F);
     }
 
     protected EntityDragon(net.minecraft.world.entity.LivingEntity modern) {
