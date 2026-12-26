@@ -276,6 +276,17 @@ public class EntityFireworkRocket extends legacyconnector.v1_12_2.net.minecraft.
         super.handleStatusUpdate(id);
     }
 
+    /** 64 blocks, and not at all while it carries a glider. */
+    @Override
+    public boolean isInRangeToRenderDist(double distanceSq) {
+        return distanceSq < 4096.0D && !isAttachedToEntity();
+    }
+
+    @Override
+    public boolean isInRangeToRender3d(double x, double y, double z) {
+        return super.isInRangeToRender3d(x, y, z) && !isAttachedToEntity();
+    }
+
     @Override
     public boolean canBeAttackedWithItem() {
         return false;

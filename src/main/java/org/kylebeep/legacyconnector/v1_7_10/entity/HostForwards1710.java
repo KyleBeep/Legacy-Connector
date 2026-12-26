@@ -146,7 +146,7 @@ public final class HostForwards1710 {
 
     /** {@code isInRangeToRenderDist}: how far off the mod's entity is still drawn; null when its class says nothing of its own. */
     public static Boolean inRenderRange(Entity legacy, double distanceSq) {
-        if (!declares(legacy, "isInRangeToRenderDist", double.class)) return null;
+        if (!declares(legacy, "isInRangeToRenderDist", double.class) && (legacy == null || !legacy.mcc$answers("isInRangeToRenderDist"))) return null;
         return guarded(legacy, "isInRangeToRenderDist", () -> legacy.isInRangeToRenderDist(distanceSq));
     }
 

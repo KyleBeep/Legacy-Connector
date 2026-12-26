@@ -104,6 +104,7 @@ public class ItemHost1122 extends net.minecraft.world.entity.item.ItemEntity imp
         ticking.mcc$beginTick();
         try {
             legacy.onUpdate();
+            HostForwards1122.pushedByStands(this, legacy);
             failedTicks = 0;
         } catch (RuntimeException | LinkageError e) {
             if (Hosts1122.tickFailed(this, legacy.getClass(), e, ++failedTicks)) discard();
@@ -363,7 +364,7 @@ public class ItemHost1122 extends net.minecraft.world.entity.item.ItemEntity imp
 
     @Override
     public boolean shouldRenderAtSqrDistance(double distance) {
-        if (legacy != null && Hosts1122.overrides(legacy.getClass(), "isInRangeToRenderDist", double.class)) return legacy.isInRangeToRenderDist(distance);
+        if (legacy != null && Hosts1122.answers(legacy.getClass(), "isInRangeToRenderDist", double.class)) return legacy.isInRangeToRenderDist(distance);
         return super.shouldRenderAtSqrDistance(distance);
     }
 

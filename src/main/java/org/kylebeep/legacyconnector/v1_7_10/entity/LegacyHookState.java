@@ -161,7 +161,7 @@ final class LegacyHookState {
 
     static boolean customAttackable(Entity legacy) {
         Class<?> c = legacy.getClass();
-        return LegacyHosts.overrides(c, "canAttackWithItem") || LegacyHosts.overrides(c, "hitByEntity", Entity.class);
+        return LegacyHosts.overrides(c, "canAttackWithItem") || LegacyHosts.overrides(c, "hitByEntity", Entity.class) || legacy.mcc$answers("canAttackWithItem");
     }
 
     static boolean customSolidBox(Entity legacy) {

@@ -246,7 +246,18 @@ public final class HostForwards1122 {
 
     /** {@code canBeAttackedWithItem}: whether a player's hit reaches the entity (the modern {@code isAttackable}). */
     public static Boolean attackable(Entity legacy) {
-        return declares(legacy, "canBeAttackedWithItem") ? (Boolean) guarded(legacy, "canBeAttackedWithItem", legacy::canBeAttackedWithItem) : null;
+        return answers(legacy, "canBeAttackedWithItem") ? (Boolean) guarded(legacy, "canBeAttackedWithItem", legacy::canBeAttackedWithItem) : null;
+    }
+
+    /**
+     * An armour stand pushes the rideable carts at it ({@code EntityArmorStand.collideWithNearbyEntities}, half a block at most). The modern stand looks for
+     * the game's own carts only, so a mod's cart asks the stands.
+     */
+    static void pushedByStands(net.minecraft.world.entity.Entity host, Entity legacy) {
+        if (!(legacy instanceof legacyconnector.v1_12_2.net.minecraft.entity.item.EntityMinecart cart) || !cart.canBeRidden()) return;
+        for (var stand : host.level().getEntitiesOfClass(net.minecraft.world.entity.decoration.ArmorStand.class, host.getBoundingBox())) {
+            if (stand.distanceToSqr(host) <= 0.2D) host.push(stand);
+        }
     }
 
     /** {@code isImmuneToExplosions}: explosions neither hurt nor push the entity (the modern {@code ignoreExplosion}). */
