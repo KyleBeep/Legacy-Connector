@@ -29,12 +29,14 @@ public final class JsonProgram {
 
     private final int id;
     private final boolean cull;
+    private final JsonBlend blend;
     private final List<String> samplers = new ArrayList<>();
     private final Map<String, Value> uniforms = new LinkedHashMap<>();
 
     private JsonProgram(int id, JsonObject json) {
         this.id = id;
         this.cull = !json.has("cull") || json.get("cull").getAsBoolean();
+        this.blend = JsonBlend.of(json);
         for (JsonElement s : list(json, "samplers")) samplers.add(s.getAsJsonObject().get("name").getAsString());
         for (JsonElement u : list(json, "uniforms")) {
             JsonObject o = u.getAsJsonObject();
@@ -77,6 +79,11 @@ public final class JsonProgram {
     /** Whether the file asks for face culling (it does unless it says no). */
     public boolean cull() {
         return cull;
+    }
+
+    /** Sets the blending the file asks for (off when it asks for none), before the program is bound. */
+    public void blend(JsonBlend.Gl gl) {
+        blend.apply(gl);
     }
 
     /** The samplers in the file's order: the n-th reads texture unit n. */

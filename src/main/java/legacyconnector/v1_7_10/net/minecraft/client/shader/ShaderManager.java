@@ -69,9 +69,37 @@ public class ShaderManager {
         legacyconnector.v1_7_10.net.minecraft.client.renderer.OpenGlHelper.setActiveTexture(legacyconnector.v1_7_10.net.minecraft.client.renderer.OpenGlHelper.defaultTexUnit);
     }
 
+    /** The blending calls of this version, for a program file's {@code blend}. */
+    private static final org.kylebeep.legacyconnector.core.glsl.JsonBlend.Gl MCC_BLEND = new org.kylebeep.legacyconnector.core.glsl.JsonBlend.Gl() {
+        @Override
+        public void blend(boolean on) {
+            if (on) legacyconnector.v1_7_10.org.lwjgl.opengl.GL11.glEnable(3042);
+            else legacyconnector.v1_7_10.org.lwjgl.opengl.GL11.glDisable(3042);
+        }
+
+        @Override
+        public void equation(int equation) {
+            legacyconnector.v1_7_10.org.lwjgl.opengl.GL14.glBlendEquation(equation);
+        }
+
+        @Override
+        public void function(int src, int dst) {
+            legacyconnector.v1_7_10.org.lwjgl.opengl.GL11.glBlendFunc(src, dst);
+        }
+
+        @Override
+        public void functions(int src, int dst, int srcAlpha, int dstAlpha) {
+            legacyconnector.v1_7_10.org.lwjgl.opengl.GL14.glBlendFuncSeparate(src, dst, srcAlpha, dstAlpha);
+        }
+    };
+
     public void useShader() {
-        if (mcc$effect != null) mcc$effect.apply();
+        if (mcc$effect != null) {
+            mcc$effect.apply();
+            org.kylebeep.legacyconnector.core.glsl.JsonBlend.forget();
+        }
         if (mcc$program == null) return;
+        mcc$program.blend(MCC_BLEND);
         if (mcc$program.cull()) legacyconnector.v1_7_10.org.lwjgl.opengl.GL11.glEnable(2884);
         else legacyconnector.v1_7_10.org.lwjgl.opengl.GL11.glDisable(2884);
         for (int i = 0; i < mcc$program.samplers().size(); i++) {
@@ -96,11 +124,17 @@ public class ShaderManager {
         else mcc$effect.setSampler(samplerName, id);
     }
 
+    /** Two returns: where the two client types met in one variable the verifier would look for what they share. */
+    private Object mcc$uniform(String name) {
+        if (mcc$program != null) return mcc$program.uniform(name);
+        return mcc$effect.getUniform(name);
+    }
+
     public ShaderUniform getShaderUniform(String name) {
         if (mcc$effect == null && mcc$program == null) return null;
         ShaderUniform u = mcc$uniforms.get(name);
         if (u == null) {
-            Object modern = mcc$program != null ? mcc$program.uniform(name) : mcc$effect.getUniform(name);
+            Object modern = mcc$uniform(name);
             if (modern == null) return null;
             // through Object: the verifier would load both client classes to check the argument (a dedicated server refuses that)
             u = new ShaderUniform(name, 4, 1, this, (com.mojang.blaze3d.shaders.AbstractUniform) modern);

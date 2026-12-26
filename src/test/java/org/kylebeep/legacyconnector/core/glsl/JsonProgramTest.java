@@ -69,4 +69,51 @@ class JsonProgramTest {
             p.delete();
         }
     }
+
+    private static JsonBlend blend(String json) {
+        return JsonBlend.of(com.google.gson.JsonParser.parseString(json).getAsJsonObject());
+    }
+
+    /** {@code JsonBlendingMode}: what a file asks for, and only the calls a change needs. */
+    @Test
+    void theBlendOfTheFileIsSet() {
+        var calls = new java.util.ArrayList<String>();
+        var gl = new JsonBlend.Gl() {
+            @Override
+            public void blend(boolean on) {
+                calls.add("blend " + on);
+            }
+
+            @Override
+            public void equation(int equation) {
+                calls.add("equation " + equation);
+            }
+
+            @Override
+            public void function(int src, int dst) {
+                calls.add(src + " " + dst);
+            }
+
+            @Override
+            public void functions(int src, int dst, int srcAlpha, int dstAlpha) {
+                calls.add(src + " " + dst + " " + srcAlpha + " " + dstAlpha);
+            }
+        };
+        JsonBlend.forget();
+        try {
+            blend("{\"blend\":{\"func\":\"add\",\"srcrgb\":\"srcalpha\",\"dstrgb\":\"1-srcalpha\"}}").apply(gl);
+            assertEquals(List.of("blend true", "equation 32774", "770 771"), calls);
+            calls.clear();
+            blend("{\"blend\":{\"srcrgb\":\"src_alpha\",\"dstrgb\":\"one_minus_src_alpha\"}}").apply(gl);
+            assertEquals(List.of(), calls, "the same mode");
+            blend("{\"blend\":{\"func\":\"reverse_subtract\",\"srcrgb\":\"one\",\"dstrgb\":\"one\",\"dstalpha\":\"zero\"}}").apply(gl);
+            assertEquals(List.of("equation 32779", "1 1 1 0"), calls);
+            calls.clear();
+            blend("{}").apply(gl);
+            blend("{\"blend\":{\"func\":\"add\",\"srcrgb\":\"one\",\"dstrgb\":\"zero\"}}").apply(gl);
+            assertEquals(List.of("blend false"), calls);
+        } finally {
+            JsonBlend.forget();
+        }
+    }
 }
