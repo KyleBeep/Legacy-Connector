@@ -83,6 +83,10 @@ left out, so nothing counts twice, also not for a mod's subclass of a vanilla en
 The 1.7.10 and 1.12.2 families go through their own `EnchantmentHelper`, so mods' mixins on it take part. Each equipment piece is asked once per hit; the old
 versions asked the main hand a second time when a player attacked. Entities a sweep only grazes get no after-hit call, as before 1.21.
 
+Swords of 1.8.9 to 1.12.2 mods sweep: the game asks an item for NeoForge's `SWORD_SWEEP`, and the layer answers it with 1.12.2's own test, an `ItemSword`
+in the main hand (a declared "sword" tool class is not enough, as there). Box (1, 0.25, 1), damage and sound are the current game's. Swords of 1.7.10 and older mods
+sweep with `items.modernCombat` (their game had no sweep).
+
 ### Levels a mod adds to a vanilla enchantment
 
 A mod's "advanced looting" is a mixin on `EnchantmentHelper.getLootingModifier`. The game reads the vanilla enchantment's data instead, so `EnchantmentGetters1122`
