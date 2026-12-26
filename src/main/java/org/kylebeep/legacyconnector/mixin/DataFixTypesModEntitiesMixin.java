@@ -8,6 +8,7 @@ import net.minecraft.nbt.NbtOps;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.util.datafix.fixes.References;
+import org.kylebeep.legacyconnector.api.internal.InPlaceMods;
 import org.kylebeep.legacyconnector.core.EntityUpgrade;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -25,12 +26,14 @@ public abstract class DataFixTypesModEntitiesMixin {
         EntityUpgrade.Kind kind = type == DataFixTypes.CHUNK ? EntityUpgrade.Kind.CHUNK
                 : type == DataFixTypes.ENTITY_CHUNK ? EntityUpgrade.Kind.ENTITY_CHUNK : type == DataFixTypes.STRUCTURE ? EntityUpgrade.Kind.STRUCTURE : null;
         if (kind == null) return;
-        CompoundTag upgraded = EntityUpgrade.apart(kind, tag, rest -> type.update(fixer, rest, version, newVersion),
+        CompoundTag upgraded = EntityUpgrade.apart(kind, tag, new EntityUpgrade.Game(rest -> type.update(fixer, rest, version, newVersion),
                 one -> (CompoundTag) fixer.update(References.ENTITY, new Dynamic<>(NbtOps.INSTANCE, one), version, newVersion).getValue(),
+                one -> (CompoundTag) fixer.update(References.ITEM_STACK, new Dynamic<>(NbtOps.INSTANCE, one), version, newVersion).getValue(),
                 id -> {
                     ResourceLocation key = ResourceLocation.tryParse(id);
                     return key != null && BuiltInRegistries.ENTITY_TYPE.containsKey(key);
-                });
+                },
+                id -> InPlaceMods.isInPlaceNamespace(id.substring(0, Math.max(0, id.indexOf(':'))))));
         if (upgraded != null) cir.setReturnValue(upgraded);
     }
 }
