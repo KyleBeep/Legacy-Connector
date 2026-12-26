@@ -75,6 +75,12 @@ public final class TerrainEvents1122 {
                     end(world, rand, chunkX, chunkZ, generator);
                     return;
                 }
+                if (world.mcc$access() instanceof WorldGenLevel g && org.kylebeep.legacyconnector.core.worldgen.FlatWorldGenerators.undecorated(g)) {
+                    // ChunkGeneratorFlat.populate posted these two; the rest came from the biome's decorator, which does not run
+                    MinecraftForge.EVENT_BUS.post(new PopulateChunkEvent.Pre(generator, world, rand, chunkX, chunkZ, false));
+                    MinecraftForge.EVENT_BUS.post(new PopulateChunkEvent.Post(generator, world, rand, chunkX, chunkZ, false));
+                    return;
+                }
                 overworld(world, rand, chunkX, chunkZ, generator, world.getBiome(corner.add(16, 0, 16)), decorate,
                         event -> world.mcc$access() instanceof WorldGenLevel g && DeniedKinds.asked(KINDS, g, chunkX, chunkZ, event));
             } catch (RuntimeException | LinkageError e) {
