@@ -51,12 +51,28 @@ final class RemoteControlScreenChecks {
         return n;
     }
 
-    /** The pixels with the missing texture's magenta, as bright as it is drawn flat (F800F8) or on the side of a block model; dark purple text (AA00AA) is none. */
-    static int magenta(int[] shot) {
-        int n = 0;
-        for (int p : shot) {
+    /** The pixels with the missing texture's magenta, as bright as it is drawn flat (F800F8) or on the side of a block model; dark purple text (AA00AA) is none,
+     * nor is a purple fluid: the missing texture has black fields beside the magenta ones. */
+    static int magenta(int[] shot, int w) {
+        int n = 0, black = -1000;
+        int waiting = 0; // magenta pixels of this row that have seen no black yet, the last 24 of them
+        for (int i = 0; i < shot.length; i++) {
+            if (i % w == 0) {
+                black = -1000;
+                waiting = 0;
+            }
+            int p = shot[i];
+            if ((p >> 16 & 255) < 8 && (p >> 8 & 255) < 8 && (p & 255) < 8) {
+                black = i;
+                n += Math.min(24, waiting);
+                waiting = 0;
+                continue;
+            }
             int x = p >> 16 & 255, y = p >> 8 & 255, z = p & 255;
-            if (y < 4 && x > 100 && Math.abs(x - z) < 4 && !(y == 0 && x == 0xAA && z == 0xAA)) n++;
+            if (y < 4 && x > 100 && Math.abs(x - z) < 4 && !(y == 0 && x == 0xAA && z == 0xAA)) {
+                if (i - black <= 24) n++;
+                else waiting++;
+            } else waiting = 0;
         }
         return n;
     }

@@ -39,7 +39,8 @@ class RemoteControlScreenChecksTest {
         shot[1] = 0xFF950095;
         shot[2] = 0xFF000000;
         shot[3] = 0xFFFF55FF; // the light purple of the chat colours
-        assertEquals(2, RemoteControlScreenChecks.magenta(shot));
+        assertEquals(2, RemoteControlScreenChecks.magenta(shot, W));
+        assertEquals(0, RemoteControlScreenChecks.magenta(filled(0xFF7E007D), W), "a purple fluid has no black fields");
     }
 
     @Test
@@ -85,7 +86,7 @@ class RemoteControlScreenChecksTest {
 
     @Test
     void purpleTextIsNoMissingTexture() {
-        assertEquals(1, RemoteControlScreenChecks.magenta(new int[] {0xFFAA00AA, 0xFFF800F8, 0xFFFF55FF}));
+        assertEquals(1, RemoteControlScreenChecks.magenta(new int[] {0xFFAA00AA, 0xFFF800F8, 0xFF000000, 0xFFFF55FF}, 60));
     }
 
     @Test

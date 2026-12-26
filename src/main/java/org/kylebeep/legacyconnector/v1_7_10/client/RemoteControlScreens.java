@@ -422,7 +422,7 @@ final class RemoteControlScreens {
             double painted = RemoteControlScreenChecks.painted(shot.pixels, world.pixels, dark.pixels, shot.width, area);
             notes.append(" painted=").append(Math.round(painted * 100)).append('%');
             if (painted < (screen instanceof AbstractContainerScreen<?> ? 0.35 : 0.01)) wrong.add("NO-BACKGROUND");
-            int magenta = RemoteControlScreenChecks.magenta(shot.pixels) - RemoteControlScreenChecks.magenta(world.pixels);
+            int magenta = RemoteControlScreenChecks.magenta(shot.pixels, shot.width) - RemoteControlScreenChecks.magenta(world.pixels, world.width);
             double scale = mc.getWindow().getGuiScale();
             if (magenta >= 48 * scale * scale) wrong.add("NO-TEXTURE");
             else if (magenta > 0) notes.append(" magenta=").append(magenta);
@@ -669,6 +669,19 @@ final class RemoteControlScreens {
                 int later = server(() -> total(kind));
                 if (RemoteControlScreenChecks.usedUp(all, put, later, inside)) {
                     notes.append(" slot ").append(target.index).append(" uses up ").append(BuiltInRegistries.ITEM.getKey(kind));
+                    press(target);
+                    press(source);
+                    return false;
+                }
+                // full after the first bite: a second stack then stays whole, where a click that loses items loses them again
+                press(target);
+                press(source);
+                int left = server(() -> total(kind));
+                press(source);
+                press(target);
+                if (server(() -> !player().containerMenu.getCarried().isEmpty())) press(source);
+                if (server(() -> count(target.index, kind) > 0 && total(kind) == left)) {
+                    notes.append(" slot ").append(target.index).append(" used ").append(put - all).append(' ').append(BuiltInRegistries.ITEM.getKey(kind));
                     press(target);
                     press(source);
                     return false;
