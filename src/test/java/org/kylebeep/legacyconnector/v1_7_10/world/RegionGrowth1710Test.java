@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import legacyconnector.v1_7_10.net.minecraft.block.Block;
 import legacyconnector.v1_7_10.net.minecraft.block.BlockPortal;
 import legacyconnector.v1_7_10.net.minecraft.block.BlockSapling;
 import legacyconnector.v1_7_10.net.minecraft.block.IGrowable;
@@ -23,7 +24,21 @@ import testmod1710.OwnKinds1710;
  * world handed over, as 1.7.10's did (its bytecode was read for each).
  */
 class RegionGrowth1710Test {
-    private final Broken1710.Yard yard = new Broken1710.Yard();
+    /** A world of air (the yard is stone where nothing was set); stone a test sets stays. */
+    private final Broken1710.Yard yard = new Broken1710.Yard() {
+        private final java.util.Set<net.minecraft.core.BlockPos> set = new java.util.HashSet<>();
+
+        @Override
+        public boolean setBlock(int x, int y, int z, Block block, int metadata, int flags) {
+            set.add(new net.minecraft.core.BlockPos(x, y, z));
+            return super.setBlock(x, y, z, block, metadata, flags);
+        }
+
+        @Override
+        public Block getBlock(int x, int y, int z) {
+            return set.contains(new net.minecraft.core.BlockPos(x, y, z)) ? super.getBlock(x, y, z) : Blocks.air;
+        }
+    };
     private final BlockSapling sapling = (BlockSapling) (Object) Blocks.sapling;
 
     @BeforeAll
