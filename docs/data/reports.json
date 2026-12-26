@@ -3809,7 +3809,7 @@
    "neoforge": "21.1.268",
    "link": "https://www.curseforge.com/minecraft/mc-mods/ancient-aether/files/all?page=1&pageSize=20&showAlphaFiles=hide",
    "date": "2026-12-26",
-   "open": true,
+   "open": false,
    "crash": "gameplay",
    "awaiting_retest": true
   },
