@@ -532,6 +532,24 @@ public abstract class EntityPlayer extends EntityLivingBase {
         return mcc$food;
     }
 
+    /** A table of cooldowns of its own (a player's is the view {@link #getCooldownTracker} gives). */
+    protected legacyconnector.v1_12_2.net.minecraft.util.CooldownTracker createCooldownTracker() {
+        return new legacyconnector.v1_12_2.net.minecraft.util.CooldownTracker();
+    }
+
+    /** What is cursed to vanish is gone from the inventory (before the rest drops). */
+    protected void destroyVanishingCursedItems() {
+        for (int i = 0; i < mcc$get$inventory(this).getSizeInventory(); ++i) {
+            var stack = mcc$get$inventory(this).getStackInSlot(i);
+            if (!stack.isEmpty() && legacyconnector.v1_12_2.net.minecraft.enchantment.EnchantmentHelper.hasVanishingCurse(stack)) mcc$get$inventory(this).removeStackFromSlot(i);
+        }
+    }
+
+    /** The size of the pose the player is in (the modern player picks the pose, and with it the room it needs, itself). */
+    protected void updateSize() {
+        if (mcc$player() != null) mcc$player().refreshDimensions();
+    }
+
     public legacyconnector.v1_12_2.net.minecraft.util.CooldownTracker getCooldownTracker() {
         if (mcc$cooldowns == null) mcc$cooldowns = legacyconnector.v1_12_2.net.minecraft.util.CooldownTracker.mcc$of(mcc$player().getCooldowns());
         return mcc$cooldowns;
@@ -1232,6 +1250,7 @@ public abstract class EntityPlayer extends EntityLivingBase {
     }
 
     /** Sends the client the "combat started" message of the death screen's combat log. */
+    @Override
     public void sendEnterCombat() {
         if (mcc$player() instanceof net.minecraft.server.level.ServerPlayer sp && sp.connection != null) {
             sp.connection.send(net.minecraft.network.protocol.game.ClientboundPlayerCombatEnterPacket.INSTANCE);
@@ -1239,6 +1258,7 @@ public abstract class EntityPlayer extends EntityLivingBase {
     }
 
     /** Sends the client the "combat ended" message with the combat's length. */
+    @Override
     public void sendEndCombat() {
         if (mcc$player() instanceof net.minecraft.server.level.ServerPlayer sp && sp.connection != null) {
             sp.connection.send(new net.minecraft.network.protocol.game.ClientboundPlayerCombatEndPacket(sp.getCombatTracker()));

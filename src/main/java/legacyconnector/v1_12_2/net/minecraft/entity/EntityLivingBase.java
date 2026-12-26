@@ -2078,9 +2078,42 @@ public abstract class EntityLivingBase extends Entity {
     }
 
     protected void updatePotionEffects() {
+        var h = mcc$livingHost();
+        if (h != null) h.mcc$superTickEffects();
     }
 
+    public final void mcc$updatePotionEffects() {
+        updatePotionEffects();
+    }
+
+    /** The bubbles and the invisibility are worked out again with the next tick of the effects. */
     protected void markPotionsDirty() {
+        var h = mcc$livingHost();
+        if (h != null) h.mcc$superEffectsDirty();
+    }
+
+    /** Works out the bubbles and the invisibility of the effects (server side, after they changed). */
+    protected void updatePotionMetadata() {
+        var h = mcc$livingHost();
+        if (h != null) h.mcc$superEffectMetadata();
+        else setInvisible(isPotionActive(legacyconnector.v1_12_2.net.minecraft.init.MobEffects.INVISIBILITY));
+    }
+
+    public final void mcc$updatePotionMetadata() {
+        updatePotionMetadata();
+    }
+
+    /** No bubbles. */
+    protected void resetPotionEffectMetadata() {
+        var h = mcc$livingHost();
+        if (h != null) h.mcc$superRemoveBubbles();
+    }
+
+    /** The first hurt of a fight, and its end (the combat tracker's; players tell their client). */
+    public void sendEnterCombat() {
+    }
+
+    public void sendEndCombat() {
     }
 
     public void setPartying(legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos pos, boolean partying) {

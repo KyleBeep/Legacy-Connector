@@ -41,6 +41,11 @@ public abstract class BlockLiquid extends Block {
         return (i & 7) == 0 && worldIn.getBlockState(pos.up()).getMaterial() == state.getMaterial() ? 1.0F : 1.0F - getLiquidHeightPercent(i);
     }
 
+    @Override
+    public float getBlockLiquidHeight(World worldIn, BlockPos pos, IBlockState state, legacyconnector.v1_12_2.net.minecraft.block.material.Material material) {
+        return getBlockLiquidHeight(state, worldIn, pos);
+    }
+
     /** The level of the liquid at a position: the state's LEVEL, else the modern fluid's (8 - amount, 8 and up when falling). */
     private static int mcc$level(IBlockState state, IBlockAccess worldIn, BlockPos pos) {
         boolean vanilla = state.getBlock().mcc$modern instanceof net.minecraft.world.level.block.Block b

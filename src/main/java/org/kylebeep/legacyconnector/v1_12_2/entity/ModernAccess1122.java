@@ -65,6 +65,17 @@ public final class ModernAccess1122 {
         }
     }
 
+    private static final java.lang.reflect.Method SET_WAITING = method(net.minecraft.world.entity.AreaEffectCloud.class, "setWaiting", boolean.class);
+
+    /** Whether a potion cloud only waits (1.12's {@code setIgnoreRadius}). */
+    public static void setWaiting(net.minecraft.world.entity.AreaEffectCloud cloud, boolean waiting) {
+        try {
+            if (SET_WAITING != null) SET_WAITING.invoke(cloud, waiting);
+        } catch (ReflectiveOperationException ex) {
+            // it waits as it did
+        }
+    }
+
     private static final java.lang.reflect.Method SET_LIVING_FLAG = method(LivingEntity.class, "setLivingEntityFlag", int.class, boolean.class);
 
     /** The synced flag for "is using an item", without starting or stopping a use. */

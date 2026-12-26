@@ -40,7 +40,7 @@ public class BlockPistonExtension extends BlockDirectional {
         if (org.kylebeep.legacyconnector.v1_12_2.bridge.VanillaSwap1122.superToVanilla(this, "onBlockHarvested")) return; // a mod's block running in a vanilla one: the game removes the rest itself
         if (player.isCreative()) {
             BlockPos base = pos.offset(state.getValue(FACING).getOpposite());
-            if (worldIn.getBlockState(base).getBlock() instanceof BlockPistonBase) worldIn.setBlockToAir(base);
+            if (BlockPistonBase.isGamePiston(worldIn.getBlockState(base).getBlock())) worldIn.setBlockToAir(base);
         }
         super.onBlockHarvested(worldIn, pos, state, player);
     }
@@ -51,7 +51,7 @@ public class BlockPistonExtension extends BlockDirectional {
         EnumFacing facing = state.getValue(FACING).getOpposite();
         BlockPos base = pos.offset(facing);
         IBlockState baseState = worldIn.getBlockState(base);
-        if (baseState.getBlock() instanceof BlockPistonBase && baseState.getValue(BlockPistonBase.EXTENDED)) {
+        if (BlockPistonBase.isGamePiston(baseState.getBlock()) && baseState.getValue(BlockPistonBase.EXTENDED)) {
             baseState.getBlock().dropBlockAsItem(worldIn, base, baseState, 0);
             worldIn.setBlockToAir(base);
         }
@@ -87,7 +87,7 @@ public class BlockPistonExtension extends BlockDirectional {
         if (mcc$tellGame(worldIn, pos, blockIn, fromPos)) return;
         BlockPos base = pos.offset(state.getValue(FACING).getOpposite());
         IBlockState baseState = worldIn.getBlockState(base);
-        if (!(baseState.getBlock() instanceof BlockPistonBase)) worldIn.setBlockToAir(pos);
+        if (!BlockPistonBase.isGamePiston(baseState.getBlock())) worldIn.setBlockToAir(pos);
         else baseState.neighborChanged(worldIn, base, blockIn, fromPos);
     }
 

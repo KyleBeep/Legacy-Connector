@@ -85,6 +85,22 @@ public class EntityShulker extends EntityGolem implements IMob {
         else if (pos != null) setPosition(pos.getX() + 0.5D, pos.getY(), pos.getZ() + 0.5D);
     }
 
+    /** Ticks left of the slide to the block it moved to, and the block it slides from (null: it does not slide). */
+    public int getClientTeleportInterp() {
+        return mcc$get$clientSideTeleportInterpolation(this);
+    }
+
+    public legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos getOldAttachPos() {
+        var m = mcc$self();
+        if (m == null || mcc$hosted()) return null;
+        var from = (net.minecraft.core.BlockPos) org.kylebeep.legacyconnector.v1_12_2.entity.VanillaFields1122.SHULKER_CLIENT_OLD_ATTACH_POSITION.getObject(m);
+        return from == null ? null : legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos.mcc$of(from);
+    }
+
+    public boolean isAttachedToBlock() {
+        return getOldAttachPos() != null && getAttachmentPos() != null;
+    }
+
     public legacyconnector.v1_12_2.net.minecraft.util.EnumFacing getAttachmentFacing() {
         var m = mcc$self();
         return m != null && !mcc$hosted() ? legacyconnector.v1_12_2.net.minecraft.util.EnumFacing.mcc$of(m.getAttachFace()) : dataManager.get(ATTACHED_FACE);

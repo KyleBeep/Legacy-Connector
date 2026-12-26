@@ -51,6 +51,47 @@ class Carts1122Test {
     }
 
     @Test
+    void aSpawnerCartKeepsItsSpawner() throws ReflectiveOperationException {
+        var level = level();
+        var cart = HostedMob1122.in(testmod1122.Pushers1122.Nest.class, level);
+        var fresh = new legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound();
+        cart.writeToNBT(fresh);
+        assertEquals("minecraft:pig", fresh.getCompoundTag("SpawnData").getString("id"));
+        fresh.getCompoundTag("SpawnData").setString("id", "minecraft:cow");
+        fresh.setShort("Delay", (short) 77);
+        var again = HostedMob1122.in(testmod1122.Pushers1122.Nest.class, level);
+        again.readFromNBT(fresh);
+        var kept = new legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound();
+        again.writeToNBT(kept);
+        assertEquals("minecraft:cow", kept.getCompoundTag("SpawnData").getString("id"));
+        assertEquals(77, kept.getShort("Delay"));
+    }
+
+    @Test
+    void aCollisionHandlerTakesOver() throws ReflectiveOperationException {
+        var level = level();
+        var cart = HostedMob1122.in(Carts1122.Stoker.class, level);
+        var other = HostedMob1122.in(Carts1122.Stoker.class, level);
+        var box = new legacyconnector.v1_12_2.net.minecraft.util.math.AxisAlignedBB(0, 0, 0, 1, 1, 1);
+        var met = new java.util.ArrayList<Object>();
+        legacyconnector.v1_12_2.net.minecraft.entity.item.EntityMinecart.setCollisionHandler(new legacyconnector.v1_12_2.net.minecraftforge.common.IMinecartCollisionHandler() {
+            @Override public void onEntityCollision(legacyconnector.v1_12_2.net.minecraft.entity.item.EntityMinecart c, Entity e) { met.add(c); met.add(e); }
+            @Override public legacyconnector.v1_12_2.net.minecraft.util.math.AxisAlignedBB getCollisionBox(legacyconnector.v1_12_2.net.minecraft.entity.item.EntityMinecart c, Entity e) { return box; }
+            @Override public legacyconnector.v1_12_2.net.minecraft.util.math.AxisAlignedBB getMinecartCollisionBox(legacyconnector.v1_12_2.net.minecraft.entity.item.EntityMinecart c) { return box; }
+            @Override public legacyconnector.v1_12_2.net.minecraft.util.math.AxisAlignedBB getBoundingBox(legacyconnector.v1_12_2.net.minecraft.entity.item.EntityMinecart c) { return box; }
+        });
+        try {
+            cart.applyEntityCollision(other);
+            assertEquals(java.util.List.of(cart, other), met);
+            assertEquals(box, cart.getCollisionBox(other));
+            assertEquals(box, cart.getCollisionBoundingBox());
+        } finally {
+            legacyconnector.v1_12_2.net.minecraft.entity.item.EntityMinecart.setCollisionHandler(null);
+        }
+        assertEquals(null, cart.getCollisionBoundingBox());
+    }
+
+    @Test
     void aTntCartIsLitByRailAndFireAndBlowsUp() throws ReflectiveOperationException {
         var level = level();
         var cart = HostedMob1122.in(Carts1122.Blaster.class, level);

@@ -132,6 +132,20 @@ public class EntityFireworkRocket extends legacyconnector.v1_12_2.net.minecraft.
         getDataManager().register(BOOSTED_ENTITY_ID, 0);
     }
 
+    /** The server's velocity: a rocket that has no direction yet looks the way it flies. */
+    @Override
+    public void setVelocity(double x, double y, double z) {
+        super.setVelocity(x, y, z);
+        if (mcc$self() != null || mcc$get$prevRotationPitch(this) != 0.0F || mcc$get$prevRotationYaw(this) != 0.0F) return;
+        float h = legacyconnector.v1_12_2.net.minecraft.util.math.MathHelper.sqrt(x * x + z * z);
+        float yaw = (float) (legacyconnector.v1_12_2.net.minecraft.util.math.MathHelper.atan2(x, z) * 57.2957763671875D);
+        float pitch = (float) (legacyconnector.v1_12_2.net.minecraft.util.math.MathHelper.atan2(y, h) * 57.2957763671875D);
+        mcc$set$rotationYaw(this, yaw);
+        mcc$set$rotationPitch(this, pitch);
+        mcc$set$prevRotationYaw(this, yaw);
+        mcc$set$prevRotationPitch(this, pitch);
+    }
+
     /** Whether it boosts an elytra flyer (the modern rocket's own check). */
     public boolean isAttachedToEntity() {
         var m = mcc$self();

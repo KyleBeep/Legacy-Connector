@@ -60,9 +60,9 @@ public abstract class MapGenStructure extends MapGenBase {
     }
 
     @Override
-    public synchronized void generate(legacyconnector.v1_7_10.net.minecraft.world.chunk.IChunkProvider provider, World world, int chunkX, int chunkZ, Block[] blocks) {
+    public void generate(legacyconnector.v1_7_10.net.minecraft.world.chunk.IChunkProvider provider, World world, int chunkX, int chunkZ, Block[] blocks) {
         if (org.kylebeep.legacyconnector.v1_7_10.bridge.MapGenStructures1710.modern(this, world, false)) return;
-        super.generate(provider, world, chunkX, chunkZ, blocks);
+        org.kylebeep.legacyconnector.v1_7_10.dimension.LegacyGeneration.withGenerator(world, this, () -> super.generate(provider, world, chunkX, chunkZ, blocks));
     }
 
     public boolean generateStructuresInChunk(World world, Random rand, int cx, int cz) {
@@ -116,7 +116,12 @@ public abstract class MapGenStructure extends MapGenBase {
         return false;
     }
 
-    public synchronized ChunkPosition getNearestInstance(World world, int x, int y, int z) {
+    public ChunkPosition getNearestInstance(World world, int x, int y, int z) {
+        org.kylebeep.legacyconnector.v1_7_10.dimension.LegacyGeneration.withGenerator(world, this, () -> mcc$layOutNear(world, x, z));
+        return mcc$nearestKnown(x, y, z);
+    }
+
+    private void mcc$layOutNear(World world, int x, int z) {
         this.worldObj = world;
         this.rand.setSeed(world.getSeed());
         long l = this.rand.nextLong();
@@ -125,7 +130,6 @@ public abstract class MapGenStructure extends MapGenBase {
         long k1 = (long) (z >> 4) * i1;
         this.rand.setSeed(j1 ^ k1 ^ world.getSeed());
         this.func_151538_a(world, x >> 4, z >> 4, 0, 0, null);
-        return mcc$nearestKnown(x, y, z);
     }
 
     /**
@@ -248,7 +252,8 @@ public abstract class MapGenStructure extends MapGenBase {
      * holds the mod's generation lock.
      */
     public StructureStart mcc$startAt(World world, int cx, int cz) {
-        synchronized (this) {
+        StructureStart[] start = new StructureStart[1];
+        org.kylebeep.legacyconnector.v1_7_10.dimension.LegacyGeneration.withGenerator(world, this, () -> {
             this.worldObj = world;
             func_143027_a(world);
             long seed = world.getSeed();
@@ -258,9 +263,10 @@ public abstract class MapGenStructure extends MapGenBase {
             this.rand.setSeed((long) cx * l ^ (long) cz * i1 ^ seed);
             this.rand.nextInt();
             // /place structure asks for a start here whatever the generator's own spacing says (LegacyPlace)
-            if (!org.kylebeep.legacyconnector.core.worldgen.LegacyPlace.forced() && !this.canSpawnStructureAtCoords(cx, cz)) return null;
-            return this.getStructureStart(cx, cz);
-        }
+            if (!org.kylebeep.legacyconnector.core.worldgen.LegacyPlace.forced() && !this.canSpawnStructureAtCoords(cx, cz)) return;
+            start[0] = this.getStructureStart(cx, cz);
+        });
+        return start[0];
     }
 
     /**

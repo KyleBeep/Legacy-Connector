@@ -1396,12 +1396,25 @@ public class Block extends IForgeRegistryEntry.Impl<Block> {
         // through the world's block accessor: while a mod generator runs this is the generation region, and a read on the real level
         // would wait for the chunk being generated (The Betweenlands' spirit tree face check hung the server that way)
         var level = world.mcc$access();
-        if (level == null) return;
         var mp = pos.mcc$modern();
+        if (level == null) {
+            if (state == null) return;
+            for (var box : org.kylebeep.legacyconnector.v1_12_2.bridge.StatesBridge1122.toModern(state)
+                    .getCollisionShape(net.minecraft.world.level.EmptyBlockGetter.INSTANCE, net.minecraft.core.BlockPos.ZERO).toAabbs()) {
+                addCollisionBoxToList(pos, entityBox, collidingBoxes, legacyconnector.v1_12_2.net.minecraft.util.math.AxisAlignedBB.mcc$of(box));
+            }
+            return;
+        }
         // a generator asks about blocks past its region (a face looking for a wall next to the chunk being decorated): the region throws
         // for a chunk it does not hold, and 1.12 had nothing there to collide with while the chunk was not generated
         if (level instanceof net.minecraft.server.level.WorldGenRegion region && !org.kylebeep.legacyconnector.core.worldgen.RegionChunks.readable(region, mp.getX() >> 4, mp.getZ() >> 4)) return;
-        for (var box : level.getBlockState(mp).getCollisionShape(level, mp).toAabbs()) {
+        var there = level.getBlockState(mp);
+        if (state != null) {
+            // asked about a block that is not the one there (one in motion, one a camouflaged block shows): 1.12.2 went by the state it was given
+            var asked = org.kylebeep.legacyconnector.v1_12_2.bridge.StatesBridge1122.toModern(state);
+            if (asked.getBlock() != there.getBlock() && org.kylebeep.legacyconnector.v1_12_2.bridge.StatesBridge1122.legacyBlock(there) != this) there = asked;
+        }
+        for (var box : there.getCollisionShape(level, mp).toAabbs()) {
             addCollisionBoxToList(pos, entityBox, collidingBoxes, legacyconnector.v1_12_2.net.minecraft.util.math.AxisAlignedBB.mcc$of(box));
         }
     }
@@ -2258,6 +2271,12 @@ public class Block extends IForgeRegistryEntry.Impl<Block> {
     public Boolean isAABBInsideMaterial(legacyconnector.v1_12_2.net.minecraft.world.World world, legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos pos,
             legacyconnector.v1_12_2.net.minecraft.util.math.AxisAlignedBB boundingBox, legacyconnector.v1_12_2.net.minecraft.block.material.Material materialIn) {
         return null;
+    }
+
+    /** Forge: how high the liquid stands in the block, asked of one that says it is inside the material (none by default). */
+    public float getBlockLiquidHeight(legacyconnector.v1_12_2.net.minecraft.world.World world, legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos pos,
+            legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState state, legacyconnector.v1_12_2.net.minecraft.block.material.Material material) {
+        return 0.0F;
     }
 
     /** How the block pushes an entity moving through it (flowing liquids push); unchanged by default. */

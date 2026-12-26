@@ -91,7 +91,7 @@ class BoxMovesEntity1710Test {
             Entity.mcc$get$boundingBox(view).minY += 0.25;
             view.setSize(modern.getBbWidth(), modern.getBbHeight());
             assertEquals(64.25, modern.getBoundingBox().minY, 1e-9);
-            assertEquals(64 + modern.getBbHeight(), modern.getBoundingBox().maxY, 1e-6);
+            assertEquals(64.0 + modern.getBbHeight(), modern.getBoundingBox().maxY, 1e-6);
         }
     }
 

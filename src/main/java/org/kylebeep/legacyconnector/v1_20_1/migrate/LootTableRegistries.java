@@ -1,7 +1,12 @@
 package org.kylebeep.legacyconnector.v1_20_1.migrate;
 
+import java.util.Optional;
+import java.util.stream.Stream;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.LayeredRegistryAccess;
+import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.RegistryLayer;
 import net.neoforged.neoforge.event.LootTableLoadEvent;
 import org.kylebeep.legacyconnector.core.HostHas;
@@ -19,11 +24,33 @@ public final class LootTableRegistries {
 
     public static void remember(LootTableLoadEvent event) {
         if (IN_EVENT) {
-            MigrateContext.remember(event.getRegistries());
+            MigrateContext.remember(of(event));
             return;
         }
         RegistryAccess registries = loading;
         if (registries != null) MigrateContext.remember(registries);
+    }
+
+    /** The registries for something added to the table of this event. They know every tag, also those that are bound only after the load. */
+    public static HolderLookup.Provider of(LootTableLoadEvent event) {
+        if (IN_EVENT) return event.getRegistries();
+        RegistryAccess registries = loading;
+        return tagAdding(registries != null ? registries : RegistryAccess.EMPTY);
+    }
+
+    /** What the game parses its loot tables with (ReloadableServerRegistries.EmptyTagLookupWrapper), and later builds hand to the event. */
+    static HolderLookup.Provider tagAdding(RegistryAccess registries) {
+        return new HolderLookup.Provider() {
+            @Override
+            public Stream<ResourceKey<? extends Registry<?>>> listRegistries() {
+                return registries.listRegistries();
+            }
+
+            @Override
+            public <T> Optional<HolderLookup.RegistryLookup<T>> lookup(ResourceKey<? extends Registry<? extends T>> key) {
+                return registries.<T>registry(key).map(Registry::asTagAddingLookup);
+            }
+        };
     }
 
     public static void loadBegins(LayeredRegistryAccess<RegistryLayer> access) {

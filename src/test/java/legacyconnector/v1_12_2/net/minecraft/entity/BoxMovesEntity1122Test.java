@@ -45,6 +45,6 @@ class BoxMovesEntity1122Test {
         double top = modern.getBoundingBox().maxY;
         view.setSize(modern.getBbWidth(), modern.getBbHeight());
         assertEquals(top, modern.getBoundingBox().maxY, 1e-9);
-        assertEquals(64 + modern.getBbHeight() + 1, top, 1e-6);
+        assertEquals(64.0 + modern.getBbHeight() + 1, top, 1e-6);
     }
 }

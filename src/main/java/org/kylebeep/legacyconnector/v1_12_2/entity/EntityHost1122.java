@@ -319,14 +319,42 @@ public class EntityHost1122 extends net.minecraft.world.entity.Entity implements
      */
     @Override
     public void lerpMotion(double x, double y, double z) {
-        if (legacy != null && Hosts1122.overrides(legacy.getClass(), "setVelocity", double.class, double.class, double.class)) legacy.setVelocity(x, y, z);
+        if (legacy != null && (legacy instanceof legacyconnector.v1_12_2.net.minecraft.entity.item.EntityFireworkRocket
+                || Hosts1122.overrides(legacy.getClass(), "setVelocity", double.class, double.class, double.class))) legacy.setVelocity(x, y, z);
         else super.lerpMotion(x, y, z);
     }
 
     @Override
     public void lerpTo(double x, double y, double z, float yaw, float pitch, int steps) {
-        if (legacy != null && HookState1122.customLerp(legacy)) legacy.setPositionAndRotationDirect(x, y, z, yaw, pitch, steps, false);
-        else super.lerpTo(x, y, z, yaw, pitch, steps);
+        if (legacy != null && (legacy instanceof legacyconnector.v1_12_2.net.minecraft.entity.item.EntityBoat || HookState1122.customLerp(legacy))) {
+            legacy.setPositionAndRotationDirect(x, y, z, yaw, pitch, steps, false);
+        } else super.lerpTo(x, y, z, yaw, pitch, steps);
+    }
+
+    /** Where a boat is on its way to: a packet that only turns it leaves that alone. */
+    @Override
+    public double lerpTargetX() {
+        return legacy instanceof legacyconnector.v1_12_2.net.minecraft.entity.item.EntityBoat boat ? boat.mcc$bound(0, super.lerpTargetX()) : super.lerpTargetX();
+    }
+
+    @Override
+    public double lerpTargetY() {
+        return legacy instanceof legacyconnector.v1_12_2.net.minecraft.entity.item.EntityBoat boat ? boat.mcc$bound(1, super.lerpTargetY()) : super.lerpTargetY();
+    }
+
+    @Override
+    public double lerpTargetZ() {
+        return legacy instanceof legacyconnector.v1_12_2.net.minecraft.entity.item.EntityBoat boat ? boat.mcc$bound(2, super.lerpTargetZ()) : super.lerpTargetZ();
+    }
+
+    @Override
+    public float lerpTargetYRot() {
+        return legacy instanceof legacyconnector.v1_12_2.net.minecraft.entity.item.EntityBoat boat ? (float) boat.mcc$bound(3, super.lerpTargetYRot()) : super.lerpTargetYRot();
+    }
+
+    @Override
+    public float lerpTargetXRot() {
+        return legacy instanceof legacyconnector.v1_12_2.net.minecraft.entity.item.EntityBoat boat ? (float) boat.mcc$bound(4, super.lerpTargetXRot()) : super.lerpTargetXRot();
     }
 
     @Override
