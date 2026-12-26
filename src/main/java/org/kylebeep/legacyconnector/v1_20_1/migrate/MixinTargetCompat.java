@@ -192,6 +192,11 @@ public final class MixinTargetCompat {
     public static void filePackFileSet(net.minecraft.server.packs.FilePackResources pack, java.io.File file) {
     }
 
+    /** The unused third argument of 1.20.1's {@code ResourceLocation(namespace, path, dummy)}. */
+    public static ResourceLocationDummy noDummy() {
+        return null;
+    }
+
     /** 1.19.2's {@code BlockModel.getMaterials(getter, missingTextures)} collected missing textures into the set; 1.21.1's resolveParents reports none. */
     public static java.util.Set<?> noMissingMaterials() {
         return new java.util.HashSet<>();
@@ -439,6 +444,14 @@ public final class MixinTargetCompat {
     /** 1.20.1's {@code onDisconnect(Component reason)}: the reason of 1.21.1's {@code DisconnectionDetails}. */
     public static net.minecraft.network.chat.Component disconnectReason(net.minecraft.network.DisconnectionDetails details) {
         return details.reason();
+    }
+
+    /** 1.20.1's {@code ThrownPotion.applySplash(List<MobEffectInstance>, Entity)}: the effects 1.21.1 passes as an {@code Iterable}, as a list. */
+    public static java.util.List<net.minecraft.world.effect.MobEffectInstance> effectList(Iterable<net.minecraft.world.effect.MobEffectInstance> effects) {
+        if (effects instanceof java.util.List<net.minecraft.world.effect.MobEffectInstance> list) return list;
+        java.util.List<net.minecraft.world.effect.MobEffectInstance> list = new java.util.ArrayList<>();
+        effects.forEach(list::add);
+        return list;
     }
 
     /** 1.18.2's {@code ServerLevel} constructor took the dimension type's holder; 1.21.1 takes the level stem holding it. */

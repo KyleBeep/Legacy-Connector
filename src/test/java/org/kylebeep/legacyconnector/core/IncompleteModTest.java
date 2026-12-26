@@ -39,6 +39,20 @@ class IncompleteModTest {
         }
     }
 
+    /** A mod whose preInit threw hears no server start (its fields are empty), one that stopped later does. */
+    @Test
+    void onlyAModWithoutContentIsDisabled() {
+        assertFalse(LegacyLifecycle.isDisabled(mod));
+        LegacyLifecycle.phase(List.of(mod), "preInit", m -> {
+            throw new IllegalStateException("test");
+        });
+        LegacyLifecycle.phase(List.of(other), "postInit", m -> {
+            throw new IllegalStateException("test");
+        });
+        assertTrue(LegacyLifecycle.isDisabled(mod));
+        assertFalse(LegacyLifecycle.isDisabled(other));
+    }
+
     /** The question does not say of such a mod that its installed version has given the names up. */
     @Test
     void theQuestionNamesAModThatLoadedPartly() {
@@ -112,6 +126,43 @@ class IncompleteModTest {
             assertFalse(written.contains("icother:data"));
         } finally {
             mods.remove(mod);
+        }
+    }
+
+    /** The registry event is one post for all mods: an assertion in one mod's handler must not keep it from the next mod's. */
+    @Test
+    void anErrorInOneHandlerDoesNotEndTheEventWhileLoading() {
+        var bus = new org.kylebeep.legacyconnector.core.event.ReflectiveEventBus("test", new Adapter(new Object()));
+        int[] heard = {0};
+        bus.register(new Asserting());
+        bus.register(new Counting(heard));
+        LegacyLifecycle.loading(true);
+        try {
+            bus.post(new Event());
+            assertTrue(heard[0] == 1);
+        } finally {
+            LegacyLifecycle.loading(false);
+        }
+        org.junit.jupiter.api.Assertions.assertThrows(AssertionError.class, () -> bus.post(new Event()), "in a running game it ends the game as before");
+    }
+
+    public static class Asserting {
+        @Subscribe
+        public void on(Event event) {
+            throw new AssertionError("test");
+        }
+    }
+
+    public static class Counting {
+        private final int[] heard;
+
+        Counting(int[] heard) {
+            this.heard = heard;
+        }
+
+        @Subscribe
+        public void on(Event event) {
+            heard[0]++;
         }
     }
 

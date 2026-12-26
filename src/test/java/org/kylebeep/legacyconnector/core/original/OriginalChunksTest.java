@@ -171,6 +171,92 @@ class OriginalChunksTest {
         return Blocks.AIR.defaultBlockState();
     }
 
+    /**
+     * The other version's platform finds any name among the modern registries and answers with its default state, which lost every variant:
+     * only the platform of the world's version is asked, wherever it stands in the list.
+     */
+    @Test
+    void onlyThePlatformOfTheWorldsVersionIsAsked() {
+        table();
+        OriginalLane other = lane(true, Blocks.BEDROCK.defaultBlockState());
+        OriginalLane own = lane(false, Blocks.DIRT.defaultBlockState());
+        OriginalChunks.lanes = () -> List.of(other, own);
+        CompoundTag out = OriginalChunks.upgrade(chunk(), GAME, world.resolve("kept"), registries());
+        assertEquals(Blocks.DIRT.defaultBlockState(), at(out, 1, 1, 2));
+        assertEquals(List.of(own), OriginalChunks.lanes());
+    }
+
+    @Test
+    void theWorldsVersionSaysWhichPlatformItIs() {
+        // 1.7.10: one list of names
+        assertEquals(false, read("", "", true).on1122());
+        // 1.8: the same list, written by Forge 11
+        assertEquals(true, read("Forge", "11.14.4.1563", true).on1122());
+        // 1.8.9 to 1.12.2: a list per registry
+        assertEquals(true, read("Forge", "14.23.5.2860", false).on1122());
+        // a world whose kept table an affected build wrote says so once it was one of the 1.12.2 platform's
+        OriginalIds now = read("Forge", "14.23.5.2860", false);
+        assertEquals(false, now.lostVariants());
+        CompoundTag root = new CompoundTag();
+        root.put("Data", new CompoundTag());
+        OriginalIds.onLevelWrite(root, world.resolve("level.dat"));
+        assertEquals(false, OriginalIds.read(root).lostVariants());
+        root.getCompound(OriginalIds.KEY).remove("converter");
+        root.getCompound(OriginalIds.KEY).remove("on1122");
+        assertEquals(true, OriginalIds.read(root).lostVariants());
+        root.getCompound(OriginalIds.KEY).putBoolean("numbered", true);
+        assertEquals(false, OriginalIds.read(root).lostVariants());
+    }
+
+    private OriginalIds read(String mod, String version, boolean numbered) {
+        CompoundTag fml = new CompoundTag(), one = new CompoundTag(), root = new CompoundTag();
+        ListTag ids = new ListTag(), mods = new ListTag();
+        one.putString("K", numbered ? "\u0001somemod:low" : "somemod:low");
+        one.putInt("V", 200);
+        ids.add(one);
+        if (numbered) {
+            fml.put("ItemData", ids);
+        } else {
+            CompoundTag blocks = new CompoundTag(), registry = new CompoundTag();
+            registry.put("ids", ids);
+            blocks.put("minecraft:blocks", registry);
+            fml.put("Registries", blocks);
+        }
+        CompoundTag forge = new CompoundTag();
+        forge.putString("ModId", mod);
+        forge.putString("ModVersion", version);
+        mods.add(forge);
+        fml.put("ModList", mods);
+        root.put("Data", new CompoundTag());
+        root.put("FML", fml);
+        OriginalIds.onLevelRead(root, world.resolve("level.dat"));
+        return OriginalIds.current();
+    }
+
+    private static OriginalLane lane(boolean on1122, BlockState all) {
+        return new OriginalLane() {
+            @Override
+            public boolean reads(boolean world1122) {
+                return world1122 == on1122;
+            }
+
+            @Override
+            public BlockState block(String name, int meta) {
+                return all;
+            }
+
+            @Override
+            public CompoundTag item(String name, CompoundTag stack, HolderLookup.Provider registries) {
+                return null;
+            }
+
+            @Override
+            public CompoundTag blockEntity(BlockState state, BlockPos pos, CompoundTag tile) {
+                return null;
+            }
+        };
+    }
+
     /** The same chunk as each ID extender saves it, with one block of a number only it can hold. */
     @Test
     void theSectionsOfIdExtendersAreRead() {
@@ -292,6 +378,130 @@ class OriginalChunksTest {
             assertEquals(id[1] == 1 ? "somemod:moon" : null, player.contains("Dimension", Tag.TAG_STRING) ? player.getString("Dimension") : null);
             assertEquals(1, player.getAllKeys().size(), player.toString());
         }
+    }
+
+    @Test
+    void aModsBiomeIsWrittenOverWhatTheUpgradeMade() {
+        table();
+        OriginalChunks.lanes = () -> List.of(new OriginalLane() {
+            @Override
+            public net.minecraft.world.level.block.state.BlockState block(String name, int meta) {
+                return null;
+            }
+
+            @Override
+            public CompoundTag item(String name, CompoundTag stack, net.minecraft.core.HolderLookup.Provider registries) {
+                return null;
+            }
+
+            @Override
+            public CompoundTag blockEntity(net.minecraft.world.level.block.state.BlockState state, net.minecraft.core.BlockPos pos, CompoundTag tile) {
+                return null;
+            }
+
+            @Override
+            public net.minecraft.resources.ResourceLocation biome(String name, int id) {
+                return id == 40 || id == 200 ? net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("somemod", "biome_" + id) : null;
+            }
+        });
+        CompoundTag level = new CompoundTag();
+        byte[] columns = new byte[256];
+        java.util.Arrays.fill(columns, (byte) 1);
+        for (int z = 0; z < 4; z++) for (int x = 0; x < 4; x++) columns[z * 16 + x] = 40; // the first cell
+        columns[(3 * 4 + 2) * 16 + 2 * 4 + 2] = (byte) 200; // the sample of cell x 2, z 3
+        level.putByteArray("Biomes", columns);
+        String[] cells = OriginalBiomes.read(level, OriginalIds.current(), registries());
+
+        CompoundTag chunk = new CompoundTag(), section = new CompoundTag(), biomes = new CompoundTag();
+        ListTag palette = new ListTag(), sections = new ListTag();
+        palette.add(net.minecraft.nbt.StringTag.valueOf("minecraft:plains"));
+        biomes.put("palette", palette);
+        section.put("biomes", biomes);
+        sections.add(section);
+        chunk.put("sections", sections);
+        OriginalBiomes.apply(chunk, cells);
+
+        assertEquals("[\"minecraft:plains\",\"somemod:biome_40\",\"somemod:biome_200\"]".length(), biomes.getList("palette", Tag.TAG_STRING).toString().length());
+        long[] data = biomes.getLongArray("data");
+        assertEquals(2, data.length); // three names, two bits each
+        var names = biomes.getList("palette", Tag.TAG_STRING);
+        for (int i = 0; i < 64; i++) {
+            String want = (i & 15) == 0 ? "somemod:biome_40" : (i & 15) == 14 ? "somemod:biome_200" : "minecraft:plains";
+            assertEquals(want, names.getString((int) (data[i / 32] >>> (i % 32 * 2) & 3)), "cell " + i);
+        }
+    }
+
+    @Test
+    void whatModsSavedOnAPlayerIsHandedToTheHostedPlayer() {
+        table();
+        OriginalChunks.lanes = () -> List.of(new OriginalLane() {
+            @Override
+            public net.minecraft.world.level.block.state.BlockState block(String name, int meta) {
+                return null;
+            }
+
+            @Override
+            public CompoundTag item(String name, CompoundTag stack, net.minecraft.core.HolderLookup.Provider registries) {
+                return null;
+            }
+
+            @Override
+            public CompoundTag blockEntity(net.minecraft.world.level.block.state.BlockState state, net.minecraft.core.BlockPos pos, CompoundTag tile) {
+                return null;
+            }
+
+            @Override
+            public String playerDataKey() {
+                return "Hosted";
+            }
+        });
+        CompoundTag player = new CompoundTag(), research = new CompoundTag(), forge = new CompoundTag();
+        research.putInt("aspects", 3);
+        forge.putBoolean("gotTheBook", true);
+        player.put("Research", research);
+        player.put("ForgeData", forge);
+        ListTag inventory = new ListTag();
+        CompoundTag stack = new CompoundTag();
+        stack.putShort("id", (short) 4500);
+        stack.putByte("Count", (byte) 1);
+        inventory.add(stack);
+        player.put("Inventory", inventory);
+        CompoundTag persistent = OriginalPlayers.read(player).getCompound("NeoForgeData");
+        assertEquals(3, persistent.getCompound("Hosted").getCompound("Research").getInt("aspects"));
+        assertTrue(persistent.getBoolean("gotTheBook"));
+        assertTrue(!persistent.getCompound("Hosted").contains("Inventory"));
+    }
+
+    @Test
+    void whatAPlayerWoreIsAskedForAgainOnlyWhenItCouldNotBeWorn() throws java.io.IOException {
+        table();
+        CompoundTag player = new CompoundTag(), caps = new CompoundTag(), container = new CompoundTag();
+        ListTag items = new ListTag();
+        for (int slot = 0; slot < 2; slot++) {
+            CompoundTag stack = new CompoundTag();
+            stack.putByte("Slot", (byte) slot);
+            stack.putString("id", "somemod:ring" + slot);
+            items.add(stack);
+        }
+        container.put("Items", items);
+        caps.put("baubles:container", container);
+        player.put("ForgeCaps", caps);
+        ListTag pending = OriginalPlayers.read(player).getCompound("NeoForgeData").getCompound("PlayerPersisted")
+                .getList(OriginalSlots.PENDING, Tag.TAG_COMPOUND);
+        assertEquals(2, pending.size());
+        ListTag left = OriginalSlots.give(pending, (slot, stack) -> {
+            if (slot == 1) throw new IllegalStateException("that mod's item fails");
+            return true;
+        });
+        assertEquals("somemod:ring1", left.getCompound(0).getString("id"));
+        assertEquals(1, left.size());
+
+        CompoundTag file = new CompoundTag();
+        file.put("Baubles.Inventory", items.copy());
+        net.minecraft.nbt.NbtIo.writeCompressed(file, world.resolve("Alex.baub"));
+        assertEquals(2, OriginalSlots.baubFile(world, "Alex").size());
+        assertEquals(0, OriginalSlots.baubFile(world, "Steve").size());
+        assertEquals(0, OriginalSlots.baubFile(world, "../Alex").size());
     }
 
     @Test

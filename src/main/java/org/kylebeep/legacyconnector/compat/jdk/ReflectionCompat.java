@@ -329,6 +329,17 @@ public final class ReflectionCompat {
     }
 
     private static Class<?> forName(String name, boolean initialize, ClassLoader loader, Class<?> caller) throws ClassNotFoundException {
+        return inGame(name, find(name, initialize, loader, caller));
+    }
+
+    /** A class synthesized only so that another loader's or version's code links ({@code NeverInGame}) was not there to be found by name. */
+    static Class<?> inGame(String name, Class<?> found) throws ClassNotFoundException {
+        if (found.getName().startsWith("legacyconnector_synth.")
+                && found.isAnnotationPresent(org.kylebeep.legacyconnector.core.synth.NeverInGame.class)) throw new ClassNotFoundException(name);
+        return found;
+    }
+
+    private static Class<?> find(String name, boolean initialize, ClassLoader loader, Class<?> caller) throws ClassNotFoundException {
         // A legacy name built at run time (an access transformer line, a config) means the legacy class: where the host has a class of the same name
         // (net.minecraft.client.Minecraft) the plain lookup would hand out the modern one, which lacks the legacy members.
         if (name != null && isLegacyRoot(name) && !name.startsWith("legacyconnector")) {
@@ -428,6 +439,18 @@ public final class ReflectionCompat {
         } catch (NoSuchFieldException e) {
             return null;
         }
+    }
+
+    /** A static field 1.7 took from its class ({@code Block.bedrock}), for a 1.6.4-or-older mod (see {@link #facadeMethod}). */
+    private static Field facadeField(Class<?> owner, String name) {
+        if (!owner.getName().startsWith(SHIM_1710) || !NotchNames.active()) return null;
+        org.kylebeep.legacyconnector.core.LegacyModRecord caller = callerRecord();
+        if (caller != null && !(caller.version.equals("1.6.4") || caller.version.equals("1.5.2") || caller.version.equals("1.4.7"))) return null;
+        for (String legacy : NotchNames.legacyFieldNames(owner, name)) {
+            Field found = org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodFields.facade(owner, legacy);
+            if (found != null) return found;
+        }
+        return null;
     }
 
     /** A field a 1.6.4-or-older mod names by its own version's name on a class or field 1.7.10 renamed (NotchNames.forwardField). */
@@ -539,6 +562,8 @@ public final class ReflectionCompat {
             if (notch != null) return notch;
             Field forward = forwardField(owner, name, true);
             if (forward != null) return forward;
+            Field facade = facadeField(owner, name);
+            if (facade != null) return facade;
             Field beta = betaField(owner, name);
             if (beta != null) return beta;
             // a field a legacy coremod's transformer added to this game class: a stand-in over the per-object coremod state
@@ -571,6 +596,10 @@ public final class ReflectionCompat {
             if (notch != null) return notch;
             Field forward = forwardField(owner, name, false);
             if (forward != null) return forward;
+            for (Class<?> c = owner; c != null; c = c.getSuperclass()) {
+                Field facade = facadeField(c, name);
+                if (facade != null) return facade;
+            }
             Field beta = betaField(owner, name);
             if (beta != null && java.lang.reflect.Modifier.isPublic(beta.getModifiers())) return beta;
             Field added = org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodFields.reflect(owner, name, false);
@@ -613,6 +642,7 @@ public final class ReflectionCompat {
      * </ul>
      */
     public static Field[] getDeclaredFields(Class<?> owner) {
+        if (owner.getName().startsWith("legacyconnector.vb1_7_3.")) return org.kylebeep.legacyconnector.vb1_7_3.ReflectionB173.declaredFields(owner);
         return withMovedRegistryFields(owner, LegacyFieldOrder.declaredFields(owner));
     }
 
@@ -739,7 +769,8 @@ public final class ReflectionCompat {
     }
 
     public static int getModifiers(Field field) {
-        int modifiers = field.getModifiers();
+        int modifiers = org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodFields.isSlot(field)
+                ? org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodFields.modifiers(field) : field.getModifiers();
         return isUnfinalized(field) ? modifiers & ~Modifier.FINAL : modifiers;
     }
 
@@ -776,6 +807,10 @@ public final class ReflectionCompat {
     public static void set(Field field, Object target, Object value) throws IllegalAccessException {
         if (org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodFields.isSlot(field)) {
             org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodFields.reflectSet(field, target, value);
+            return;
+        }
+        if (field.equals(MODIFIERS_PLACEHOLDER)) {
+            if (target instanceof Field f && value instanceof Integer bits) setModifierBits(f, bits); // set(f, bits) as well as setInt(f, bits)
             return;
         }
         if (value == null && target == null && field.getDeclaringClass().getName().startsWith("legacyconnector.") && NULLED_STATICS.incrementAndGet() <= 5) {

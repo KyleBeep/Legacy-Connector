@@ -58,6 +58,13 @@ public final class OriginalChunks {
         return out;
     }
 
+    /** The platforms to ask about the open world: those of its version. */
+    static List<OriginalLane> lanes() {
+        OriginalIds ids = OriginalIds.current();
+        List<OriginalLane> all = lanes.get();
+        return ids == null ? all : all.stream().filter(lane -> lane.reads(ids.on1122())).toList();
+    }
+
     public static Path keptDir(net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> dimension) {
         return OriginalIds.keptDir(dimension.location().getNamespace(), dimension.location().getPath());
     }
@@ -100,12 +107,14 @@ public final class OriginalChunks {
         } catch (RuntimeException e) {
             return leftToTheGame(chunk, game, keptDir, "read", e);
         }
-        if (parts.blocks.isEmpty() && parts.blockEntities.isEmpty() && parts.entities.isEmpty() && parts.stacks == 0 && parts.repairs == 0) {
+        String[] biomes = OriginalBiomes.read(chunk.getCompound("Level"), ids, registries);
+        if (parts.blocks.isEmpty() && parts.blockEntities.isEmpty() && parts.entities.isEmpty() && parts.stacks == 0 && parts.repairs == 0 && biomes == null) {
             return game.apply(chunk);
         }
         try {
             CompoundTag result = game.apply(stripped).copy();
             put(result, chunk, ids, parts, keptDir, registries);
+            if (biomes != null) OriginalBiomes.apply(result, biomes);
             return result;
         } catch (RuntimeException e) {
             return leftToTheGame(chunk, game, keptDir, "placed", e);
@@ -209,7 +218,7 @@ public final class OriginalChunks {
 
     /** The mod's old entity as the game saves its host, or null. */
     static CompoundTag hostedEntity(CompoundTag entity) {
-        for (OriginalLane lane : lanes.get()) {
+        for (OriginalLane lane : lanes()) {
             try {
                 CompoundTag copy = entity.copy();
                 // up to 1.15 an entity's UUID was two longs
@@ -245,7 +254,7 @@ public final class OriginalChunks {
             }
         }
         return HOSTED.computeIfAbsent(name + "@" + meta, key -> {
-            for (OriginalLane lane : lanes.get()) {
+            for (OriginalLane lane : lanes()) {
                 try {
                     BlockState state = lane.block(name, meta);
                     if (state != null && !state.isAir()) return Optional.of(state);
@@ -300,7 +309,7 @@ public final class OriginalChunks {
     }
 
     static CompoundTag blockEntity(BlockState state, BlockPos pos, CompoundTag tile) {
-        for (OriginalLane lane : lanes.get()) {
+        for (OriginalLane lane : lanes()) {
             try {
                 CompoundTag hosted = lane.blockEntity(state, pos, tile.copy());
                 if (hosted != null) return hosted;

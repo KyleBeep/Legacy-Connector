@@ -77,6 +77,11 @@ public final class LegacyLifecycle {
         return t != null && partly(t);
     }
 
+    /** True when the mod failed before its content was there: it gets no events any more. A {@linkplain #isPartlyLoaded partly loaded} mod is not disabled. */
+    public static boolean isDisabled(LegacyModRecord mod) {
+        return hasFailed(mod) && !isPartlyLoaded(mod);
+    }
+
     /** Mods that lost a part of their loading and are not in {@link #FAILED}: a step cut short in another mod's code, a handler that threw while the mods loaded. */
     private static final java.util.Set<LegacyModRecord> CUT_SHORT = java.util.concurrent.ConcurrentHashMap.newKeySet();
     /** Versions whose registry events stopped on the way. */
@@ -92,6 +97,22 @@ public final class LegacyLifecycle {
     public static void handlerFailed(Object platformData) {
         if (!loading || platformData == null) return;
         for (LegacyModRecord m : LegacyMods.all()) if (m.platformData == platformData) CUT_SHORT.add(m);
+    }
+
+    /** A step of the layer's own ended early: names of that version (null: of any) may be missing without their mods having given them up. */
+    static void stepCutShort(String version) {
+        for (LegacyModRecord m : LegacyMods.all()) if (version == null || version.equals(LegacyMods.family(m.version))) EVENTS_CUT_SHORT.add(m.version);
+        if (version != null) EVENTS_CUT_SHORT.add(version);
+    }
+
+    /** One thing of this mod was left out. */
+    static void cutShort(String id) {
+        for (LegacyModRecord m : LegacyMods.all()) if (id.equals(m.legacyId) || id.equals(m.modernId)) CUT_SHORT.add(m);
+    }
+
+    /** Whether the mods' phases and registry events run. */
+    public static boolean isLoading() {
+        return loading;
     }
 
     static void registryEvents(Iterable<? extends LegacyPlatform> platforms) {
@@ -260,35 +281,41 @@ public final class LegacyLifecycle {
 
         org.kylebeep.legacyconnector.api.internal.AddonHost.enter(org.kylebeep.legacyconnector.api.LegacyPhase.DISCOVERED);
         phase(mods, "construction", m -> LegacyMods.platform(m.version).construct(m));
-        for (LegacyPlatform p : LegacyMods.platforms()) p.beforePreInit();
-        for (LegacyPlatform p : LegacyMods.platforms()) p.coreModPhase("preInit");
+        eachPlatform("the preparation of preInit", LegacyPlatform::beforePreInit);
+        eachPlatform("the coremods' preInit", p -> p.coreModPhase("preInit"));
         phase(mods, "preInit", m -> LegacyMods.platform(m.version).preInit(m));
-        org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyBlockAdapter.refreshAll();
+        LoadSteps.step("1.7.10", "reading the blocks' properties again", org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyBlockAdapter::refreshAll);
         registryEvents(LegacyMods.platforms());
-        for (LegacyPlatform p : LegacyMods.platforms()) p.coreModPhase("init");
+        eachPlatform("the coremods' init", p -> p.coreModPhase("init"));
         phase(mods, "init", m -> LegacyMods.platform(m.version).init(m));
-        for (LegacyPlatform p : LegacyMods.platforms()) p.coreModPhase("initDone");
+        eachPlatform("the coremods' init after the mods", p -> p.coreModPhase("initDone"));
         org.kylebeep.legacyconnector.api.internal.AddonHost.enter(org.kylebeep.legacyconnector.api.LegacyPhase.INTER_MOD); // addons send their messages before delivery
         phase(mods, "imc", m -> LegacyMods.platform(m.version).interMod(m));
-        for (LegacyPlatform p : LegacyMods.platforms()) p.coreModPhase("postInit");
+        eachPlatform("the coremods' postInit", p -> p.coreModPhase("postInit"));
         DEFERRED.clear();
         Set<String> called = nativeCalled();
         List<LegacyModRecord> now = new ArrayList<>();
         for (LegacyModRecord m : mods) (m.legacyId != null && called.contains(m.legacyId.toLowerCase(java.util.Locale.ROOT)) ? DEFERRED : now).add(m);
         if (!DEFERRED.isEmpty()) LOG.info("postInit of {} waits for the native mods' common setup (native mods call them)", DEFERRED);
         phase(now, "postInit", m -> LegacyMods.platform(m.version).postInit(m));
-        for (LegacyPlatform p : LegacyMods.platforms()) p.afterPostInit();
-        org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyBlockAdapter.refreshAll();
-        org.kylebeep.legacyconnector.v1_7_10.bridge.BlockBridge.flushPendingOreTwins();
+        eachPlatform("the work after postInit", LegacyPlatform::afterPostInit);
+        LoadSteps.step("1.7.10", "reading the blocks' properties again", org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyBlockAdapter::refreshAll);
+        LoadSteps.step("1.7.10", "the deepslate ores", org.kylebeep.legacyconnector.v1_7_10.bridge.BlockBridge::flushPendingOreTwins);
         try {
             ModernNames.apply(); // the modern versions' ids for legacy content, while the registries are open
         } catch (RuntimeException | LinkageError e) {
             LOG.warn("Modern names failed", e);
         }
-        org.kylebeep.legacyconnector.v1_7_10.bridge.TwinOreItems1710.register(); // the ore dictionary is complete by now
+        // the ore dictionary is complete by now
+        LoadSteps.step("1.7.10", "the deepslate ore items", org.kylebeep.legacyconnector.v1_7_10.bridge.TwinOreItems1710::register);
         org.kylebeep.legacyconnector.api.internal.AddonHost.enter(org.kylebeep.legacyconnector.api.LegacyPhase.REGISTERED);
         loading = false;
         LOG.info("Legacy mods loaded in {} ms ({} failed)", System.currentTimeMillis() - start, FAILED.size() - CLIENT_ONLY.size());
+    }
+
+    /** One platform's failing step stops neither the other platforms nor the phases after it. */
+    static void eachPlatform(String what, java.util.function.Consumer<LegacyPlatform> step) {
+        for (LegacyPlatform p : LegacyMods.platforms()) LoadSteps.step(p.version(), what, () -> step.accept(p));
     }
 
     /**
@@ -364,7 +391,7 @@ public final class LegacyLifecycle {
 
     public static void onLoadComplete(FMLLoadCompleteEvent event) {
         loadingDone = true;
-        for (LegacyPlatform p : LegacyMods.platforms()) p.loaded();
+        eachPlatform("the end of loading", LegacyPlatform::loaded);
         int real = FAILED.size() - CLIENT_ONLY.size();
         if (real > 0) {
             LOG.error("=== {} ===", failureSummary());

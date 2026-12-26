@@ -71,7 +71,7 @@ public final class PotionBridge {
         LegacyModContainer1710 owner = LegacyModContainer1710.active();
         synchronized (PENDING) {
             PENDING.put(potion.id, new Pending(potion, owner == null ? "legacyconnector" : owner.record().modernId,
-                    owner == null ? null : owner.record().legacyId));
+                    owner == null ? null : owner.record().contentId));
         }
     }
 
@@ -86,7 +86,7 @@ public final class PotionBridge {
         synchronized (PENDING) {
             ids = new java.util.ArrayList<>(PENDING.keySet());
         }
-        for (int id : ids) ensure(id);
+        org.kylebeep.legacyconnector.core.LoadSteps.each(ids, "the potion with the number", id -> null, PotionBridge::ensure);
     }
 
     private static void ensure(int potionId) {

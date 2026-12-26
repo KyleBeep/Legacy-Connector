@@ -7,6 +7,14 @@ import net.minecraft.world.level.block.state.BlockState;
 
 /** How an old version's platform hosts what a world of the original game names. Called from chunk threads. */
 public interface OriginalLane {
+    /**
+     * Whether this platform's mods are the ones of the world: one the 1.7.10 platform hosts (1.7.10 and older), or one the 1.12.2 platform hosts
+     * (1.8 to 1.12.2). The other platform is not asked about anything of the world: the same number or name means something else to it.
+     */
+    default boolean reads(boolean on1122) {
+        return true;
+    }
+
     /** The modern state of the mod block of that name and metadata; null when this platform has no such block. */
     BlockState block(String name, int meta);
 
@@ -38,6 +46,16 @@ public interface OriginalLane {
 
     /** The folder in the world's root where the old game kept the mod dimension of that key; null when it is not one of this platform's. */
     default String dimensionFolder(net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> dimension) {
+        return null;
+    }
+
+    /** The key of the installed mod's biome that the old world numbered {@code id} and, from 1.8.9 on, called {@code name}; null when it is none. */
+    default net.minecraft.resources.ResourceLocation biome(String name, int id) {
+        return null;
+    }
+
+    /** The key in a player's persistent data from which this platform reads what mods saved on the player; null for none. */
+    default String playerDataKey() {
         return null;
     }
 

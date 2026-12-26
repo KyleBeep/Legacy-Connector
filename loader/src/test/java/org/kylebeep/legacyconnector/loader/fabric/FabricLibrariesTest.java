@@ -139,6 +139,22 @@ class FabricLibrariesTest {
     }
 
     @Test
+    void aModWhoseDependencyIsNotThereIsLeftOutByNameAndSoIsWhatNeedsIt(@TempDir Path mods) throws Exception {
+        Path folder = Files.createDirectories(mods.resolve(FabricLane.FOLDER));
+        Files.write(folder.resolve("slots.jar"), mod("slots", OLD + ",\"nolib\":\"*\"", "my/Slots", null, null));
+        Files.write(folder.resolve("armor.jar"), mod("armor", OLD + ",\"slots\":\"*\",\"fabric-api-base\":\"*\",\"cloth-config2\":\"*\"", "my/Armor", null, null));
+        Files.write(folder.resolve("other.jar"), mod("other", OLD + ",\"bundled\":\"*\"", "my/Other", null, null));
+        Files.write(mods.resolve("cloth.jar"), FabricTranslator.zip(Map.of("META-INF/neoforge.mods.toml", bytes("[[mods]]\nmodId=\"cloth_config\"\n"),
+                "META-INF/jarjar/bundled.jar", FabricTranslator.zip(Map.of("META-INF/neoforge.mods.toml", bytes("[[mods]]\nmodId=\"bundled\"\n"))))));
+        FabricLane lane = launch(mods);
+        assertEquals(2, lane.notLoaded.size(), lane.notLoaded.toString());
+        assertTrue(lane.notices.contains("slots.jar is not loaded: it needs nolib, which is not installed: put a build for Minecraft 1.21.1 into mods/, or the Fabric 1.20.1"
+                + " one into mods/fabric-1.20.1/"), lane.notices.toString());
+        assertTrue(lane.notices.stream().anyMatch(l -> l.startsWith("armor.jar") && l.contains("slots, and slots.jar is not loaded")), lane.notices.toString());
+        assertTrue(output().containsKey("my/Other.class"));
+    }
+
+    @Test
     void aClassWhoseSuperclassTheInstalledLibraryDroppedIsNamed(@TempDir Path temp) throws Exception {
         NativeClasses1201.setJars(List.of(Files.write(temp.resolve("lib.jar"), mod("lib", NOW, "net/author/lib/api/Spell", null, null))));
         ClassWriter w = new ClassWriter(0);
@@ -187,5 +203,17 @@ class FabricLibrariesTest {
         assertEquals("fabric:custom_data", in.get(1).getAsJsonObject().get("fabric:type").getAsString());
         assertTrue(in.get(2).getAsJsonObject().get("strict").getAsBoolean());
         assertTrue(in.get(2).getAsJsonObject().getAsJsonObject("components").has("minecraft:custom_data"));
+    }
+
+    @Test
+    void conditionsOfAnotherModAreReadInOrder() {
+        String file = "{\"type\":\"minecraft:crafting_shapeless\",\"fabric:load_conditions\":[{\"condition\":\"fabric:all_mods_loaded\",\"values\":[\"x\"]},"
+                + "{\"condition\":\"%s\"}],\"ingredients\":[{\"item\":\"minecraft:dirt\"}],\"result\":{\"item\":\"minecraft:stone\"}}";
+        var own = recipe(file.formatted("fabric:true")).getAsJsonArray("fabric:load_conditions");
+        assertEquals(2, own.size());
+        var list = recipe(file.formatted("x:enabled")).getAsJsonArray("fabric:load_conditions");
+        assertEquals(1, list.size());
+        assertEquals("legacyconnector:in_order", list.get(0).getAsJsonObject().get("condition").getAsString());
+        assertEquals(2, list.get(0).getAsJsonObject().getAsJsonArray("conditions").size());
     }
 }
