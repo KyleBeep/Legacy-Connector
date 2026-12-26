@@ -147,9 +147,4 @@ public class BiomeForest extends Biome {
         NORMAL, FLOWER, BIRCH, ROOFED
     }
 
-    /** One class for all its kinds, also a mod's own: the biome edges compare it. */
-    @Override
-    public Class<? extends Biome> getBiomeClass() {
-        return BiomeForest.class;
-    }
 }

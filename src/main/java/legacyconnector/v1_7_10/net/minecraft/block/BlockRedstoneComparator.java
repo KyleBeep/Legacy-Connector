@@ -153,7 +153,7 @@ public class BlockRedstoneComparator extends legacyconnector.v1_7_10.net.minecra
     @Override
     public void onBlockAdded(legacyconnector.v1_7_10.net.minecraft.world.World world, int x, int y, int z) {
         super.onBlockAdded(world, x, y, z);
-        if (mcc$vanilla == null && world.getTileEntity(x, y, z) == null) world.setTileEntity(x, y, z, createNewTileEntity(world, 0));
+        if (mcc$vanilla == null) world.setTileEntity(x, y, z, createNewTileEntity(world, 0));
     }
 
     @Override
@@ -187,11 +187,5 @@ public class BlockRedstoneComparator extends legacyconnector.v1_7_10.net.minecra
     @Override
     public legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntity createNewTileEntity(legacyconnector.v1_7_10.net.minecraft.world.World world, int meta) {
         return new legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntityComparator();
-    }
-
-    @Override
-    public void onBlockAdded(legacyconnector.v1_7_10.net.minecraft.world.World world, int x, int y, int z) {
-        super.onBlockAdded(world, x, y, z);
-        if (mcc$vanilla == null) world.setTileEntity(x, y, z, createNewTileEntity(world, 0));
     }
 }
