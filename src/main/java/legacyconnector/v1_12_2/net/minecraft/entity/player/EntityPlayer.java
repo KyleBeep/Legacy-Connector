@@ -407,6 +407,13 @@ public abstract class EntityPlayer extends EntityLivingBase {
         return true;
     }
 
+    /** What a dying player leaves behind: seven points a level, at most a hundred. */
+    @Override
+    protected int getExperiencePoints(EntityPlayer player) {
+        if (mcc$get$world(this).getGameRules().getBoolean("keepInventory") || isSpectator()) return 0;
+        return Math.min(mcc$get$experienceLevel(this) * 7, 100);
+    }
+
     /** Ticks before a player can use a portal again (1.12.2: 10; other entities 300). */
     @Override
     public int getPortalCooldown() {
