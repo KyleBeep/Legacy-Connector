@@ -3733,6 +3733,20 @@
    "date": "2026-12-26",
    "open": true,
    "awaiting_retest": true
+  },
+  {
+   "issue": 766,
+   "mod": "MineFactory Reloaded",
+   "reported_as": "MineFactory Reloaded (1.4.7)",
+   "mc": "1.4.7",
+   "status": "partial",
+   "basis": "label",
+   "details": "-The mod's textures replace those of regular minecraft textures The inventory boots icon is replaced with Black Conveyor Belt Icon <img width=\"1920\" height=\"1009\" alt=\"2026-12-26_02 16 04\" src=\"https://github.com/user-attachments/assets/1377d643-4759-4d1c-8180-8a6fd9879912\" /> The Creative Menu Tab icon for the Redstone Blocks Tab is replaced by the Grey Conveyor Belt icon <img width=\"1920\" heigh…",
+   "lc": "",
+   "neoforge": "21.1.265",
+   "link": "https://www.feed-the-beast.com/modpacks/76-ftb-ultimate/mods",
+   "date": "2026-12-26",
+   "open": true
   }
  ]
 }
