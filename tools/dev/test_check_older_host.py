@@ -68,13 +68,13 @@ class LinksTest(unittest.TestCase):
         folder = tempfile.TemporaryDirectory(); self.addCleanup(folder.cleanup)
         path = os.path.join(folder.name, "layer.jar")
         with zipfile.ZipFile(path, "w") as z:
-            z.writestr("layer/P.class", class_file("layer/P", "net/neoforged/New", []))
+            z.writestr("layer/P.class", class_file("layer/P", "net/neoforged/neoforge/New", []))
             z.writestr("layer/Q.class", class_file("layer/Q", "java/lang/Object", []))
         using = oh.users(path)
-        self.assertEqual({"net/neoforged/New": ["layer/P"]}, using)
-        row = {"E-missing-classes": ["net/neoforged/New\t1\tlayer.jar"]}
-        self.assertEqual(["LINK\tnet/neoforged/New\tlayer/P"], oh.compare_links({}, row, known(), using.get))
-        self.assertEqual([], oh.compare_links({}, row, known(("LINK", "net/neoforged/New", "layer/P", "why")), using.get))
+        self.assertEqual({"net/neoforged/neoforge/New": ["layer/P"]}, using)
+        row = {"E-missing-classes": ["net/neoforged/neoforge/New\t1\tlayer.jar"]}
+        self.assertEqual(["LINK\tnet/neoforged/neoforge/New\tlayer/P"], oh.compare_links({}, row, known(), using.get))
+        self.assertEqual([], oh.compare_links({}, row, known(("LINK", "net/neoforged/neoforge/New", "layer/P", "why")), using.get))
 
 
 class NamesTest(unittest.TestCase):
