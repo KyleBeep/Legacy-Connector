@@ -271,7 +271,8 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
         GenerationReads reads = new GenerationReads(region, READS.get(), new GenerationReads.Source() {
             @Override
             public net.minecraft.world.level.chunk.ChunkAccess chunk(int cx, int cz) {
-                return org.kylebeep.legacyconnector.core.worldgen.RegionChunks.readable(region, cx, cz) ? region.getChunk(cx, cz) : null;
+                return org.kylebeep.legacyconnector.core.worldgen.RegionChunks.writable(region, cx, cz) && org.kylebeep.legacyconnector.core.worldgen.RegionChunks.readable(region, cx, cz)
+                        ? region.getChunk(cx, cz) : null;
             }
 
             @Override
@@ -1136,8 +1137,7 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
      */
     public BlockState mcc$pendingFarWrite(int x, int y, int z) {
         if (!(lvl() instanceof net.minecraft.server.level.WorldGenRegion region)) return null;
-        var center = region.getCenter();
-        if (Math.abs((x >> 4) - center.x) <= 1 && Math.abs((z >> 4) - center.z) <= 1) return mcc$waitingInReach(region, x, y, z);
+        if (org.kylebeep.legacyconnector.core.worldgen.RegionChunks.writable(region, x >> 4, z >> 4)) return mcc$waitingInReach(region, x, y, z);
         return org.kylebeep.legacyconnector.v1_7_10.bridge.DeferredGenWrites.pendingState(region.getLevel(), new BlockPos(x, y, z));
     }
 
@@ -1161,8 +1161,7 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
 
     private BlockState mcc$farGenState(int x, int y, int z) {
         if (!(lvl() instanceof net.minecraft.server.level.WorldGenRegion region)) return null;
-        var center = region.getCenter();
-        if (Math.abs((x >> 4) - center.x) <= 1 && Math.abs((z >> 4) - center.z) <= 1) return mcc$waitingInReach(region, x, y, z);
+        if (org.kylebeep.legacyconnector.core.worldgen.RegionChunks.writable(region, x >> 4, z >> 4)) return mcc$waitingInReach(region, x, y, z);
         return org.kylebeep.legacyconnector.v1_7_10.bridge.GenerationFarReads.state(region, mcc$readPos(x, y, z));
     }
 
@@ -1227,6 +1226,9 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
      */
     private static final ThreadLocal<Object[]> MCC_OWN_STATE = new ThreadLocal<>();
 
+    /** Which chunks are loaded, for the server thread's plain reads. */
+    private final org.kylebeep.legacyconnector.core.ReadyChunkMemo mcc$readyMemo = new org.kylebeep.legacyconnector.core.ReadyChunkMemo();
+
     /** Threads inside {@link #mcc$enterOwnState} right now: while none is, block reads skip the thread-local lookup. */
     private static final java.util.concurrent.atomic.AtomicInteger MCC_OWN_ACTIVE = new java.util.concurrent.atomic.AtomicInteger();
 
@@ -1250,9 +1252,10 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
      * of its own ({@link #mcc$bedrockFloor}).
      */
     private BlockState mcc$plainState(int x, int y, int z) {
+        // the block itself is still asked of the level: other mods hook that read
         if (!(lvl() instanceof ServerLevel level) || MCC_OWN_ACTIVE.get() != 0 || inDeepPass() || x == 0 && y == 0 && z == 0) return null;
         if (y < level.getMinBuildHeight() || !level.getServer().isSameThread()) return null;
-        if (!mcc$chunkReady(level, x >> 4, z >> 4)) {
+        if (!mcc$readyMemo.ready(level, x >> 4, z >> 4)) {
             boolean loads = MCC_LOAD_ON_READ.get() == Boolean.TRUE || org.kylebeep.legacyconnector.v1_7_10.bridge.TileTickReads.waits(level, x >> 4, z >> 4);
             return loads ? null : Blocks.AIR.defaultBlockState();
         }
@@ -1292,8 +1295,7 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
     private boolean outsideRegion(BlockPos p) {
         if (inDeepPass() && p.getY() >= deepCross()) return true;
         if (lvl() instanceof net.minecraft.server.level.WorldGenRegion r) {
-            var c = r.getCenter();
-            return Math.abs((p.getX() >> 4) - c.x) > 1 || Math.abs((p.getZ() >> 4) - c.z) > 1;
+            return !org.kylebeep.legacyconnector.core.worldgen.RegionChunks.writable(r, p.getX() >> 4, p.getZ() >> 4);
         }
         return false;
     }
@@ -1507,11 +1509,11 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
         // search, so a generator rewriting its own blocks (a huge tree laying leaves over leaves) turned quadratic and stalled the server.
         if (!(genLevel instanceof net.minecraft.server.level.WorldGenRegion) && genLevel.getBlockState(p) == state) return false;
         TileEntityBridge.beforeBlockChange(this, p);
-        TileEntityBridge.beforeSetBlock(this, p, state);
         if (mcc$connectsToNeighbours(state)) {
             if (genLevel instanceof net.minecraft.server.level.WorldGenRegion region) {
                 // Neighbours may still be missing; the game fixes the shape when the chunk is finished, as for structures.
                 BlockState replaced = region.getBlockState(p);
+                TileEntityBridge.beforeSetBlock(this, p, state);
                 boolean placed = region.setBlock(p, state, flags);
                 if (placed) region.getChunk(p).markPosForPostprocessing(p);
                 if (placed && asks && !walls.ask(p, new PlacedDeep(stood, state)) && DEEP_KEPT.get() == null) DEEP_KEPT.set(Boolean.FALSE);
@@ -1524,7 +1526,15 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
             state = org.kylebeep.legacyconnector.core.NeighbourUpdates.connected(state, genLevel, p);
         }
         BlockState before = genLevel instanceof net.minecraft.server.level.WorldGenRegion ? genLevel.getBlockState(p) : null;
-        boolean placed = org.kylebeep.legacyconnector.core.NeighbourUpdates.setBlock(genLevel, p, state, flags);
+        // the block that stands here, set again with another metadata: it breaks and is added, and its tile entity is asked in between
+        var again = org.kylebeep.legacyconnector.v1_7_10.adapter.SetAgain1710.begin(genLevel, p, state);
+        boolean placed;
+        try {
+            if (again == null) TileEntityBridge.beforeSetBlock(this, p, state);
+            placed = org.kylebeep.legacyconnector.core.NeighbourUpdates.setBlock(genLevel, p, state, flags);
+        } finally {
+            org.kylebeep.legacyconnector.v1_7_10.adapter.SetAgain1710.end(again);
+        }
         if (placed) org.kylebeep.legacyconnector.core.ClickAim.wrote(genLevel, p, flags);
         if (placed && asks && !walls.ask(p, new PlacedDeep(stood, state)) && DEEP_KEPT.get() == null) DEEP_KEPT.set(Boolean.FALSE);
         if (placed && genLevel instanceof net.minecraft.server.level.WorldGenRegion region) {
@@ -2201,18 +2211,18 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
     /**
      * The light at a block without the night's darkening (legacy {@code Chunk.getBlockLightValue(x, y, z, 0)}): 1.6.4 plants test it
      * ({@code >= 8}), so the darkened value made them drop under any roof at night (#326). In a chunk being generated, which has no light
-     * yet, it is what the legacy sky map had ({@link org.kylebeep.legacyconnector.core.worldgen.UnlitLight}).
+     * yet, it is what the legacy sky map had ({@link org.kylebeep.legacyconnector.core.worldgen.GenerationLight}).
      */
     public int getFullBlockLightValue(int x, int y, int z) {
         if (org.kylebeep.legacyconnector.core.worldgen.RegionChunks.outOfReach(lvl(), x, z)) return 0; // as 1.7.10's EmptyChunk
         mcc$awaitInTick(x, z);
         BlockPos p = pos(x, y, z);
-        return lvl() instanceof net.minecraft.server.level.WorldGenRegion ? org.kylebeep.legacyconnector.core.worldgen.UnlitLight.at(lvl(), p) : lvl().getRawBrightness(p, 0);
+        return lvl() instanceof net.minecraft.server.level.WorldGenRegion ? org.kylebeep.legacyconnector.core.worldgen.GenerationLight.at(lvl(), p) : lvl().getRawBrightness(p, 0);
     }
 
     /** The sky light in a chunk being generated; full where no chunk is (1.7.10's EmptyChunk and its missing sections answered the default). */
     private int mcc$unlitSky(int x, int y, int z) {
-        return org.kylebeep.legacyconnector.core.worldgen.RegionChunks.outOfReach(lvl(), x, z) ? 15 : org.kylebeep.legacyconnector.core.worldgen.UnlitLight.sky(lvl(), pos(x, y, z));
+        return org.kylebeep.legacyconnector.core.worldgen.RegionChunks.outOfReach(lvl(), x, z) ? 15 : org.kylebeep.legacyconnector.core.worldgen.GenerationLight.sky(lvl(), pos(x, y, z));
     }
 
     @Override
@@ -2861,6 +2871,9 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
     /** The last chunk view handed out (one per world; a record, so threads never see half of it). */
     private volatile McChunkView mcc$lastView;
 
+    /** The views before that one: mods go back and forth between neighbouring chunks. */
+    private final org.kylebeep.legacyconnector.core.ChunkViews<legacyconnector.v1_7_10.net.minecraft.world.chunk.Chunk> mcc$views = new org.kylebeep.legacyconnector.core.ChunkViews<>();
+
     /**
      * The legacy view of a modern chunk, the same one again for the same chunk: biome layers such as WorldEngine's (Alfheim) ask
      * {@code getChunkFromBlockCoords} once per biome lookup, and every view used to be built anew (with its 16 entity lists): a twelfth of
@@ -2869,6 +2882,13 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
     private legacyconnector.v1_7_10.net.minecraft.world.chunk.Chunk mcc$view(net.minecraft.world.level.chunk.ChunkAccess access) {
         McChunkView last = mcc$lastView;
         if (last != null && last.access() == access) return last.view();
+        var at = access.getPos();
+        var known = mcc$views.get(access, at.x, at.z);
+        if (known != null) {
+            known.mcc$askedAgain();
+            mcc$lastView = new McChunkView(access, known);
+            return known;
+        }
         // a loaded chunk keeps its view while it lives (mods key weak maps by the Chunk object: see ChunkViewAnchor); only when a coremod asks for it
         var anchor = access instanceof org.kylebeep.legacyconnector.core.ChunkViewAnchor a
                 && org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesCollision.CHANGE_ALLOWED.listed() ? a : null;
@@ -2878,6 +2898,7 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
         }
         var view = new legacyconnector.v1_7_10.net.minecraft.world.chunk.Chunk(this, access);
         if (anchor != null) anchor.mcc$anchorView(view);
+        mcc$views.put(access, at.x, at.z, view);
         mcc$lastView = new McChunkView(access, view);
         return view;
     }

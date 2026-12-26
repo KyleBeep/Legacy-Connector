@@ -36,6 +36,14 @@ public final class RegionChunks {
     }
 
     /**
+     * Whether a generation step may write into the chunk: one beside the region's centre, and with a population that runs in another chunk's step
+     * ({@link LatePopulation}) one that step holds. Blocks for any other chunk wait for it, and what is read there comes from {@code GenerationFarReads}.
+     */
+    public static boolean writable(WorldGenRegion region, int cx, int cz) {
+        return region.getCenter().getChessboardDistance(cx, cz) <= 1 && (!(region instanceof LateRegion late) || late.holds(cx, cz));
+    }
+
+    /**
      * Whether the region generates copies that never become the level's chunks: a mod that draws land far away before anyone goes there runs the
      * generator on chunks it keeps itself (Distant Horizons). Such a region is a class of its own over holders without chunks, while the holder of the
      * center has its chunk in every region of the game. Legacy code run on one reads and writes the copies as usual, but nothing of it may reach the

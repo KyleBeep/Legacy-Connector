@@ -1,7 +1,6 @@
 package org.kylebeep.legacyconnector.v1_7_10.gui;
 
 import java.util.Map;
-import java.util.WeakHashMap;
 import legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayer;
 import legacyconnector.v1_7_10.net.minecraft.inventory.IInventory;
 import legacyconnector.v1_7_10.net.minecraft.item.ItemStack;
@@ -15,7 +14,9 @@ import org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge;
  * Also used for hopper/comparator/capability access to legacy inventories.
  */
 public final class LegacyInventoryContainer implements net.minecraft.world.WorldlyContainer {
-    private static final Map<IInventory, LegacyInventoryContainer> VIEWS = new WeakHashMap<>();
+    /** One view per inventory while anybody holds the view. The view holds its inventory (a tile entity, a player), so the map must not hold the view. */
+    private static final Map<IInventory, LegacyInventoryContainer> VIEWS =
+            new com.google.common.collect.MapMaker().weakKeys().weakValues().makeMap();
     private final IInventory inv;
 
     private LegacyInventoryContainer(IInventory inv) {
@@ -43,23 +44,7 @@ public final class LegacyInventoryContainer implements net.minecraft.world.World
     }
 
     public static LegacyInventoryContainer of(IInventory inv) {
-        synchronized (VIEWS) { // the map's own lock: the view sweeper takes it too
-            return VIEWS.computeIfAbsent(inv, LegacyInventoryContainer::new);
-        }
-    }
-
-    static {
-        // perf.sweepDeadViews: a view holds its inventory (a tile entity, with its block entity and world)
-        if (org.kylebeep.legacyconnector.core.ViewLiveness.sweepDeadViews()) {
-            org.kylebeep.legacyconnector.core.ViewSweeper.register("1.7.10 inventory", VIEWS, LegacyInventoryContainer::mcc$gone);
-        }
-    }
-
-    /** The inventory of a tile entity whose block entity was removed or unloaded (or, without one, that was invalidated). */
-    private static boolean mcc$gone(IInventory inv) {
-        if (!(inv instanceof legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntity te)) return false;
-        var host = te.mcc$host;
-        return host != null ? org.kylebeep.legacyconnector.core.ViewLiveness.blockEntityGone(host) : te.isInvalid();
+        return VIEWS.computeIfAbsent(inv, LegacyInventoryContainer::new);
     }
 
     public IInventory legacy() {

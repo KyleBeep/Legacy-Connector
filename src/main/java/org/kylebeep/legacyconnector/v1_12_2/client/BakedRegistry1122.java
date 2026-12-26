@@ -157,10 +157,8 @@ public final class BakedRegistry1122 extends legacyconnector.v1_12_2.net.minecra
         // a variant of block states the metadata does not hold (Techguns puts a model for every stairs shape, which getActualState works out):
         // kept per state for ActualStateModels1122, and not written over the metadata state's model (the last shape put won every stair)
         List<legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState> states = statesNamed(key);
-        boolean beyondMeta = !states.isEmpty();
-        for (var state : states) {
-            if (org.kylebeep.legacyconnector.v1_12_2.bridge.StatesBridge1122.metaHolds(state)) beyondMeta = false;
-        }
+        boolean beyondMeta = !states.isEmpty()
+                && beyond.computeIfAbsent(key.toString(), k -> states.stream().noneMatch(org.kylebeep.legacyconnector.v1_12_2.bridge.StatesBridge1122::metaHolds));
         if (beyondMeta) {
             for (var state : states) stateModels.put(org.kylebeep.legacyconnector.v1_12_2.bridge.StatesBridge1122.canonical(state), modern);
         }
@@ -177,6 +175,8 @@ public final class BakedRegistry1122 extends legacyconnector.v1_12_2.net.minecra
 
     /** Models put for block states beyond their metadata, by (canonical) legacy state. */
     final Map<legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState, BakedModel> stateModels = new java.util.HashMap<>();
+    /** Per variant name with states: whether the metadata holds none of them. Kept, since a mod may put a model for each of thousands of states of one name. */
+    private final Map<String, Boolean> beyond = new java.util.HashMap<>();
     /** Per block: its state mapper's variant names and the states they stand for (the mapper as it answers during the event). */
     private final Map<legacyconnector.v1_12_2.net.minecraft.block.Block, Map<String, List<legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState>>> named =
             new java.util.IdentityHashMap<>();

@@ -956,8 +956,7 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
     /** Legacy generators spill past the chunk being decorated; a generation region only accepts writes within one chunk of its centre. */
     private boolean outsideRegion(net.minecraft.core.BlockPos p) {
         if (acc() instanceof net.minecraft.server.level.WorldGenRegion r) {
-            var c = r.getCenter();
-            return Math.abs((p.getX() >> 4) - c.x) > 1 || Math.abs((p.getZ() >> 4) - c.z) > 1;
+            return !org.kylebeep.legacyconnector.core.worldgen.RegionChunks.writable(r, p.getX() >> 4, p.getZ() >> 4);
         }
         return acc() == null;
     }
@@ -1911,7 +1910,7 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
         if (kind != null && kind != EnumSkyBlock.SKY) return acc().getBrightness(kind.mcc$modern(), p);
         if (outsideRegion(p) && !shifted()) return p.getY() >= surface(p.getX(), p.getZ(), Heightmap.Types.MOTION_BLOCKING) ? 15 : 0;
         if (org.kylebeep.legacyconnector.core.worldgen.RegionChunks.outOfReach(acc(), p.getX(), p.getZ())) return kind == null ? 0 : kind.defaultLightValue;
-        return kind == null ? org.kylebeep.legacyconnector.core.worldgen.UnlitLight.at(acc(), p) : org.kylebeep.legacyconnector.core.worldgen.UnlitLight.sky(acc(), p);
+        return kind == null ? org.kylebeep.legacyconnector.core.worldgen.GenerationLight.at(acc(), p) : org.kylebeep.legacyconnector.core.worldgen.GenerationLight.sky(acc(), p);
     }
 
     public int getLight(BlockPos pos, boolean checkNeighbors) {

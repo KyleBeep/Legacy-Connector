@@ -101,10 +101,6 @@ public final class LegacyBiomes1122 {
         if (!templates.isEmpty()) org.kylebeep.legacyconnector.v1_7_10.bridge.LegacyBiomes.contributeTags(out, templates);
     }
 
-    /** Parts of the names of vanilla plant features that stand for what 1.12.2's decorator grows by itself. */
-    private static final List<String> DECORATOR_PLANTS = List.of("tree", "grass", "bamboo", "vines", "flower", "mushroom", "sugar_cane", "pumpkin", "cactus",
-            "dead_bush", "waterlily");
-
     /**
      * A mod biome that generates in the default overworld: the vanilla analog's features (ores, caves' carvers, plants) with its
      * trees and small plants replaced by the legacy decorator ({@code legacyconnector:legacy_biome}, which also applies the surface blocks): it makes the
@@ -133,7 +129,7 @@ public final class LegacyBiomes1122 {
         JsonArray vegetation = new JsonArray();
         for (var f : steps.get(9).getAsJsonArray()) {
             String id = f.isJsonPrimitive() ? f.getAsString() : "";
-            if (DECORATOR_PLANTS.stream().noneMatch(id::contains)) vegetation.add(f);
+            if (!org.kylebeep.legacyconnector.core.worldgen.LegacyBiomeFeature.decoratorMakes(id)) vegetation.add(f);
         }
         vegetation.add("legacyconnector:legacy_biome");
         steps.set(9, vegetation);

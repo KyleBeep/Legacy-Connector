@@ -15,8 +15,12 @@ public class WorldBorder {
         this.modern = modern;
     }
 
+    /**
+     * One view per border while anybody holds the view or has a listener on it (the game's border holds that one's adapter). The view holds the border, and
+     * a server's border holds the server through its listeners, so the map must not hold the view.
+     */
     private static final java.util.Map<net.minecraft.world.level.border.WorldBorder, WorldBorder> VIEWS =
-            java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
+            new com.google.common.collect.MapMaker().weakKeys().weakValues().makeMap();
 
     public static WorldBorder mcc$of(net.minecraft.world.level.border.WorldBorder modern) {
         return modern == null ? new WorldBorder() : VIEWS.computeIfAbsent(modern, WorldBorder::new);

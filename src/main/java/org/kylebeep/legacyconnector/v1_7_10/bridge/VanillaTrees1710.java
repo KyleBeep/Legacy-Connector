@@ -9,17 +9,17 @@ import legacyconnector.v1_7_10.net.minecraft.world.gen.feature.WorldGenMegaJungl
 import legacyconnector.v1_7_10.net.minecraft.world.gen.feature.WorldGenMegaPineTree;
 import legacyconnector.v1_7_10.net.minecraft.world.gen.feature.WorldGenSavannaTree;
 import legacyconnector.v1_7_10.net.minecraft.world.gen.feature.WorldGenShrub;
-import legacyconnector.v1_7_10.net.minecraft.world.gen.feature.WorldGenSwamp;
 import legacyconnector.v1_7_10.net.minecraft.world.gen.feature.WorldGenTaiga1;
 import legacyconnector.v1_7_10.net.minecraft.world.gen.feature.WorldGenTaiga2;
 import legacyconnector.v1_7_10.net.minecraft.world.gen.feature.WorldGenTrees;
 
 /**
- * Which tree each of 1.7.10's own biomes grows next ({@code func_150567_a} of its biome classes, with the same draws from the random). A class of its
- * own, so that the biome class can load before the tree generators and their blocks.
+ * Which tree a biome class of 1.7.10 grows next ({@code func_150567_a}, with the same draws from the random). A class of its
+ * own, so that the biome classes can load before the tree generators and their blocks.
  */
 public final class VanillaTrees1710 {
     private static final WorldGenForest BIRCH = new WorldGenForest(false, false);
+    private static final WorldGenForest TALL_BIRCH = new WorldGenForest(false, true);
     private static final WorldGenCanopyTree DARK_OAK = new WorldGenCanopyTree(false);
     private static final WorldGenTaiga1 PINE = new WorldGenTaiga1();
     private static final WorldGenTaiga2 SPRUCE = new WorldGenTaiga2(false);
@@ -29,27 +29,19 @@ public final class VanillaTrees1710 {
 
     private VanillaTrees1710() {}
 
-    /** The tree of the game's biome with this id. */
-    public static WorldGenAbstractTree ofGame(int id, Random rand, WorldGenTrees trees, WorldGenBigTree big, WorldGenSwamp swamp) {
-        return switch (id) {
-            case 3, 20, 34 -> rand.nextInt(3) > 0 ? SPRUCE : plain(rand, trees, big);
-            case 4, 18 -> forest(0, rand, trees);
-            case 27, 28 -> forest(2, rand, trees);
-            case 29 -> forest(3, rand, trees);
-            case 5, 19, 30, 31 -> taiga(0, rand);
-            case 32, 33 -> taiga(1, rand);
-            case 6 -> swamp;
-            case 12, 13 -> SPRUCE;
-            case 21, 22 -> jungle(false, rand, big);
-            case 23 -> jungle(true, rand, big);
-            case 35, 36 -> rand.nextInt(5) > 0 ? ACACIA : trees;
-            case 37, 38, 39 -> trees;
-            default -> plain(rand, trees, big);
-        };
+    /** {@code BiomeGenSnow}. */
+    public static WorldGenAbstractTree spruce() {
+        return SPRUCE;
     }
 
-    private static WorldGenAbstractTree plain(Random rand, WorldGenTrees trees, WorldGenBigTree big) {
-        return rand.nextInt(10) == 0 ? big : trees;
+    /** {@code BiomeGenSavanna}. */
+    public static WorldGenAbstractTree savanna(Random rand, WorldGenTrees trees) {
+        return rand.nextInt(5) > 0 ? ACACIA : trees;
+    }
+
+    /** The mutated birch forests. */
+    public static WorldGenAbstractTree tallBirches(Random rand) {
+        return rand.nextBoolean() ? TALL_BIRCH : BIRCH;
     }
 
     /** {@code BiomeGenForest} of a type: 2 the birch forest, 3 the roofed forest. */

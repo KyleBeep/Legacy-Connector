@@ -402,6 +402,10 @@ public final class LegacyGeneratorStructures {
         // within the region's writable area
         int cx = clamp(((o.minX + o.maxX) >> 1) >> 4, centre.x - 1, centre.x + 1);
         int cz = clamp(((o.minZ + o.maxZ) >> 1) >> 4, centre.z - 1, centre.z + 1);
+        if (!RegionChunks.writable(region, cx, cz)) { // towards the chunk whose step runs, which is beside the centre
+            cx = centre.x;
+            cz = centre.z;
+        }
         ChunkPos at = new ChunkPos(cx, cz);
         ChunkAccess chunk = region.getChunk(cx, cz);
         StructureStart existing = chunk.getStartForStructure(structure);
@@ -411,7 +415,7 @@ public final class LegacyGeneratorStructures {
         long packed = at.toLong();
         for (int x = centre.x - 1; x <= centre.x + 1; x++) {
             for (int z = centre.z - 1; z <= centre.z + 1; z++) {
-                if (!box.intersects(x << 4, z << 4, (x << 4) + 15, (z << 4) + 15) || !org.kylebeep.legacyconnector.core.worldgen.RegionChunks.readable(region, x, z)) continue;
+                if (!box.intersects(x << 4, z << 4, (x << 4) + 15, (z << 4) + 15) || !RegionChunks.writable(region, x, z) || !RegionChunks.readable(region, x, z)) continue;
                 region.getChunk(x, z).addReferenceForStructure(structure, packed);
             }
         }
