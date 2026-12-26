@@ -6,6 +6,7 @@ import java.util.List;
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.Direction;
+import org.kylebeep.legacyconnector.core.client.FaceCorners;
 import net.minecraft.util.Mth;
 
 /** Converts captured legacy quads into baked quads (positions made relative to the block, atlas UVs kept). */
@@ -123,48 +124,11 @@ final class IsbrhQuads {
             boolean ao = capture.smooth(q);
             // every face, not only the smoothly lit one: the corner a face starts at also says along which diagonal it is cut into triangles, and two
             // layers in one plane cut differently differ in depth by a rounding and flicker (the glowing part of ChromatiCraft's lighted logs)
-            data = inModernOrder(data, dir);
+            data = FaceCorners.inModernOrder(data, dir);
             if (!coloured) out.add(new BakedQuad(data, -1, dir, quadSprite, true, ao));
             else out.add(new BakedQuad(data, -1, dir, quadSprite, unshade != 1.0F, uniform && ao));
         }
         return out;
-    }
-
-    /**
-     * The same face starting at the corner a face of a modern model starts at. The modern pipeline hands the four corner shades of a smoothly lit
-     * face out by the corners' order, not by where they are, and 1.7.10 started its top, north, west and east faces at another corner: their shading
-     * came out turned by a quarter or a half. The way round is never changed (that is the side a face is seen from): a face that runs the other
-     * way, and one that does not lie along an axis, stay as they are.
-     */
-    static int[] inModernOrder(int[] data, Direction dir) {
-        var face = net.minecraft.client.renderer.FaceInfo.fromFacing(dir);
-        int first = corner(data, face.getVertexInfo(0));
-        if (first < 0) return data;
-        for (int i = 1; i < 4; i++) if (corner(data, face.getVertexInfo(i)) != (first + i) % 4) return data;
-        if (first == 0) return data;
-        int[] turned = new int[data.length];
-        for (int i = 0; i < 4; i++) System.arraycopy(data, (first + i) % 4 * 8, turned, i * 8, 8);
-        return turned;
-    }
-
-    /** Which of the four corners lies where {@code at} says, within the face's own extent; -1 for none. */
-    private static int corner(int[] data, net.minecraft.client.renderer.FaceInfo.VertexInfo at) {
-        int[] sides = {at.xFace, at.yFace, at.zFace};
-        for (int i = 0; i < 4; i++) {
-            boolean here = true;
-            for (int axis = 0; axis < 3 && here; axis++) {
-                float own = Float.intBitsToFloat(data[i * 8 + axis]), min = own, max = own;
-                for (int k = 0; k < 4; k++) {
-                    float other = Float.intBitsToFloat(data[k * 8 + axis]);
-                    min = Math.min(min, other);
-                    max = Math.max(max, other);
-                }
-                boolean high = Direction.from3DDataValue(sides[axis]).getAxisDirection() == Direction.AxisDirection.POSITIVE;
-                here = Math.abs(own - (high ? max : min)) < 1.0E-4F;
-            }
-            if (here) return i;
-        }
-        return -1;
     }
 
     /**

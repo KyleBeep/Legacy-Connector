@@ -95,4 +95,12 @@ public class ItemMonsterPlacer extends Item {
         ResourceLocation id = getNamedIdFrom(stack);
         return id == null ? null : legacyconnector.v1_12_2.net.minecraft.entity.EntityList.getTranslationName(id);
     }
+
+    /** 1.8: the colours the egg of the entity number in the damage was registered with, white for a number without an egg. */
+    @Override
+    public int getColorFromItemStack(ItemStack stack, int renderPass) {
+        Object egg = ((java.util.Map<?, ?>) legacyconnector.v1_12_2.net.minecraft.entity.EntityList.ENTITY_EGGS).get(stack.getMetadata());
+        if (egg == null && mcc$namedEntity() != null) egg = legacyconnector.v1_12_2.net.minecraft.entity.EntityList.ENTITY_EGGS.get(getNamedIdFrom(stack)); // a modern egg says its entity itself
+        return egg instanceof legacyconnector.v1_12_2.net.minecraft.entity.EntityList.EntityEggInfo info ? renderPass == 0 ? info.primaryColor : info.secondaryColor : 16777215;
+    }
 }
