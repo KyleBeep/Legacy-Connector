@@ -678,7 +678,7 @@ public final class RemovedCalls1201 {
 
     /** {@code new MobEffectEvent.Applicable(LivingEntity, MobEffectInstance)}: no source entity, as the 1.20.1 event had none. */
     public static MobEffectEvent.Applicable effectApplicable(LivingEntity entity, MobEffectInstance instance) {
-        if (APPLICABLE_WITH_SOURCE) return new MobEffectEvent.Applicable(entity, instance, (Entity) null);
+        if (ApplicableWithSource.THERE) return new MobEffectEvent.Applicable(entity, instance, (Entity) null);
         try {
             return MobEffectEvent.Applicable.class.getConstructor(LivingEntity.class, MobEffectInstance.class).newInstance(entity, instance);
         } catch (ReflectiveOperationException e) {
@@ -687,8 +687,10 @@ public final class RemovedCalls1201 {
     }
 
     /** Later NeoForge 21.1 builds give the event the effect's source; the earlier ones have only the 1.20.1 shape. */
-    private static final boolean APPLICABLE_WITH_SOURCE = org.kylebeep.legacyconnector.core.HostHas.method(net.neoforged.neoforge.common.CommonHooks.class,
-            "canMobEffectBeApplied", LivingEntity.class, MobEffectInstance.class, Entity.class);
+    private static final class ApplicableWithSource { // asked on first use: this helper's own initialiser must not load game classes
+        static final boolean THERE = org.kylebeep.legacyconnector.core.HostHas.method(net.neoforged.neoforge.common.CommonHooks.class,
+                "canMobEffectBeApplied", LivingEntity.class, MobEffectInstance.class, Entity.class);
+    }
 
     /** The level of an entity, as an argument of a 1.21.1 constructor that takes it beside the entity ({@code new EntityMobGriefingEvent(entity)}). */
     public static net.minecraft.world.level.Level levelOf(net.minecraft.world.entity.Entity entity) {
