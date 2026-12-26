@@ -68,11 +68,6 @@ public final class OriginalBlocks1710 implements OriginalLane {
     }
 
     @Override
-    public boolean sameBlockEntity(CompoundTag hosted, CompoundTag tileEntity) {
-        return hosted.contains("legacy") && TileEntityBridge.same(hosted.getCompound("legacy").getString("id"), tileEntity.getString("id"));
-    }
-
-    @Override
     public CompoundTag entity(CompoundTag entity) {
         Class<?> type = legacyconnector.v1_7_10.net.minecraft.entity.EntityList.stringToClassMapping.get(entity.getString("id"));
         var info = type == null ? null : LegacyHosts.info(type);

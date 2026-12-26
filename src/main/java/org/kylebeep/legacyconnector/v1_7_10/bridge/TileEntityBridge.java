@@ -44,12 +44,6 @@ public final class TileEntityBridge {
         // 1.7.10 kept the mapping in plain maps, which took a null class without complaint: Iron Chests registers every chest type in a
         // loop, and its wood type has no tile entity class. Nothing to map, and it must not fail the mod's init.
         if (cls == null || id == null) return id;
-        String written = asWritten(id);
-        if (!written.equals(id)) {
-            String saved = addMapping(cls, written);
-            addAlias(id, saved); // worlds saved by a build that did not know better
-            return saved;
-        }
         String known = IDS.get(cls);
         if (id.equals(known)) return known;
         String use = id;
@@ -117,26 +111,7 @@ public final class TileEntityBridge {
 
     public static synchronized void addAlias(String alias, String id) {
         Class<? extends TileEntity> cls = BY_ID.get(id);
-        if (cls == null) return;
-        BY_ID.putIfAbsent(alias, cls);
-        BY_ID.putIfAbsent(asWritten(alias), cls);
-    }
-
-    private static final java.util.regex.Pattern RELOCATED = java.util.regex.Pattern.compile("legacyconnector(?:_synth)?[./]v\\w+[./]((?:net[./]minecraft|net[./]minecraftforge|cpw[./]mods)[./].+)");
-
-    /**
-     * The id as the mod wrote it. Mods from before 1.6 named their tiles like a class in the game's package ({@code net.minecraft.src.buildcraft.factory
-     * .TilePump}), and the translation takes such a text for the name of a class and moves it with the others. Worlds have the mod's own.
-     */
-    static String asWritten(String id) {
-        var m = RELOCATED.matcher(id);
-        return m.matches() ? m.group(1) : id;
-    }
-
-    /** Whether two saved ids mean the same tile entity class. */
-    public static synchronized boolean same(String id, String other) {
-        Class<?> cls = BY_ID.get(id);
-        return id.equals(other) || cls != null && cls == BY_ID.get(other);
+        if (cls != null) BY_ID.putIfAbsent(alias, cls);
     }
 
     public static synchronized String idOf(Class<?> cls) {

@@ -41,9 +41,6 @@ public final class OriginalChunks {
     private static final com.mojang.serialization.Codec<PalettedContainer<BlockState>> STATES = PalettedContainer.codecRW(
             Block.BLOCK_STATE_REGISTRY, BlockState.CODEC, PalettedContainer.Strategy.SECTION_STATES, Blocks.AIR.defaultBlockState());
 
-    /** What a block is called whose number the world's list does not have. */
-    static final String UNLISTED = "unlisted:";
-
     static Supplier<List<OriginalLane>> lanes = OriginalChunks::ofPlatforms;
 
     private static final Map<String, Optional<BlockState>> HOSTED = new ConcurrentHashMap<>();
@@ -143,11 +140,6 @@ public final class OriginalChunks {
         return level.getInt("xPos") + ", " + level.getInt("zPos");
     }
 
-    /** Whether 1.7.10 itself had no block with the number. */
-    private static boolean noneOf1710(int number) {
-        return number > 175 || number >= 165 && number <= 169;
-    }
-
     private static void take(CompoundTag level, OriginalIds ids, Parts parts) {
         ListTag sections = level.getList("Sections", Tag.TAG_COMPOUND);
         int repairs = 0;
@@ -158,8 +150,6 @@ public final class OriginalChunks {
             int y = section.getByte("Y"), taken = parts.blocks.size();
             for (int i = 0; i < 4096; i++) {
                 String name = ids.blocks().get(read.numbers[i]);
-                // a number the world's own list lacks was air in the old game; the upgrade would make a block of it that came after 1.7.10 (188: a fence)
-                if (name == null && !ids.on1122() && noneOf1710(read.numbers[i])) name = UNLISTED + read.numbers[i];
                 if (!OriginalIds.ofMod(name)) continue;
                 parts.blocks.add(new Taken(y, i, name, read.meta[i]));
                 read.numbers[i] = 0;
@@ -272,10 +262,7 @@ public final class OriginalChunks {
                     LOG.warn("The block {} with metadata {} of the original world cannot be made", name, meta, e);
                 }
             }
-            if (name.startsWith(UNLISTED)) {
-                if (SAID.add(name)) LOG.warn("The original world has a block with the number {}, which its own list does not name; its places are noted and left empty",
-                        name.substring(UNLISTED.length()));
-            } else if (SAID.add(name)) LOG.warn("No mod here has the block {} of the original world; its places are noted and left empty", name);
+            if (SAID.add(name)) LOG.warn("No mod here has the block {} of the original world; its places are noted and left empty", name);
             return Optional.empty();
         }).orElse(null);
     }
@@ -322,12 +309,6 @@ public final class OriginalChunks {
     }
 
     static CompoundTag blockEntity(BlockState state, BlockPos pos, CompoundTag tile) {
-        CompoundTag hosted = hostedBlockEntity(state, pos, tile);
-        if (hosted == null) LOG.warn("The block entity {} at {} of the original world has no host here; its data is kept", tile.getString("id"), pos.toShortString());
-        return hosted;
-    }
-
-    static CompoundTag hostedBlockEntity(BlockState state, BlockPos pos, CompoundTag tile) {
         for (OriginalLane lane : lanes()) {
             try {
                 CompoundTag hosted = lane.blockEntity(state, pos, tile.copy());
@@ -336,17 +317,7 @@ public final class OriginalChunks {
                 LOG.warn("The block entity {} at {} of the original world cannot be made", tile.getString("id"), pos.toShortString(), e);
             }
         }
-        return null;
-    }
-
-    /** What stands at the place in a chunk of this version, or null when it cannot be read. */
-    static BlockState stateAt(CompoundTag chunk, BlockPos pos) {
-        ListTag sections = chunk.getList("sections", Tag.TAG_COMPOUND);
-        for (int i = 0; i < sections.size(); i++) {
-            CompoundTag section = sections.getCompound(i);
-            if (section.getByte("Y") != pos.getY() >> 4 || !section.contains("block_states", Tag.TAG_COMPOUND)) continue;
-            return STATES.parse(NbtOps.INSTANCE, section.getCompound("block_states")).result().map(s -> s.get(pos.getX() & 15, pos.getY() & 15, pos.getZ() & 15)).orElse(null);
-        }
+        LOG.warn("The block entity {} at {} of the original world has no host here; its data is kept", tile.getString("id"), pos.toShortString());
         return null;
     }
 

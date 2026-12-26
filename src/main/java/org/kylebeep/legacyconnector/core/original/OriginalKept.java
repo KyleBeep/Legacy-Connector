@@ -25,7 +25,7 @@ import org.slf4j.LoggerFactory;
 
 /**
  * Gives a converted chunk back what had nothing here when it was converted, once a mod for it is installed: blocks (with their block entities) where
- * the place is still air, block entities whose block was placed without them, and entities. They go into the chunk as it is read; the kept file is changed only when that chunk has loaded, and the
+ * the place is still air, and entities. They go into the chunk as it is read; the kept file is changed only when that chunk has loaded, and the
  * entries are moved to {@code restored} there, so they come back once and are never lost from the file. Stacks need no file: their stand-ins stay
  * in the world ({@link MissingModItem}).
  */
@@ -45,7 +45,7 @@ final class OriginalKept {
         if (!Files.isRegularFile(file)) return chunk;
         try {
             CompoundTag kept = NbtIo.readCompressed(file, NbtAccounter.unlimitedHeap());
-            if (!kept.contains("blocks", Tag.TAG_LIST) && !kept.contains("entities", Tag.TAG_LIST) && !kept.contains("blockEntities", Tag.TAG_LIST)) return chunk;
+            if (!kept.contains("blocks", Tag.TAG_LIST) && !kept.contains("entities", Tag.TAG_LIST)) return chunk;
             CompoundTag out = chunk.copy();
             ListTag restored = kept.getList("restored", Tag.TAG_COMPOUND);
             int before = restored.size();
@@ -64,8 +64,8 @@ final class OriginalKept {
 
     private static void blocks(CompoundTag out, OriginalIds ids, CompoundTag kept, int chunkX, int chunkZ, ListTag restored) {
         ListTag blocks = kept.getList("blocks", Tag.TAG_COMPOUND), tiles = kept.getList("blockEntities", Tag.TAG_COMPOUND);
-        if (blocks.isEmpty() && tiles.isEmpty()) return;
-        Map<BlockPos, BlockState> placed = blocks.isEmpty() ? Map.of() : OriginalChunks.placeInAir(out, ids, blocks, chunkX, chunkZ);
+        if (blocks.isEmpty()) return;
+        Map<BlockPos, BlockState> placed = OriginalChunks.placeInAir(out, ids, blocks, chunkX, chunkZ);
         for (int i = blocks.size() - 1; i >= 0; i--) {
             if (placed.containsKey(OriginalChunks.pos(blocks.getCompound(i)))) restored.add(blocks.remove(i));
         }
@@ -73,46 +73,12 @@ final class OriginalKept {
         for (int i = tiles.size() - 1; i >= 0; i--) {
             CompoundTag tile = tiles.getCompound(i);
             BlockState state = placed.get(OriginalChunks.pos(tile));
-            CompoundTag hosted = state == null ? late(out, blockEntities, tile) : OriginalChunks.blockEntity(state, OriginalChunks.pos(tile), tile);
+            CompoundTag hosted = state == null ? null : OriginalChunks.blockEntity(state, OriginalChunks.pos(tile), tile);
             if (hosted == null) continue;
             blockEntities.add(hosted);
             restored.add(tiles.remove(i));
         }
         out.put("block_entities", blockEntities);
-    }
-
-    /**
-     * A block that was placed while its block entity could not be hosted (its mod had stopped while loading, or a build of the layer did not know the
-     * id): it has stood there without its data since. The host for it, when the same kind of block entity is there and nothing has been put into it.
-     * What it held instead is dropped: a new one's start values.
-     */
-    private static CompoundTag late(CompoundTag chunk, ListTag blockEntities, CompoundTag tile) {
-        BlockPos pos = OriginalChunks.pos(tile);
-        int at = -1;
-        for (int i = 0; i < blockEntities.size() && at < 0; i++) if (OriginalChunks.pos(blockEntities.getCompound(i)).equals(pos)) at = i;
-        if (at >= 0) {
-            CompoundTag now = blockEntities.getCompound(at);
-            if (inUse(now) || OriginalChunks.lanes().stream().noneMatch(lane -> lane.sameBlockEntity(now, tile))) return null;
-        }
-        BlockState state = OriginalChunks.stateAt(chunk, pos);
-        CompoundTag hosted = state == null || state.isAir() ? null : OriginalChunks.hostedBlockEntity(state, pos, tile);
-        if (hosted != null && at >= 0) blockEntities.remove(at);
-        return hosted;
-    }
-
-    private static final java.util.regex.Pattern STORE = java.util.regex.Pattern.compile("(?i).*(energy|battery|stored|charge|fluid|liquid|mana|essentia|amount).*");
-
-    /** Whether the player may have put something into it since: something that looks like a saved stack of any version, or a filled tank or energy store. */
-    private static boolean inUse(Tag tag) {
-        if (tag instanceof CompoundTag c) {
-            if (c.contains("id") && (c.contains("Count") || c.contains("count"))) return true;
-            for (String key : c.getAllKeys()) {
-                if (c.get(key) instanceof net.minecraft.nbt.NumericTag n ? n.getAsDouble() > 0 && STORE.matcher(key).matches() : inUse(c.get(key))) return true;
-            }
-        } else if (tag instanceof ListTag list) {
-            for (Tag entry : list) if (inUse(entry)) return true;
-        }
-        return false;
     }
 
     private static void entities(CompoundTag out, CompoundTag kept, ListTag restored) {
