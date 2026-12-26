@@ -271,6 +271,6 @@ public class DragonFightManager {
     /** One of the crystals that call the dragon back ends that; else the dragon feels it. */
     public void onCrystalDestroyed(legacyconnector.v1_12_2.net.minecraft.entity.item.EntityEnderCrystal crystal, legacyconnector.v1_12_2.net.minecraft.util.DamageSource source) {
         if (mcc$modern == null || crystal == null || source == null) return;
-        if (crystal.mcc$modern() instanceof net.minecraft.world.entity.boss.enderdragon.EndCrystal c) mcc$modern.onCrystalDestroyed(c, source.mcc$modern());
+        if (crystal.mcc$modern() instanceof net.minecraft.world.entity.boss.enderdragon.EndCrystal c) mcc$modern.onCrystalDestroyed(c, source.mcc$modern(c.level()));
     }
 }
