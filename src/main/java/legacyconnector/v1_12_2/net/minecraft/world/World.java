@@ -2667,6 +2667,7 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
     public void removeEntityDangerously(Entity entity) {
         var modern = modernOf(entity);
         if (modern instanceof net.minecraft.server.level.ServerPlayer) return;
+        if (entity != null) entity.setDropItemsWhenDead(false); // 1.12 removes a travelling entity this way: what it holds goes with it
         if (modern != null) modern.discard();
         mcc$entityListKey = Long.MIN_VALUE;
         if (entity != null) legacyconnector.v1_12_2.net.minecraft.entity.Entity.mcc$set$isDead(entity, true);
