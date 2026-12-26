@@ -231,6 +231,8 @@ public final class LegacyJarTransformer {
         if (LegacyMixinConfigs.handles(jar.version)) c.notes.addAll(AccessorCalls.rewrite(c.classes, c.other));
         // mixins on vanilla classes: their @Shadow fields become accesses of the vanilla class, translated like the mod's own code
         if (LegacyMixinConfigs.handles(jar.version)) c.notes.addAll(LegacyMixinConfigs.retargetShadowFields(c.classes));
+        // handlers of mixins on vanilla classes that stand on their own: hooks at the same place of the modern game, if the mixin itself does not apply
+        jar.mixinHooks = VanillaMixinHooks.extract(jar, c.classes, c.other);
         // Beta 1.7.3 jars are obfuscated: named first, then relocated like the other families
         if (jar.version == LegacyVersion.VB1_7_3) c.notes.addAll(BetaDeobfuscator.apply(jar, c.classes,shim));
         // Minecraft 1.2.5 jars (opt-in) are renamed to 1.4.7's obfuscation first and are 1.4.7 jars from here on
@@ -1164,6 +1166,9 @@ public final class LegacyJarTransformer {
             result.notes.addAll(LegacyMixinConfigs.apply(jar, outResources, nodes, hierarchy, droppedMixins, remapper::map,
                     id -> presentMods.getOrDefault(version, java.util.Set.of()).contains(id.toLowerCase(java.util.Locale.ROOT)), reducedMixins));
             for (String name : reducedMixins) outClasses.put(name + ".class", bytes(nodes.get(name)));
+            java.util.Set<String> withoutHandlers = new java.util.HashSet<>(droppedMixins);
+            withoutHandlers.addAll(reducedMixins);
+            result.notes.addAll(VanillaMixinHooks.finish(jar.mixinHooks, outResources, withoutHandlers, remapper::map));
             // a mixin that is not applied is never loaded: what it references of the legacy API is not a placeholder in use
             result.links.forgetReferencesFrom(droppedMixins);
         }

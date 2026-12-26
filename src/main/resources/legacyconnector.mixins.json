@@ -840,6 +840,7 @@
     "LevelRendererHookModern1122Mixin",
     "LightTextureHook1122Mixin",
     "LevelRendererWeatherHook1122Mixin",
+    "LevelRendererWeatherPlaces1122Mixin",
     "LocalPlayerElytraHook1122Mixin",
     "ClientBlockChangeHookMixin",
     "ClientBreakToolHookMixin",
