@@ -13,7 +13,7 @@ import legacyconnector.v1_12_2.net.minecraft.world.gen.MapGenBase;
  * chunk is populated ({@link #generateStructure}). Starts are saved with the world's per-dimension data under the structure name.
  */
 public abstract class MapGenStructure extends MapGenBase {
-    private MapGenStructureData structureData;
+    private volatile MapGenStructureData structureData;
     protected it.unimi.dsi.fastutil.longs.Long2ObjectMap<StructureStart> structureMap = it.unimi.dsi.fastutil.longs.Long2ObjectMaps.synchronize(
             new it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap<>(1024));
 
@@ -25,6 +25,12 @@ public abstract class MapGenStructure extends MapGenBase {
     }
 
     public abstract String getStructureName();
+
+    /** One thread at a time: the numbers of a chunk are drawn from {@link #rand}, which a search or another chunk would seed anew in between. */
+    @Override
+    public synchronized void generate(World worldIn, int x, int z, ChunkPrimer primer) {
+        super.generate(worldIn, x, z, primer);
+    }
 
     @Override
     protected final synchronized void recursiveGenerate(World worldIn, int chunkX, int chunkZ, int originalX, int originalZ, ChunkPrimer chunkPrimerIn) {
@@ -132,6 +138,13 @@ public abstract class MapGenStructure extends MapGenBase {
 
     protected void initializeStructureData(World worldIn) {
         if (this.structureData != null || worldIn == null) return;
+        synchronized (this) {
+            if (this.structureData == null) mcc$load(worldIn);
+        }
+    }
+
+    /** The data counts as loaded only when its starts are in the map: other threads ask without the monitor. */
+    private void mcc$load(World worldIn) {
         this.world = worldIn;
         try {
             var storage = worldIn.getPerWorldStorage();
@@ -146,7 +159,6 @@ public abstract class MapGenStructure extends MapGenBase {
                     return;
                 }
             }
-            this.structureData = data;
             synchronized (data) {
                 var tag = data.getTagCompound();
                 for (String key : new java.util.ArrayList<>(tag.getKeySet())) {
@@ -157,6 +169,7 @@ public abstract class MapGenStructure extends MapGenBase {
                     }
                 }
             }
+            this.structureData = data;
         } catch (RuntimeException | LinkageError e) {
             this.structureData = new MapGenStructureData(this.getStructureName());
         }

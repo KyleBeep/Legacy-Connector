@@ -94,7 +94,7 @@ public final class LegacyPlayerRendererOverride {
         int previousPass = legacyconnector.v1_7_10.net.minecraftforge.client.ForgeHooksClient.mcc$swapRenderPass(0);
         try {
             RenderPlayer.mcc$additionsOnly = additions;
-            renderer.doRender(legacy, at[0] + cam.x - origin.x, at[1] + besideTheGames(additions, player, at) + legacy.yOffset + cam.y - origin.y, at[2] + cam.z - origin.z, Mth.lerp(partial, player.yRotO, player.getYRot()), partial);
+            renderer.doRender(legacy, at[0] + cam.x - origin.x, at[1] + besideTheGames(additions, player, at) + legacy.yOffset + legacy.mcc$gameOffset() + cam.y - origin.y, at[2] + cam.z - origin.z, Mth.lerp(partial, player.yRotO, player.getYRot()), partial);
             return !additions;
         } catch (RuntimeException | LinkageError e) {
             if (boundFailures++ < 2) LoggerFactory.getLogger("LegacyConnector/Render").warn("Drawing a player with the model parts a mod bound failed; the modern player is drawn", e);
@@ -137,7 +137,7 @@ public final class LegacyPlayerRendererOverride {
         RenderPlayer.mcc$additionsOnly = additions;
         int previousPass = legacyconnector.v1_7_10.net.minecraftforge.client.ForgeHooksClient.mcc$swapRenderPass(0); // renderEntities' pass 0
         try {
-            double y = at[1] + besideTheGames(additions, player, at) + legacy.yOffset + cam.y - origin.y;
+            double y = at[1] + besideTheGames(additions, player, at) + legacy.yOffset + legacy.mcc$gameOffset() + cam.y - origin.y;
             renderer.doRender(legacy, at[0] + cam.x - origin.x, y, at[2] + cam.z - origin.z, Mth.lerp(partial, player.yRotO, player.getYRot()), partial);
             failures = 0;
             if (!logged) {
