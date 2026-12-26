@@ -885,6 +885,10 @@ public class LegacyBlockEntity extends BlockEntity implements org.kylebeep.legac
         boolean legacy164 = copy.getBoolean("mcc$164");
         copy.remove("mcc$164");
         try {
+            if (te.mcc$loadsPacket(type)) { // the kinds of the game: the client itself reads them back
+                te.readFromNBT(new NBTTagCompound(copy));
+                return;
+            }
             if (legacy164 && org.kylebeep.legacyconnector.v1_6_4.bridge.Tiles164.deliver(te, worldPosition.getX(), worldPosition.getY(),
                     worldPosition.getZ(), type, new NBTTagCompound(copy))) {
                 return;
