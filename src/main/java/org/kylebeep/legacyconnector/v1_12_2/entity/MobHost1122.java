@@ -1518,6 +1518,13 @@ public class MobHost1122 extends PathfinderMob implements LivingHost1122, org.ky
         return legacy == null ? super.isPickable() : legacy.canBeCollidedWith();
     }
 
+    /** A mob is solid to others when its class gives a box for that ({@code getCollisionBoundingBox}: a shulker, a mod's living platform). */
+    @Override
+    public boolean canBeCollidedWith() {
+        if (legacy == null || !Hosts1122.answers(legacy.getClass(), "getCollisionBoundingBox")) return super.canBeCollidedWith();
+        return legacy.getCollisionBoundingBox() != null;
+    }
+
     @Override
     public boolean isPushable() {
         return legacy == null ? super.isPushable() : legacy.canBePushed();
