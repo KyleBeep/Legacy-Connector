@@ -330,6 +330,7 @@ public final class ClientEvents1710 {
     private static void onItemInFrame(net.neoforged.neoforge.client.event.RenderItemInFrameEvent e) {
         if (!wants(RenderItemInFrameEvent.class)) return;
         if (!(EntityBridge.wrap(e.getItemFrameEntity()) instanceof legacyconnector.v1_7_10.net.minecraft.entity.item.EntityItemFrame frameEntity)) return;
+        org.kylebeep.legacyconnector.client.ItemFrames.drawFrame(e.getMultiBufferSource());
         RenderContext.beginWorld(e.getPoseStack(), e.getMultiBufferSource(), e.getPackedLight(), OverlayTexture.NO_OVERLAY);
         RenderContext.bindTexture(net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_BLOCKS); // RenderItemFrame bound the blocks atlas before posting
         try {
