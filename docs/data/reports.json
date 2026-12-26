@@ -4007,6 +4007,20 @@
    "date": "2026-12-26",
    "open": true,
    "crash": "gameplay"
+  },
+  {
+   "issue": 794,
+   "mod": "Lucraft: Core",
+   "reported_as": "lucraft mods 2.4.17 1.12.2",
+   "mc": "1.12.2",
+   "status": "partial",
+   "basis": "label",
+   "details": "structures look weird with stairs at least <img width=\"1920\" height=\"1080\" alt=\"2026-12-26_15 13 35\" src=\"https://github.com/user-attachments/assets/d9671d2a-a13f-4966-b674-7a6209643b74\" />",
+   "lc": "",
+   "neoforge": "21.1.268",
+   "link": "https://www.curseforge.com/minecraft/mc-mods/lucraft-core",
+   "date": "2026-12-26",
+   "open": true
   }
  ]
 }
