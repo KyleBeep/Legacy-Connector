@@ -60,11 +60,11 @@ public class LegacyBiomeSource1122 extends BiomeSource {
         return biomes.stream();
     }
 
-    private static final java.util.concurrent.atomic.AtomicInteger WHY = new java.util.concurrent.atomic.AtomicInteger();
+    private static final java.util.Set<String> WHY = ConcurrentHashMap.newKeySet();
 
-    /** Says (first 5 times) why the fallback biome was answered. */
+    /** Says why the fallback biome was answered: each reason once, twenty at most. */
     private void why(String reason) {
-        if (WHY.incrementAndGet() <= 5) LOG.warn("1.12.2 dimension {}: fallback biome (plains) answered: {}", dimension, reason);
+        if (WHY.size() < 20 && WHY.add(dimension + " " + reason)) LOG.warn("1.12.2 dimension {}: fallback biome (plains) answered: {}", dimension, reason);
     }
 
     private Map<ResourceLocation, Holder<Biome>> byKey() {
