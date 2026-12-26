@@ -116,7 +116,8 @@ public final class Hosts1122 {
     public static synchronized Info register(EntityEntry entry) {
         if (entry == null || entry.getRegistryName() == null) return null;
         String ns = entry.getRegistryName().getNamespace();
-        if ("minecraft".equals(ns)) return null;
+        // a mod's own version of one of the game's mobs under the game's name: not hosted
+        if ("minecraft".equals(ns) && org.kylebeep.legacyconnector.v1_12_2.bridge.Registries1122.isVanillaEntity(entry.getRegistryName().getPath())) return null;
         Class<?> cls = entry.getEntityClass();
         if (cls == null) return null;
         Info existing = BY_CLASS.get(cls);
@@ -128,7 +129,11 @@ public final class Hosts1122 {
         registerFallbacks();
         Kind kind = kindOf(cls);
         String path = entry.getRegistryName().getPath();
-        ResourceLocation id = ResourceLocation.fromNamespaceAndPath(Ids.modernModId(ns), Ids.normalizePath(path).replace('/', '_'));
+        String gameNs = ns, modernPath = Ids.normalizePath(path).replace('/', '_');
+        ns = org.kylebeep.legacyconnector.v1_12_2.bridge.GameNamed1122.owner(ns,
+                legacyconnector.v1_12_2.net.minecraftforge.registries.IForgeRegistryEntry.Impl.mcc$activeModId());
+        if (!"minecraft".equals(gameNs)) ns = gameNs; // the language keys have the mod's id as it wrote it
+        ResourceLocation id = ResourceLocation.fromNamespaceAndPath(Ids.modernModId(ns), modernPath);
         if (BuiltInRegistries.ENTITY_TYPE.containsKey(id)) {
             id = ResourceLocation.fromNamespaceAndPath(id.getNamespace(), id.getPath() + "_" + Integer.toHexString(cls.getName().hashCode()));
         }
@@ -157,6 +162,7 @@ public final class Hosts1122 {
         BY_CLASS.put(cls, info);
         BY_TYPE.put(type, info);
         LegacyRegistrar.register(BuiltInRegistries.ENTITY_TYPE, id, type);
+        org.kylebeep.legacyconnector.v1_12_2.bridge.GameNamed1122.alias(BuiltInRegistries.ENTITY_TYPE, gameNs, modernPath, id);
         String regName = entry.getRegistryName().getNamespace() + ":" + entry.getRegistryName().getPath();
         EGG_TARGETS.put(regName, new Object[] {id, type, kind});
         registerSpawnEgg(entry.getEgg() != null ? entry.getEgg() : legacyconnector.v1_12_2.net.minecraft.entity.EntityList.ENTITY_EGGS.get(entry.getRegistryName()),

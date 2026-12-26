@@ -53,9 +53,11 @@ public final class Effects1122 {
             potion.mcc$pending = false;
         }
         var name = potion.getRegistryName();
-        if ("minecraft".equals(name.getNamespace())) return;
+        if ("minecraft".equals(name.getNamespace()) && org.kylebeep.legacyconnector.v1_12_2.bridge.Registries1122.POTIONS.mcc$gameHas(name.getPath())) return;
         try {
-            ResourceLocation id = ResourceLocation.fromNamespaceAndPath(Ids.modernModId(name.getNamespace()), Ids.normalizePath(name.getPath()).replace('/', '_'));
+            String path = Ids.normalizePath(name.getPath()).replace('/', '_');
+            ResourceLocation id = ResourceLocation.fromNamespaceAndPath(org.kylebeep.legacyconnector.v1_12_2.bridge.GameNamed1122.owner(name.getNamespace(),
+                    legacyconnector.v1_12_2.net.minecraftforge.registries.IForgeRegistryEntry.Impl.mcc$activeModId()), path);
             LegacyEffect effect = new LegacyEffect(potion);
             if (effect.ownAttributes) listen();
             for (var e : potion.getAttributeModifierMap().entrySet()) {
@@ -71,6 +73,7 @@ public final class Effects1122 {
                         mod.getAmount(), operation);
             }
             MobEffect registered = LegacyRegistrar.register(BuiltInRegistries.MOB_EFFECT, id, effect);
+            org.kylebeep.legacyconnector.v1_12_2.bridge.GameNamed1122.alias(BuiltInRegistries.MOB_EFFECT, name.getNamespace(), path, id);
             BuiltInRegistries.MOB_EFFECT.getHolder(BuiltInRegistries.MOB_EFFECT.getKey(registered)).ifPresent(h -> EFFECTS.put(potion, h));
         } catch (RuntimeException | LinkageError e) {
             LoggerFactory.getLogger("LegacyConnector/Potions").warn("Potion {} could not become a modern effect: {}", name, e.toString());

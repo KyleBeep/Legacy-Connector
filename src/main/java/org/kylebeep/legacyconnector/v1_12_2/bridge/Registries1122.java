@@ -523,6 +523,11 @@ public final class Registries1122 {
             vanillaIds = ids;
         }
 
+        /** Whether 1.12.2 itself had this path (potions and enchantments). */
+        public boolean mcc$gameHas(String path) {
+            return vanillaIds.containsKey(path);
+        }
+
         /**
          * Numeric ids are registration order (after the vanilla numbers, where those are fixed); the numbering is rebuilt after the registry
          * grows, so lookups stay O(1).
