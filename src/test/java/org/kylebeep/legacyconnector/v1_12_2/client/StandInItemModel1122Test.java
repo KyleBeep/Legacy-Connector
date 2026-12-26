@@ -1,0 +1,58 @@
+package org.kylebeep.legacyconnector.v1_12_2.client;
+
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.List;
+import java.util.Map;
+import net.minecraft.client.renderer.block.model.ItemOverrides;
+import net.minecraft.client.renderer.block.model.ItemTransforms;
+import net.minecraft.client.resources.model.BuiltInModel;
+import net.minecraft.client.resources.model.ModelResourceLocation;
+import net.minecraft.client.resources.model.SimpleBakedModel;
+import net.minecraft.core.Direction;
+import net.minecraft.resources.ResourceLocation;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+import org.kylebeep.legacyconnector.GameForTests;
+
+/** The empty model of an item without a model file is the missing model to a mod that asks (Extra Utilities 2 puts its tools only there). */
+class StandInItemModel1122Test {
+    private static final ResourceLocation THING = ResourceLocation.fromNamespaceAndPath("testmod", "thing");
+    private static final ModelResourceLocation ITEM = ModelResourceLocation.inventory(THING);
+
+    @BeforeAll
+    static void boot() {
+        GameForTests.boot();
+    }
+
+    private static BuiltInModel empty() {
+        return new BuiltInModel(ItemTransforms.NO_TRANSFORMS, ItemOverrides.EMPTY, null, true);
+    }
+
+    private static SimpleBakedModel other() {
+        Map<Direction, List<net.minecraft.client.renderer.block.model.BakedQuad>> sides = new java.util.EnumMap<>(Direction.class);
+        for (Direction d : Direction.values()) sides.put(d, List.of());
+        return new SimpleBakedModel(List.of(), sides, true, true, true, null, ItemTransforms.NO_TRANSFORMS, ItemOverrides.EMPTY);
+    }
+
+    @Test
+    void theLayersEmptyItemModelStandsIn() {
+        assertTrue(BakedRegistry1122.standsIn(ITEM, empty(), true));
+    }
+
+    @Test
+    void aBuiltInModelOfTheModsOwnFileDoesNot() {
+        assertFalse(BakedRegistry1122.standsIn(ITEM, empty(), false));
+    }
+
+    @Test
+    void aModelPutInItsPlaceDoesNot() {
+        assertFalse(BakedRegistry1122.standsIn(ITEM, other(), true));
+    }
+
+    @Test
+    void aBlockStatesStandInCubeStillDoes() {
+        assertTrue(BakedRegistry1122.standsIn(new ModelResourceLocation(THING, "meta=0"), other(), true));
+    }
+}

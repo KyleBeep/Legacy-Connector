@@ -182,7 +182,10 @@ public final class Assets1122 implements GeneratedPack.Contributor {
         }
     }
 
-    /** Modern state locations ("ns:block#meta=N") drawn by a stand-in cube because the legacy block had no usable model json (1.12 drew the missing model there). */
+    /**
+     * Modern state locations ("ns:block#meta=N") drawn by a stand-in cube because the legacy block had no usable model json (1.12 drew the missing model there),
+     * and the locations ("ns:item#inventory") of items without a model file that got the empty built-in model.
+     */
     private static final java.util.Set<String> FALLBACK_STATES = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
     /** Whether a state location has only a stand-in model (see {@link #FALLBACK_STATES}). */
@@ -4217,6 +4220,7 @@ public final class Assets1122 implements GeneratedPack.Contributor {
                     // registerTESRItemStack); a built-in model keeps the game from logging "Unable to load model" per item, and draws nothing
                     // by itself (LegacyItemStackRenderer1122 draws it when the item has a renderer)
                     model.addProperty("parent", "minecraft:builtin/entity");
+                    FALLBACK_STATES.add(id + "#inventory");
                     codeDrawn++;
                 }
                 String json = GSON.toJson(model);
