@@ -888,6 +888,8 @@ public final class LegacyJarTransformer {
         if (version == LegacyVersion.V1_12_2) {
             String event = version.linkPrefix() + "net/minecraftforge/fml/common/eventhandler/Event";
             for (ClassNode node : nodes.values()) ForgeEventConstructors.apply(node, hierarchy, event);
+        } else if (version == LegacyVersion.V1_7_10) {
+            eventClasses1710(nodes.values(), hierarchy);
         }
 
         // Pass 2: call-site fixes and link checking, then serialize.
@@ -1241,6 +1243,22 @@ public final class LegacyJarTransformer {
                 org.kylebeep.legacyconnector.loader.Provenance.json(jar, originalSha, TRANSFORMER_VERSION));
         write(output, outManifest, outClasses, outResources, overlayOriginal(jar, output));
         return result;
+    }
+
+    /**
+     * What FML's transformer gave every event class of 1.7.10 (a public constructor without arguments: mods make an instance to reach its listener list), and
+     * public static handlers: FML's own bus took no static ones, so a mod that finds them itself opened them with its class transformer when the class loaded.
+     */
+    static void eventClasses1710(java.util.Collection<ClassNode> nodes, Hierarchy hierarchy) {
+        String events = LegacyVersion.V1_7_10.linkPrefix() + "cpw/mods/fml/common/eventhandler/";
+        for (ClassNode node : nodes) {
+            ForgeEventConstructors.apply(node, hierarchy, events + "Event");
+            for (var m : node.methods) {
+                if ((m.access & org.objectweb.asm.Opcodes.ACC_STATIC) == 0 || (m.access & org.objectweb.asm.Opcodes.ACC_PUBLIC) != 0 || m.visibleAnnotations == null
+                        || m.visibleAnnotations.stream().noneMatch(a -> a.desc.equals("L" + events + "SubscribeEvent;"))) continue;
+                m.access = m.access & ~(org.objectweb.asm.Opcodes.ACC_PRIVATE | org.objectweb.asm.Opcodes.ACC_PROTECTED) | org.objectweb.asm.Opcodes.ACC_PUBLIC;
+            }
+        }
     }
 
     /**
