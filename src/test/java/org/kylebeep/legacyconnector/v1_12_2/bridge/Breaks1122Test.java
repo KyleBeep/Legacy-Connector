@@ -180,6 +180,8 @@ class Breaks1122Test {
     private static List<Integer> after(boolean goes, boolean drops) throws Exception {
         var rich = new Rich();
         var level = BlocksLevel.of(Map.of(AT, rich.defaultBlockState())).withServer();
+        // two handlers, or one that sets it twice: the last value counts, and is given once
+        BreakExperience.set(level, AT, 7, AServerPlayer.of(level, GameType.SURVIVAL));
         BreakExperience.set(level, AT, 20, AServerPlayer.of(level, GameType.SURVIVAL));
         if (drops) BreakExperience.take(level, AT);
         var gone = BlocksLevel.class.getDeclaredField("blocks");

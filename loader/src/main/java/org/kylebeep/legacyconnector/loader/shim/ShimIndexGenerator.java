@@ -52,11 +52,12 @@ public final class ShimIndexGenerator {
             throw new IllegalStateException(violations.size() + " shim method(s) access phantom legacy fields directly; use the mcc$ accessors");
         }
         addLayerTypes(classes, org.kylebeep.legacyconnector.loader.transform.Mc1201Tables.markerInterfaces(), args);
+        Map<String, ClassInfo> parents = gameParents(classes, Path.of(System.getProperty("shimIndex.classpath")));
         Files.createDirectories(output.getParent());
         try (Writer w = Files.newBufferedWriter(output, StandardCharsets.UTF_8)) {
-            new ShimIndex(classes).write(w);
+            new ShimIndex(classes, parents).write(w);
         }
-        System.out.println("Indexed " + classes.size() + " shim classes -> " + output);
+        System.out.println("Indexed " + classes.size() + " shim classes, " + parents.size() + " game and library classes above them -> " + output);
         // what the layer does with the shim (liveness of methods and fields), for the translation-time audit; the whole runtime is read, not just the shim
         List<byte[]> all = new ArrayList<>();
         for (int i = 1; i < args.length; i++) {
@@ -100,6 +101,43 @@ public final class ShimIndexGenerator {
             }
         }
         if (!absent.isEmpty()) throw new IllegalStateException("layer type(s) named by a bridge row or a shim class but not compiled: " + absent);
+    }
+
+    /** Whether a mod of 1.12.2 and older can name the class (the 1.13.2 to 1.20.1 translation links against the game itself, and nobody names an anonymous class). */
+    public static boolean linkedByOldMods(String name) {
+        return name.startsWith(SHIM_ROOT) && !name.startsWith(SHIM_ROOT + "v1_20_1/") && !name.matches(".*\\$\\d.*");
+    }
+
+    /** The classes of the game and its libraries above the shim classes, up to the JDK's. {@code classpath}: a file with one jar or folder per line. */
+    private static Map<String, ClassInfo> gameParents(Map<String, ClassInfo> classes, Path classpath) throws IOException {
+        List<java.net.URL> places = new ArrayList<>();
+        for (String line : Files.readAllLines(classpath, StandardCharsets.UTF_8)) if (!line.isBlank()) places.add(Path.of(line).toUri().toURL());
+        Map<String, ClassInfo> out = new HashMap<>();
+        java.util.Set<String> seen = new java.util.HashSet<>();
+        java.util.Set<String> absent = new java.util.TreeSet<>();
+        java.util.ArrayDeque<String> todo = new java.util.ArrayDeque<>();
+        for (String name : classes.keySet()) if (linkedByOldMods(name)) todo.add(name);
+        ClassLoader jdk = ClassLoader.getPlatformClassLoader();
+        try (var libraries = new java.net.URLClassLoader(places.toArray(java.net.URL[]::new), null)) {
+            while (!todo.isEmpty()) {
+                String name = todo.poll();
+                if (!seen.add(name) || jdk.getResource(name + ".class") != null) continue;
+                ClassInfo info = classes.get(name);
+                if (info == null) {
+                    try (InputStream in = libraries.getResourceAsStream(name + ".class")) {
+                        if (in == null) {
+                            absent.add(name);
+                            continue;
+                        }
+                        info = read(new ClassReader(in));
+                    }
+                    out.put(name, info);
+                }
+                addParents(todo, info);
+            }
+        }
+        if (!absent.isEmpty()) throw new IllegalStateException("parents of shim classes that are not on the class path: " + absent);
+        return out;
     }
 
     private static void addParents(java.util.Collection<String> to, ClassInfo info) {

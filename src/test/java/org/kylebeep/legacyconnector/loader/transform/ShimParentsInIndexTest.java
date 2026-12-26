@@ -18,6 +18,7 @@ import org.kylebeep.legacyconnector.loader.LegacyJar;
 import org.kylebeep.legacyconnector.loader.LegacyVersion;
 import org.kylebeep.legacyconnector.loader.shim.ClassInfo;
 import org.kylebeep.legacyconnector.loader.shim.ShimIndex;
+import org.kylebeep.legacyconnector.loader.shim.ShimIndexGenerator;
 import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.ClassWriter;
 import org.objectweb.asm.Opcodes;
@@ -64,6 +65,32 @@ class ShimParentsInIndexTest implements Opcodes {
                 assertEquals(Hierarchy.Lookup.MISSING_MEMBER, hierarchy.resolveField(name, "noVersionHadThis", "I"), name);
             }
         }
+    }
+
+    /** Every class of the shim a mod can name, with parents in the layer, the game (the 1.7.10 PacketBuffer) or a library. */
+    @Test
+    void aMissingMemberIsNeverPerhapsAParents() throws IOException {
+        ShimIndex index = index();
+        var unsure = new TreeSet<String>();
+        int asked = 0;
+        var versions = new java.util.HashMap<String, Hierarchy>();
+        for (LegacyVersion version : LegacyVersion.values()) {
+            if (version.shimPrefix() != null) versions.computeIfAbsent(version.shimPrefix(), p -> new Hierarchy(index, ClassLoader.getPlatformClassLoader(), Map.of(), version));
+        }
+        for (ClassInfo c : index.all()) {
+            if (!ShimIndexGenerator.linkedByOldMods(c.name)) continue;
+            String prefix = c.name.substring(0, c.name.indexOf('/', ShimIndexGenerator.SHIM_ROOT.length()) + 1);
+            Hierarchy hierarchy = versions.get(prefix);
+            if (hierarchy == null) hierarchy = versions.get(LegacyVersion.V1_7_10.shimPrefix());
+            asked++;
+            if (hierarchy.resolveMethod(c.name, "noVersionHadThis", "()V") != Hierarchy.Lookup.MISSING_MEMBER) unsure.add(c.name + " (method)");
+            if (hierarchy.resolveField(c.name, "noVersionHadThis", "I") != Hierarchy.Lookup.MISSING_MEMBER) unsure.add(c.name + " (field)");
+        }
+        assertTrue(asked > 1000, "classes asked: " + asked);
+        assertEquals(new TreeSet<String>(), unsure);
+        String buffer = LegacyVersion.V1_7_10.shimPrefix() + "net/minecraft/network/PacketBuffer";
+        assertEquals(Hierarchy.Lookup.FOUND, versions.get(LegacyVersion.V1_7_10.shimPrefix()).resolveMethod(buffer, "readableBytes", "()I"), "what the game's parent has");
+        assertTrue(index.parent("net/minecraft/network/FriendlyByteBuf") != null && !index.contains("net/minecraft/network/FriendlyByteBuf"), "a parent is no shim class");
     }
 
     @Test

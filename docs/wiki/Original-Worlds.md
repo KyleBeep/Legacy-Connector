@@ -5,8 +5,8 @@ mods are installed. Code: `core/original`.
 
 ## What a player can rely on
 
-For worlds of **1.7.10** and **1.12.2** Forge, checked against worlds saved by the original server. Worlds of 1.8.9 to 1.11.2 and 1.7.2 go the same
-way and have not been tried.
+For worlds of **1.7.10** and **1.12.2** Forge, checked against worlds saved by the original server. Worlds of 1.7.2 and of 1.8.9, 1.9.4,
+1.10.2 and 1.11.2 go the same way; they were checked with small worlds only (a few mod blocks, chests and their items).
 
 **Converted a 1.8.9 to 1.12.2 world with an earlier nightly?** Those builds turned mods' blocks and items with variants (colors, ore types, facing) into the first variant. The game says so when you open such a world. Unpack the zip made before the conversion and open that copy with the current build; what you built or changed since is not in it.
 
@@ -50,6 +50,8 @@ they are loaded, so a large world takes no longer to open than the backup does. 
 **A mod that is missing at the first opening:** the question names it. Its blocks and entities are set aside and come back when the mod is
 installed later (blocks only where nothing has been built since); its items stay where they are as placeholders ("Item of a missing mod") and turn
 into the mod's items then.
+
+**Not yet: worlds of 1.13 to 1.20.4 with mods.** In a chunk that holds a creature of a mod, upgrading loses data for good: up to 1.16.5 all creatures, item frames and dropped items of that chunk, from 1.17 on the extra data (names, enchantments) of items in frames, on armor stands and on the ground. Blocks and chests are not affected. A fix is being made; until then, please open only a copy of such a world.
 
 ## Which worlds
 
