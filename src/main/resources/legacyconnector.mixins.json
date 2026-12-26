@@ -801,6 +801,7 @@
     "RebuildTaskLegacy1201Mixin",
     "SpriteLoaderLegacy1201Mixin",
     "TextureAtlasLegacy1192Mixin",
+    "TextureAtlasNoNameMixin",
     "RenderSectionHook1122r8BMixin",
     "ResortTaskHook1122r8BMixin",
     "SectionCompilerHook1122r8BMixin",
