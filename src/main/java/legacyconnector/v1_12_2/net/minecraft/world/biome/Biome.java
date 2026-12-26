@@ -918,14 +918,9 @@ public class Biome extends IForgeRegistryEntry.Impl<Biome> {
         return rand.nextInt(10) == 0 ? BIG_TREE_FEATURE : TREE_FEATURE;
     }
 
-    /** The grass generator of this biome: a patch of tall grass (the modern game's grass patch). */
+    /** The grass generator of this biome: 1.12.2's patch of tall grass, 128 tries on the ground below the place. */
     public legacyconnector.v1_12_2.net.minecraft.world.gen.feature.WorldGenerator getRandomWorldGenForGrass(java.util.Random rand) {
-        return new legacyconnector.v1_12_2.net.minecraft.world.gen.feature.WorldGenerator() {
-            @Override
-            public boolean generate(legacyconnector.v1_12_2.net.minecraft.world.World world, java.util.Random r, legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos pos) {
-                return org.kylebeep.legacyconnector.v1_12_2.bridge.ModernFeatures1122.place(world, net.minecraft.data.worldgen.features.VegetationFeatures.PATCH_GRASS, r, pos);
-            }
-        };
+        return new legacyconnector.v1_12_2.net.minecraft.world.gen.feature.WorldGenTallGrass(legacyconnector.v1_12_2.net.minecraft.block.BlockTallGrass.EnumType.GRASS);
     }
 
     /** Vanilla's flower pick: a poppy one time in three, else a dandelion. */

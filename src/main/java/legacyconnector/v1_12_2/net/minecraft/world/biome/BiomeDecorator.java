@@ -30,21 +30,10 @@ public class BiomeDecorator {
             legacyconnector.v1_12_2.net.minecraft.block.BlockFlower.EnumFlowerColor.YELLOW.getBlock(),
             legacyconnector.v1_12_2.net.minecraft.block.BlockFlower.EnumFlowerType.DANDELION);
     public legacyconnector.v1_12_2.net.minecraft.world.gen.feature.WorldGenerator mushroomBrownGen =
-            mcc$modernPatch(net.minecraft.data.worldgen.features.VegetationFeatures.PATCH_BROWN_MUSHROOM);
+            new legacyconnector.v1_12_2.net.minecraft.world.gen.feature.WorldGenBush(legacyconnector.v1_12_2.net.minecraft.init.Blocks.BROWN_MUSHROOM);
     public legacyconnector.v1_12_2.net.minecraft.world.gen.feature.WorldGenerator mushroomRedGen =
-            mcc$modernPatch(net.minecraft.data.worldgen.features.VegetationFeatures.PATCH_RED_MUSHROOM);
+            new legacyconnector.v1_12_2.net.minecraft.world.gen.feature.WorldGenBush(legacyconnector.v1_12_2.net.minecraft.init.Blocks.RED_MUSHROOM);
 
-    /** A plant patch placed as the modern game's feature of the same plant. */
-    private static legacyconnector.v1_12_2.net.minecraft.world.gen.feature.WorldGenerator mcc$modernPatch(
-            net.minecraft.resources.ResourceKey<net.minecraft.world.level.levelgen.feature.ConfiguredFeature<?, ?>> key) {
-        return new legacyconnector.v1_12_2.net.minecraft.world.gen.feature.WorldGenerator() {
-            @Override
-            public boolean generate(legacyconnector.v1_12_2.net.minecraft.world.World world, java.util.Random rand,
-                    legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos pos) {
-                return org.kylebeep.legacyconnector.v1_12_2.bridge.ModernFeatures1122.place(world, key, rand, pos);
-            }
-        };
-    }
     public legacyconnector.v1_12_2.net.minecraft.world.gen.ChunkGeneratorSettings chunkProviderSettings;
     public legacyconnector.v1_12_2.net.minecraft.world.gen.feature.WorldGenerator clayGen = new legacyconnector.v1_12_2.net.minecraft.world.gen.feature.WorldGenClay(4);
     public legacyconnector.v1_12_2.net.minecraft.world.gen.feature.WorldGenerator sandGen = new legacyconnector.v1_12_2.net.minecraft.world.gen.feature.WorldGenSand(mcc$block("sand"), 7);
@@ -355,7 +344,8 @@ public class BiomeDecorator {
         if (mcc$decorate(worldIn, random, cp, "SHROOM")) {
             for (int i = 0; i < mushroomsPerChunk; ++i) {
                 if (random.nextInt(4) == 0) mcc$plant(worldIn, random, pos, mushroomBrownGen, 0);
-                if (random.nextInt(8) == 0) mcc$plant(worldIn, random, pos, mushroomRedGen, 0);
+                // the red ones start anywhere up to twice the surface, as in 1.12.2: most of them find no ground
+                if (random.nextInt(8) == 0) mcc$plant(worldIn, random, pos, mushroomRedGen, 2);
             }
             if (random.nextInt(4) == 0) mcc$plant(worldIn, random, pos, mushroomBrownGen, 2);
             if (random.nextInt(8) == 0) mcc$plant(worldIn, random, pos, mushroomRedGen, 2);

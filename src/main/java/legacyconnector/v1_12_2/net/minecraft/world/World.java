@@ -1858,7 +1858,8 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
 
     /** 1.12's {@code getLight(pos)} is {@code getLightSubtracted(pos, 0)}: no night darkening (plants test it, #326); the neighbour form is darkened. */
     public int getLight(BlockPos pos) {
-        return level == null || acc() instanceof net.minecraft.server.level.WorldGenRegion ? 15 : level.getRawBrightness(modern(pos), 0);
+        if (acc() instanceof net.minecraft.server.level.WorldGenRegion region) return org.kylebeep.legacyconnector.core.worldgen.GenerationLight.sky(region, modern(pos));
+        return level == null ? 15 : level.getRawBrightness(modern(pos), 0);
     }
 
     public int getLight(BlockPos pos, boolean checkNeighbors) {
@@ -1868,7 +1869,8 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
 
     /** The highest light of the block and (for slabs, stairs, farmland: blocks that use neighbour brightness) its neighbours. */
     public int getLightFromNeighbors(BlockPos pos) {
-        if (level == null || acc() instanceof net.minecraft.server.level.WorldGenRegion) return 15;
+        if (acc() instanceof net.minecraft.server.level.WorldGenRegion region) return org.kylebeep.legacyconnector.core.worldgen.GenerationLight.sky(region, modern(pos));
+        if (level == null) return 15;
         var p = modern(pos);
         int best = level.getMaxLocalRawBrightness(p);
         if (mcc$state(p).useShapeForLightOcclusion()) {
@@ -1879,11 +1881,13 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
 
     public int getLightFor(EnumSkyBlock type, BlockPos pos) {
         // a kind added through EnumHelper.addSkyBlock is not stored: 1.12.2's chunks answered its default level
+        if (type == EnumSkyBlock.SKY && acc() instanceof net.minecraft.server.level.WorldGenRegion region) return org.kylebeep.legacyconnector.core.worldgen.GenerationLight.sky(region, modern(pos));
         if (level == null || acc() instanceof net.minecraft.server.level.WorldGenRegion || !type.mcc$stored()) return type.defaultLightValue;
         return level.getBrightness(type.mcc$modern(), modern(pos));
     }
 
     public int getLightFromNeighborsFor(EnumSkyBlock type, BlockPos pos) {
+        if (type == EnumSkyBlock.SKY && acc() instanceof net.minecraft.server.level.WorldGenRegion region) return org.kylebeep.legacyconnector.core.worldgen.GenerationLight.sky(region, modern(pos));
         if (level == null || acc() instanceof net.minecraft.server.level.WorldGenRegion || !type.mcc$stored()) return type.defaultLightValue;
         var p = modern(pos);
         int best = level.getBrightness(type.mcc$modern(), p);
