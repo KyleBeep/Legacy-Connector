@@ -1118,7 +1118,7 @@ public final class EventBridge1710 {
         double renderPosY = legacyconnector.v1_7_10.net.minecraft.client.renderer.entity.RenderManager.renderPosY;
         double renderPosZ = legacyconnector.v1_7_10.net.minecraft.client.renderer.entity.RenderManager.renderPosZ;
         org.kylebeep.legacyconnector.v1_7_10.client.RenderEvents1710.renderPosition(
-                new net.minecraft.world.phys.Vec3(renderPosX + shift[0], renderPosY + shift[1] - viewerShiftY, renderPosZ + shift[2]));
+                new net.minecraft.world.phys.Vec3(renderPosX, renderPosY - viewerShiftY, renderPosZ)); // the origin already, as the pose
         if (frames != null) frames[0] = org.kylebeep.legacyconnector.core.client.CarriedPoses.Frame.of(pose);
         try {
             boolean canceled = forge().post(event);
