@@ -652,18 +652,21 @@ public class World implements IBlockAccess {
         } finally {
             if (outer == null) WALLS.remove();
             else WALLS.set(outer);
-            mcc$settleWalls(walls, deep);
+            mcc$settleWalls(owner, walls, deep);
         }
     }
 
-    private void mcc$settleWalls(org.kylebeep.legacyconnector.core.worldgen.StructureWalls walls, boolean deep) {
+    private void mcc$settleWalls(String owner, org.kylebeep.legacyconnector.core.worldgen.StructureWalls walls, boolean deep) {
         int mode = MCC_ORE_SPLIT.get();
         // what is placed now is placed as written: no partition, and nothing more to decide on
         if (!deep) MCC_ORE_SPLIT.set(0);
         try {
             walls.decide(k -> mcc$solidFar(BlockPos.of(k)), deep, (p, what, wall) -> {
                 if (what instanceof LeftOut o) {
-                    if (wall && lvl().getBlockState(p).is(net.minecraft.tags.BlockTags.BASE_STONE_OVERWORLD)) setBlock(o.x(), o.y(), o.z(), o.block(), o.meta(), o.flags());
+                    if (wall && lvl().getBlockState(p).is(net.minecraft.tags.BlockTags.BASE_STONE_OVERWORLD)) {
+                        setBlock(o.x(), o.y(), o.z(), o.block(), o.meta(), o.flags());
+                        if (mode == 1) org.kylebeep.legacyconnector.core.worldgen.StructureWalls.splitWall(owner, lvl().getBlockState(p).getBlock(), p.getY());
+                    }
                 } else if (what instanceof PlacedDeep d) {
                     if (!wall) {
                         if (DEEP_KEPT.get() == null) DEEP_KEPT.set(Boolean.FALSE);
