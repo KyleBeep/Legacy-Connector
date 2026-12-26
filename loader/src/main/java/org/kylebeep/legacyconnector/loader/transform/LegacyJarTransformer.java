@@ -1174,7 +1174,7 @@ public final class LegacyJarTransformer {
             }
         }
         outResources.putAll(resources.finish());
-        if ((version == LegacyVersion.V1_5_2 || version.flatNames()) && org.kylebeep.legacyconnector.loader.resource.OldGameTextures.enabled()) {
+        if ((version == LegacyVersion.V1_5_2 || version == LegacyVersion.VB1_7_3 || version.flatNames()) && org.kylebeep.legacyconnector.loader.resource.OldGameTextures.enabled()) {
             // a jar of 1.5.2 or older replaced the game's textures with its own files of the same names
             java.util.List<String> replaced = new java.util.ArrayList<>();
             org.kylebeep.legacyconnector.loader.resource.OldGameTextures.replacements(other, replaced).forEach(outResources::putIfAbsent);
