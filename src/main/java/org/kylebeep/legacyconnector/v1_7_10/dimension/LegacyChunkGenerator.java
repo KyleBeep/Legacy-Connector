@@ -38,7 +38,8 @@ import org.slf4j.LoggerFactory;
  * comes from {@code provideChunk} (block and metadata arrays copied into the chunk); structures, trees and ores
  * from {@code populate}, run against the generation region.
  */
-public class LegacyChunkGenerator extends ChunkGenerator implements org.kylebeep.legacyconnector.core.worldgen.LevelBoundGenerator {
+public class LegacyChunkGenerator extends ChunkGenerator
+        implements org.kylebeep.legacyconnector.core.worldgen.LevelBoundGenerator, org.kylebeep.legacyconnector.core.worldgen.OldStructures {
     private static final Logger LOG = LoggerFactory.getLogger("LegacyConnector/Dimensions");
     public static final MapCodec<LegacyChunkGenerator> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
             Codec.INT.fieldOf("dimension").forGetter(g -> g.dimension),

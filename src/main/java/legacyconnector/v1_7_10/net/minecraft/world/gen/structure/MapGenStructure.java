@@ -208,12 +208,13 @@ public abstract class MapGenStructure extends MapGenBase {
 
     /**
      * Whether the modern game places these structures itself: this is the game's generator, not a mod's that extends it, in the dimension that has them
-     * ({@code home}) or in no world yet.
+     * ({@code home}) or in no world yet. A world type or provider whose own chunk generator makes that dimension has none of the modern game's.
      */
     protected final boolean mcc$gamesOwn(Class<? extends MapGenStructure> generator, int home) {
         if (getClass() != generator) return false;
         var provider = this.worldObj == null ? null : World.mcc$get$provider(this.worldObj);
-        return provider == null || provider.dimensionId == home;
+        if (provider == null) return true;
+        return provider.dimensionId == home && !org.kylebeep.legacyconnector.core.worldgen.OldStructures.in(this.worldObj.mcc$levelObject());
     }
 
     protected abstract boolean canSpawnStructureAtCoords(int x, int z);

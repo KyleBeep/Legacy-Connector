@@ -168,6 +168,58 @@ public abstract class MapGenStructure extends MapGenBase {
         this.structureData.markDirty();
     }
 
+    /**
+     * Whether the modern game places these structures itself: this is the game's generator, not a mod's that extends it, in the dimension that has them
+     * ({@code home}) or in no world yet. A world type or provider whose own chunk generator makes that dimension has none of the modern game's.
+     */
+    protected final boolean mcc$gamesOwn(Class<? extends MapGenStructure> generator, int home) {
+        if (getClass() != generator) return false;
+        var provider = this.world == null ? null : World.mcc$get$provider(this.world);
+        if (provider == null) return true;
+        return provider.getDimension() == home && !org.kylebeep.legacyconnector.core.worldgen.OldStructures.in(this.world.mcc$levelObject());
+    }
+
+    /**
+     * 1.12.2's search in growing squares of chunks around a position, for the structures with no fixed spacing. {@code seeded}: the numbers of a chunk
+     * are drawn before it is asked. The random of the generation threads is not touched.
+     */
+    protected final BlockPos mcc$search(World worldIn, BlockPos pos, boolean findUnexplored, boolean seeded) {
+        this.world = worldIn;
+        Random random = new Random();
+        int cx = pos.getX() >> 4;
+        int cz = pos.getZ() >> 4;
+        for (int ring = 0; ring <= 1000; ++ring) {
+            for (int dx = -ring; dx <= ring; ++dx) {
+                boolean side = dx == -ring || dx == ring;
+                for (int dz = -ring; dz <= ring; dz += side || ring == 0 ? 1 : 2 * ring) {
+                    int x = cx + dx;
+                    int z = cz + dz;
+                    if (seeded) {
+                        random.setSeed((long) (x ^ z) ^ worldIn.getSeed());
+                        random.nextInt();
+                    }
+                    if (mcc$wouldStart(random, x, z) && (!findUnexplored || !worldIn.isChunkGeneratedAt(x, z))) return new BlockPos((x << 4) + 8, 64, (z << 4) + 8);
+                }
+            }
+        }
+        return null;
+    }
+
+    private synchronized boolean mcc$wouldStart(Random random, int x, int z) {
+        Random kept = this.rand;
+        this.rand = random;
+        try {
+            return this.canSpawnStructureAtCoords(x, z);
+        } finally {
+            this.rand = kept;
+        }
+    }
+
+    /** The first corner of a field of {@code spacing} chunks a chunk is in. */
+    static int mcc$field(int chunk, int spacing) {
+        return (chunk < 0 ? chunk - (spacing - 1) : chunk) / spacing;
+    }
+
     protected abstract boolean canSpawnStructureAtCoords(int chunkX, int chunkZ);
 
     protected abstract StructureStart getStructureStart(int chunkX, int chunkZ);

@@ -36,7 +36,8 @@ import org.slf4j.LoggerFactory;
  * structures and ores from {@code populate} plus the mods' {@code IWorldGenerator}s, run on the generation region (the mod's world
  * object writes into the region on that thread, see {@code World.mcc$enterRegion}).
  */
-public class LegacyChunkGenerator1122 extends ChunkGenerator implements org.kylebeep.legacyconnector.core.worldgen.LevelBoundGenerator, org.kylebeep.legacyconnector.core.worldgen.LegacyPopulation {
+public class LegacyChunkGenerator1122 extends ChunkGenerator implements org.kylebeep.legacyconnector.core.worldgen.LevelBoundGenerator, org.kylebeep.legacyconnector.core.worldgen.LegacyPopulation,
+        org.kylebeep.legacyconnector.core.worldgen.OldStructures {
     private static final Logger LOG = LoggerFactory.getLogger("LegacyConnector/Dimensions");
     public static final MapCodec<LegacyChunkGenerator1122> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
             Codec.INT.fieldOf("dimension").forGetter(g -> g.dimension),
@@ -506,6 +507,69 @@ public class LegacyChunkGenerator1122 extends ChunkGenerator implements org.kyle
         } catch (RuntimeException e) { // the executor is shut down
             chunkDone();
             throw e;
+        }
+    }
+
+    /** Chunks read from disk whose structure starts the mod's generator is to lay out again ({@code recreateStructures}), per level. */
+    private static final java.util.Map<net.minecraft.server.level.ServerLevel, java.util.Queue<Long>> RECREATE = new java.util.WeakHashMap<>();
+    private static final int RECREATE_PER_TICK = 8;
+    private static final int RECREATE_QUEUE_MAX = 8192;
+
+    /**
+     * 1.12.2 called {@code recreateStructures} for a chunk read from disk ({@code ChunkProviderServer}, {@code ChunkIOProvider}), so the generator knew
+     * the structures around it (the mobs of a fortress, chunks decorated later). The listener only queues; the server thread takes a few a tick.
+     */
+    public static void register() {
+        var bus = net.neoforged.neoforge.common.NeoForge.EVENT_BUS;
+        bus.addListener((net.neoforged.neoforge.event.level.ChunkEvent.Load e) -> {
+            if (e.isNewChunk() || !(e.getLevel() instanceof net.minecraft.server.level.ServerLevel level) || of(level) == null) return;
+            java.util.Queue<Long> queue;
+            synchronized (RECREATE) {
+                queue = RECREATE.computeIfAbsent(level, k -> new java.util.concurrent.ConcurrentLinkedQueue<>());
+            }
+            if (queue.size() < RECREATE_QUEUE_MAX) queue.add(e.getChunk().getPos().toLong());
+        });
+        bus.addListener((net.neoforged.neoforge.event.tick.LevelTickEvent.Post e) -> {
+            if (!(e.getLevel() instanceof net.minecraft.server.level.ServerLevel level)) return;
+            java.util.Queue<Long> queue;
+            synchronized (RECREATE) {
+                queue = RECREATE.get(level);
+            }
+            if (queue == null || queue.isEmpty()) return;
+            LegacyChunkGenerator1122 generator = of(level);
+            if (generator != null) generator.recreate(level, queue);
+        });
+    }
+
+    /** The generator that runs a mod's in a level, or null. */
+    public static LegacyChunkGenerator1122 of(net.minecraft.server.level.ServerLevel level) {
+        var generator = level.getChunkSource().getGenerator();
+        if (generator instanceof SwitchGenerator1122 s) return s.mcc$hosted();
+        return generator instanceof LegacyChunkGenerator1122 g ? g : null;
+    }
+
+    private void recreate(net.minecraft.server.level.ServerLevel level, java.util.Queue<Long> queue) {
+        IChunkGenerator generator = legacy();
+        if (generator == null) {
+            queue.clear();
+            return;
+        }
+        for (int n = 0; n < RECREATE_PER_TICK && !queue.isEmpty(); n++) {
+            // a chunk is being made: the server does not wait for it
+            if (!order.writeLock().tryLock()) return;
+            try {
+                Long packed = queue.poll();
+                if (packed == null) return;
+                int cx = net.minecraft.world.level.ChunkPos.getX(packed), cz = net.minecraft.world.level.ChunkPos.getZ(packed);
+                if (!level.hasChunk(cx, cz)) continue;
+                synchronized (generator) {
+                    generator.recreateStructures(WorldBridge1122.wrap(level).getChunk(cx, cz), cx, cz);
+                }
+            } catch (RuntimeException | LinkageError e) {
+                org.kylebeep.legacyconnector.core.degraded.Ledgers.swallowed("legacy recreateStructures", generator, e);
+            } finally {
+                order.writeLock().unlock();
+            }
         }
     }
 
