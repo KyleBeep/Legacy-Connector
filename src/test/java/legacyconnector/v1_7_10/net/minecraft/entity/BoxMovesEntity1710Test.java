@@ -84,6 +84,18 @@ class BoxMovesEntity1710Test {
     }
 
     @Test
+    void theSizeItHasAlreadyLeavesTheBox() {
+        for (boolean own : new boolean[] {true, false}) {
+            modern.setPos(0.5, 64, 0.5);
+            Entity view = view(own);
+            Entity.mcc$get$boundingBox(view).minY += 0.25;
+            view.setSize(modern.getBbWidth(), modern.getBbHeight());
+            assertEquals(64.25, modern.getBoundingBox().minY, 1e-9);
+            assertEquals(64 + modern.getBbHeight(), modern.getBoundingBox().maxY, 1e-6);
+        }
+    }
+
+    @Test
     void aHeldPosYMovesNothingAndEndsWithThePlace() {
         Entity view = view(true);
         double posY = Entity.mcc$get$posY(view), before = Entity.mcc$get$prevPosY(view);

@@ -37,4 +37,14 @@ class BoxMovesEntity1122Test {
         view.move(MoverType.SELF, 0.25, 0, 0);
         assertEquals(65, modern.getY(), 1e-9);
     }
+
+    @Test
+    void theSizeItHasAlreadyLeavesTheBox() {
+        var view = new Entity(modern) {};
+        view.setEntityBoundingBox(view.getEntityBoundingBox().expand(0, 1, 0));
+        double top = modern.getBoundingBox().maxY;
+        view.setSize(modern.getBbWidth(), modern.getBbHeight());
+        assertEquals(top, modern.getBoundingBox().maxY, 1e-9);
+        assertEquals(64 + modern.getBbHeight() + 1, top, 1e-6);
+    }
 }

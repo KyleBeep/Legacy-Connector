@@ -2206,12 +2206,19 @@ public abstract class Entity implements ICommandSender {
     }
 
     public void setSize(float width, float height) {
+        // 1.7.10 leaves the box alone when the entity has this size already, also one the mod changed by hand
+        net.minecraft.world.phys.AABB kept = null;
+        if (mcc$entity != null && mcc$entity.getBbWidth() == width && mcc$entity.getBbHeight() == height) {
+            if (mcc$bbLive != null) mcc$get$boundingBox(this);
+            kept = mcc$entity.getBoundingBox();
+        }
         var host = mcc$host();
         if (host != null) host.mcc$setSize(width, height);
         else if (mcc$entity == null) {
+            boolean other = mcc$local_width != width || mcc$local_height != height;
             mcc$local_width = width;
             mcc$local_height = height;
-            if (mcc$bbLive != null) {
+            if (mcc$bbLive != null && other) {
                 mcc$bbLive.maxX = mcc$bbLive.minX + width;
                 mcc$bbLive.maxY = mcc$bbLive.minY + height;
                 mcc$bbLive.maxZ = mcc$bbLive.minZ + width;
@@ -2225,6 +2232,7 @@ public abstract class Entity implements ICommandSender {
             // 1.7.10 kept the lower corner
             if (own) mcc$entity.setBoundingBox(new net.minecraft.world.phys.AABB(box.minX, box.minY, box.minZ, box.minX + width, box.minY + height, box.minZ + width));
         }
+        if (kept != null) mcc$entity.setBoundingBox(kept);
         // 1.7.10 picked the tracker's position rounding from the width (HBM's TrackerUtil reads it)
         float f = width % 2.0F;
         myEntitySize = f < 0.375D ? EnumEntitySize.SIZE_1 : f < 0.75D ? EnumEntitySize.SIZE_2 : f < 1.0D ? EnumEntitySize.SIZE_3

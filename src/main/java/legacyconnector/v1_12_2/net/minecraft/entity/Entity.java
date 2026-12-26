@@ -1851,9 +1851,12 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
         org.kylebeep.legacyconnector.v1_12_2.bridge.CoremodSitesGame1122.entitySize(this, width, height);
         mcc$local_width = width;
         mcc$local_height = height;
+        // 1.12.2 leaves the box alone when the entity has this size already, also one the mod gave it
+        var kept = mcc$entity != null && mcc$entity.getBbWidth() == width && mcc$entity.getBbHeight() == height ? mcc$entity.getBoundingBox() : null;
         var host = mcc$host();
         if (host != null) host.mcc$setSize(width, height);
         else if (mcc$entity != null) org.kylebeep.legacyconnector.core.LegacyEntitySizes.setSize(mcc$entity, width, height);
+        if (kept != null) mcc$entity.setBoundingBox(kept);
     }
 
     public AxisAlignedBB getEntityBoundingBox() {
