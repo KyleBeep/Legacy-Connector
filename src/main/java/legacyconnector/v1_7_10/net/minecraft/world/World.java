@@ -3400,7 +3400,7 @@ public class World implements IBlockAccess {
     }
 
     public int getMoonPhase() {
-        return lvl().getMoonPhase();
+        return mcc$get$provider(this).getMoonPhase(getWorldInfo().getWorldTime());
     }
 
     public float getCelestialAngle(float partial) {
@@ -4366,7 +4366,12 @@ public class World implements IBlockAccess {
     }
 
     public int getSkyBlockTypeBrightness(EnumSkyBlock type, int x, int y, int z) {
-        if (type == EnumSkyBlock.Sky && lvl() instanceof net.minecraft.server.level.WorldGenRegion) return mcc$unlitSky(x, y, z);
+        if (type == EnumSkyBlock.Sky && lvl() instanceof net.minecraft.server.level.WorldGenRegion) {
+            if (y < 0 || y >= 256 || !getBlock(x, y, z).getUseNeighborBrightness()) return mcc$unlitSky(x, y, z);
+            // a slab, stairs or farmland: the brightest of the places above and beside it, not its own
+            int beside = Math.max(Math.max(mcc$unlitSky(x + 1, y, z), mcc$unlitSky(x - 1, y, z)), Math.max(mcc$unlitSky(x, y, z + 1), mcc$unlitSky(x, y, z - 1)));
+            return Math.max(mcc$unlitSky(x, y + 1, z), beside);
+        }
         return lvl().getBrightness(type == EnumSkyBlock.Sky ? net.minecraft.world.level.LightLayer.SKY : net.minecraft.world.level.LightLayer.BLOCK, pos(x, y, z));
     }
 

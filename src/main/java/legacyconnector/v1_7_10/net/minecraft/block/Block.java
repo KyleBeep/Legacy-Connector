@@ -1381,7 +1381,11 @@ public class Block {
     }
 
     public int getMixedBrightnessForBlock(IBlockAccess world, int x, int y, int z) {
-        return world.getLightBrightnessForSkyBlocks(x, y, z, world.getBlock(x, y, z).getLightValue(world, x, y, z)); // of the block that is there, as in 1.7.10
+        Block there = world.getBlock(x, y, z); // of the block that is there, as in 1.7.10
+        int light = world.getLightBrightnessForSkyBlocks(x, y, z, there.getLightValue(world, x, y, z));
+        if (light != 0 || !(there instanceof BlockSlab)) return light;
+        // a slab in the dark: what is below it
+        return world.getLightBrightnessForSkyBlocks(x, y - 1, z, world.getBlock(x, y - 1, z).getLightValue(world, x, y - 1, z));
     }
 
     public void harvestBlock(World world, EntityPlayer player, int x, int y, int z, int meta) {

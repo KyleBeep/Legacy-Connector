@@ -2949,7 +2949,7 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
     }
 
     public int getMoonPhase() {
-        return level == null ? 0 : level.getMoonPhase();
+        return level == null ? 0 : mcc$get$provider(this).getMoonPhase(getWorldTime());
     }
 
     public float getCurrentMoonPhaseFactor() {
