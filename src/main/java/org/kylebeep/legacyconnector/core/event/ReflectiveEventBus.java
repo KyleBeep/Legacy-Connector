@@ -186,6 +186,36 @@ public final class ReflectiveEventBus {
         return null;
     }
 
+    /**
+     * Whether a handler of {@code Event<type>} gets this event. A 1.7.10 mod that brought Forge 1.8's generic events along (an event interface with
+     * {@code Type getGenericType()}) patched the same filter into FML's handler class; its events say their type themselves.
+     */
+    private static boolean ofType(Object event, Class<?> type) {
+        if (event instanceof GenericEventType g) return g.mcc$genericType() == type;
+        java.util.Optional<Method> own = OWN_TYPE.get(event.getClass());
+        if (own.isEmpty()) return true;
+        try {
+            return own.get().invoke(event) == type;
+        } catch (ReflectiveOperationException e) {
+            return true;
+        }
+    }
+
+    private static final ClassValue<java.util.Optional<Method>> OWN_TYPE = new ClassValue<>() {
+        @Override
+        protected java.util.Optional<Method> computeValue(Class<?> event) {
+            for (Class<?> c = event; c != null; c = c.getSuperclass()) for (Class<?> i : c.getInterfaces()) {
+                try {
+                    Method m = i.getMethod("getGenericType");
+                    if (m.getReturnType() == java.lang.reflect.Type.class && m.trySetAccessible()) return java.util.Optional.of(m);
+                } catch (NoSuchMethodException | LinkageError e) {
+                    // not this one
+                }
+            }
+            return java.util.Optional.empty();
+        }
+    };
+
     /** Generic filter of a handler whose type argument's class is missing: equal to no event's generic type. */
     private static final class AbsentType {
         private AbsentType() {}
@@ -550,7 +580,7 @@ public final class ReflectiveEventBus {
             int index = i;
             boolean canceledBefore = adapter.isCanceled(event);
             if (!l.receiveCanceled && canceledBefore) continue;
-            if (l.generic != null && event instanceof GenericEventType g && g.mcc$genericType() != l.generic) continue;
+            if (l.generic != null && !ofType(event, l.generic)) continue;
             if (some != null && l.owner != null && !some.mcc$reaches(ownerClass(l))) continue;
             org.kylebeep.legacyconnector.core.LegacyModLocks.Turn modLock = null;
             if (tick && l.owner != null) {
