@@ -21,7 +21,8 @@ import org.objectweb.asm.Opcodes;
  * Build-time tool: {@code ShimIndexGenerator <output file> <classes dir>...}.
  * Indexes every class below {@code legacyconnector/} (the relocated legacy API surface), and the interfaces the 1.13.2 to 1.20.1 translation adds to a
  * mod's classes (bridge rows {@code mark:} and {@code self:}): the soft link must know their members and parents, or every inherited method that is
- * missing from a class carrying one counts as "perhaps the interface's" and is neither replaced nor reported.
+ * missing from a class carrying one counts as "perhaps the interface's" and is neither replaced nor reported. The same goes for the layer's own types
+ * a shim class extends or implements: with one of them missing here, no member the shim class lacks was linked to a facade, stubbed or reported.
  */
 public final class ShimIndexGenerator {
     public static final String SHIM_ROOT = "legacyconnector/";
@@ -50,7 +51,7 @@ public final class ShimIndexGenerator {
             violations.forEach(v -> System.err.println("phantom field access: " + v));
             throw new IllegalStateException(violations.size() + " shim method(s) access phantom legacy fields directly; use the mcc$ accessors");
         }
-        addMarkers(classes, org.kylebeep.legacyconnector.loader.transform.Mc1201Tables.markerInterfaces(), args);
+        addLayerTypes(classes, org.kylebeep.legacyconnector.loader.transform.Mc1201Tables.markerInterfaces(), args);
         Files.createDirectories(output.getParent());
         try (Writer w = Files.newBufferedWriter(output, StandardCharsets.UTF_8)) {
             new ShimIndex(classes).write(w);
@@ -72,9 +73,13 @@ public final class ShimIndexGenerator {
         System.out.println("Liveness: " + live.methodTier.size() + " methods reached, " + live.stubs.size() + " stubs, " + live.fieldWrite.size() + " fields written");
     }
 
-    /** The marker interfaces and the layer's own interfaces above them; one that is in no classes folder is a wrong table row. */
-    private static void addMarkers(Map<String, ClassInfo> classes, java.util.Set<String> markers, String[] args) throws IOException {
+    /**
+     * The marker interfaces, the layer's own parents of the shim classes, and the layer's own types above all of them; one that is in no classes folder is
+     * a wrong table row or a class that cannot load.
+     */
+    private static void addLayerTypes(Map<String, ClassInfo> classes, java.util.Set<String> markers, String[] args) throws IOException {
         java.util.ArrayDeque<String> todo = new java.util.ArrayDeque<>(markers);
+        for (ClassInfo shim : classes.values()) addParents(todo, shim);
         List<String> absent = new ArrayList<>();
         while (!todo.isEmpty()) {
             String name = todo.poll();
@@ -91,10 +96,15 @@ public final class ShimIndexGenerator {
             try (InputStream in = Files.newInputStream(file)) {
                 ClassInfo info = read(new ClassReader(in));
                 classes.put(info.name, info);
-                todo.addAll(info.interfaces);
+                addParents(todo, info);
             }
         }
-        if (!absent.isEmpty()) throw new IllegalStateException("marker interface(s) named by a bridge row but not compiled: " + absent);
+        if (!absent.isEmpty()) throw new IllegalStateException("layer type(s) named by a bridge row or a shim class but not compiled: " + absent);
+    }
+
+    private static void addParents(java.util.Collection<String> to, ClassInfo info) {
+        if (info.superName != null) to.add(info.superName);
+        to.addAll(info.interfaces);
     }
 
     /**
