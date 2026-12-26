@@ -3,9 +3,10 @@
 # Run: SEARCH_EXTRA=<test jars> tools/dev/verify-client.sh survey-mobs1201
 mods: 1.20.1 alexsmobs-1.22.9
 mods: 1.20.1 citadel-2.6.3-1.20.1
+mods: 1.20.1 alexscaves-2.0.2
 failures: all
 wait 100
-expect ^LOADED all$ :: (function(){var L=Java.type('net.neoforged.fml.ModList').get(),m=['alexsmobs','citadel'].filter(function(i){return !L.isLoaded(i);});return 'LOADED '+(m.length?'without '+m.join(' '):'all');})()
+expect ^LOADED all$ :: (function(){var L=Java.type('net.neoforged.fml.ModList').get(),m=['alexsmobs','citadel','alexscaves'].filter(function(i){return !L.isLoaded(i);});return 'LOADED '+(m.length?'without '+m.join(' '):'all');})()
 survey entities
 shot survey-mobs1201-end
 survey blocks
