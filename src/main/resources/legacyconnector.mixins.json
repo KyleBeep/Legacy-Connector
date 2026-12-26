@@ -994,7 +994,7 @@
     "AbstractClientPlayerFovHookMixin",
     "LightTextureNightVisionHookMixin",
     "LivingEntityRendererNameHookMixin",
-    "MultiPlayerGameModeMixin",
+    "MultiPlayerGameModeMixin", "ClickPacketOrderMixin",
     "OptionsScreenLegacySettingsMixin",
     "ClientLanguageLegacyKeysMixin",
     "LegacyGlStringsMixin",

@@ -362,7 +362,7 @@ public final class EventBridge1710 {
             var p = e.getEntity().blockPosition();
             PlayerInteractEvent legacy = new PlayerInteractEvent(player(e.getEntity()), PlayerInteractEvent.Action.RIGHT_CLICK_AIR,
                     p.getX(), p.getY(), p.getZ(), -1, World.mcc$wrap(e.getLevel()));
-            forge().post(legacy);
+            org.kylebeep.legacyconnector.core.AfterClick.before(() -> forge().post(legacy)); // 1.7.10 posted it before the click's packet
             boolean refused = legacy.isCanceled() || legacy.useItem == Event.Result.DENY;
             if (refused) e.setCanceled(true);
             org.kylebeep.legacyconnector.core.BlockClickOnce.mainHand(e.getEntity(), new org.kylebeep.legacyconnector.core.BlockClickOnce.Answer(
@@ -428,7 +428,7 @@ public final class EventBridge1710 {
             var p = e.getPos();
             PlayerInteractEvent legacy = new PlayerInteractEvent(player(e.getEntity()), PlayerInteractEvent.Action.LEFT_CLICK_BLOCK,
                     p.getX(), p.getY(), p.getZ(), e.getFace() == null ? -1 : e.getFace().get3DDataValue(), World.mcc$wrap(e.getLevel()));
-            forge().post(legacy);
+            org.kylebeep.legacyconnector.core.AfterClick.before(() -> forge().post(legacy));
             if (legacy.isCanceled()) e.setCanceled(true);
         });
 
