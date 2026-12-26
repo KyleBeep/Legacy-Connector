@@ -3709,7 +3709,7 @@
    "mod": "Xplosives",
    "reported_as": "Xplosives 1.2.0 (1.18.2)",
    "mc": "1.18.2",
-   "status": "crashes",
+   "status": "partial",
    "basis": "label",
    "details": "All TNT blocks immediately destroy the world, that is to say it causes an instant connection error and boots you back to the server selector, even if playing on single player. Attempting to reload the world throws you through an infinite softlock. All other functions are broken to an extent. Throwing a grenade causes the game to momentarily freeze before a largely invisible explosion (the grenade…",
    "lc": "",
@@ -3717,7 +3717,7 @@
    "link": "https://www.curseforge.com/minecraft/mc-mods/xplosives-mod/files/3921524",
    "date": "2026-12-26",
    "open": true,
-   "crash": "gameplay"
+   "awaiting_retest": true
   },
   {
    "issue": 765,
@@ -3731,7 +3731,8 @@
    "neoforge": "21.1.268",
    "link": "https://www.curseforge.com/minecraft/mc-mods/verdure/download/4365968",
    "date": "2026-12-26",
-   "open": true
+   "open": true,
+   "awaiting_retest": true
   }
  ]
 }
