@@ -3263,3 +3263,5 @@ net/minecraft/world/level/block/state/BlockState	onDestroyedByPlayer	(Lnet/minec
 net/minecraft/world/level/block/entity/BeaconBlockEntity	$put$BEACON_EFFECTS	([[Lnet/minecraft/world/effect/MobEffect;)V	Round17Compat	setBeaconEffects	-
 # a mixin into ItemStack that implements Forge's IForgeItemStack asks itself for an enchantment's level
 net/neoforged/neoforge/common/extensions/IItemStackExtension	getEnchantmentLevel	(Lorg/kylebeep/legacyconnector/v1_20_1/migrate/LegacyEnchantment;)I	HolderCompat	extensionEnchantmentLevel	(Ljava/lang/Object;Lorg/kylebeep/legacyconnector/v1_20_1/migrate/LegacyEnchantment;)I
+net/minecraft/world/level/storage/loot/LootTable	getPool	(Ljava/lang/String;)Lnet/minecraft/world/level/storage/loot/LootPool;	LootPools1201	getPool	-
+net/minecraft/world/level/storage/loot/LootTable	removePool	(Ljava/lang/String;)Lnet/minecraft/world/level/storage/loot/LootPool;	LootPools1201	removePool	-
