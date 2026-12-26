@@ -223,6 +223,11 @@ public abstract class EntityLivingBase extends Entity {
      * original game) does not keep the mob from being made.
      */
     private void mcc$startHealth() {
+        if (mcc$entity instanceof org.kylebeep.legacyconnector.v1_7_10.entity.LegacyLivingHost h
+                && !org.kylebeep.legacyconnector.v1_7_10.entity.StartHealth.throughMethod(getClass())) {
+            h.mcc$superSetHealth(getMaxHealth());
+            return;
+        }
         try {
             setHealth(getMaxHealth());
         } catch (RuntimeException | LinkageError e) {

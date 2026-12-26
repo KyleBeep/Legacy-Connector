@@ -111,6 +111,13 @@ public class BlockBush extends legacyconnector.v1_7_10.net.minecraft.block.Block
     @Override
     public legacyconnector.v1_7_10.net.minecraftforge.common.EnumPlantType getPlantType(legacyconnector.v1_7_10.net.minecraft.world.IBlockAccess world, int x, int y,
             int z) {
+        // the game's own plants by name; every plant of a mod is one of the plains unless it says otherwise
+        if (this == legacyconnector.v1_7_10.net.minecraft.init.Blocks.wheat || this == legacyconnector.v1_7_10.net.minecraft.init.Blocks.carrots
+                || this == legacyconnector.v1_7_10.net.minecraft.init.Blocks.potatoes || this == legacyconnector.v1_7_10.net.minecraft.init.Blocks.melon_stem || this == legacyconnector.v1_7_10.net.minecraft.init.Blocks.pumpkin_stem) return legacyconnector.v1_7_10.net.minecraftforge.common.EnumPlantType.Crop;
+        if (this == legacyconnector.v1_7_10.net.minecraft.init.Blocks.deadbush) return legacyconnector.v1_7_10.net.minecraftforge.common.EnumPlantType.Desert;
+        if (this == legacyconnector.v1_7_10.net.minecraft.init.Blocks.waterlily) return legacyconnector.v1_7_10.net.minecraftforge.common.EnumPlantType.Water;
+        if (this == legacyconnector.v1_7_10.net.minecraft.init.Blocks.red_mushroom || this == legacyconnector.v1_7_10.net.minecraft.init.Blocks.brown_mushroom) return legacyconnector.v1_7_10.net.minecraftforge.common.EnumPlantType.Cave;
+        if (this == legacyconnector.v1_7_10.net.minecraft.init.Blocks.nether_wart) return legacyconnector.v1_7_10.net.minecraftforge.common.EnumPlantType.Nether;
         return legacyconnector.v1_7_10.net.minecraftforge.common.EnumPlantType.Plains;
     }
 

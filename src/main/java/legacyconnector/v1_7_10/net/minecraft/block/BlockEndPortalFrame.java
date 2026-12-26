@@ -48,4 +48,16 @@ public class BlockEndPortalFrame extends Block {
     public void setBlockBoundsForItemRender() {
         setBlockBounds(0.0F, 0.0F, 0.0F, 1.0F, 0.8125F, 1.0F);
     }
+
+    /** A comparator reads 15 from a frame with an eye; the game's own is asked in its modern block. */
+    @Override
+    public boolean hasComparatorInputOverride() {
+        return mcc$vanilla == null || super.hasComparatorInputOverride();
+    }
+
+    @Override
+    public int getComparatorInputOverride(legacyconnector.v1_7_10.net.minecraft.world.World world, int x, int y, int z, int side) {
+        if (mcc$vanilla != null) return super.getComparatorInputOverride(world, x, y, z, side);
+        return isEnderEyeInserted(world.getBlockMetadata(x, y, z)) ? 15 : 0;
+    }
 }

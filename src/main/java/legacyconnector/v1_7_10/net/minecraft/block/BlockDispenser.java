@@ -82,4 +82,17 @@ public class BlockDispenser extends legacyconnector.v1_7_10.net.minecraft.block.
         if (stack != null && stack.hasDisplayName()
                 && world.getTileEntity(x, y, z) instanceof legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntityDispenser tile) tile.func_146018_a(stack.getDisplayName());
     }
+
+    /** A comparator reads how full it is; the game's own is asked in its modern block. */
+    @Override
+    public boolean hasComparatorInputOverride() {
+        return mcc$vanilla == null || super.hasComparatorInputOverride();
+    }
+
+    @Override
+    public int getComparatorInputOverride(legacyconnector.v1_7_10.net.minecraft.world.World world, int x, int y, int z, int side) {
+        if (mcc$vanilla != null) return super.getComparatorInputOverride(world, x, y, z, side);
+        return world.getTileEntity(x, y, z) instanceof legacyconnector.v1_7_10.net.minecraft.inventory.IInventory inv
+                ? legacyconnector.v1_7_10.net.minecraft.inventory.Container.calcRedstoneFromInventory(inv) : 0;
+    }
 }

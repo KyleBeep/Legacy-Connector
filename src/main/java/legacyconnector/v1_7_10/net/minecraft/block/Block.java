@@ -1356,7 +1356,7 @@ public class Block {
     }
 
     public int getMixedBrightnessForBlock(IBlockAccess world, int x, int y, int z) {
-        return world.getLightBrightnessForSkyBlocks(x, y, z, getLightValue());
+        return world.getLightBrightnessForSkyBlocks(x, y, z, world.getBlock(x, y, z).getLightValue(world, x, y, z)); // of the block that is there, as in 1.7.10
     }
 
     public void harvestBlock(World world, EntityPlayer player, int x, int y, int z, int meta) {
@@ -1833,7 +1833,10 @@ public class Block {
     }
 
     public int getExpDrop(IBlockAccess world, int metadata, int fortune) {
-        return 0;
+        // the game's redstone ore has no class of its own here (BlockRedstoneOre.getExpDrop)
+        boolean redstone = mcc$vanilla != null && (this == legacyconnector.v1_7_10.net.minecraft.init.Blocks.redstone_ore
+                || this == legacyconnector.v1_7_10.net.minecraft.init.Blocks.lit_redstone_ore);
+        return redstone ? 1 + java.util.concurrent.ThreadLocalRandom.current().nextInt(5) : 0;
     }
 
     /** The metadata {@link #canSilkHarvest()} is asked about, while the long form asks it. */
