@@ -3884,6 +3884,21 @@
    "link": "https://eu2.contabostorage.com/f9f5ea7cee6e4089be6fd576f7af4a70:mcmodarchive/Mods/M/more%20explosives%20mod/1.6.2/MoreExplosivesModRelease3.7forMC1.6.2.zip\n\n[MoreExplosivesModRelease3.7forMC1.6.2.zip](https://github.com/user-attachments/files/36869802/MoreExplosivesModRelease3.7forMC1.6.2.zip)",
    "date": "2026-12-26",
    "open": true
+  },
+  {
+   "issue": 782,
+   "mod": "CakeIsALie Mod",
+   "reported_as": "The Cake Is A LIE Mod (1.6.4)",
+   "mc": "1.6.4",
+   "status": "works",
+   "basis": "closed",
+   "details": "works fine",
+   "lc": "",
+   "neoforge": "21.1.268",
+   "link": "https://eu2.contabostorage.com/f9f5ea7cee6e4089be6fd576f7af4a70:mcmodarchive/Mods/C/cake%20is%20a%20lie/1.6.4/CakeIsALie-1.6.4-3.1.0.zip\n\n[CakeIsALie-1.6.4-3.1.0.zip](https://github.com/user-attachments/files/36870247/CakeIsALie-1.6.4-3.1.0.zip)",
+   "date": "2026-12-26",
+   "open": false,
+   "note": "closed as fixed"
   }
  ]
 }
