@@ -380,7 +380,10 @@ public final class Models1122 {
                     }
                     int meta = block.getMetaFromState(e.getKey()) & 15;
                     BlockState state = org.kylebeep.legacyconnector.v1_12_2.bridge.SubtypeBlocks1122.canonical(modern.stateForMeta(meta));
-                    map.computeIfAbsent(e.getValue().toString(), k -> new ArrayList<>()).add(BlockModelShaper.stateToModelLocation(state));
+                    var target = BlockModelShaper.stateToModelLocation(state);
+                    var named = map.computeIfAbsent(name, k -> new ArrayList<>());
+                    // once each: thousands of states may share a name (a cable's connections), and a mod may put its model once per state
+                    if (!named.contains(target)) named.add(target);
                     if (aliases != null && StatesBridge1122.metaHolds(e.getKey())) held.put(name, meta);
                 }
                 // the metadata values that only read as one of these states draw its model too (the default state, metadata 0, of a block saved as 2 to 5);
