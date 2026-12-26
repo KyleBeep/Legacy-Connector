@@ -34,6 +34,19 @@ public final class Redirects1102 {
         return stack == null || stack.isEmpty() ? null : stack;
     }
 
+    /**
+     * What one of the mod's own methods, or a method of a stack itself ({@code copy}, {@code splitStack}), returns: 1.10 mods keep stacks of size 0, or
+     * without an item, as templates (a drawer that is locked or being filled), and those stay what they are. Only the shim's empty stack is null.
+     */
+    public static ItemStack outOwn(ItemStack stack) {
+        return stack == ItemStack.EMPTY ? null : stack;
+    }
+
+    /** Shim to mod: 1.10 had no item of air; "no item" was null. */
+    public static legacyconnector.v1_12_2.net.minecraft.item.Item outItem(legacyconnector.v1_12_2.net.minecraft.item.Item item) {
+        return item == legacyconnector.v1_12_2.net.minecraft.init.Items.AIR ? null : item;
+    }
+
     /** Mod to shim: null is {@code ItemStack.EMPTY}. */
     public static ItemStack in(ItemStack stack) {
         return stack == null ? ItemStack.EMPTY : stack;
@@ -71,6 +84,43 @@ public final class Redirects1102 {
         ItemStack[] out = new ItemStack[list.size()];
         for (int i = 0; i < out.length; i++) out[i] = out(list.get(i));
         return out;
+    }
+
+    /** {@code stack.stackSize}: 1.11's {@code getCount} says 0 for a stack without an item or below 0, the field said what was written to it. */
+    public static int getStackSize(ItemStack stack) {
+        return stack.mcc$size();
+    }
+
+    /** A stack of the mod's that the shim takes for empty: the comparisons of 1.11 and later tell nothing about it. */
+    private static boolean kept(ItemStack stack) {
+        return stack != null && stack != ItemStack.EMPTY && stack.isEmpty();
+    }
+
+    private static boolean sameItem(ItemStack a, ItemStack b) {
+        return a.getItem() == b.getItem() && a.getMetadata() == b.getMetadata();
+    }
+
+    // 1.10's comparisons: they knew null and the fields, not a size of 0
+
+    public static boolean isItemEqual(Object self, ItemStack other) {
+        ItemStack stack = (ItemStack) self; // the receiver of a redirected call is handed on as Object (ForwardRedirects)
+        if (kept(stack) || kept(other)) return outOwn(other) != null && sameItem(stack, other);
+        return stack.isItemEqual(in(other));
+    }
+
+    public static boolean areItemsEqual(ItemStack a, ItemStack b) {
+        if (outOwn(a) == null || outOwn(b) == null) return outOwn(a) == outOwn(b);
+        return isItemEqual(a, b);
+    }
+
+    public static boolean areItemStackTagsEqual(ItemStack a, ItemStack b) {
+        if (!kept(a) && !kept(b)) return ItemStack.areItemStackTagsEqual(in(a), in(b));
+        return outOwn(a) != null && outOwn(b) != null && java.util.Objects.equals(a.getTagCompound(), b.getTagCompound());
+    }
+
+    public static boolean areItemStacksEqual(ItemStack a, ItemStack b) {
+        if (!kept(a) && !kept(b)) return ItemStack.areItemStacksEqual(in(a), in(b));
+        return outOwn(a) != null && outOwn(b) != null && a.mcc$size() == b.mcc$size() && sameItem(a, b) && areItemStackTagsEqual(a, b);
     }
 
     /** {@code stack.stackSize = n}: 1.11 made the field private. */

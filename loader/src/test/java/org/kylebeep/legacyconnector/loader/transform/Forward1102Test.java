@@ -33,8 +33,35 @@ class Forward1102Test {
         inv.methods.put("setInventorySlotContents(I" + SD + ")V", ACC_PUBLIC | ACC_ABSTRACT);
         ClassInfo stack = new ClassInfo(STACK, "java/lang/Object", List.of(), ACC_PUBLIC);
         stack.methods.put("copy()" + SD, ACC_PUBLIC);
-        for (ClassInfo c : List.of(new ClassInfo("java/lang/Object", null, List.of(), ACC_PUBLIC), inv, stack)) shim.put(c.name, c);
+        ClassInfo item = new ClassInfo(P12 + "item/Item", "java/lang/Object", List.of(), ACC_PUBLIC);
+        stack.methods.put("getItem()L" + item.name + ";", ACC_PUBLIC);
+        for (ClassInfo c : List.of(new ClassInfo("java/lang/Object", null, List.of(), ACC_PUBLIC), inv, stack, item)) shim.put(c.name, c);
         return new Hierarchy(new ShimIndex(shim), null, Map.of(), LegacyVersion.V1_12_2);
+    }
+
+    /** A mod's template of size 0, handed on by its own method, and "no item" (Storage Drawers fills a drawer that way). */
+    @Test
+    void whatTheModKeepsStaysAndNoItemIsNull() {
+        String item = P12 + "item/Item";
+        Hierarchy h = hierarchy();
+        ClassNode drawer = new ClassNode();
+        drawer.version = V1_8;
+        drawer.access = ACC_PUBLIC;
+        drawer.name = "mod/Drawer";
+        drawer.superName = "java/lang/Object";
+        MethodNode template = new MethodNode(ACC_PUBLIC | ACC_STATIC | ACC_ABSTRACT, "template", "()" + SD, null, null);
+        MethodNode m = new MethodNode(ACC_PUBLIC | ACC_STATIC, "run", "()L" + item + ";", null, null);
+        m.instructions.add(new MethodInsnNode(INVOKESTATIC, "mod/Drawer", "template", "()" + SD, false));
+        m.instructions.add(new MethodInsnNode(INVOKEVIRTUAL, STACK, "copy", "()" + SD, false));
+        m.instructions.add(new MethodInsnNode(INVOKEVIRTUAL, STACK, "getItem", "()L" + item + ";", false));
+        m.instructions.add(new InsnNode(ARETURN));
+        m.maxStack = 1;
+        drawer.methods.addAll(List.of(template, m));
+        h.addLocal(ClassInfo.of(drawer));
+        Forward1102.apply(drawer, h, LegacyVersion.V1_10_2);
+        assertEquals(2, helperCalls(m, "outOwn"));
+        assertEquals(0, helperCalls(m, "out"));
+        assertEquals(1, helperCalls(m, "outItem"));
     }
 
     private static int helperCalls(MethodNode m, String name) {

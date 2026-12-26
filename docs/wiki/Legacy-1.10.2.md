@@ -26,12 +26,15 @@ The rule chosen: **inside a 1.10.2 mod, empty is null. Inside the shim, empty is
 
 | Crossing | Conversion |
 |---|---|
-| a call (any owner) that returns `ItemStack` | `out`: null stays null, `EMPTY` and a zero-size stack become null. Applied to calls between the mod's own classes too: a mod helper that hands on what the shim gave it then returns null, as 1.10 code expects |
+| a call into the shim that returns `ItemStack` | `out`: null stays null, `EMPTY` and a zero-size stack become null |
+| a call of the mod's own classes, or of a stack itself (`copy`, `splitStack`), that returns `ItemStack` | `outOwn`: only `EMPTY` becomes null. A stack of size 0, or without an item, that the mod keeps (a drawer's template) stays what it is |
+| a call into the shim that returns `Item` | `outItem`: the item of air, new in 1.11, becomes null |
+| `isItemEqual`, `areItemsEqual`, `areItemStacksEqual`, `areItemStackTagsEqual` | call redirects: compared by the fields, also with a stack of size 0 |
 | a call that returns `ActionResult` | `outResult`: the same for the stack the result carries |
 | the `ItemStack` arguments of a call into the shim (the owner is a shim class, or the first class up the hierarchy that declares the method is) | `in`: null becomes `EMPTY`. Calls between the mod's own classes pass the values as they are |
 | a method of the mod that overrides a shim method (found through the hierarchy, bridges included) | parameters of type `ItemStack`: `out` on entry; result of type `ItemStack`: `in` before every return; result of type `ActionResult`: `inResult` |
 | reads and writes of shim fields typed `ItemStack` | `out` after a read, `in` before a write |
-| `ItemStack.stackSize` (public in 1.10, private in 1.11) | `forward/1.10.2/member-manual.tsv`: a read is `getCount()`, a write `setCount(n)` |
+| `ItemStack.stackSize` (public in 1.10, private in 1.11) | `forward/1.10.2/member-manual.tsv`: helpers; a read gives the size that was written, also of a stack without an item |
 | `ItemStack.loadItemStackFromNBT(tag)` (a constructor since 1.11) | call redirect, null for an invalid or empty stack |
 | `Container.getInventory()` (a plain list in 1.10) | a new list of the slots' stacks, null for empty slots |
 | `IInventory.isEmpty()` (new in 1.11) | a default method on the shim's interface, over `getSizeInventory`/`getStackInSlot` |
@@ -39,7 +42,7 @@ The rule chosen: **inside a 1.10.2 mod, empty is null. Inside the shim, empty is
 
 Not converted, so listed as limits: stacks inside arrays, lists and maps the shim hands out (`getDrops`, `Container.inventoryItemStacks`, `IRecipe.getRemainingItems` aside), a write to one of the
 snapshot arrays above that was kept in a field or passed to another method, `invokedynamic` call sites, and a mod's own arrays and fields, which are the mod's domain and keep whatever the mod stores.
-A stack that is non-null and empty inside a mod (size 0, item set) is seen by the shim as empty, and comes back as null the next time it crosses.
+A stack that is non-null and empty inside a mod (size 0, item set) is seen by the shim as empty, and comes back as null when a shim method returns it.
 
 ## What the forward layer translates
 

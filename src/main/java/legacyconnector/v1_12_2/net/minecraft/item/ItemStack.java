@@ -1142,9 +1142,17 @@ public final class ItemStack implements legacyconnector.v1_12_2.net.minecraftfor
         return snapshot;
     }
 
+    /** The size as it was last set, also of a stack that counts as empty: 1.10 and older had no such stacks, their mods read the plain field. */
+    public int mcc$size() {
+        if (mcc$backing == null) return stackSize;
+        int count = mcc$backing.getCount();
+        return count == 0 && stackSize < 0 ? stackSize : count;
+    }
+
     public ItemStack copy() {
-        if (isEmpty()) return EMPTY;
-        mcc$refreshTag();
+        if (this == EMPTY) return EMPTY;
+        // used up or without an item: the copy keeps what is left, and is a stack again once its count is set
+        if (!isEmpty()) mcc$refreshTag();
         // Copy the stored metadata, not the item's potentially computed damage. Item.getDamage
         // may itself copy the stack (for example to inspect a fluid capability).
         ItemStack copy = new ItemStack(item, stackSize, mcc$rawDamage());

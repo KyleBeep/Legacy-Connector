@@ -21,9 +21,10 @@ import org.objectweb.asm.tree.VarInsnNode;
  * {@code null}. Inside a 1.10.2 mod empty stays null; inside the 1.12.2 shim it is {@code EMPTY}. This pass converts at every crossing of the two:
  *
  * <ul>
- * <li>a call that returns an {@code ItemStack} (or an {@code ActionResult}, which carries one) gets {@code Redirects1102.out} after it: shim empties
- * and zero-size stacks become null. Applied to every call, not only calls into the shim: null passes through, and a mod helper that returns an
- * empty stack it got from the shim returns null the way 1.10 code expects.</li>
+ * <li>a call into the shim that returns an {@code ItemStack} (or an {@code ActionResult}, which carries one) gets {@code Redirects1102.out} after it:
+ * shim empties and zero-size stacks become null. After a call of the mod's own methods, and of the methods of a stack itself, {@code outOwn}: only
+ * the shim's {@code EMPTY} becomes null, a stack of size 0 the mod keeps (a template) stays.</li>
+ * <li>a call into the shim that returns an {@code Item} gets {@code outItem}: 1.10 had no item of air, "no item" was null.</li>
  * <li>the {@code ItemStack} arguments of a call <b>into the shim</b> (the callee resolves to a shim class, or the owner is one) get {@code in}: null
  * becomes {@code EMPTY}. Calls between the mod's own classes pass the values as they are.</li>
  * <li>a method of the mod that overrides a shim method (found through the class hierarchy): its {@code ItemStack} parameters are converted with
@@ -40,13 +41,14 @@ public final class Forward1102 {
     static final String HELPERS = "org/kylebeep/legacyconnector/v1_10_2/bridge/Redirects1102";
 
     private static final class Names {
-        final String stack, stackDesc, result, resultDesc;
+        final String stack, stackDesc, result, resultDesc, itemDesc;
 
         Names(Hierarchy h) {
             stack = h.relocate("net/minecraft/item/ItemStack");
             stackDesc = "L" + stack + ";";
             result = h.relocate("net/minecraft/util/ActionResult");
             resultDesc = "L" + result + ";";
+            itemDesc = "L" + h.relocate("net/minecraft/item/Item") + ";";
         }
     }
 
@@ -137,11 +139,14 @@ public final class Forward1102 {
         AbstractInsnNode last = null;
         boolean convertsArgs = false;
         for (Type a : args) convertsArgs |= a.getDescriptor().equals(n.stackDesc);
-        if (convertsArgs && intoShim(call, h)) {
+        String rd = ret.getDescriptor();
+        boolean stacks = rd.equals(n.stackDesc), items = rd.equals(n.itemDesc);
+        boolean shim = (convertsArgs || stacks || items) && intoShim(call, h);
+        if (convertsArgs && shim) {
             argumentsIn(m, call, args, n);
         }
-        String rd = ret.getDescriptor();
-        String helper = rd.equals(n.stackDesc) ? "out" : rd.equals(n.resultDesc) ? "outResult" : null;
+        boolean ofStack = call.owner.equals(n.stack) && call.getOpcode() != Opcodes.INVOKESTATIC;
+        String helper = stacks ? shim && !ofStack ? "out" : "outOwn" : rd.equals(n.resultDesc) ? "outResult" : items && shim ? "outItem" : null;
         if (helper != null) {
             MethodInsnNode out = new MethodInsnNode(Opcodes.INVOKESTATIC, HELPERS, helper, "(" + rd + ")" + rd, false);
             m.instructions.insert(call, out);
