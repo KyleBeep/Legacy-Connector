@@ -1679,7 +1679,7 @@ public final class RenderContext {
 
     public static float lineWidth() {
         float width = st().lineWidth;
-        return width <= 0.0F ? 1.0F : width;
+        return width <= 0.0F ? LineStrip.LEFT_BY_THE_GAME : width;
     }
 
     public static void setLineWidth(float width) {

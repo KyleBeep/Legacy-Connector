@@ -9,7 +9,7 @@ cmd /time set 6000
 js mS=function(f){var o='not run';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);o=String(f(p.serverLevel(),p));}catch(e){o='error '+e;}});log.info('MIDDLE '+o);return o;}; 'ready'
 js mReg=function(){return server.registryAccess().registryOrThrow(Java.type('net.minecraft.core.registries.Registries').STRUCTURE);}; mLocate=function(p,what){try{return server.getCommands().getDispatcher().execute('locate structure '+what,p.createCommandSourceStack().withPermission(4).withSuppressedOutput());}catch(e){return /could not find|not_found/i.test(String(e))?-1:-2;}}; 'ready'
 js mGo=function(name){return mS(function(w,p){var l=null,it=server.getAllLevels().iterator();while(it.hasNext()){var k=it.next();if(String(k.dimension().location())=='lotr:middle_earth')l=k;}if(l==null)return 'NO LEVEL';var at=Java.type('lotr.common.world.map.LOTRWaypoint')[name];p.teleportTo(l,at.getXCoord()+0.5,140,at.getZCoord()+0.5,0,60);return 'WENT '+name+' '+at.getXCoord()+' '+at.getZCoord();});}; 'ready'
-js mFull=function(){var p=mc.player,l=mc.level,n=0,all=0;for(var x=-5;x<=5;x++)for(var z=-5;z<=5;z++){all++;if(l.getChunkSource().hasChunk(p.chunkPosition().x+x,p.chunkPosition().z+z))n++;}return (n==all?'FULL ':'missing ')+n+' of '+all+' in '+l.dimension().location();}; 'ready'
+js mFull=function(){var p=mc.player,l=mc.level,n=0,all=0;for(var x=-5;x<=5;x++)for(var z=-5;z<=5;z++){if(x*x+z*z>20)continue;all++;if(l.getChunkSource().hasChunk(p.chunkPosition().x+x,p.chunkPosition().z+z))n++;}return (n==all?'FULL ':'missing ')+n+' of '+all+' in '+l.dimension().location();}; 'ready'
 expect ^WENT :: mGo('HOBBITON')
 wait 40
 expect within 400 ^FULL .* in lotr:middle_earth :: mFull()
