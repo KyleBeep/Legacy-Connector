@@ -175,6 +175,21 @@ public final class RenderEvents1710 {
         return legacyOrigin(Minecraft.getInstance().gameRenderer.getMainCamera(), partial);
     }
 
+    /**
+     * How far the origin is from the camera for something drawn {@code at} from the camera, when that is where {@code place} is in the world; nothing for any other
+     * draw (a menu's model), which 1.7.10 had at 0, 0, 0.
+     */
+    public static net.minecraft.world.phys.Vec3 worldShift(net.minecraft.world.phys.Vec3 at, net.minecraft.world.phys.Vec3 place, net.minecraft.world.phys.Vec3 origin,
+            net.minecraft.world.phys.Vec3 camera) {
+        return at.distanceToSqr(place.subtract(camera)) < 1.0E-4 ? origin.subtract(camera) : net.minecraft.world.phys.Vec3.ZERO;
+    }
+
+    /** {@link #worldShift(net.minecraft.world.phys.Vec3, net.minecraft.world.phys.Vec3, net.minecraft.world.phys.Vec3, net.minecraft.world.phys.Vec3)} in the frame being drawn. */
+    public static net.minecraft.world.phys.Vec3 worldShift(net.minecraft.world.phys.Vec3 at, net.minecraft.world.phys.Vec3 place, float partial) {
+        var camera = Minecraft.getInstance().gameRenderer.getMainCamera();
+        return worldShift(at, place, legacyOrigin(camera, partial), camera.getPosition());
+    }
+
     /** Moves a pose that starts at the camera to the origin. */
     public static void toOrigin(com.mojang.blaze3d.vertex.PoseStack pose, net.minecraft.world.phys.Vec3 origin, net.minecraft.world.phys.Vec3 camera) {
         if (origin != camera) pose.translate(origin.x - camera.x, origin.y - camera.y, origin.z - camera.z);

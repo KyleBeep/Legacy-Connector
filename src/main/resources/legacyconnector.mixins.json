@@ -756,6 +756,7 @@
     "ModelBakeryModelsAccess",
     "TabButtonLegacySheetMixin",
     "MinecraftReloadFailureMixin",
+    "MinecraftServerStartCrashMixin",
     "SimpleTextureFileFilterMixin",
     "AbstractTextureLegacyFilterMixin",
     "ChatComponentEarly1201Mixin",

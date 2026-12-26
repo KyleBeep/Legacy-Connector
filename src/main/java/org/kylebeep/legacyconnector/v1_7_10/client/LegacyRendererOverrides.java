@@ -117,7 +117,9 @@ public final class LegacyRendererOverrides {
             modern.run();
         };
         boolean failed = false;
-        RenderContext.beginWorld(new com.mojang.blaze3d.vertex.PoseStack(), buffers, net.minecraft.client.renderer.LightTexture.FULL_BRIGHT,
+        // the game's own matrix holds the camera's turn here
+        var pose = LegacyDimensionEffects.handlerPose(new org.joml.Matrix4f(), RenderEvents1710.legacyOrigin(partialTick), mc.gameRenderer.getMainCamera().getPosition());
+        RenderContext.beginWorld(pose, buffers, net.minecraft.client.renderer.LightTexture.FULL_BRIGHT,
                 net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY, RenderContext.KIND_WORLD);
         try {
             renderer.mcc$renderRainSnow(partialTick);
