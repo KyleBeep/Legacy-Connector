@@ -1293,6 +1293,7 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
     private void deferOutsideRegion(net.minecraft.core.BlockPos p, BlockState modernState) {
         if (!(acc() instanceof net.minecraft.server.level.WorldGenRegion r) || shifted()) return;
         if (r instanceof org.kylebeep.legacyconnector.core.worldgen.StructurePreviews.Land land) land.goOn();
+        if (org.kylebeep.legacyconnector.core.worldgen.RegionChunks.oldLand(r, p.getY())) return; // refused inside the region too
         // air too: the corridors a maze generator carves into rock it spilled past the region (Erebus' antlion maze) are air writes
         if (modernState == null) return;
         // an ore goes where rock is once the chunk is there: what its generator found was the predicted terrain
@@ -1404,7 +1405,7 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
     public boolean destroyBlock(BlockPos pos, boolean dropBlock) {
         var p = modern(pos);
         if (outsideRegion(p) || mcc$aboveOrBelow(pos)) return false;
-        return acc().destroyBlock(p, dropBlock);
+        return org.kylebeep.legacyconnector.core.BreakExperience.destroyWithout(acc(), p, dropBlock);
     }
 
     /** Above or below the running level: 1.12.2 wrote nothing there and did not take the chunk, which Lithium's Level.getBlockState does first. */
@@ -2097,7 +2098,7 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
         Level live = mcc$liveLevel();
         if (live == null) return;
         if (live instanceof ServerLevel sl && !sl.getServer().isSameThread()) return;
-        live.sendBlockUpdated(modern(pos), StatesBridge1122.toModern(oldState), StatesBridge1122.toModern(newState), flags);
+        org.kylebeep.legacyconnector.core.BlockChangeTells.told(() -> live.sendBlockUpdated(modern(pos), StatesBridge1122.toModern(oldState), StatesBridge1122.toModern(newState), flags));
         mcc$saveTileChunk(live, pos);
     }
 
@@ -3674,9 +3675,30 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
         if (listener == null) return;
         mcc$anyListener = true;
         org.kylebeep.legacyconnector.v1_12_2.client.LightSets1122.listening = true;
+        org.kylebeep.legacyconnector.core.BlockChangeTells.listen(MCC_BLOCK_CHANGES);
         synchronized (eventListeners) {
             eventListeners.add(listener);
         }
+    }
+
+    /** 1.12.2's {@code markAndNotifyBlock}: a change with flag 2 is told to every listener. */
+    private static final org.kylebeep.legacyconnector.core.BlockChangeTells.Teller MCC_BLOCK_CHANGES = (level, pos, before, after, flags) -> {
+        World world = org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122.wrap((net.minecraft.world.level.LevelAccessor) level);
+        if (world == null || world.eventListeners.isEmpty()) return;
+        BlockPos at = BlockPos.mcc$of(pos).toImmutable();
+        IBlockState old = mcc$stateOf(before), now = mcc$stateOf(after);
+        world.mcc$dispatch(l -> {
+            try {
+                l.notifyBlockUpdate(world, at, old, now, flags);
+            } catch (RuntimeException | LinkageError e) {
+                org.kylebeep.legacyconnector.core.degraded.Ledgers.swallowed("1.12.2 IWorldEventListener", l, e);
+            }
+        });
+    };
+
+    private static IBlockState mcc$stateOf(BlockState state) {
+        IBlockState legacy = StatesBridge1122.toLegacy(state);
+        return legacy != null ? legacy : org.kylebeep.legacyconnector.v1_12_2.bridge.Vanilla1122.airState();
     }
 
     public void removeEventListener(IWorldEventListener listener) {
@@ -3845,7 +3867,6 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
         }
     }
 
-    /** Sends a packet to the server: only a client world does ({@code WorldClient}); a server world has nowhere to send it. */
     /** The client's world sends it; the server's refuses, as in 1.12.2. */
     public void sendPacketToServer(legacyconnector.v1_12_2.net.minecraft.network.Packet<?> packet) {
         var live = mcc$liveLevel();

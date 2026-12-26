@@ -37,7 +37,8 @@ import org.slf4j.LoggerFactory;
  * and structure blocks had nothing to show. What one of them builds is noted here, block for block, and written as
  * {@code data/<mod>/structure/<name>.nbt} into the data pack {@value #PACK} of the world, under the id {@code /locate structure} knows it by.
  *
- * <p>Noted are the runs of world generators ({@link LegacyGeneratorStructures}), laid out structures chunk by chunk ({@link LegacyStructurePiece}) and
+ * <p>Noted are the runs of world generators ({@link LegacyGeneratorStructures}), the buildings of a mod's own dimension
+ * ({@link LegacyDimensionStructures}), laid out structures chunk by chunk ({@link LegacyStructurePiece}) and
  * {@code /place structure}. What has no file yet is built once on throwaway ground ({@link StructurePreviews}), so that a structure of a dimension nobody
  * went to has one too. The largest of the first {@value #BUILDS} builds is kept: one at the edge of the land is often cut short. A structure
  * file a mod brings itself is never replaced. Switch: {@code structures.files}.
@@ -110,6 +111,17 @@ public final class LegacyStructureFiles {
         Run run = new Run(level, RUN.get());
         RUN.set(run);
         return run;
+    }
+
+    /** Notes nothing on this thread until {@link #resume}: what is built next is a structure of its own. */
+    static Run pause() {
+        Run run = RUN.get();
+        if (run != null) RUN.remove();
+        return run;
+    }
+
+    static void resume(Run run) {
+        if (run != null) RUN.set(run);
     }
 
     /** Whether the run built more than a file takes. */

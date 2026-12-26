@@ -43,7 +43,8 @@ import org.slf4j.LoggerFactory;
  * It has the mod's lock meanwhile, so it ends a building at its next block when the server thread wants that lock ({@link LegacyModLocks#inSpareTime}),
  * and tries it again later, {@value #TRIES} times in all; and it ends one that has become too big for a file. Land no structure touched is used again ({@link PreviewGround}). Which ones stood on no ground is kept in the world
  * ({@link #NONE_FILE}): with the same mods and settings they do so again, and trying them at every start took half a minute of a processor core in a large pack.
- * Switch: {@code structures.files}.
+ * Switch: {@code structures.previews}, off by default: the job builds under the mod's lock, and a server tick that needs the mod waits until a building
+ * is done. Without {@code structures.files} it does nothing.
  */
 public final class StructurePreviews {
     private static final Logger LOG = LoggerFactory.getLogger("LegacyConnector/Structures");
@@ -77,7 +78,7 @@ public final class StructurePreviews {
 
     /** Called when the server has started. */
     public static void start(MinecraftServer server) {
-        if (!LegacyConfig.structureFiles() || LegacyStructureClasses.placeable().isEmpty()) return;
+        if (!LegacyConfig.structureFiles() || !LegacyConfig.structurePreviews() || LegacyStructureClasses.placeable().isEmpty()) return;
         Thread thread = new Thread(() -> work(server), "Legacy structure files");
         thread.setDaemon(true);
         thread.setPriority(Thread.MIN_PRIORITY);
