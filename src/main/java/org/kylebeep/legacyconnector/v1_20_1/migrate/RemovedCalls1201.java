@@ -6,7 +6,6 @@ import net.minecraft.world.item.Equipable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
-import net.minecraft.core.component.DataComponentPredicate;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.ClickEvent;
@@ -171,16 +170,7 @@ public final class RemovedCalls1201 {
 
     /** The cost an {@code ItemStack} stood for in a 1.20.1 trade: its item and count (at least one), with its components asked for. */
     public static ItemCost itemCost(ItemStack stack) {
-        DataComponentPredicate.Builder b = DataComponentPredicate.builder();
-        for (var e : stack.getComponentsPatch().entrySet()) {
-            if (e.getValue().isPresent()) addExact(b, e.getKey(), e.getValue().get());
-        }
-        return new ItemCost(stack.getItemHolder(), Math.max(1, stack.getCount()), b.build());
-    }
-
-    @SuppressWarnings("unchecked")
-    private static <T> void addExact(DataComponentPredicate.Builder b, net.minecraft.core.component.DataComponentType<T> type, Object value) {
-        b.expect(type, (T) value);
+        return org.kylebeep.legacyconnector.core.OldTradeCosts.tagHeld(stack);
     }
 
     /** The second cost of a 1.20.1 trade: none for an empty stack. */

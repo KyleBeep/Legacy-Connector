@@ -34,6 +34,7 @@ class Professions1710Test {
     @BeforeAll
     static void register() throws Exception {
         EnchantmentRules1710Test.bootstrap();
+        org.kylebeep.legacyconnector.core.data.TestComponents.bindTradeRule();
         ((MappedRegistry<?>) BuiltInRegistries.VILLAGER_PROFESSION).unfreeze();
         VillagerRegistry registry = VillagerRegistry.instance();
         registry.registerVillagerSkin(WIZARD, new ResourceLocation("magic", "textures/models/villager_wizard.png"));
