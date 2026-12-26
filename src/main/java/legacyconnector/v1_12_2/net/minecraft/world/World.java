@@ -984,7 +984,9 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
         BlockState read = internal ? mcc$stateInternal(modern(pos)) : mcc$state(modern(pos));
         if (pos.getY() == 0 && !shifted() && mcc$generatedBedrockLayer(pos, read)) read = net.minecraft.world.level.block.Blocks.BEDROCK.defaultBlockState();
         if (read.is(net.minecraft.world.level.block.Blocks.DEEPSLATE) && shifted()) read = net.minecraft.world.level.block.Blocks.STONE.defaultBlockState();
-        IBlockState state = StatesBridge1122.toLegacy(read);
+        IBlockState state = org.kylebeep.legacyconnector.v1_12_2.bridge.HandedState1122.any()
+                ? org.kylebeep.legacyconnector.v1_12_2.bridge.HandedState1122.at(acc(), modern(pos), read) : null;
+        if (state == null) state = StatesBridge1122.toLegacy(read);
         if (state == null) state = org.kylebeep.legacyconnector.v1_12_2.bridge.Vanilla1122.airState();
         return state;
     }
@@ -1522,8 +1524,17 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
         return !unloaded(p) && acc().canSeeSky(p);
     }
 
+    /** As {@link #canSeeSky}, but below the sea level water (any liquid) does not hide the sky. */
     public boolean canBlockSeeSky(BlockPos pos) {
-        return canSeeSky(pos);
+        if (acc() == null) return false;
+        if (pos.getY() >= getSeaLevel()) return canSeeSky(pos);
+        BlockPos top = new BlockPos(pos.getX(), getSeaLevel(), pos.getZ());
+        if (!canSeeSky(top)) return false;
+        for (BlockPos p = top.down(); p.getY() > pos.getY(); p = p.down()) {
+            IBlockState state = getBlockState(p);
+            if (state.getBlock().getLightOpacity(state, this, top) > 0 && !state.getMaterial().isLiquid()) return false;
+        }
+        return true;
     }
 
     public boolean containsAnyLiquid(AxisAlignedBB bb) {
@@ -1795,7 +1806,16 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
 
     /** 1.12's {@code getLight(pos)} is {@code getLightSubtracted(pos, 0)}: no night darkening (plants test it, #326); the neighbour form is darkened. */
     public int getLight(BlockPos pos) {
-        return level == null || acc() instanceof net.minecraft.server.level.WorldGenRegion ? 15 : level.getRawBrightness(modern(pos), 0);
+        if (acc() instanceof net.minecraft.server.level.WorldGenRegion) return mcc$unlit(modern(pos), null);
+        return level == null ? 15 : level.getRawBrightness(modern(pos), 0);
+    }
+
+    /** The light in a chunk being generated, all of it or one kind; what no chunk was answered (EmptyChunk) where none can be read. */
+    private int mcc$unlit(net.minecraft.core.BlockPos p, EnumSkyBlock kind) {
+        if (kind != null && kind != EnumSkyBlock.SKY) return acc().getBrightness(kind.mcc$modern(), p);
+        if (outsideRegion(p) && !shifted()) return p.getY() >= surface(p.getX(), p.getZ(), Heightmap.Types.MOTION_BLOCKING) ? 15 : 0;
+        if (org.kylebeep.legacyconnector.core.worldgen.RegionChunks.outOfReach(acc(), p.getX(), p.getZ())) return kind == null ? 0 : kind.defaultLightValue;
+        return kind == null ? org.kylebeep.legacyconnector.core.worldgen.UnlitLight.at(acc(), p) : org.kylebeep.legacyconnector.core.worldgen.UnlitLight.sky(acc(), p);
     }
 
     public int getLight(BlockPos pos, boolean checkNeighbors) {
@@ -1805,8 +1825,13 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
 
     /** The highest light of the block and (for slabs, stairs, farmland: blocks that use neighbour brightness) its neighbours. */
     public int getLightFromNeighbors(BlockPos pos) {
-        if (level == null || acc() instanceof net.minecraft.server.level.WorldGenRegion) return 15;
         var p = modern(pos);
+        if (acc() instanceof net.minecraft.server.level.WorldGenRegion) {
+            int best = mcc$unlit(p, null);
+            if (mcc$state(p).useShapeForLightOcclusion()) for (Direction d : Direction.values()) best = Math.max(best, mcc$unlit(p.relative(d), null));
+            return best;
+        }
+        if (level == null) return 15;
         int best = level.getMaxLocalRawBrightness(p);
         if (mcc$state(p).useShapeForLightOcclusion()) {
             for (Direction d : Direction.values()) best = Math.max(best, level.getMaxLocalRawBrightness(p.relative(d)));
@@ -1816,13 +1841,20 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
 
     public int getLightFor(EnumSkyBlock type, BlockPos pos) {
         // a kind added through EnumHelper.addSkyBlock is not stored: 1.12.2's chunks answered its default level
-        if (level == null || acc() instanceof net.minecraft.server.level.WorldGenRegion || !type.mcc$stored()) return type.defaultLightValue;
-        return level.getBrightness(type.mcc$modern(), modern(pos));
+        if (!type.mcc$stored()) return type.defaultLightValue;
+        if (acc() instanceof net.minecraft.server.level.WorldGenRegion) return mcc$unlit(modern(pos), type);
+        return level == null ? type.defaultLightValue : level.getBrightness(type.mcc$modern(), modern(pos));
     }
 
     public int getLightFromNeighborsFor(EnumSkyBlock type, BlockPos pos) {
-        if (level == null || acc() instanceof net.minecraft.server.level.WorldGenRegion || !type.mcc$stored()) return type.defaultLightValue;
+        if (!type.mcc$stored()) return type.defaultLightValue;
         var p = modern(pos);
+        if (acc() instanceof net.minecraft.server.level.WorldGenRegion) {
+            int best = mcc$unlit(p, type);
+            if (mcc$state(p).useShapeForLightOcclusion()) for (Direction d : Direction.values()) best = Math.max(best, mcc$unlit(p.relative(d), type));
+            return best;
+        }
+        if (level == null) return type.defaultLightValue;
         int best = level.getBrightness(type.mcc$modern(), p);
         if (mcc$state(p).useShapeForLightOcclusion()) {
             for (Direction d : Direction.values()) best = Math.max(best, level.getBrightness(type.mcc$modern(), p.relative(d)));
