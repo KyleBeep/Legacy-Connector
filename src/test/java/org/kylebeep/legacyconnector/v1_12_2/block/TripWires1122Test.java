@@ -77,6 +77,9 @@ class TripWires1122Test {
         assertTrue(yard.getBlockState(NEAR).getValue(BlockTripWire.ATTACHED));
         assertTrue(yard.done.contains("sound 0.7"));
 
+        // it made the far hook one of its own, and the original knows only the game's as the end of a line
+        assertSame(own, yard.getBlockState(LAST).getBlock());
+        yard.states.put(LAST, hook(EnumFacing.NORTH));
         yard.states.put(NEAR, Blocks.AIR.getDefaultState());
         own.updateTick(yard, FIRST, yard.getBlockState(FIRST), new Random(1));
         assertFalse(yard.getBlockState(FIRST).getValue(BlockTripWireHook.ATTACHED));
