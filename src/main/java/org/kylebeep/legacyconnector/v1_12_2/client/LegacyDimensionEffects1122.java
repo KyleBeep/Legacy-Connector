@@ -144,6 +144,18 @@ public final class LegacyDimensionEffects1122 extends DimensionSpecialEffects {
     }
 
     /**
+     * The brightness of a light level in the light map: from the provider's own table ({@code generateLightBrightnessTable}, which The Betweenlands also fills anew
+     * each tick by the player's height). The dimension type has only the brightness of level 0 of it.
+     */
+    public static float lightBrightness(int light, float current) {
+        WorldProvider p = provider();
+        float[] table = p == null ? null : p.getLightBrightnessTable();
+        // a table nobody filled is all dark
+        if (table == null || light < 0 || light >= table.length || !(table[table.length - 1] > 0.0F)) return current;
+        return Float.isFinite(table[light]) ? table[light] : current;
+    }
+
+    /**
      * How bright the light map takes the sky to be, from a provider that overrides {@code getSunBrightness} (The Betweenlands: nothing while its Rift is
      * closed). The old versions' {@code EntityRenderer.updateLightmap} asked the world for it, and Forge's world its provider.
      */
