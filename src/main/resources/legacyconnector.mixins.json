@@ -587,6 +587,7 @@
     "LevelChunkUnload1165Mixin",
     "LevelChunkUnchangedSaveMixin",
     "LevelBlockEntityJoinsMixin",
+    "LevelChunkBeforeBlockGoesMixin",
     "LevelChunkBlockEntityJoinsMixin",
     "LevelChunkPacketTagsMixin",
     "LevelChunkTickerAccess",

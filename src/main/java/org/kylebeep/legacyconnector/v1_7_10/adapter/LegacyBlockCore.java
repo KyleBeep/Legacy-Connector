@@ -1100,6 +1100,10 @@ public final class LegacyBlockCore {
     @HostOverride
     protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean moving) {
         if (ADDED_NOW.remove(pos.asLong() ^ ((long) System.identityHashCode(level) << 40))) return;
+        if (sameFamily(oldState) && SetAgain1710.placed(level, pos, state)) {
+            setAgainAdded(level, pos);
+            return;
+        }
         // a metadata change moving the state to another flattened block of the same legacy block is no new block (1.7.10's setBlockMetadata)
         if (!sameFamily(oldState)) {
             try {
@@ -1162,12 +1166,15 @@ public final class LegacyBlockCore {
 
     @HostOverride
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean moving) {
+        if (sameFamily(newState)) SetAgain1710.removed(level, pos, newState, () -> setAgainBroken(level, pos, state, newState));
         // another flattened block of the same legacy block: a metadata change; the tile entity stays (the host type accepts the whole family)
         if (newState.getBlock() != block && sameFamily(newState)) return;
         try {
-            // Chunk.func_150807_a asked it on the server just before the block went; its tile entity is still there now, as then
             if (!newState.is(block) && !(moving && movesTileEntity(state))) preDestroy(level, pos, state);
-            if (!newState.is(block) && !(moving && movesTileEntity(state))) legacy.breakBlock(world(level), pos.getX(), pos.getY(), pos.getZ(), legacy, meta(state));
+            if (!newState.is(block) && !(moving && movesTileEntity(state))) {
+                legacy.breakBlock(world(level), pos.getX(), pos.getY(), pos.getZ(), legacy, meta(state));
+                SetAgain1710.metadataAgain(level, pos, newState, legacy.getClass());
+            }
             if (!newState.is(block) && movesTileEntity(state)) notifyTileNeighbours(level, pos);
         } catch (RuntimeException | LinkageError e) {
             // a throwing breakBlock (ChromatiCraft's power tree aux, GeoStrata's RF crystal aux: their tile is gone or of another block) must still
@@ -1175,6 +1182,21 @@ public final class LegacyBlockCore {
             legacyFailure("breakBlock", e);
         }
         host.mcc$super$onRemove(state, level, pos, newState, moving);
+    }
+
+    /** The block is set again with another metadata ({@link SetAgain1710}): it breaks with the old one, then its tile entity says whether it goes. */
+    private void setAgainBroken(Level level, BlockPos pos, BlockState state, BlockState newState) {
+        preDestroy(level, pos, state);
+        try {
+            legacy.breakBlock(world(level), pos.getX(), pos.getY(), pos.getZ(), legacy, meta(state));
+        } catch (RuntimeException | LinkageError e) {
+            legacyFailure("breakBlock", e);
+        }
+        if (sameFamily(level.getBlockState(pos)) && level.getBlockEntity(pos) instanceof LegacyBlockEntity host) host.refreshForMeta(meta(state), meta(newState));
+    }
+
+    void setAgainAdded(Level level, BlockPos pos) {
+        legacy.onBlockAdded(world(level), pos.getX(), pos.getY(), pos.getZ());
     }
 
     /** A block of a generator's run that is undone: 1.7.10's {@code Chunk.func_150807_a} called {@code breakBlock} for every block that went. */
@@ -1188,8 +1210,34 @@ public final class LegacyBlockCore {
         });
     }
 
-    /** A failing {@code onBlockPreDestroy} must not keep {@code breakBlock} from running. */
+    /** The place whose block was told by {@link #beforeWrite} that it goes; {@code onRemove} follows right after the write. */
+    private static final ThreadLocal<BlockPos> TOLD = new ThreadLocal<>();
+
+    /**
+     * The chunk is about to write {@code next} over {@code state}. {@code Chunk.func_150807_a} called {@code onBlockPreDestroy} on the server at that moment:
+     * the block still stood there with its tile entity, and a block of several parts that looked whether it is complete found that it was.
+     */
+    public static void beforeWrite(Level level, BlockPos pos, BlockState state, BlockState next, boolean moving) {
+        if (level.isClientSide || state == next || !(state.getBlock() instanceof LegacyBlockAdapter host) || host.mcc$core() == null) return;
+        LegacyBlockCore core = host.mcc$core();
+        if (core.sameFamily(next) ? !SetAgain1710.due(level, pos, next) : moving && core.movesTileEntity(state)) return;
+        core.preDestroy(level, pos, state);
+        TOLD.set(pos.immutable());
+    }
+
+    /** The write changed nothing after all (the block put {@code next} there itself), so no {@code onRemove} follows. */
+    public static void notWritten() {
+        TOLD.remove();
+    }
+
+    /** Once per block that goes; from {@code onRemove} only when something other than a chunk's write removed it. */
     private void preDestroy(Level level, BlockPos pos, BlockState state) {
+        BlockPos told = TOLD.get();
+        if (told != null) {
+            TOLD.remove();
+            if (told.equals(pos)) return;
+        }
+        // a failing one must not keep breakBlock from running
         try {
             legacy.onBlockPreDestroy(world(level), pos.getX(), pos.getY(), pos.getZ(), meta(state));
         } catch (RuntimeException | LinkageError e) {

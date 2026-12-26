@@ -223,6 +223,7 @@ Columns: mixin class (package `org.kylebeep.legacyconnector.mixin`, `perf/` and 
 | ItemSupportsEnchantmentHookMixin | IItemExtension | Inject supportsEnchantment@RETURN req0 | c | none (vanilla method inject; hook for a coremod, require=0 by design) | listed: require=0 |
 | JigsawStructureLegacyVillageMixin | JigsawStructure | Inject findGenerationPoint@RETURN req0 / shadows: startPool | c | none found | listed: require=0 |
 | LevelBlockInterceptionB173Mixin | Level | Inject setBlock@HEAD req1(default) | d | none found | unchanged |
+| LevelChunkBeforeBlockGoesMixin | LevelChunk | WrapOperation setBlockState@INVOKE(LevelChunkSection.setBlockState) req1(default) | d | 1.7.10 mods' `onBlockPreDestroy` runs before the write; C2ME and ModernFix do not touch this call | new |
 | LevelChunkBlockFamilyMixin | LevelChunk | WrapOperation setBlockState@INVOKE(BlockState) req1(default) | d | C2ME MixinWorldChunk (LevelChunk <init>, isTicking, postProcessGeneration), ModernFix: none touch setBlockState's BlockState.is call | unchanged |
 | LevelRainHookMixin | Level | Inject getRainLevel@RETURN req0 | c | none (vanilla method inject; hook for a coremod, require=0 by design) | listed: require=0 |
 | LevelRainingAtHookMixin | Level | Inject isRainingAt@RETURN req0 | c | none (vanilla method inject; hook for a coremod, require=0 by design) | listed: require=0 |
