@@ -290,6 +290,7 @@
     "SynchedEntityDataBuilderMixin",
     "EntityEarlyDataMixin", "SynchedEntityDataGuardMixin",
     "SynchedEntityDataUnknownIdMixin",
+    "SynchedEntityDataNullDefaultMixin",
     "SynchedEntityDataItemsAccess",
     "HeightmapChunkAccess",
     "MappedRegistryIntrusiveHolderMixin",

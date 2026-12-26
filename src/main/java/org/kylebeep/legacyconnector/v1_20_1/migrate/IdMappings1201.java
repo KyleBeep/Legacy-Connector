@@ -20,7 +20,8 @@ import org.slf4j.LoggerFactory;
  * Posts the id mapping event of Forge 1.13.2 to 1.20.1 ({@link IdMappingEvent}) at the points its {@code GameData.fireRemapEvent} calls came from:
  * <ul>
  * <li>a world's level data was read ({@code injectSnapshot}): not frozen. The game keeps its own ids since 1.13 (chunks store names), so nothing is
- * remapped; Forge named every registry of the save with an empty list;</li>
+ * remapped; Forge named every registry of the save with an empty list. Up to 1.15.2 a client saved a new world's level data before its server read them
+ * back, so a new world posted it too ({@code OldServerStart1152});</li>
  * <li>a client took over a server's ids: not frozen, with the ids that changed;</li>
  * <li>a client goes back to its own ids after another's server, or its own server stopped ({@code revertToFrozen}): frozen, no registries. A dedicated
  * server's stop posts nothing.</li>
@@ -35,7 +36,11 @@ public final class IdMappings1201 {
 
     /** A world's level data was read, after its missing entries were asked for. */
     public static void onLevelRead() {
-        if (!Forge1201Runtime.active()) return;
+        if (Forge1201Runtime.active()) postRead();
+    }
+
+    /** The post of a world whose level data was read. */
+    public static void postRead() {
         Map<ResourceLocation, Map<ResourceLocation, IdMappingEvent.IdRemapping>> none = new HashMap<>();
         for (ResourceLocation registry : BuiltInRegistries.REGISTRY.keySet()) none.put(registry, Map.of());
         post(none, false);
