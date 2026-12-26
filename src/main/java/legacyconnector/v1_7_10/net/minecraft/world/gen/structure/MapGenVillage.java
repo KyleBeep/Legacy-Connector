@@ -59,8 +59,7 @@ public class MapGenVillage extends MapGenStructure {
     /** One village per 32 by 32 chunks, where the biomes allow it (1.7.10's own rule; mods' generators override it). */
     @Override
     protected boolean canSpawnStructureAtCoords(int x, int z) {
-        var provider = this.worldObj == null ? null : legacyconnector.v1_7_10.net.minecraft.world.World.mcc$get$provider(this.worldObj);
-        if (provider == null || provider.dimensionId == 0) return false; // the overworld has the modern game's villages
+        if (this.worldObj == null || mcc$gamesOwn(MapGenVillage.class, 0)) return false; // the overworld has the modern game's villages
         int cx = x, cz = z;
         if (x < 0) x -= this.field_82665_g - 1;
         if (z < 0) z -= this.field_82665_g - 1;

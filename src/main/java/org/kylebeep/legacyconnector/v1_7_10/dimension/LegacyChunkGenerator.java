@@ -544,12 +544,13 @@ public class LegacyChunkGenerator extends ChunkGenerator
         });
     }
 
-    /** Whether a provider lays its structures out again for a chunk read from disk: a mod's own, and the old overworld and Nether generators (and what extends them). */
+    /** Whether a provider lays its structures out again for a chunk read from disk: a mod's own, and the old overworld, Nether and superflat generators (and what extends them). */
     static boolean rebuildsStructures(Class<?> provider) {
         try {
             Class<?> declaring = Declared.publicMethod(provider, "recreateStructures", int.class, int.class).getDeclaringClass();
             return declaring == legacyconnector.v1_7_10.net.minecraft.world.gen.ChunkProviderGenerate.class
                     || declaring == legacyconnector.v1_7_10.net.minecraft.world.gen.ChunkProviderHell.class
+                    || declaring == legacyconnector.v1_7_10.net.minecraft.world.gen.ChunkProviderFlat.class
                     || !declaring.getName().startsWith("legacyconnector.") && !declaring.getName().startsWith("org.kylebeep.");
         } catch (ReflectiveOperationException | LinkageError ignored) {
             return false; // no such method: nothing to call
