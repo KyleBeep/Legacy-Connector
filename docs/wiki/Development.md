@@ -632,8 +632,8 @@ an instance that is not the live one, and whose classes are on it. The dump itse
 
 ### Release pre-flight and startup smoke suites
 
-`tools/dev/release-preflight.sh [--quick] [--no-gate] [--suites "a b"]` runs the gate, then the `smoke-*` suites, then every regression suite
-whose jars are on this machine, and prints one PASS/FAIL table (also `build/devtools/release-preflight.txt`); the exit code is non-zero when the gate or a suite failed.
+`tools/dev/release-preflight.sh [--quick] [--no-gate] [--suites "a b"]` runs the gate, the check against [older NeoForge builds](#older-neoforge-builds), then the `smoke-*` suites, then every regression suite
+whose jars are on this machine, and prints one PASS/FAIL table (also `build/devtools/release-preflight.txt`); the exit code is non-zero when the gate, the older builds or a suite failed.
 A suite with a missing jar is listed as MISSING-JARS (`verify.sh --list <suite>` shows which), not silently skipped. `--quick` is gate plus smoke suites only.
 A stable release needs a passing pre-flight (0.5.7 went out without one and shipped two startup regressions).
 
@@ -1434,6 +1434,32 @@ translated ones alone with it, then all together; with `--native` alone the seco
 - What a handler does is not tested, and neither are the classes of mixins that a plugin adds by itself.
 
 Test: `python tools/dev/test_mixin_apply.py`.
+
+## Older NeoForge builds
+
+The layer is compiled against `neo_version`, and its declared range starts at the first 21.1 build. NeoForge added, moved and changed members within 21.1, so a jar
+that starts on the newest build can stop on an older one: a mixin finds no target, a class is not there. Every other test here runs with `neo_version`.
+
+```sh
+python tools/dev/check_older_host.py                 # neo_versions_checked of gradle.properties
+python tools/dev/check_older_host.py 21.1.228        # another build
+```
+
+For each version Gradle makes that build's game classes and class path (`hostPlatform`, in `build/older-host/<version>/gradle`; the build is downloaded once),
+with the Mixin, MixinExtras and FML that belong to it. The layer as compiled now is held against them, and what differs from `neo_version` is reported:
+
+- `FAIL`: a class the layer's mixins no longer apply to. The game stops there.
+- `LOST`: a handler of the layer that is called less often: an injection that quietly found nothing.
+- `LINK`: a member or class the layer's code uses and the older build does not have (link audit, above).
+- `UNCALLED`: a method of the layer that overrides one the older build does not have, so nothing calls it there.
+- `NAMED`: a member or class the older build does not have, named in a table or in a string.
+
+When the code provides for a difference (it asks `core/HostHas` first, or a second handler hooks the older call), add a line with the reason to
+`tools/dev/older-host-known.tsv`. A `LINK` line covers one place, not the member everywhere. `EITHER` names two handlers of which every build calls exactly one.
+A `FAIL` cannot be listed. A line that fits no version is printed as a note, so it can go.
+
+The check does not start the game: a member that is there and behaves differently is not found, and neither is what only a running game shows.
+It is part of the release pre-flight and runs weekly (`.github/workflows/older-host.yml`). Test: `python tools/dev/test_check_older_host.py`.
 
 ## Resource check (rendering smoke test without the game)
 
