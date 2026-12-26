@@ -755,12 +755,9 @@ public abstract class EntityPlayer extends EntityLivingBase implements legacycon
         org.kylebeep.legacyconnector.v1_7_10.gui.VanillaWindows1710.enchantingTable(this, x, y, z, name);
     }
 
-    /** Shows the beacon window of a vanilla beacon. */
+    /** Shows the beacon window of a beacon, the game's or a mod's own tile entity. */
     public void func_146104_a(legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntityBeacon beacon) {
-        if (mcc$player() instanceof net.minecraft.server.level.ServerPlayer sp && beacon != null
-                && beacon.mcc$host instanceof net.minecraft.world.level.block.entity.BeaconBlockEntity modern) {
-            sp.openMenu(modern);
-        }
+        org.kylebeep.legacyconnector.v1_7_10.gui.VanillaWindows1710.beacon(this, beacon);
     }
 
     public void closeScreen() {
