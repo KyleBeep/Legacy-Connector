@@ -409,15 +409,87 @@ public class Biome extends IForgeRegistryEntry.Impl<Biome> {
             mcc$syncArray();
             id = MCC_IDS.get(biome);
             if (id != null) return id;
+            if (MCC_NAMED_ONLY.contains(biome)) return -1;
             int free = -1;
             for (int i = 0; i < 256 && free < 0; i++) if (MCC_CLAIMED[i] == biome && MCC_BY_ID[i] == null) free = i;
-            for (int i = 40; i < 256 && free < 0; i++) if (MCC_BY_ID[i] == null && MCC_CLAIMED[i] == null) free = i;
+            for (int i = 40; i < 256 && free < 0; i++) if (MCC_BY_ID[i] == null && MCC_CLAIMED[i] == null && !MCC_TAKEN.get(i)) free = i;
             for (int i = 40; i < 256 && free < 0; i++) if (MCC_BY_ID[i] == null) free = i;
-            if (free < 0) return REGISTRY.getIDForObject(biome);
+            if (free < 0) return org.kylebeep.legacyconnector.v1_12_2.bridge.Registries1122.BIOMES.mcc$place(biome);
             MCC_BY_ID[free] = biome;
             MCC_IDS.put(biome, free);
+            MCC_TAKEN.set(free);
             return free;
         }
+    }
+
+    /** Biomes a mod wrote into the registry's names alone (a biome that stands for another in the world): 1.12 had no number for them. */
+    private static final java.util.Set<Biome> MCC_NAMED_ONLY = java.util.Collections.newSetFromMap(new java.util.WeakHashMap<>());
+    /** Forge's bits of the numbers in use: mods free a number by clearing its bit. */
+    private static final java.util.BitSet MCC_TAKEN = new java.util.BitSet(256);
+
+    /** The biome comes into the registry without a number (the registry's {@code names} table was written). */
+    public static void mcc$nameOnly(Biome biome) {
+        synchronized (MCC_BY_ID) {
+            if (!MCC_IDS.containsKey(biome)) MCC_NAMED_ONLY.add(biome);
+        }
+    }
+
+    /** A mod gives the biome this number (the registry's {@code ids} table was written): whoever had it has none from now on, as in 1.12. */
+    public static void mcc$setId(int id, Biome biome) {
+        if (id < 0 || id >= 256) {
+            org.slf4j.LoggerFactory.getLogger("LegacyConnector/Biomes").warn("The biome {} was given the number {}: 1.12 keeps 0 to 255", biome.getRegistryName(), id);
+            return;
+        }
+        synchronized (MCC_BY_ID) {
+            mcc$vanillaIds();
+            Biome before = MCC_BY_ID[id];
+            if (before != null && before != biome) {
+                MCC_IDS.remove(before);
+                MCC_NAMED_ONLY.add(before);
+            }
+            Integer had = MCC_IDS.get(biome);
+            if (had != null && had != id) MCC_BY_ID[had] = null;
+            MCC_NAMED_ONLY.remove(biome);
+            MCC_CLAIMED[id] = null;
+            MCC_BY_ID[id] = biome;
+            MCC_IDS.put(biome, id);
+            MCC_TAKEN.set(id);
+        }
+    }
+
+    /** The number is nobody's any more. Its bit in {@link #mcc$takenIds} stays, as in 1.12: a mod clears that itself. */
+    public static void mcc$dropId(int id) {
+        if (id < 0 || id >= 256) return;
+        synchronized (MCC_BY_ID) {
+            Biome biome = MCC_BY_ID[id];
+            if (biome == null) return;
+            MCC_BY_ID[id] = null;
+            MCC_IDS.remove(biome);
+            if (MCC_CLAIMED[id] == biome) MCC_CLAIMED[id] = null;
+            MCC_NAMED_ONLY.add(biome);
+        }
+    }
+
+    /** The number the biome has now, null for none; gives none. */
+    public static Integer mcc$knownId(Biome biome) {
+        return MCC_IDS.get(biome);
+    }
+
+    /** The biomes by number: every registered one has its number by then, unless it came in by name alone. */
+    public static com.google.common.collect.BiMap<Integer, Biome> mcc$idTable() {
+        synchronized (MCC_BY_ID) {
+            mcc$vanillaIds();
+            for (Biome r : REGISTRY) getIdForBiome(r);
+            com.google.common.collect.BiMap<Integer, Biome> out = com.google.common.collect.HashBiMap.create();
+            for (int i = 0; i < 256; i++) if (MCC_BY_ID[i] != null) out.forcePut(i, MCC_BY_ID[i]);
+            return out;
+        }
+    }
+
+    /** The bits of the numbers in use, themselves: a mod reads and writes them. */
+    public static java.util.BitSet mcc$takenIds() {
+        mcc$idTable();
+        return MCC_TAKEN;
     }
 
     public static Biome getBiomeForId(int id) {
@@ -487,6 +559,7 @@ public class Biome extends IForgeRegistryEntry.Impl<Biome> {
                     int id = Integer.parseInt(p[1]);
                     MCC_BY_ID[id] = b;
                     MCC_IDS.put(b, id);
+                    MCC_TAKEN.set(id);
                 }
             } catch (ReflectiveOperationException | RuntimeException | LinkageError ex) {
                 // a constant that cannot be made yet keeps no id
