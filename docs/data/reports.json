@@ -80,13 +80,13 @@
    "mod": "Traincraft - Community Edition",
    "reported_as": "Traincraft-4.4.1_CE_7.1",
    "mc": "1.7.10",
-   "status": "partial",
+   "status": "works",
    "basis": "label",
    "details": "-Loads 3D models of Train [for now checked only 1 steam train], trainstock, and rails [although rails should be present in a lighter color and not dark like that] -Placing rails works [even the curved ones] -Placing Locomotives and trainstock works -Connecting trainstock works [as seen by chat], but i couldn't test if they really connected [aka. if they drive together in-line] -Trains and trainst…",
    "lc": "",
    "neoforge": "21.1.265",
    "link": "https://www.curseforge.com/minecraft/mc-mods/traincraft/files/5083289",
-   "date": "2026-12-11",
+   "date": "2026-12-25",
    "open": true,
    "awaiting_retest": true
   },
@@ -1207,7 +1207,8 @@
    "neoforge": "21.1.265",
    "link": "https://www.curseforge.com/minecraft/mc-mods/angry-pixel-the-betweenlands-mod/files/all?page=1&pageSize=20&showAlphaFiles=show",
    "date": "2026-12-12",
-   "open": true
+   "open": true,
+   "awaiting_retest": true
   },
   {
    "issue": 317,
@@ -2975,15 +2976,14 @@
    "mod": "Malisis' Doors",
    "reported_as": "MalisisDoors 1.13.2 (1.7.10)",
    "mc": "1.7.10",
-   "status": "partial",
+   "status": "works",
    "basis": "label",
    "details": "it fails in preinit",
    "lc": "",
    "neoforge": "21.1.268",
    "link": "https://www.curseforge.com/minecraft/mc-mods/malisisdoors/files/2284380/",
-   "date": "2026-12-20",
-   "open": true,
-   "awaiting_retest": true
+   "date": "2026-12-25",
+   "open": false
   },
   {
    "issue": 668,
@@ -3204,15 +3204,15 @@
    "mod": "MrCrayfish's Skateboarding",
    "reported_as": "MrCrayfish's Skateboarding Mod (1.9.4)",
    "mc": "1.9.4",
-   "status": "crashes",
+   "status": "partial",
    "basis": "label",
    "details": "crashes when loading a world the mod uses RenderPlayerAPI",
    "lc": "",
    "neoforge": "21.1.268",
    "link": "https://www.planetminecraft.com/mod/181710-mrcrayfishs-skateboarding-mod-in-development/\n\nhere is the mod and its required dependency\n[Render-Player-API-Core-1.9.4.zip](https://github.com/user-attachments/files/36659289/Render-Player-API-Core-1.9.4.zip)\n[Skateboarding-Mod-1.9.4.zip](https://github.com/user-attachments/files/36659290/Skateboarding-Mod-1.9.4.zip)",
-   "date": "2026-12-23",
+   "date": "2026-12-25",
    "open": true,
-   "crash": "gameplay"
+   "awaiting_retest": true
   },
   {
    "issue": 705,
@@ -3449,45 +3449,42 @@
    "mod": "Crayfish",
    "reported_as": "Crayfish Mod 2.6 (1.1)",
    "mc": "1.1",
-   "status": "partial",
+   "status": "works",
    "basis": "label",
    "details": "not all items seem to register as the crayfish claws are missing and the cray fish mobs drop barrier blacks and recipies for crafting are missing and they don't seem to spawn in a world normaly you have to do it with summon command <img width=\"1920\" height=\"1080\" alt=\"2026-12-23_08 30 28\" src=\"https://github.com/user-attachments/assets/ad80090d-054f-4c3e-8230-f988d89ba25a\" /> <img width=\"1920\" he…",
    "lc": "",
    "neoforge": "21.1.268",
    "link": "https://www.planetminecraft.com/mod/181-crayfish-mod-v10/\n\n[crayfishmodv26.zip](https://github.com/user-attachments/files/36751132/crayfishmodv26.zip)",
-   "date": "2026-12-23",
-   "open": true,
-   "awaiting_retest": true
+   "date": "2026-12-25",
+   "open": false
   },
   {
    "issue": 726,
    "mod": "SoniCraft Demons X-Tras",
    "reported_as": "SoniCraft Demons X-Tras 0.5.0-beta1 (1.20.1)",
    "mc": "1.20.1",
-   "status": "crashes",
+   "status": "works",
    "basis": "label",
    "details": "The mod will not let the client or server even boot to main menu",
    "lc": "",
    "neoforge": "21.1.268",
    "link": "https://modrinth.com/mod/sonicraft-demons-x-tras/",
-   "date": "2026-12-23",
-   "open": true,
-   "crash": "gameplay"
+   "date": "2026-12-25",
+   "open": false
   },
   {
    "issue": 728,
    "mod": "Biomancy alpha.0",
    "reported_as": "Biomancy 2.9.0.1-alpha.0 (1.20.1)",
    "mc": "1.20.1",
-   "status": "partial",
+   "status": "works",
    "basis": "label",
    "details": "When open the Bio-Forge block clash the game. Other machine block seems to work without problem.",
    "lc": "",
    "neoforge": "21.1.268",
    "link": "https://modrinth.com/mod/biomancy/version/2.9.0.1-alpha.0",
-   "date": "2026-12-23",
-   "open": true,
-   "awaiting_retest": true
+   "date": "2026-12-25",
+   "open": false
   },
   {
    "issue": 730,
@@ -3508,15 +3505,14 @@
    "mod": "The Betweenlands",
    "reported_as": "TheBetweenlands 3.9.6 legacy 0.6.1",
    "mc": "1.12.2",
-   "status": "crashes",
+   "status": "partial",
    "basis": "label",
    "details": "Works well unless use the item \"thebetweenlands:volarkite\", once used the game immediately crashed. Nothing happens if the item is merely crafted or held in hand. (single player and server) Also I want to add that there are compat issues that does not have a log or crash report to formally inform you: 1. the looting recipes from the Cragrock tower (a structure in game) is missing, items should be…",
    "lc": "",
    "neoforge": "21.1.268",
    "link": "https://www.curseforge.com/minecraft/mc-mods/angry-pixel-the-betweenlands-mod",
-   "date": "2026-12-23",
+   "date": "2026-12-25",
    "open": true,
-   "crash": "gameplay",
    "awaiting_retest": true
   },
   {
@@ -3545,22 +3541,23 @@
    "neoforge": "21.1.268",
    "link": "https://www.curseforge.com/minecraft/mc-mods/lethality-a-terramity-addon",
    "date": "2026-12-24",
-   "open": true
+   "open": true,
+   "awaiting_retest": true
   },
   {
    "issue": 737,
    "mod": "IndustrialCraft 2 Classic",
    "reported_as": "IC2Classic 1.19.2-2.1.3.5 (1.19.2)",
    "mc": "1.19.2",
-   "status": "crashes",
+   "status": "partial",
    "basis": "label",
    "details": "Crash during loading It was originally a full modpack, but this crash still occurs even after disabling most of the mods.",
    "lc": "",
    "neoforge": "21.1.268",
    "link": "https://www.curseforge.com/minecraft/mc-mods/ic2-classic/files/9532480",
-   "date": "2026-12-24",
+   "date": "2026-12-25",
    "open": true,
-   "crash": "startup"
+   "awaiting_retest": true
   },
   {
    "issue": 739,
@@ -3589,7 +3586,8 @@
    "neoforge": "21.1.268",
    "link": "https://www.curseforge.com/minecraft/mc-mods/lucraft-core",
    "date": "2026-12-24",
-   "open": true
+   "open": true,
+   "awaiting_retest": true
   },
   {
    "issue": 741,
@@ -3617,7 +3615,8 @@
    "neoforge": "21.1.265",
    "link": "https://github.com/HbmMods/Hbm-s-Nuclear-Tech-GIT/releases",
    "date": "2026-12-24",
-   "open": true
+   "open": true,
+   "awaiting_retest": true
   },
   {
    "issue": 746,
@@ -3631,7 +3630,8 @@
    "neoforge": "21.1.265",
    "link": "https://www.curseforge.com/minecraft/mc-mods/metallurgy-4-reforged/files/5279337",
    "date": "2026-12-24",
-   "open": true
+   "open": true,
+   "awaiting_retest": true
   },
   {
    "issue": 747,
@@ -3674,6 +3674,50 @@
    "neoforge": "21.1.268",
    "link": "",
    "date": "2026-12-25",
+   "open": true,
+   "awaiting_retest": true
+  },
+  {
+   "issue": 762,
+   "mod": "M&M's",
+   "reported_as": "M&M's Mod 1.2 (1.7.10)",
+   "mc": "1.7.10",
+   "status": "works",
+   "basis": "label",
+   "details": "works fine <img width=\"1920\" height=\"1080\" alt=\"2026-12-25_19 30 38\" src=\"https://github.com/user-attachments/assets/08e9893c-3a6e-47e9-8a14-36f07a8fa7cf\" />",
+   "lc": "",
+   "neoforge": "21.1.268",
+   "link": "https://www.planetminecraft.com/mod/mms-mod-vikkehd-146/\n\n[MM-Mod-1.2.zip](https://github.com/user-attachments/files/36849521/MM-Mod-1.2.zip)",
+   "date": "2026-12-25",
+   "open": false
+  },
+  {
+   "issue": 763,
+   "mod": "Decoratives",
+   "reported_as": "Decoratives Mod 1.5 (1.3.2)",
+   "mc": "1.3.2",
+   "status": "partial",
+   "basis": "label",
+   "details": "blocks don't render correctly, can't put carpet on stairs,the carpet item has no lang and does not render correctly in inventory, recipes do work though 1.3.2 <img width=\"1920\" height=\"1080\" alt=\"2026-12-25_20 23 33\" src=\"https://github.com/user-attachments/assets/52eb4770-f47b-458d-9da8-11878d20d6fc\" /> 1.21.1 legacy connector <img width=\"1920\" height=\"1080\" alt=\"2026-12-25_20 24 31\" src=\"https:…",
+   "lc": "",
+   "neoforge": "21.1.268",
+   "link": "https://www.minecraftforum.net/forums/mapping-and-modding-java-edition/minecraft-mods/1276546-1-3-2-decoratives-mod-true-aesthetics\n\n[Decoratives-Mod-1.3.2.zip](https://github.com/user-attachments/files/36850478/Decoratives-Mod-1.3.2.zip)",
+   "date": "2026-12-25",
+   "open": true,
+   "awaiting_retest": true
+  },
+  {
+   "issue": 764,
+   "mod": "Xplosives",
+   "reported_as": "Xplosives 1.2.0 (1.18.2)",
+   "mc": "1.18.2",
+   "status": "partial",
+   "basis": "label",
+   "details": "All TNT blocks immediately destroy the world, that is to say it causes an instant connection error and boots you back to the server selector, even if playing on single player. Attempting to reload the world throws you through an infinite softlock. All other functions are broken to an extent. Throwing a grenade causes the game to momentarily freeze before a largely invisible explosion (the grenade…",
+   "lc": "",
+   "neoforge": "21.1.268",
+   "link": "https://www.curseforge.com/minecraft/mc-mods/xplosives-mod/files/3921524",
+   "date": "2026-12-26",
    "open": true
   }
  ]
