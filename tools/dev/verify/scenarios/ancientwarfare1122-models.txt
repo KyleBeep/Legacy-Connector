@@ -1,6 +1,7 @@
 # Ancient Warfare 2 blocks that draw with a model of their own (the state mapper names no blockstate file: the mod puts its own baked model or a tile
 # renderer there). Each is placed in a row and held, so the pictures show whether they are drawn.
 #   SEARCH_EXTRA=<test jars> tools/dev/verify-client.sh ancientwarfare1122-models
+mods: 1.12.2 CodeChickenLib
 mods: 1.12.2 ancientwarfare-1.12.2-2.10
 world: minecraft:flat
 failures: all
@@ -58,3 +59,4 @@ cmd /item replace entity @s hotbar.7 with ancientwarfarestructure:stone_coffin
 cmd /item replace entity @s hotbar.8 with ancientwarfarestructure:statue
 wait 20
 shot aw-models-hotbar-1
+logabsent Legacy mod ancientwarfare[a-z]* .* failed during

@@ -3,6 +3,7 @@
 # fork on Modrinth (the same templates and the same reader); no vanilla block may be missing a property, and a built inn must have those blocks, with its
 # fences and panes joined to their neighbours.
 #   SEARCH_EXTRA=<test jars> tools/dev/verify-client.sh ancientwarfare1122-blocks
+mods: 1.12.2 CodeChickenLib
 mods: 1.12.2 ancientwarfare-1.12.2-2.10
 world: minecraft:flat
 failures: all
@@ -26,3 +27,4 @@ cmd /tp @s 8 104 8 180 5
 wait 60
 shot ancientwarfare1122-inn-front
 logabsent Unable to find blockstate while parsing structure template.*Block "minecraft:(?!air"|flower_pot" doesn't have "custom")
+logabsent Legacy mod ancientwarfare[a-z]* .* failed during

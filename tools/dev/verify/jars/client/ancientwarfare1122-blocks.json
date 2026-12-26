@@ -1,5 +1,6 @@
 {"suite": "ancientwarfare1122-blocks",
  "jars": [
+  {"line": ["1.12.2", "CodeChickenLib"], "file": "CodeChickenLib-1.12.2-3.2.3.358-universal.jar", "project": "2gq0ALnz", "version": "QO8CBeNu", "size": 704330, "sha1": "b6a7e3b889c354216059a3bfad298e30a1e46a2d", "sha512": "7d80d3cd39cb16c0dd16b88a66b809ab60ee468a25ec427ef2f7a8bde1f170a71ddf99b82d44bebeacc6bfa5e76450b18c476e8067fb1f9de35f743b920622ac", "url": "https://cdn.modrinth.com/data/2gq0ALnz/versions/QO8CBeNu/CodeChickenLib-1.12.2-3.2.3.358-universal.jar"},
   {"line": ["1.12.2", "ancientwarfare-1.12.2-2.10"], "file": "ancientwarfare-1.12.2-2.10.2.jar", "project": "tFIa0jI6", "version": "WOvTRV3A", "size": 74851951, "sha1": "33fffb6a48771d047b41b9e9e2e661cda14cdaca", "sha512": "1db8878987a0cbcf6ad853fb4e4a0764bd25c635e34193b55916044ea450283e879bdaa17806c05d7a66831661cf1b1d3d29af1cb48542738a7a6ff3328713c8", "url": "https://cdn.modrinth.com/data/tFIa0jI6/versions/WOvTRV3A/ancientwarfare-1.12.2-2.10.2.jar"}
  ],
  "missing": []}
