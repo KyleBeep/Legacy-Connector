@@ -77,6 +77,16 @@ class LinksTest(unittest.TestCase):
         self.assertEqual([], oh.compare_links({}, row, known(("LINK", "net/neoforged/neoforge/New", "layer/P", "why")), using.get))
 
 
+class OverridesTest(unittest.TestCase):
+    def test_an_override_nothing_calls_on_the_older_build_is_reported(self):
+        now = {"net/minecraft/Menu": [None, [], {("open", "()V"), ("data", "()V")}]}
+        old = {"net/minecraft/Menu": [None, [], {("open", "()V")}]}
+        layer = {"layer/Base": [None, ["net/minecraft/Menu"], {("open", "()V")}], "layer/Table": ["layer/Base", [], {("data", "()V"), ("data", "(I)V")}]}
+        self.assertEqual(["UNCALLED\tnet/minecraft/Menu.data()V\tlayer/Table.data"], oh.compare_overrides(layer, now, old, known()))
+        self.assertEqual([], oh.compare_overrides(layer, now, old, known(("UNCALLED", "net/minecraft/Menu.data()V", "layer/Table.data", "why"))))
+        self.assertEqual([], oh.compare_overrides(layer, now, now, known()))
+
+
 class NamesTest(unittest.TestCase):
     def test_reads_names_of_a_class_file(self):
         name, parent, interfaces, members = oh.parse_class(class_file("net/minecraft/A", "net/minecraft/B", [("run", "()V")], long_constant=True))

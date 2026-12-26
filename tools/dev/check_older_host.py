@@ -8,6 +8,7 @@
     FAIL    a class the layer's mixins no longer apply to (the game stops there)
     LOST    a handler of the layer that is called less often: an injection that quietly found nothing
     LINK    a member or class the layer's code uses and the older build does not have
+    UNCALLED  a method of the layer that overrides one the older build does not have: nothing calls it there
     NAMED   a class or member the older build does not have, named in a table, a mixin or a string
   Differences the code provides for are listed with their reason in tools/dev/older-host-known.tsv. Exit code 1 when something else is reported.
   --platform names a ready class path list for a version (one jar per line) instead of Gradle's; --no-build takes build/link-audit-platform.txt as it is.
@@ -37,8 +38,8 @@ class Known:
             line = line.rstrip("\r\n")
             if not line or line.startswith("#"): continue
             cells = line.split("\t")
-            if len(cells) != 4 or cells[0] not in ("EITHER", "LOST", "LINK", "NAMED") or not cells[3].strip():
-                raise ValueError("older-host-known.tsv:%d: expected EITHER|LOST|LINK|NAMED, what, where, why, separated by tabs" % number)
+            if len(cells) != 4 or cells[0] not in ("EITHER", "LOST", "LINK", "UNCALLED", "NAMED") or not cells[3].strip():
+                raise ValueError("older-host-known.tsv:%d: expected EITHER|LOST|LINK|UNCALLED|NAMED, what, where, why, separated by tabs" % number)
             self.rows[tuple(cells[:3])] = cells[3]
 
     def has(self, check, what, where):
@@ -144,11 +145,11 @@ def users(jar):
     return {c: sorted(by) for c, by in out.items()}
 
 
-def classes(jar):
+def classes(jar, start="net/"):
     out = {}
     with zipfile.ZipFile(jar) as z:
         for e in z.namelist():
-            if e.endswith(".class") and not e.endswith("-info.class") and e.startswith("net/"): name, *rest = parse_class(z.read(e)); out[name] = rest
+            if e.endswith(".class") and not e.endswith("-info.class") and e.startswith(start): name, *rest = parse_class(z.read(e)); out[name] = rest
     return out
 
 
@@ -164,6 +165,25 @@ def gone(now, old):
         for name, desc in members:
             if "$" not in name and name != "<clinit>" and not has(c, (name, desc)): lost.setdefault((c, name), []).append(desc)
     return lost_classes, lost
+
+
+def compare_overrides(layer, now, old, known):
+    """layer, now, old: {class: [superclass, interfaces, members]}. A call to such a method from the layer itself is the link check's."""
+    _, lost = gone(now, old)
+    out = set()
+    for c, (parent, interfaces, members) in layer.items():
+        todo, seen = [parent, *interfaces], set()
+        while todo:
+            above = todo.pop()
+            if above in seen: continue
+            seen.add(above)
+            for name, desc in members:
+                if desc in lost.get((above, name), ()):
+                    what, where = "%s.%s%s" % (above, name, desc), "%s.%s" % (c, name)
+                    if not known.has("UNCALLED", what, where): out.add("UNCALLED\t%s\t%s" % (what, where))
+            up = layer.get(above) or now.get(above)
+            if up: todo += [up[0], *up[1]]
+    return sorted(out)
 
 
 def named(text, path, lost_classes, lost, old):
@@ -271,7 +291,7 @@ def main():
     layer = layer_jar(folders + [os.path.join(ROOT, "build", "resources", "main")], os.path.join(out, "layer"))
     print("== %s (neo_version)" % settings["neo_version"], flush=True)
     now_mixins, now_links, now_classes = mixins(current, os.path.join(out, "now", "mixins")), audit(current, layer, os.path.join(out, "now", "links")), classes(game_jar(current))
-    using = users(os.path.join(layer, "layer.jar"))
+    using, layer_classes = users(os.path.join(layer, "layer.jar")), classes(os.path.join(layer, "layer.jar"), "")
     failed = {settings["neo_version"]: ["FAIL\t%s\t%s" % (c, " | ".join(causes)) for c, causes in sorted(now_mixins[1].items())] + check_either(now_mixins, known.either())}
 
     for version in versions:
@@ -282,7 +302,8 @@ def main():
         platform = folders + [e for e in lines(ready.get(version, os.path.join(work, "gradle", "host-platform.txt"))) if not os.path.isdir(e)]
         found = compare_mixins(now_mixins, mixins(platform, os.path.join(work, "mixins")), known)
         found += compare_links(now_links, audit(platform, layer, os.path.join(work, "links")), known, using.get)
-        failed[version] = found + compare_names(now_classes, classes(game_jar(platform)), known)
+        old_classes = classes(game_jar(platform))
+        failed[version] = found + compare_overrides(layer_classes, now_classes, old_classes, known) + compare_names(now_classes, old_classes, known)
 
     print()
     for version, found in failed.items():

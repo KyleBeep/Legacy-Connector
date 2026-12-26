@@ -1440,6 +1440,7 @@ with the Mixin, MixinExtras and FML that belong to it. The layer as compiled now
 - `FAIL`: a class the layer's mixins no longer apply to. The game stops there.
 - `LOST`: a handler of the layer that is called less often: an injection that quietly found nothing.
 - `LINK`: a member or class the layer's code uses and the older build does not have (link audit, above).
+- `UNCALLED`: a method of the layer that overrides one the older build does not have, so nothing calls it there.
 - `NAMED`: a member or class the older build does not have, named in a table or in a string.
 
 When the code provides for a difference (it asks `core/HostHas` first, or a second handler hooks the older call), add a line with the reason to
