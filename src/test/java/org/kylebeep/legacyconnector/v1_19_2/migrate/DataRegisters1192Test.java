@@ -65,9 +65,9 @@ class DataRegisters1192Test {
         DeferredRegister<PlacedFeature> register = DeferredRegister.create(Registries.PLACED_FEATURE, "dr1192test");
         PlacedFeature feature = new PlacedFeature(Holder.direct(new ConfiguredFeature<>(Feature.NO_OP, NoneFeatureConfiguration.INSTANCE)), List.of());
         var holder = DataRegisters1192.register(register, "walked", () -> feature);
-        assertEquals(List.of(holder), List.copyOf(register.getEntries()));
+        assertEquals(List.of(holder), List.copyOf(DataRegisters1192.entries(register)));
         DataRegisters1192.flush();
-        assertEquals(List.of(holder), List.copyOf(register.getEntries()), "still there once made");
+        assertEquals(List.of(holder), List.copyOf(DataRegisters1192.entries(register)), "still there once made");
     }
 
     /** A mod walks its own register: the entries are listed in the order they were registered, each made when it is read. */
@@ -81,9 +81,9 @@ class DataRegisters1192Test {
             PlacedFeature feature = made[i] = new PlacedFeature(Holder.direct(new ConfiguredFeature<>(Feature.NO_OP, NoneFeatureConfiguration.INSTANCE)), List.of());
             given[i] = DataRegisters1192.register(register, "entry_" + (1 - i), () -> feature);
         }
-        assertEquals(List.of(given), List.copyOf(register.getEntries()));
+        assertEquals(List.of(given), List.copyOf(DataRegisters1192.entries(register)));
         int i = 0;
-        for (DeferredHolder<PlacedFeature, ? extends PlacedFeature> entry : register.getEntries()) assertSame(made[i++], entry.get());
+        for (Object entry : DataRegisters1192.entries(register)) assertSame(made[i++], ((DeferredHolder<?, ?>) entry).get());
         assertEquals(2, i);
     }
 
