@@ -55,9 +55,37 @@ class ItemGlowPackTypesTest {
             org.junit.jupiter.api.Assertions.assertEquals(1, LateItemGlow.waiting(), "the hand's after it");
             org.junit.jupiter.api.Assertions.assertEquals(1, LateItemGlow.take(null).size());
         } finally {
-            LateItemGlow.start();
+            LateItemGlow.newFrame();
         }
         org.junit.jupiter.api.Assertions.assertEquals(0, LateItemGlow.waiting());
+    }
+
+    @Test
+    void aLevelInTheMiddleOfAnotherKeepsTheOuterLight() {
+        org.joml.Matrix4f outer = new org.joml.Matrix4f().perspective(1.2F, 1.7F, 0.05F, 1000), inner = new org.joml.Matrix4f().perspective(1, 1, 0.05F, 500);
+        org.joml.Matrix4f view = new org.joml.Matrix4f();
+        var sorting = com.mojang.blaze3d.vertex.VertexSorting.DISTANCE_TO_ORIGIN;
+        RenderType type = LegacyRenderTypes.itemGlow(TEXTURE, true, true);
+        LateItemGlow.newFrame();
+        try {
+            LateItemGlow.start();
+            var before = LateItemGlow.collect(outer, view, sorting, type);
+            LateItemGlow.start(); // a second camera's level
+            org.junit.jupiter.api.Assertions.assertEquals(0, LateItemGlow.waiting(), "the inner level does not draw the outer one's light");
+            LateItemGlow.collect(inner, view, sorting, type);
+            org.junit.jupiter.api.Assertions.assertEquals(1, LateItemGlow.end().size());
+            assertSame(before, LateItemGlow.collect(outer, view, sorting, type), "the outer level collects on where it was");
+            org.junit.jupiter.api.Assertions.assertEquals(1, LateItemGlow.end().size());
+            LateItemGlow.start();
+            LateItemGlow.collect(outer, view, sorting, type);
+            LateItemGlow.start(); // broke off: neither level ended
+            LateItemGlow.newFrame();
+            org.junit.jupiter.api.Assertions.assertEquals(0, LateItemGlow.waiting(), "nothing is left for the next frame");
+            LateItemGlow.start();
+            org.junit.jupiter.api.Assertions.assertEquals(0, LateItemGlow.end().size());
+        } finally {
+            LateItemGlow.newFrame();
+        }
     }
 
     @Test

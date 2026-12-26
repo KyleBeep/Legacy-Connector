@@ -14,6 +14,7 @@ import java.util.List;
 import java.util.Map;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.neoforged.neoforge.client.event.RenderFrameEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import org.joml.Matrix4f;
@@ -23,7 +24,8 @@ import org.joml.Matrix4f;
  * depth: where only sky is behind it, those passes take the pixel for sky and paint their own over it (Complementary blends its clouds over the
  * colour, which cut a gap into a held blade's glow, and replaces the whole sky in the Nether and the End). Iris runs them right before the level's
  * translucent terrain, so light in the world's projection is drawn there, under the water it may lie behind; light with a projection of its own (the
- * hand, in front of everything) after the particles. Outside of that span of a level, and for anything else, buffers are the caller's.
+ * hand, in front of everything) after the particles. Outside of that span of a level, and for anything else, buffers are the caller's. A level drawn
+ * in the middle of another (a second camera, a mirror) draws its own light into its own picture; the outer level's waits for the outer level.
  */
 public final class LateItemGlow {
     /** What was collected under one projection and model-view matrix: the hand has its own. */
@@ -41,7 +43,9 @@ public final class LateItemGlow {
 
     private record Part(ByteBufferBuilder bytes, BufferBuilder builder) {}
 
-    private static final List<Group> GROUPS = new ArrayList<>();
+    /** The light of the level being drawn, and of the levels it is drawn in the middle of. */
+    private static List<Group> groups = new ArrayList<>();
+    private static final ArrayDeque<List<Group>> OUTER = new ArrayDeque<>();
     private static final ArrayDeque<ByteBufferBuilder> FREE = new ArrayDeque<>();
     private static boolean collecting, installed;
 
@@ -52,10 +56,22 @@ public final class LateItemGlow {
         else if (e.getStage() == RenderLevelStageEvent.Stage.AFTER_PARTICLES) finish();
     }
 
-    /** A level is being drawn: what is left of one that broke off is dropped. */
+    /** A frame begins: what is left of a level that broke off is dropped. */
+    static void newFrame() {
+        do {
+            for (Group g : groups) drop(g);
+            groups.clear();
+            if (!OUTER.isEmpty()) groups = OUTER.pop();
+        } while (!groups.isEmpty() || !OUTER.isEmpty());
+        collecting = false;
+    }
+
+    /** A level is being drawn, in the middle of another when that one still collects. */
     static void start() {
-        for (Group g : GROUPS) drop(g);
-        GROUPS.clear();
+        if (collecting) {
+            OUTER.push(groups);
+            groups = new ArrayList<>();
+        }
         collecting = true;
     }
 
@@ -65,6 +81,7 @@ public final class LateItemGlow {
         if (!installed) {
             installed = true; // the first frame goes without
             NeoForge.EVENT_BUS.addListener(LateItemGlow::onStage);
+            NeoForge.EVENT_BUS.addListener((RenderFrameEvent.Pre e) -> newFrame());
         }
         if (!collecting) return now.getBuffer(type);
         return collect(RenderSystem.getProjectionMatrix(), RenderSystem.getModelViewMatrix(), RenderSystem.getVertexSorting(), type);
@@ -72,13 +89,13 @@ public final class LateItemGlow {
 
     static VertexConsumer collect(Matrix4f projection, Matrix4f modelView, VertexSorting sorting, RenderType type) {
         Group group = null;
-        for (Group g : GROUPS) {
+        for (Group g : groups) {
             if (g.projection.equals(projection) && g.modelView.equals(modelView)) {
                 group = g;
                 break;
             }
         }
-        if (group == null) GROUPS.add(group = new Group(projection, modelView, sorting));
+        if (group == null) groups.add(group = new Group(projection, modelView, sorting));
         Part part = group.parts.get(type);
         if (part == null) {
             ByteBufferBuilder bytes = FREE.isEmpty() ? new ByteBufferBuilder(1536) : FREE.pop();
@@ -89,19 +106,27 @@ public final class LateItemGlow {
 
     /** Before the translucent terrain, after the pack's deferred passes: the light in the world's projection. */
     public static void beforeTranslucentTerrain() {
-        if (collecting && !GROUPS.isEmpty()) draw(take(RenderSystem.getProjectionMatrix()));
+        if (collecting && !groups.isEmpty()) draw(take(RenderSystem.getProjectionMatrix()));
     }
 
     /** After the particles: the rest, which is the hand's. What comes later is drawn at once. */
     private static void finish() {
-        collecting = false;
-        if (!GROUPS.isEmpty()) draw(take(null));
+        List<Group> rest = end();
+        if (!rest.isEmpty()) draw(rest);
+    }
+
+    /** The level's light that is still to draw; the outer level, if there is one, collects on. */
+    static List<Group> end() {
+        List<Group> rest = take(null);
+        collecting = !OUTER.isEmpty();
+        if (collecting) groups = OUTER.pop();
+        return rest;
     }
 
     /** Takes out the groups of a projection, all for null. */
     static List<Group> take(Matrix4f projection) {
         List<Group> taken = new ArrayList<>();
-        for (Iterator<Group> it = GROUPS.iterator(); it.hasNext();) {
+        for (Iterator<Group> it = groups.iterator(); it.hasNext();) {
             Group g = it.next();
             if (projection != null && !g.projection.equals(projection)) continue;
             taken.add(g);
@@ -111,7 +136,7 @@ public final class LateItemGlow {
     }
 
     static int waiting() {
-        return GROUPS.size();
+        return groups.size();
     }
 
     private static void draw(List<Group> groups) {
