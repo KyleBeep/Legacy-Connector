@@ -190,7 +190,12 @@ public abstract class MapGenStructure extends MapGenBase {
         mcc$load(world, saved ? World.mcc$get$perWorldStorage(world) : null);
     }
 
-    final synchronized void mcc$load(World world, legacyconnector.v1_7_10.net.minecraft.world.storage.MapStorage storage) {
+    /** A saved piece may ask the world for its biomes, as laying out does: the same monitors in the same order. */
+    final void mcc$load(World world, legacyconnector.v1_7_10.net.minecraft.world.storage.MapStorage storage) {
+        org.kylebeep.legacyconnector.v1_7_10.dimension.LegacyGeneration.withGenerator(world, this, () -> mcc$read(world, storage));
+    }
+
+    private void mcc$read(World world, legacyconnector.v1_7_10.net.minecraft.world.storage.MapStorage storage) {
         if (field_143029_e != null) return;
         String name = getStructureName();
         MapGenStructureData data = null;
