@@ -98,4 +98,11 @@ public final class WorldTypeBiomes1165 {
         }
         return best;
     }
+
+    static {
+        // read from the closed world's biomes, its data packs' included
+        org.kylebeep.legacyconnector.core.WorldStateReset.onServerStopped(() -> {
+            cached = null;
+        });
+    }
 }

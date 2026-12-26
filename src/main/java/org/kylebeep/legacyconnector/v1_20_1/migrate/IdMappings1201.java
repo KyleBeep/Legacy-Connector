@@ -39,6 +39,14 @@ public final class IdMappings1201 {
         if (Forge1201Runtime.active()) postRead();
     }
 
+    /**
+     * Until 1.15.2 a client wrote a new world's {@code level.dat} and its own server read it back, so a new world posted the event like any other
+     * (Botania 1.14.4 fills its glass colours there); 1.21.1 hands the new world over in memory. A dedicated server's new world posted nothing.
+     */
+    public static boolean newWorld(boolean dedicated, boolean initialized) {
+        return !dedicated && !initialized;
+    }
+
     /** The post of a world whose level data was read. */
     public static void postRead() {
         Map<ResourceLocation, Map<ResourceLocation, IdMappingEvent.IdRemapping>> none = new HashMap<>();

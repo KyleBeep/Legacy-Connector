@@ -76,6 +76,36 @@ Decay); it was not checked offline and has not run yet.
 GeckoLib 3, Cardinal Components 2 and Satin as separate mods were not compared (2 mods each). Mods that bundle `autoconfig1u` (5) bring its code along; its config screens
 ask Cloth Config, whose 1.21.1 build was compared only for the 1.18.2 and 1.19.2 mods.
 
+## Mixin hooks that do not apply
+
+From Connector's transformer and Mixin run offline over 77 jars (`tools/dev/connector_check.py`). The mod loads; the hook does nothing.
+
+| Mod or library | Hook | Place in 1.21.1 |
+|---|---|---|
+| Carpet | fake players: the redirect of `new ServerGamePacketListenerImpl` | yes, the constructor takes a `CommonListenerCookie` more; the fake player's own subclass would need it too |
+| Carpet | `/reload` hook that reads the command context | no, the method gets no context |
+| Carpet | shadow of `ChunkGenerator.generateStrongholds` | no |
+| redstonetweaks | shadow of the static `Level.isOutsideBuildHeight` | no, it is an instance method now |
+| redstonetweaks | `ServerTickList.addTickData` | no, the tick list is a stand-in without it |
+| FibLib (in two mods) | shadow of `send(Packet, GenericFutureListener)` | yes as `send(Packet, PacketSendListener)`; needs a row and a helper in the layer |
+| Lattice | `ChunkMap.updateChunkTracking`, `checkerboardDistance` | no, chunk tracking was rewritten |
+| arrp | injection into the folder pack source | no, the class is a stand-in here |
+| full_slabs | model loading with the `ModelGroupKey` local | no, the code moved to `BlockStateModelLoader` |
+| immersive-cursedness | overwrite of `Player.getPortalWaitTime` | no, portals ask their block |
+| biome-makeover | `setSelectedTab` of the creative screen | yes, but the handler takes the layer's creative tab stand-in |
+
+## Fabric API calls with nothing behind them
+
+References of 431 jars (the most downloaded 1.16.5 Fabric mods of Modrinth) against Forgified Fabric API and the layer's rows, counted by jar.
+Only missing classes and members show this way; an event that exists but is not fired does not.
+
+| Missing | Jars | What it needs |
+|---|---|---|
+| `FabricStructureBuilder`, structures in `BiomeModifications` | 9 and 6 | 1.16 structure registration and generation settings |
+| `OverworldBiomes`, `OverworldClimate` | 3 | adding biomes to the overworld's climate list |
+| `DynamicAttributeTool`, `FabricMaterialBuilder`, `CommandRegistry`, `BlockSettingsInternals`, `FabricBlockInternals` | 1-2 | stand-ins |
+| `TagDelegate`, `ModelLoadingRegistryImpl`, `CreativeGuiExtensions` (Fabric's internals) | 1-2 | stand-ins |
+
 ## Next
 
 The first start in a game. After it only what a second mod needs: every gap known today belongs to one or two mods.

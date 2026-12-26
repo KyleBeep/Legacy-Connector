@@ -2054,6 +2054,7 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
     public void notifyNeighborsOfStateChange(BlockPos pos, Block blockType, boolean updateObservers) {
         Level live = mcc$liveLevel();
         if (live != null) org.kylebeep.legacyconnector.core.NeighbourUpdates.notifying(live, modern(pos), () -> live.updateNeighborsAt(modern(pos), modernBlock(blockType)));
+        if (updateObservers) updateObservingBlocksAt(pos, blockType);
     }
 
     public void notifyNeighborsRespectDebug(BlockPos pos, Block blockType, boolean updateObservers) {
@@ -2070,8 +2071,33 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
         if (live != null) org.kylebeep.legacyconnector.core.NeighbourUpdates.notifying(live, modern(fromPos), () -> live.neighborChanged(modern(pos), modernBlock(blockIn), modern(fromPos)));
     }
 
+    /** The block of the game at {@code pos}, seen as {@code seen}, hears from a mod that {@code neighbor} beside it changed. False when it cannot from here. */
+    public boolean mcc$tellGame(BlockPos pos, Block seen, Block neighbor, BlockPos from) {
+        if (!(mcc$liveLevel() instanceof ServerLevel level) || !level.getServer().isSameThread() || getBlockState(pos).getBlock() != seen) return false;
+        var at = modern(pos);
+        var state = level.getBlockState(at);
+        if (state.isAir()) return false;
+        org.kylebeep.legacyconnector.core.NeighbourUpdates.tell(level, at, state, neighbor == null ? state.getBlock() : modernBlock(neighbor), from == null ? at : modern(from));
+        return true;
+    }
+
+    /**
+     * Tells the block at {@code pos}, if it watches others, that the one at {@code changedBlockPos} changed. The game's own observer listens to
+     * changed states only, so it is started here as 1.12's was (one pulse, however often it is told).
+     */
     public void observedNeighborChanged(BlockPos pos, Block changedBlock, BlockPos changedBlockPos) {
-        neighborChanged(pos, changedBlock, changedBlockPos);
+        Level live = mcc$liveLevel();
+        if (live == null || live.isClientSide()) return;
+        var at = modern(pos);
+        var state = live.getBlockState(at);
+        if (state.getBlock() instanceof net.minecraft.world.level.block.ObserverBlock observer) {
+            if (!state.getValue(net.minecraft.world.level.block.ObserverBlock.POWERED)
+                    && at.relative(state.getValue(net.minecraft.world.level.block.ObserverBlock.FACING)).equals(modern(changedBlockPos))
+                    && !live.getBlockTicks().hasScheduledTick(at, observer)) live.scheduleTick(at, observer, 2);
+            return;
+        }
+        Block block = StatesBridge1122.legacyBlock(state);
+        if (block != null) block.observedNeighborChange(StatesBridge1122.toLegacy(state), this, pos, changedBlock, changedBlockPos);
     }
 
     public void updateObservingBlocksAt(BlockPos pos, Block blockType) {
@@ -2081,8 +2107,8 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
         for (Direction d : Direction.values()) {
             var other = p.relative(d);
             if (live instanceof net.minecraft.server.level.ServerLevel server && !org.kylebeep.legacyconnector.core.ReadyChunks.ready(server, other.getX() >> 4, other.getZ() >> 4)) continue; // never waits for one
-            var state = live.getBlockState(other);
-            if (state.getBlock() instanceof net.minecraft.world.level.block.ObserverBlock) live.neighborChanged(other, modernBlock(blockType), p);
+            if (live.isOutsideBuildHeight(other)) continue;
+            observedNeighborChanged(new BlockPos(other.getX(), other.getY(), other.getZ()), blockType, pos);
         }
     }
 
@@ -3100,7 +3126,8 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
         if (level == null) return false;
         var p = modern(pos);
         return org.kylebeep.legacyconnector.v1_12_2.bridge.CoremodSites1122.worldAnswer(
-                org.kylebeep.legacyconnector.v1_12_2.bridge.CoremodSites1122.SNOW_AT, this, pos, acc().getBiome(p).value().shouldSnow(acc(), p));
+                org.kylebeep.legacyconnector.v1_12_2.bridge.CoremodSites1122.SNOW_AT, this, pos,
+                checkLight ? acc().getBiome(p).value().shouldSnow(acc(), p) : acc().getBiome(p).value().coldEnoughToSnow(p)); // without the light: the cold alone
     }
 
     public void updateWeatherBody() {

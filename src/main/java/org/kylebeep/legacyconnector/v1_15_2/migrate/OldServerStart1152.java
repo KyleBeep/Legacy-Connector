@@ -24,7 +24,7 @@ public final class OldServerStart1152 {
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, (ServerAboutToStartEvent e) -> {
             MinecraftServer server = e.getServer();
             // a client wrote a new world's level data before its server started, which then read them back; a dedicated server had none to read
-            if (!server.isDedicatedServer() && !server.getWorldData().overworldData().isInitialized()) IdMappings1201.postRead();
+            if (IdMappings1201.newWorld(server.isDedicatedServer(), server.getWorldData().overworldData().isInitialized())) IdMappings1201.postRead();
             LateReloadListeners1165.started(server.getResourceManager());
         });
         NeoForge.EVENT_BUS.addListener((ServerStoppedEvent e) -> LateReloadListeners1165.stopped());

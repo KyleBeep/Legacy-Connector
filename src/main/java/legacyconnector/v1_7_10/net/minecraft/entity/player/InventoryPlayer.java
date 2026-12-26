@@ -42,7 +42,7 @@ public class InventoryPlayer implements IInventory {
 
     public static ItemStack[] mcc$get$armorInventory(InventoryPlayer inv) {
         ItemStack[] out = new ItemStack[4];
-        for (int i = 0; i < 4; i++) out[i] = ItemStack.mcc$wrap(inv.mcc$inv.armor.get(i));
+        for (int i = 0; i < 4; i++) out[i] = org.kylebeep.legacyconnector.v1_7_10.bridge.ModelHookArmor.seen(ItemStack.mcc$wrap(inv.mcc$inv.armor.get(i)), i);
         return out;
     }
 
@@ -139,7 +139,7 @@ public class InventoryPlayer implements IInventory {
     }
 
     public ItemStack armorItemInSlot(int slot) {
-        return ItemStack.mcc$wrap(mcc$inv.armor.get(slot));
+        return org.kylebeep.legacyconnector.v1_7_10.bridge.ModelHookArmor.seen(ItemStack.mcc$wrap(mcc$inv.armor.get(slot)), slot);
     }
 
     public int getTotalArmorValue() {
@@ -150,7 +150,13 @@ public class InventoryPlayer implements IInventory {
         mcc$inv.dropAll();
     }
 
+    /** A tick of what the player carries: the main slots' stacks, then the armour's. The game's own tick does this too; a mod calls it for one more. */
     public void decrementAnimations() {
+        if (player == null) return;
+        var world = legacyconnector.v1_7_10.net.minecraft.entity.Entity.mcc$get$worldObj(player);
+        ItemStack[] main = mcc$get$mainInventory(this);
+        for (int i = 0; i < main.length; i++) if (main[i] != null) main[i].updateAnimation(world, player, i, mcc$get$currentItem(this) == i);
+        for (ItemStack worn : mcc$get$armorInventory(this)) if (worn != null) worn.getItem().onArmorTick(world, player, worn);
     }
 
     public void changeCurrentItem(int direction) {

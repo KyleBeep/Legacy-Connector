@@ -161,6 +161,9 @@ public final class LegacyMixinPlugin implements IMixinConfigPlugin {
         {"EntityFireImmunity1132Mixin", "1.13.2"},
         {"PlayerOldFields1132Mixin", "1.13.2"},
         {"PlayerSleepOffset1132Mixin", "1.13.2"},
+        {"LevelListeners1132Mixin", "1.13.2"},
+        {"ServerLevelListeners1132Mixin", "1.13.2"},
+        {"ClientLevelListeners1132Mixin", "1.13.2"},
         {"EnderDragonParts1132Mixin", "1.13.2"},
         {"EntityRiderControl1182Mixin", "1.18.2", "1.17.1", "1.16.5", "1.15.2", "1.14.4", "1.13.2"},
         {"LivingRiderControl1182Mixin", "1.18.2", "1.17.1", "1.16.5", "1.15.2", "1.14.4", "1.13.2"},
@@ -327,7 +330,9 @@ public final class LegacyMixinPlugin implements IMixinConfigPlugin {
     public void preApply(String targetClassName, ClassNode targetClass, String mixinClassName, IMixinInfo mixinInfo) {}
 
     @Override
-    public void postApply(String targetClassName, ClassNode targetClass, String mixinClassName, IMixinInfo mixinInfo) {}
+    public void postApply(String targetClassName, ClassNode targetClass, String mixinClassName, IMixinInfo mixinInfo) {
+        if (mixinClassName.endsWith(".ClothKeyCodeBuilderMixin")) org.kylebeep.legacyconnector.mixinplugin.compat.ClothOldNames.add(targetClass);
+    }
 
     private static synchronized void install() {
         if (installed) return;
