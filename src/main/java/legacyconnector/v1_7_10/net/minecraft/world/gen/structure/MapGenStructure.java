@@ -76,7 +76,7 @@ public abstract class MapGenStructure extends MapGenBase {
             var entry = (Map.Entry<?, ?>) o;
             StructureStart start = (StructureStart) entry.getValue();
             if (start != null && start.isSizeableStructure() && start.getBoundingBox().intersectsWith(k, l, k + 15, l + 15)) {
-                start.generateStructure(world, rand, new StructureBoundingBox(k, l, k + 15, l + 15));
+                start.mcc$whole(() -> start.generateStructure(world, rand, new StructureBoundingBox(k, l, k + 15, l + 15))); // a mod's start may build its pieces itself
                 flag = true;
                 // by the chunk it is kept under: starts of mods from before 1.7 do not know theirs
                 if (entry.getKey() instanceof Long key) this.func_143026_a((int) (long) key, (int) (key >> 32), start);

@@ -1110,6 +1110,8 @@ public final class LegacyJarTransformer {
             BetaMenuConstructors.apply(node,hierarchy,version);
             BetaClassForName.apply(node,version);
             BetaMLPropEarly.apply(node,version);
+            // after every pass that reads a method's code: where one structure's building begins and ends
+            BuildingMarks.apply(node, hierarchy, version);
             dropFramesOfOldClasses(node);
             outClasses.put(node.name + ".class", bytes(node));
             result.classes++;

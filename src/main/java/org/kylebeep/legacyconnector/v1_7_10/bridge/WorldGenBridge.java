@@ -204,8 +204,14 @@ public final class WorldGenBridge {
             try {
                 Runnable call = () -> org.kylebeep.legacyconnector.core.LegacyModLocks.generation(e.lock, level.getLevel(), chunkX, chunkZ,
                         () -> org.kylebeep.legacyconnector.core.worldgen.InPlaceStructureGuard.generating(e.generator, () -> world.mcc$reading(() -> world.mcc$building(e.generator.getClass().getName(), () -> e.generator.generate(fmlRandom, chunkX, chunkZ, world, provider, chunkProvider)))));
-                if (modDimension) call.run();
-                else {
+                if (modDimension) {
+                    var buildings = org.kylebeep.legacyconnector.core.worldgen.LegacyDimensionStructures.begin(level, e.generator); // for /locate
+                    try {
+                        call.run();
+                    } finally {
+                        org.kylebeep.legacyconnector.core.worldgen.LegacyDimensionStructures.end(buildings);
+                    }
+                } else {
                     World.mcc$setOreMode(oreMode(level, e));
                     try {
                         // its deep pass (DeepLayer1710.runUncovered) is told the same

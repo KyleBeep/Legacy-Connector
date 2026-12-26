@@ -618,6 +618,7 @@ public class LegacyChunkGenerator extends ChunkGenerator
             // as 1.7.10 wrote them into the chunk the moment it was generated; waiting for the chunk's load placed them late or, after a restart, never
             org.kylebeep.legacyconnector.v1_7_10.bridge.DeferredGenWrites.applyDuringGeneration(level, chunk.getPos().x, chunk.getPos().z);
             if (provider != null) {
+                var buildings = org.kylebeep.legacyconnector.core.worldgen.LegacyDimensionStructures.begin(level, null); // for /locate
                 try {
                     org.kylebeep.legacyconnector.core.LegacyModLocks.population(provider, mcc$boundLevel(), chunk.getPos().x, chunk.getPos().z, () -> {
                         try (org.kylebeep.legacyconnector.core.worldgen.GenerationTurns.Turn turn267 = LegacyGeneration.turn(LegacyGeneration.monitor(provider), dimension, chunk.getPos().x, chunk.getPos().z)) { // nearest a player first
@@ -639,6 +640,8 @@ public class LegacyChunkGenerator extends ChunkGenerator
                     });
                 } catch (RuntimeException | LinkageError e) {
                     org.kylebeep.legacyconnector.core.worldgen.GenerationFailures.report(LOG, "population of dimension " + LegacyDimensions.label(dimension), provider, "chunk " + chunk.getPos(), e);
+                } finally {
+                    org.kylebeep.legacyconnector.core.worldgen.LegacyDimensionStructures.end(buildings);
                 }
             }
             boolean intercepted = stopped[0];
