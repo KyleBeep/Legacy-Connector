@@ -50,8 +50,20 @@ public final class BlockAccessView implements IBlockAccess {
 
     public static int tint(BlockGetter getter, int x, int y, int z, int kind) {
         if (!(getter instanceof net.minecraft.world.level.BlockAndTintGetter tinted)) return 0xFFFFFF;
-        net.minecraft.world.level.ColorResolver resolver = kind == 0 ? (biome, bx, bz) -> biome.getGrassColor(bx, bz) : (biome, bx, bz) -> biome.getFoliageColor();
-        return tinted.getBlockTint(new BlockPos(x, y, z), resolver) & 0xFFFFFF;
+        return tinted.getBlockTint(new BlockPos(x, y, z), resolver(kind, net.neoforged.fml.loading.FMLEnvironment.dist == net.neoforged.api.distmarker.Dist.CLIENT)) & 0xFFFFFF;
+    }
+
+    /** Grass (0) or leaves (1). A client world keeps its colours per resolver and knows the game's own ones only: any other one is a null cache there (ClientLevel.getBlockTint). */
+    static net.minecraft.world.level.ColorResolver resolver(int kind, boolean client) {
+        if (client) return ClientResolvers.of(kind);
+        return kind == 0 ? (biome, bx, bz) -> biome.getGrassColor(bx, bz) : (biome, bx, bz) -> biome.getFoliageColor();
+    }
+
+    /** Isolated: the class is the client's. */
+    private static final class ClientResolvers {
+        static net.minecraft.world.level.ColorResolver of(int kind) {
+            return kind == 0 ? net.minecraft.client.renderer.BiomeColors.GRASS_COLOR_RESOLVER : net.minecraft.client.renderer.BiomeColors.FOLIAGE_COLOR_RESOLVER;
+        }
     }
 
     @Override
