@@ -100,6 +100,15 @@ public final class EventBridge1710 {
         return bus.mcc$hasListeners(type);
     }
 
+    /**
+     * A player had room for a part of the item only: 1.7.10 told its mods as for a whole one ({@code addItemStackToInventory} answers true for a part),
+     * the entity holding what was left. NeoForge posts nothing.
+     */
+    public static void partlyPickedUp(net.minecraft.world.entity.player.Player taker, net.minecraft.world.entity.item.ItemEntity entity) {
+        if (entity instanceof org.kylebeep.legacyconnector.v1_7_10.entity.LegacyHost || !wants(fml(), PlayerEvent.ItemPickupEvent.class)) return;
+        if (EntityBridge.wrap(entity) instanceof EntityItem item) fml().post(new PlayerEvent.ItemPickupEvent(player(taker), item));
+    }
+
     private static final org.kylebeep.legacyconnector.core.worldgen.EarlyChunkLoads EARLY = new org.kylebeep.legacyconnector.core.worldgen.EarlyChunkLoads();
 
     /**
