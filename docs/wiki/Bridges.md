@@ -1142,6 +1142,8 @@ the one a mod was seen reading):
 
 ## Enchantments in a stack's NBT
 
+The modern ids of the mods' enchantments: [Name mappings](Name-Mappings.md#enchantments).
+
 Up to 1.12.2 a stack's enchantments are lists of `{id, lvl}` in its NBT (`ench` on an item, `StoredEnchantments` in an enchanted book). In
 the host they are the components `enchantments` and `stored_enchantments`, and those are the only truth for what both
 sides know: the tag a mod reads shows the component's current entries, and a key the mod wrote becomes the component again.
