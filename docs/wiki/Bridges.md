@@ -912,6 +912,31 @@ A mod with three or more crafting tables of its own (The Lord of the Rings' fact
 `<mod>:nei_tables`, titled "<mod name> Crafting", with every table as a workstation; each recipe shows the table it is made at (cycling
 through them when several tables share a list) in a slot under its result.
 
+### Recipes that differ by one item
+
+Old mods had no recipe for "this item, with something added", so they registered one per item (the same upgrade for every pair of boots of
+every mod) or per material (the same upgrade from any of several ingots), and a page for each. Such recipes share one page (`compat/nei/RecipeGroups`), whose slot steps through what differs, the result with it; the rest of the page is
+drawn from the recipe shown at the moment. Only the pages change: every recipe stays registered and is crafted as before, and looking up one of the items
+finds the page and shows that item's recipe.
+
+Only upgrades are looked at: recipes whose result is an item that went in (its subtype too). They share a page when the handler, the kind of recipe and the
+numbers and texts it keeps, the place of every slot and its content are the same except for one thing:
+
+- the upgraded item: the result is that item in each, and what the recipe adds to its data is the same for all; or
+- one material, in all the slots it fills: the result is exactly the same in all. Materials that give different results keep their own pages.
+
+Three or more must agree; two stay two pages. A repeat of the same recipe, an item hidden from recipe viewers and everything in doubt keep their own page. The rule reads the recipes'
+content and knows no mod.
+
+- **Name:** the smallest item tag that holds all the items, if they are at least a quarter of it (`minecraft:foot_armor`: "Foot Armor"). With all of its items the
+  slot is that tag; with fewer the tooltip says how many, and only items that have a recipe are shown.
+- **EMI** (`compat/emi/GroupSlot`): the item and the result look like EMI's tag slots (mark in the corner, all items in the tooltip). EMI does not tell a page
+  what was looked up; an optional mixin (`EmiLookupMixin`) does, so the page stays on that item. Without it the page steps through all.
+- **JEI:** the two slots are focus-linked, so a looked-up item is shown with its own result.
+- **EMI's support for JEI plugins** ignores that link; both slots are the same length and step by one clock.
+
+`recipes.groupPages = false` gives every recipe its own page. JEI pages of 1.12.2 mods' own JEI plugins are the mod's layout and are not grouped.
+
 Later NEI builds: mods read NEI's version to see what it can do, so the stand-in reports `2.7.8-GTNH` and has what that build added and mods use. An overlay
 handler's `transferRecipe` moves the ingredients of a number of crafts (JEI's transfer button calls it through `overlayRecipe`; `canFillCraftingGrid` false only
 shows the recipe as ghost items). `ItemList` has the item filters (`EverythingItemFilter`, `AnyMultiItemFilter`, ...). Machines and tab items sent as messages
