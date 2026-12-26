@@ -27,6 +27,7 @@ js lcM()
 jump 10
 wait 10
 expect ^FLOORJUMP \S+ up [0-9]*[1-9] :: lcT("FLOORJUMP")
+js (function(){var P=Java.type('net.neoforged.bus.api.EventPriority').NORMAL,C=Java.type('java.util.function.Consumer'),B=Java.type('net.neoforged.neoforge.common.NeoForge').EVENT_BUS,S=Java.type('java.lang.System');lcRec='';lcS=[];lcStop='';S.setProperty('lc.gc.hit','');B.addListener(P,false,Java.type('net.neoforged.neoforge.client.event.ClientTickEvent$Post').class,new C({accept:function(e){var p=mc.player;if(lcRec==''||p==null)return;var v=p.getDeltaMovement(),s=Math.sqrt(v.x*v.x+v.z*v.z),t=Number(mc.level.getGameTime());var o=lcS.length?lcS[lcS.length-1]:s;if(o>0.1&&s<0.01&&lcStop=='')lcStop=t+' '+lcF(o)+' to '+lcF(s)+' hurtTime '+p.hurtTime+' health '+p.getHealth();lcS.push(s);log.info('GCTICK '+lcRec+' t '+t+' speed '+Number(s).toFixed(5)+' z '+lcF(p.getZ())+' key '+mc.options.keyUp.isDown()+' hurtTime '+p.hurtTime+' health '+p.getHealth());}}));B.addListener(P,false,Java.type('net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent').class,new C({accept:function(e){var p=e.getEntity();if(!(p instanceof Java.type('net.minecraft.server.level.ServerPlayer')))return;var t=Number(p.level().getGameTime());S.setProperty('lc.gc.hit',t+' '+e.getSource().getMsgId());log.info('GCTICK HIT t '+t+' '+e.getSource().getMsgId()+' amount '+e.getAmount()+' server health '+p.getHealth());}}));return 'recording';})()
 js (function(){server.executeBlocking(function(){server.getPlayerList().getPlayers().get(0).setInvulnerable(true);});return 'invulnerable true';})()
 cmd /tp @s 40.5 120 40.5 0 20
 wait 20
@@ -34,13 +35,16 @@ js lcM()
 wait 20
 expect ^FLOATSTILL 0\.0 :: lcT("FLOATSTILL")
 js lcM()
+js lcS=[];lcRec='FLOATKEY';'on'
 walk forward 40
 expect ^FLOATKEY [3-5]\.\d+ up \S+ speed 0\.(1[5-9]|2) :: lcT("FLOATKEY")
+expect ^FLOATRISE ticks (3[5-9]|4[0-2]) least 0\.00(49|50)\d most 0\.005[01]\d :: (function(){lcRec='';var n=0,a=9,b=0;for(var i=1;i<lcS.length;i++){var d=lcS[i]-lcS[i-1];if(d>0.0005){n++;a=Math.min(a,d);b=Math.max(b,d);}}var r='FLOATRISE ticks '+n+' least '+Number(a).toFixed(5)+' most '+Number(b).toFixed(5)+' top '+lcF(Math.max.apply(null,lcS));log.info('GCKEYS '+r);return r;})()
 wait 120
 expect ^FLOATCOAST (2[6-9]|3[0-3])\. up \S+ speed 0\.(1[5-9]|2) :: lcT("FLOATCOAST")
 shot gc1122-keys-float
+js lcS=[];lcStop='';lcRec='HURT';'on'
 js (function(){server.executeBlocking(function(){server.getPlayerList().getPlayers().get(0).setInvulnerable(false);});return 'invulnerable false';})()
-expect ^SUFFOCATED \S*[sS]uffocation\S* speed 0\.0000 :: (function(){var n='none';server.executeBlocking(function(){var d=server.getPlayerList().getPlayers().get(0).getLastDamageSource();if(d!=null)n=''+d.getMsgId();});var v=mc.player.getDeltaMovement();var r='SUFFOCATED '+n+' speed '+lcF(Math.sqrt(v.x*v.x+v.z*v.z));log.info('GCKEYS '+r);return r;})()
+expect ^SUFFOCATED oxygen_suffocation gap (-[12]|[0-5]) stop \d+ 0\.(1[5-9]|2)\d* to 0\.00 :: (function(){if(lcStop=='')return 'still coasting, last hit '+Java.type('java.lang.System').getProperty('lc.gc.hit');lcRec='';var h=(''+Java.type('java.lang.System').getProperty('lc.gc.hit')).split(' ');var r='SUFFOCATED '+h[1]+' gap '+(Number(lcStop.split(' ')[0])-Number(h[0]))+' stop '+lcStop;log.info('GCKEYS '+r);return r;})()
 cmd /gamemode creative @s
 cmd /tp @s 40.5 120 40.5 0 20
 wait 20
@@ -48,8 +52,10 @@ js lcM()
 wait 20
 expect ^CREATIVESTILL 0\.0 :: lcT("CREATIVESTILL")
 js lcM()
+js lcS=[];lcRec='CREATIVEKEY';'on'
 walk forward 40
 expect ^CREATIVEKEY \S+ up \S+ speed (0\.[89]|1\.) :: lcT("CREATIVEKEY")
+expect ^CREATIVERISE ticks \d+ :: (function(){lcRec='';var n=0,a=9,b=0;for(var i=1;i<lcS.length;i++){var d=lcS[i]-lcS[i-1];if(d>0.0005){n++;a=Math.min(a,d);b=Math.max(b,d);}}var r='CREATIVERISE ticks '+n+' least '+Number(a).toFixed(5)+' most '+Number(b).toFixed(5)+' top '+lcF(Math.max.apply(null,lcS));log.info('GCKEYS '+r);return r;})()
 logabsent NoSuchMethodError
 logabsent AbstractMethodError
 logabsent A mod has crashed while Minecraft was doing a normal player tick update
