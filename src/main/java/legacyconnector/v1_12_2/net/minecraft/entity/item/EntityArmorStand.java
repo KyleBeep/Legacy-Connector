@@ -336,4 +336,76 @@ public class EntityArmorStand extends legacyconnector.v1_12_2.net.minecraft.enti
     public float getEyeHeight() {
         return mcc$hosted() ? mcc$get$height(this) * (isChild() ? 0.5F : 0.9F) : super.getEyeHeight();
     }
+
+    // an armour stand is no mob: nothing pushes it, no potion or lightning reaches it
+    @Override
+    public boolean canBePushed() {
+        return false;
+    }
+
+    @Override
+    protected void collideWithEntity(legacyconnector.v1_12_2.net.minecraft.entity.Entity other) {
+    }
+
+    @Override
+    public boolean canBeCollidedWith() {
+        return super.canBeCollidedWith() && !hasMarker();
+    }
+
+    @Override
+    public boolean canBeHitWithPotion() {
+        return false;
+    }
+
+    @Override
+    public boolean attackable() {
+        return false;
+    }
+
+    @Override
+    public boolean isServerWorld() {
+        return super.isServerWorld() && !hasNoGravity();
+    }
+
+    @Override
+    public boolean isImmuneToExplosions() {
+        return isInvisible();
+    }
+
+    @Override
+    public void onStruckByLightning(legacyconnector.v1_12_2.net.minecraft.entity.effect.EntityLightningBolt bolt) {
+    }
+
+    @Override
+    public legacyconnector.v1_12_2.net.minecraft.util.EnumHandSide getPrimaryHand() {
+        return legacyconnector.v1_12_2.net.minecraft.util.EnumHandSide.RIGHT;
+    }
+
+    @Override
+    public void onKillCommand() {
+        setDead();
+    }
+
+    @Override
+    public legacyconnector.v1_12_2.net.minecraft.block.material.EnumPushReaction getPushReaction() {
+        return hasMarker() ? legacyconnector.v1_12_2.net.minecraft.block.material.EnumPushReaction.IGNORE : super.getPushReaction();
+    }
+
+    @Override
+    public double getYOffset() {
+        return hasMarker() ? 0.0D : 0.10000000149011612D;
+    }
+
+    @Override
+    public boolean isInRangeToRenderDist(double distanceSq) {
+        double size = getEntityBoundingBox().getAverageEdgeLength() * 4.0D;
+        if (Double.isNaN(size) || size == 0.0D) size = 4.0D;
+        size *= 64.0D;
+        return distanceSq < size * size;
+    }
+
+    @Override
+    public void travel(float strafe, float vertical, float forward) {
+        if (!hasNoGravity()) super.travel(strafe, vertical, forward);
+    }
 }
