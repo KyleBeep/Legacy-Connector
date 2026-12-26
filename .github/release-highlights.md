@@ -1,7 +1,7 @@
 <!-- The biggest changes since the last stable release, as bullets. Both the nightly and the Release workflow print this file at the top of the release notes, -->
 <!-- in a section "Biggest changes", above the full commit list. Add a bullet when something big lands; empty the list (keep these comments) after a stable release. -->
 
-- **Worlds of the original 1.7.10 and 1.12.2 Forge can be opened with their mods:** land, the mods' blocks and creatures, chests, machines, inventories and what mods saved on players (and, from 1.7.10, Baubles) come over, after a backup. Worlds made with an ID extender (NotEnoughIDs, EndlessIDs, JustEnoughIDs, RoughlyEnoughIDs) open too. The mods' dimensions and biomes come over too (copy their configs so they keep their numbers). **Please do not convert 1.12.2 worlds yet:** blocks and items with variants come over as the first variant; a fix is being made.
+- **Worlds of the original 1.7.10 and 1.12.2 Forge can be opened with their mods:** land, the mods' blocks and creatures, chests, machines, inventories and what mods saved on players (and, from 1.7.10, Baubles) come over, after a backup. Worlds made with an ID extender (NotEnoughIDs, EndlessIDs, JustEnoughIDs, RoughlyEnoughIDs) open too. The mods' dimensions and biomes come over too (copy their configs so they keep their numbers).
 - **Worlds with Recurrent Complex (1.7.10) no longer stop while they are created,** and when a mod's world generation does get stuck, the log says where.
 - **Hero packs of Fisk's Superheroes (1.7.10) keep their textures** when a world starts.
 - **Creatures and lit TNT that carry a mod's block no longer throw you out of the world** (1.13.2 to 1.19.2, XPlosives for example), and a world that could not be opened because of one can be opened again.
@@ -92,3 +92,5 @@
 - **Items show what the server knows about them** (1.13.2 to 1.20.1), such as the arrows in a quiver.
 - **Swimming mobs of 1.12.2 mods dive again** instead of being thrown back to the surface.
 - **Data packs inside a mod are converted too** (1.13.2 to 1.20.1): Ancient Aether creates its worlds instead of crashing.
+- **The biome layout of 1.7.10 to 1.12.2 is that of the original game** for mods that build on it. In existing worlds with mods that add their own overworld biomes, or with dimensions that use the old layout, newly explored land can have a visible seam next to land made earlier. Land that already exists does not change, and worlds without such mods are not affected.
+- **One broken mod for 1.12.2 or older no longer stops the others:** the part that fails is left out, and the log names the mod where it can.

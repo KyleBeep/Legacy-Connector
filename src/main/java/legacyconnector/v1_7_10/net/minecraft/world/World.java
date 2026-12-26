@@ -1933,7 +1933,7 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
         if (outsideRegion(pos(x, y, z)) || mcc$pastTheEdge(lvl(), x, y, z)) return false;
         mcc$replacesWaiting(lvl(), pos(x, y, z));
         TileEntityBridge.beforeBlockChange(this, pos(x, y, z));
-        return lvl().destroyBlock(pos(x, y, z), drop);
+        return org.kylebeep.legacyconnector.core.BreakExperience.destroyWithout(lvl(), pos(x, y, z), drop);
     }
 
     @Override

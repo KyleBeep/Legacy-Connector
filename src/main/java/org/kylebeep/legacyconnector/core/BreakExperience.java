@@ -58,6 +58,14 @@ public final class BreakExperience {
         }
     }
 
+    /** The legacy {@code World.destroyBlock}: every block, a mod's or the game's, drops its items alone; a caller pays the experience the break event answered. */
+    public static boolean destroyWithout(net.minecraft.world.level.LevelAccessor level, BlockPos pos, boolean drop) {
+        if (!drop) return level.destroyBlock(pos, false);
+        boolean[] gone = {false};
+        without(() -> gone[0] = level.destroyBlock(pos, true));
+        return gone[0];
+    }
+
     /** The experience set for the block that drops now, or null; it is given once. */
     public static Integer take(Level level, BlockPos pos) {
         Set s = SET.get();
