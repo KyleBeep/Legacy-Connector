@@ -762,13 +762,12 @@ public final class MiddleCompat {
         return ingredient.isSimple();
     }
 
-    private static final java.util.concurrent.atomic.AtomicInteger INGREDIENT_GENERATION = new java.util.concurrent.atomic.AtomicInteger();
     private static final java.util.concurrent.ConcurrentMap<net.minecraft.world.item.crafting.Ingredient, Integer> VALID_INGREDIENTS =
             new com.google.common.collect.MapMaker().weakKeys().makeMap();
 
     /** Forge's generation check also invalidates caches maintained by legacy subclasses. */
     public static boolean checkInvalidation(net.minecraft.world.item.crafting.Ingredient ingredient) {
-        if (VALID_INGREDIENTS.getOrDefault(ingredient, 0) == INGREDIENT_GENERATION.get()) return false;
+        if (VALID_INGREDIENTS.getOrDefault(ingredient, 0) == IngredientGeneration.now()) return false;
         if (ingredient instanceof legacyconnector.v1_20_1.net.minecraftforge.common.crafting.AbstractIngredient legacy) {
             legacy.mcc$invalidate();
         } else {
@@ -778,7 +777,7 @@ public final class MiddleCompat {
     }
 
     public static void markValid(net.minecraft.world.item.crafting.Ingredient ingredient) {
-        VALID_INGREDIENTS.put(ingredient, INGREDIENT_GENERATION.get());
+        VALID_INGREDIENTS.put(ingredient, IngredientGeneration.now());
     }
 
     public static void invalidate(net.minecraft.world.item.crafting.Ingredient ingredient) {
@@ -786,12 +785,12 @@ public final class MiddleCompat {
     }
 
     public static void invalidateAll() {
-        INGREDIENT_GENERATION.incrementAndGet();
+        IngredientGeneration.next();
     }
 
     /** How many times tags were updated: ingredient caches filled under an older count are stale ({@code IngredientCacheGeneration1201Mixin}). */
     public static int ingredientGeneration() {
-        return INGREDIENT_GENERATION.get();
+        return IngredientGeneration.now();
     }
 
     /** {@code Ingredient.merge(Collection)}: one ingredient accepting what any of them accepts. */
