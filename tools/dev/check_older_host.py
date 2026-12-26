@@ -224,8 +224,12 @@ def properties():
     with open(os.path.join(ROOT, "gradle.properties"), encoding="utf-8") as f: return dict(line.strip().split("=", 1) for line in f if "=" in line and not line.startswith("#"))
 
 
+# on Windows a plain "bash" can be the one of WSL, which knows neither the folders nor the JDK
+GRADLEW = [os.path.join(ROOT, "gradlew.bat")] if os.name == "nt" else ["bash", "./gradlew"]
+
+
 def gradle(*args):  # GRADLE_ARGS: more of them, e.g. --offline
-    code = subprocess.run(["bash", "./gradlew", "--console=plain", *os.environ.get("GRADLE_ARGS", "").split(), *args], cwd=ROOT).returncode
+    code = subprocess.run([*GRADLEW, "--console=plain", *os.environ.get("GRADLE_ARGS", "").split(), *args], cwd=ROOT).returncode
     if code: sys.exit("gradlew %s ended with %d" % (" ".join(args), code))
 
 
