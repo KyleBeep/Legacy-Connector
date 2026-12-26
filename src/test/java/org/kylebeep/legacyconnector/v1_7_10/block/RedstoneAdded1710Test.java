@@ -20,7 +20,7 @@ import testmod1710.RedstoneKinds1710;
 
 /**
  * What 1.7.10's redstone blocks do when they are placed, for a mod's block that inherits it. The expected calls are read from 1.7.10's bytecode
- * (onBlockAdded of BlockRedstoneDiode, BlockRedstoneComparator, BlockTripWire and BlockRedstoneWire).
+ * (onBlockAdded of BlockRedstoneDiode, BlockRedstoneComparator, BlockTripWire, and BlockRedstoneWire).
  */
 class RedstoneAdded1710Test {
     private Noting world;
@@ -32,7 +32,11 @@ class RedstoneAdded1710Test {
         @Override public void notifyBlockOfNeighborChange(int x, int y, int z, Block block) { told.add("one " + x + " " + y + " " + z); }
         @Override public void notifyBlocksOfNeighborChange(int x, int y, int z, Block block) { told.add("around " + x + " " + y + " " + z); }
         @Override public void notifyBlocksOfNeighborChange(int x, int y, int z, Block block, int skip) { told.add("around " + x + " " + y + " " + z + " but " + skip); }
-        @Override public int getStrongestIndirectPower(int x, int y, int z) { return strongest; }
+        public Runnable asking;
+        @Override public int getStrongestIndirectPower(int x, int y, int z) {
+            if (asking != null) asking.run();
+            return strongest;
+        }
         public List<String> asked;
         @Override public void scheduleBlockUpdate(int x, int y, int z, Block block, int delay) { asked.add(x + " " + y + " " + z + " " + delay); }
     }
@@ -193,5 +197,66 @@ class RedstoneAdded1710Test {
         assertSame(legacyconnector.v1_7_10.net.minecraft.init.Items.string, wire.getItemDropped(2, new java.util.Random(), 0));
         wire.onNeighborBlockChange(world, 0, 10, 0, Blocks.stone);
         assertSame(wire, world.getBlock(0, 10, 0), "nothing under it, as its metadata says");
+    }
+
+    private String powers(Block wire) {
+        var out = new StringBuilder();
+        for (int side = 0; side < 6; side++) out.append(side == 0 ? "" : " ").append(wire.isProvidingWeakPower(world, 0, 10, 0, side));
+        return out.toString();
+    }
+
+    /** isProvidingWeakPower of 1.7.10: to the block below always, to the sides as a dot or along its line. */
+    @Test
+    void aWirePowersTheBlocksItLeadsTo() {
+        Block wire = new RedstoneKinds1710.Wire();
+        world.setBlock(0, 10, 0, wire, 0, 2);
+        assertEquals("0 0 0 0 0 0", powers(wire));
+        world.setBlock(0, 10, 0, wire, 7, 2);
+        assertEquals("0 7 7 7 7 7", powers(wire), "a dot");
+        world.setBlock(-1, 10, 0, Blocks.redstone_wire);
+        assertEquals("0 7 0 0 7 0", powers(wire), "a line west");
+        world.setBlock(0, 10, 1, Blocks.redstone_wire);
+        assertEquals("0 7 0 0 0 0", powers(wire), "a corner");
+        world.setBlock(-1, 10, 0, Blocks.stone);
+        world.setBlock(-1, 11, 0, Blocks.redstone_wire);
+        assertEquals("0 7 0 0 0 0", powers(wire), "a corner that climbs");
+        world.setBlock(0, 11, 0, Blocks.stone);
+        assertEquals("0 7 0 7 0 0", powers(wire), "cut off by the block above it");
+    }
+
+    /** While a wire asks who powers it, wires of its kind give nothing: they would keep each other on. */
+    @Test
+    void aWireGivesNothingWhileItAsksForPower() {
+        Block wire = new RedstoneKinds1710.Wire();
+        world.setBlock(0, 10, 0, wire, 9, 2);
+        List<String> seen = new ArrayList<>();
+        world.asking = () -> seen.add(wire.canProvidePower() + " " + wire.isProvidingWeakPower(world, 0, 10, 0, 1) + " " + wire.isProvidingStrongPower(world, 0, 10, 0, 1));
+        world.setBlock(0, 9, 0, Blocks.stone);
+        wire.onNeighborBlockChange(world, 0, 10, 0, Blocks.stone);
+        assertEquals(List.of("false 0 0"), seen);
+        assertEquals(8, world.getBlockMetadata(0, 10, 0), "nothing powers it: one less with every look");
+        assertEquals("true 8 8", wire.canProvidePower() + " " + wire.isProvidingWeakPower(world, 0, 10, 0, 1) + " " + wire.isProvidingStrongPower(world, 0, 10, 0, 1));
+    }
+
+    @Test
+    void aWireStandsOnASolidTopOrGlowstone() {
+        Block wire = new RedstoneKinds1710.Wire();
+        assertEquals(false, wire.canPlaceBlockAt(world, 0, 10, 0));
+        world.setBlock(0, 9, 0, Blocks.glowstone);
+        assertTrue(wire.canPlaceBlockAt(world, 0, 10, 0));
+        world.setBlock(0, 9, 0, Blocks.stone);
+        assertTrue(wire.canPlaceBlockAt(world, 0, 10, 0));
+        assertSame(legacyconnector.v1_7_10.net.minecraft.init.Items.redstone, wire.getItemDropped(3, new java.util.Random(), 0));
+        assertEquals(null, wire.getCollisionBoundingBoxFromPool(world, 0, 10, 0));
+    }
+
+    @Test
+    void aBrokenWireTellsEverySideThenTheWiresAround() {
+        Block wire = new RedstoneKinds1710.Wire();
+        world.setBlock(1, 10, 0, wire, 0, 2);
+        wire.breakBlock(world, 0, 10, 0, wire, 0);
+        assertEquals(List.of("around 0 11 0", "around 0 9 0", "around 1 10 0", "around -1 10 0", "around 0 10 1", "around 0 10 -1"), world.told.subList(0, 6));
+        assertEquals(List.of("around 1 10 0", "around 0 10 0", "around 2 10 0", "around 1 10 -1", "around 1 10 1", "around 1 9 0", "around 1 11 0"), world.told.subList(6, 13));
+        assertEquals(13, world.told.size());
     }
 }
