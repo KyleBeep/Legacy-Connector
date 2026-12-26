@@ -86,6 +86,7 @@
     "ItemStackEnchantmentNamesLegacy1201Mixin",
     "PlayerAquaAffinityLegacy1201Mixin",
     "AbstractHorseLegacySlotsMixin",
+    "CountDecoratorConfiguration1171Mixin",
     "ChestedHorseLegacySlots1201Mixin",
     "ServerPlayerHorseMenuLegacy1201Mixin",
     "LivingEntityDepthStriderLegacy1201Mixin",
