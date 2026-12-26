@@ -2273,6 +2273,12 @@ public class Block extends IForgeRegistryEntry.Impl<Block> {
         return null;
     }
 
+    /** Forge: how high the liquid stands in the block, asked of one that says it is inside the material (none by default). */
+    public float getBlockLiquidHeight(legacyconnector.v1_12_2.net.minecraft.world.World world, legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos pos,
+            legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState state, legacyconnector.v1_12_2.net.minecraft.block.material.Material material) {
+        return 0.0F;
+    }
+
     /** How the block pushes an entity moving through it (flowing liquids push); unchanged by default. */
     public legacyconnector.v1_12_2.net.minecraft.util.math.Vec3d modifyAcceleration(legacyconnector.v1_12_2.net.minecraft.world.World worldIn,
             legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos pos, legacyconnector.v1_12_2.net.minecraft.entity.Entity entityIn,

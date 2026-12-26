@@ -214,6 +214,7 @@ public abstract class MobSpawnerBaseLogic {
 
     public NBTTagCompound writeToNBT(NBTTagCompound compound) {
         if (getEntityId() == null) return compound;
+        mcc$default();
         mcc$push();
         var tag = org.kylebeep.legacyconnector.v1_12_2.bridge.SpawnerNbt1122.toLegacy(mcc$spawner.save(new net.minecraft.nbt.CompoundTag()));
         for (String key : tag.getAllKeys()) compound.mcc$modern().put(key, tag.get(key).copy());

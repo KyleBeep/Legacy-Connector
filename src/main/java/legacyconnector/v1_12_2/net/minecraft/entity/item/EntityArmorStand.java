@@ -523,7 +523,7 @@ public class EntityArmorStand extends legacyconnector.v1_12_2.net.minecraft.enti
             return;
         }
         for (Object near : mcc$get$world(this).getEntitiesWithinAABBExcludingEntity(this, getEntityBoundingBox())) {
-            if (near instanceof EntityMinecart cart && cart.getType() == EntityMinecart.Type.RIDEABLE && getDistanceSq(cart) <= 0.2D) cart.applyEntityCollision(this);
+            if (near instanceof EntityMinecart cart && cart.canBeRidden() && getDistanceSq(cart) <= 0.2D) cart.applyEntityCollision(this);
         }
     }
 
