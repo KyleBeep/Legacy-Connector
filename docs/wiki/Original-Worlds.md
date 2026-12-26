@@ -165,7 +165,7 @@ once more. Mods: Tinkers' Construct, Mekanism, BuildCraft, Actually Additions, F
 | Kind | 1.7.10 | 1.12.2 |
 |---|---|---|
 | Item NBT: tool tags, stored energy, own tags of every type, enchantments, book, name and lore, head | equal | equal |
-| Tiles: fluid tank, energy cube, machine with items | equal (BuildCraft's tank needs the fix of issue #770, without it it comes up empty) | equal |
+| Tiles: fluid tank, energy cube, machine with items | equal | equal |
 | Inventories in mods' tiles (tool station, grinder, bin), spawner, EnderStorage chest | equal | equal |
 | Multipart | not compared | equal |
 | Engines | not compared | equal |
