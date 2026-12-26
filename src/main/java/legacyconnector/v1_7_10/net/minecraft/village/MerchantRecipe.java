@@ -60,6 +60,12 @@ public class MerchantRecipe {
         return other.secondItemToBuy != null && secondItemToBuy.getItem() == other.secondItemToBuy.getItem();
     }
 
+    /** The same items, and this one asks at least as many of each. */
+    public boolean hasSameItemsAs(MerchantRecipe other) {
+        return hasSameIDsAs(other) && itemToBuy.mcc$count() >= other.itemToBuy.mcc$count()
+                && (secondItemToBuy == null || secondItemToBuy.mcc$count() >= other.secondItemToBuy.mcc$count());
+    }
+
     public ItemStack getItemToBuy() {
         return itemToBuy;
     }

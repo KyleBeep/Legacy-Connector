@@ -109,6 +109,15 @@ public class WorldServer extends World {
                 && s.players().stream().allMatch(net.minecraft.world.entity.player.Player::isSleepingLongEnough);
     }
 
+    /** The night is over: everybody gets up and the weather clears. */
+    protected void wakeAllPlayers() {
+        for (Object o : World.mcc$get$playerEntities(this)) {
+            var player = (legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayer) o;
+            if (player.isPlayerSleeping()) player.wakeUpPlayer(false, false, true);
+        }
+        World.mcc$get$provider(this).resetRainAndThunder();
+    }
+
     /** Restarts the entity ticking of a world without players (vanilla stops it after 300 ticks empty): mods call it after adding entities there. */
     public void resetUpdateEntityTick() {
         net.minecraft.server.level.ServerLevel level = (mcc$liveLevel() instanceof net.minecraft.server.level.ServerLevel s ? s : null);

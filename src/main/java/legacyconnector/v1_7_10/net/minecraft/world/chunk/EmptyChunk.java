@@ -139,6 +139,15 @@ public class EmptyChunk extends Chunk {
     }
 
     @Override
+    public void removeEntityAtIndex(legacyconnector.v1_7_10.net.minecraft.entity.Entity entity, int section) {
+    }
+
+    @Override
+    public void getEntitiesWithinAABBForEntity(legacyconnector.v1_7_10.net.minecraft.entity.Entity except, legacyconnector.v1_7_10.net.minecraft.util.AxisAlignedBB box, java.util.List out,
+            legacyconnector.v1_7_10.net.minecraft.command.IEntitySelector selector) {
+    }
+
+    @Override
     public void getEntitiesOfTypeWithinAAAB(Class type, legacyconnector.v1_7_10.net.minecraft.util.AxisAlignedBB box, java.util.List out,
             legacyconnector.v1_7_10.net.minecraft.command.IEntitySelector selector) {
     }

@@ -1687,6 +1687,10 @@ public abstract class Entity implements ICommandSender {
         }
     }
 
+    /** The entity was read from the save with its chunk and is about to join the world. */
+    public void onChunkLoad() {
+    }
+
     /** Stands in a nether portal: the game's own waiting time and journey (a mod's portal block calls this). */
     public void setInPortal() {
         // the class swap replays the game's portal call, with the arguments of the dispatch that reached the mod's override
