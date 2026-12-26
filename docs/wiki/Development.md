@@ -944,6 +944,22 @@ The same test for the 1.12.2 shim: 1.12.2's real `Block*`/`Item*`/`TileEntity*` 
   modern stem folds, boxes that read the world, leaves (opaque and solid on the oracle server, which renders fast graphics),
   and oracle copies that compare `this` with `Blocks.X` (ore drops, the axe on vines).
 
+## World generation simulator
+
+`./gradlew worldSim -PsimJars=<folder>` runs the game's own overworld generator with the terrain code of legacy mods on it, without a game. The folder holds
+translated jars (`checkLegacyMod -PkeepDir=<folder>`). Options: `-PsimVersion=1.12.2`, `-PsimSeed`, `-PsimChunks`, `-PsimRadius`, `-PsimBiome=<part of a biome
+class name>` (`none` for no biome), `-PsimOut=<folder>`. The run writes maps and side cuts as pictures and prints `SIM ...` lines, among them `wrongAhead`: columns
+whose height known ahead (`worldgen.oldLandAhead`) differs from the finished land. `java @build/worldsim.args` repeats it without Gradle.
+
+- A `setup.txt` beside the jars names what a mod would have set up at start: `<static field> <method>`, `<array field> = <field>`, `<field> new`, or a class alone.
+- `-Dsim.generators=<part of a class name>` also runs registered generators (`IWorldGenerator`) and draws the land after them; `-Dsim.trace=true` logs the steps.
+- It is an offline result: it shows the land the code makes, not that a game loads or draws it.
+
+### Biome maps against the original
+
+`BiomeLayers1710Test` and `BiomeLayers1122Test` compare a hash of the old biome map of one seed with the number the original classes of that version give. When a
+test fails after a change to the layers, the layers are wrong: never replace the number with the result of our own code.
+
 ## Modern vanilla oracle (1.16.5 to 1.21.1)
 
 What vanilla Minecraft itself answers, for every version from 1.16.5 to 1.21.1, so stand-ins of removed classes (enchantment classes, `Material`,
