@@ -1,0 +1,7 @@
+{"suite": "survey-mobs164",
+ "jars": [
+  {"line": ["1.6.4", "GrimoireOfGaia2-1.6.4-1.8.2c"], "file": "GrimoireOfGaia2-1.6.4-1.8.2c.zip", "project": "6mO8vMsw", "version": "AqpDn3Lu", "size": 932525, "sha1": "4459eb3f329e6afdddeca767d02b4941d259b705", "sha512": "7190f7a40b74658271f6550937caa5ca363d403e77d3c46a438b6677f38152463c09073e866448153578f8666e4824d790ce0cdb02c8cda2b152b26cf56fa7d0", "url": "https://cdn.modrinth.com/data/6mO8vMsw/versions/AqpDn3Lu/GrimoireOfGaia2-1.6.4-1.8.2c.zip"},
+  {"line": ["1.6.4", "LycanitesMobsComplete-1.5.1h-1.6.4"], "file": "LycanitesMobsComplete-1.5.1h-1.6.4.jar", "project": "kESMTJSz", "version": "pj1zmJWQ", "size": 22657725, "sha1": "7df766da536d071d93263a8287c2b5db9afcb6ba", "sha512": "10b98c19f3c1db8d74c49c74e6213e5f432443d9d3031c0f850fae6780d27715fc854e7825b3f944425768bd62365d284a53d1aeec2b244864c5225b538989d4", "url": "https://cdn.modrinth.com/data/kESMTJSz/versions/pj1zmJWQ/LycanitesMobsComplete%201.5.1h%20%5B1.6.4%5D.jar"},
+  {"line": ["1.6.4", "dragonmount_r36_mc1.6.x"], "file": "dragonmount_r36_mc1.6.x.jar", "project": "Yd8aqaKC", "version": "VB3lcih3", "size": 452246, "sha1": "244bbcf8a77317f453c9fca983488867ceb3b58c", "sha512": "2c42a0b72471df4b54f989554e6ce6bf6fa6393725f7648c9f28035f8eb9e50c91a580125d112493af165a8c364425a2d61c2037aa24996549ae37c2e19f60c4", "url": "https://cdn.modrinth.com/data/Yd8aqaKC/versions/VB3lcih3/dragonmount_r36_mc1.6.x.jar"}
+ ],
+ "missing": []}

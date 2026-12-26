@@ -1,0 +1,14 @@
+# 1.6.4 creature mods, surveyed: every living entity type and every block with a renderer is put in front of the camera; the ones that change nothing,
+# throw or log errors are listed (RemoteControlSurvey), with a contact sheet. docs/wiki/Development.md, "Drawing survey".
+# Run: SEARCH_EXTRA=<test jars> tools/dev/verify-client.sh survey-mobs164
+mods: 1.6.4 GrimoireOfGaia2-1.6.4-1.8.2c
+mods: 1.6.4 LycanitesMobsComplete-1.5.1h-1.6.4
+mods: 1.6.4 dragonmount_r36_mc1.6.x
+failures: all
+wait 100
+expect ^TYPES [1-9][0-9] :: 'TYPES '+Java.type('net.minecraft.core.registries.BuiltInRegistries').ENTITY_TYPE.keySet().stream().filter(function(k){return k.getNamespace()!='minecraft';}).count()
+logabsent has errored during
+survey entities
+shot survey-mobs164-end
+survey blocks
+logabsent (Reported exception thrown|Rendering entity in world|Rendering Block Entity)
