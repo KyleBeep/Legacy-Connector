@@ -51,12 +51,12 @@ final class RemoteControlScreenChecks {
         return n;
     }
 
-    /** The pixels with the missing texture's magenta, as bright as it is drawn flat (F800F8) or on the side of a block model. */
+    /** The pixels with the missing texture's magenta, as bright as it is drawn flat (F800F8) or on the side of a block model; dark purple text (AA00AA) is none. */
     static int magenta(int[] shot) {
         int n = 0;
         for (int p : shot) {
             int x = p >> 16 & 255, y = p >> 8 & 255, z = p & 255;
-            if (y < 4 && x > 100 && Math.abs(x - z) < 4) n++;
+            if (y < 4 && x > 100 && Math.abs(x - z) < 4 && !(y == 0 && x == 0xAA && z == 0xAA)) n++;
         }
         return n;
     }
@@ -81,9 +81,35 @@ final class RemoteControlScreenChecks {
         return "";
     }
 
+    /**
+     * How many of the empty slots (their inner 16x16 areas) stand on the window without a frame: no edge is seen on any of their four sides. When the frames
+     * are painted somewhere else, or not at all, that is nearly every slot.
+     */
+    static int frameless(int[] shot, int w, List<Area> slots) {
+        int h = shot.length / w, n = 0;
+        for (Area a : slots) {
+            int unit = Math.max(1, (a.x1 - a.x0) / 16), cx = (a.x0 + a.x1) / 2, cy = (a.y0 + a.y1) / 2;
+            if (a.x0 < unit || a.y0 < unit || a.x1 + unit > w || a.y1 + unit > h) continue;
+            int inside = shot[(a.y0 + unit) * w + a.x0 + unit];
+            int[] edges = {cy * w + a.x0 - unit, cy * w + a.x1, (a.y0 - unit) * w + cx, a.y1 * w + cx};
+            boolean framed = false;
+            for (int e : edges) framed |= apart(shot[e], inside) > 24;
+            if (!framed) n++;
+        }
+        return n;
+    }
+
     /** What happened to a number of items that should have stayed the same. */
     static String kept(String step, int before, int after) {
         return after == before ? "" : after < before ? step + "-LOST" : step + "-DOUBLED";
+    }
+
+    /**
+     * Whether a machine is using the stack up, instead of the click having lost some of it: part is still in the slot, and either a single item is gone (a
+     * furnace lights one) or the number goes on falling while nobody touches it (redstone in an energy slot).
+     */
+    static boolean usedUp(int before, int after, int later, int inside) {
+        return inside > 0 && after < before && (before - after == 1 || later < after);
     }
 
     /** A picture scaled down, each point the mean of what it covers, so thin lines and small slots still show. Colours in: ABGR, out: RGB. */

@@ -75,6 +75,8 @@ final class RemoteControlScreens {
     private static final int STACK = 16;
     /** Stacks of one item tried (the subtypes of 1.7.10 blocks share an item), and full pictures kept. */
     private static final int STACKS_PER_ITEM = 24, PICTURES = 40;
+    /** Blocks (or items) of one class of a mod tried when none of them is a finding: colours, woods and tiers of one machine. */
+    private static final int ALIKE = 3;
     /** What the slots are tried with, the kinds a machine burns or uses up at once last. */
     private static final List<Item> KINDS = List.of(Items.COBBLESTONE, Items.IRON_INGOT, Items.RAW_IRON, Items.IRON_ORE, Items.GOLD_INGOT, Items.DIAMOND, Items.OAK_LOG,
             Items.WHEAT_SEEDS, Items.WHEAT, Items.PAPER, Items.GLASS_BOTTLE, Items.SAND, Items.DIRT, Items.BEEF, Items.BOOK, Items.OAK_SAPLING, Items.BUCKET,
@@ -96,7 +98,9 @@ final class RemoteControlScreens {
     private final List<BufferedImage> thumbs = new ArrayList<>();
     private final List<String> findings = new ArrayList<>(), closed = new ArrayList<>();
     private final Map<String, Integer> tried = new HashMap<>();
-    private int opened, pictures;
+    /** Blocks and items of one class surveyed without a finding. */
+    private final Map<String, Integer> alike = new HashMap<>();
+    private int opened, pictures, left;
     private volatile String now = "";
 
     private Minecraft mc;
@@ -227,8 +231,15 @@ final class RemoteControlScreens {
                 if (System.nanoTime() > end) break;
                 now = s.id;
                 done++;
+                String kind = kind(s);
+                if (!kind.isEmpty() && alike.getOrDefault(kind, 0) >= ALIKE) {
+                    left++;
+                    continue;
+                }
+                int before = findings.size();
                 try {
                     survey(s);
+                    if (!kind.isEmpty() && findings.size() == before) alike.merge(kind, 1, Integer::sum);
                 } catch (InterruptedException e) {
                     return;
                 } catch (Throwable t) {
@@ -239,7 +250,7 @@ final class RemoteControlScreens {
             close();
             RemoteControlSurvey.writeSheet(thumbs, COLUMNS, new File(out, "survey-screens.png"));
             if (!closed.isEmpty()) LOG.info("[survey] containers whose block opens nothing ({}): {}", closed.size(), String.join(" ", closed));
-            String summary = "SURVEY screens: " + opened + " opened, " + done + " tried of " + subjects.size() + ", " + closed.size() + " containers without a screen, "
+            String summary = "SURVEY screens: " + opened + " opened, " + (done - left) + " tried of " + subjects.size() + ", " + left + " left out like others of their class, " + closed.size() + " containers without a screen, "
                     + findings.size() + " findings" + (findings.isEmpty() ? "" : ": " + String.join(" ", findings));
             LOG.info("[survey] {}", summary);
             answer = (findings.isEmpty() ? "" : "error: ") + summary;
@@ -284,6 +295,14 @@ final class RemoteControlScreens {
         first.addAll(plain);
         if (first.size() > max) first.subList(max, first.size()).clear();
         return first;
+    }
+
+    /** The mod's class behind a block or item, "" for the layer's own classes, which host every block of the older versions. */
+    private static String kind(Subject s) {
+        Block block = Block.byItem(s.stack.getItem());
+        Class<?> of = s.block && block != net.minecraft.world.level.block.Blocks.AIR ? block.getClass() : s.stack.getItem().getClass();
+        String name = of.getName();
+        return name.startsWith("org.kylebeep.") || name.startsWith("net.minecraft.") || name.startsWith("legacyconnector.") ? "" : name;
     }
 
     private void survey(Subject s) throws Exception {
@@ -360,8 +379,15 @@ final class RemoteControlScreens {
             List<RemoteControlScreenChecks.SlotAt> slots = client(() -> menu.slots.stream().map(x -> new RemoteControlScreenChecks.SlotAt(x.x, x.y, x.isActive())).toList());
             String place = RemoteControlScreenChecks.slots(slots, acs.getGuiLeft(), acs.getGuiTop(), acs.getXSize(), acs.getYSize(), acs.width, acs.height);
             if (!place.isEmpty()) wrong.add(place);
+            List<RemoteControlScreenChecks.Area> empty = client(() -> menu.slots.stream().filter(x -> x.isActive() && !x.hasItem()).map(x -> new RemoteControlScreenChecks.Area(
+                    (int) ((acs.getGuiLeft() + x.x) * scale), (int) ((acs.getGuiTop() + x.y) * scale),
+                    (int) ((acs.getGuiLeft() + x.x + 16) * scale), (int) ((acs.getGuiTop() + x.y + 16) * scale)))
+                    .filter(a -> a.size() == a.within(shot.width, shot.height).size()).toList());
+            int frameless = RemoteControlScreenChecks.frameless(shot.pixels, shot.width, empty);
+            boolean unframed = empty.size() >= 4 && frameless * 4 > empty.size() * 3;
             String kind = name(screen) + " " + menu.getClass().getName();
             if (onServer != null && wrong.isEmpty() && tried.merge(kind, 1, Integer::sum) <= 2) new Stacks(s, acs, wrong, notes).run();
+            if (unframed) wrong.add("SLOTS-WITHOUT-FRAME");
         }
         int left = ScreenGuard.failures();
         // Escape, as the player presses it; a screen that keeps it for itself is closed the other way
@@ -638,6 +664,16 @@ final class RemoteControlScreens {
             }
             if (rest > 0) press(source);
             int put = server(() -> total(kind));
+            if (inside > 0 && put < all) {
+                pause(10);
+                int later = server(() -> total(kind));
+                if (RemoteControlScreenChecks.usedUp(all, put, later, inside)) {
+                    notes.append(" slot ").append(target.index).append(" uses up ").append(BuiltInRegistries.ITEM.getKey(kind));
+                    press(target);
+                    press(source);
+                    return false;
+                }
+            }
             bad(bad, RemoteControlScreenChecks.kept("PUT", all, put), pair, kind, all, put);
             if (inside > 0) {
                 away();
@@ -661,10 +697,21 @@ final class RemoteControlScreens {
             // shift-click: into the machine, then out of every slot it went to
             shift(source);
             int in = server(() -> total(kind));
-            if (back == all) bad(bad, RemoteControlScreenChecks.kept("SHIFT-IN", back, in), pair, kind, back, in);
             List<Slot> went = client(() -> menu.slots.stream().filter(x -> !ofPlayer(x) && x.getItem().is(kind)).toList());
             for (Slot slot : went) shift(slot);
             int outAgain = server(() -> total(kind));
+            if (in > back && back == all) { // more than there was: the machine's slots show a picture of the stack, unless the player can take it
+                for (Slot slot : went) {
+                    if (!client(() -> slot.getItem().is(kind))) continue;
+                    press(slot);
+                    if (server(() -> !player().containerMenu.getCarried().isEmpty())) press(source);
+                }
+                if (server(() -> held(kind)) == back) {
+                    notes.append(" shift-click fills ").append(went.size()).append(" filter slots");
+                    return inside > 0 && bad.isEmpty();
+                }
+            }
+            if (back == all) bad(bad, RemoteControlScreenChecks.kept("SHIFT-IN", back, in), pair, kind, back, in);
             if (in == all) bad(bad, RemoteControlScreenChecks.kept("SHIFT-OUT", in, outAgain), pair, kind, in, outAgain);
             if (went.isEmpty()) notes.append(" shift-click keeps it with the player");
             else if (client(() -> went.stream().anyMatch(x -> x.getItem().is(kind)))) notes.append(" shift-click does not bring all back");
@@ -763,10 +810,16 @@ final class RemoteControlScreens {
 
         /** Every item of the kind on the server: with the player, on the cursor, in the menu's other slots, on the ground. */
         private int total(Item kind) {
+            int n = held(kind);
+            for (Slot slot : player().containerMenu.slots) if (!ofPlayer(slot) && slot.getItem().is(kind)) n += slot.getItem().getCount();
+            return n;
+        }
+
+        /** Those of them the player has: carried, in the inventory, on the ground. */
+        private int held(Item kind) {
             ServerPlayer p = player();
             int n = p.containerMenu.getCarried().is(kind) ? p.containerMenu.getCarried().getCount() : 0;
             for (int i = 0; i < p.getInventory().getContainerSize(); i++) if (p.getInventory().getItem(i).is(kind)) n += p.getInventory().getItem(i).getCount();
-            for (Slot slot : p.containerMenu.slots) if (!ofPlayer(slot) && slot.getItem().is(kind)) n += slot.getItem().getCount();
             for (var e : server.overworld().getAllEntities()) if (e instanceof ItemEntity item && item.getItem().is(kind)) n += item.getItem().getCount();
             return n;
         }

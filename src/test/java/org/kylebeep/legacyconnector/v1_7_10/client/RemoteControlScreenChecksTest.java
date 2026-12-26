@@ -1,6 +1,8 @@
 package org.kylebeep.legacyconnector.v1_7_10.client;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -59,6 +61,31 @@ class RemoteControlScreenChecksTest {
         assertEquals("", RemoteControlScreenChecks.kept("PUT", 16, 16));
         assertEquals("PUT-LOST", RemoteControlScreenChecks.kept("PUT", 16, 15));
         assertEquals("SHIFT-IN-DOUBLED", RemoteControlScreenChecks.kept("SHIFT-IN", 16, 32));
+    }
+
+    @Test
+    void aMachineUsesAStackUp() {
+        assertTrue(RemoteControlScreenChecks.usedUp(16, 8, 1, 8), "redstone in an energy slot goes on falling");
+        assertTrue(RemoteControlScreenChecks.usedUp(16, 15, 15, 15), "a furnace lights one log");
+        assertFalse(RemoteControlScreenChecks.usedUp(16, 8, 8, 8), "half the stack gone by the click");
+        assertFalse(RemoteControlScreenChecks.usedUp(16, 0, 0, 0));
+    }
+
+    @Test
+    void aSlotHasAnEdgeWhereItStands() {
+        int w = 60, h = 30;
+        int[] shot = new int[w * h];
+        java.util.Arrays.fill(shot, 0xFFC6C6C6);
+        for (int y = 4; y < 22; y++) for (int x = 4; x < 22; x++) shot[y * w + x] = x == 4 || y == 4 ? 0xFF373737 : 0xFF8B8B8B;
+        var framed = new RemoteControlScreenChecks.Area(5, 5, 21, 21);
+        var bare = new RemoteControlScreenChecks.Area(35, 5, 51, 21);
+        assertEquals(1, RemoteControlScreenChecks.frameless(shot, w, List.of(framed, bare)));
+        assertEquals(0, RemoteControlScreenChecks.frameless(shot, w, List.of(framed)));
+    }
+
+    @Test
+    void purpleTextIsNoMissingTexture() {
+        assertEquals(1, RemoteControlScreenChecks.magenta(new int[] {0xFFAA00AA, 0xFFF800F8, 0xFFFF55FF}));
     }
 
     @Test

@@ -3,6 +3,7 @@
 # Run: SEARCH_EXTRA=<test jars> tools/dev/verify-client.sh survey-screens1710
 mods: 1.7.10 Mekanism-1.7.10-9.1.1.1031
 mods: 1.7.10 MekanismGenerators-1.7.10-9.1.1.1031
+mods: 1.7.10 ForgeMultipart-1.7.10-1.2.0.345-universal
 mods: 1.7.10 TConstruct-1.7.10-1.8.8.jar
 mods: 1.7.10 Mantle-1.7.10-0.3.2b
 mods: 1.7.10 buildcraft-7.1.23
@@ -12,7 +13,7 @@ mods: 1.7.10 ActuallyAdditions-1.7.10-r21
 mods: 1.7.10 Botania+r1.8-249
 failures: all
 wait 100
-expect ^LOADED all$ :: (function(){var L=Java.type('net.neoforged.fml.ModList').get(),m=['mekanism','mekanismgenerators','tconstruct','buildcraftcore','ironchest','storagedrawers','actuallyadditions','botania'].filter(function(i){return !L.isLoaded(i);});return 'LOADED '+(m.length?'without '+m.join(' '):'all');})()
+expect ^LOADED all$ :: (function(){var L=Java.type('net.neoforged.fml.ModList').get(),m=['mekanism','mekanismgenerators','tconstruct','buildcraft_core','ironchest','storagedrawers','actuallyadditions','botania'].filter(function(i){return !L.isLoaded(i);});return 'LOADED '+(m.length?'without '+m.join(' '):'all');})()
 survey screens
 shot survey-screens1710-end
 logabsent (Reported exception thrown|Rendering screen)
