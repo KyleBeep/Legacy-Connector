@@ -7,8 +7,6 @@ package legacyconnector.v1_12_2.net.minecraft.util;
 public class MouseHelper {
     public int deltaX;
     public int deltaY;
-    private double mcc$lastX = Double.NaN;
-    private double mcc$lastY = Double.NaN;
 
     public void grabMouseCursor() {
         if (client()) ClientAccess.grab();
@@ -24,17 +22,8 @@ public class MouseHelper {
             deltaY = 0;
             return;
         }
-        double x = ClientAccess.x();
-        double y = ClientAccess.y();
-        if (Double.isNaN(mcc$lastX)) {
-            deltaX = 0;
-            deltaY = 0;
-        } else {
-            deltaX = (int) Math.round(x - mcc$lastX);
-            deltaY = (int) Math.round(mcc$lastY - y);
-        }
-        mcc$lastX = x;
-        mcc$lastY = y;
+        deltaX = org.kylebeep.legacyconnector.core.client.MouseMotion.Client.dx();
+        deltaY = org.kylebeep.legacyconnector.core.client.MouseMotion.Client.dy();
     }
 
     private static boolean client() {
@@ -53,14 +42,6 @@ public class MouseHelper {
 
         static void release() {
             mouse().releaseMouse();
-        }
-
-        static double x() {
-            return mouse().xpos();
-        }
-
-        static double y() {
-            return mouse().ypos();
         }
     }
 }

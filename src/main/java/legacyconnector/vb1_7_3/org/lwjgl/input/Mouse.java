@@ -68,8 +68,6 @@ public class Mouse {
         }
     }
 
-    private static double lastX = Double.NaN;
-    private static double lastY = Double.NaN;
     private static volatile int wheel;
 
     /** Scroll steps (one notch is 120, as in LWJGL 2) the game has seen since the last {@link #getDWheel()}. */
@@ -81,10 +79,7 @@ public class Mouse {
     public static int getDX() {
         if (!window()) return 0;
         try {
-            double x = net.minecraft.client.Minecraft.getInstance().mouseHandler.xpos();
-            int d = Double.isNaN(lastX) ? 0 : (int) (x - lastX);
-            lastX = x;
-            return d;
+            return org.kylebeep.legacyconnector.core.client.MouseMotion.Client.dx();
         } catch (RuntimeException | LinkageError e) {
             return 0;
         }
@@ -93,10 +88,7 @@ public class Mouse {
     public static int getDY() {
         if (!window()) return 0;
         try {
-            double y = net.minecraft.client.Minecraft.getInstance().mouseHandler.ypos();
-            int d = Double.isNaN(lastY) ? 0 : (int) (lastY - y);
-            lastY = y;
-            return d;
+            return org.kylebeep.legacyconnector.core.client.MouseMotion.Client.dy();
         } catch (RuntimeException | LinkageError e) {
             return 0;
         }
@@ -111,18 +103,17 @@ public class Mouse {
     }
 
     public static int getEventDX() {
-        return getDX();
+        return window() ? org.kylebeep.legacyconnector.core.client.MouseMotion.Client.eventDx() : 0;
     }
 
     public static int getEventDY() {
-        return getDY();
+        return window() ? org.kylebeep.legacyconnector.core.client.MouseMotion.Client.eventDy() : 0;
     }
 
     /** LWJGL 2's {@code setGrabbed} dropped the movement and wheel counted so far, which happened whenever a screen opened over the game. */
     public static void mcc$resetMotion() {
         wheel = 0;
-        lastX = Double.NaN;
-        lastY = Double.NaN;
+        org.kylebeep.legacyconnector.core.client.MouseMotion.GAME.reset();
     }
 
     public static int getDWheel() {
