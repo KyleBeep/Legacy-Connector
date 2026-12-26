@@ -4,7 +4,7 @@
 1.7.10 Alfheim-67
 1.7.10 Artifice-1.7.10-1.1.5R-399
 1.7.10 BetterStorage-1.7.10-0.13.1.128-api
-1.7.10 Botania-1.13.7-GTNH-pre
+1.7.10 Botania-1.13.7-GTNH-pre.jar
 1.7.10 CandyCraft-1.3
 1.7.10 ChromatiCraft 1.7.10 V33a
 1.7.10 CodeChickenCore-1.5.2
@@ -40,7 +40,7 @@
 1.7.10 SimplyJetpacks-MC1.7.10-1.5.3
 1.7.10 solaris-4.0
 1.7.10 Tainted-Magic-1.7.10-8.1.1
-1.7.10 TConstruct-1.14.11-GTNH-pre
+1.7.10 TConstruct-1.14.11-GTNH-pre.jar
 1.7.10 Thaumcraft-1.7.10-4.2.3.5
 1.7.10 thaumcraftneiplugin-1.7.10-1.7a
 1.7.10 ThaumicBasesReboot-1.7.10-2.4.8

@@ -345,7 +345,7 @@ AbyssalCraft, Atum, The Midnight, LLibrary, Forgelin) and removed without a swit
     each mod's file system. Share of the render thread in the 1.7.10 asset translation: 17 % -> 8 % of a first start.
   - Data packs, built for the world screen, the world and the recipe reload: tag membership of blocks and what an enchantment fits are looked up once per
     registry entry (`BlockTagMirror`, `Enchantments1710`). The three builds together 17-27 s -> 14 s, the last one 5 s -> 1.5 s.
-  - One log line per recipe that shares its grid with another one (45,000 of 56,000 lines of the log) is now one line per pair of mods.
+  - Pairs of recipes with the same crafting grid that already clashed in the old game are counted in the log, not listed: 45,000 of its 56,000 lines.
   - Class path scans of the ClassGraph library some mods bundle: every scan reads all classes of the game and the mods (2-6 s each, one such mod makes twelve). A
     scan with the same settings gets the result of the one before (`compat/jdk/ClassScans`), and the entries of a jar are listed once (`ModuleReaders`).
   - What mods' own layers change on the old biome map (2.7-6.8 s where a mod has any) is read on a thread of its own as soon as the mods are loaded, not on the
