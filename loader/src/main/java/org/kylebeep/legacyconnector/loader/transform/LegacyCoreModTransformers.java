@@ -1806,6 +1806,7 @@ public final class LegacyCoreModTransformers {
         bytes = LegacyAsmVisitorApi.upgrade(bytes);
         bytes = guavaCalls(bytes);
         bytes = coremodPassRedirects(bytes);
+        bytes = CompatType.apply(bytes);
         bytes = AsmNodeCompat.apply(bytes);
         bytes = AsmVisitorCompat.apply(bytes);
         Map<String, String> renames = new HashMap<>();
