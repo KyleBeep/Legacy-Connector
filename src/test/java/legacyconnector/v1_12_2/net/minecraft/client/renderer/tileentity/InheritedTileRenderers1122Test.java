@@ -59,17 +59,12 @@ class InheritedTileRenderers1122Test {
         u.putObjectVolatile(u.staticFieldBase(field), u.staticFieldOffset(field), d);
     }
 
-    /** A new renderer of the same class, built as on a client: a model gets its drawable boxes there only, and an earlier test may have built the dispatcher's. */
+    /** A new renderer of the same class, its boxes drawable: they get their cubes on a client only, and this test runs as a server. */
     private static TileEntitySpecialRenderer<TileEntity> client(TileEntitySpecialRenderer<?> asked) throws Exception {
-        side(net.neoforged.api.distmarker.Dist.CLIENT);
-        try {
-            @SuppressWarnings("unchecked") TileEntitySpecialRenderer<TileEntity> made = (TileEntitySpecialRenderer<TileEntity>) (asked instanceof TileEntityShulkerBoxRenderer
-                    ? new TileEntityShulkerBoxRenderer(new legacyconnector.v1_12_2.net.minecraft.client.model.ModelShulker()) : asked.getClass().getDeclaredConstructor().newInstance());
-            made.setRendererDispatcher(TileEntityRendererDispatcher.instance);
-            return made;
-        } finally {
-            side(net.neoforged.api.distmarker.Dist.DEDICATED_SERVER);
-        }
+        @SuppressWarnings("unchecked") TileEntitySpecialRenderer<TileEntity> made = (TileEntitySpecialRenderer<TileEntity>) (asked instanceof TileEntityShulkerBoxRenderer
+                ? new TileEntityShulkerBoxRenderer(new legacyconnector.v1_12_2.net.minecraft.client.model.ModelShulker()) : asked.getClass().getDeclaredConstructor().newInstance());
+        made.setRendererDispatcher(TileEntityRendererDispatcher.instance);
+        return asked instanceof TileEntityEndPortalRenderer ? made : org.kylebeep.legacyconnector.testsupport.ModelCubes.fill(made);
     }
 
     /** What the dispatcher draws for the tile entity at the origin: minX, minY, minZ, maxX, maxY, maxZ; null for nothing. */
