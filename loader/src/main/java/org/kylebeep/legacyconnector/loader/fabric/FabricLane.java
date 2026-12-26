@@ -23,6 +23,7 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 import org.kylebeep.legacyconnector.loader.ArchiveBudget;
 import org.kylebeep.legacyconnector.loader.ArchivePaths;
+import org.kylebeep.legacyconnector.loader.ConnectorPlaceholder;
 import org.kylebeep.legacyconnector.loader.SetAnswers1201;
 import org.kylebeep.legacyconnector.loader.LoaderFlags;
 import org.kylebeep.legacyconnector.loader.shim.ClassInfo;
@@ -99,7 +100,8 @@ public final class FabricLane {
     public static String hint(Path jar) {
         FabricMetadata meta = FabricMetadata.of(jar);
         FabricSource off = meta == null || meta.source(true) != null ? null : meta.source(false);
-        return off != null ? "; " + off.configKey + "=true turns on the experimental translation of Fabric " + off.mc + " mods" : "";
+        return off != null ? "; " + off.configKey + "=true turns on the experimental translation of Fabric " + off.mc
+                + " mods (they need Sinytra Connector and Forgified Fabric API for Minecraft 1.21.1)" : "";
     }
 
     /**
@@ -107,7 +109,10 @@ public final class FabricLane {
      * version's folder ({@code sort}, {@code legacy.autoSortMods}).
      */
     public void collect(Path modsDir, boolean sort) {
-        if (!enabled()) return;
+        if (!enabled()) {
+            placeholders(modsDir, sort); // only says what to switch on
+            return;
+        }
         String loader = FabricLibraryHints.connectorLoader(archives(modsDir));
         List<Path> open = new ArrayList<>(); // jars for 1.20.1 that admit 1.21.1 too
         Map<Path, String> unreadable = new LinkedHashMap<>(); // jars Connector cannot load that are not the lane's
@@ -121,7 +126,7 @@ public final class FabricLane {
                 if (toml.contains("\"fabric_api\"") && toml.contains("Forgified Fabric API")) fabricApi = jar;
                 for (var m = MOD_ID.matcher(toml); m.find(); ) installed.put(key(m.group(1)), jar.getFileName().toString());
                 // a jar with a Forge or NeoForge part is that lane's
-                if (!toml.isEmpty() || zip.getEntry("META-INF/mods.toml") != null) continue;
+                if ((!toml.isEmpty() || zip.getEntry("META-INF/mods.toml") != null) && !ConnectorPlaceholder.is(zip)) continue;
             } catch (IOException | RuntimeException e) {
                 continue; // an unreadable archive is reported by the scan
             }
@@ -155,6 +160,7 @@ public final class FabricLane {
             }
             refuse(jar, "a Fabric mod for Minecraft " + source.mc + " is translated from mods/" + source.folder + "/ only; move it there yourself (" + why + ")");
         }
+        placeholders(modsDir, sort);
         if (FabricSource.MC_1_20_1.enabled()) for (Path jar : open) olderNames(jar);
         Map<String, Path> byId = new HashMap<>();
         for (FabricSource source : FabricSource.values()) if (source.enabled()) collect(modsDir, source, loader, byId);
@@ -165,6 +171,42 @@ public final class FabricLane {
                 refuse(jar, why);
                 notices.add(why);
             });
+        }
+    }
+
+    /**
+     * A Fabric mod with a placeholder {@code mods.toml} looks like a Forge mod, so it is put where the Forge mods of its version go ({@code mods/1.20.1/}) as
+     * often as anywhere. From there it goes to the Fabric folder like one in {@code mods/}; one whose version is switched off stays, with what to do.
+     */
+    private void placeholders(Path modsDir, boolean sort) {
+        for (FabricSource source : FabricSource.values()) {
+            for (Path dir : List.of(modsDir.resolve(source.mc), modsDir)) {
+                for (Path jar : archives(dir)) {
+                    if (!ConnectorPlaceholder.is(jar)) continue;
+                    FabricMetadata meta = FabricMetadata.of(jar);
+                    if (meta == null || !meta.isFor(source, !dir.equals(modsDir))) continue;
+                    if (!source.enabled()) {
+                        String line = jar.getFileName() + ": a Fabric mod (its mods.toml only asks for Sinytra Connector): set " + source.configKey
+                                + "=true in config/legacyconnector.properties and install Sinytra Connector and Forgified Fabric API for Minecraft 1.21.1";
+                        LOG.warn("Legacy Connector: {}", line);
+                        notices.add(line);
+                    } else if (!dir.equals(modsDir)) {
+                        Path target = modsDir.resolve(source.folder).resolve(jar.getFileName());
+                        String why = !sort ? "legacy.autoSortMods=false" : Files.exists(target) ? "a file of that name is already there" : null;
+                        if (why == null) {
+                            try {
+                                Files.createDirectories(target.getParent());
+                                Files.move(jar, target);
+                                LOG.info("Legacy Connector: moved {} (a Fabric mod for Minecraft {}) into mods/{}/", jar.getFileName(), source.mc, source.folder);
+                                continue;
+                            } catch (IOException | RuntimeException e) {
+                                why = e.toString();
+                            }
+                        }
+                        refuse(jar, "a Fabric mod for Minecraft " + source.mc + " is translated from mods/" + source.folder + "/ only; move it there yourself (" + why + ")");
+                    }
+                }
+            }
         }
     }
 
