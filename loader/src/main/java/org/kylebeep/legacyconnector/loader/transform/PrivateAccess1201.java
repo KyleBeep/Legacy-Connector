@@ -25,7 +25,11 @@ final class PrivateAccess1201 {
     static Set<String> lines(List<ClassNode> nodes, Mc1201Hierarchy h) {
         Set<String> out = new TreeSet<>();
         Set<String> own = new java.util.HashSet<>();
-        for (ClassNode n : nodes) own.add(n.name);
+        java.util.Map<String, ClassNode> byName = new java.util.HashMap<>();
+        for (ClassNode n : nodes) {
+            own.add(n.name);
+            byName.put(n.name, n);
+        }
         for (ClassNode n : nodes) {
             for (MethodNode m : n.methods) {
                 if (m.instructions == null) continue;
@@ -68,7 +72,8 @@ final class PrivateAccess1201 {
         else if (!owner.startsWith("net/minecraft/")) return;
         if (owner == null) return;
         String key = name + desc;
-        String declaring = declaring(h, owner, key, false);
+        // a constructor is not inherited: only the named class's own one counts (1.14.4's new MaterialColor(id, colour), private now)
+        String declaring = name.startsWith("<") ? owner : declaring(h, owner, key, false);
         if (declaring == null) return;
         McMembers1201.Members hidden = McMembers1201.hidden(declaring);
         if (hidden != null && hidden.methods().contains(key)) out.add("public " + declaring.replace('/', '.') + " " + key);

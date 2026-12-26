@@ -22,61 +22,6 @@ public final class BiomeMapEdits {
 
     private BiomeMapEdits() {}
 
-    /**
-     * The edits of one old version, read once. Reading takes seconds (some twenty thousand windows through every layer), and the first who asks is the
-     * render thread opening a world: {@link #ahead} reads them on a thread of its own as soon as the mods are loaded. Always one thread at a time, as the
-     * layers keep state.
-     */
-    public static final class Reading {
-        private final java.util.function.Supplier<java.util.function.Supplier<List<Edit>>> layers;
-        private java.util.concurrent.FutureTask<List<Edit>> task;
-        private boolean any;
-
-        /** {@code layers} builds the map's layers and says how to read them; null when no mod has a layer of its own. */
-        public Reading(java.util.function.Supplier<java.util.function.Supplier<List<Edit>>> layers) {
-            this.layers = layers;
-        }
-
-        private synchronized java.util.concurrent.FutureTask<List<Edit>> task() {
-            if (task == null) {
-                var read = layers.get();
-                any = read != null;
-                task = new java.util.concurrent.FutureTask<>(any ? read::get : List::of);
-            }
-            return task;
-        }
-
-        /** Starts reading in the background. */
-        public void ahead() {
-            var reading = task();
-            if (!any) return;
-            Thread thread = new Thread(reading, "Legacy biome map");
-            thread.setDaemon(true);
-            thread.setContextClassLoader(Thread.currentThread().getContextClassLoader());
-            thread.start();
-        }
-
-        /** The edits, read here unless that is done or going on. */
-        public List<Edit> get() {
-            var reading = task();
-            reading.run(); // does nothing when another thread reads or has read
-            boolean interrupted = false;
-            try {
-                while (true) {
-                    try {
-                        return reading.get();
-                    } catch (InterruptedException e) {
-                        interrupted = true;
-                    }
-                }
-            } catch (java.util.concurrent.ExecutionException e) {
-                throw new IllegalStateException(e.getCause());
-            } finally {
-                if (interrupted) Thread.currentThread().interrupt();
-            }
-        }
-    }
-
     /** The biome ids of a part of the map ({@code GenLayer.getInts}). */
     @FunctionalInterface
     public interface BiomeMap {

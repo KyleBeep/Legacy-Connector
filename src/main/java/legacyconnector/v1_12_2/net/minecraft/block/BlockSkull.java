@@ -92,7 +92,8 @@ public class BlockSkull extends BlockContainer {
 
     @Override
     public void onBlockHarvested(World worldIn, BlockPos pos, IBlockState state, EntityPlayer player) {
-        if (player.isCreative()) {
+        if (org.kylebeep.legacyconnector.v1_12_2.bridge.VanillaSwap1122.superToVanilla(this, "onBlockHarvested")) return; // a mod's block running in a vanilla one: the game removes the rest itself
+        if (player.isCreative() && !mcc$ofTheGame()) { // the game's head has no such state (it became another head), and drops by its own loot table
             state = state.withProperty(NODROP, true);
             worldIn.setBlockState(pos, state, 4);
         }
@@ -115,7 +116,7 @@ public class BlockSkull extends BlockContainer {
 
     /** Whether a wither skull fits there (soul sand T below); the wither itself is spawned by the modern skull. */
     public boolean canDispenserPlace(World worldIn, BlockPos pos, ItemStack stack) {
-        return stack.getMetadata() == 1 && pos.getY() >= 2 && worldIn.getDifficulty() != legacyconnector.v1_12_2.net.minecraft.world.EnumDifficulty.PEACEFUL;
+        return stack.mcc$rawDamage() == 1 && pos.getY() >= 2 && worldIn.getDifficulty() != legacyconnector.v1_12_2.net.minecraft.world.EnumDifficulty.PEACEFUL;
     }
 
     /** The wither appears when its pattern is complete (the modern wither skull does it in game). */

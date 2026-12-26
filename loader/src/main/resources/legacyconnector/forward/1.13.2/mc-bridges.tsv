@@ -51,3 +51,7 @@ net/minecraft/world/entity/OwnableEntity	func_184753_b	()Ljava/util/UUID;	getOwn
 # a potion's own answers about its icon (mods bind the texture there)
 net/minecraft/world/effect/MobEffect	func_76400_d	()Z	func_76400_d	()Z	-	mark:org/kylebeep/legacyconnector/v1_13_2/migrate/EffectIcon1132$OwnHasIcon	-
 net/minecraft/world/effect/MobEffect	func_76392_e	()I	func_76392_e	()I	-	mark:org/kylebeep/legacyconnector/v1_13_2/migrate/EffectIcon1132$OwnIndex	-
+# onBlockAdded: 1.14 renamed it onPlace and added the piston flag; a 1.13 block's override was never called
+net/minecraft/world/level/block/Block	func_196259_b	(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;)V	onPlace	(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Z)V	0,1,2,3	-	-
+# Forge 25's fences, walls and panes asked blocks whether to connect (OldConnect1132)
+net/minecraft/world/level/block/Block	canBeConnectedTo	(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/Direction;)Z	canBeConnectedTo	(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/Direction;)Z	-	mark:org/kylebeep/legacyconnector/v1_13_2/migrate/OldConnect1132	-

@@ -1226,9 +1226,6 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
      */
     private static final ThreadLocal<Object[]> MCC_OWN_STATE = new ThreadLocal<>();
 
-    /** Which chunks are loaded, for the server thread's plain reads. */
-    private final org.kylebeep.legacyconnector.core.ReadyChunkMemo mcc$readyMemo = new org.kylebeep.legacyconnector.core.ReadyChunkMemo();
-
     /** Threads inside {@link #mcc$enterOwnState} right now: while none is, block reads skip the thread-local lookup. */
     private static final java.util.concurrent.atomic.AtomicInteger MCC_OWN_ACTIVE = new java.util.concurrent.atomic.AtomicInteger();
 
@@ -1255,11 +1252,12 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
         // the block itself is still asked of the level: other mods hook that read
         if (!(lvl() instanceof ServerLevel level) || MCC_OWN_ACTIVE.get() != 0 || inDeepPass() || x == 0 && y == 0 && z == 0) return null;
         if (y < level.getMinBuildHeight() || !level.getServer().isSameThread()) return null;
-        if (!mcc$readyMemo.ready(level, x >> 4, z >> 4)) {
+        var chunk = org.kylebeep.legacyconnector.core.ReadyChunks.now(level, x >> 4, z >> 4); // looked up once: the level's own read would ask for it again
+        if (chunk == null) {
             boolean loads = MCC_LOAD_ON_READ.get() == Boolean.TRUE || org.kylebeep.legacyconnector.v1_7_10.bridge.TileTickReads.waits(level, x >> 4, z >> 4);
             return loads ? null : Blocks.AIR.defaultBlockState();
         }
-        return level.getBlockState(mcc$readPos(x, y, z));
+        return y >= level.getMaxBuildHeight() ? Blocks.VOID_AIR.defaultBlockState() : chunk.getBlockState(mcc$readPos(x, y, z));
     }
 
     private static BlockState ownState(int x, int y, int z) {
@@ -2460,7 +2458,7 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
         if (state.isAir()) return;
         var from = neighbor == null ? state.getBlock() : BlockBridge.modernBlock(neighbor);
         // plain: a mod's block that took the place of the game's passed the call on, which must not come back to it
-        org.kylebeep.legacyconnector.v1_7_10.bridge.VanillaSwap1710.plain(seen, () -> org.kylebeep.legacyconnector.core.NeighbourUpdates.tell(level, p, state, from, p));
+        org.kylebeep.legacyconnector.v1_7_10.bridge.VanillaSwap1710.plain(seen, "onNeighborBlockChange", () -> org.kylebeep.legacyconnector.core.NeighbourUpdates.tell(level, p, state, from, p));
     }
 
     @Override
@@ -3327,13 +3325,26 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
         return lvl().getLevelData().getGameTime();
     }
 
+    /** Forge: {@code provider.getWorldTime()}; a mod dimension with a clock of its own answers (Mystcraft's ages). */
     public long getWorldTime() {
+        var p = mcc$levelObject() == null ? null : mcc$get$provider(this);
+        return p != null && org.kylebeep.legacyconnector.v1_7_10.entity.LegacyHosts.overrides(p.getClass(), "getWorldTime") ? p.getWorldTime() : mcc$levelTime();
+    }
+
+    /** The time of the level itself (what the shim's default {@code WorldProvider.getWorldTime} returns). */
+    public long mcc$levelTime() {
         var info = mcc$modInfo();
         if (info != null) return info.getWorldTime();
         return lvl().getLevelData().getDayTime();
     }
 
     public void setWorldTime(long time) {
+        var p = mcc$levelObject() == null ? null : mcc$get$provider(this);
+        if (p != null && org.kylebeep.legacyconnector.v1_7_10.entity.LegacyHosts.overrides(p.getClass(), "setWorldTime", long.class)) p.setWorldTime(time);
+        else mcc$setLevelTime(time);
+    }
+
+    private void mcc$setLevelTime(long time) {
         var info = mcc$modInfo();
         if (info != null) info.setWorldTime(time);
         else if (mcc$levelObject() instanceof ServerLevel s) s.setDayTime(time);
@@ -3721,7 +3732,7 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
     }
 
     public int calculateSkylightSubtracted(float partial) {
-        return (int) ((1.0F - getSunBrightnessFactor(partial)) * 11.0F);
+        return (int) ((1.0F - mcc$get$provider(this).getSunBrightnessFactor(partial)) * 11.0F); // Forge asks the provider
     }
 
     /** The height the sky's horizon is drawn at (the provider's: 63, or 0 in flat worlds). */
@@ -3798,7 +3809,7 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
         }
     }
 
-    /** Whether the biome here is humid (rainfall above 0.85: jungles and swamps). */
+    /** Whether the biome here is humid (rainfall above 0.85: jungles and swamps); Forge asks the provider. */
     public boolean isBlockHighHumidity(int x, int y, int z) {
         // Forge: the dimension's provider answers (by default from the biome)
         var provider = mcc$get$provider(this);
@@ -4558,9 +4569,22 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
         if (lvl() instanceof net.minecraft.world.level.Level level) level.createFireworks(x, y, z, motionX, motionY, motionZ, explosions);
     }
 
-    /** Whether any fluid block is inside the box (vanilla's func_147470_e). */
+    /** Whether something in the box sets on fire ({@code func_147470_e}): fire, lava or a block that says it burns; water does not. */
     public boolean func_147470_e(legacyconnector.v1_7_10.net.minecraft.util.AxisAlignedBB box) {
-        return isAnyLiquid(box);
+        int x1 = (int) Math.floor(box.minX), x2 = (int) Math.floor(box.maxX + 1.0);
+        int y1 = (int) Math.floor(box.minY), y2 = (int) Math.floor(box.maxY + 1.0);
+        int z1 = (int) Math.floor(box.minZ), z2 = (int) Math.floor(box.maxZ + 1.0);
+        for (int x = x1; x < x2; x++) {
+            for (int y = Math.max(mcc$buildBottom(), y1); y < y2; y++) {
+                for (int z = z1; z < z2; z++) {
+                    var block = getBlock(x, y, z);
+                    if (block == null) continue;
+                    if (block == legacyconnector.v1_7_10.net.minecraft.init.Blocks.fire || block == legacyconnector.v1_7_10.net.minecraft.init.Blocks.lava
+                            || block == legacyconnector.v1_7_10.net.minecraft.init.Blocks.flowing_lava || block.isBurning(this, x, y, z)) return true;
+                }
+            }
+        }
+        return false;
     }
 
     /** The modern light engine computes light itself; a written block light has it look at the block again ({@code LightRecheck.written}). */

@@ -15,15 +15,17 @@ public class WorldBorder {
         this.modern = modern;
     }
 
-    /**
-     * One view per border while anybody holds the view or has a listener on it (the game's border holds that one's adapter). The view holds the border, and
-     * a server's border holds the server through its listeners, so the map must not hold the view.
-     */
-    private static final java.util.Map<net.minecraft.world.level.border.WorldBorder, WorldBorder> VIEWS =
-            new com.google.common.collect.MapMaker().weakKeys().weakValues().makeMap();
+    /** The views are held weakly too: a view knows its border, which would otherwise keep its own entry (and the closed level listening to it) for good. */
+    private static final java.util.Map<net.minecraft.world.level.border.WorldBorder, java.lang.ref.WeakReference<WorldBorder>> VIEWS = new java.util.WeakHashMap<>();
 
     public static WorldBorder mcc$of(net.minecraft.world.level.border.WorldBorder modern) {
-        return modern == null ? new WorldBorder() : VIEWS.computeIfAbsent(modern, WorldBorder::new);
+        if (modern == null) return new WorldBorder();
+        synchronized (VIEWS) {
+            var ref = VIEWS.get(modern);
+            WorldBorder view = ref == null ? null : ref.get();
+            if (view == null) VIEWS.put(modern, new java.lang.ref.WeakReference<>(view = new WorldBorder(modern)));
+            return view;
+        }
     }
 
     public net.minecraft.world.level.border.WorldBorder mcc$modern() {

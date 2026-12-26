@@ -519,9 +519,14 @@ public class Biome extends IForgeRegistryEntry.Impl<Biome> {
                     getIdForBiome(claimed);
                     return MCC_BY_ID[id] != null ? MCC_BY_ID[id] : claimed;
                 }
-                // a mod biome nobody numbered yet: number the registered biomes in registration order
+                // a mod biome nobody numbered yet: number the registered biomes in registration order, again only after another was registered (the
+                // hills layer asks for the variant of every place it reads, and most biomes have none)
                 synchronized (MCC_BY_ID) {
-                    for (Biome r : REGISTRY) getIdForBiome(r);
+                    var registered = org.kylebeep.legacyconnector.v1_12_2.bridge.Registries1122.BIOMES.getValues();
+                    if (registered != mcc$numberedOf) {
+                        for (Biome r : REGISTRY) getIdForBiome(r);
+                        mcc$numberedOf = registered;
+                    }
                     if (MCC_BY_ID[id] == null && MCC_MISSING_LOGGED.add(id) && MCC_MISSING_LOGGED.size() <= 20) {
                         org.slf4j.LoggerFactory.getLogger("LegacyConnector/Biomes").info("No biome has the numeric id {} (asked for it; claimed ids: {})", id, java.util.Arrays.stream(MCC_CLAIMED).filter(java.util.Objects::nonNull).count());
                     }
@@ -542,6 +547,8 @@ public class Biome extends IForgeRegistryEntry.Impl<Biome> {
     private static final java.util.Set<Integer> MCC_MISSING_LOGGED = java.util.concurrent.ConcurrentHashMap.newKeySet();
     private static final java.util.Map<Biome, Integer> MCC_IDS = java.util.Collections.synchronizedMap(new java.util.IdentityHashMap<>());
     private static boolean mcc$numbered;
+    /** The registry's list of biomes when all of them last got numbers; it makes another list after a change. */
+    private static java.util.Collection<Biome> mcc$numberedOf;
     private static final String[] MCC_VANILLA = {
             "OCEAN 0", "PLAINS 1", "DESERT 2", "EXTREME_HILLS 3", "FOREST 4", "TAIGA 5", "SWAMPLAND 6", "RIVER 7", "HELL 8", "SKY 9",
             "FROZEN_OCEAN 10", "FROZEN_RIVER 11", "ICE_PLAINS 12", "ICE_MOUNTAINS 13", "MUSHROOM_ISLAND 14", "MUSHROOM_ISLAND_SHORE 15", "BEACH 16",
@@ -735,8 +742,11 @@ public class Biome extends IForgeRegistryEntry.Impl<Biome> {
         return event.getNewColor();
     }
 
+    /** Forge: the decorator after {@code BiomeEvent.CreateDecorator}, whose listeners may give the biome one of their own. */
     public BiomeDecorator getModdedBiomeDecorator(BiomeDecorator original) {
-        return original;
+        var event = new legacyconnector.v1_12_2.net.minecraftforge.event.terraingen.BiomeEvent.CreateDecorator(this, original);
+        legacyconnector.v1_12_2.net.minecraftforge.common.MinecraftForge.TERRAIN_GEN_BUS.post(event);
+        return event.getNewBiomeDecorator() == null ? original : event.getNewBiomeDecorator();
     }
 
     // ------------------------------------------------------------------ identity
@@ -976,9 +986,16 @@ public class Biome extends IForgeRegistryEntry.Impl<Biome> {
 
         /** A new entity of the entry's class, made with its (World) constructor as 1.12 did (Forge's factory hook). */
         public legacyconnector.v1_12_2.net.minecraft.entity.EntityLiving newInstance(legacyconnector.v1_12_2.net.minecraft.world.World world) throws Exception {
-            return (legacyconnector.v1_12_2.net.minecraft.entity.EntityLiving) Declared.publicConstructor(entityClass, legacyconnector.v1_12_2.net.minecraft.world.World.class)
-                    .newInstance(world);
+            var make = mcc$constructor;
+            // a mod may put another class into the entry
+            if (make == null || make.getDeclaringClass() != entityClass) {
+                mcc$constructor = make = Declared.publicConstructor(entityClass, legacyconnector.v1_12_2.net.minecraft.world.World.class);
+            }
+            return (legacyconnector.v1_12_2.net.minecraft.entity.EntityLiving) make.newInstance(world);
         }
+
+        /** Found once: a spawner makes a mob for every position it tries. */
+        private java.lang.reflect.Constructor<?> mcc$constructor;
 
         @Override
         public String toString() {

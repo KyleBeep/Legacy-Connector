@@ -12,6 +12,8 @@ import legacyconnector.v1_12_2.net.minecraft.world.biome.BiomeProvider;
  * modern dimension type. Mods subclass it for their own dimensions.
  */
 public abstract class WorldProvider {
+    /** A mod set a sky, cloud or weather renderer on some provider: the level renderer asks the game's own dimensions as well (LevelRendererProviderHandlersMixin). */
+    public static volatile boolean mcc$anyRenderer;
     /** Forge: capabilities the dimension attaches to its worlds (none by default; dimension subclasses override it). */
     public legacyconnector.v1_12_2.net.minecraftforge.common.capabilities.ICapabilityProvider initCapabilities() {
         return null;
@@ -416,6 +418,7 @@ public abstract class WorldProvider {
 
     public void setSkyRenderer(legacyconnector.v1_12_2.net.minecraftforge.client.IRenderHandler renderer) {
         this.skyRenderer = renderer;
+        if (renderer != null) mcc$anyRenderer = true;
     }
 
     public legacyconnector.v1_12_2.net.minecraftforge.client.IRenderHandler getCloudRenderer() {
@@ -424,6 +427,7 @@ public abstract class WorldProvider {
 
     public void setCloudRenderer(legacyconnector.v1_12_2.net.minecraftforge.client.IRenderHandler renderer) {
         this.cloudRenderer = renderer;
+        if (renderer != null) mcc$anyRenderer = true;
     }
 
     public legacyconnector.v1_12_2.net.minecraftforge.client.IRenderHandler getWeatherRenderer() {
@@ -432,6 +436,7 @@ public abstract class WorldProvider {
 
     public void setWeatherRenderer(legacyconnector.v1_12_2.net.minecraftforge.client.IRenderHandler renderer) {
         this.weatherRenderer = renderer;
+        if (renderer != null) mcc$anyRenderer = true;
     }
 
     /** The music played in this dimension; null lets the game choose (Forge's default, also for the vanilla End and Nether). */

@@ -23,7 +23,7 @@ public class RenderBiped extends RenderLiving {
         func_82421_b();
     }
 
-    /** Moves the origin down to the hand for the held item (the offset the arm model's rotation point sits at). */
+    /** Moves the origin down to the hand for a held tool (the offset the arm model's rotation point sits at). */
     protected void func_82422_c() {
         GL11.glTranslatef(0.0F, 0.1875F, 0.0F);
     }
@@ -262,7 +262,7 @@ public class RenderBiped extends RenderLiving {
         try {
             if (hold != null) mcc$childsHand(hold.mainModel);
             rightArm.postRender(0.0625F);
-            if (hold != null) mcc$ownHold(hold, held.getItem());
+            if (hold != null) mcc$ownHold(hold, held);
             RenderContext.rotate(-90.0F, 1.0F, 0.0F, 0.0F);
             RenderContext.rotate(180.0F, 0.0F, 1.0F, 0.0F);
             RenderContext.translate(1.0F / 16.0F, 0.125F, -0.625F);
@@ -285,10 +285,14 @@ public class RenderBiped extends RenderLiving {
      * What a subclass's {@link #func_82422_c} (the grip of a tool or weapon, the only items 1.7.10 asked it for) adds to the game's own grip, at the
      * place in the arm where 1.7.10 called it. The game's own grip is part of the modern hand transform that follows.
      */
-    static void mcc$ownHold(RenderBiped hold, legacyconnector.v1_7_10.net.minecraft.item.Item item) {
+    static void mcc$ownHold(RenderBiped hold, legacyconnector.v1_7_10.net.minecraft.item.ItemStack held) {
+        var item = held.getItem();
         if (item == null || item == legacyconnector.v1_7_10.net.minecraft.init.Items.bow || !item.isFull3D()) return;
         if (item instanceof legacyconnector.v1_7_10.net.minecraft.item.ItemBlock && legacyconnector.v1_7_10.net.minecraft.client.renderer.RenderBlocks
                 .renderItemIn3d(legacyconnector.v1_7_10.net.minecraft.block.Block.getBlockFromItem(item).getRenderType())) return;
+        var type = legacyconnector.v1_7_10.net.minecraftforge.client.IItemRenderer.ItemRenderType.EQUIPPED;
+        var own = legacyconnector.v1_7_10.net.minecraftforge.client.MinecraftForgeClient.getItemRenderer(held, type); // one that draws it as a block took the block's grip
+        if (own != null && own.shouldUseRenderHelper(type, held, legacyconnector.v1_7_10.net.minecraftforge.client.IItemRenderer.ItemRendererHelper.BLOCK_3D)) return;
         boolean turned = item.shouldRotateAroundWhenRendering();
         GL11.glTranslatef(-0.0625F, 0.4375F, 0.0625F);
         if (turned) {

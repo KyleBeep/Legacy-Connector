@@ -20,7 +20,8 @@ import org.kylebeep.legacyconnector.v1_7_10.bridge.LegacyBiomes;
 import org.kylebeep.legacyconnector.v1_7_10.bridge.LegacyEntitySpawns;
 
 /** Biomes of a mod dimension: its provider's legacy chunk manager, mapped to the modern biomes of the legacy ones. */
-public class LegacyBiomeSource extends BiomeSource implements org.kylebeep.legacyconnector.core.worldgen.LateBiomes.Source {
+public class LegacyBiomeSource extends BiomeSource implements org.kylebeep.legacyconnector.core.worldgen.LateBiomes.Source,
+        org.kylebeep.legacyconnector.core.worldgen.LevelBoundGenerator {
     public static final MapCodec<LegacyBiomeSource> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
             Codec.INT.fieldOf("dimension").forGetter(s -> s.dimension),
             Biome.LIST_CODEC.fieldOf("biomes").forGetter(s -> s.biomes)).apply(i, LegacyBiomeSource::new));
@@ -73,6 +74,14 @@ public class LegacyBiomeSource extends BiomeSource implements org.kylebeep.legac
     private net.minecraft.server.level.ServerLevel own() {
         var ref = own;
         return ref == null ? null : ref.get();
+    }
+
+    @Override
+    public synchronized void releaseLevel(net.minecraft.server.level.ServerLevel level) {
+        var bound = own();
+        if (bound != null && bound != level) return;
+        own = null;
+        manager = null;
     }
 
     /** The world provider of this source's level: the bound level's, else the dimension's level found by id. */
