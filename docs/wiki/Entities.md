@@ -49,6 +49,11 @@ An entity's display name is the mod's translation of its legacy key (`entity.<na
 readable (`NameMappings.readableName`, both versions): a lower-case prefix glued in front of a CamelCase name and a leading `Entity` are dropped,
 CamelCase and `_`/`-` are split, each word is capitalised (`projectilechevsky_ProxyThorn` -> Proxy Thorn, `EntityFireBat` -> Fire Bat).
 
+Lists of entity types (viewers, inspectors, `/summon` style pickers) ask for the type's description id (`entity.<namespace>.<path>`) instead, which shows the same text with one
+exception: when a mod gives one text to three or more of its types that are not living ("Magic" for every spell projectile, meant for death messages), those types show
+the readable name of their id ("Thunderbolt") there. This is decided per language (`LegacyLang.entityLabel`, both versions). The mod's own key, death messages and the entity's own
+name keep the mod's text, living mobs always do, and a resource pack that gives the description id another text wins.
+
 ## Hooks only a mod's own override answers
 
 The game asks some questions whose old name no longer exists. A host asks the legacy method instead, but only when the mod's class (or a library class under it)
