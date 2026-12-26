@@ -118,7 +118,7 @@ public final class LegacyGeneratorStructures {
         LegacyStructureClasses.contribute(LegacyGeneratorStructures::taken, all::put);
         Map<ResourceLocation, ResourceLocation> buildings = LegacyStructureNames.buildings(all.keySet(), LegacyGeneratorStructures::ofTheGamesOwn);
         all.forEach((id, generator) -> write(id, buildings.get(id), generator, on, out));
-        LegacyStructureNames.tags(buildings, out);
+        LegacyStructureNames.tags(buildings, LegacyGeneratorStructures::ofTheGamesOwn, out);
         if (on && !ids.isEmpty() && !announced) {
             announced = true;
             LOG.info("{} legacy world generator(s) are locatable structures (recorded where they build): {}", ids.size(), String.join(", ", ids));
@@ -166,7 +166,7 @@ public final class LegacyGeneratorStructures {
         structure.addProperty("terrain_adaptation", "none");
         put(out, "data/" + ns + "/worldgen/structure/" + path + ".json", structure);
 
-        // spacing 1: every chunk can hold a recorded start; the game itself starts none (findGenerationPoint is empty)
+        // every chunk can hold a recorded start; the game itself starts none
         JsonObject set = new JsonObject();
         JsonArray entries = new JsonArray();
         JsonObject entry = new JsonObject();
@@ -175,15 +175,8 @@ public final class LegacyGeneratorStructures {
         entries.add(entry);
         set.add("structures", entries);
         JsonObject placement = new JsonObject();
-        placement.addProperty("type", "minecraft:random_spread");
-        placement.addProperty("spacing", 1);
-        placement.addProperty("separation", 0);
+        placement.addProperty("type", "legacyconnector:recorded");
         placement.addProperty("salt", Math.floorMod(id.toString().hashCode(), Integer.MAX_VALUE));
-        JsonArray offset = new JsonArray();
-        offset.add(8);
-        offset.add(0);
-        offset.add(8);
-        placement.add("locate_offset", offset); // /locate names the middle of the start's chunk
         set.add("placement", placement);
         put(out, "data/" + ns + "/worldgen/structure_set/" + path + ".json", set);
 

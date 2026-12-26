@@ -147,6 +147,8 @@ public final class LegacyConnector {
             DeferredRegister.create(Registries.STRUCTURE_TYPE, MOD_ID);
     private static final DeferredRegister<net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType> STRUCTURE_PIECES =
             DeferredRegister.create(Registries.STRUCTURE_PIECE, MOD_ID);
+    private static final DeferredRegister<net.minecraft.world.level.levelgen.structure.placement.StructurePlacementType<?>> STRUCTURE_PLACEMENTS =
+            DeferredRegister.create(Registries.STRUCTURE_PLACEMENT, MOD_ID);
 
     static {
         // What legacy world generators build in place, recorded as locatable structures (core.worldgen.LegacyGeneratorStructures).
@@ -155,6 +157,12 @@ public final class LegacyConnector {
             net.minecraft.world.level.levelgen.structure.StructureType<org.kylebeep.legacyconnector.core.worldgen.LegacyGeneratorStructure> t =
                     () -> org.kylebeep.legacyconnector.core.worldgen.LegacyGeneratorStructure.CODEC;
             org.kylebeep.legacyconnector.core.worldgen.LegacyGeneratorStructure.TYPE = t;
+            return t;
+        });
+        STRUCTURE_PLACEMENTS.register("recorded", () -> {
+            net.minecraft.world.level.levelgen.structure.placement.StructurePlacementType<org.kylebeep.legacyconnector.core.worldgen.RecordedPlacement> t =
+                    () -> org.kylebeep.legacyconnector.core.worldgen.RecordedPlacement.CODEC;
+            org.kylebeep.legacyconnector.core.worldgen.RecordedPlacement.TYPE = t;
             return t;
         });
         STRUCTURE_PIECES.register("legacy_marker", () -> {
@@ -324,6 +332,7 @@ public final class LegacyConnector {
         MATERIAL_RULES.register(modBus);
         STRUCTURE_TYPES.register(modBus);
         STRUCTURE_PIECES.register(modBus);
+        STRUCTURE_PLACEMENTS.register(modBus);
         TRIGGERS.register(modBus);
         ITEM_SUB_PREDICATES.register(modBus);
         LOOT_FUNCTIONS.register(modBus);

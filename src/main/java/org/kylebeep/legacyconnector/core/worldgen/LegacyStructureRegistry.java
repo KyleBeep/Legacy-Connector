@@ -189,7 +189,7 @@ public final class LegacyStructureRegistry {
             if (listed != null) for (ResourceLocation b : listed) values.add(optional(b.toString()));
             biomes.add("values", values);
             put(out, "data/" + ns + "/tags/worldgen/biome/" + tag.getPath() + ".json", biomes);
-            LegacyStructureNames.tags(Map.of(id, id), out);
+            LegacyStructureNames.tags(Map.of(id, id), o -> false, out);
             ids.add(id.toString());
         }
         if (!ids.isEmpty() && !announced) {
