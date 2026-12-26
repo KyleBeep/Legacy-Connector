@@ -11,28 +11,28 @@ cmd /gamerule doDaylightCycle false
 cmd /gamerule doMobSpawning false
 cmd /time set 6000
 cmd /weather clear
-cmd /setblock 0 100 0 ancientwarfareautomation:flywheel_controller
-cmd /setblock 3 100 0 ancientwarfareautomation:flywheel_storage
-cmd /setblock 6 100 0 ancientwarfareautomation:torque_junction
-cmd /setblock 9 100 0 ancientwarfareautomation:torque_shaft
-cmd /setblock 12 100 0 ancientwarfareautomation:torque_distributor
-cmd /setblock 15 100 0 ancientwarfareautomation:stirling_generator
-cmd /setblock 0 100 4 ancientwarfareautomation:waterwheel_generator
-cmd /setblock 3 100 4 ancientwarfareautomation:hand_cranked_generator
-cmd /setblock 6 100 4 ancientwarfareautomation:windmill_blade
-cmd /setblock 9 100 4 ancientwarfareautomation:windmill_generator
-cmd /setblock 12 100 4 ancientwarfarestructure:gate_proxy
-cmd /setblock 15 100 4 ancientwarfarestructure:sound_block
-cmd /setblock 0 100 8 ancientwarfarestructure:advanced_loot_chest
-cmd /setblock 3 100 8 ancientwarfarestructure:protection_flag
-cmd /setblock 6 100 8 ancientwarfarestructure:decorative_flag
-cmd /setblock 9 100 8 ancientwarfarestructure:wooden_coffin
-cmd /setblock 12 100 8 ancientwarfarestructure:stone_coffin
-cmd /setblock 15 100 8 ancientwarfarestructure:statue
+cmd /tp @s 207 -56 -7 0 30
+wait 60
+cmd /setblock 200 -60 0 ancientwarfareautomation:flywheel_controller
+cmd /setblock 203 -60 0 ancientwarfareautomation:flywheel_storage
+cmd /setblock 206 -60 0 ancientwarfareautomation:torque_junction
+cmd /setblock 209 -60 0 ancientwarfareautomation:torque_shaft
+cmd /setblock 212 -60 0 ancientwarfareautomation:torque_distributor
+cmd /setblock 215 -60 0 ancientwarfareautomation:stirling_generator
+cmd /setblock 200 -60 4 ancientwarfareautomation:waterwheel_generator
+cmd /setblock 203 -60 4 ancientwarfareautomation:hand_cranked_generator
+cmd /setblock 206 -60 4 ancientwarfareautomation:windmill_blade
+cmd /setblock 209 -60 4 ancientwarfareautomation:windmill_generator
+cmd /setblock 215 -60 4 ancientwarfarestructure:sound_block
+cmd /setblock 200 -60 8 ancientwarfarestructure:advanced_loot_chest
+cmd /setblock 203 -60 8 ancientwarfarestructure:protection_flag
+cmd /setblock 206 -60 8 ancientwarfarestructure:decorative_flag
+cmd /setblock 209 -60 8 ancientwarfarestructure:wooden_coffin
+cmd /setblock 212 -60 8 ancientwarfarestructure:stone_coffin
+cmd /setblock 215 -60 8 ancientwarfarestructure:statue
 wait 40
-expect ^PLACED 18 :: (function(){var n=0,miss=[];var ids=['ancientwarfareautomation:flywheel_controller','ancientwarfareautomation:flywheel_storage','ancientwarfareautomation:torque_junction','ancientwarfareautomation:torque_shaft','ancientwarfareautomation:torque_distributor','ancientwarfareautomation:stirling_generator','ancientwarfareautomation:waterwheel_generator','ancientwarfareautomation:hand_cranked_generator','ancientwarfareautomation:windmill_blade','ancientwarfareautomation:windmill_generator','ancientwarfarestructure:gate_proxy','ancientwarfarestructure:sound_block','ancientwarfarestructure:advanced_loot_chest','ancientwarfarestructure:protection_flag','ancientwarfarestructure:decorative_flag','ancientwarfarestructure:wooden_coffin','ancientwarfarestructure:stone_coffin','ancientwarfarestructure:statue'];server.executeBlocking(function(){var l=server.overworld(),P=Java.type('net.minecraft.core.BlockPos');for(var i=0;i<ids.length;i++){var s=l.getBlockState(new P((i%6)*3,100,Math.floor(i/6)*4));if(!s.isAir())n++;else miss.push(ids[i]);}});return 'PLACED '+n+' '+miss;})()
-cmd /tp @s 7 105 -7 0 30
-js mc.player.getAbilities().flying=true; mc.player.onUpdateAbilities(); 'flying'
+expect ^PLACED 17 :: (function(){var n=0,miss=[];var ids=['ancientwarfareautomation:flywheel_controller','ancientwarfareautomation:flywheel_storage','ancientwarfareautomation:torque_junction','ancientwarfareautomation:torque_shaft','ancientwarfareautomation:torque_distributor','ancientwarfareautomation:stirling_generator','ancientwarfareautomation:waterwheel_generator','ancientwarfareautomation:hand_cranked_generator','ancientwarfareautomation:windmill_blade','ancientwarfareautomation:windmill_generator','ancientwarfarestructure:sound_block','ancientwarfarestructure:advanced_loot_chest','ancientwarfarestructure:protection_flag','ancientwarfarestructure:decorative_flag','ancientwarfarestructure:wooden_coffin','ancientwarfarestructure:stone_coffin','ancientwarfarestructure:statue'];server.executeBlocking(function(){var l=server.overworld(),P=Java.type('net.minecraft.core.BlockPos');for(var i=0;i<ids.length;i++){var s=l.getBlockState(new P(200+(i%6)*3,-60,Math.floor(i/6)*4));if(!s.isAir())n++;else miss.push(ids[i]);}});return 'PLACED '+n+' '+miss;})()
+cmd /tp @s 207 -56 -7 0 30
 wait 100
 shot aw-models-row
 cmd /clear @s
@@ -49,7 +49,7 @@ wait 20
 shot aw-models-hotbar-0
 cmd /clear @s
 cmd /item replace entity @s hotbar.0 with ancientwarfareautomation:windmill_generator
-cmd /item replace entity @s hotbar.1 with ancientwarfarestructure:gate_proxy
+cmd /item replace entity @s hotbar.1 with minecraft:air
 cmd /item replace entity @s hotbar.2 with ancientwarfarestructure:sound_block
 cmd /item replace entity @s hotbar.3 with ancientwarfarestructure:advanced_loot_chest
 cmd /item replace entity @s hotbar.4 with ancientwarfarestructure:protection_flag

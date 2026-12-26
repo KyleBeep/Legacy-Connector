@@ -28,3 +28,4 @@ wait 60
 shot ancientwarfare1122-inn-front
 logabsent Unable to find blockstate while parsing structure template.*Block "minecraft:(?!air"|flower_pot" doesn't have "custom")
 logabsent Legacy mod ancientwarfare[a-z]* .* failed during
+logabsent A resource reload listener \(net\.shadowmage\.ancientwarfare
