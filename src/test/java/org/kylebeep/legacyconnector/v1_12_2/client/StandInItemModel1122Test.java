@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
 import java.util.Map;
+import legacyconnector.v1_12_2.net.minecraft.client.renderer.block.model.IBakedModel;
 import net.minecraft.client.renderer.block.model.ItemOverrides;
 import net.minecraft.client.renderer.block.model.ItemTransforms;
 import net.minecraft.client.resources.model.BuiltInModel;
@@ -30,7 +31,7 @@ class StandInItemModel1122Test {
         return new BuiltInModel(ItemTransforms.NO_TRANSFORMS, ItemOverrides.EMPTY, null, true);
     }
 
-    private static SimpleBakedModel other() {
+    private static SimpleBakedModel cube() {
         Map<Direction, List<net.minecraft.client.renderer.block.model.BakedQuad>> sides = new java.util.EnumMap<>(Direction.class);
         for (Direction d : Direction.values()) sides.put(d, List.of());
         return new SimpleBakedModel(List.of(), sides, true, true, true, null, ItemTransforms.NO_TRANSFORMS, ItemOverrides.EMPTY);
@@ -42,17 +43,29 @@ class StandInItemModel1122Test {
     }
 
     @Test
-    void aBuiltInModelOfTheModsOwnFileDoesNot() {
+    void theCubeOfItsBlockStandsIn() {
+        assertTrue(BakedRegistry1122.standsIn(ITEM, cube(), true));
+    }
+
+    @Test
+    void aModelOfTheModsOwnFileDoesNot() {
         assertFalse(BakedRegistry1122.standsIn(ITEM, empty(), false));
+        assertFalse(BakedRegistry1122.standsIn(ITEM, cube(), false));
     }
 
     @Test
     void aModelPutInItsPlaceDoesNot() {
-        assertFalse(BakedRegistry1122.standsIn(ITEM, other(), true));
+        IBakedModel put = (IBakedModel) java.lang.reflect.Proxy.newProxyInstance(IBakedModel.class.getClassLoader(), new Class<?>[] {IBakedModel.class},
+                (self, method, args) -> switch (method.getName()) {
+                    case "hashCode" -> 1;
+                    case "equals" -> self == args[0];
+                    default -> null;
+                });
+        assertFalse(BakedRegistry1122.standsIn(ITEM, Models1122.modern(put), true));
     }
 
     @Test
     void aBlockStatesStandInCubeStillDoes() {
-        assertTrue(BakedRegistry1122.standsIn(new ModelResourceLocation(THING, "meta=0"), other(), true));
+        assertTrue(BakedRegistry1122.standsIn(new ModelResourceLocation(THING, "meta=0"), cube(), true));
     }
 }

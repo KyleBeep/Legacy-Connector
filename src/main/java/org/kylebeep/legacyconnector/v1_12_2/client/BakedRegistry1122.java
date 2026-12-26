@@ -94,11 +94,13 @@ public final class BakedRegistry1122 extends legacyconnector.v1_12_2.net.minecra
     }
 
     /**
-     * Whether a model is only the layer's stand-in for one the mod has no file for. An item's stand-in is the empty built-in model, and only as long
-     * as nothing was put in its place: the tools of Extra Utilities 2 are put by the mod where it finds the missing model, and it left the empty one.
+     * Whether a model is only the layer's stand-in for one the mod has no file for. An item's stand-in is the empty built-in model or the plain cube
+     * of its block, and only as long as nothing was put in its place: Extra Utilities 2 puts the models of its items where it finds the missing
+     * model, and left its tools empty and its blocks grey cubes.
      */
     static boolean standsIn(net.minecraft.client.resources.model.ModelResourceLocation location, BakedModel model, boolean marked) {
-        return marked && (!"inventory".equals(location.getVariant()) || model instanceof net.minecraft.client.resources.model.BuiltInModel);
+        return marked && (!"inventory".equals(location.getVariant()) || model instanceof net.minecraft.client.resources.model.BuiltInModel
+                || model instanceof net.minecraft.client.resources.model.SimpleBakedModel);
     }
 
     private final Map<ModelResourceLocation, java.util.List<legacyconnector.v1_12_2.net.minecraft.client.renderer.block.model.ItemOverride>> listings = new java.util.HashMap<>();

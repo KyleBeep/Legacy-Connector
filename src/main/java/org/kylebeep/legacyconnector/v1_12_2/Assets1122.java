@@ -184,7 +184,7 @@ public final class Assets1122 implements GeneratedPack.Contributor {
 
     /**
      * Modern state locations ("ns:block#meta=N") drawn by a stand-in cube because the legacy block had no usable model json (1.12 drew the missing model there),
-     * and the locations ("ns:item#inventory") of items without a model file that got the empty built-in model.
+     * and the locations ("ns:item#inventory") of items without a model file that got the empty built-in model or their block's stand-in cube.
      */
     private static final java.util.Set<String> FALLBACK_STATES = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
@@ -4249,6 +4249,7 @@ public final class Assets1122 implements GeneratedPack.Contributor {
                     || out.containsKey("assets/" + itemId.getNamespace() + "/models/item/" + itemId.getPath() + ".json")) continue;
             String m = models.get(meta);
             if (m == null) continue;
+            if (FALLBACK_STATES.contains(blockId + "#meta=" + meta)) FALLBACK_STATES.add(itemId + "#inventory");
             JsonObject model = new JsonObject();
             String flat = crossTexture(m, out);
             if (flat != null) {
