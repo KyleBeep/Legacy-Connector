@@ -86,6 +86,27 @@ class AfterRestart1710Test {
         return made;
     }
 
+    /** A hut is set on the ground when it is built; a restart does not put it back to where it was laid out. */
+    @Test
+    void theSaveKeepsTheGroundOfAHut() {
+        var storage = new legacyconnector.v1_7_10.net.minecraft.world.storage.MapStorage((net.minecraft.world.level.storage.DimensionDataStorage) null);
+        World world = swamp();
+        Huts before = new Huts();
+        before.worldObj = world;
+        before.mcc$load(world, storage);
+        StructureStart start = before.getStructureStart(3, 5);
+        var hut = (ComponentScatteredFeaturePieces.SwampHut) start.getComponents().get(0);
+        hut.getBoundingBox().offset(0, 20, 0);
+        start.updateBoundingBox();
+        before.func_143026_a(3, 5, start);
+        Huts after = new Huts();
+        after.worldObj = world;
+        after.mcc$load(world, storage);
+        var box = hut.getBoundingBox();
+        assertNotNull(after.func_143028_c(box.minX + 1, box.minY + 1, box.minZ + 1));
+        assertNull(after.func_143028_c(box.minX + 1, box.minY - 10, box.minZ + 1));
+    }
+
     @Test
     void aLoadedWorldKnowsItsStrongholdsAndHuts() {
         World world = swamp();
