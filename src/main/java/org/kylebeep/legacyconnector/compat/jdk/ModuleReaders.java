@@ -63,7 +63,7 @@ public final class ModuleReaders {
         }
     }
 
-    private static Object read(Field field, Object owner) throws IllegalAccessException {
+    static Object read(Field field, Object owner) throws IllegalAccessException {
         if (!open(field.getDeclaringClass()) || !field.trySetAccessible()) throw new IllegalAccessException("cannot read " + field);
         return field.get(owner);
     }

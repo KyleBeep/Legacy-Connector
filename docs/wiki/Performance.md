@@ -338,6 +338,20 @@ AbyssalCraft, Atum, The Midnight, LLibrary, Forgelin) and removed without a swit
 - Packs with mods of two or more old versions translated every mod again at every start (since 2026-12-12): the cache key held the hash code of a map with
   enum values, and an enum's hash code is another one in each Java process. The key is now made of the names (`CrossVersionFit.ownersKey`, 2026-12-25).
   62-mod pack, second start: no mod translated again; to the end of the translation step 80 s -> 25 s, to the world 201 s -> 146 s, against the first start.
+- Large 1.7.10 pack (62 mods, 2026-12-25; flight recordings of a first and a second start, `tools/dev/perf/start-pair.sh`). All repeated work, none of it
+  switchable, results as before:
+  - Icon registration: an event handler that registers itself in every icon pass is found by its class and not by a walk through all of them
+    (`ReflectiveEventBus`), and whether a mod has a picture is answered from a list of its asset files made once (`ModAssetIndex`) instead of asking
+    each mod's file system. Share of the render thread in the 1.7.10 asset translation: 17 % -> 8 % of a first start.
+  - Data packs, built for the world screen, the world and the recipe reload: tag membership of blocks and what an enchantment fits are looked up once per
+    registry entry (`BlockTagMirror`, `Enchantments1710`). The three builds together 17-27 s -> 14 s, the last one 5 s -> 1.5 s.
+  - One log line per recipe that shares its grid with another one (45,000 of 56,000 lines of the log) is now one line per pair of mods.
+  - Class path scans of the ClassGraph library some mods bundle: every scan reads all classes of the game and the mods (2-6 s each, one such mod makes twelve). A
+    scan with the same settings gets the result of the one before (`compat/jdk/ClassScans`), and the entries of a jar are listed once (`ModuleReaders`).
+  - What mods' own layers change on the old biome map (2.7-6.8 s where a mod has any) is read on a thread of its own as soon as the mods are loaded, not on the
+    render thread when a world is opened (`BiomeMapEdits.Reading`).
+  - Structure files (`structures.files`): structures that stand on none of the throwaway grounds are remembered in the world for the same mod files
+    (`data/legacyconnector_structures_without_file.txt`) and not built again at every start; some 30 s of one core in the background in this pack.
 - Package merge (`SplitPackageResolver`): a launch whose merged library and stripped jars exist reads no class at all; building them is parallel per jar, and a
   stripped jar is a byte copy of the translated jar with the shared classes deleted in place (no inflating and deflating of the resources). Cold: 9 s -> 1.2 s.
 - `VanillaFlattening.item` runs each (legacy name, damage) through the data fixers (about a millisecond each; Thaumcraft's crafting scan asks for thousands). The

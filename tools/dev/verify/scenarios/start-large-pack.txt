@@ -62,4 +62,6 @@ mods: 1.12.2 iChunUtil-1.12.2-7.2.2
 mods: 1.12.2 PortalGun-1.12.2-7.1.0
 mods: 1.12.2 TFSpellPack-1.1.2
 mods: 1.12.2 twilightforest-1.12.2-3.11.1021-universal
-expect within 60 ^START wall [0-9]+ cpu [0-9]+ render [0-9]+$ :: (function(){var m=Java.type('java.lang.management.ManagementFactory');var r='START wall '+(java.lang.System.currentTimeMillis()-m.getRuntimeMXBean().getStartTime())+' cpu '+Java.type('java.lang.ProcessHandle').current().info().totalCpuDuration().get().toMillis()+' render '+Math.round(m.getThreadMXBean().getThreadCpuTime(mc.getRunningThread().threadId())/1000000);log.info(r);return r;})()
+expect within 60 ^START wall [0-9]+ cpu [0-9]+ render [0-9]+$ :: (function(){var m=Java.type('java.lang.management.ManagementFactory');var r='START wall '+(java.lang.System.currentTimeMillis()-m.getRuntimeMXBean().getStartTime())+' cpu '+Java.type('java.lang.ProcessHandle').current().info().totalCpuDuration().get().toMillis()+' render '+Math.round(m.getThreadMXBean().getCurrentThreadCpuTime()/1000000);log.info(r);return r;})()
+# a client that is stopped by force writes no flight recording: write it now, if there is one (-Pjfr)
+js (function(){var l=Java.type('jdk.jfr.FlightRecorder').getFlightRecorder().getRecordings();for(var i=0;i<l.size();i++)if(l.get(i).getDestination()!==null)l.get(i).dump(l.get(i).getDestination());return 'recordings '+l.size();})()

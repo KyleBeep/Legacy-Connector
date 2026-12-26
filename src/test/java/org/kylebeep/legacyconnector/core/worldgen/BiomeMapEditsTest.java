@@ -65,4 +65,41 @@ class BiomeMapEditsTest {
         BiomeMapEdits.BiomeMap after = (x, z, w, d) -> { java.util.Arrays.fill(pool, OIL); return pool; };
         assertEquals(1.0, BiomeMapEdits.between(before, after, id -> id == OIL).get(0).share());
     }
+
+    @Test
+    void readOnceWhoeverAsks() throws Exception {
+        var layers = new java.util.concurrent.atomic.AtomicInteger();
+        var reads = new java.util.concurrent.atomic.AtomicInteger();
+        var begun = new java.util.concurrent.CountDownLatch(1);
+        var go = new java.util.concurrent.CountDownLatch(1);
+        var found = java.util.List.of(new BiomeMapEdits.Edit(OIL, DESERT, 0.5));
+        var reading = new BiomeMapEdits.Reading(() -> {
+            layers.incrementAndGet();
+            return () -> {
+                reads.incrementAndGet();
+                begun.countDown();
+                try {
+                    go.await();
+                } catch (InterruptedException e) {
+                    throw new IllegalStateException(e);
+                }
+                return found;
+            };
+        });
+        reading.ahead();
+        assertTrue(begun.await(10, java.util.concurrent.TimeUnit.SECONDS), "read in the background");
+        var asked = java.util.concurrent.CompletableFuture.supplyAsync(reading::get);
+        go.countDown();
+        assertEquals(found, asked.get(10, java.util.concurrent.TimeUnit.SECONDS));
+        assertEquals(found, reading.get());
+        assertEquals(1, layers.get());
+        assertEquals(1, reads.get());
+    }
+
+    @Test
+    void nothingToReadWithoutLayers() {
+        var reading = new BiomeMapEdits.Reading(() -> null);
+        reading.ahead();
+        assertEquals(java.util.List.of(), reading.get());
+    }
 }
