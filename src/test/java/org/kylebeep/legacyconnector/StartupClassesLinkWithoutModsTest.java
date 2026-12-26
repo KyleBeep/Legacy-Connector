@@ -46,6 +46,7 @@ class StartupClassesLinkWithoutModsTest {
             // NativeMods.startOptional("sable", ...)
             "LegacyConnector -> compat/sable/SableCompat",
             // each behind NativeMods.isLoaded("curios")
+            "LegacyConnector -> compat/curios/CuriosBaubles",
             "v1_7_10/Data1710 -> compat/curios/CuriosBaubles",
             "v1_7_10/Platform1710 -> compat/curios/CuriosBaubles",
             "v1_12_2/Data1122 -> compat/curios/CuriosBaubles1122",
@@ -59,6 +60,8 @@ class StartupClassesLinkWithoutModsTest {
             "compat/nei/MachineAudit -> compat/jei/JeiMachines",
             // GeckoArmor.register returns before it when GeckoLib 3 for Fabric (which needs Fabric API) is not there
             "compat/fabric/GeckoArmor -> fabric/v1_16_5/LegacyArmorRenderingRegistry",
+            // behind ModList.isLoaded("fabric_resource_conditions_api_v1")
+            "v1_20_1/ForgeIds1201 -> fabric/v1_20_1/FabricConditions",
             // DroppedItems1201.create runs for an item the installed Iron's Spells lacks, and catches the LinkageError
             "v1_20_1/compat/ironsspells/DroppedItems1201 -> v1_20_1/compat/ironsspells/DroppedItems1201$Own");
 

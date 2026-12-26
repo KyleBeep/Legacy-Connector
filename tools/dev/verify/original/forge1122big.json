@@ -1,7 +1,7 @@
 {
  "mc": "1.12.2",
  "forge": "1.12.2-14.23.5.2860",
- "level-type": "DEFAULT",
+ "level-type": "BIOMESOP",
  "seed": 8812,
  "census": 8,
  "commands": [
@@ -9,6 +9,15 @@
   "setblock <x+3> 150 <z+1> minecraft:chest 0 replace {Items:[{Slot:0b,id:\"buildcraftcore:gear_stone\",Count:5b,Damage:0s},{Slot:20b,id:\"minecraft:diamond\",Count:9b,Damage:0s}]}",
   "setblock <x+5> 150 <z+1> mekanism:machineblock 0 replace {Items:[{Slot:0b,id:\"minecraft:iron_ore\",Count:11b,Damage:0s}]}",
   "setblock <x+7> 149 <z+1> stone 0",
-  "summon mekanism:balloon <x+7> 151 <z+1>"
+  "setblock <x+6> 150 <z+1> glass",
+  "setblock <x+8> 150 <z+1> glass",
+  "setblock <x+7> 150 <z+0> glass",
+  "setblock <x+7> 150 <z+2> glass",
+  "setblock <x+6> 151 <z+1> glass",
+  "setblock <x+8> 151 <z+1> glass",
+  "setblock <x+7> 151 <z+0> glass",
+  "setblock <x+7> 151 <z+2> glass",
+  "setblock <x+7> 152 <z+1> glass",
+  "summon mekanism:balloon <x+7> 150 <z+1>"
  ]
 }

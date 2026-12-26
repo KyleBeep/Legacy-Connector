@@ -455,6 +455,7 @@ public final class DataConverter1201 {
         if (!model && np.startsWith("data/") && root.isJsonObject()) {
             globalConditions(root.getAsJsonObject(), c);
             fabricConditions(root.getAsJsonObject().get("fabric:load_conditions"), c);
+            fabricConditionsInOrder(root.getAsJsonObject(), c);
         }
         // a loot table has no top-level conditions of its own (vanilla's sit on pools and entries); a library's list there guarded the whole table
         if (!model && dir.equals("loot_table") && root.isJsonObject()) conditionList(root.getAsJsonObject(), "conditions", c);
@@ -632,6 +633,20 @@ public final class DataConverter1201 {
 
     private static final java.util.regex.Pattern INLINE_DIMENSION = java.util.regex.Pattern.compile("data/([^/]+)/dimension/(.+)\\.json");
 
+    /**
+     * {@link #convertAll} for a whole jar: its own pack and every pack inside it ({@link JarPacks}). The Forge tags the jar's own pack ships count for the
+     * packs inside it too.
+     */
+    public static Map<String, byte[]> convertJar(Map<String, byte[]> entries, Stats stats) {
+        Set<String> outer = OWN_FORGE_TAGS.get();
+        OWN_FORGE_TAGS.set(forgeTagNames(entries.keySet()));
+        try {
+            return JarPacks.convertEach(entries, pack -> convertAll(pack, stats));
+        } finally {
+            OWN_FORGE_TAGS.set(outer);
+        }
+    }
+
     /** Converts a whole set of entries (a jar's resources);{@code pack.mcmeta} is brought to the 1.21.1 formats, using what the set contains. */
     public static Map<String, byte[]> convertAll(Map<String, byte[]> entries, Stats stats) {
         entries = applyOverlays(entries, stats);
@@ -656,7 +671,9 @@ public final class DataConverter1201 {
         }
         Map<String, byte[]> out = new LinkedHashMap<>();
         Set<String> outerTags = OWN_FORGE_TAGS.get();
-        OWN_FORGE_TAGS.set(forgeTagNames(entries.keySet()));
+        Set<String> ownTags = forgeTagNames(entries.keySet());
+        ownTags.addAll(outerTags);
+        OWN_FORGE_TAGS.set(ownTags);
         try {
         for (var e : entries.entrySet()) {
             String name = e.getKey();
@@ -1578,6 +1595,32 @@ public final class DataConverter1201 {
             }
         }
         c.hit("fabric_conditions");
+    }
+
+    /**
+     * Fabric API too tested the conditions one after the other and looked a type up only when it was reached; 1.21.1's reads the list as a whole and loads the
+     * file as if it had no conditions when a type is unknown. A list with a type that is not Fabric API's own becomes the layer's one condition (runtime:
+     * {@code FabricConditions.registerInOrder}).
+     */
+    static void fabricConditionsInOrder(JsonObject o, Ctx c) {
+        if (!(o.get("fabric:load_conditions") instanceof JsonArray list) || !foreignFabricCondition(list)) return;
+        JsonObject inOrder = new JsonObject();
+        inOrder.addProperty("condition", "legacyconnector:in_order");
+        inOrder.add("conditions", list);
+        JsonArray one = new JsonArray();
+        one.add(inOrder);
+        o.add("fabric:load_conditions", one);
+        c.hit("fabric_conditions_in_order");
+    }
+
+    private static boolean foreignFabricCondition(JsonElement e) {
+        if (e instanceof JsonArray list) {
+            for (JsonElement x : list) if (foreignFabricCondition(x)) return true;
+            return false;
+        }
+        if (!(e instanceof JsonObject o)) return false;
+        if (o.get("condition") instanceof JsonPrimitive id && id.isString() && id.getAsString().indexOf(':') > 0 && !id.getAsString().startsWith("fabric:")) return true;
+        return foreignFabricCondition(o.get("value")) || foreignFabricCondition(o.get("values"));
     }
 
     /**
@@ -3010,6 +3053,13 @@ public final class DataConverter1201 {
         }
         // a tag where one structure set is expected (1.20.1 skipped the set with a log line): the exclusion zone cannot be expressed, so it goes
         if (zone.has("other_set") && zone.get("other_set").isJsonPrimitive() && zone.get("other_set").getAsString().startsWith("#")) {
+            placement.remove("exclusion_zone");
+            c.hit("worldgen_range");
+            return;
+        }
+        // no structure set at all (a tag of structures under a key the game never had): 1.20.1's optional field took what it could not read as absent, so the
+        // set was placed without a zone; 1.21.1 refuses the whole set
+        if (!zone.has("other_set") || !zone.has("chunk_count")) {
             placement.remove("exclusion_zone");
             c.hit("worldgen_range");
             return;

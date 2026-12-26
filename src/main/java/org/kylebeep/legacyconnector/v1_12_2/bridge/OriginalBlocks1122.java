@@ -7,6 +7,9 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.level.Level;
+import org.kylebeep.legacyconnector.v1_12_2.dimension.Dimensions1122;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import org.kylebeep.legacyconnector.core.original.OriginalLane;
@@ -47,5 +50,36 @@ public final class OriginalBlocks1122 implements OriginalLane {
         if (type == null) return null;
         entity.putString("id", type.toString());
         return entity;
+    }
+
+    @Override
+    public net.minecraft.resources.ResourceLocation biome(String name, int id) {
+        if (name == null || name.startsWith("minecraft:")) return null;
+        for (var biome : Registries1122.BIOMES.getValues()) {
+            if (biome == null || !name.equalsIgnoreCase(String.valueOf(biome.getRegistryName()))) continue;
+            return BiomeBridge1122.isModBiome(biome) ? BiomeBridge1122.modernId(biome) : null;
+        }
+        return null;
+    }
+
+    @Override
+    public String playerDataKey() {
+        return EntityBridge1122.CAPS_KEY;
+    }
+
+    @Override
+    public String dimensionKey(int id) {
+        if (!legacyconnector.v1_12_2.net.minecraftforge.common.DimensionManager.isDimensionRegistered(id)) return null;
+        return Dimensions1122.levelKey(id).location().toString();
+    }
+
+    @Override
+    public String dimensionFolder(ResourceKey<Level> dimension) {
+        for (int id : legacyconnector.v1_12_2.net.minecraftforge.common.DimensionManager.getStaticDimensionIDs()) {
+            if (id >= -1 && id <= 1 || !Dimensions1122.levelKey(id).equals(dimension)) continue;
+            var provider = Dimensions1122.newProvider(id);
+            return provider == null ? null : provider.getSaveFolder();
+        }
+        return null;
     }
 }

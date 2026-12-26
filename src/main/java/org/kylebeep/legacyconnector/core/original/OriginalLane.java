@@ -31,6 +31,26 @@ public interface OriginalLane {
         return null;
     }
 
+    /** The level key, as text, of the installed mod dimension the old game numbered {@code id}; null when no installed mod has that number. */
+    default String dimensionKey(int id) {
+        return null;
+    }
+
+    /** The folder in the world's root where the old game kept the mod dimension of that key; null when it is not one of this platform's. */
+    default String dimensionFolder(net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> dimension) {
+        return null;
+    }
+
+    /** The key of the installed mod's biome that the old world numbered {@code id} and, from 1.8.9 on, called {@code name}; null when it is none. */
+    default net.minecraft.resources.ResourceLocation biome(String name, int id) {
+        return null;
+    }
+
+    /** The key in a player's persistent data from which this platform reads what mods saved on the player; null for none. */
+    default String playerDataKey() {
+        return null;
+    }
+
     /** The name the platform knows the block or item by, which may differ in case from the world's. */
     default String currentName(boolean block, String name) {
         return name;
