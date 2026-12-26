@@ -15,9 +15,9 @@
    "version": "2.3.0",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "fails",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: needs Minecraft or Forge features the layer does not have yet: net.minecraft.client.OptionInstance$OptionInstanceSliderButton.<init>, net.minecraft.client.gui.screens.worldselection.SelectWorldScreen.updateButtonStatus, me.shedaniel.cloth.api.client.events.v0.ClothClientHooks. 1 of them sit on the load path and stop the mod from loading: me.shedaniel.cloth.api.client.events.v0.ClothClientHooks (in SlightGuiModifications)."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: needs Minecraft or Forge features the layer does not have yet: net.minecraft.client.OptionInstance$OptionInstanceSliderButton.<init>, net.minecraft.client.gui.screens.worldselection.SelectWorldScreen.updateButtonStatus, me.shedaniel.cloth.api.client.events.v0.ClothClientHooks. 1 of them sit on the load path and stop the mod from loading: me.shedaniel.cloth.api.client.events.v0.ClothClientHooks (in SlightGuiModifications)."
   },
   {
    "name": "'Slight' GUI Modifications",
@@ -679,9 +679,9 @@
    "version": "1.19-2.3.0-FABRIC",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: translates offline and everything it uses exists (4 classes). The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: translates offline and everything it uses exists (4 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "Additional Additions",
@@ -1720,9 +1720,9 @@
    "version": "1.0.3final",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: translates offline and everything it uses exists (79 classes). The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: translates offline and everything it uses exists (79 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "AFRoads Construction",
@@ -2159,9 +2159,9 @@
    "version": "2.5.18-dev",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "fails",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: needs Minecraft or Forge features the layer does not have yet: net.minecraft.client.gui.screens.worldselection.WorldCreationContext.registryAccess, net.minecraft.world.entity.npc.VillagerTrades$EnchantBookForEmeralds.<init>, aliveandwell.aliveandwell.item.tool.ExPickaxe.isSuitableFor, aliveandwell.aliveandwell.mixins.aliveandwell.world.LevelPropertiesMixin.getAllowCommands, net.fabricmc.fabric.api.particle.v1.FabricParticleTypes.complex (+1 more). 2 of them sit on the load path and stop the mod from loading: net.fabricmc.fabric.api.particle.v1.FabricParticleTypes.complex(Lorg.kylebeep.legacyconnector.v1_20_1.migrate.LegacyParticleDeserializer;)Lnet.minecraft.core.particles.ParticleType; (in CustomPortalsModClient), org.kylebeep.legacyconnector.v1_19_2.client.Game1192.setSessionEventListener(Lcom.mojang.bridge.launcher.SessionEventListener;)V (in CustomPortalsModClient)."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: needs Minecraft or Forge features the layer does not have yet: net.minecraft.client.gui.screens.worldselection.WorldCreationContext.registryAccess, net.minecraft.world.entity.npc.VillagerTrades$EnchantBookForEmeralds.<init>, aliveandwell.aliveandwell.item.tool.ExPickaxe.isSuitableFor, aliveandwell.aliveandwell.mixins.aliveandwell.world.LevelPropertiesMixin.getAllowCommands, net.fabricmc.fabric.api.particle.v1.FabricParticleTypes.complex (+1 more). 2 of them sit on the load path and stop the mod from loading: net.fabricmc.fabric.api.particle.v1.FabricParticleTypes.complex(Lorg.kylebeep.legacyconnector.v1_20_1.migrate.LegacyParticleDeserializer;)Lnet.minecraft.core.particles.ParticleType; (in CustomPortalsModClient), org.kylebeep.legacyconnector.v1_19_2.client.Game1192.setSessionEventListener(Lcom.mojang.bridge.launcher.SessionEventListener;)V (in CustomPortalsModClient)."
   },
   {
    "name": "All Arrows Infinity Fix",
@@ -2222,9 +2222,9 @@
    "version": "0.4.5",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: translates offline and everything it uses exists (11 classes). The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: translates offline and everything it uses exists (11 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "All The Fan Made Discs",
@@ -2560,9 +2560,9 @@
    "version": "1.2.2+1.19",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: translates offline and everything it uses exists (131 classes). The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: translates offline and everything it uses exists (131 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "Amethyst Core",
@@ -2587,9 +2587,9 @@
    "version": "1.19-41",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
-   "status": "fails",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: needs Minecraft or Forge features the layer does not have yet: net.minecraft.world.item.CompassItem.getLodestonePosition."
+   "date": "2026-12-26",
+   "status": "loads",
+   "notes": "Automated check 0.6.3-nightly.58.be52326: translates offline and everything it uses exists (627 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "Amethyst Imbuement",
@@ -2850,9 +2850,9 @@
    "version": "1.0.1",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
-   "status": "fails",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: needs Minecraft or Forge features the layer does not have yet: net.minecraft.world.entity.ai.behavior.SetWalkTargetFromAttackTargetIfTargetOutOfReach.<init>."
+   "date": "2026-12-26",
+   "status": "loads",
+   "notes": "Automated check 0.6.3-nightly.58.be52326: translates offline and everything it uses exists (141 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "Animal Crops",
@@ -3009,9 +3009,9 @@
    "version": "1.0.0",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: translates offline and everything it uses exists (2 classes). The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: translates offline and everything it uses exists (2 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "Antishulkerdupe",
@@ -3082,9 +3082,9 @@
    "version": "19.2.1",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: translates offline and everything it uses exists (7 classes). The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: translates offline and everything it uses exists (7 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "AnvilFix",
@@ -3562,9 +3562,9 @@
    "version": "1.30",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: translates offline and everything it uses exists (81 classes). The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: translates offline and everything it uses exists (81 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "Arcanus",
@@ -3703,9 +3703,9 @@
    "version": "6.6.92",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "fails",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: needs Minecraft or Forge features the layer does not have yet: net.minecraft.network.chat.PlayerChatMessage.serverContent, org.kylebeep.legacyconnector.v1_20_1.migrate.LegacyRecordItem.BY_NAME."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: needs Minecraft or Forge features the layer does not have yet: net.minecraft.network.chat.PlayerChatMessage.serverContent, org.kylebeep.legacyconnector.v1_20_1.migrate.LegacyRecordItem.BY_NAME."
   },
   {
    "name": "Architectury",
@@ -4029,9 +4029,9 @@
    "version": "1.3",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: starts: its 2 unresolved reference(s) sit only in code that nothing runs at startup (optional integrations that are off: optional integrations; the layer's stand-ins throw only if that code is used). The game was not started: this is a structural verdict, not a play test."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: starts: its 2 unresolved reference(s) sit only in code that nothing runs at startup (optional integrations that are off: optional integrations; the layer's stand-ins throw only if that code is used). The game was not started: this is a structural verdict, not a play test."
   },
   {
    "name": "Armourer's Workshop",
@@ -4429,9 +4429,9 @@
    "version": "1.0.9-1.19.x",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "fails",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: Aspects requires extrakeybinds (not installed)."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: Aspects requires extrakeybinds (not installed)."
   },
   {
    "name": "Aspects",
@@ -5060,9 +5060,9 @@
    "version": "2.0.0+1.19",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: starts: its 1 unresolved reference(s) sit only in code that nothing runs at startup (optional integrations that are off: optional integrations; the layer's stand-ins throw only if that code is used). The game was not started: this is a structural verdict, not a play test."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: starts: its 1 unresolved reference(s) sit only in code that nothing runs at startup (optional integrations that are off: optional integrations; the layer's stand-ins throw only if that code is used). The game was not started: this is a structural verdict, not a play test."
   },
   {
    "name": "AutoThanks",
@@ -5278,9 +5278,9 @@
    "version": "1.19.2-2.0.1",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "fails",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: needs Minecraft or Forge features the layer does not have yet: net.minecraft.client.gui.screens.advancements.AdvancementWidget.<init>, net.minecraft.client.gui.screens.advancements.AdvancementWidget.draw, net.minecraft.world.entity.ai.behavior.StopAttackingIfTargetInvalid.<init>, moriyashiine.aylyth.client.advancement.CustomAdvancementWidget.render9Sprite, moriyashiine.aylyth.common.entity.mob.BoneflyEntity.tickLeash (+3 more)."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: needs Minecraft or Forge features the layer does not have yet: net.minecraft.client.gui.screens.advancements.AdvancementWidget.<init>, net.minecraft.client.gui.screens.advancements.AdvancementWidget.draw, moriyashiine.aylyth.client.advancement.CustomAdvancementWidget.render9Sprite, moriyashiine.aylyth.common.entity.mob.BoneflyEntity.tickLeash, moriyashiine.aylyth.mixin.AdvancementDisplayAccessor.getBackground (+2 more)."
   },
   {
    "name": "AzSpoof",
@@ -5324,9 +5324,9 @@
    "version": "3.2.23",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: translates offline and everything it uses exists (544 classes). The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: translates offline and everything it uses exists (544 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "AzureLib Armor",
@@ -5643,9 +5643,9 @@
    "version": "0.2.3",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: translates offline and everything it uses exists (22 classes). The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: translates offline and everything it uses exists (22 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "Bad Packets",
@@ -6033,9 +6033,9 @@
    "version": "1.4.0-1.19.2",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "fails",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: needs code from another mod or API that is not available or does not match: com.github.crimsondawn45.fabricshieldlib.initializers.FabricShieldLibClient, com.github.crimsondawn45.fabricshieldlib.lib.event.ShieldBlockCallback, com.github.crimsondawn45.fabricshieldlib.lib.object.FabricBannerShieldItem, me.shedaniel.clothconfig2.gui.entries.TooltipListEntry.postProcessTooltip. 2 of them sit on the load path and stop the mod from loading: com.github.crimsondawn45.fabricshieldlib.lib.event.ShieldBlockCallback (in GobberModule), com.github.crimsondawn45.fabricshieldlib.lib.object.FabricBannerShieldItem (in SapphireModule)."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: needs code from another mod or API that is not available or does not match: com.github.crimsondawn45.fabricshieldlib.initializers.FabricShieldLibClient, com.github.crimsondawn45.fabricshieldlib.lib.event.ShieldBlockCallback, com.github.crimsondawn45.fabricshieldlib.lib.object.FabricBannerShieldItem, me.shedaniel.clothconfig2.gui.entries.TooltipListEntry.postProcessTooltip. 2 of them sit on the load path and stop the mod from loading: com.github.crimsondawn45.fabricshieldlib.lib.event.ShieldBlockCallback (in GobberModule), com.github.crimsondawn45.fabricshieldlib.lib.object.FabricBannerShieldItem (in SapphireModule)."
   },
   {
    "name": "Basic Shields [Fabric]",
@@ -6719,9 +6719,9 @@
    "version": "1.7.3+1.19.2",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: translates offline and everything it uses exists (25 classes). The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: translates offline and everything it uses exists (25 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "Beacon Overhaul",
@@ -6938,9 +6938,9 @@
    "version": "0.0.1-1.19.2",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: translates offline and everything it uses exists (526 classes). The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: translates offline and everything it uses exists (526 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "Benched",
@@ -6983,9 +6983,9 @@
    "version": "1.2",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: translates offline and everything it uses exists (88 classes). The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: translates offline and everything it uses exists (88 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "Berry Good",
@@ -8218,9 +8218,9 @@
    "version": "1.0.2+1.19.2",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: translates offline and everything it uses exists (165 classes). The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: translates offline and everything it uses exists (165 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "BetterLeads",
@@ -8300,9 +8300,9 @@
    "version": "0.6.2+1.19",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: translates offline and everything it uses exists (3 classes). The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: translates offline and everything it uses exists (3 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "BetterSleeping",
@@ -8834,9 +8834,9 @@
    "version": "2.7.0",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "fails",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: needs code from another mod or API that is not available or does not match: io.vram.frex.api.material.MaterialMap.getMapped."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: needs code from another mod or API that is not available or does not match: io.vram.frex.api.material.MaterialMap.getMapped."
   },
   {
    "name": "Bits And Chisels",
@@ -8870,9 +8870,9 @@
    "version": "0.6.3",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: translates offline and everything it uses exists (57 classes). The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: translates offline and everything it uses exists (57 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "Blastcraft",
@@ -9512,9 +9512,9 @@
    "version": "0.3.1-b",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: translates offline and everything it uses exists (55 classes). The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: translates offline and everything it uses exists (55 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "boihm",
@@ -10481,9 +10481,9 @@
    "version": "1.2.0-1.19.2",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: translates offline and everything it uses exists (11 classes). The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: translates offline and everything it uses exists (11 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "BugJump",
@@ -11327,9 +11327,9 @@
    "version": "19.2.2614",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "fails",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: needs Minecraft or Forge features the layer does not have yet: com.mojang.blaze3d.systems.RenderSystem.assertOnGameThreadOrInit, net.minecraft.advancements.critereon.EntityEquipmentPredicate.ANY, net.minecraft.advancements.critereon.EntityEquipmentPredicate.fromJson, net.minecraft.client.gui.screens.SimpleOptionsSubScreen, net.minecraft.world.level.block.state.BlockState.getOffsetType. 1 of them sit on the load path and stop the mod from loading: net.minecraft.world.level.block.state.BlockState.getOffsetType()Lnet.minecraft.world.level.block.state.BlockBehaviour$OffsetType; (in RenderRegion)."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: needs Minecraft or Forge features the layer does not have yet: com.mojang.blaze3d.systems.RenderSystem.assertOnGameThreadOrInit, net.minecraft.advancements.critereon.EntityEquipmentPredicate.ANY, net.minecraft.advancements.critereon.EntityEquipmentPredicate.fromJson, net.minecraft.client.gui.screens.SimpleOptionsSubScreen, net.minecraft.world.level.block.state.BlockState.getOffsetType. 1 of them sit on the load path and stop the mod from loading: net.minecraft.world.level.block.state.BlockState.getOffsetType()Lnet.minecraft.world.level.block.state.BlockBehaviour$OffsetType; (in RenderRegion)."
   },
   {
    "name": "Canvas Renderer",
@@ -11390,9 +11390,9 @@
    "version": "1.19.2-2.0.2",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: translates offline and everything it uses exists (12 classes). The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: translates offline and everything it uses exists (12 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "Caracal mob",
@@ -11516,9 +11516,9 @@
    "version": "1.4.84",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "fails",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: needs Minecraft or Forge features the layer does not have yet: net.minecraft.WorldVersion.getPackVersion, net.minecraft.commands.CommandSourceStack.<init>, net.minecraft.commands.arguments.NbtPathArgument$NbtPath.set, net.minecraft.commands.arguments.ResourceKeyArgument.getAttribute, net.minecraft.commands.arguments.ResourceLocationArgument.getPredicate (+22 more)."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: needs Minecraft or Forge features the layer does not have yet: net.minecraft.WorldVersion.getPackVersion, net.minecraft.commands.CommandSourceStack.<init>, net.minecraft.commands.arguments.NbtPathArgument$NbtPath.set, net.minecraft.commands.arguments.ResourceKeyArgument.getAttribute, net.minecraft.commands.arguments.ResourceLocationArgument.getPredicate (+19 more)."
   },
   {
    "name": "Carpet Mod",
@@ -11543,9 +11543,9 @@
    "version": "2.2.212+46263e3-stable",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "fails",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: needs Minecraft or Forge features the layer does not have yet: net.minecraft.class_2554, net.minecraft.class_2869, net.minecraft.class_3494, net.minecraft.class_3494$class_5123, net.minecraft.class_7822$class_7823 (+43 more)."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: needs Minecraft or Forge features the layer does not have yet: net.minecraft.class_2554, net.minecraft.class_2869, net.minecraft.class_3494, net.minecraft.class_3494$class_5123, net.minecraft.class_7822$class_7823 (+43 more)."
   },
   {
    "name": "Carpet TCTC Addition",
@@ -11790,9 +11790,9 @@
    "version": "1.0.4",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: translates offline and everything it uses exists (7 classes). The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: translates offline and everything it uses exists (7 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "Cauldron Dyeing",
@@ -11885,9 +11885,9 @@
    "version": "1.101.2",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: translates offline and everything it uses exists (618 classes). The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: translates offline and everything it uses exists (618 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "CC: Restitched",
@@ -12672,9 +12672,9 @@
    "version": "1.3.0",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: translates offline and everything it uses exists (24 classes). The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: translates offline and everything it uses exists (24 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "Chime",
@@ -13495,9 +13495,9 @@
    "version": "1.1.0-1.19",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "fails",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: needs Minecraft or Forge features the layer does not have yet: net.minecraft.network.protocol.game.ClientboundAddEntityPacket.<init>."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: needs Minecraft or Forge features the layer does not have yet: net.minecraft.network.protocol.game.ClientboundAddEntityPacket.<init>."
   },
   {
    "name": "Clienthax's ChocoCraft",
@@ -13644,9 +13644,9 @@
    "version": "8.3.164",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: translates offline and everything it uses exists (623 classes). The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: translates offline and everything it uses exists (623 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "Cloth Config v8 API",
@@ -14054,9 +14054,9 @@
    "version": "1.3.1+1.19.2",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: translates offline and everything it uses exists (16264 classes). The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: translates offline and everything it uses exists (16264 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "Cobblemon Capture XP",
@@ -14083,9 +14083,9 @@
    "version": "1.0.0",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "fails",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: needs code from another mod or API that is not available or does not match: me.lucko.fabric.api.permissions.v0.Permissions.check, me.lucko.fabric.api.permissions.v0.Permissions.getPermissionValue."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: needs code from another mod or API that is not available or does not match: me.lucko.fabric.api.permissions.v0.Permissions.check, me.lucko.fabric.api.permissions.v0.Permissions.getPermissionValue."
   },
   {
    "name": "Cobblemon: Simple TM's",
@@ -14977,9 +14977,9 @@
    "version": "0.1.0-beta.4",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: translates offline and everything it uses exists (19 classes). The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: translates offline and everything it uses exists (19 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "Command Config Lib",
@@ -15214,9 +15214,9 @@
    "version": "2.1.0",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: starts: its 1 unresolved reference(s) sit only in code that nothing runs at startup (optional integrations that are off: optional integrations; the layer's stand-ins throw only if that code is used). The game was not started: this is a structural verdict, not a play test."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: starts: its 1 unresolved reference(s) sit only in code that nothing runs at startup (optional integrations that are off: optional integrations; the layer's stand-ins throw only if that code is used). The game was not started: this is a structural verdict, not a play test."
   },
   {
    "name": "CompleteConfig",
@@ -15499,9 +15499,9 @@
    "version": "1.0.26+1.19",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: translates offline and everything it uses exists (109 classes). The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: translates offline and everything it uses exists (109 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "Conjuring",
@@ -15612,9 +15612,9 @@
    "version": "1.0.1+1.19",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: translates offline and everything it uses exists (118 classes). The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: translates offline and everything it uses exists (118 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "ConnectedTexturesMod for Fabric",
@@ -15695,9 +15695,9 @@
    "version": "1.0.3",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "fails",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: needs Minecraft or Forge features the layer does not have yet: net.minecraft.client.resources.model.ModelState.getPartTransformation, net.minecraft.world.level.block.Block.canSustainPlant, net.minecraft.world.level.block.Block.getToolModifiedState, net.neoforged.neoforge.resource.PathResourcePack, net.fabricmc.fabric.api.event.registry.RegistryEntryRemovedCallback (+2 more)."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: needs Minecraft or Forge features the layer does not have yet: net.minecraft.client.resources.model.ModelState.getPartTransformation, net.minecraft.world.level.block.Block.canSustainPlant, net.minecraft.world.level.block.Block.getToolModifiedState, net.neoforged.neoforge.resource.PathResourcePack."
   },
   {
    "name": "Conrad",
@@ -15947,9 +15947,9 @@
    "version": "1.0.0",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: translates offline and everything it uses exists (13 classes). The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: translates offline and everything it uses exists (13 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "conveniently placed armor slots",
@@ -16186,9 +16186,9 @@
    "version": "1.0.0.34",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: translates offline and everything it uses exists (149 classes). The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: translates offline and everything it uses exists (149 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "Corn Delight",
@@ -16437,9 +16437,9 @@
    "version": "1.9.1+1.19",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: translates offline and everything it uses exists (13 classes). The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: translates offline and everything it uses exists (13 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "Couplings",
@@ -16999,9 +16999,9 @@
    "version": "1.0.10",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: translates offline and everything it uses exists (3 classes). The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: translates offline and everything it uses exists (3 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "Crafting Pad",
@@ -17375,9 +17375,9 @@
    "version": "0.5.1-i-build.1630+mc1.19.2",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "fails",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: needs Minecraft or Forge features the layer does not have yet: net.minecraft.client.particle.DripParticle$DripstoneWaterFallProvider, net.minecraft.client.particle.DripParticle$DripstoneWaterHangProvider, net.minecraft.client.resources.model.ModelState.getPartTransformation, net.minecraft.world.level.Level.updateSnapshots, net.minecraft.world.level.lighting.LevelLightEngine.onBlockEmissionIncrease (+76 more)."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: needs Minecraft or Forge features the layer does not have yet: net.minecraft.client.particle.DripParticle$DripstoneWaterFallProvider, net.minecraft.client.particle.DripParticle$DripstoneWaterHangProvider, net.minecraft.client.resources.model.ModelState.getPartTransformation, net.minecraft.world.level.Level.updateSnapshots, net.minecraft.world.level.lighting.LevelLightEngine.onBlockEmissionIncrease (+86 more)."
   },
   {
    "name": "Create",
@@ -18114,9 +18114,9 @@
    "version": "1.2.1+1.19.2",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: translates offline and everything it uses exists (3 classes). The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: translates offline and everything it uses exists (3 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "Create: Oxidized",
@@ -18942,9 +18942,9 @@
    "version": "1.0",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: translates offline and everything it uses exists (0 classes). The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: translates offline and everything it uses exists (0 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "CTOV - Paladins & Priests compat",
@@ -18960,9 +18960,9 @@
    "version": "1.0",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: translates offline and everything it uses exists (0 classes). The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: translates offline and everything it uses exists (0 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "CTOV - Savage and Ravage Compat",
@@ -18987,9 +18987,9 @@
    "version": "1.0",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: translates offline and everything it uses exists (0 classes). The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: translates offline and everything it uses exists (0 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "Ctrl-Q Forge",
@@ -19088,9 +19088,9 @@
    "version": "2.5.0",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: translates offline and everything it uses exists (52 classes). The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: translates offline and everything it uses exists (52 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "Culinaire",
@@ -19578,9 +19578,9 @@
    "version": "0.7.3-1.19",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: starts: its 2 unresolved reference(s) sit only in code that nothing runs at startup (optional integrations that are off: optional integrations; the layer's stand-ins throw only if that code is used). The game was not started: this is a structural verdict, not a play test."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: starts: its 2 unresolved reference(s) sit only in code that nothing runs at startup (optional integrations that are off: optional integrations; the layer's stand-ins throw only if that code is used). The game was not started: this is a structural verdict, not a play test."
   },
   {
    "name": "Custom Entity Models",
@@ -20467,9 +20467,9 @@
    "version": "0.0.18",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "fails",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: needs code from another mod or API that is not available or does not match: mod.azure.azurelib.animatable.GeoEntity, mod.azure.azurelib.cache.object.BakedGeoModel, mod.azure.azurelib.common.util.AzureLibUtil.createInstanceCache, mod.azure.azurelib.core.animatable.GeoAnimatable, mod.azure.azurelib.core.animatable.instance.AnimatableInstanceCache (+9 more). 1 of them sit on the load path and stop the mod from loading: mod.azure.azurelib.core.animation.RawAnimation (in MohastEntity)."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: needs code from another mod or API that is not available or does not match: mod.azure.azurelib.animatable.GeoEntity, mod.azure.azurelib.cache.object.BakedGeoModel, mod.azure.azurelib.common.util.AzureLibUtil.createInstanceCache, mod.azure.azurelib.core.animatable.GeoAnimatable, mod.azure.azurelib.core.animatable.instance.AnimatableInstanceCache (+9 more). 1 of them sit on the load path and stop the mod from loading: mod.azure.azurelib.core.animation.RawAnimation (in MohastEntity)."
   },
   {
    "name": "Dark Waters",
@@ -20494,18 +20494,18 @@
    "version": "1.0.3",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: translates offline and everything it uses exists (5 classes). The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: translates offline and everything it uses exists (5 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "DarkKore",
    "version": "0.3.1-1.19",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: translates offline and everything it uses exists (141 classes). The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: translates offline and everything it uses exists (141 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "DarkKore",
@@ -20626,9 +20626,9 @@
    "version": "1.4.6+1.19.2",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "fails",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: needs Minecraft or Forge features the layer does not have yet: net.minecraft.world.entity.ai.attributes.AttributeMap.assignValues, net.minecraft.world.item.Item.getEquipSound."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: needs Minecraft or Forge features the layer does not have yet: net.minecraft.world.entity.ai.attributes.AttributeMap.assignValues, net.minecraft.world.item.Item.getEquipSound."
   },
   {
    "name": "Data Attributes",
@@ -20662,9 +20662,9 @@
    "version": "3.5.0",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "fails",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: needs code from another mod or API that is not available or does not match: me.shedaniel.clothconfig2.gui.ClothConfigScreen$ListWidget.currentHeight, me.shedaniel.clothconfig2.gui.ClothConfigScreen$ListWidget.currentWidth, me.shedaniel.clothconfig2.gui.ClothConfigScreen$ListWidget.currentX, me.shedaniel.clothconfig2.gui.ClothConfigScreen$ListWidget.currentY, me.shedaniel.clothconfig2.gui.ClothConfigScreen$ListWidget.duration (+65 more)."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: needs code from another mod or API that is not available or does not match: me.shedaniel.clothconfig2.gui.ClothConfigScreen$ListWidget.currentHeight, me.shedaniel.clothconfig2.gui.ClothConfigScreen$ListWidget.currentWidth, me.shedaniel.clothconfig2.gui.ClothConfigScreen$ListWidget.currentX, me.shedaniel.clothconfig2.gui.ClothConfigScreen$ListWidget.currentY, me.shedaniel.clothconfig2.gui.ClothConfigScreen$ListWidget.duration (+65 more)."
   },
   {
    "name": "Dawn API",
@@ -21255,9 +21255,9 @@
    "version": "1.0.0",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "fails",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: needs Minecraft or Forge features the layer does not have yet: net.minecraft.client.renderer.debug.DebugRenderer.renderFilledBox."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: needs Minecraft or Forge features the layer does not have yet: net.minecraft.client.renderer.debug.DebugRenderer.renderFilledBox."
   },
   {
    "name": "Defiled Lands",
@@ -21566,9 +21566,9 @@
    "version": "1.5.8-1.19",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: translates offline and everything it uses exists (22 classes). The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: translates offline and everything it uses exists (22 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "Dimension Stages",
@@ -22079,9 +22079,9 @@
    "version": "2.3.1",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: translates offline and everything it uses exists (68 classes). The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: translates offline and everything it uses exists (68 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "Doggo Mod Overhauled",
@@ -24962,9 +24962,9 @@
    "version": "1.0.4",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: translates offline and everything it uses exists (34 classes). The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: translates offline and everything it uses exists (34 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "Enchanted Shulkers",
@@ -26072,9 +26072,9 @@
    "version": "1.0-Beta5",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: translates offline and everything it uses exists (44 classes). The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: translates offline and everything it uses exists (44 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "EnhancedVisuals",
@@ -27971,9 +27971,9 @@
    "version": "0.1.0",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: translates offline and everything it uses exists (2 classes). The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: translates offline and everything it uses exists (2 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "F3 + F4 Gamemode Switcher for Older Versions",
@@ -28070,9 +28070,9 @@
    "version": "1.0-2.0.1.1",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: translates offline and everything it uses exists (2 classes). The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: translates offline and everything it uses exists (2 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "Fabric Shield Lib",
@@ -28115,9 +28115,9 @@
    "version": "0.1.11+mc1.19.2",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
-   "status": "fails",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: needs Minecraft or Forge features the layer does not have yet: net.fabricmc.fabric.api.resource.conditions.v1.ConditionJsonProvider, net.fabricmc.fabric.api.resource.conditions.v1.DefaultResourceConditions."
+   "date": "2026-12-26",
+   "status": "loads",
+   "notes": "Automated check 0.6.3-nightly.58.be52326: starts: its 1 unresolved reference(s) sit only in code that nothing runs at startup (optional integrations that are off: optional integrations; the layer's stand-ins throw only if that code is used). The game was not started: this is a structural verdict, not a play test."
   },
   {
    "name": "FabricaeExNihilo",
@@ -28745,9 +28745,9 @@
    "version": "1.19.2-1.3.10.2",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: starts: its 1 unresolved reference(s) sit only in code that nothing runs at startup (optional integrations that are off: Mixin; the layer's stand-ins throw only if that code is used). The game was not started: this is a structural verdict, not a play test. The translation left out or made optional 1 part(s) of the jar, e.g. Mixin com/nhoryzon/mc/farmersdelight/mixin/InGameHudMixin.renderFoodPost$mcc1201: injection dropped, its injection point is a class of the mod, which Sinytra Connector cannot load while it adapts mixi."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: starts: its 1 unresolved reference(s) sit only in code that nothing runs at startup (optional integrations that are off: Mixin; the layer's stand-ins throw only if that code is used). The game was not started: this is a structural verdict, not a play test. The translation left out or made optional 1 part(s) of the jar, e.g. Mixin com/nhoryzon/mc/farmersdelight/mixin/InGameHudMixin.renderFoodPost$mcc1201: injection dropped, its injection point is a class of the mod, which Sinytra Connector cannot load while it adapts mixi."
   },
   {
    "name": "Farmer's Delight",
@@ -28781,9 +28781,9 @@
    "version": "1.0-fabric",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: translates offline and everything it uses exists (0 classes). The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: translates offline and everything it uses exists (0 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "Farmer's Delight x No Tree Punching Cooking Pot",
@@ -28898,9 +28898,9 @@
    "version": "1.0.0",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: translates offline and everything it uses exists (4 classes). The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: translates offline and everything it uses exists (4 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "Fast Suite",
@@ -29079,9 +29079,9 @@
    "version": "1.0.0",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: translates offline and everything it uses exists (34 classes). The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: translates offline and everything it uses exists (34 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "FermiumASM",
@@ -30185,9 +30185,9 @@
    "version": "4.2.11",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: translates offline and everything it uses exists (92 classes). The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: translates offline and everything it uses exists (92 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "Forge Config API Port",
@@ -30486,9 +30486,9 @@
    "version": "1.19.2-3.2.2-hotfix",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "fails",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: needs Minecraft or Forge features the layer does not have yet: net.minecraft.world.item.ItemStack.getEquipSound."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: needs Minecraft or Forge features the layer does not have yet: net.minecraft.world.item.ItemStack.getEquipSound."
   },
   {
    "name": "Forgotten Graves",
@@ -30661,9 +30661,9 @@
    "version": "0.26.2+1.19-fabric",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "fails",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: needs Minecraft or Forge features the layer does not have yet: net.minecraft.data.BuiltinRegistries, net.minecraft.world.level.storage.loot.LootPool.functions, net.fabricmc.fabric.impl.item.group.ItemGroupExtensions, net.moddingplayground.frame.mixin.loottables.LootPoolAccessor.setFunctions."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: needs Minecraft or Forge features the layer does not have yet: net.minecraft.data.BuiltinRegistries, net.minecraft.world.level.storage.loot.LootPool.functions, net.moddingplayground.frame.mixin.loottables.LootPoolAccessor.setFunctions."
   },
   {
    "name": "Frame",
@@ -30890,9 +30890,9 @@
    "version": "19.2.307",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "fails",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: needs Minecraft or Forge features the layer does not have yet: net.minecraft.advancements.critereon.EntityEquipmentPredicate.ANY, net.minecraft.advancements.critereon.EntityEquipmentPredicate.fromJson."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: needs Minecraft or Forge features the layer does not have yet: net.minecraft.advancements.critereon.EntityEquipmentPredicate.ANY, net.minecraft.advancements.critereon.EntityEquipmentPredicate.fromJson."
   },
   {
    "name": "FREX",
@@ -31575,9 +31575,9 @@
    "version": "0.2.7+1.19",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: translates offline and everything it uses exists (110 classes). The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: translates offline and everything it uses exists (110 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "Fzzy Core",
@@ -31661,9 +31661,9 @@
    "version": "0.0.88+1.19.2",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "fails",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: needs Minecraft or Forge features the layer does not have yet: net.minecraft.network.protocol.game.ClientboundAddEntityPacket.<init>, net.minecraft.world.entity.ai.behavior.StayCloseToTarget.<init>, net.minecraft.world.item.ItemStack.getEquipSound, dev.emi.trinkets.api.client.TrinketRenderer.render, me.shedaniel.clothconfig2.gui.entries.TooltipListEntry.postProcessTooltip (+1 more)."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: needs Minecraft or Forge features the layer does not have yet: net.minecraft.network.protocol.game.ClientboundAddEntityPacket.<init>, net.minecraft.world.item.ItemStack.getEquipSound, dev.emi.trinkets.api.client.TrinketRenderer.render, me.shedaniel.clothconfig2.gui.entries.TooltipListEntry.postProcessTooltip, net.fabricmc.fabric.impl.client.indigo.renderer.RenderMaterialImpl$Finder."
   },
   {
    "name": "Galaxy Warfare",
@@ -31876,9 +31876,9 @@
    "version": "0.3.3+1.19",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: translates offline and everything it uses exists (60 classes). The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: translates offline and everything it uses exists (60 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "Gear Core",
@@ -31939,9 +31939,9 @@
    "version": "0.4.1+1.19",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: translates offline and everything it uses exists (66 classes). The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: translates offline and everything it uses exists (66 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "GeckoLib",
@@ -32006,9 +32006,9 @@
    "version": "3.1.40",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "fails",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: uses old Java or library code that no longer exists: org.apache.commons.lang3.AnnotationUtils$1.setArrayContentDetail, org.apache.commons.lang3.AnnotationUtils$1.setArrayEnd, org.apache.commons.lang3.AnnotationUtils$1.setArrayStart, org.apache.commons.lang3.AnnotationUtils$1.setContentEnd, org.apache.commons.lang3.AnnotationUtils$1.setContentStart (+91 more). 27 of them sit on the load path and stop the mod from loading: org.apache.commons.lang3.builder.ToStringStyle$JsonToStringStyle.setArrayEnd(Ljava.lang.String;)V (in ToStringStyle$JsonToStringStyle), org.apache.commons.lang3.builder.ToStringStyle$JsonToStringStyle.setArrayStart(Ljava.lang.String;)V (in ToStringStyle$JsonToStringStyle), org.apache.commons.lang3.builder.ToStringStyle$JsonToStringStyle.setContentEnd(Ljava.lang.String;)V (in ToStringStyle$JsonToStringStyle), org.apache.commons.lang3.builder.ToStringStyle$JsonToStringStyle.setContentStart(Ljava.lang.String;)V (in ToStringStyle$JsonToStringStyle), org.apache.commons.lang3.builder.ToStringStyle$JsonToStringStyle.setFieldNameValueSeparator(Ljava.lang.String;)V (in ToStringStyle$JsonToStringStyle)."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: uses old Java or library code that no longer exists: org.apache.commons.lang3.AnnotationUtils$1.setArrayContentDetail, org.apache.commons.lang3.AnnotationUtils$1.setArrayEnd, org.apache.commons.lang3.AnnotationUtils$1.setArrayStart, org.apache.commons.lang3.AnnotationUtils$1.setContentEnd, org.apache.commons.lang3.AnnotationUtils$1.setContentStart (+91 more). 27 of them sit on the load path and stop the mod from loading: org.apache.commons.lang3.builder.ToStringStyle$JsonToStringStyle.setArrayEnd(Ljava.lang.String;)V (in ToStringStyle$JsonToStringStyle), org.apache.commons.lang3.builder.ToStringStyle$JsonToStringStyle.setArrayStart(Ljava.lang.String;)V (in ToStringStyle$JsonToStringStyle), org.apache.commons.lang3.builder.ToStringStyle$JsonToStringStyle.setContentEnd(Ljava.lang.String;)V (in ToStringStyle$JsonToStringStyle), org.apache.commons.lang3.builder.ToStringStyle$JsonToStringStyle.setContentStart(Ljava.lang.String;)V (in ToStringStyle$JsonToStringStyle), org.apache.commons.lang3.builder.ToStringStyle$JsonToStringStyle.setFieldNameValueSeparator(Ljava.lang.String;)V (in ToStringStyle$JsonToStringStyle)."
   },
   {
    "name": "GeckoLib",
@@ -32393,9 +32393,9 @@
    "version": "1.0.0+1.19.x",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: translates offline and everything it uses exists (4 classes). The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: translates offline and everything it uses exists (4 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "Glass Armor",
@@ -32817,9 +32817,9 @@
    "version": "1.4.0",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: translates offline and everything it uses exists (0 classes). The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: translates offline and everything it uses exists (0 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "Goety",
@@ -32972,9 +32972,9 @@
    "version": "1.1.0+1.19.2",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: translates offline and everything it uses exists (5 classes). The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: translates offline and everything it uses exists (5 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "Gotta Go Fast!",
@@ -33081,9 +33081,9 @@
    "version": "1.8+1.19.2",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: translates offline and everything it uses exists (143 classes). The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: translates offline and everything it uses exists (143 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "Grappling hook mod",
@@ -33474,9 +33474,9 @@
    "version": "1.19.2-1.3",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: translates offline and everything it uses exists (13 classes). The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: translates offline and everything it uses exists (13 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "Grizzly Bear mob",
@@ -33958,9 +33958,9 @@
    "version": "0.4.3",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: translates offline and everything it uses exists (52 classes). The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: translates offline and everything it uses exists (52 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "Guild",
@@ -34317,9 +34317,9 @@
    "version": "2.5.4+mc1.19.2",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: translates offline and everything it uses exists (37 classes). The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: translates offline and everything it uses exists (37 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "Harvest Scythes",
@@ -36731,9 +36731,9 @@
    "version": "1.1.4",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: translates offline and everything it uses exists (57 classes). The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: translates offline and everything it uses exists (57 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "Imperishable Items",
@@ -39625,9 +39625,9 @@
    "version": "1.0.1",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "fails",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: Just Enough Farmer's Recipes requires jei (not installed)."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: Just Enough Farmer's Recipes requires jei (not installed)."
   },
   {
    "name": "Just Enough Farmer's Recipes",
@@ -41669,9 +41669,9 @@
    "version": "1.0-SNAPSHOT",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "LimitlessStructureBlock",
@@ -42526,9 +42526,9 @@
    "version": "2.1.3",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: translates offline and everything it uses exists (174 classes). The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: translates offline and everything it uses exists (174 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "LoTAS",
@@ -44325,9 +44325,9 @@
    "version": "v0.3.5",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: translates offline and everything it uses exists (0 classes). The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: translates offline and everything it uses exists (0 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "Magic Vibe Decorations",
@@ -44354,9 +44354,9 @@
    "version": "0.8.882+e341501-stable",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: starts: its 11 unresolved reference(s) sit only in code that nothing runs at startup (optional integrations that are off: Mixin; the layer's stand-ins throw only if that code is used). The game was not started: this is a structural verdict, not a play test."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: starts: its 11 unresolved reference(s) sit only in code that nothing runs at startup (optional integrations that are off: Mixin; the layer's stand-ins throw only if that code is used). The game was not started: this is a structural verdict, not a play test."
   },
   {
    "name": "MagicLib",
@@ -45606,9 +45606,9 @@
    "version": "19.2.2",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "fails",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: megane requires wthit (not installed)."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: megane requires wthit (not installed)."
   },
   {
    "name": "megane",
@@ -46107,9 +46107,9 @@
    "version": "1.0.0",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: translates offline and everything it uses exists (4 classes). The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: translates offline and everything it uses exists (4 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "Memory Clear",
@@ -46246,9 +46246,9 @@
    "version": "0.4.0-beta",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "fails",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: Metropolis requires mtr (not installed)."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: Metropolis requires mtr (not installed)."
   },
   {
    "name": "Metropolis",
@@ -46293,9 +46293,9 @@
    "version": "0.7.6",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: translates offline and everything it uses exists (230 classes). The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: translates offline and everything it uses exists (230 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "MFR Compat: Applied Energistics",
@@ -47312,9 +47312,9 @@
    "version": "0.1.5+1.19.2",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: translates offline and everything it uses exists (10 classes). The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: translates offline and everything it uses exists (10 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "MineCamera",
@@ -48924,9 +48924,9 @@
    "version": "4.2.0-beta.2",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: translates offline and everything it uses exists (53 classes). The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: translates offline and everything it uses exists (53 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "Mod Menu",
@@ -50679,9 +50679,9 @@
    "version": "1.1.0",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: translates offline and everything it uses exists (29 classes). The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: translates offline and everything it uses exists (29 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "Modern Keybinding",
@@ -50823,9 +50823,9 @@
    "version": "2.0.0",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: translates offline and everything it uses exists (9 classes). The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: translates offline and everything it uses exists (9 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "Modifier Keybinds",
@@ -50983,9 +50983,9 @@
    "version": "1.2.1",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: translates offline and everything it uses exists (15 classes). The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: translates offline and everything it uses exists (15 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "Moisturization",
@@ -51176,9 +51176,9 @@
    "version": "2.0.1",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "fails",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: More Axolotl requires mavapi (not installed)."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: More Axolotl requires mavapi (not installed)."
   },
   {
    "name": "More Axolotl Variants API",
@@ -51417,9 +51417,9 @@
    "version": "1.7+1.19",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "fails",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: needs Minecraft or Forge features the layer does not have yet: net.minecraft.world.level.gameevent.GameEvent.getName. 1 of them sit on the load path and stop the mod from loading: net.minecraft.world.level.gameevent.GameEvent.getName()Ljava.lang.String; (in GeodesGameEvents)."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: needs Minecraft or Forge features the layer does not have yet: net.minecraft.world.level.gameevent.GameEvent.getName. 1 of them sit on the load path and stop the mod from loading: net.minecraft.world.level.gameevent.GameEvent.getName()Ljava.lang.String; (in GeodesGameEvents)."
   },
   {
    "name": "More Geodes",
@@ -52468,9 +52468,9 @@
    "version": "2.2.1",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: translates offline and everything it uses exists (0 classes). The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: translates offline and everything it uses exists (0 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "Mushroom Tweaks",
@@ -53373,9 +53373,9 @@
    "version": "2.2.3+mc1.19",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: translates offline and everything it uses exists (107 classes). The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: translates offline and everything it uses exists (107 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "NBT Crafting",
@@ -53550,9 +53550,9 @@
    "version": "1.4.2",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: starts: its 1 unresolved reference(s) sit only in code that nothing runs at startup (optional integrations that are off: optional integrations; the layer's stand-ins throw only if that code is used). The game was not started: this is a structural verdict, not a play test."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: starts: its 1 unresolved reference(s) sit only in code that nothing runs at startup (optional integrations that are off: optional integrations; the layer's stand-ins throw only if that code is used). The game was not started: this is a structural verdict, not a play test."
   },
   {
    "name": "Necronomicon",
@@ -53586,9 +53586,9 @@
    "version": "0.19.3-beta+1.19.2",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "fails",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: needs Minecraft or Forge features the layer does not have yet: net.minecraft.SharedConstants.filterText, net.minecraft.client.particle.DripParticle$DripstoneWaterFallProvider, net.minecraft.client.particle.DripParticle$DripstoneWaterHangProvider, net.minecraft.core.DefaultedRegistry.<init>, net.minecraft.world.level.lighting.LevelLightEngine.onBlockEmissionIncrease (+12 more). 7 of them sit on the load path and stop the mod from loading: com.neep.meatlib.block.MeatlibBlockSettings.offsetType(Ljava.util.function.Function;)Lnet.minecraft.world.level.block.state.BlockBehaviour$Properties; (in MeatlibBlockSettings), net.fabricmc.fabric.api.object.builder.v1.block.FabricBlockSettings.<init>(Lorg.kylebeep.legacyconnector.v1_19_2.migrate.LegacyMaterial1192;Lnet.minecraft.world.level.material.MapColor;)V (in MeatlibBlockSettings), net.fabricmc.fabric.api.particle.v1.FabricParticleTypes.complex(Lorg.kylebeep.legacyconnector.v1_20_1.migrate.LegacyParticleDeserializer;)Lnet.minecraft.core.particles.ParticleType; (in NMParticles), net.fabricmc.fabric.mixin.object.builder.AbstractBlockSettingsAccessor.getMaterial()Lorg.kylebeep.legacyconnector.v1_19_2.migrate.LegacyMaterial1192; (in MeatlibBlockSettings), net.fabricmc.fabric.mixin.object.builder.AbstractBlockSettingsAccessor.getOffsetType()Ljava.util.function.Function; (in MeatlibBlockSettings)."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: needs Minecraft or Forge features the layer does not have yet: net.minecraft.SharedConstants.filterText, net.minecraft.client.particle.DripParticle$DripstoneWaterFallProvider, net.minecraft.client.particle.DripParticle$DripstoneWaterHangProvider, net.minecraft.core.DefaultedRegistry.<init>, net.minecraft.world.level.lighting.LevelLightEngine.onBlockEmissionIncrease (+12 more). 7 of them sit on the load path and stop the mod from loading: com.neep.meatlib.block.MeatlibBlockSettings.offsetType(Ljava.util.function.Function;)Lnet.minecraft.world.level.block.state.BlockBehaviour$Properties; (in MeatlibBlockSettings), net.fabricmc.fabric.api.object.builder.v1.block.FabricBlockSettings.<init>(Lorg.kylebeep.legacyconnector.v1_19_2.migrate.LegacyMaterial1192;Lnet.minecraft.world.level.material.MapColor;)V (in MeatlibBlockSettings), net.fabricmc.fabric.api.particle.v1.FabricParticleTypes.complex(Lorg.kylebeep.legacyconnector.v1_20_1.migrate.LegacyParticleDeserializer;)Lnet.minecraft.core.particles.ParticleType; (in NMParticles), net.fabricmc.fabric.mixin.object.builder.AbstractBlockSettingsAccessor.getMaterial()Lorg.kylebeep.legacyconnector.v1_19_2.migrate.LegacyMaterial1192; (in MeatlibBlockSettings), net.fabricmc.fabric.mixin.object.builder.AbstractBlockSettingsAccessor.getOffsetType()Ljava.util.function.Function; (in MeatlibBlockSettings)."
   },
   {
    "name": "NEEPMeat",
@@ -55901,9 +55901,9 @@
    "version": "6.0.0",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: translates offline and everything it uses exists (126 classes). The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: translates offline and everything it uses exists (126 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "No Tree Punching",
@@ -57191,9 +57191,9 @@
    "version": "2.0.1.6",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: translates offline and everything it uses exists (700 classes). The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: translates offline and everything it uses exists (700 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "Oh The Trees You'll Grow",
@@ -57630,9 +57630,9 @@
    "version": "1.0.8",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: translates offline and everything it uses exists (33 classes). The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: translates offline and everything it uses exists (33 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "Open Simple Frames",
@@ -58200,9 +58200,9 @@
    "version": "1.7.1",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "fails",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: needs code from another mod or API that is not available or does not match: io.github.apace100.apoli.mixin.EyeHeightAccess.callGetEyeHeight."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: needs code from another mod or API that is not available or does not match: io.github.apace100.apoli.mixin.EyeHeightAccess.callGetEyeHeight."
   },
   {
    "name": "Origins",
@@ -58273,9 +58273,9 @@
    "version": "1.5.4",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: translates offline and everything it uses exists (7 classes). The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: translates offline and everything it uses exists (7 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "Origins: Umbrellas",
@@ -58399,9 +58399,9 @@
    "version": "1.19.2-7-fabric",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: translates offline and everything it uses exists (6 classes). The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: translates offline and everything it uses exists (6 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "Oxidized Lightning Rod",
@@ -58426,9 +58426,9 @@
    "version": "0.9.3+1.19",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "fails",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: needs Minecraft or Forge features the layer does not have yet: net.minecraft.advancements.AdvancementHolder.getRequirements, net.minecraft.advancements.AdvancementProgress$Serializer, net.minecraft.advancements.AdvancementProgress.update, io.wispforest.owo.mixin.offline.AdvancementProgressAccessor.getRequirements, io.wispforest.owo.mixin.offline.AdvancementProgressAccessor.setRequirements (+2 more)."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: needs Minecraft or Forge features the layer does not have yet: net.minecraft.advancements.AdvancementHolder.getRequirements, net.minecraft.advancements.AdvancementProgress$Serializer, net.minecraft.advancements.AdvancementProgress.update, io.wispforest.owo.mixin.offline.AdvancementProgressAccessor.getRequirements, io.wispforest.owo.mixin.offline.AdvancementProgressAccessor.setRequirements (+1 more)."
   },
   {
    "name": "oωo",
@@ -58462,9 +58462,9 @@
    "version": "1.0.2",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: translates offline and everything it uses exists (12 classes). The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: translates offline and everything it uses exists (12 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "Pack Display Mod",
@@ -58480,9 +58480,9 @@
    "version": "0.3.0+1.19",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: translates offline and everything it uses exists (33 classes). The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: translates offline and everything it uses exists (33 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "PackagedAuto",
@@ -58662,9 +58662,9 @@
    "version": "1.1.1",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "fails",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: Paintbrush requires worldedit (not installed)."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: Paintbrush requires worldedit (not installed)."
   },
   {
    "name": "Painted Biomes",
@@ -59233,9 +59233,9 @@
    "version": "1.19.2-77-FABRIC",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: starts: its 4 unresolved reference(s) sit only in code that nothing runs at startup (optional integrations that are off: optional integrations; the layer's stand-ins throw only if that code is used). The game was not started: this is a structural verdict, not a play test."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: starts: its 4 unresolved reference(s) sit only in code that nothing runs at startup (optional integrations that are off: optional integrations; the layer's stand-ins throw only if that code is used). The game was not started: this is a structural verdict, not a play test."
   },
   {
    "name": "Patchouli",
@@ -59278,9 +59278,9 @@
    "version": "1.4.1+mc1.19.x",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: translates offline and everything it uses exists (3 classes). The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: translates offline and everything it uses exists (3 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "Path Under Fence Gates",
@@ -59446,9 +59446,9 @@
    "version": "3.8.3+1.14.4-1.21",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "fails",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: needs Minecraft or Forge features the layer does not have yet: net.minecraft.class_8710, net.minecraft.class_8710$class_9154, net.minecraft.class_9139, net.minecraft.class_9141, net.minecraft.class_9143 (+13 more). 2 of them sit on the load path and stop the mod from loading: net.minecraft.resources.ResourceLocation.method_60655(Ljava.lang.String;Ljava.lang.String;)Lnet.minecraft.resources.ResourceLocation; (in ReflectionUtils), virtuoel.pehkui.mixin.EntitySelectorOptionsInvoker.callMethod_9961(Ljava.lang.String;Lnet.minecraft.commands.arguments.selector.options.EntitySelectorOptions$Modifier;Ljava.util.function.Predicate;Lnet.minecraft.network.chat.Component;)V (in PehkuiEntitySelectorOptions)."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: needs Minecraft or Forge features the layer does not have yet: net.minecraft.class_8710, net.minecraft.class_8710$class_9154, net.minecraft.class_9139, net.minecraft.class_9141, net.minecraft.class_9143 (+13 more). 2 of them sit on the load path and stop the mod from loading: net.minecraft.resources.ResourceLocation.method_60655(Ljava.lang.String;Ljava.lang.String;)Lnet.minecraft.resources.ResourceLocation; (in ReflectionUtils), virtuoel.pehkui.mixin.EntitySelectorOptionsInvoker.callMethod_9961(Ljava.lang.String;Lnet.minecraft.commands.arguments.selector.options.EntitySelectorOptions$Modifier;Ljava.util.function.Predicate;Lnet.minecraft.network.chat.Component;)V (in PehkuiEntitySelectorOptions)."
   },
   {
    "name": "Pehkui",
@@ -59491,9 +59491,9 @@
    "version": "0.4.23",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: starts: its 1 unresolved reference(s) sit only in code that nothing runs at startup (optional integrations that are off: optional integrations; the layer's stand-ins throw only if that code is used). The game was not started: this is a structural verdict, not a play test."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: starts: its 1 unresolved reference(s) sit only in code that nothing runs at startup (optional integrations that are off: optional integrations; the layer's stand-ins throw only if that code is used). The game was not started: this is a structural verdict, not a play test."
   },
   {
    "name": "Peripheralium",
@@ -59727,9 +59727,9 @@
    "version": "1.0.3.1-pre-1.19.4",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: translates offline and everything it uses exists (5 classes). The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: translates offline and everything it uses exists (5 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "Pick Up Me Please!",
@@ -59764,9 +59764,9 @@
    "version": "1.0.11",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "fails",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: needs code from another mod or API that is not available or does not match: ladysnake.satin.impl.RenderLayerDuplicator$SatinRenderLayer.satin$copy, ladysnake.satin.impl.RenderLayerSupplier.shader."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: needs code from another mod or API that is not available or does not match: ladysnake.satin.impl.RenderLayerDuplicator$SatinRenderLayer.satin$copy, ladysnake.satin.impl.RenderLayerSupplier.shader."
   },
   {
    "name": "PickablePets",
@@ -59819,9 +59819,9 @@
    "version": "1.0.7",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: translates offline and everything it uses exists (23 classes). The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: translates offline and everything it uses exists (23 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "Piercing Paxels",
@@ -59912,9 +59912,9 @@
    "version": "1.0.0",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "fails",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: needs Minecraft or Forge features the layer does not have yet: net.minecraft.world.entity.raid.Raider.applyRaidBuffs."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: needs Minecraft or Forge features the layer does not have yet: net.minecraft.world.entity.raid.Raider.applyRaidBuffs."
   },
   {
    "name": "Pineapple Delight",
@@ -60178,9 +60178,9 @@
    "version": "1.2.0",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: starts: its 4 unresolved reference(s) sit only in code that nothing runs at startup (optional integrations that are off: optional integrations; the layer's stand-ins throw only if that code is used). The game was not started: this is a structural verdict, not a play test."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: starts: its 4 unresolved reference(s) sit only in code that nothing runs at startup (optional integrations that are off: optional integrations; the layer's stand-ins throw only if that code is used). The game was not started: this is a structural verdict, not a play test."
   },
   {
    "name": "PipeBlocker",
@@ -60566,9 +60566,9 @@
    "version": "1.0.2",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: translates offline and everything it uses exists (115 classes). The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: translates offline and everything it uses exists (115 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "Player Behavior Record",
@@ -60685,9 +60685,9 @@
    "version": "3.5.4+1.19.2",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "fails",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: needs Minecraft or Forge features the layer does not have yet: net.minecraft.network.chat.HoverEvent$Action.getByName, eu.pb4.placeholders.api.ParserContext$Key.COMPACT_TEXT, eu.pb4.placeholders.api.node.TextNode.asSingle, eu.pb4.placeholders.api.node.TextNode.of, eu.pb4.placeholders.api.node.TextNode.wrap (+6 more)."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: needs Minecraft or Forge features the layer does not have yet: net.minecraft.network.chat.HoverEvent$Action.getByName, eu.pb4.placeholders.api.ParserContext$Key.COMPACT_TEXT, eu.pb4.placeholders.api.node.TextNode.asSingle, eu.pb4.placeholders.api.node.TextNode.of, eu.pb4.placeholders.api.node.TextNode.wrap (+6 more)."
   },
   {
    "name": "PlayerEx",
@@ -60937,9 +60937,9 @@
    "version": "1.1.3",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: translates offline and everything it uses exists (20 classes). The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: translates offline and everything it uses exists (20 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "Pockets",
@@ -60955,9 +60955,9 @@
    "version": "0.10.0",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: translates offline and everything it uses exists (7 classes). The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: translates offline and everything it uses exists (7 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "Pockets",
@@ -61456,9 +61456,9 @@
    "version": "2.1.1453+1.19.2",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
-   "status": "fails",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: needs Minecraft or Forge features the layer does not have yet: net.minecraft.client.resources.model.ModelState.getPartTransformation, net.neoforged.neoforge.resource.PathResourcePack, net.fabricmc.fabric.api.event.registry.RegistryEntryRemovedCallback, net.fabricmc.fabric.api.resource.conditions.v1.ConditionJsonProvider."
+   "date": "2026-12-26",
+   "status": "loads",
+   "notes": "Automated check 0.6.3-nightly.58.be52326: starts: its 2 unresolved reference(s) sit only in code that nothing runs at startup (optional integrations that are off: optional integrations; the layer's stand-ins throw only if that code is used). The game was not started: this is a structural verdict, not a play test."
   },
   {
    "name": "Porting Lib",
@@ -62068,9 +62068,9 @@
    "version": "1.2.0",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: translates offline and everything it uses exists (5 classes). The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: translates offline and everything it uses exists (5 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "Protection Balancer",
@@ -62289,9 +62289,9 @@
    "version": "1.19.2",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: translates offline and everything it uses exists (13 classes). The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: translates offline and everything it uses exists (13 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "Punch 2 Prime",
@@ -62415,9 +62415,9 @@
    "version": "3.2.3+fabric-1.19",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: translates offline and everything it uses exists (123 classes). The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: translates offline and everything it uses exists (123 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "Push To Craft",
@@ -62570,9 +62570,9 @@
    "version": "1.2.4-1.19",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: translates offline and everything it uses exists (76 classes). The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: translates offline and everything it uses exists (76 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "Qu's Enchantments",
@@ -62802,9 +62802,9 @@
    "version": "1.3.9-1.19",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "fails",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: needs code from another mod or API that is not available or does not match: net.kyrptonaught.kyrptconfig.config.ConfigManager.Gson, net.kyrptonaught.kyrptconfig.config.ConfigManager.JANKSON, net.kyrptonaught.kyrptconfig.config.ConfigManager.buildGson, net.kyrptonaught.kyrptconfig.config.ConfigManager.buildJankson, net.kyrptonaught.kyrptconfig.config.ConfigManager.registerFile (+5 more). 6 of them sit on the load path and stop the mod from loading: net.kyrptonaught.kyrptconfig.config.ConfigManager.JANKSON:Lnet.kyrptonaught.kyrptconfig.config.JsonLoader; (in ConfigManager), net.kyrptonaught.kyrptconfig.config.ConfigManager.buildJankson()V (in ConfigManager), net.kyrptonaught.kyrptconfig.config.ConfigManager.registerFile(Ljava.lang.String;Lnet.kyrptonaught.kyrptconfig.config.AbstractConfigFile;Lnet.kyrptonaught.kyrptconfig.config.JsonLoader;)V (in ConfigManager), net.kyrptonaught.kyrptconfig.config.ConfigManager.setJANKSON(Lnet.kyrptonaught.jankson.Jankson;)V (in ConfigManager), net.kyrptonaught.kyrptconfig.config.ConfigStorage.<init>(Ljava.nio.file.Path;Lnet.kyrptonaught.kyrptconfig.config.AbstractConfigFile;Lnet.kyrptonaught.kyrptconfig.config.JsonLoader;)V (in ConfigManager)."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: needs code from another mod or API that is not available or does not match: net.kyrptonaught.kyrptconfig.config.ConfigManager.Gson, net.kyrptonaught.kyrptconfig.config.ConfigManager.JANKSON, net.kyrptonaught.kyrptconfig.config.ConfigManager.buildGson, net.kyrptonaught.kyrptconfig.config.ConfigManager.buildJankson, net.kyrptonaught.kyrptconfig.config.ConfigManager.registerFile (+5 more). 6 of them sit on the load path and stop the mod from loading: net.kyrptonaught.kyrptconfig.config.ConfigManager.JANKSON:Lnet.kyrptonaught.kyrptconfig.config.JsonLoader; (in ConfigManager), net.kyrptonaught.kyrptconfig.config.ConfigManager.buildJankson()V (in ConfigManager), net.kyrptonaught.kyrptconfig.config.ConfigManager.registerFile(Ljava.lang.String;Lnet.kyrptonaught.kyrptconfig.config.AbstractConfigFile;Lnet.kyrptonaught.kyrptconfig.config.JsonLoader;)V (in ConfigManager), net.kyrptonaught.kyrptconfig.config.ConfigManager.setJANKSON(Lnet.kyrptonaught.jankson.Jankson;)V (in ConfigManager), net.kyrptonaught.kyrptconfig.config.ConfigStorage.<init>(Ljava.nio.file.Path;Lnet.kyrptonaught.kyrptconfig.config.AbstractConfigFile;Lnet.kyrptonaught.kyrptconfig.config.JsonLoader;)V (in ConfigManager)."
   },
   {
    "name": "Quick Shulker",
@@ -63962,9 +63962,9 @@
    "version": "0.3.0-1.19.2",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: starts: its 1 unresolved reference(s) sit only in code that nothing runs at startup (optional integrations that are off: optional integrations; the layer's stand-ins throw only if that code is used). The game was not started: this is a structural verdict, not a play test."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: starts: its 1 unresolved reference(s) sit only in code that nothing runs at startup (optional integrations that are off: optional integrations; the layer's stand-ins throw only if that code is used). The game was not started: this is a structural verdict, not a play test."
   },
   {
    "name": "Recipe Book Delight",
@@ -64688,9 +64688,9 @@
    "version": "3.3.2+1.19.2",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "fails",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: needs Minecraft or Forge features the layer does not have yet: net.minecraft.world.item.Item.getAttributeModifiers, dev.emi.trinkets.api.TrinketItem.getEquipSound."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: needs Minecraft or Forge features the layer does not have yet: net.minecraft.world.item.Item.getAttributeModifiers, dev.emi.trinkets.api.TrinketItem.getEquipSound."
   },
   {
    "name": "RelicEx",
@@ -64895,9 +64895,9 @@
    "version": "0.0.2",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: translates offline and everything it uses exists (2 classes). The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: translates offline and everything it uses exists (2 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "Replant Swamp Trees",
@@ -65246,9 +65246,9 @@
    "version": "1.2.0",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: translates offline and everything it uses exists (70 classes). The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: translates offline and everything it uses exists (70 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "Responsive Shields",
@@ -65330,9 +65330,9 @@
    "version": "1.3.5",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "fails",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: needs Minecraft or Forge features the layer does not have yet: net.minecraft.network.protocol.game.ClientboundUpdateAdvancementsPacket.getAdded, net.fabricmc.fabric.mixin.object.builder.CriteriaAccessor."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: needs Minecraft or Forge features the layer does not have yet: net.minecraft.network.protocol.game.ClientboundUpdateAdvancementsPacket.getAdded, net.fabricmc.fabric.mixin.object.builder.CriteriaAccessor."
   },
   {
    "name": "Revelationary",
@@ -66139,9 +66139,9 @@
    "version": "1.19-1.0",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "fails",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: needs Minecraft or Forge features the layer does not have yet: net.minecraft.world.level.storage.loot.entries.CompositeEntryBase.children, net.minecraft.world.level.storage.loot.functions.EnchantRandomlyFunction.enchantments, net.minecraft.world.level.storage.loot.functions.EnchantWithLevelsFunction.treasure."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: needs Minecraft or Forge features the layer does not have yet: net.minecraft.world.level.storage.loot.entries.CompositeEntryBase.children, net.minecraft.world.level.storage.loot.functions.EnchantRandomlyFunction.enchantments, net.minecraft.world.level.storage.loot.functions.EnchantWithLevelsFunction.treasure."
   },
   {
    "name": "Roughly Enough Loot Tables (RELT)",
@@ -66501,9 +66501,9 @@
    "version": "0.9.8+1.19",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: translates offline and everything it uses exists (34 classes). The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: translates offline and everything it uses exists (34 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "Runic Dungeons",
@@ -66519,9 +66519,9 @@
    "version": "1.0",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: translates offline and everything it uses exists (57 classes). The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: translates offline and everything it uses exists (57 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "Runtime Resource Pack",
@@ -66835,9 +66835,9 @@
    "version": "1.9.2",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: starts: its 1 unresolved reference(s) sit only in code that nothing runs at startup (optional integrations that are off: optional integrations; the layer's stand-ins throw only if that code is used). The game was not started: this is a structural verdict, not a play test."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: starts: its 1 unresolved reference(s) sit only in code that nothing runs at startup (optional integrations that are off: optional integrations; the layer's stand-ins throw only if that code is used). The game was not started: this is a structural verdict, not a play test."
   },
   {
    "name": "Savage & Ravage",
@@ -67721,9 +67721,9 @@
    "version": "1.7",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "fails",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: needs code from another mod or API that is not available or does not match: org.kylebeep.legacyconnector.v1_20_1.migrate.FrameTimer1201.<init>."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: needs code from another mod or API that is not available or does not match: org.kylebeep.legacyconnector.v1_20_1.migrate.FrameTimer1201.<init>."
   },
   {
    "name": "Server Tick",
@@ -68804,9 +68804,9 @@
    "version": "1.4.1",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "fails",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: needs Minecraft or Forge features the layer does not have yet: net.minecraft.network.Connection.setListener, net.minecraft.network.Connection.setProtocol, net.minecraft.network.protocol.game.ClientboundAddPlayerPacket, net.minecraft.network.protocol.game.ClientboundOpenSignEditorPacket.<init>, eu.pb4.polymer.mixin.block.packet.ThreadedAnvilChunkStorageAccessor.polymer_sendChunkDataPackets (+3 more)."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: needs Minecraft or Forge features the layer does not have yet: net.minecraft.network.Connection.setListener, net.minecraft.network.Connection.setProtocol, net.minecraft.network.protocol.game.ClientboundOpenSignEditorPacket.<init>, eu.pb4.polymer.mixin.block.packet.ThreadedAnvilChunkStorageAccessor.polymer_sendChunkDataPackets, eu.pb4.polymer.mixin.client.item.CreativeInventoryScreenAccessor.setSelectedTab (+4 more)."
   },
   {
    "name": "Simple Villagers",
@@ -69597,9 +69597,9 @@
    "version": "1.3.0-ALPHA+1.19.2",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "fails",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: needs Minecraft or Forge features the layer does not have yet: net.minecraft.server.dedicated.DedicatedServerProperties$WorldGenProperties, net.minecraft.world.level.levelgen.presets.WorldPreset.recreateWorldGenSettings, fr.catcore.server.translations.api.mixin.text.MutableTextMixin.sta$isLocalized, fr.catcore.server.translations.api.text.LocalizableText.setLocalized. 1 of them sit on the load path and stop the mod from loading: fr.catcore.server.translations.api.mixin.text.MutableTextMixin.sta$isLocalized:Z (in MutableTextMixin)."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: needs Minecraft or Forge features the layer does not have yet: net.minecraft.server.dedicated.DedicatedServerProperties$WorldGenProperties, net.minecraft.world.level.levelgen.presets.WorldPreset.recreateWorldGenSettings, fr.catcore.server.translations.api.mixin.text.MutableTextMixin.sta$isLocalized, fr.catcore.server.translations.api.text.LocalizableText.setLocalized. 1 of them sit on the load path and stop the mod from loading: fr.catcore.server.translations.api.mixin.text.MutableTextMixin.sta$isLocalized:Z (in MutableTextMixin)."
   },
   {
    "name": "Skyblock Creator",
@@ -69696,9 +69696,9 @@
    "version": "1.5.1",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: translates offline and everything it uses exists (72 classes). The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: translates offline and everything it uses exists (72 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "Skyquill",
@@ -69983,9 +69983,9 @@
    "version": "1.9",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: translates offline and everything it uses exists (100 classes). The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: translates offline and everything it uses exists (100 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "Smarter Farmers",
@@ -70522,9 +70522,9 @@
    "version": "1.4.0",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: translates offline and everything it uses exists (4 classes). The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: translates offline and everything it uses exists (4 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "Some Music Discs",
@@ -71267,9 +71267,9 @@
    "version": "1.7.12",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "fails",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: needs Minecraft or Forge features the layer does not have yet: net.minecraft.advancements.AdvancementHolder.getRequirements, net.minecraft.advancements.critereon.ContextAwarePredicate.fromJsonArray, net.minecraft.advancements.critereon.ContextAwarePredicate.toJson, net.minecraft.advancements.critereon.EntitySubPredicate.variant, net.minecraft.advancements.critereon.FluidPredicate.fromJson (+6 more)."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: needs Minecraft or Forge features the layer does not have yet: net.minecraft.advancements.AdvancementHolder.getRequirements, net.minecraft.advancements.critereon.ContextAwarePredicate.fromJsonArray, net.minecraft.advancements.critereon.ContextAwarePredicate.toJson, net.minecraft.advancements.critereon.EntitySubPredicate.variant, net.minecraft.advancements.critereon.FluidPredicate.fromJson (+4 more)."
   },
   {
    "name": "Spectrum",
@@ -71285,9 +71285,9 @@
    "version": "1.0.3-alpha",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "fails",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: needs Minecraft or Forge features the layer does not have yet: net.fabricmc.fabric.mixin.lookup.BlockEntityTypeAccessor, net.id.incubus_core.IncubusCore.RANDOM, net.id.incubus_core.IncubusCore.ZONKED, net.id.incubus_core.IncubusCore.registerBE, net.id.incubus_core.IncubusCore.registerBlock (+15 more). 13 of them sit on the load path and stop the mod from loading: net.id.incubus_core.IncubusCore.RANDOM:Ljava.util.SplittableRandom; (in IncubusLazyBlockEntity), net.id.incubus_core.IncubusCore.ZONKED:Lnet.minecraft.world.effect.MobEffect; (in IncubusFoodComponents), net.id.incubus_core.IncubusCore.registerBE(Ljava.lang.String;Lnet.minecraft.world.level.block.entity.BlockEntityType;)Lnet.minecraft.world.level.block.entity.BlockEntityType; (in DevInit), net.id.incubus_core.IncubusCore.registerBlock(Ljava.lang.String;Lnet.minecraft.world.level.block.Block;)Lnet.minecraft.world.level.block.Block; (in DevInit), net.id.incubus_core.IncubusCore.registerEffect(Ljava.lang.String;Lnet.minecraft.world.effect.MobEffect;)Lnet.minecraft.world.effect.MobEffect; (in IncubusCore)."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: needs Minecraft or Forge features the layer does not have yet: net.fabricmc.fabric.mixin.lookup.BlockEntityTypeAccessor, net.id.incubus_core.IncubusCore.RANDOM, net.id.incubus_core.IncubusCore.ZONKED, net.id.incubus_core.IncubusCore.registerBE, net.id.incubus_core.IncubusCore.registerBlock (+15 more). 13 of them sit on the load path and stop the mod from loading: net.id.incubus_core.IncubusCore.RANDOM:Ljava.util.SplittableRandom; (in IncubusLazyBlockEntity), net.id.incubus_core.IncubusCore.ZONKED:Lnet.minecraft.world.effect.MobEffect; (in IncubusFoodComponents), net.id.incubus_core.IncubusCore.registerBE(Ljava.lang.String;Lnet.minecraft.world.level.block.entity.BlockEntityType;)Lnet.minecraft.world.level.block.entity.BlockEntityType; (in DevInit), net.id.incubus_core.IncubusCore.registerBlock(Ljava.lang.String;Lnet.minecraft.world.level.block.Block;)Lnet.minecraft.world.level.block.Block; (in DevInit), net.id.incubus_core.IncubusCore.registerEffect(Ljava.lang.String;Lnet.minecraft.world.effect.MobEffect;)Lnet.minecraft.world.effect.MobEffect; (in IncubusCore)."
   },
   {
    "name": "Spectrum Jetpacks",
@@ -71403,9 +71403,9 @@
    "version": "0.9.27+1.19",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "fails",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: needs code from another mod or API that is not available or does not match: net.spell_engine.mixin.LivingEntityAccessor.invokeTurnHead, net.spell_engine.mixin.client.render.ItemRendererAccessor.SpellEngine_renderBakedItemModel."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: needs code from another mod or API that is not available or does not match: net.spell_engine.mixin.LivingEntityAccessor.invokeTurnHead, net.spell_engine.mixin.client.render.ItemRendererAccessor.SpellEngine_renderBakedItemModel."
   },
   {
    "name": "Spell Power Attribute",
@@ -71431,9 +71431,9 @@
    "version": "0.9.12+1.19",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: translates offline and everything it uses exists (57 classes). The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: translates offline and everything it uses exists (57 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "SpellBundle",
@@ -71458,9 +71458,9 @@
    "version": "1.5.2-mc1.19",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: translates offline and everything it uses exists (20 classes). The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: translates offline and everything it uses exists (20 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "Spelunker",
@@ -71753,9 +71753,9 @@
    "version": "1.5.2-mc19.2",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: translates offline and everything it uses exists (17 classes). The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: translates offline and everything it uses exists (17 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "Stack Fix",
@@ -71801,9 +71801,9 @@
    "version": "1.0.0",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: translates offline and everything it uses exists (11 classes). The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: translates offline and everything it uses exists (11 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "Stacker",
@@ -73526,9 +73526,9 @@
    "version": "1.11.1",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "fails",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: needs Minecraft or Forge features the layer does not have yet: net.minecraft.network.protocol.game.ClientboundAddPlayerPacket, net.minecraft.network.protocol.game.ClientboundOpenSignEditorPacket.<init>, carpet.script.CarpetEventServer$CallbackList.call, eu.pb4.sgui.mixin.SignBlockEntityAccessor.setTextColorNoUpdate."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: needs Minecraft or Forge features the layer does not have yet: net.minecraft.network.protocol.game.ClientboundOpenSignEditorPacket.<init>, carpet.script.CarpetEventServer$CallbackList.call, eu.pb4.sgui.mixin.SignBlockEntityAccessor.setTextColorNoUpdate, org.samo_lego.taterzens.mixin.accessors.ClientboundAddPlayerPacketAccessor.getId, org.samo_lego.taterzens.mixin.accessors.ClientboundAddPlayerPacketAccessor.setId (+1 more)."
   },
   {
    "name": "Tax Free Levels",
@@ -74131,9 +74131,9 @@
    "version": "2.0.1.166",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: translates offline and everything it uses exists (49 classes). The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: translates offline and everything it uses exists (49 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "TerraBlender",
@@ -74260,9 +74260,9 @@
    "version": "1.3.1-BETA+1.19",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: translates offline and everything it uses exists (112 classes). The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: translates offline and everything it uses exists (112 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "Terrarian Slimes",
@@ -75036,9 +75036,9 @@
    "version": "1.2.3",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: translates offline and everything it uses exists (16 classes). The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: translates offline and everything it uses exists (16 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "The End of Herobrine",
@@ -76016,9 +76016,9 @@
    "version": "1.3.2",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: translates offline and everything it uses exists (59 classes). The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: translates offline and everything it uses exists (59 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "thorium",
@@ -77539,9 +77539,9 @@
    "version": "0.8.3-1.19.2",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "fails",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: needs code from another mod or API that is not available or does not match: net.merchantpug.apugli.mixin.client.ArmorFeatureRendererAccessor.invokeRenderArmorParts."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: needs code from another mod or API that is not available or does not match: net.merchantpug.apugli.mixin.client.ArmorFeatureRendererAccessor.invokeRenderArmorParts."
   },
   {
    "name": "Touhou Origins",
@@ -78479,9 +78479,9 @@
    "version": "3.4.0+polymerport.1",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "fails",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: needs Minecraft or Forge features the layer does not have yet: net.minecraft.network.Connection.setListener, net.minecraft.network.Connection.setProtocol, net.minecraft.network.protocol.game.ClientboundAddPlayerPacket, net.minecraft.network.protocol.game.ClientboundOpenSignEditorPacket.<init>, net.minecraft.world.item.ItemStack.getEquipSound (+12 more). 5 of them sit on the load path and stop the mod from loading: eu.pb4.polymer.api.resourcepack.ResourcePackCreator.packDescription:Lnet.minecraft.network.chat.Component; (in ResourcePackCreator), eu.pb4.polymer.impl.PolymerImpl.USE_OLD_REI_COMPAT_CLIENT:Z (in PolymerImpl), eu.pb4.polymer.impl.client.ClientConfig._mod1:Ljava.lang.String; (in ClientConfig), eu.pb4.polymer.impl.client.ClientConfig.enableReiCompatibilityLayer:Z (in PolymerImpl), fr.catcore.server.translations.api.mixin.text.MutableTextMixin.sta$isLocalized:Z (in MutableTextMixin)."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: needs Minecraft or Forge features the layer does not have yet: net.minecraft.network.Connection.setListener, net.minecraft.network.Connection.setProtocol, net.minecraft.network.protocol.game.ClientboundOpenSignEditorPacket.<init>, net.minecraft.world.item.ItemStack.getEquipSound, eu.pb4.polymer.api.block.PolymerBlock.getPolymerBreakEventBlockState (+13 more). 5 of them sit on the load path and stop the mod from loading: eu.pb4.polymer.api.resourcepack.ResourcePackCreator.packDescription:Lnet.minecraft.network.chat.Component; (in ResourcePackCreator), eu.pb4.polymer.impl.PolymerImpl.USE_OLD_REI_COMPAT_CLIENT:Z (in PolymerImpl), eu.pb4.polymer.impl.client.ClientConfig._mod1:Ljava.lang.String; (in ClientConfig), eu.pb4.polymer.impl.client.ClientConfig.enableReiCompatibilityLayer:Z (in PolymerImpl), fr.catcore.server.translations.api.mixin.text.MutableTextMixin.sta$isLocalized:Z (in MutableTextMixin)."
   },
   {
    "name": "Trinkets",
@@ -78569,9 +78569,9 @@
    "version": "0.1.6",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: translates offline and everything it uses exists (23 classes). The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: translates offline and everything it uses exists (23 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "Trowel",
@@ -79670,9 +79670,9 @@
    "version": "1.1.0",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: translates offline and everything it uses exists (12 classes). The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: translates offline and everything it uses exists (12 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "URL Music Discs",
@@ -80453,9 +80453,9 @@
    "version": "0.1.12+1.19",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "fails",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: needs Minecraft or Forge features the layer does not have yet: net.minecraft.advancements.AdvancementHolder.getRequirements, net.minecraft.advancements.AdvancementProgress$Serializer, net.minecraft.advancements.AdvancementProgress.update, io.wispforest.owo.client.screens.ScreenUtils.generateSlotGrid, io.wispforest.owo.config.ConfigWrapper.CONFIG_SCREEN_PROVIDERS (+45 more). 22 of them sit on the load path and stop the mod from loading: io.wispforest.owo.config.ui.component.ConfigTextBox.externalListener:Ljava.util.function.Consumer; (in ConfigTextBox), io.wispforest.owo.itemgroup.OwoItemGroup.displayTabNamesAsTitle:Z (in OwoItemGroup), io.wispforest.owo.itemgroup.gui.ItemGroupTab.<init>(Lio.wispforest.owo.itemgroup.Icon;Ljava.lang.String;Lnet.minecraft.tags.TagKey;Lnet.minecraft.resources.ResourceLocation;)V (in OwoItemGroup), io.wispforest.owo.itemgroup.gui.ItemGroupTab.contentTag:Lnet.minecraft.tags.TagKey; (in ItemGroupTab), io.wispforest.owo.itemgroup.gui.ItemGroupTab.name:Ljava.lang.String; (in ItemGroupTab)."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: needs Minecraft or Forge features the layer does not have yet: net.minecraft.advancements.AdvancementHolder.getRequirements, net.minecraft.advancements.AdvancementProgress$Serializer, net.minecraft.advancements.AdvancementProgress.update, io.wispforest.owo.client.screens.ScreenUtils.generateSlotGrid, io.wispforest.owo.config.ConfigWrapper.CONFIG_SCREEN_PROVIDERS (+44 more). 22 of them sit on the load path and stop the mod from loading: io.wispforest.owo.config.ui.component.ConfigTextBox.externalListener:Ljava.util.function.Consumer; (in ConfigTextBox), io.wispforest.owo.itemgroup.OwoItemGroup.displayTabNamesAsTitle:Z (in OwoItemGroup), io.wispforest.owo.itemgroup.gui.ItemGroupTab.<init>(Lio.wispforest.owo.itemgroup.Icon;Ljava.lang.String;Lnet.minecraft.tags.TagKey;Lnet.minecraft.resources.ResourceLocation;)V (in OwoItemGroup), io.wispforest.owo.itemgroup.gui.ItemGroupTab.contentTag:Lnet.minecraft.tags.TagKey; (in ItemGroupTab), io.wispforest.owo.itemgroup.gui.ItemGroupTab.name:Ljava.lang.String; (in ItemGroupTab)."
   },
   {
    "name": "Victus",
@@ -80639,9 +80639,9 @@
    "version": "1.1.2",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: translates offline and everything it uses exists (2 classes). The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: translates offline and everything it uses exists (2 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "Villagers Drop Emeralds on Death",
@@ -80704,9 +80704,9 @@
    "version": "1.9",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: translates offline and everything it uses exists (38 classes). The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: translates offline and everything it uses exists (38 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "Villagers Plus",
@@ -81416,9 +81416,9 @@
    "version": "1.1.3+mc1.19",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: starts: its 2 unresolved reference(s) sit only in code that nothing runs at startup (optional integrations that are off: optional integrations; the layer's stand-ins throw only if that code is used). The game was not started: this is a structural verdict, not a play test."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: starts: its 2 unresolved reference(s) sit only in code that nothing runs at startup (optional integrations that are off: optional integrations; the layer's stand-ins throw only if that code is used). The game was not started: this is a structural verdict, not a play test."
   },
   {
    "name": "Wandering Collector",
@@ -81650,9 +81650,9 @@
    "version": "0.0.6",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: translates offline and everything it uses exists (16 classes). The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: translates offline and everything it uses exists (16 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "Waystones",
@@ -82010,9 +82010,9 @@
    "version": "0.1.0",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: translates offline and everything it uses exists (13 classes). The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: translates offline and everything it uses exists (13 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "Where Are The Ores?",
@@ -82037,9 +82037,9 @@
    "version": "1.2.0",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: translates offline and everything it uses exists (18 classes). The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: translates offline and everything it uses exists (18 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "Why Am I on Fire?",
@@ -82112,9 +82112,9 @@
    "version": "1.19.2-2.3",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: translates offline and everything it uses exists (118 classes). The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: translates offline and everything it uses exists (118 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "Wildlife",
@@ -82202,9 +82202,9 @@
    "version": "0.4.19+1.19.2",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "fails",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: needs Minecraft or Forge features the layer does not have yet: net.minecraft.world.level.chunk.storage.IOWorker.<init>, net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext.limitTime."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: needs Minecraft or Forge features the layer does not have yet: net.minecraft.world.level.chunk.storage.IOWorker.<init>, net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext.limitTime."
   },
   {
    "name": "Wired Redstone",
@@ -82460,9 +82460,9 @@
    "version": "1.0.4",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: starts: its 1 unresolved reference(s) sit only in code that nothing runs at startup (optional integrations that are off: optional integrations; the layer's stand-ins throw only if that code is used). The game was not started: this is a structural verdict, not a play test."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: starts: its 1 unresolved reference(s) sit only in code that nothing runs at startup (optional integrations that are off: optional integrations; the layer's stand-ins throw only if that code is used). The game was not started: this is a structural verdict, not a play test."
   },
   {
    "name": "WizardryNecromancersDelight",
@@ -82487,9 +82487,9 @@
    "version": "0.9.17+1.19",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: translates offline and everything it uses exists (45 classes). The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: translates offline and everything it uses exists (45 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "Wizards (RPG Series)",
@@ -82524,9 +82524,9 @@
    "version": "1.19.2-1.1.6",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: translates offline and everything it uses exists (116 classes). The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: translates offline and everything it uses exists (116 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "Wood furnace,stone chest and stone crafting table",
@@ -82617,9 +82617,9 @@
    "version": "4.0.1-1.19.2",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: translates offline and everything it uses exists (29 classes). The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: translates offline and everything it uses exists (29 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "Woof",
@@ -83693,9 +83693,9 @@
    "version": "0.4.9-r+1.19.2-Fabric",
    "mc": "1.19.2 Fabric",
    "source": "probe",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "status": "loads",
-   "notes": "Automated check 0.6.2-nightly.55.d52ad9c: translates offline and everything it uses exists (22 classes). The game was not started: this only shows the jar translates, not that it works."
+   "notes": "Automated check 0.6.3-nightly.58.be52326: translates offline and everything it uses exists (22 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "Xp Obelisk",
