@@ -28,11 +28,14 @@ public final class BlocksLevel extends ServerLevel implements org.kylebeep.legac
         level.entities = new java.util.ArrayList<>();
         level.teams = new net.minecraft.server.ServerScoreboard(null);
         Allocated.set(level, net.minecraft.world.level.Level.class, "random", net.minecraft.util.RandomSource.create(0));
+        Allocated.set(level, net.minecraft.world.level.Level.class, "worldBorder", new net.minecraft.world.level.border.WorldBorder());
         Allocated.set(level, net.minecraft.world.level.Level.class, "threadSafeRandom", net.minecraft.util.RandomSource.createThreadSafe());
         Allocated.set(level, net.minecraft.world.level.Level.class, "dimensionTypeRegistration", net.minecraft.core.Holder.direct(
                 new net.minecraft.world.level.dimension.DimensionType(java.util.OptionalLong.empty(), true, false, false, true, 1.0, true, false, -64, 384, 384,
                         net.minecraft.tags.BlockTags.INFINIBURN_OVERWORLD, net.minecraft.world.level.dimension.BuiltinDimensionTypes.OVERWORLD_EFFECTS, 0.0F,
                         new net.minecraft.world.level.dimension.DimensionType.MonsterSettings(false, true, net.minecraft.util.valueproviders.ConstantInt.of(0), 0))));
+        Allocated.set(level, net.minecraft.world.level.Level.class, "profiler",
+                (java.util.function.Supplier<net.minecraft.util.profiling.ProfilerFiller>) () -> net.minecraft.util.profiling.InactiveProfiler.INSTANCE);
         level.added = level.entities;
         return level;
     }
@@ -42,9 +45,29 @@ public final class BlocksLevel extends ServerLevel implements org.kylebeep.legac
         blocks.put(pos.immutable(), state);
     }
 
+    private boolean writes;
+
+    /** Also takes the blocks written to it, without telling anything about them. */
+    public BlocksLevel withWrites() {
+        writes = true;
+        return this;
+    }
+
+    @Override
+    public boolean setBlock(BlockPos pos, BlockState state, int flags, int depth) {
+        if (!writes) return super.setBlock(pos, state, flags, depth);
+        return blocks.put(pos.immutable(), state) != state;
+    }
+
     @Override
     public boolean isLoaded(BlockPos pos) {
         return true;
+    }
+
+    /** Time stands still. */
+    @Override
+    public long getGameTime() {
+        return 0L;
     }
 
     private net.minecraft.server.MinecraftServer server;
@@ -55,6 +78,7 @@ public final class BlocksLevel extends ServerLevel implements org.kylebeep.legac
         server = Allocated.of(net.minecraft.server.dedicated.DedicatedServer.class);
         Allocated.set(server, net.minecraft.server.MinecraftServer.class, "serverThread", Thread.currentThread());
         Allocated.set(server, net.minecraft.server.MinecraftServer.class, "potionBrewing", net.minecraft.world.item.alchemy.PotionBrewing.EMPTY);
+        Allocated.set(server, net.minecraft.util.thread.BlockableEventLoop.class, "pendingRunnables", new java.util.concurrent.ConcurrentLinkedQueue<Runnable>());
         Allocated.set(this, ServerLevel.class, "server", server);
         var source = Allocated.of(Chunks.class);
         source.chunk = Allocated.of(OfBlocks.class);

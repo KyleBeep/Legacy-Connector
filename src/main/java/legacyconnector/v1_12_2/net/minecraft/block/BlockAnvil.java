@@ -181,4 +181,15 @@ public class BlockAnvil extends BlockFalling {
             return "minecraft:anvil";
         }
     }
+
+    /** An anvil hurts what it falls on. */
+    @Override
+    protected void onStartFalling(legacyconnector.v1_12_2.net.minecraft.entity.item.EntityFallingBlock fallingEntity) {
+        fallingEntity.setHurtEntities(true);
+    }
+
+    @Override
+    public boolean shouldSideBeRendered(IBlockState state, IBlockAccess world, BlockPos pos, EnumFacing side) {
+        return true;
+    }
 }

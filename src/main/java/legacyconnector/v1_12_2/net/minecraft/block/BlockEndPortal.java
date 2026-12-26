@@ -82,4 +82,10 @@ public class BlockEndPortal extends BlockContainer {
         double pz = pos.getZ() + rand.nextFloat();
         worldIn.spawnParticle(legacyconnector.v1_12_2.net.minecraft.util.EnumParticleTypes.SMOKE_NORMAL, px, py, pz, 0.0D, 0.0D, 0.0D);
     }
+
+    /** One falls through it: its box is for the touch only. */
+    @Override
+    public void addCollisionBoxToList(IBlockState state, World world, BlockPos pos, AxisAlignedBB entityBox, java.util.List<AxisAlignedBB> collidingBoxes,
+            Entity entity, boolean isActualState) {
+    }
 }

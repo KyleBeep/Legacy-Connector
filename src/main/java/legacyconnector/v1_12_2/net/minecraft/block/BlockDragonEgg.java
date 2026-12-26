@@ -46,6 +46,17 @@ public class BlockDragonEgg extends BlockFalling {
                 if (!worldIn.isRemote) {
                     worldIn.setBlockState(target, state, 2);
                     worldIn.setBlockToAir(pos);
+                } else {
+                    for (int j = 0; j < 128; ++j) {
+                        double part = rand.nextDouble();
+                        float mx = (rand.nextFloat() - 0.5F) * 0.2F;
+                        float my = (rand.nextFloat() - 0.5F) * 0.2F;
+                        float mz = (rand.nextFloat() - 0.5F) * 0.2F;
+                        double x = target.getX() + (pos.getX() - target.getX()) * part + (rand.nextDouble() - 0.5D) + 0.5D;
+                        double y = target.getY() + (pos.getY() - target.getY()) * part + rand.nextDouble() - 0.5D;
+                        double z = target.getZ() + (pos.getZ() - target.getZ()) * part + (rand.nextDouble() - 0.5D) + 0.5D;
+                        worldIn.spawnParticle(legacyconnector.v1_12_2.net.minecraft.util.EnumParticleTypes.PORTAL, x, y, z, mx, my, mz);
+                    }
                 }
                 return;
             }
@@ -70,5 +81,20 @@ public class BlockDragonEgg extends BlockFalling {
     @Override
     public BlockFaceShape getBlockFaceShape(IBlockAccess worldIn, IBlockState state, BlockPos pos, EnumFacing face) {
         return BlockFaceShape.UNDEFINED;
+    }
+
+    @Override
+    public boolean shouldSideBeRendered(IBlockState state, IBlockAccess world, BlockPos pos, EnumFacing side) {
+        return true;
+    }
+
+    @Override
+    public legacyconnector.v1_12_2.net.minecraft.block.material.MapColor getMapColor(IBlockState state, IBlockAccess world, BlockPos pos) {
+        return legacyconnector.v1_12_2.net.minecraft.block.material.MapColor.BLACK;
+    }
+
+    /** No dust under it, unlike sand. */
+    @Override
+    public void randomDisplayTick(IBlockState state, World world, BlockPos pos, java.util.Random rand) {
     }
 }

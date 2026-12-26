@@ -117,4 +117,35 @@ public class BlockSnow extends Block {
     protected BlockStateContainer createBlockState() {
         return new BlockStateContainer(this, LAYERS);
     }
+
+    /** On a solid top, leaves or eight layers of itself, never on ice or a barrier. */
+    @Override
+    public boolean canPlaceBlockAt(World worldIn, BlockPos pos) {
+        IBlockState below = worldIn.getBlockState(pos.down());
+        Block ground = below.getBlock();
+        if (ground == legacyconnector.v1_12_2.net.minecraft.init.Blocks.ICE || ground == legacyconnector.v1_12_2.net.minecraft.init.Blocks.PACKED_ICE
+                || ground == legacyconnector.v1_12_2.net.minecraft.init.Blocks.BARRIER) return false;
+        return below.getBlockFaceShape(worldIn, pos.down(), EnumFacing.UP) == BlockFaceShape.SOLID || ground.isLeaves(below, worldIn, pos.down())
+                || ground == this && below.getValue(LAYERS) == 8;
+    }
+
+    /** Gone without a drop when its ground goes. */
+    @Override
+    public void neighborChanged(IBlockState state, World worldIn, BlockPos pos, Block blockIn, BlockPos fromPos) {
+        if (!canPlaceBlockAt(worldIn, pos)) worldIn.setBlockToAir(pos);
+    }
+
+    /** Forge: a snowball per layer and one more. */
+    @Override
+    public int quantityDropped(IBlockState state, int fortune, Random random) {
+        return state.getValue(LAYERS) + 1;
+    }
+
+    /** The top always, a side not against snow at least as high. */
+    @Override
+    public boolean shouldSideBeRendered(IBlockState state, IBlockAccess world, BlockPos pos, EnumFacing side) {
+        if (side == EnumFacing.UP) return true;
+        IBlockState beside = world.getBlockState(pos.offset(side));
+        return !(beside.getBlock() == this && beside.getValue(LAYERS) >= state.getValue(LAYERS)) && super.shouldSideBeRendered(state, world, pos, side);
+    }
 }

@@ -891,7 +891,7 @@ public class Block extends IForgeRegistryEntry.Impl<Block> {
             capturedDrops.get().add(stack);
             return;
         }
-        var level = world.mcc$level();
+        var level = world.mcc$levelObject(); // for making the entity only: a village's torch without a wall drops while its chunk generates
         if (!(level instanceof net.minecraft.server.level.ServerLevel)) return;
         // the legacy world's own random, as 1.12 (worldIn.rand): drops happen during generation too, and the level's random throws when a
         // generation thread and the server thread draw from it together
@@ -931,10 +931,12 @@ public class Block extends IForgeRegistryEntry.Impl<Block> {
                     for (var drop : net.minecraft.world.level.block.Block.getDrops(nativeState, level, pos.mcc$modern(), nativeTile, nativePlayer, nativeTool)) {
                         spawnAsEntity(world, pos, org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.fromModern(drop));
                     }
-                } else if (nativePlayer != null) {
-                    nativeState.getBlock().playerDestroy(level, nativePlayer, pos.mcc$modern(), nativeState, nativeTile, nativeTool);
                 } else {
-                    net.minecraft.world.level.block.Block.dropResources(nativeState, level, pos.mcc$modern(), nativeTile, null, nativeTool);
+                    var broken = nativeState;
+                    org.kylebeep.legacyconnector.core.BreakExperience.without(() -> {
+                        if (nativePlayer != null) broken.getBlock().playerDestroy(level, nativePlayer, pos.mcc$modern(), broken, nativeTile, nativeTool);
+                        else net.minecraft.world.level.block.Block.dropResources(broken, level, pos.mcc$modern(), nativeTile, null, nativeTool);
+                    });
                 }
                 return;
             }
@@ -1021,6 +1023,18 @@ public class Block extends IForgeRegistryEntry.Impl<Block> {
         if (rotated == state) return false;
         level.setBlock(mp, rotated, 3);
         return true;
+    }
+
+    /** Forge's turn of logs, rails, huge mushrooms: the property of this name takes its next value. */
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    final boolean mcc$cycles(legacyconnector.v1_12_2.net.minecraft.world.World world, legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos pos, String name) {
+        var state = world.getBlockState(pos);
+        for (var property : state.getPropertyKeys()) {
+            if (!property.getName().equals(name)) continue;
+            world.setBlockState(pos, state.cycleProperty((legacyconnector.v1_12_2.net.minecraft.block.properties.IProperty) property));
+            return true;
+        }
+        return false;
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})

@@ -633,6 +633,13 @@ public final class Legacy1122BlockCore {
         }
     }
 
+    /** Calls a server callback with the state (see {@link #state(BlockState, Level, BlockPos)}), which the world answers too while it runs. */
+    private void handing(BlockState state, Level level, BlockPos pos, java.util.function.Consumer<IBlockState> callback) {
+        IBlockState handed = state(state, level, pos);
+        if (level == null || level.isClientSide || !tileHeldProperties()) callback.accept(handed);
+        else org.kylebeep.legacyconnector.v1_12_2.bridge.HandedState1122.during(level, pos, state, handed, () -> callback.accept(handed));
+    }
+
     private static EntityPlayer player(Player p) {
         return p != null && EntityBridge1122.wrap(p) instanceof EntityPlayer e ? e : null;
     }
@@ -745,7 +752,7 @@ public final class Legacy1122BlockCore {
         if (!level.isClientSide && state.hasBlockEntity()) level.invalidateCapabilities(pos);
         if (!neighbor) return;
         try {
-            legacy.neighborChanged(state(state, level, pos), world(level), pos(pos), StatesBridge1122.legacyBlock(neighborBlock.defaultBlockState()), pos(from));
+            handing(state, level, pos, s -> legacy.neighborChanged(s, world(level), pos(pos), StatesBridge1122.legacyBlock(neighborBlock.defaultBlockState()), pos(from)));
         } catch (RuntimeException | LinkageError e) {
             LegacyCall.failed("neighborChanged", legacy, e, null);
             failure("neighborChanged", e);
@@ -757,7 +764,7 @@ public final class Legacy1122BlockCore {
         if (!updateTick) return;
         World w = world(level);
         try {
-            legacy.updateTick(w, pos(pos), state(state, level, pos), w.rand);
+            handing(state, level, pos, s -> legacy.updateTick(w, pos(pos), s, w.rand));
         } catch (RuntimeException | LinkageError e) {
             LegacyCall.failed("tick", legacy, e, null);
             failure("updateTick", e);
@@ -773,7 +780,7 @@ public final class Legacy1122BlockCore {
     protected void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         World w = world(level);
         try {
-            legacy.randomTick(w, pos(pos), state(state, level, pos), w.rand);
+            handing(state, level, pos, s -> legacy.randomTick(w, pos(pos), s, w.rand));
         } catch (RuntimeException | LinkageError e) {
             LegacyCall.failed("randomTick", legacy, e, null);
             failure("randomTick", e);
@@ -1479,6 +1486,8 @@ public final class Legacy1122BlockCore {
                 return new ModernPlant(plant, legacyconnector.v1_12_2.net.minecraftforge.common.EnumPlantType.Desert);
             }
             if (block instanceof net.minecraft.world.level.block.SugarCaneBlock) return new ModernPlant(plant, legacyconnector.v1_12_2.net.minecraftforge.common.EnumPlantType.Beach);
+            if (block instanceof net.minecraft.world.level.block.WaterlilyBlock) return new ModernPlant(plant, legacyconnector.v1_12_2.net.minecraftforge.common.EnumPlantType.Water);
+            if (block instanceof net.minecraft.world.level.block.MushroomBlock) return new ModernPlant(plant, legacyconnector.v1_12_2.net.minecraftforge.common.EnumPlantType.Cave);
             if (block instanceof net.minecraft.world.level.block.BushBlock) return new ModernPlant(plant, legacyconnector.v1_12_2.net.minecraftforge.common.EnumPlantType.Plains);
             return null;
         }

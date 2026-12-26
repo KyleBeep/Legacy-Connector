@@ -118,4 +118,12 @@ public class BlockQuartz extends Block {
             for (EnumType t : values()) META_LOOKUP[t.getMetadata()] = t;
         }
     }
+
+    /** Silk touch gives a lying pillar as the upright one. */
+    @Override
+    protected legacyconnector.v1_12_2.net.minecraft.item.ItemStack getSilkTouchDrop(IBlockState state) {
+        EnumType variant = state.getValue(VARIANT);
+        return variant != EnumType.LINES_X && variant != EnumType.LINES_Z ? super.getSilkTouchDrop(state)
+                : new legacyconnector.v1_12_2.net.minecraft.item.ItemStack(legacyconnector.v1_12_2.net.minecraft.item.Item.getItemFromBlock(this), 1, EnumType.LINES_Y.getMetadata());
+    }
 }
