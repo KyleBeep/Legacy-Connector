@@ -75,7 +75,7 @@ public final class AutoSubscribers1201 {
         // a mod of another language provider (Kotlin for Forge) registers Kotlin objects by their instance, as that provider does
         boolean objects = !(container instanceof net.neoforged.fml.javafmlmod.FMLModContainer);
         register(modId, take(scan), modClasses(scan), entry.getModule().getClassLoader(), net.neoforged.fml.loading.FMLEnvironment.dist,
-                container.getEventBus(), net.neoforged.fml.loading.FMLLoader.getBindings().getGameBus(), objects,
+                container.getEventBus(), net.neoforged.neoforge.common.NeoForge.EVENT_BUS, objects, // not FMLLoader.getBindings(): loaders before 4.0.40 lack it
                 (className, t) -> LoadGuard1201.containSubscriber(modId, className, t));
     }
 
