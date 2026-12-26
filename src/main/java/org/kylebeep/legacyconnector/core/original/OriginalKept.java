@@ -33,6 +33,8 @@ final class OriginalKept {
     private static final Logger LOG = LoggerFactory.getLogger("LegacyConnector/OriginalWorld");
     /** Kept file to what it holds once the chunk that was just read with its content has loaded. */
     private static final Map<Path, CompoundTag> PENDING = new ConcurrentHashMap<>();
+    /** Places whose old data was left aside and said so, once a session. */
+    private static final java.util.Set<Long> LEFT = ConcurrentHashMap.newKeySet();
     private static final AtomicBoolean LISTENING = new AtomicBoolean();
 
     private OriginalKept() {}
@@ -92,7 +94,12 @@ final class OriginalKept {
         for (int i = 0; i < blockEntities.size() && at < 0; i++) if (OriginalChunks.pos(blockEntities.getCompound(i)).equals(pos)) at = i;
         if (at >= 0) {
             CompoundTag now = blockEntities.getCompound(at);
-            if (OriginalChunks.lanes().stream().noneMatch(lane -> lane.untouched(now, tile))) return null; // what is in it now stays, and the old data stays set aside
+            if (OriginalChunks.lanes().stream().noneMatch(lane -> lane.untouched(now, tile))) {
+                // what is in it now stays, and the old data stays set aside
+                if (LEFT.add(pos.asLong())) LOG.info("The {} at {} has been used since the world was converted: it keeps what is in it, and its old data stays in {}",
+                        tile.getString("id"), pos.toShortString(), "legacyconnector/original-kept");
+                return null;
+            }
         }
         BlockState state = OriginalChunks.stateAt(chunk, pos);
         CompoundTag hosted = state == null || state.isAir() ? null : OriginalChunks.hostedBlockEntity(state, pos, tile);
