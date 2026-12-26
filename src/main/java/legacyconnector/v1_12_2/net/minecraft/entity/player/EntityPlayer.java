@@ -539,9 +539,9 @@ public abstract class EntityPlayer extends EntityLivingBase {
 
     /** What is cursed to vanish is gone from the inventory (before the rest drops). */
     protected void destroyVanishingCursedItems() {
-        for (int i = 0; i < inventory.getSizeInventory(); ++i) {
-            var stack = inventory.getStackInSlot(i);
-            if (!stack.isEmpty() && legacyconnector.v1_12_2.net.minecraft.enchantment.EnchantmentHelper.hasVanishingCurse(stack)) inventory.removeStackFromSlot(i);
+        for (int i = 0; i < mcc$get$inventory(this).getSizeInventory(); ++i) {
+            var stack = mcc$get$inventory(this).getStackInSlot(i);
+            if (!stack.isEmpty() && legacyconnector.v1_12_2.net.minecraft.enchantment.EnchantmentHelper.hasVanishingCurse(stack)) mcc$get$inventory(this).removeStackFromSlot(i);
         }
     }
 
