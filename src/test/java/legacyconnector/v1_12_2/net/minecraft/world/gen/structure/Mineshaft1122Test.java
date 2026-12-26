@@ -174,6 +174,59 @@ class Mineshaft1122Test {
         assertEquals(new Random(9).nextLong(), shafts.rand.nextLong());
     }
 
+    /** A search on another thread may not take the random between the seeding of a chunk's numbers and their use. */
+    @Test
+    void aPassSeedsItsRandomUnderTheGeneratorsLock() {
+        Holds holds = new Holds(of(Biomes.PLAINS)) {
+            @Override
+            public boolean canSpawnStructureAtCoords(int x, int z) {
+                return false;
+            }
+        };
+        int[] seeded = new int[2];
+        holds.rand = new Random(1) {
+            @Override
+            public synchronized void setSeed(long seed) {
+                if (seeded != null) seeded[Thread.holdsLock(holds) ? 0 : 1]++;
+                super.setSeed(seed);
+            }
+        };
+        seeded[0] = seeded[1] = 0;
+        holds.generate(holds.world, 0, 0, null);
+        assertEquals(1 + 17 * 17, seeded[0]);
+        assertEquals(0, seeded[1]);
+    }
+
+    /** A thread that asks while another one reads the save waits for the starts instead of finding none. */
+    @Test
+    void whoAsksWhileTheSaveIsReadWaitsForIt() throws InterruptedException {
+        Cavern1122 world = of(Biomes.DESERT);
+        StructureStart start = new Temples(Biomes.DESERT).getStructureStart(3, 3);
+        var box = start.getBoundingBox();
+        BlockPos inside = new BlockPos(box.minX + 1, box.minY + 1, box.minZ + 1);
+        class Late extends MapGenScatteredFeature {}
+        Late temples = new Late();
+        boolean[] found = new boolean[1];
+        Thread other = new Thread(() -> found[0] = temples.isPositionInStructure(world, inside));
+        other.setDaemon(true);
+        var saved = new MapGenStructureData(temples.getStructureName()) {
+            @Override
+            public legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound getTagCompound() {
+                other.start();
+                long end = System.nanoTime() + 5_000_000_000L;
+                while (other.getState() != Thread.State.BLOCKED && other.isAlive() && System.nanoTime() < end) Thread.onSpinWait();
+                return super.getTagCompound();
+            }
+        };
+        saved.writeInstance(start.writeStructureComponentsToNBT(3, 3), 3, 3);
+        var storage = new legacyconnector.v1_12_2.net.minecraft.world.storage.MapStorage((net.minecraft.world.level.storage.DimensionDataStorage) null);
+        storage.setData(temples.getStructureName(), saved);
+        World.mcc$set$perWorldStorage(world, storage);
+        assertTrue(temples.isPositionInStructure(world, inside));
+        other.join(5000);
+        assertTrue(found[0]);
+    }
+
     /** 1.12.2 reads the biomes in fours, row by row. */
     @Test
     void aPlaceOfABiomeIsLookedForRowByRow() {
