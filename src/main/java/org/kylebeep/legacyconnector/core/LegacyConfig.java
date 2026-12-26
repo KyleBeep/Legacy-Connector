@@ -172,6 +172,9 @@ public final class LegacyConfig {
             blocks.names = default
             # Status effects of legacy potions (<mod>:legacy_potion_<id> without a name): modid:potionId:name entries.
             effects.names = default
+            # Enchantments of mods for 1.12.2 and older: modid:formerPath:name entries. Without one an enchantment is named after its English name in
+            # the mod's jar, else after its translation key; "none" keeps the ids earlier versions gave. The other ids stay aliases.
+            enchantments.names = default
 
             # Modern terrain for legacy mod dimensions: the terrain is built from the game's modern noise, driven by each legacy biome's
             # heights and surface blocks, with heights blended smoothly across biome borders and chunks generated in parallel. The
