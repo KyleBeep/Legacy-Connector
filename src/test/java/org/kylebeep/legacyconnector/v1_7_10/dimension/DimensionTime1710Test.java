@@ -106,4 +106,27 @@ class DimensionTime1710Test {
         org.junit.jupiter.api.Assertions.assertNull(DimensionTime1710.formsAt(new VanillaLikeProvider(), low, true));
         org.junit.jupiter.api.Assertions.assertNull(DimensionTime1710.formsAt(null, low, false));
     }
+
+    private static final class Stormless extends legacyconnector.v1_7_10.net.minecraft.world.WorldProvider {
+        int asked;
+
+        @Override
+        public String getDimensionName() {
+            return "stormless";
+        }
+
+        @Override
+        public void calculateInitialWeather() {
+            asked++;
+        }
+    }
+
+    @Test
+    void theInitialWeatherIsAskedOnce() {
+        var provider = new Stormless();
+        DimensionTime1710.startWeather(provider);
+        DimensionTime1710.startWeather(provider);
+        DimensionTime1710.startWeather(null);
+        org.junit.jupiter.api.Assertions.assertEquals(1, provider.asked);
+    }
 }

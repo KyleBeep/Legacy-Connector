@@ -26,7 +26,7 @@ public final class DimensionTime1710 {
     private static final ThreadLocal<Boolean> ACTIVE = ThreadLocal.withInitial(() -> Boolean.FALSE);
     private static final Map<ResourceKey<Level>, Boolean> LEGACY = new ConcurrentHashMap<>();
 
-    /** Per provider class: overrides calculateCelestialAngle, getMoonPhase, resetRainAndThunder, setAllowedSpawnTypes, canDoLightning, canDoRainSnowIce, getSunBrightnessFactor, canBlockFreeze, canSnowAt. */
+    /** Per provider class: overrides calculateCelestialAngle, getMoonPhase, resetRainAndThunder, setAllowedSpawnTypes, canDoLightning, canDoRainSnowIce, getSunBrightnessFactor, canBlockFreeze, canSnowAt, calculateInitialWeather. */
     private static final ClassValue<boolean[]> OVERRIDES = new ClassValue<>() {
         @Override
         protected boolean[] computeValue(Class<?> type) {
@@ -35,11 +35,15 @@ public final class DimensionTime1710 {
                     declares(type, "canDoLightning", legacyconnector.v1_7_10.net.minecraft.world.chunk.Chunk.class),
                     declares(type, "canDoRainSnowIce", legacyconnector.v1_7_10.net.minecraft.world.chunk.Chunk.class),
                     declares(type, "getSunBrightnessFactor", float.class),
-                    declares(type, "canBlockFreeze", int.class, int.class, int.class, boolean.class), declares(type, "canSnowAt", int.class, int.class, int.class, boolean.class)};
+                    declares(type, "canBlockFreeze", int.class, int.class, int.class, boolean.class), declares(type, "canSnowAt", int.class, int.class, int.class, boolean.class),
+                    declares(type, "calculateInitialWeather")};
         }
     };
 
     private static final java.util.Set<String> HOOK_FAILURES = ConcurrentHashMap.newKeySet();
+
+    private static final java.util.Set<WorldProvider> WEATHER_STARTED = java.util.Collections.synchronizedSet(
+            java.util.Collections.newSetFromMap(new java.util.WeakHashMap<>()));
 
     private DimensionTime1710() {}
 
@@ -153,6 +157,16 @@ public final class DimensionTime1710 {
             if (provider != null && OVERRIDES.get(provider.getClass())[3]) provider.setAllowedSpawnTypes(hostile, peaceful);
         } catch (RuntimeException | LinkageError e) {
             failed(provider, "setAllowedSpawnTypes", e);
+        }
+        startWeather(provider);
+    }
+
+    /** Once per world, when the server has set it up: 1.7.10's {@code World.calculateInitialWeather}, which asked the provider. */
+    static void startWeather(WorldProvider provider) {
+        try {
+            if (provider != null && OVERRIDES.get(provider.getClass())[9] && WEATHER_STARTED.add(provider)) provider.calculateInitialWeather();
+        } catch (RuntimeException | LinkageError e) {
+            failed(provider, "calculateInitialWeather", e);
         }
     }
 
