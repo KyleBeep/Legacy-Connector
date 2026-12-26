@@ -71,6 +71,11 @@ public final class LegacyVertices {
         light = -1;
     }
 
+    /** The primitive the draw's vertices are taken as when it ends. */
+    public void mode(int mode) {
+        this.mode = mode;
+    }
+
     /** Continues a draw split by a texture binding, keeping its current vertex attributes and primitive mode. */
     public void resume() {
         drawing = true;
