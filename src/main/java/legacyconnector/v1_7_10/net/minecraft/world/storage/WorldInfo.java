@@ -106,7 +106,7 @@ public class WorldInfo {
 
     public String getGeneratorOptions() {
         if (saved() != null) return saved().getString("generatorOptions");
-        return "";
+        return level() instanceof net.minecraft.server.level.ServerLevel s ? org.kylebeep.legacyconnector.v1_12_2.bridge.GeneratorOptions1122.of(s.getServer()) : "";
     }
 
     /** The dimension a world with a modded provider uses for its vanilla fields: always the overworld here. */
