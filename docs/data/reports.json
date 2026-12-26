@@ -4050,6 +4050,20 @@
    "link": "https://www.planetminecraft.com/mod/minecraft-spongebob-mod-2018-new/",
    "date": "2026-12-26",
    "open": true
+  },
+  {
+   "issue": 799,
+   "mod": "Lucraft: Core",
+   "reported_as": "lucrafts mods/tinkersconstruct",
+   "mc": "1.12.2",
+   "status": "partial",
+   "basis": "label",
+   "details": "lucraft mods have built in tinkers compatibility but modern foundry or 1.20.1 legacy tinkers dont show the recipe to make the stuff and only 1.12.2 tinkers works",
+   "lc": "",
+   "neoforge": "21.1.268",
+   "link": "https://www.curseforge.com/minecraft/mc-mods/lucraft-core/",
+   "date": "2026-12-26",
+   "open": true
   }
  ]
 }
