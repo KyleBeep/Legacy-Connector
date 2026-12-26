@@ -3891,14 +3891,13 @@
    "reported_as": "The Cake Is A LIE Mod (1.6.4)",
    "mc": "1.6.4",
    "status": "works",
-   "basis": "closed",
+   "basis": "label",
    "details": "works fine",
    "lc": "",
    "neoforge": "21.1.268",
    "link": "https://eu2.contabostorage.com/f9f5ea7cee6e4089be6fd576f7af4a70:mcmodarchive/Mods/C/cake%20is%20a%20lie/1.6.4/CakeIsALie-1.6.4-3.1.0.zip\n\n[CakeIsALie-1.6.4-3.1.0.zip](https://github.com/user-attachments/files/36870247/CakeIsALie-1.6.4-3.1.0.zip)",
    "date": "2026-12-26",
-   "open": false,
-   "note": "closed as fixed"
+   "open": false
   },
   {
    "issue": 783,
@@ -3911,6 +3910,20 @@
    "lc": "",
    "neoforge": "21.1.268",
    "link": "https://www.planetminecraft.com/mod/147modloaderthe-sugar-rush-mod/?googsrc=ai-uk\n\n[151The-Sugar-Rush-Mod_5236996.zip](https://github.com/user-attachments/files/36870649/151The-Sugar-Rush-Mod_5236996.zip)",
+   "date": "2026-12-26",
+   "open": true
+  },
+  {
+   "issue": 785,
+   "mod": "GVCReversion2 α.10.2",
+   "reported_as": "GVCReversion2 α.10.2 (1.12.2)",
+   "mc": "1.12.2",
+   "status": "partial",
+   "basis": "label",
+   "details": "None of the mobs or items (firearms) from GVCReversion2 are working at all. - Items are displayed in the creative menu. - Even if a firearm is used, no bullet is fired, and it fails to function as intended. - Mobs do not spawn when spawn items are used, and they also fail to spawn when you approach a naturally generated spawner block—instead, the block simply disappears.",
+   "lc": "",
+   "neoforge": "21.1.268",
+   "link": "https://forum.civa.jp/viewtopic.php?f=3&t=35",
    "date": "2026-12-26",
    "open": true
   }
