@@ -105,8 +105,8 @@ def item_ids(world):
     return {e["K"][1:]: e["V"] for e in table if e["K"][:1] in ("\x01", "\x02")}
 
 
-def chunk_bytes(world, cx, cz):
-    path = os.path.join(world, "region", "r.%d.%d.mca" % (cx >> 5, cz >> 5))
+def chunk_bytes(world, cx, cz, folder="region"):
+    path = os.path.join(world, folder, "r.%d.%d.mca" % (cx >> 5, cz >> 5))
     with open(path, "rb") as f:
         region = f.read()
     at = 4 * ((cx & 31) + (cz & 31) * 32)
@@ -489,8 +489,19 @@ def build(spec, destination, jars):
         if server.process.poll() is None:
             server.process.kill()
     server.drain()
-    said = [line for line in server.log if re.search(r"Block placed|placed|summoned|Unable|Cannot|Invalid|Usage|[Ee]rror|Exception", line)]
+    said = [line for line in server.log if re.search(r"Block placed|placed|[Ss]ummoned|Changed the block|<--|Unknown|Incorrect argument|Unable|Cannot|Invalid|Usage|[Ee]rror|Exception", line)]
     print("original_world: the original server said:\n%s" % "\n".join(said[-60:]))
+    if modern(plan["mc"]):
+        for x, z in ((0, 0), (1, 0), (0, 1), (1, 1)):
+            # from 1.17 entities have region files of their own
+            folder_of = "entities" if int(plan["mc"].split(".")[1]) >= 17 else "region"
+            try:
+                saved = read_nbt(chunk_bytes(world, x, z, folder_of))
+            except (OSError, SystemExit, KeyError, ValueError):
+                continue
+            for entity in saved.get("Entities", saved.get("Level", {}).get("Entities", [])):
+                print("original_world: the original saved %s %s" % (entity.get("id"), {k: v for k, v in entity.items()
+                                                                     if k in ("Item", "HandItems", "ForgeData", "ForgeCaps", "Attributes", "CustomName", "Pos")}))
     positions = [tuple(p) for p in plan.get("tiles", [])]
     try:
         tiles = saved_at(world, positions)
