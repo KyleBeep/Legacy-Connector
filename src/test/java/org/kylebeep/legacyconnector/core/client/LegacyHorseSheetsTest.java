@@ -60,6 +60,20 @@ class LegacyHorseSheetsTest {
     }
 
     @Test
+    void aSkinReadFromTheGamesOwnFileIsTheOldSheetToo() throws IOException {
+        var skin = new BufferedImage(64, 64, BufferedImage.TYPE_INT_ARGB);
+        fill(skin, 1, 0, 0, 64, 64, 0xFF808080);
+        var bytes = new java.io.ByteArrayOutputStream();
+        javax.imageio.ImageIO.write(skin, "png", bytes);
+        byte[] png = bytes.toByteArray();
+        String horse = "textures/entity/horse/horse_white.png";
+        var sheet = javax.imageio.ImageIO.read(new java.io.ByteArrayInputStream(LegacyHorseSheets.oldSheet("minecraft", horse, png)));
+        assertEquals(128, sheet.getWidth());
+        org.junit.jupiter.api.Assertions.assertSame(png, LegacyHorseSheets.oldSheet("examplemod", horse, png));
+        org.junit.jupiter.api.Assertions.assertSame(png, LegacyHorseSheets.oldSheet("minecraft", "textures/entity/pig/pig.png", png));
+    }
+
+    @Test
     void onlyTheGamesHorseSkins() {
         assertEquals("textures/entity/legacy/horse/horse_white.png", LegacyHorseSheets.sheetOf("textures/entity/horse/horse_white.png"));
         assertEquals("textures/entity/legacy/horse/armor/horse_armor_gold.png", LegacyHorseSheets.sheetOf("textures/entity/horse/armor/horse_armor_gold.png"));

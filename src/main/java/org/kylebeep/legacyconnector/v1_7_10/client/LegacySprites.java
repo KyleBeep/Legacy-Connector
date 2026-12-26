@@ -132,7 +132,8 @@ public final class LegacySprites {
                 Path p = file.getFile().findResource("assets", ns, rawPath);
                 if (p == null || !Files.isRegularFile(p)) p = file.getFile().findResource("assets", ns, path);
                 if (p != null && Files.isRegularFile(p)) {
-                    byte[] bytes = legacyFontPixels(ns, path, Files.readAllBytes(p));
+                    // the game is one of these files, and its horse skins are for another model than the old one
+                    byte[] bytes = org.kylebeep.legacyconnector.core.client.LegacyHorseSheets.oldSheet(ns, path, legacyFontPixels(ns, path, Files.readAllBytes(p)));
                     String name = file.getFile().getFileName();
                     Path metaPath = p.resolveSibling(p.getFileName() + ".mcmeta");
                     byte[] meta = Files.isRegularFile(metaPath) ? Files.readAllBytes(metaPath) : null;

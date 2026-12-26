@@ -71,6 +71,11 @@ public final class LegacyHorseSheets {
         };
     }
 
+    /** A file found under the name {@code ns:path}: one of the game's horse skins as the old sheet (one that is an old sheet stays), any other as it is. */
+    public static byte[] oldSheet(String ns, String path, byte[] file) throws IOException {
+        return ns.equals("minecraft") && sheetOf(path) != null ? compose(file) : file;
+    }
+
     static byte[] compose(byte[] png) throws IOException {
         BufferedImage skin = ImageIO.read(new ByteArrayInputStream(png));
         if (skin == null || isOldSheet(skin)) return png;
