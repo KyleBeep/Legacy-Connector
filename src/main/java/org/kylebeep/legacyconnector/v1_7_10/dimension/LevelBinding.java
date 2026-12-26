@@ -26,7 +26,7 @@ final class LevelBinding<L> {
      * than this one (or over the level found by id, before any bound): the caller drops it, and it is made again over its own level.
      */
     synchronized boolean bind(L level) {
-        if (own != null) return false;
+        if (own() != null) return false;
         own = new WeakReference<>(level);
         return made && (madeFor == null || madeFor.get() != level);
     }
