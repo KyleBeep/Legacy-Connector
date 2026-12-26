@@ -30,13 +30,13 @@ public abstract class EntityThrowable extends Entity implements IProjectile {
 
     public EntityThrowable(World world) {
         super(world);
-        setSize(0.25F, 0.25F);
+        mcc$kindSize(0.25F, 0.25F);
     }
 
     public EntityThrowable(World world, EntityLivingBase thrower) {
         super(world);
         this.thrower = thrower;
-        setSize(0.25F, 0.25F);
+        mcc$kindSize(0.25F, 0.25F);
         setLocationAndAngles(mcc$get$posX(thrower), mcc$get$posY(thrower) + thrower.getEyeHeight(), mcc$get$posZ(thrower), mcc$get$rotationYaw(thrower), mcc$get$rotationPitch(thrower));
         mcc$set$posX(this, mcc$get$posX(this) - (MathHelper.cos(mcc$get$rotationYaw(this) / 180.0F * (float) Math.PI) * 0.16F));
         mcc$set$posY(this, mcc$get$posY(this) - (0.10000000149011612D));
@@ -57,7 +57,7 @@ public abstract class EntityThrowable extends Entity implements IProjectile {
     public EntityThrowable(World world, double x, double y, double z) {
         super(world);
         ticksInGround = 0;
-        setSize(0.25F, 0.25F);
+        mcc$kindSize(0.25F, 0.25F);
         setPosition(x, y, z);
         yOffset = 0.0F;
     }

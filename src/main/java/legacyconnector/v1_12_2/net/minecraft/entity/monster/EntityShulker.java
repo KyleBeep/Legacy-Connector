@@ -19,7 +19,7 @@ public class EntityShulker extends EntityGolem implements IMob {
     public EntityShulker(World world) {
         super(world);
         experienceValue = 5;
-        setSize(1.0F, 1.0F);
+        mcc$kindSize(1.0F, 1.0F);
         if (mcc$existingNativeView()) return;
         mcc$set$isImmuneToFire(this, true);
         mcc$set$prevRenderYawOffset(this, 180.0F);

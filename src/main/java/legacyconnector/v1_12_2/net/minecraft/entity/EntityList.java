@@ -254,23 +254,36 @@ public class EntityList {
         return n.isEmpty() ? null : new ResourceLocation("minecraft", n.replaceAll("([a-z0-9])([A-Z])", "$1_$2").toLowerCase(java.util.Locale.ROOT));
     }
 
+    /** A view of an entity the old game had no class for goes by its type: such views share a class, which names none of them. */
     public static ResourceLocation getKey(Entity entity) {
-        return getKey(entity.getClass());
+        ResourceLocation viewed = mcc$viewedKey(entity);
+        return viewed != null ? viewed : getKey(entity.getClass());
+    }
+
+    private static ResourceLocation mcc$viewedKey(Entity entity) {
+        var modern = entity.mcc$entity;
+        return modern == null || modern instanceof org.kylebeep.legacyconnector.v1_12_2.entity.Host1122
+                || entity instanceof legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer ? null
+                : org.kylebeep.legacyconnector.v1_12_2.bridge.Registries1122.legacyEntityKey(modern.getType());
+    }
+
+    /** The type of an entity of another mod that is in no old registry (a mod of today's game), or null. */
+    private static net.minecraft.world.entity.EntityType<?> mcc$foreign(ResourceLocation name) {
+        return name == null || "minecraft".equals(name.getNamespace()) ? null : mcc$modernType(name);
     }
 
     /** The name of the entity's registry entry ("Zombie", a mod's own), not its id; null for a player and what is not registered. */
     public static String getEntityString(Entity entity) {
         if (entity == null || entity instanceof legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer) return null;
-        var modern = entity.mcc$entity;
-        // a view of a game's entity: by its type, as several types can share a view's class
-        ResourceLocation key = modern != null && !(modern instanceof org.kylebeep.legacyconnector.v1_12_2.entity.Host1122)
-                ? org.kylebeep.legacyconnector.v1_12_2.bridge.Registries1122.legacyEntityKey(modern.getType()) : getKey(entity);
+        ResourceLocation key = getKey(entity);
         return key == null ? null : getTranslationName(key);
     }
 
     public static Class<? extends Entity> getClass(ResourceLocation name) {
         EntityEntry e = ForgeRegistries.ENTITIES.getValue(name);
-        return e == null ? null : e.getEntityClass();
+        if (e != null) return e.getEntityClass();
+        var foreign = mcc$foreign(name);
+        return foreign == null ? null : org.kylebeep.legacyconnector.v1_12_2.bridge.Registries1122.viewClass(foreign);
     }
 
     public static java.util.Set<ResourceLocation> getEntityNameList() {
@@ -278,12 +291,14 @@ public class EntityList {
     }
 
     public static boolean isRegistered(ResourceLocation name) {
-        return name != null && ForgeRegistries.ENTITIES.containsKey(name);
+        return name != null && (ForgeRegistries.ENTITIES.containsKey(name) || mcc$foreign(name) != null);
     }
 
     public static String getTranslationName(ResourceLocation name) {
         EntityEntry e = name == null ? null : ForgeRegistries.ENTITIES.getValue(name);
-        return e == null ? null : e.getName();
+        if (e != null) return e.getName();
+        var foreign = mcc$foreign(name);
+        return foreign == null ? null : org.kylebeep.legacyconnector.core.entity.MobNames.of(foreign);
     }
 
     // ------------------------------------------------------------------ creating entities by name, id and NBT (area E, 1.12.2)

@@ -77,7 +77,7 @@ public class EntityFishHook extends Entity {
     }
 
     private void mcc$init(EntityPlayer player) {
-        setSize(0.25F, 0.25F);
+        mcc$kindSize(0.25F, 0.25F);
         ignoreFrustumCheck = true;
         mcc$angler = player;
         var h = mcc$hook();

@@ -166,6 +166,7 @@ public final class LegacyStructureClasses {
         } catch (RuntimeException e) {
             LOG.warn("Reading the names of legacy map structures failed, their classes name them: {}", e.toString());
         }
+        StructureCode code = new StructureCode(n -> fileOf.containsKey(n) ? bytes(fileOf.get(n), n) : null, parents);
         for (String name : names) {
             // the first class up the chain that is no mod class: the legacy API class the structure is built on
             String up = parents.get(name);
@@ -178,7 +179,7 @@ public final class LegacyStructureClasses {
             // a local or anonymous class is a piece of something else; an abstract one is no structure
             if (binary.matches(".*\\$\\d.*")) continue;
             // a world generator is a structure when it builds like one: plants, ores and small trees are world generators too
-            if (kind == Kind.GENERATOR && !buildsStructure(fileOf.get(name), name)) continue;
+            if (kind == Kind.GENERATOR && !code.buildsStructure(name)) continue;
             try {
                 Class<?> c = Class.forName(binary, false, loader);
                 if (java.lang.reflect.Modifier.isAbstract(c.getModifiers()) || c.isInterface()) continue;
@@ -191,47 +192,6 @@ public final class LegacyStructureClasses {
             KINDS.put(binary, kind);
             FAMILY_OF.put(binary, family);
         }
-    }
-
-    /** Block writes a generator class must make (call sites) to count as a structure without placing chests or spawners. */
-    private static final int WRITE_SITES = 12;
-    private static final java.util.Set<String> WRITES = java.util.Set.of("setBlock", "setBlockToAir", "setBlockMetadataWithNotify", "func_147449_b",
-            "func_147465_d", "func_147468_f", "func_72832_d", "func_72921_c", "func_94575_c",
-            "setBlockState", "setBlockAndNotifyAdequately"); // 1.12.2, whose jars carry the readable names here
-
-    /**
-     * Whether a world generator class builds a structure: it places tile entities (chests, spawners: it fills or reads them back) or
-     * names loot (chest contents), or writes blocks from many places in its code (a hand-built structure; a plant, ore or tree generator
-     * loops over a few writes).
-     */
-    private static boolean buildsStructure(net.neoforged.neoforgespi.locating.IModFile file, String name) {
-        byte[] bytes = bytes(file, name);
-        if (bytes == null) return false;
-        int[] writes = {0};
-        boolean[] tiles = {false};
-        try {
-            new org.objectweb.asm.ClassReader(bytes).accept(new org.objectweb.asm.ClassVisitor(org.objectweb.asm.Opcodes.ASM9) {
-                @Override
-                public org.objectweb.asm.MethodVisitor visitMethod(int access, String n, String desc, String sig, String[] ex) {
-                    return new org.objectweb.asm.MethodVisitor(org.objectweb.asm.Opcodes.ASM9) {
-                        @Override
-                        public void visitMethodInsn(int op, String owner, String m, String d, boolean itf) {
-                            if (WRITES.contains(m)) writes[0]++;
-                            if (m.equals("getTileEntity") || m.equals("func_147438_o") || m.equals("setTileEntity") || m.equals("func_147455_a")
-                                    || m.equals("setLootTable") || owner.endsWith("/structure/template/Template") || owner.endsWith("/ChestGenHooks") || owner.endsWith("/WeightedRandomChestContent")) tiles[0] = true;
-                        }
-
-                        @Override
-                        public void visitTypeInsn(int op, String type) {
-                            if (type.endsWith("/TileEntityChest") || type.endsWith("/TileEntityMobSpawner")) tiles[0] = true;
-                        }
-                    };
-                }
-            }, org.objectweb.asm.ClassReader.SKIP_DEBUG | org.objectweb.asm.ClassReader.SKIP_FRAMES);
-        } catch (RuntimeException e) {
-            return false;
-        }
-        return tiles[0] || writes[0] >= WRITE_SITES;
     }
 
     private static byte[] bytes(net.neoforged.neoforgespi.locating.IModFile file, String name) {
@@ -255,22 +215,39 @@ public final class LegacyStructureClasses {
         return nested > 0 && binary.substring(0, nested).matches(".*(Pieces|Components|Parts)") ? binary.substring(0, nested) : null;
     }
 
-    /** {@code ComponentWitchHut} -> {@code witch_hut}; {@code WorldGenMound} -> {@code mound}; the mod's own name is dropped too. */
+    /** {@code ComponentWitchHut} -> {@code witch_hut}; {@code WorldGenMound} -> {@code mound}; the mod's own name in front or behind that is dropped too. */
     static String name(String ns, String binary) {
-        String name = LegacyStructureNames.snake(binary.substring(binary.lastIndexOf('.') + 1));
-        name = name.replaceAll("^(component|world_gen|worldgen|gen|structure)_", "").replaceAll("_(component|world_gen|worldgen|gen|generator)$", "");
+        String name = formerName(ns, binary);
+        for (String before = ""; !name.equals(before); ) {
+            before = name;
+            name = withoutKind(name);
+            if (name.startsWith(ns + "_")) name = name.substring(ns.length() + 1);
+        }
+        return name;
+    }
+
+    private static String withoutKind(String name) {
+        return name.replaceAll("^(component|world_gen|worldgen|gen|structure)_", "").replaceAll("_(component|world_gen|worldgen|gen|generator)$", "");
+    }
+
+    /** The name builds up to 0.6.2 gave ({@code LOTRWorldGenAngmarTower} of the mod lotr -> {@code world_gen_angmar_tower}). */
+    static String formerName(String ns, String binary) {
+        String name = withoutKind(LegacyStructureNames.snake(binary.substring(binary.lastIndexOf('.') + 1)));
         if (name.startsWith(ns + "_")) name = name.substring(ns.length() + 1);
         return name.isEmpty() ? "structure" : name;
     }
 
     private static ResourceLocation newId(String ns, String ownId, String binary, MapStructureNames.Building named,
             java.util.function.Predicate<ResourceLocation> taken) {
-        String old = name(ownId, binary);
+        String old = formerName(ownId, binary), now = name(ownId, binary);
         String building = named != null ? named.generator().replace('/', '.') : building(binary);
         java.util.function.Predicate<ResourceLocation> used = id -> taken.test(id) || WRITTEN.containsValue(id);
         if (building == null) {
-            ResourceLocation id = LegacyStructureNames.id(ns, old, old, used);
-            if (id != null) WRITTEN.put(binary, id);
+            ResourceLocation id = LegacyStructureNames.id(ns, now, old, used);
+            if (id != null) {
+                WRITTEN.put(binary, id);
+                if (!now.equals(old) && !used.test(id.withPath(old))) LegacyStructureNames.formerly(ns, old, id);
+            }
             return id;
         }
         List<String> pieces = PIECES.computeIfAbsent(building, b -> new java.util.concurrent.CopyOnWriteArrayList<>());

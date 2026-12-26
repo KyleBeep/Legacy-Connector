@@ -1846,6 +1846,14 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
         setLocationAndAngles(other.mcc$x(), other.mcc$y(), other.mcc$z(), mcc$get$rotationYaw(other), mcc$get$rotationPitch(other));
     }
 
+    /**
+     * The size a class of the game gives its entity in its constructor. An entity a mod (or a mod's host) made takes it; the game's own entity seen
+     * through this class has its size already, which may be another one than its kind's smallest (a grown slime, a baby).
+     */
+    protected final void mcc$kindSize(float width, float height) {
+        if (mcc$entity == null || mcc$entity instanceof org.kylebeep.legacyconnector.v1_12_2.entity.Host1122) setSize(width, height);
+    }
+
     public void setSize(float width, float height) {
         // coremod hook site (no-op unless listed)
         org.kylebeep.legacyconnector.v1_12_2.bridge.CoremodSitesGame1122.entitySize(this, width, height);
