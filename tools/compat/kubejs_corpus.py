@@ -17,7 +17,7 @@ A call is counted under one of these keys:
 version, before (native alone) and after (with the layer).
 """
 import sys as _sys; [_s.reconfigure(encoding="utf-8", errors="replace") for _s in (_sys.stdout, _sys.stderr) if hasattr(_s, "reconfigure")]  # Windows cp1252 consoles
-import argparse, collections, json, pathlib, re, subprocess
+import argparse, collections, json, pathlib, re, subprocess, sys
 
 PACKS = pathlib.Path(__file__).with_name("kubejs-packs.tsv")
 FOLDERS = ("server_scripts", "client_scripts", "startup_scripts", "scripts")
@@ -85,9 +85,53 @@ def param(tok, i):
     return None
 
 
+ADDON_EVENTS = ("ponder", "morejs", "lootjs", "gamephases", "ftbquests", "entityjs", "almostunified", "kjsextras", "gtceu")
+ADDON_GROUPS = ("Ponder", "LootJS", "MoreJS")
+
+
 def calls(text):
-    """Yields (key, line) for one script."""
+    """Yields (key, line) for one script. What a handler of an add-on's event and a call after event.recipes.<mod>.<type>(...) name belongs to
+    the add-on: addon:<key>, recipe:<mod>.<type>#<call>."""
     tok = tokens(text)
+    chain, skip = {}, set()  # token index -> its recipe type
+    for i in range(1, len(tok) - 6):
+        camel = re.match(r"([a-z0-9]+)([A-Z]\w*)$", tok[i + 2][1])
+        if tok[i][1] == "recipes" and tok[i - 1][1] == "." and tok[i + 1][1] == "." and tok[i + 3][1] == "(" and camel:
+            chain[i + 2] = name = camel.group(1) + "." + re.sub(r"(?<=.)([A-Z])", r"_\1", camel.group(2)).lower()
+            j = i + 3
+        elif tok[i][1] == "recipes" and i and tok[i - 1][1] == "." and tok[i + 1][1] == "." and tok[i + 3][1] == "." and tok[i + 5][1] == "(":
+            name = tok[i + 2][1] + "." + tok[i + 4][1]
+            skip.add(i + 2)
+            chain[i + 4] = name
+            j = i + 5
+        else:
+            continue
+        if j:
+            while j < len(tok) and tok[j][1] == "(":
+                d = 0
+                while j < len(tok):
+                    d += {"(": 1, ")": -1}.get(tok[j][1], 0)
+                    j += 1
+                    if not d:
+                        break
+                if j + 2 < len(tok) and tok[j][1] == "." and tok[j + 2][1] == "(":
+                    if tok[j + 1][1] != "id" and "#" not in chain.get(j + 1, ""):
+                        chain[j + 1] = name + "#" + tok[j + 1][1]
+                    j += 2
+                else:
+                    break
+    for key, line, i, event in raw_calls(tok):
+        if i in skip:
+            continue
+        if i in chain:
+            yield "recipe:" + chain[i], line
+        elif event and event.lower().startswith(ADDON_EVENTS) and not key.startswith("on:"):
+            yield "addon:" + key, line
+        else:
+            yield key, line
+
+
+def raw_calls(tok):
     n = len(tok)
     declared = set()
     for i, (k, v, _) in enumerate(tok):
@@ -117,17 +161,17 @@ def calls(text):
                 first = owner[0] == "id" and (i < 3 or tok[i - 3][1] not in (".", "?."))
                 scope = next((s for s in reversed(scopes) if s[0] == owner[1]), None) if first else None
                 if scope:
-                    yield scope[1] + "#" + v, line
+                    yield scope[1] + "#" + v, line, i, scopes[0][1] if scopes else None
                 elif first and owner[1] in ("event", "e") and owner[1] not in declared:
-                    yield "?#" + v, line
+                    yield "?#" + v, line, i, scopes[0][1] if scopes else None
                 elif first and owner[1][:1].isupper() and owner[1] not in declared and owner[1] not in JS_GLOBALS:
-                    if not (owner[1].endswith("Events") or owner[1].endswith("events")):
-                        yield owner[1] + "." + v, line
+                    if not (owner[1].endswith("Events") or owner[1].endswith("events") or owner[1] in ADDON_GROUPS):
+                        yield owner[1] + "." + v, line, i, scopes[0][1] if scopes else None
                 elif first and owner[1] in LOWER_GLOBALS and owner[1] not in declared:
                     if (owner[1], v) != ("events", "listen"):
-                        yield owner[1] + "." + v, line
+                        yield owner[1] + "." + v, line, i, scopes[0][1] if scopes else None
                 elif v not in JS_MEMBERS and not (first and owner[1] in JS_GLOBALS):
-                    yield "." + v, line
+                    yield "." + v, line, i, scopes[0][1] if scopes else None
             # registrations
             event = None
             if v == "onEvent" and after == "(" and before not in (".", "?.") or v == "listen" and after == "(" and i > 1 and tok[i - 2][1] == "events":
@@ -138,11 +182,11 @@ def calls(text):
                         names.append(tok[j][1][1:-1])
                     j += 1
                 for name in names:
-                    yield "on:" + name, line
+                    yield "on:" + name, line, i, scopes[0][1] if scopes else None
                 event = names[0] if names else None
-            elif after == "(" and before == "." and i > 1 and tok[i - 2][0] == "id" and tok[i - 2][1].endswith("Events"):
+            elif after == "(" and before == "." and i > 1 and tok[i - 2][0] == "id" and (tok[i - 2][1].endswith("Events") or tok[i - 2][1] in ADDON_GROUPS):
                 event = tok[i - 2][1] + "." + v
-                yield "on:" + event, line
+                yield "on:" + event, line, i, scopes[0][1] if scopes else None
                 j = i + 2
                 d = 0
                 while j < n and param(tok, j) is None:  # an extra id before the handler
@@ -158,7 +202,7 @@ def calls(text):
                 if p:
                     scopes.append((p[0], event, depth + 1))
             elif v == "onForgeEvent" and after == "(":
-                yield "on:onForgeEvent", line
+                yield "on:onForgeEvent", line, i, scopes[0][1] if scopes else None
         i += 1
 
 
@@ -176,7 +220,8 @@ def scripts(root, mc=None):
                 rel = f.relative_to(pack)
                 if ".git" in rel.parts or "probe" in rel.parts or "node_modules" in rel.parts:
                     continue
-                if whole or any(p in FOLDERS for p in rel.parts[:-1]) and "kubejs" in [p.lower() for p in rel.parts]:
+                if whole or any(p in FOLDERS for p in rel.parts[:-1]) and "kubejs" in [p.lower() for p in rel.parts] \
+                        or re.search(r"(?:^|/)kubejs/(?:startup|client|data/[^/]+/kubejs)/", rel.as_posix()):  # 1.14 and 1.15
                     yield vdir.name, pack.name, f
 
 
@@ -197,16 +242,24 @@ def fetch(root):
         print(version, repo, len(list(out.rglob("*.js"))) if ok else "FAILED")
 
 
+OWN = re.compile(r"(?:^|[{,\s])([A-Za-z_$][\w$]*)\s*:|\.([A-Za-z_$][\w$]*)\s*=(?!=)|(?:const|let|var|function|class)\s+([A-Za-z_$][\w$]*)")
+
+
 def collect(root, mc=None):
-    """{version: {key: [uses, set of packs, an example place]}} and the number of files per version."""
-    per, files = {}, collections.Counter()
+    """version -> key -> [uses, packs, a place]; members and globals a pack's own scripts define are left out: no KubeJS has to answer them."""
+    per, files, packs = {}, collections.Counter(), {}
     for version, pack, f in scripts(root, mc):
-        files[version] += 1
-        table = per.setdefault(version, {})
-        for key, line in calls(f.read_text(encoding="utf-8", errors="replace")):
-            e = table.setdefault(key, [0, set(), f"{pack}/{f.name}:{line}"])
-            e[0] += 1
-            e[1].add(pack)
+        packs.setdefault((version, pack), []).append((f, f.read_text(encoding="utf-8", errors="replace")))
+    for (version, pack), read in packs.items():
+        own = {n for _, text in read for m in OWN.findall(text) for n in m if n}
+        for f, text in read:
+            files[version] += 1
+            for key, line in calls(text):
+                if key[0] == "." and key[1:] in own or key[0].isupper() and "#" not in key and key.split(".")[0] in own:
+                    continue
+                e = per.setdefault(version, {}).setdefault(key, [0, set(), f"{pack}/{f.name}:{line}"])
+                e[0] += 1
+                e[1].add(pack)
     return per, files
 
 
@@ -238,14 +291,17 @@ def main():
             for packs, uses, key, place in sorted(rows, key=lambda r: (-r[0], -r[1]))[:a.top]:
                 print(f"{packs:3} {uses:6}  {key:50} {place}")
         return
+    sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # python -I leaves the script's own folder out
     import kubejs_api
     api = kubejs_api.Surface(json.loads(a.api.read_text(encoding="utf-8")))
-    print(f"{'version':8} {'files':>6} {'calls':>8} {'native':>8} {'layer':>8}")
+    print(f"{'version':8} {'files':>6} {'calls':>8} {'native':>8} {'layer':>8}   calls of other mods' event groups (not counted)")
     for version, table in per.items():
+        others = sum(e[0] for k, e in table.items() if api.addon(k))
+        table = {k: e for k, e in table.items() if not api.addon(k)}
         total = sum(e[0] for e in table.values()) or 1
         native = sum(e[0] for k, e in table.items() if api.native(k))
         layer = sum(e[0] for k, e in table.items() if api.native(k) or api.layer(k))
-        print(f"{version:8} {files[version]:6} {total:8} {100 * native / total:7.1f}% {100 * layer / total:7.1f}%")
+        print(f"{version:8} {files[version]:6} {total:8} {100 * native / total:7.1f}% {100 * layer / total:7.1f}%   {others}")
         rows = [(len(e[1]), e[0], k, e[2]) for k, e in table.items() if not (api.native(k) or api.layer(k))]
         for packs, uses, key, place in sorted(rows, key=lambda r: (-r[0], -r[1]))[:a.missing]:
             print(f"    {packs:3} {uses:6}  {key:50} {place}")

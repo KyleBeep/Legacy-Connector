@@ -12,6 +12,11 @@ import net.minecraft.resources.ResourceLocation;
 /** What {@link OldScripts} needs from KubeJS's own extension point; named in {@code kubejs.plugins.txt}, so it exists only with a native KubeJS. */
 public final class OldScriptsPlugin implements KubeJSPlugin {
     @Override
+    public void beforeScriptsLoaded(ScriptManager manager) {
+        OldScripts.oldFolders(manager);
+    }
+
+    @Override
     public void afterScriptsLoaded(ScriptManager manager) {
         OldScripts.loaded(manager);
     }

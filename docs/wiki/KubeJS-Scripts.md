@@ -34,6 +34,7 @@ exists in the game is never renamed.
   otherwise as the plain JSON recipe of that type.
 - Item, block, fluid, tool tier and armor tier builders, tooltips, loot table events, world generation events, `highPriorityData` and `lowPriorityData`.
 - `kubejs/data`: files in the folders of older versions (`recipes`, `loot_tables`, `tags/items`, ...) are read in their 1.21.1 form. A file under today's name wins.
+- The folders of 1.14 and 1.15: `kubejs/startup` and `kubejs/data/<name>/kubejs` (with a `scripts.json`, only the files it lists).
 - `Java.loadClass` finds a renamed class under its new name.
 
 ## When something cannot be carried over
@@ -42,10 +43,11 @@ The line is named once, with file and line number, in KubeJS's log (`logs/kubejs
 other scripts run. An error in a handler is also said once, not at every event. These have no counterpart in 1.21.1:
 
 - ingredients that ask a script function (`Ingredient.custom`), recipe stages, painting on the screen, custom recipe schemas in startup scripts;
-- biome filters by pattern, removing spawns by category, `removeOres` for ores other than vanilla's (use `removeFeatureById`);
+- biome filters by pattern, removing spawns by category, `removeOres` for ores other than vanilla's and `removeAllFeatures` (use `removeFeatureById`);
 - calls into another mod's Java classes that the mod itself changed.
 
-A pack that has only the old KubeJS jar keeps running its scripts in that KubeJS, see `compat.kubejs.legacyScriptTags` in [Configuration](Configuration.md).
+With both an old KubeJS jar and KubeJS for 1.21.1 in the mods folder, the native one is used and the old jar is left out (the report says so); the same holds
+for Rhino. A pack that has only the old KubeJS jar keeps running its scripts in that KubeJS, see `compat.kubejs.legacyScriptTags` in [Configuration](Configuration.md).
 
 ## For developers
 

@@ -52,7 +52,7 @@ public final class OldScripts {
     }
 
     private static String mode() {
-        String mode = System.getProperty("legacyconnector.compat.kubejs.oldScripts", LegacyConfig.currentValue("compat.kubejs.oldScripts", "auto")).trim().toLowerCase(java.util.Locale.ROOT);
+        String mode = org.kylebeep.legacyconnector.compat.CompatFlags.KUBEJS_OLD_SCRIPTS.get(LegacyConfig.currentValue("compat.kubejs.oldScripts", "auto")).trim().toLowerCase(java.util.Locale.ROOT);
         return mode.equals("all") || mode.equals("none") ? mode : "auto";
     }
 
@@ -74,7 +74,9 @@ public final class OldScripts {
         String mode = mode();
         if (mode.equals("none")) return false;
         Load load = load(file.pack, cx);
-        ScriptAge.Verdict v = ScriptAge.judge(source.split("\n", -1), file.getProperty("legacyconnector", ""));
+        String marker = file.getProperty("legacyconnector", "");
+        if (marker.isEmpty() && inOldFolder(inKubeJS(file.info.path))) marker = "old";
+        ScriptAge.Verdict v = ScriptAge.judge(source.split("\n", -1), marker);
         load.counts[v.kind().ordinal()]++;
         if (v.kind() == ScriptAge.Kind.UNCLEAR) {
             cx.getConsole().info("Legacy Connector: " + file.info.location + " has calls of old and new KubeJS versions (" + v.reason()
@@ -110,7 +112,7 @@ public final class OldScripts {
     static boolean folderHasOld(Path kubejs) {
         if (!Files.isDirectory(kubejs)) return false;
         try (Stream<Path> files = Files.walk(kubejs, 12, FileVisitOption.FOLLOW_LINKS)) {
-            return files.filter(p -> p.toString().endsWith(".js") && isScript(kubejs.relativize(p).toString().replace('\\', '/'))).anyMatch(OldScripts::isOld);
+            return files.filter(p -> p.toString().endsWith(".js") && isScript(kubejs.relativize(p).toString().replace('\\', '/'))).anyMatch(p -> inOldFolder(kubejs.relativize(p).toString().replace('\\', '/')) || isOld(p));
         } catch (IOException | java.io.UncheckedIOException e) {
             return false;
         }
@@ -118,7 +120,67 @@ public final class OldScripts {
 
     /** A script folder of any version: {@code *_scripts/}, 1.14's {@code startup/} and {@code client/}, its server scripts under {@code data/<ns>/kubejs/}. */
     static boolean isScript(String path) {
-        return path.matches("(?:startup|server|client)_scripts/.*|startup/.*|client/.*|data/[^/]+/kubejs/.*");
+        return path.matches("(?:startup|server|client)_scripts/.*") || inOldFolder(path);
+    }
+
+    /** A folder only KubeJS for 1.14 and 1.15 read scripts from: what lies there is old whatever it says. */
+    static boolean inOldFolder(String path) {
+        return path.matches("startup/.*|(?:data|assets)/[^/]+/kubejs/.*");
+    }
+
+    private static String inKubeJS(Path script) {
+        return dev.latvian.mods.kubejs.KubeJSPaths.DIRECTORY.relativize(script).toString().replace('\\', '/');
+    }
+
+    /** Before a manager reads its folder: the scripts of 1.14 and 1.15 where those versions kept them, which KubeJS does not read any more. */
+    static void oldFolders(ScriptManager manager) {
+        Path kubejs = dev.latvian.mods.kubejs.KubeJSPaths.DIRECTORY;
+        if (off() || !Files.isDirectory(kubejs)) return;
+        switch (manager.scriptType) {
+            case STARTUP -> oldFolder(manager, "startup", kubejs.resolve("startup"));
+            case SERVER -> namespaces(manager, kubejs.resolve("data"));
+            case CLIENT -> namespaces(manager, kubejs.resolve("assets"));
+        }
+    }
+
+    private static void namespaces(ScriptManager manager, Path root) {
+        if (!Files.isDirectory(root)) return;
+        try (Stream<Path> dirs = Files.list(root)) {
+            for (Path ns : dirs.sorted().toList()) oldFolder(manager, ns.getFileName().toString(), ns.resolve("kubejs"));
+        } catch (IOException e) {
+            LOG.error("{} cannot be read", root, e);
+        }
+    }
+
+    private static void oldFolder(ScriptManager manager, String namespace, Path dir) {
+        if (!Files.isDirectory(dir)) return;
+        ScriptPack pack = new ScriptPack(manager, new dev.latvian.mods.kubejs.script.ScriptPackInfo(namespace, "old/"));
+        manager.collectScripts(pack, dir, "");
+        List<String> listed = listed(dir.resolve("scripts.json"));
+        for (var info : pack.info.scripts) {
+            if (listed != null && !listed.contains(info.file)) continue;
+            try {
+                ScriptFile file = new ScriptFile(pack, info);
+                if (file.skipLoading().isEmpty()) pack.scripts.add(file);
+            } catch (Exception e) {
+                manager.scriptType.console.error("Failed to pre-load script file '" + info.location + "'", e);
+            }
+        }
+        if (!pack.scripts.isEmpty()) manager.packs.put("old/" + namespace, pack);
+    }
+
+    /** 1.14 read only the files its scripts.json names; null without one (1.15 read all). */
+    static List<String> listed(Path json) {
+        if (!Files.isRegularFile(json)) return null;
+        try {
+            List<String> out = new java.util.ArrayList<>();
+            for (var e : com.google.gson.JsonParser.parseString(Files.readString(json)).getAsJsonObject().getAsJsonArray("scripts")) {
+                out.add(e.getAsJsonObject().get("file").getAsString());
+            }
+            return out;
+        } catch (IOException | RuntimeException e) {
+            return null;
+        }
     }
 
     private static boolean isOld(Path script) {

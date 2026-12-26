@@ -52,6 +52,7 @@ final class RecipeForms {
     JsonObject json(JsonObject form, Object[] args) {
         JsonObject json = new JsonObject();
         json.add("type", form.get("type"));
+        if (form.get("with") instanceof JsonObject with) with.asMap().forEach(json::add);
         JsonArray names = form.getAsJsonArray("args");
         for (int i = 0; i < names.size() && i < args.length; i++) {
             String[] arg = names.get(i).getAsString().split(":");
@@ -76,6 +77,20 @@ final class RecipeForms {
                     int count = in instanceof JsonObject && !(OldValues.unwrap(e) instanceof FluidStack)
                             ? SizedIngredientWrapper.wrap(cx, OldScripts.ingredient(cx, e)).count() : 1;
                     for (int i = 0; i < count; i++) out.add(in.deepCopy());
+                }
+                yield out;
+            }
+            case "keys" -> {
+                JsonObject out = new JsonObject();
+                if (o instanceof Map<?, ?> keys) keys.forEach((k, v) -> out.add(String.valueOf(k), ingredient(v)));
+                yield out;
+            }
+            case "steps" -> {  // recipes made for this one, not recipes of their own
+                JsonArray out = new JsonArray();
+                for (Object e : host.list(o)) {
+                    if (!(OldValues.unwrap(e) instanceof KubeRecipe step)) continue;
+                    out.add(step.json.deepCopy());
+                    step.newRecipe = false;
                 }
                 yield out;
             }
@@ -113,7 +128,10 @@ final class RecipeForms {
         JsonElement what = form == null ? null : form.getAsJsonObject("then").get(name);
         if (what == null) return false;
         if (what instanceof JsonObject o) o.asMap().forEach(recipe.json::add);
-        else recipe.json.add(what.getAsString(), host.plainJson(cx, args.length == 0 ? Boolean.TRUE : args[0]));
+        else {
+            String[] key = what.getAsString().split(":");
+            recipe.json.add(key[0], new RecipeForms(host, cx).value(key.length > 1 ? key[1] : "value", args.length == 0 ? Boolean.TRUE : args[0]));
+        }
         recipe.save();
         return true;
     }

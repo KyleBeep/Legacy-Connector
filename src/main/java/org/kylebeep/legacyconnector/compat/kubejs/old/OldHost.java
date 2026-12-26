@@ -667,6 +667,11 @@ public final class OldHost {
         return schema != null && !(schema instanceof UnknownRecipeSchemaType);
     }
 
+    /** The type a function of event.recipes makes, or null for a namespace. */
+    public String recipeType(Object function) {
+        return function instanceof dev.latvian.mods.kubejs.recipe.RecipeTypeFunction f ? f.idString : null;
+    }
+
     public JsonObject recipeForm(String id) {
         return RecipeForms.get(id);
     }

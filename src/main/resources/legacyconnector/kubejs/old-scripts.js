@@ -222,6 +222,9 @@
     getDistance: function (x, y, z) { return Math.sqrt(y === undefined ? this.distanceToSqr(x) : this.distanceToSqr(x, y, z)) },
     getDistanceSq: function (x, y, z) { return y === undefined ? this.distanceToSqr(x) : this.distanceToSqr(x, y, z) },
     getFullNBT: function () { return this.nbt },
+    setFullNBT: function (nbt) { this.setNbt(nbt) },
+    isCreativeMode: function () { return this.isCreative() },
+    swingArm: function (hand) { this.swing(hand === undefined ? N.InteractionHand.MAIN_HAND : hand, true) },
     getLevel: function () { return this.level() }
   }, {
     world: function () { return this.level }, minecraftEntity: function () { return this }, minecraftPlayer: function () { return this },
@@ -261,11 +264,14 @@
     let native = event.recipes
     return LC.answers(function (ns) {
       let own = native.containsKey(ns) ? native.get(ns) : null
-      if (own !== null && isFn(own)) return own
+      let camel = LC.recipeType(own)  // event.recipes.createCrushing(...)
+      if (camel !== null) {
+        return LC.hasSchema(event, camel) ? own : function () { return withoutSchema(event, camel, argsOf(arguments)) }
+      }
       return LC.answers(function (type) {
         let id = ns + ':' + type
         if (LC.hasSchema(event, id)) return own.get(type)
-        return function () { return withoutSchema(event, id, arr(arguments.length === 1 ? [arguments[0]] : argsOf(arguments))) }
+        return function () { return withoutSchema(event, id, argsOf(arguments)) }
       })
     })
   }
@@ -388,6 +394,9 @@
   LC.add(K + 'server.tag.TagKubeEvent', {
     getObjectIds: function () { return this.elementIds }, setPriorityList: function () {}, getRegistryType: function () { return this.type }
   }, undefined, undefined)
+
+  // The builders of 1.14 and 1.15 ended with add(); a builder registers itself now
+  LC.add(K + 'registry.BuilderBase', { add: function () { return this } }, undefined, undefined)
 
   const armorSlots = [['helmet', 11], ['chestplate', 16], ['leggings', 15], ['boots', 13]]
   const armorDurability = { leather: 5, chainmail: 15, iron: 15, gold: 7, diamond: 33, turtle: 25, netherite: 37 }
@@ -802,7 +811,6 @@
       else feature(id, where, 'surface_structures', json.feature, arr(json.placement))
     }
   }
-  const allSteps = ['raw_generation', 'lakes', 'local_modifications', 'underground_structures', 'surface_structures', 'strongholds', 'underground_ores', 'underground_decoration', 'fluid_springs', 'vegetal_decoration', 'top_layer_modification']
   function removeFeatures(where, layer, ids) {
     let at = biomes(where)
     if (at === null || ids.length === 0) return
@@ -826,7 +834,7 @@
       })
       removeFeatures(o.biomes, null, ids)
     },
-    removeAllFeatures: function (a, b) { modifier({ type: 'legacyconnector:remove_all_features', biomes: biomes(a) || [], steps: b === undefined ? allSteps : [step(b, null)] }) },
+    removeAllFeatures: function () { LC.say('removeAllFeatures has no counterpart; name the features in removeFeatureById') },
     removeSpawns: function (f) {
       let o = { biomes: null, mobs: null }
       f(o)
@@ -915,6 +923,7 @@
     old[w + '.explosion.pre'] = to(L, 'beforeExplosion'); old[w + '.explosion.post'] = to(L, 'afterExplosion')
   })
   const prefixes = [
+    ['server.datapack.tags.', function (rest, h) { onEvent('tags.' + rest, h) }],
     ['tags.', function (rest, h) { tagsOf(rest.replace('.', '/'))(h) }],
     ['server.custom_command.', function (rest, h) { command(rest, h) }],
     ['player.data_from_server.', function (rest, h) { N.NetworkEvents.dataReceived(rest, LC.guard(h)) }],
