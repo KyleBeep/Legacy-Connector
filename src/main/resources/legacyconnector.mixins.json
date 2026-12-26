@@ -483,6 +483,7 @@
     "SpiderSpawnedHookMixin",
     "NoiseSurfaceHookMixin",
     "VillagerOffersHookMixin",
+    "VillagerOffersSavedMixin",
     "VillagerSoundHookMixin",
     "ZombieSpawnedHookMixin",
     "HungerEffectExhaustionHookMixin",

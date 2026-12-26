@@ -38,6 +38,8 @@ public final class VillagerBridge {
     private static final Map<Integer, VillagerProfession> CUSTOM = new ConcurrentHashMap<>();
     private static final Map<Integer, ResourceLocation> SKINS = new ConcurrentHashMap<>();
     private static final Map<Integer, List<VillagerRegistry.IVillageTradeHandler>> HANDLERS = new ConcurrentHashMap<>();
+    /** The handlers that failed when the trades of their profession were asked for: they need a running world ({@link #lateTrade}). */
+    private static final java.util.Set<VillagerRegistry.IVillageTradeHandler> LATE = ConcurrentHashMap.newKeySet();
     private static final List<VillagerRegistry.IVillageCreationHandler> CREATION_HANDLERS = new java.util.concurrent.CopyOnWriteArrayList<>();
     private static boolean registered;
 
@@ -264,7 +266,21 @@ public final class VillagerBridge {
         List<VillagerRegistry.IVillageTradeHandler> handlers = HANDLERS.get(id);
         if (handlers == null || handlers.isEmpty()) return;
         MerchantRecipeList list = new MerchantRecipeList();
-        applyHandlers(id, placeholder(id), list, new Random(id * 31L + 7));
+        EntityVillager villager = placeholder(id);
+        Random random = new Random(id * 31L + 7);
+        for (var handler : handlers) {
+            var before = new ArrayList<Object>(list);
+            try {
+                handler.manipulateTradesForVillager(villager, list, random);
+                LATE.remove(handler);
+            } catch (RuntimeException | LinkageError e) {
+                // no world runs yet, and the handler reads what its mod sets up when one is loaded: each villager asks it for itself
+                list.clear();
+                for (Object o : before) list.add((MerchantRecipe) o);
+                LATE.add(handler);
+                LOG.info("Trade handler {} has no trades without a world ({}): each villager asks it", handler.getClass().getName(), e.getMessage());
+            }
+        }
         List<VillagerTrades.ItemListing> listings = event.getTrades().computeIfAbsent(1, k -> new ArrayList<>());
         for (Object o : list) {
             MerchantRecipe recipe = (MerchantRecipe) o;
@@ -273,24 +289,55 @@ public final class VillagerBridge {
         if (!list.isEmpty()) LOG.info("Villager profession {}: {} legacy trade(s)", id, list.size());
     }
 
+    /** Whether handlers of mods have a say in this villager's trades. */
+    public static boolean tradesOfMods(Villager villager) {
+        if (HANDLERS.isEmpty()) return false;
+        VillagerProfession profession = villager.getVillagerData().getProfession();
+        int id = idOf(profession);
+        return profession != VillagerProfession.NONE && (id != 0 || profession == VillagerProfession.FARMER) && HANDLERS.containsKey(id);
+    }
+
     /**
      * A villager has just made its offers (its first, or those of a new level): the handlers run for this villager, so what they roll or look up is
      * its own, and what they add to its {@code buyingList} is offered as it is. The trades they put in the list they are given are picked from by
      * profession and level ({@link #onTrades}).
      */
     public static void offersMade(Villager villager) {
-        if (HANDLERS.isEmpty() || villager.level().isClientSide()) return;
-        VillagerProfession profession = villager.getVillagerData().getProfession();
-        int id = idOf(profession);
-        if (profession == VillagerProfession.NONE || id == 0 && profession != VillagerProfession.FARMER || !HANDLERS.containsKey(id)) return;
+        if (HANDLERS.isEmpty() || villager.level().isClientSide() || !tradesOfMods(villager)) return;
+        int id = idOf(villager.getVillagerData().getProfession());
         if (!(EntityBridge.wrap(villager) instanceof EntityVillager view)) return;
-        MerchantRecipeList added = view.mcc$collectTrades(() -> applyHandlers(id, view, new MerchantRecipeList(), new Random(villager.getRandom().nextLong())));
-        if (added == null) return;
+        Random random = new Random(villager.getRandom().nextLong());
+        var late = new ArrayList<MerchantRecipe>();
+        MerchantRecipeList added = view.mcc$collectTrades(() -> {
+            MerchantRecipe trade = lateTrade(id, view, random);
+            if (trade != null) late.add(trade);
+        });
+        if (added == null && late.isEmpty()) return;
         var offers = villager.getOffers();
+        if (added == null) added = new MerchantRecipeList();
+        for (MerchantRecipe trade : late) added.add(trade);
         for (Object o : added) {
             MerchantOffer offer = o instanceof MerchantRecipe r ? listing(r).getOffer(villager, villager.getRandom()) : null;
             if (offer != null && offers.stream().noneMatch(x -> sameTrade(x, offer))) offers.add(offer);
         }
+    }
+
+    /**
+     * Runs the handlers for a villager in the world; the trade it gets from those that had none when the profession's trades were made, or null.
+     * 1.7.10 gave a villager one trade of the shuffled list each time it made some ({@code EntityVillager.addDefaultEquipmentAndRecipies}).
+     */
+    static MerchantRecipe lateTrade(int id, EntityVillager villager, Random random) {
+        MerchantRecipeList known = new MerchantRecipeList(), late = new MerchantRecipeList();
+        for (var handler : HANDLERS.getOrDefault(id, List.of())) {
+            try {
+                handler.manipulateTradesForVillager(villager, LATE.contains(handler) ? late : known, random);
+            } catch (RuntimeException | LinkageError e) {
+                LOG.warn("Trade handler {} failed: {}", handler.getClass().getName(), e.toString());
+            }
+        }
+        if (late.isEmpty()) return null;
+        java.util.Collections.shuffle(late, random);
+        return (MerchantRecipe) late.get(0);
     }
 
     private static boolean sameTrade(MerchantOffer a, MerchantOffer b) {
