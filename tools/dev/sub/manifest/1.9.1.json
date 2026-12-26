@@ -1,0 +1,27 @@
+{
+ "version": "1.9.1",
+ "lineRelease": "1.9.4",
+ "projects": 90,
+ "only": 0,
+ "only121": 0,
+ "sample": [
+  {
+   "slug": "minecraft-sync",
+   "kind": "own-build",
+   "file": "mc-sync-forge-1.8.8-2.2.25.jar",
+   "url": "https://cdn.modrinth.com/data/noKcRQOR/versions/PjvgliH2/mc-sync-forge-1.8.8-2.2.25.jar",
+   "sha1": "439a1160a9dad0beea67031da4cb89fdef740054",
+   "sha512": "87afdbdd2faf356903b7fa8d68c49371884efebb3b6ed4e520b6b6b648105ade12e1bb86c4e596d95b545a0b07417b992f39962364367cc700919d4a2973f3e4",
+   "size": 837298,
+   "version": "PjvgliH2",
+   "game": [
+    "1.8.8",
+    "1.8.9",
+    "1.9",
+    "1.9.1",
+    "1.9.2",
+    "1.9.3"
+   ]
+  }
+ ]
+}

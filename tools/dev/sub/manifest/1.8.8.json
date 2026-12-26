@@ -1,0 +1,244 @@
+{
+ "version": "1.8.8",
+ "lineRelease": "1.8.9",
+ "projects": 137,
+ "only": 0,
+ "only121": 0,
+ "sample": [
+  {
+   "slug": "biomes-o-plenty",
+   "kind": "own-build",
+   "file": "BiomesOPlenty-1.8.8-3.0.0.1532-universal.jar",
+   "url": "https://cdn.modrinth.com/data/HXF82T3G/versions/SCfPOXUR/BiomesOPlenty-1.8.8-3.0.0.1532-universal.jar",
+   "sha1": "87f55ac6dfe220d3519239f407f48a266bb4db9a",
+   "sha512": "4a18e3be999f9f024da1085e26dfb3668a8d798d4dd23517e7209e581a0786ddb34bcfbbc1c404c3aa76453b8e550b8485fc0657475da1bd54f5c04646fde752",
+   "size": 5665992,
+   "version": "SCfPOXUR",
+   "game": [
+    "1.8.8"
+   ]
+  },
+  {
+   "slug": "crafttweaker",
+   "kind": "own-build",
+   "file": "CraftTweaker-Customized-1.8.8-3.0.0.jar",
+   "url": "https://cdn.modrinth.com/data/Xg35A4rS/versions/fvTn6q9f/CraftTweaker-Customized-1.8.8-3.0.0.jar",
+   "sha1": "b69a7c718f54183f194d36ba6a4980d49a838173",
+   "sha512": "67d36491fc4bbff08bcc34e716113ebdd02691d343d37046b7f8693b180db82ae33afa200cc653c53f099de70d82f2c7b1ef357a85b201601d3e2df25bf947d4",
+   "size": 769350,
+   "version": "fvTn6q9f",
+   "game": [
+    "1.8.8"
+   ]
+  },
+  {
+   "slug": "item-scroller",
+   "kind": "own-build",
+   "file": "itemscroller-1.8.0-0.2.0.jar",
+   "url": "https://cdn.modrinth.com/data/JygyCSA4/versions/tvqN2Nav/itemscroller-1.8.0-0.2.0.jar",
+   "sha1": "35d91aeb61cceef3af909a873c7517f8ebb935fc",
+   "sha512": "b99591b52c40f2cff585ed59f93feb65e4b7995af341fe2406d1101fddbed1f705e4fdd6f0c9febde7981d5bd4d1b0657d0f5045a52f444f7c074e16ac823bc8",
+   "size": 11217,
+   "version": "tvqN2Nav",
+   "game": [
+    "1.8",
+    "1.8.8"
+   ]
+  },
+  {
+   "slug": "mcjtylib",
+   "kind": "own-build",
+   "file": "mcjtylib188-1.8.0beta1.jar",
+   "url": "https://cdn.modrinth.com/data/1Zu0uTEE/versions/EKFMTX5J/mcjtylib188-1.8.0beta1.jar",
+   "sha1": "5e53d94cdd596f4fd82a3d9544ba4e638101e451",
+   "sha512": "f5fd6f41750d69686730dbb53803d95d58e1837a2916b5f9feb83ef2bcf72401d2f375499830c358a117671b9563dbe6a14249e57119e90e67558057729d9ee0",
+   "size": 210133,
+   "version": "EKFMTX5J",
+   "game": [
+    "1.8.8"
+   ]
+  },
+  {
+   "slug": "bettertitlescreen",
+   "kind": "own-build",
+   "file": "BetterTitleScreen-1.8.8-1.1c.jar",
+   "url": "https://cdn.modrinth.com/data/ui5BchwQ/versions/Q2tM9zH0/BetterTitleScreen-1.8.8-1.1c.jar",
+   "sha1": "2b75fa4cc6eebc150f7df42f8c100642a95de9bb",
+   "sha512": "db0001a5b2af69f1fa5a38d2b56604dfbf3afec830a31520aff0498b4236f7913020d6073ef6a34bab972b529328d33536540a8be1f35c414b4e0417ef1e05ac",
+   "size": 13959,
+   "version": "Q2tM9zH0",
+   "game": [
+    "1.8.8"
+   ]
+  },
+  {
+   "slug": "rftools",
+   "kind": "own-build",
+   "file": "rftools188-4.13beta1.jar",
+   "url": "https://cdn.modrinth.com/data/FwyGRcXc/versions/5aTsnLGa/rftools188-4.13beta1.jar",
+   "sha1": "6f95ce7f5f5e9ef01437e962012a4c7532b22c80",
+   "sha512": "4615ced730b43a782703fbb3e37262dd332a15d97d4320994930eadd20a97653d2e65fd449b81a3f9c62e0412a43a906f56394bd5141f6da69ae4d2b0a0ac5dd",
+   "size": 2023025,
+   "version": "5aTsnLGa",
+   "game": [
+    "1.8.8"
+   ]
+  },
+  {
+   "slug": "purescale",
+   "kind": "own-build",
+   "file": "purescale-normal-1.4.0-forge-mc1.8.8.jar",
+   "url": "https://cdn.modrinth.com/data/OKV8azEt/versions/w3wdhY0H/purescale-normal-1.4.0-forge-mc1.8.8.jar",
+   "sha1": "880ae407d726563c731deec22cd82f2265520fab",
+   "sha512": "3874bafce42fe80f6e01d846e5617f973533188c7cb70ee1bc58a77cc154e168dc82bcaa323af6f6e0c7c84e67ef25cc94fdbda24687397fd2bf64b25925295a",
+   "size": 63348,
+   "version": "w3wdhY0H",
+   "game": [
+    "1.8.8"
+   ]
+  },
+  {
+   "slug": "not-enough-wands",
+   "kind": "own-build",
+   "file": "notenoughwands-mc1.8.8-1.2.3.jar",
+   "url": "https://cdn.modrinth.com/data/ElVMD7Qz/versions/lz0ZF6hX/notenoughwands-mc1.8.8-1.2.3.jar",
+   "sha1": "72d8b098ea11e3cb5f302f2a42ebbd2447ad63e6",
+   "sha512": "f04da3eff0c8b462468bb309b4f9ab668fa02eeae1eb4f7fe5990c3895f54e00c653707d09b09b627e582aed497490cfbbc0621765cda62023b36857210e139d",
+   "size": 123271,
+   "version": "lz0ZF6hX",
+   "game": [
+    "1.8.8"
+   ]
+  },
+  {
+   "slug": "omnidirectional-movement",
+   "kind": "own-build",
+   "file": "omni-1.2-OVERHAUL+1.8.8-forge.jar",
+   "url": "https://cdn.modrinth.com/data/FK8ma0OQ/versions/QXHyjZJ2/omni-1.2-OVERHAUL%2B1.8.8-forge.jar",
+   "sha1": "74f2db9668fb1ad0a9d63e87890fe0bcb4eb477e",
+   "sha512": "b9542ac9d2c7faaa47415f43b0c833073c00edc8674aa6bb8c94a3b5599c69cbd9d64be263f92f952176bd869ab3710a1fee00667d99b8d1aad7532cf07a75cf",
+   "size": 48892,
+   "version": "QXHyjZJ2",
+   "game": [
+    "1.8.8"
+   ]
+  },
+  {
+   "slug": "v-tweaks",
+   "kind": "own-build",
+   "file": "VTweaks-1.8.8-1.4.jar",
+   "url": "https://cdn.modrinth.com/data/Bmda4Rq4/versions/aNmLyHjw/VTweaks-1.8.8-1.4.jar",
+   "sha1": "449804a1302b0d6f0a4d0f1a11e1e8b5cd7a9fc0",
+   "sha512": "e2557a0cce734fb74a3fd3cc57472bcdf6fc7896ae6dca89c32d913859815ed71c8e1932e6150c54dbe2117d5117a930ee9ab8fb957382ceea444273e8ba84b3",
+   "size": 773930,
+   "version": "aNmLyHjw",
+   "game": [
+    "1.8.8"
+   ]
+  },
+  {
+   "slug": "minelights",
+   "kind": "own-build",
+   "file": "minelights-2.4.2+1.8.8-forge-srg.jar",
+   "url": "https://cdn.modrinth.com/data/5cN5qhbm/versions/mFNOglOh/minelights-2.4.2%2B1.8.8-forge-srg.jar",
+   "sha1": "401439aa44278194badc27fe8456d69b8b235416",
+   "sha512": "a116ab6ea0544e9100c36494904006975409939cb96e2f498c15d9dc504d7318d5134e6ff9688222b47fcb5ed091be6ac490c028188cd157f34e4b8419b473c0",
+   "size": 752828,
+   "version": "mFNOglOh",
+   "game": [
+    "1.8.8"
+   ]
+  },
+  {
+   "slug": "mobhealthbar",
+   "kind": "own-build",
+   "file": "mobhealthbar-forge-1.8.8-1.1.0.jar",
+   "url": "https://cdn.modrinth.com/data/vkF3wHJJ/versions/6J1mtCoR/mobhealthbar-forge-1.8.8-1.1.0.jar",
+   "sha1": "90d4151794f04127a4a2771a398f162348522487",
+   "sha512": "eefc47f1c87d96a93b33bc7adce263b48ed27716cc4d75fdf89484d8465627bcd0c8fbd740229d658bc1442d0e2f83ccbb5f21018b385ac6feedd5fd3e364754",
+   "size": 105181,
+   "version": "6J1mtCoR",
+   "game": [
+    "1.8.8"
+   ]
+  },
+  {
+   "slug": "fluxed-core",
+   "kind": "own-build",
+   "file": "Fluxed-Core-2.0.1.jar",
+   "url": "https://cdn.modrinth.com/data/MsHxOOkH/versions/PzERMFCe/Fluxed-Core-2.0.1.jar",
+   "sha1": "c797b9aed89c90ee0ec92f12d07d0445393e7799",
+   "sha512": "028280aaebcaa1358fbaa2578954da5b301c47335050260852bee08b55b77b2d07ea7bd75c00ef39464b52a3079decb5c67c56aed3d32770c91f8cf13364061a",
+   "size": 1629798,
+   "version": "PzERMFCe",
+   "game": [
+    "1.8.8"
+   ]
+  },
+  {
+   "slug": "xcraft_real",
+   "kind": "own-build",
+   "file": "xcraft-2.2.0-forge+1.8.8.jar",
+   "url": "https://cdn.modrinth.com/data/v8gHddm5/versions/A50oWsKP/xcraft-2.2.0-forge%2B1.8.8.jar",
+   "sha1": "95e72f893f2dc162e25cd0757f102e6b65420e3e",
+   "sha512": "6453ba9f09456f449d65587966034f7a43fdc197b10426a0286e3c2d32b67e4788e1c8de92d638ec65fab5cce9a1ccd8f54ec1c60316c3e384ba10106ef06e44",
+   "size": 27285,
+   "version": "A50oWsKP",
+   "game": [
+    "1.8.8"
+   ]
+  },
+  {
+   "slug": "gear-swapper",
+   "kind": "own-build",
+   "file": "gearswap-mc1.8.8-1.2.3.jar",
+   "url": "https://cdn.modrinth.com/data/NCMXRZyQ/versions/4t45Aa7L/gearswap-mc1.8.8-1.2.3.jar",
+   "sha1": "63f4bf82c648c6c271d61c6d490933ed37195f26",
+   "sha512": "d436d6475440e369eadc32ce930d8d83d5d3d902d087eef939d176527c0972ff6e577c1e1863f30c234e9c2df2a761c254a55fe9b74d6e858b509651099724fc",
+   "size": 83472,
+   "version": "4t45Aa7L",
+   "game": [
+    "1.8.8"
+   ]
+  },
+  {
+   "slug": "night-vision-hotkey",
+   "kind": "own-build",
+   "file": "nightvision-forge+1.8.8.jar",
+   "url": "https://cdn.modrinth.com/data/HjrBSPqN/versions/hDDPZKG2/nightvision-forge%2B1.8.8.jar",
+   "sha1": "9344f327883221dd2e8d5b3083dea672457e5f13",
+   "sha512": "90deed1da56ffb95c9b2cd93d884811714fe7ecc290181dd1e5a7f032221f8d920c687e07cbae20ee1fcb3f20186c43f0ddd88e98eac13e9fe185a4ca1e36717",
+   "size": 32189,
+   "version": "hDDPZKG2",
+   "game": [
+    "1.8.8"
+   ]
+  },
+  {
+   "slug": "morebows-artis",
+   "kind": "own-build",
+   "file": "morebows-1.8.8-2.1.0.jar",
+   "url": "https://cdn.modrinth.com/data/vaZNo1E2/versions/1.8.8-2.1.0/morebows-1.8.8-2.1.0.jar",
+   "sha1": "c9f9a5f86ae43933f7532873a5a4efaad6c61d69",
+   "sha512": "4de03b24d484ebba054523477ec263a9f419a818827f28776524a39790160f46cb922e82286733e61b575f499d2c800224bb28e1859840f5c2732292d284de1b",
+   "size": 49276,
+   "version": "X7b2dbQu",
+   "game": [
+    "1.8.8"
+   ]
+  },
+  {
+   "slug": "rediscovered-rose-bush-recipe",
+   "kind": "own-build",
+   "file": "Rediscovered-Rose-Bush-Recipe-1.8.8-1.0.0.jar",
+   "url": "https://cdn.modrinth.com/data/IAVDm1Kj/versions/W4EAexVQ/Rediscovered-Rose-Bush-Recipe-1.8.8-1.0.0.jar",
+   "sha1": "e1816b294483434df68114dcea3d492566ab546a",
+   "sha512": "3421e225396303b82ce8c647fd10646b390d93d99ff28580cfbd70f9a2babe1ad4f388ce1ae71d5a479a3e9fcb8cf3beee54d0844dd7a06e1a2854d0df5033f5",
+   "size": 2177,
+   "version": "W4EAexVQ",
+   "game": [
+    "1.8.8"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,947 @@
+{
+ "version": "1.16",
+ "lineRelease": "1.16.5",
+ "projects": 853,
+ "only": 3,
+ "only121": 3,
+ "sample": [
+  {
+   "slug": "vanilla-experience",
+   "kind": "only",
+   "file": "vanillaexperience-1.16.3-0.2.4.jar",
+   "url": "https://cdn.modrinth.com/data/KKB5Uuqd/versions/0.2.4/vanillaexperience-1.16.3-0.2.4.jar",
+   "sha1": "890b2d9b9a3c531f9a1df5cd6f8165cf1cfb24aa",
+   "sha512": "5b1e66453caa7625f7b8bfae48a40e16a6052f3e89c1ca3f7aad7be24d7572c0ce6e66d25755b190ce5a021c104aee84cacedb74999c9fe2d5fded9643ed3c4b",
+   "size": 114160,
+   "version": "cAfAm2jP",
+   "game": [
+    "1.16",
+    "1.16.1",
+    "1.16.2",
+    "1.16.3"
+   ]
+  },
+  {
+   "slug": "dirt-tools",
+   "kind": "only",
+   "file": "dirttools-1.0.jar",
+   "url": "https://cdn.modrinth.com/data/N2su2qNk/versions/AaUvBh7Q/dirttools-1.0.jar",
+   "sha1": "83a0f3ed06870b98856d2c30fee6ecfcf17c648a",
+   "sha512": "b2c54d81cd7527170dc3c4bff901e4d56cbffef51cb4bec1e93c7db6032edd04007b03d8ad3053fa3ebaa7e80ab34dbda666770c3ec93b98d77a9ad5b6ea9393",
+   "size": 22959,
+   "version": "AaUvBh7Q",
+   "game": [
+    "1.16"
+   ]
+  },
+  {
+   "slug": "bread-generator-discontinued",
+   "kind": "only",
+   "file": "Bread+Generator+v1.4.jar",
+   "url": "https://cdn.modrinth.com/data/zaPNbbtB/versions/ohNwXSr1/Bread%2BGenerator%2Bv1.4.jar",
+   "sha1": "6f856fd3a2ae7a1595896c0fd11e12324d40bcab",
+   "sha512": "7fc058780af84dfc9a0b64a75b069d4c4097d56efe0dcbdc73149034ea261e53b9144b3ada799d4e50f25d148852db0605dfb5e69d8827b294e7296f9374480c",
+   "size": 292674,
+   "version": "ohNwXSr1",
+   "game": [
+    "1.16"
+   ]
+  },
+  {
+   "slug": "cloth-config",
+   "kind": "own-build",
+   "file": "cloth-config-forge-4.0.2.jar",
+   "url": "https://cdn.modrinth.com/data/9s6osm5g/versions/4.0.2%2Bforge/cloth-config-forge-4.0.2.jar",
+   "sha1": "a83f30daa6286b34ffab692405529c0c826e1376",
+   "sha512": "4d226a48fa401b5c59a47fd7436b07b2148a4ea3f7b60c0720a6f40f57de62d4811c0d11de4eae5150d0e0c4700c48b38e023eb224336020dca2f9d344564422",
+   "size": 399234,
+   "version": "tR748cRj",
+   "game": [
+    "1.16",
+    "1.16.1"
+   ]
+  },
+  {
+   "slug": "craftpresence",
+   "kind": "own-build",
+   "file": "CraftPresence-2.7.1+1.16.1-forge.jar",
+   "url": "https://cdn.modrinth.com/data/DFqQfIBR/versions/Lfqx0qkB/CraftPresence-2.7.1%2B1.16.1-forge.jar",
+   "sha1": "3db472d047f37081d668de113c0b3e2775838f90",
+   "sha512": "2237f400e011ecae25057c80787359f733e7ce88ae2ec16d43ea17141e72bb6515a3b8f97d48cc5e6143854415927881ed06c254ffbcde64d9056ef927d52b8c",
+   "size": 1313956,
+   "version": "Lfqx0qkB",
+   "game": [
+    "1.16",
+    "1.16.1"
+   ]
+  },
+  {
+   "slug": "unilib",
+   "kind": "own-build",
+   "file": "UniLib-1.2.1+1.16.1-forge.jar",
+   "url": "https://cdn.modrinth.com/data/nT86WUER/versions/CvH9fXoj/UniLib-1.2.1%2B1.16.1-forge.jar",
+   "sha1": "d75e9d1d356dcc262e41ae5dc8ee1c0eb382cff0",
+   "sha512": "b7fd2e1d96762c4748a5b8cdc5190e7c42174865727584ecccb80ed6cc1a4014b10310fafc7f7d1e315532211f56e20f3506b727ecc899f8f715e63df1b28bfd",
+   "size": 1730013,
+   "version": "CvH9fXoj",
+   "game": [
+    "1.16",
+    "1.16.1"
+   ]
+  },
+  {
+   "slug": "storagedrawers",
+   "kind": "own-build",
+   "file": "StorageDrawers-1.16.2-8.1.0.jar",
+   "url": "https://cdn.modrinth.com/data/guitPqEi/versions/4Gl4Ciq0/StorageDrawers-1.16.2-8.1.0.jar",
+   "sha1": "9a8fdccc24d98a2043745a74d4dce2f16aa840ed",
+   "sha512": "cae890bdb132aafd37206e49db2fb5b206998a8541c9ef5bbb81abc5be912a1764b183e10ad5f7c9dfa660fd75a6261533df5486b21ccaf5a04c63eb9a6fbe4d",
+   "size": 487526,
+   "version": "4Gl4Ciq0",
+   "game": [
+    "1.16",
+    "1.16.1",
+    "1.16.2"
+   ]
+  },
+  {
+   "slug": "dungeoncrawl",
+   "kind": "own-build",
+   "file": "DungeonCrawl-1.16.1-2.1.0.jar",
+   "url": "https://cdn.modrinth.com/data/q0rRg4lH/versions/HXPEif1U/DungeonCrawl-1.16.1-2.1.0.jar",
+   "sha1": "f791d2a112c4f649175393146306c15336279345",
+   "sha512": "b7be9118ddaecace029083c873a38d6a99796c762b3be3a9739332f520d55583565c0f8de287cc49d54d9f8ff0556384c47655673f2611707575c51eb27dd551",
+   "size": 460988,
+   "version": "HXPEif1U",
+   "game": [
+    "1.16",
+    "1.16.1"
+   ]
+  },
+  {
+   "slug": "day-counter",
+   "kind": "own-build",
+   "file": "simple-day-display-5.jar",
+   "url": "https://cdn.modrinth.com/data/suiPCM19/versions/AonNx3eT/simple-day-display-5.jar",
+   "sha1": "abebd3d9af3406d3cdb9dc4600759d8b43000d4c",
+   "sha512": "776cd1ccbd94548e2381315b894e0bc8b268a9c3e103c265bfe63116d6ec481c53fc22c380fecb017706db24e0feef6c0af515c34a3cc140a18ca82bd039a567",
+   "size": 40685,
+   "version": "AonNx3eT",
+   "game": [
+    "1.15",
+    "1.15.1",
+    "1.15.2",
+    "1.16",
+    "1.16.1"
+   ]
+  },
+  {
+   "slug": "light-overlay",
+   "kind": "own-build",
+   "file": "light-overlay-5.4.3.jar",
+   "url": "https://cdn.modrinth.com/data/YfOlc91N/versions/5.4.3/light-overlay-5.4.3.jar",
+   "sha1": "6c19c992449d62197147c34f43b716dc8caf9fc6",
+   "sha512": "b0cebb5d7e50b4c1aaa9dd99797eb8a62c39e71d965b215b68ed8fdf85deb3bfbdc6b9e11d5f8af6e6de09fb410b149acf18118051bbf9e0a82cc46b6a88aa81",
+   "size": 467511,
+   "version": "iZn7i68I",
+   "game": [
+    "1.16",
+    "1.16.1"
+   ]
+  },
+  {
+   "slug": "bamboo-everything",
+   "kind": "own-build",
+   "file": "bambooeverything-1.16-1.0.0.jar",
+   "url": "https://cdn.modrinth.com/data/cpRkny9R/versions/urQSr0Jv/bambooeverything-1.16-1.0.0.jar",
+   "sha1": "c565f7d44e97c771b328a75be69139b83f2df800",
+   "sha512": "d5ddb54d8a83b7a1d754f1bf5ae1a5cb4146a46565ce4d089a1fd0e17ea7c05c19c23fcfb34a38acc82866d8cab6a130afa70e5bfdd215b6ca29842f5b5456ea",
+   "size": 52735,
+   "version": "urQSr0Jv",
+   "game": [
+    "1.16",
+    "1.16.1"
+   ]
+  },
+  {
+   "slug": "extra-recipe",
+   "kind": "own-build",
+   "file": "[All Loader]Extra Recipe-4.0.1-5.jar",
+   "url": "https://cdn.modrinth.com/data/7AXsRqp1/versions/7z3z4p9T/%5BAll%20Loader%5DExtra%20Recipe-4.0.1-5.jar",
+   "sha1": "3e8d1d48d7c11b49c97b1a055c43705a1a9ec696",
+   "sha512": "c5ff85c08802f219a8e24db8bef7ab007a6d546b5ea5bd8d96c7ea9ab12f05cf3f243a70e7fc731641a0cf5531c65db6eeea5c3c53b4f0c5b78d3f8cc603c972",
+   "size": 103931,
+   "version": "7z3z4p9T",
+   "game": [
+    "1.15",
+    "1.15.1",
+    "1.15.2",
+    "1.16",
+    "1.16.1",
+    "1.16.4"
+   ]
+  },
+  {
+   "slug": "let-your-friend-eating",
+   "kind": "own-build",
+   "file": "LetYourFriendEating_1.1.3_1.16.1_Forge.jar",
+   "url": "https://cdn.modrinth.com/data/qkQbFn8p/versions/J5bjzVF2/LetYourFriendEating_1.1.3_1.16.1_Forge.jar",
+   "sha1": "5968ef6a3f2f3b47a3dddc07ffaaa31fc113c557",
+   "sha512": "adb7cae91eba8938c7eade7600073dcb22894403e48fdd394ceeefa2d1c0419de8a95ab57e7e20b7d4ee3715f89460f83b9b501b8d9f9afb4c6c98007edc13af",
+   "size": 135428,
+   "version": "J5bjzVF2",
+   "game": [
+    "1.16",
+    "1.16.1"
+   ]
+  },
+  {
+   "slug": "matmos-ambient-sound",
+   "kind": "own-build",
+   "file": "V3.0-Matmos-mod-1.16.jar",
+   "url": "https://cdn.modrinth.com/data/bTSEAgRY/versions/KeaDQvAE/V3.0-Matmos-mod-1.16.jar",
+   "sha1": "dace8357dc5ebf263b88a7f105a77cda3dd915e2",
+   "sha512": "5285f9a8a8513778bbb2a2ca24971fa99662a984856e640012d4785b457abde2f4586750ee0e4bf4676d4c31ff37cb0573e5ca339a913136a4f68b9360687fbe",
+   "size": 12151999,
+   "version": "KeaDQvAE",
+   "game": [
+    "1.16"
+   ]
+  },
+  {
+   "slug": "player-plates-obsidian-plates",
+   "kind": "own-build",
+   "file": "playerplates-1.16.1-forge-1.0.0.jar",
+   "url": "https://cdn.modrinth.com/data/ADYYN3JG/versions/MkdfTsJk/playerplates-1.16.1-forge-1.0.0.jar",
+   "sha1": "67b7130d39411c80201b2c04fe50abd9a6a21362",
+   "sha512": "9b5a838e6e1ef20358fd4f029dfd811451dd798b309f40a5e02cc6dc7b2b1d73d0425e8fb02d382ea254846d7a6cc4763973a39ed88de9aed42b5874d21602f7",
+   "size": 30349,
+   "version": "MkdfTsJk",
+   "game": [
+    "1.16",
+    "1.16.1"
+   ]
+  },
+  {
+   "slug": "renewable-blackstone",
+   "kind": "own-build",
+   "file": "renewable-blackstone-v1.2.0-mc1.16-1.16.1.jar",
+   "url": "https://cdn.modrinth.com/data/uMCiFGlD/versions/Mt2U84xG/renewable-blackstone-v1.2.0-mc1.16-1.16.1.jar",
+   "sha1": "2a41df31b46e442ea769bf12eec2054834b5e514",
+   "sha512": "afc46c54d665ce099378a7b74096ff02a425d3adefc864484ebdfc50ecda9a884c0b13c8fcc4c007bb0ad6f09e6cac8406beaf60455fa6658a7ba1cc46d49299",
+   "size": 88342,
+   "version": "Mt2U84xG",
+   "game": [
+    "1.16",
+    "1.16.1"
+   ]
+  },
+  {
+   "slug": "hunger-strike",
+   "kind": "own-build",
+   "file": "HungerStrike-1.16.1-4.0.0.jar",
+   "url": "https://cdn.modrinth.com/data/mRmUNjL3/versions/sEA47PUD/HungerStrike-1.16.1-4.0.0.jar",
+   "sha1": "5e09ed1d6272fb2bd6ca554ddc14908ec3d1e5f1",
+   "sha512": "a4d2373b48ec6dde149c1df8bc6688181353a97982e023c8c381952445dff9560b907fe4f82246c5b57991d6a100a227fc91314faacb12e284fa0b7726a802e8",
+   "size": 33547,
+   "version": "sEA47PUD",
+   "game": [
+    "1.16",
+    "1.16.1"
+   ]
+  },
+  {
+   "slug": "wood_cutter",
+   "kind": "own-build",
+   "file": "wood_cutter-2.0.jar",
+   "url": "https://cdn.modrinth.com/data/M0MiYiLo/versions/v1JOSgRS/wood_cutter-2.0.jar",
+   "sha1": "993bef5ac86a61d74800dbf870003a21d957173d",
+   "sha512": "2304e243734bd530d5581c3ccedabb8be9b1c076f70ca955354feb0ac15117af62949abb4f77d434059b7bccbbf54f7f9c7904025cee284229bdd23126432c67",
+   "size": 202475,
+   "version": "v1JOSgRS",
+   "game": [
+    "1.16",
+    "1.16.1"
+   ]
+  },
+  {
+   "slug": "craftable-chainmail-armor-by-sumbaii999",
+   "kind": "own-build",
+   "file": "craftable-chainmail-armor-1.16-1.16.1-v1.3.jar",
+   "url": "https://cdn.modrinth.com/data/raz4aMjT/versions/Awb1ZfI1/craftable-chainmail-armor-1.16-1.16.1-v1.3.jar",
+   "sha1": "bef32c01d0a19b1f39b6c3aea6ab141ded43787c",
+   "sha512": "fcca1d4290f70d031f314516d2a1d87acd1ad4f761c77127dbac3e369d502b492f8666b6c69929f33c1ec846f1185d093ad8a32e4fc6d5e84a1a2c52f1577f07",
+   "size": 8266,
+   "version": "Awb1ZfI1",
+   "game": [
+    "1.16",
+    "1.16.1"
+   ]
+  },
+  {
+   "slug": "craftable-name-tag-by-sumbaii999",
+   "kind": "own-build",
+   "file": "craftable-name-tag-by-sumbaii999-2.0.jar",
+   "url": "https://cdn.modrinth.com/data/HHQtkLjg/versions/TZN6zFXL/craftable-name-tag-by-sumbaii999-2.0.jar",
+   "sha1": "2ba2f24a872d91b9694d552d02fc755ef70d8a35",
+   "sha512": "2812e5789b7bb0a4b8cce9f9c1b44934cfcfd1aa9b866c8960fe100deefcf44c75a7961fb4e0236e86bcf1285f882ff20f5dadaf4cd01607d310cc79a585db7f",
+   "size": 6629,
+   "version": "TZN6zFXL",
+   "game": [
+    "1.13",
+    "1.13.1",
+    "1.13.2",
+    "1.14",
+    "1.14.1",
+    "1.14.2",
+    "1.14.3",
+    "1.14.4",
+    "1.15",
+    "1.15.1",
+    "1.15.2",
+    "1.16",
+    "1.16.1"
+   ]
+  },
+  {
+   "slug": "craft-more-chains",
+   "kind": "own-build",
+   "file": "craft-more-chains-1.1.jar",
+   "url": "https://cdn.modrinth.com/data/OD8P6YWk/versions/9B0EB4ZX/craft-more-chains-1.1.jar",
+   "sha1": "19564c66735dbeddafea527afadf48fc25b62277",
+   "sha512": "be3aa8f5b7c60ac92b6633395db645acaa3db5049317687ca3d7a9c344385b4c18ee0c47a4a53a9c5d0dd7546ef0fdf510cd8e8f7c2e395f363303be3468f310",
+   "size": 6401,
+   "version": "9B0EB4ZX",
+   "game": [
+    "1.16",
+    "1.16.1"
+   ]
+  },
+  {
+   "slug": "missiles",
+   "kind": "own-build",
+   "file": "missiles-0.1.jar",
+   "url": "https://cdn.modrinth.com/data/78KqCFOJ/versions/t6MT6RLE/missiles-0.1.jar",
+   "sha1": "1333112a08c25da77e5be68eb5f39a19bc72b1b1",
+   "sha512": "2371feee8c4556b34de87e71e554e2639c10480822f5a95cc3b3fc1bd10483282065e0fa85030ddc94e822aeb76b4d20427a07c450e70c709850820698730d82",
+   "size": 239994,
+   "version": "t6MT6RLE",
+   "game": [
+    "1.15",
+    "1.15.1",
+    "1.15.2",
+    "1.16",
+    "1.16.1"
+   ]
+  },
+  {
+   "slug": "pts-deco",
+   "kind": "own-build",
+   "file": "PTS-Deco-4.0.5-Forge1.16.1.jar",
+   "url": "https://cdn.modrinth.com/data/VIkNIHtW/versions/ZaEessLA/PTS-Deco-4.0.5-Forge1.16.1.jar",
+   "sha1": "4664cd277c4d6f5a0a298ec7484d5afa85d8029f",
+   "sha512": "1a4727ebf74d92ac9ee174c201aa4476afcaa4f0092ef5a1b786ce1351c8eb10f08e07dccf7929543e4ffcc8ed89a1de8357c16b67defb112087ed92ca1892b4",
+   "size": 7700818,
+   "version": "ZaEessLA",
+   "game": [
+    "1.16",
+    "1.16.1"
+   ]
+  },
+  {
+   "slug": "pets-mod",
+   "kind": "own-build",
+   "file": "pets-mod-0.7.9-1.16.1-forge.jar",
+   "url": "https://cdn.modrinth.com/data/WwqTyEtB/versions/wtLsiBfN/pets-mod-0.7.9-1.16.1-forge.jar",
+   "sha1": "f17a9c7182418a9d054fe663706872ca6515b709",
+   "sha512": "bed224718cc7a0fa87861857dc55c7cbab87c3ec65b7349cff3821867853a0e81fa50695ec0cec07feaf29f2837afe920e062fb932843200a51e12b85ba4f7ef",
+   "size": 635923,
+   "version": "wtLsiBfN",
+   "game": [
+    "1.16",
+    "1.16.1"
+   ]
+  },
+  {
+   "slug": "unstable-smp-death-sounds",
+   "kind": "own-build",
+   "file": "unstable-smp-death-sounds-1.1.jar",
+   "url": "https://cdn.modrinth.com/data/TIAa04oS/versions/d5AadqR2/unstable-smp-death-sounds-1.1.jar",
+   "sha1": "af1b307301a0dc7a29d76315aef330bd6fce72fe",
+   "sha512": "9ac1922fb5c592683c1866b979fee197ab720698ebf9b9e969fffba2ab90d0bfe6fe7def5da1f118a25dc3c89dc06a71f2aa8c439606c5372ea292f7a3432486",
+   "size": 10612,
+   "version": "d5AadqR2",
+   "game": [
+    "1.15",
+    "1.15.1",
+    "1.15.2",
+    "1.16",
+    "1.16.1"
+   ]
+  },
+  {
+   "slug": "minecraft-sync",
+   "kind": "own-build",
+   "file": "mc-sync-forge-1.15.2-2.2.25.jar",
+   "url": "https://cdn.modrinth.com/data/noKcRQOR/versions/2FrMg1OO/mc-sync-forge-1.15.2-2.2.25.jar",
+   "sha1": "efdc05988c1b7da82bf44151091be3af8f7a87c9",
+   "sha512": "5fdea1be3b7e213617fb9e691023ebd06a1b2cb7e4b7c1d84989c6bb577fe15f4f70fab5280b2eb81902d3dd711101f9d7b4dd8a50247b6ee162511073494707",
+   "size": 845840,
+   "version": "2FrMg1OO",
+   "game": [
+    "1.15.2",
+    "1.16",
+    "1.16.1",
+    "1.16.2",
+    "1.16.3",
+    "1.16.4"
+   ]
+  },
+  {
+   "slug": "timo",
+   "kind": "own-build",
+   "file": "timo-8.2+1.16.jar",
+   "url": "https://cdn.modrinth.com/data/Th80Dayj/versions/zoEAHZ4Z/timo-8.2%2B1.16.jar",
+   "sha1": "b5c651fa2a7ea493fafffe623bf5077dbcb22daf",
+   "sha512": "b0ea0e49617d60826bce3f725a07a6f5b85f2cd7c19ef830dff6fbcf465bf69191ca19d0095fbbeb629e5c43360a2d1c5af030d758df25dd7b2afcecaa634014",
+   "size": 936924,
+   "version": "zoEAHZ4Z",
+   "game": [
+    "1.16",
+    "1.16.1",
+    "1.16.2-pre3",
+    "1.16.2-pre2",
+    "1.16.2-pre1",
+    "1.16-rc1",
+    "1.16-pre8",
+    "1.16-pre7",
+    "1.16-pre6",
+    "1.16-pre5",
+    "1.16-pre4",
+    "1.16-pre3",
+    "1.16-pre2",
+    "1.16-pre1",
+    "20w51a",
+    "20w49a",
+    "20w48a",
+    "20w46a",
+    "20w45a",
+    "20w30a",
+    "20w29a",
+    "20w28a",
+    "20w27a",
+    "20w22a",
+    "20w21a",
+    "20w20b",
+    "20w20a",
+    "20w19a",
+    "20w18a",
+    "20w17a",
+    "20w16a",
+    "20w15a",
+    "20w14a",
+    "20w14infinite",
+    "20w13b",
+    "20w13a",
+    "20w12a",
+    "20w11a",
+    "20w10a",
+    "20w09a",
+    "20w08a",
+    "20w07a",
+    "20w06a"
+   ]
+  },
+  {
+   "slug": "craftable-saddles-by-sumbaii999",
+   "kind": "own-build",
+   "file": "craftable-saddles-1.13-1.16.1-v1.1.jar",
+   "url": "https://cdn.modrinth.com/data/BJ5dG0xB/versions/EbFC3fyZ/craftable-saddles-1.13-1.16.1-v1.1.jar",
+   "sha1": "9576b5a14d49d0196e2d00a7ff64429140b1255e",
+   "sha512": "57077da91666df3088b1c8477f53202bacf8987d8ff1f5db2ecdd933ac1c0f9b931cacc1270dc82cd6eb2dd66c85e5c18708885c23e5828db739834476474866",
+   "size": 5234,
+   "version": "EbFC3fyZ",
+   "game": [
+    "1.13",
+    "1.13.1",
+    "1.13.2",
+    "1.14",
+    "1.14.1",
+    "1.14.2",
+    "1.14.3",
+    "1.14.4",
+    "1.15",
+    "1.15.1",
+    "1.15.2",
+    "1.16",
+    "1.16.1"
+   ]
+  },
+  {
+   "slug": "easyflint",
+   "kind": "own-build",
+   "file": "easyflint-1.0.05.jar",
+   "url": "https://cdn.modrinth.com/data/ZULGshGp/versions/bCW64VYa/easyflint-1.0.05.jar",
+   "sha1": "9d0245c3a96664efe0a7d8dcfd023240df6340de",
+   "sha512": "4405f8e1664c6cb202d765aac4cb7588b6e8cebc5ed81107027103dc183d25065115611293b8616c59885d552a484472ab69a57d3280eeb11a0ee4723216d7ce",
+   "size": 37282,
+   "version": "bCW64VYa",
+   "game": [
+    "1.15",
+    "1.15-pre1",
+    "1.15-pre2",
+    "1.15-pre3",
+    "1.15-pre4",
+    "1.15-pre5",
+    "1.15-pre6",
+    "1.15-pre7",
+    "1.15.1",
+    "1.15.1-pre1",
+    "1.15.2",
+    "1.15.2-pre1",
+    "1.15.2-pre2",
+    "1.16",
+    "1.16-pre1",
+    "1.16-pre2",
+    "1.16-pre3",
+    "1.16-pre4",
+    "1.16-pre5",
+    "1.16-pre6",
+    "1.16-pre7",
+    "1.16-pre8",
+    "1.16-rc1",
+    "1.16.1",
+    "1.16.2-pre1",
+    "1.16.2-pre2",
+    "1.16.2-pre3",
+    "20w06a",
+    "20w07a",
+    "20w08a",
+    "20w09a",
+    "20w10a",
+    "20w11a",
+    "20w12a",
+    "20w13a",
+    "20w13b",
+    "20w14a",
+    "20w14infinite",
+    "20w15a",
+    "20w16a",
+    "20w17a",
+    "20w18a",
+    "20w19a",
+    "20w20a",
+    "20w20b",
+    "20w21a",
+    "20w22a",
+    "20w27a",
+    "20w28a",
+    "20w29a",
+    "20w30a"
+   ]
+  },
+  {
+   "slug": "enchantd-golden-apple-recipe",
+   "kind": "own-build",
+   "file": "enchantd-golden-apple-recipe-1.0.jar",
+   "url": "https://cdn.modrinth.com/data/hSOXuUkU/versions/LSyNtTWL/enchantd-golden-apple-recipe-1.0.jar",
+   "sha1": "144ea971186ddef6f2caeab41740991bcb00566e",
+   "sha512": "815f7a277d8337718c048fbab0e553a105e252c0e4a94155bdb4b12195c8b95d5a43f8aba5bb52ab74f15ede70c804013dddfa3f62b636ae8719fc4dbc52e98b",
+   "size": 4523,
+   "version": "LSyNtTWL",
+   "game": [
+    "1.15",
+    "1.15.1",
+    "1.15.2",
+    "1.16",
+    "1.16.1"
+   ]
+  },
+  {
+   "slug": "craftable-horse-armor-by-sumbaii999",
+   "kind": "own-build",
+   "file": "craftable-horse-armor-by-sumbaii999-1.1.jar",
+   "url": "https://cdn.modrinth.com/data/kp46XQIc/versions/YtNCN0eu/craftable-horse-armor-by-sumbaii999-1.1.jar",
+   "sha1": "80d4d625cdd985ac5b1fb6081eb697cd403de0fe",
+   "sha512": "5ea74212ba6807f829baf40b104c8a5c0b5caacad053496dd4858e425b164d70fcfffc8dae1c46eca55615804987436a6b0b6baaeb1775c81629f2c6a34b8615",
+   "size": 7025,
+   "version": "YtNCN0eu",
+   "game": [
+    "1.13",
+    "1.13.1",
+    "1.13.2",
+    "1.14",
+    "1.14.1",
+    "1.14.2",
+    "1.14.3",
+    "1.14.4",
+    "1.15",
+    "1.15.1",
+    "1.15.2",
+    "1.16",
+    "1.16.1"
+   ]
+  },
+  {
+   "slug": "craftable-totem-of-undying-by-sumbaii999",
+   "kind": "own-build",
+   "file": "craftable-totem-of-undying-by-sumbaii999-2.0.jar",
+   "url": "https://cdn.modrinth.com/data/jj9BDMj1/versions/q8wzAeGl/craftable-totem-of-undying-by-sumbaii999-2.0.jar",
+   "sha1": "c08fa220f6f25a167e3ca90ed76e808c51c850e5",
+   "sha512": "110234f6227084cfecd99c87ea5fc62d41b05070a8b82968dcd93d73f94c17f9cfa8bca11f06ef74b499959270c8df70d8f54a073793e5d035717bd89837cd5b",
+   "size": 6305,
+   "version": "q8wzAeGl",
+   "game": [
+    "1.13",
+    "1.13.1",
+    "1.13.2",
+    "1.14",
+    "1.14.1",
+    "1.14.2",
+    "1.14.3",
+    "1.14.4",
+    "1.15",
+    "1.15.1",
+    "1.15.2",
+    "1.16",
+    "1.16.1"
+   ]
+  },
+  {
+   "slug": "simple-glowing",
+   "kind": "own-build",
+   "file": "simple-glowing-1.0.0.jar",
+   "url": "https://cdn.modrinth.com/data/gKSryObm/versions/UBqTjSLw/simple-glowing-1.0.0.jar",
+   "sha1": "48eee0af8ba5f326a44703e6774f48e6c8bbc455",
+   "sha512": "5ec0d89427ee34a4a0483b0c2e14c8bfdf5b5ea352102a44acaa24e320266f9026072ad437701804265a14b74de613f18f2ec7c189e2cda175bd596019a98cc9",
+   "size": 5145,
+   "version": "UBqTjSLw",
+   "game": [
+    "1.15",
+    "1.15.1",
+    "1.15.2",
+    "1.16",
+    "1.16.1"
+   ]
+  },
+  {
+   "slug": "craftable-saddles-backport",
+   "kind": "own-build",
+   "file": "craftable-saddles-backport-1.0.jar",
+   "url": "https://cdn.modrinth.com/data/V9kirr06/versions/ViN2nZK2/craftable-saddles-backport-1.0.jar",
+   "sha1": "e65962310ab55602ccaac3df6c48665f511b76a3",
+   "sha512": "f231e7605a77509e733be9552ad07a936ff95dda555ccad862a501ca54437344c61ce5f833b11708f16a4aa575d0a4f86a1bb5555fe628c51a8e14e97521fe91",
+   "size": 4692,
+   "version": "ViN2nZK2",
+   "game": [
+    "1.15",
+    "1.15.1",
+    "1.15.2",
+    "1.16",
+    "1.16.1"
+   ]
+  },
+  {
+   "slug": "immortal-pulse",
+   "kind": "own-build",
+   "file": "immortal-pulse-1.3.jar",
+   "url": "https://cdn.modrinth.com/data/CizchrRh/versions/gHESIizn/immortal-pulse-1.3.jar",
+   "sha1": "c511852ffb43acc98fdb97226dc9631bdc61f716",
+   "sha512": "1f898cc340b7f3d6e614655e1a3c563ad2179aacbd91256171e142d89d7e1b268f6ee04f1c00423669eaafd080c831dfa353e935633dce6c629c67ccdb6373b3",
+   "size": 5055,
+   "version": "gHESIizn",
+   "game": [
+    "1.15",
+    "1.15.1",
+    "1.15.2",
+    "1.16",
+    "1.16.1"
+   ]
+  },
+  {
+   "slug": "mo-glowstone",
+   "kind": "own-build",
+   "file": "Mo-Glowstone-1.16.1-2.0.5.jar",
+   "url": "https://cdn.modrinth.com/data/11OoLvep/versions/vKNPhl0L/Mo-Glowstone-1.16.1-2.0.5.jar",
+   "sha1": "056b56949acc1c3a9bbf0e405877a69d84e24e81",
+   "sha512": "0831e76bd15571faf8398a22e6bc51ac96bdbd45f4beec04970f2df496df3d7b1b4bd24a95cec541e339e4b8824b6d8c2126e28086054b9367d6c11ed3356052",
+   "size": 140582,
+   "version": "vKNPhl0L",
+   "game": [
+    "1.16",
+    "1.16.1"
+   ]
+  },
+  {
+   "slug": "early-game-shulker",
+   "kind": "own-build",
+   "file": "early-shulker-2.0.jar",
+   "url": "https://cdn.modrinth.com/data/yrTgVV6k/versions/PSKvpOOm/early-shulker-2.0.jar",
+   "sha1": "84005a684d44b9fb6b8598ab320fd2783d17b2d3",
+   "sha512": "8d8f194ddd2ff5895e4b04b0980bb0570a891131713483986b7e76edf1d1b5d3f02e923d2a36fbfe8f63f885b149a905b6c2c7b2c75c38da8cf8840cf150a76c",
+   "size": 4990,
+   "version": "PSKvpOOm",
+   "game": [
+    "1.15",
+    "1.15.1",
+    "1.15.2",
+    "1.16",
+    "1.16.1"
+   ]
+  },
+  {
+   "slug": "trident-recipes",
+   "kind": "own-build",
+   "file": "trident-recipes-1.0.jar",
+   "url": "https://cdn.modrinth.com/data/aho8X5zr/versions/Re4L7TEB/trident-recipes-1.0.jar",
+   "sha1": "2ae8ce51107f744d598ef53acee3aead816a6139",
+   "sha512": "00bae6f5d3d3f748d30c0819f06fb999649c925047c0964dbf921110b2e36d5fee3ba529d115197e6f6f05ee60ff16b42d3bb83d661bd630c94cd794bcc2e79b",
+   "size": 4373,
+   "version": "Re4L7TEB",
+   "game": [
+    "1.15",
+    "1.15.1",
+    "1.15.2",
+    "1.16",
+    "1.16.1"
+   ]
+  },
+  {
+   "slug": "armor_stand_have_hands",
+   "kind": "own-build",
+   "file": "ashh-3.0.2-mc1.16-1.16.1-universal.jar",
+   "url": "https://cdn.modrinth.com/data/5362n333/versions/5VYW6Bdg/ashh-3.0.2-mc1.16-1.16.1-universal.jar",
+   "sha1": "47ac68b2129bb9b473ca706ad056af8504076ef7",
+   "sha512": "37dbe0f89795b5cd13732c51bcc39058faa4da11248baa83714897b84c241c79336f72c4becb5b8b500f412ab6e07588514ee194c1da2c02ef0c9a1bc6ee5ea2",
+   "size": 14179,
+   "version": "5VYW6Bdg",
+   "game": [
+    "1.16",
+    "1.16.1"
+   ]
+  },
+  {
+   "slug": "battle-royale",
+   "kind": "own-build",
+   "file": "battle-royale--5.jar",
+   "url": "https://cdn.modrinth.com/data/RZamkGLw/versions/kWp462hj/battle-royale--5.jar",
+   "sha1": "e807216e8416e9dfdbe289fc2b54e2c7d39d388c",
+   "sha512": "561ac1095f55b52a15674c08a818364cd29f9924238be7454600c512460f3b5329913b12e65f45d9c04914006d705eb7aebf6d13d3367df427e5150990936435",
+   "size": 550303,
+   "version": "kWp462hj",
+   "game": [
+    "1.15",
+    "1.15.1",
+    "1.15.2",
+    "1.16",
+    "1.16.1"
+   ]
+  },
+  {
+   "slug": "multiyggdrasil",
+   "kind": "own-build",
+   "file": "multiyggdrasil-1.16.3-forge-1.2.0.jar",
+   "url": "https://cdn.modrinth.com/data/LstvoJcB/versions/DRDWxd2w/multiyggdrasil-1.16.3-forge-1.2.0.jar",
+   "sha1": "aa40ec801d4f8d7041717560421183d241fcf130",
+   "sha512": "5d9296f081168fe8775a3e5da8b9949caf21fb889e4515ecad9eccf55257c4bf587b065ca5a71e8110297175578d305410ccb3e36b7fc42acc3982327ce003b5",
+   "size": 308287,
+   "version": "DRDWxd2w",
+   "game": [
+    "1.16",
+    "1.16.1",
+    "1.16.2",
+    "1.16.3"
+   ]
+  },
+  {
+   "slug": "reverse-glass-block-panel",
+   "kind": "own-build",
+   "file": "reverse-glass-block-panel-5.jar",
+   "url": "https://cdn.modrinth.com/data/4nSFLvGQ/versions/NnArGIqe/reverse-glass-block-panel-5.jar",
+   "sha1": "fe29456656bf09a99bdfb8d32dc29f15c3e1ea32",
+   "sha512": "8fc2bebe9c3a9d803210c8307dc4f57062f68bf2916fe953bd0f65ac552da6febc241d706b7a5b99d0e2d064a14de6bcb50eb3a64152c458e252998b197aea08",
+   "size": 423494,
+   "version": "NnArGIqe",
+   "game": [
+    "1.15",
+    "1.15.1",
+    "1.15.2",
+    "1.16",
+    "1.16.1"
+   ]
+  },
+  {
+   "slug": "craftable-enchanted-golden-apple-by-sumbaii999",
+   "kind": "own-build",
+   "file": "craftable-enchanted-golden-apple-by-sumbaii999-1.1.jar",
+   "url": "https://cdn.modrinth.com/data/bjf8WKKi/versions/1Z0Fmnda/craftable-enchanted-golden-apple-by-sumbaii999-1.1.jar",
+   "sha1": "ac47158a4b0a05e0bc9860dc207943b78e92e78f",
+   "sha512": "4d9b96604bfdbcc54b9249aa0ba1f3568387e4448e4a233b36db9e04e12716127410dc4908d33aca29c8b0da3501b59d791b0d718bf9ac73a10c5a205764244d",
+   "size": 8165,
+   "version": "1Z0Fmnda",
+   "game": [
+    "1.13",
+    "1.13.1",
+    "1.13.2",
+    "1.14",
+    "1.14.1",
+    "1.14.2",
+    "1.14.3",
+    "1.14.4",
+    "1.15",
+    "1.15.1",
+    "1.15.2",
+    "1.16",
+    "1.16.1"
+   ]
+  },
+  {
+   "slug": "android-audio-shim",
+   "kind": "own-build",
+   "file": "audio-shim.jar",
+   "url": "https://cdn.modrinth.com/data/QJdtFX0C/versions/nmHMf3eC/audio-shim.jar",
+   "sha1": "cf5dfcb60a4d560b898af2281cc9bb90af79f5e2",
+   "sha512": "3ee9165cad6497ab53ae695452585efc05d6848d6994c38be30a05109fc0a4693196f802b44e12f748f1b99b3ec57a9383df3e4729dea88a4f93e24afc2b2ba4",
+   "size": 17440,
+   "version": "nmHMf3eC",
+   "game": [
+    "1.12.2",
+    "1.13",
+    "1.14",
+    "1.15",
+    "1.16",
+    "1.17",
+    "1.18",
+    "1.19",
+    "1.20",
+    "1.21"
+   ]
+  },
+  {
+   "slug": "dalekmod-controlmenu",
+   "kind": "own-build",
+   "file": "DMCM-2.1.jar",
+   "url": "https://cdn.modrinth.com/data/tCloouub/versions/Y4uQQZdR/DMCM-2.1.jar",
+   "sha1": "78f6d091eb1d52b7f16577c70e69fe6e49b181d6",
+   "sha512": "a94b1eadd4704f7a82824e7b96d9b6bca50e784801ed714022611c567d008d26f2d423dcba7c333bb45da5938898e70203982f2ef6cbc46356ca410cc62572ab",
+   "size": 30009,
+   "version": "Y4uQQZdR",
+   "game": [
+    "1.16"
+   ]
+  },
+  {
+   "slug": "cheaper-golden-apple",
+   "kind": "own-build",
+   "file": "cheaper-golden-apple-1.0.jar",
+   "url": "https://cdn.modrinth.com/data/U2YFB4D6/versions/ezFBXxr8/cheaper-golden-apple-1.0.jar",
+   "sha1": "4969e8a366ab49a4581ba3538675e08e1e443d47",
+   "sha512": "859d1947dbd02e91576700313c97f17fb56ac8e0c20eeff44155e009274854f350e35bfa6aeb490186680cc2b7d030173f36ee66a7b2a5ede038f65a072f4c77",
+   "size": 6005,
+   "version": "ezFBXxr8",
+   "game": [
+    "1.13",
+    "1.13.1",
+    "1.13.2",
+    "1.14",
+    "1.14.1",
+    "1.14.2",
+    "1.14.3",
+    "1.14.4",
+    "1.15",
+    "1.15.1",
+    "1.15.2",
+    "1.16",
+    "1.16.1"
+   ]
+  },
+  {
+   "slug": "snowygui",
+   "kind": "own-build",
+   "file": "SnowyGUI-[0.3.4+1.16]-forge.jar",
+   "url": "https://cdn.modrinth.com/data/OuGyGg6A/versions/0.3.4-forge/SnowyGUI-%5B0.3.4%2B1.16%5D-forge.jar",
+   "sha1": "fb9abe27342c6126853302a0d1940a231bbc184e",
+   "sha512": "b2ee7c5215241c48a3c963a2af6b54c3c7a96c0e5626dded73ac313c91e644d08e48f92b7e43e77be675f5dfb7bc08ef1f8c657b1cce8ba7d12ce9b8285c9553",
+   "size": 956548,
+   "version": "uI5vi9yG",
+   "game": [
+    "1.16",
+    "1.18"
+   ]
+  },
+  {
+   "slug": "ordsPcFz",
+   "kind": "dependency",
+   "file": "kotlinforforge-1.17.0-obf.jar",
+   "url": "https://cdn.modrinth.com/data/ordsPcFz/versions/1.17.0/kotlinforforge-1.17.0-obf.jar",
+   "sha1": "b9df7eef9f3c9bf77f19b15879d123de650a85e3",
+   "sha512": "dc6bcb9583d8cafdfd2b6394aadd5d68f96a5e9052822368e734476ea33b99e49ac9789f73a0ffd8053370420669f685dda9f0c1a6752431c1d33f6db9b4463e",
+   "size": 6754655,
+   "version": "ELlLPLYg",
+   "game": [
+    "1.14",
+    "1.14.1",
+    "1.14.2",
+    "1.14.3",
+    "1.14.4",
+    "1.15",
+    "1.15.1",
+    "1.15.2",
+    "1.16",
+    "1.16.1",
+    "1.16.2",
+    "1.16.3",
+    "1.16.4",
+    "1.16.5"
+   ]
+  },
+  {
+   "slug": "glowstone-recipe",
+   "kind": "own-build",
+   "file": "glowstone-recipe-1.0.jar",
+   "url": "https://cdn.modrinth.com/data/xwghl2s6/versions/3lWkKSRG/glowstone-recipe-1.0.jar",
+   "sha1": "688c09cac934861a61bc26035c78665369bf18b8",
+   "sha512": "924017e44274c082956ae5b91267dbaadfe706e1b5f222e64b5aacbf4a8bdf735e169ce4f0c354f726c9551b67b6dfdf8cb092ed1d8678cf8b579068d6b05d66",
+   "size": 4339,
+   "version": "3lWkKSRG",
+   "game": [
+    "1.15",
+    "1.15.1",
+    "1.15.2",
+    "1.16",
+    "1.16.1"
+   ]
+  },
+  {
+   "slug": "craftable-wither-skulls",
+   "kind": "own-build",
+   "file": "wither_skull_crafting-1.0.0-mc1.16-1.16.1.jar",
+   "url": "https://cdn.modrinth.com/data/82EZpC3x/versions/lV7f0vFU/wither_skull_crafting-1.0.0-mc1.16-1.16.1.jar",
+   "sha1": "41c8c94b7241fd19871db2c1365926108c352272",
+   "sha512": "3e9a1d773523daf1554af52f6e46225ba65735425bcb76f44afffea2d0bb01866b0c96aee2a2cba69251b47e22890baac2a9954d6486c114eaa89fc85260a01e",
+   "size": 1506,
+   "version": "lV7f0vFU",
+   "game": [
+    "1.16",
+    "1.16.1"
+   ]
+  },
+  {
+   "slug": "worldsmh-fast-smelt",
+   "kind": "own-build",
+   "file": "worldsmh-fast-smelt-V1.8.jar",
+   "url": "https://cdn.modrinth.com/data/6dNMtkd7/versions/VXzFDSxZ/worldsmh-fast-smelt-V1.8.jar",
+   "sha1": "22f90d390034e0e87c2a0473a7bad73f2d580c69",
+   "sha512": "f9ae9fb80ac058bcc13777b927d22775b5e12f34c3a29c80c44896d44028963d556d40aa969895782f904be9e25f689190b95c2339d606aff58a16c86c533034",
+   "size": 7130,
+   "version": "VXzFDSxZ",
+   "game": [
+    "1.15",
+    "1.15.1",
+    "1.15.2",
+    "1.16",
+    "1.16.1"
+   ]
+  }
+ ]
+}

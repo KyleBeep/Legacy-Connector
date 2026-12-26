@@ -1,0 +1,226 @@
+{
+ "version": "1.4.2",
+ "lineRelease": "1.4.7",
+ "projects": 39,
+ "only": 0,
+ "only121": 0,
+ "sample": [
+  {
+   "slug": "ender-storage",
+   "kind": "own-build",
+   "file": "EnderStorage 1.2.1.5.jar",
+   "url": "https://cdn.modrinth.com/data/BbrHg80P/versions/hFTRFl4H/EnderStorage%201.2.1.5.jar",
+   "sha1": "e0ed4b29fe1f5266c5f12cf14550f1ca99b4a637",
+   "sha512": "8ca9c9464a0b996ece66ecbd3aeb0c17a23173b7460ec8739e02e8308c456456c786f06067d8dbb730897d70019d825d03c860901ce657a70b435b80eb479069",
+   "size": 60744,
+   "version": "hFTRFl4H",
+   "game": [
+    "1.4.2"
+   ]
+  },
+  {
+   "slug": "nei",
+   "kind": "own-build",
+   "file": "NotEnoughItems 1.4.2.1.jar",
+   "url": "https://cdn.modrinth.com/data/TmYVaklx/versions/bp3jU41b/NotEnoughItems%201.4.2.1.jar",
+   "sha1": "fd8b0ffcce4c97df67c8358a26ca80a107944ac5",
+   "sha512": "8632a51c22c0a2c767641d9f7f06c26d3b517b62b53778e04ea0d29e6f74f17a69649f917653f5e8b33bf20fe2c9c4d06af2e506119dcb63af33e77a85a13b18",
+   "size": 320271,
+   "version": "bp3jU41b",
+   "game": [
+    "1.4.2"
+   ]
+  },
+  {
+   "slug": "codechicken-core",
+   "kind": "own-build",
+   "file": "CodeChickenCore 0.6.12.jar",
+   "url": "https://cdn.modrinth.com/data/AtposSQj/versions/1kKOeWIU/CodeChickenCore%200.6.12.jar",
+   "sha1": "939f1e20ec3825782f561fdc3f65664a94169c8b",
+   "sha512": "ec772fc9cb6eed23c2bd2a348a4b839c6d8b62a9a06b6d2b8e4f104a18b669b2f2bede06e663e9404610ca6557b1e5eb1f223ea1820529ebc897b147d3b9e268",
+   "size": 106309,
+   "version": "1kKOeWIU",
+   "game": [
+    "1.4.2"
+   ]
+  },
+  {
+   "slug": "forestry",
+   "kind": "own-build",
+   "file": "forestry-A-1.6.0.0pre6.jar",
+   "url": "https://cdn.modrinth.com/data/MHni9gjy/versions/n89uwp8F/forestry-A-1.6.0.0pre6.jar",
+   "sha1": "eb244d8c4c1405ef82401e73255a702b7aebd18e",
+   "sha512": "5068fb41cd950e5e762a140288e9ea22ee989efc912130808d78d6302ec0da9c77190bd90adcfb03c697fa24c5ed1a9bf5a3b298a0ca8e6604cae44a41e03628",
+   "size": 1865624,
+   "version": "n89uwp8F",
+   "game": [
+    "1.4.2"
+   ]
+  },
+  {
+   "slug": "block-helper",
+   "kind": "own-build",
+   "file": "BlockHelper-1.4.2-2.0.0-pre15.jar",
+   "url": "https://cdn.modrinth.com/data/CiDIVfkf/versions/JdUmWHwf/BlockHelper-1.4.2-2.0.0-pre15.jar",
+   "sha1": "a6382c7f62f2ccbe4b5bc7b07da40390e99da4f8",
+   "sha512": "abac563c5c80a50a832cc89934d4f87e2de5397fd19346f61b974facbb19fe3691506103ec55849f1c2c3fbbe8541c0f3b49fea38cd479673a1ec05bb1471c82",
+   "size": 358294,
+   "version": "JdUmWHwf",
+   "game": [
+    "1.4.2",
+    "1.4.1"
+   ]
+  },
+  {
+   "slug": "immibis-core",
+   "kind": "own-build",
+   "file": "immibis-core_50.2.4_for_1.4.2-joined.jar",
+   "url": "https://cdn.modrinth.com/data/iwfxqPXL/versions/WU3T8qq3/immibis-core_50.2.4_for_1.4.2-joined.jar",
+   "sha1": "899d29a1a747db4a77bd2981e4aa821c868327a5",
+   "sha512": "8a4b88029e0efee4251e2c3ffcbb01cda16f94310a13517a32f7f48d6bff9b4aacaf2f1f3d1e89eb9471c6e9a97e67e0d23527a0e061ad938f89c022029e10fa",
+   "size": 182454,
+   "version": "WU3T8qq3",
+   "game": [
+    "1.4.2"
+   ]
+  },
+  {
+   "slug": "mystcraft",
+   "kind": "own-build",
+   "file": "mystcraft-uni-1.4.2-0.9.4.00.jar",
+   "url": "https://cdn.modrinth.com/data/eXgdv1oC/versions/dn75NhNJ/mystcraft-uni-1.4.2-0.9.4.00.jar",
+   "sha1": "a3e6e9220b136be1983813774a741f316d014210",
+   "sha512": "2168f221f67d20d0b28bf915d8f4fa775e95ce1be9081a0ff277629c81c4c1875392c1a94ec63e744611fae8d9b1d9db4fe917a2b23165e7fbe4f406674abbb5",
+   "size": 1320193,
+   "version": "dn75NhNJ",
+   "game": [
+    "1.4.2"
+   ]
+  },
+  {
+   "slug": "font-fixer",
+   "kind": "own-build",
+   "file": "FontFixer-1.4.2-2.zip",
+   "url": "https://cdn.modrinth.com/data/uXRLUJiN/versions/wwR5fVdk/FontFixer-1.4.2-2.zip",
+   "sha1": "d67d300c81b9703d57fde9d48e3db07d28ca52f1",
+   "sha512": "d5bea209305ab9009f25b2d4431ecbfb0aa2e5dbd6e86bd7f331d83fe339fd92cb03a36d8d06b079bff4f5860f44963a2849affd4270c8524e6512a4f483a394",
+   "size": 9266,
+   "version": "wwR5fVdk",
+   "game": [
+    "1.4.1",
+    "1.4.2"
+   ]
+  },
+  {
+   "slug": "anti-chest-esp-donut-smp",
+   "kind": "own-build",
+   "file": "DonutAntiESP-Forge-1.4.2.jar",
+   "url": "https://cdn.modrinth.com/data/HkLGQxsU/versions/SgJqYKfZ/DonutAntiESP-Forge-1.4.2.jar",
+   "sha1": "b3e0d2ca29209f0a830b8ade224b84b7560893fb",
+   "sha512": "86d1a463c025366d7f74df295dbe71d426eee2e6be5c9e9d6621ff2e826622870bc7340c2dbd5082fa7ef58edb753cfdca38c1fae1b315eb1d8b9843684defa1",
+   "size": 142789,
+   "version": "SgJqYKfZ",
+   "game": [
+    "1.4.2"
+   ]
+  },
+  {
+   "slug": "tubestuff",
+   "kind": "own-build",
+   "file": "tubestuff_50.1.4_for_1.4.2-joined.jar",
+   "url": "https://cdn.modrinth.com/data/LUTnCekN/versions/tShrxdOU/tubestuff_50.1.4_for_1.4.2-joined.jar",
+   "sha1": "914e58431ace2544a005dc176b3b5f6f58957319",
+   "sha512": "3f8a204904988456ac1da8deae02dcdb851fca91058b4167c18876b9eaf301b7968a894b0dccdf7283f0e05d362c168760add7a1419a0827a90c8dc00a96f827",
+   "size": 218762,
+   "version": "tShrxdOU",
+   "game": [
+    "1.4.2"
+   ]
+  },
+  {
+   "slug": "dimensional-anchors",
+   "kind": "own-build",
+   "file": "zdimensional-anchor_50.2.1_for_1.4.2-joined.jar",
+   "url": "https://cdn.modrinth.com/data/7KBwhwjK/versions/O5EhraL0/zdimensional-anchor_50.2.1_for_1.4.2-joined.jar",
+   "sha1": "4440f08cf4e17df13e28fdaa561dfa6483c2deb2",
+   "sha512": "0dead8986019f0acd619ea887c30e5beef1bb9b0d61731215d67766193d68d99025479e6557a19cd63049192226bd9d3071611663b96d824a9bd01a3be6bfc78",
+   "size": 94043,
+   "version": "O5EhraL0",
+   "game": [
+    "1.4.2"
+   ]
+  },
+  {
+   "slug": "immibis-peripherals",
+   "kind": "own-build",
+   "file": "immibis-peripherals_50.2.0_for_1.4.2-joined.jar",
+   "url": "https://cdn.modrinth.com/data/SStzOzCK/versions/fW140M8q/immibis-peripherals_50.2.0_for_1.4.2-joined.jar",
+   "sha1": "44b93480cb3e183b7fd07a6f90b28efdfa16ca82",
+   "sha512": "8506cedd2ab676499d1f8b67f7b2d39e81587f91ad0f34a52f697244cafd332241f2963fb6ff448befac02b10158f9dad9602f3c8449c9e30a658ac7e538a8f3",
+   "size": 178878,
+   "version": "fW140M8q",
+   "game": [
+    "1.4.2"
+   ]
+  },
+  {
+   "slug": "advanced-repulsion-systems",
+   "kind": "own-build",
+   "file": "adv-repulsion-systems_50.2.5_for_1.4.2-joined.jar",
+   "url": "https://cdn.modrinth.com/data/DGNuTCAG/versions/IFlMB7AX/adv-repulsion-systems_50.2.5_for_1.4.2-joined.jar",
+   "sha1": "6f09675b2d9c4a9dd37bfcc045a62f65286b30ce",
+   "sha512": "44c91eec6373a42ed1d98ec637a8b1d18184ac5eb85a017dba440ba8c92cfe2a6809e7508781551f10db97bfcb1efd235903857b912d380be0626be89aada5a3",
+   "size": 499786,
+   "version": "IFlMB7AX",
+   "game": [
+    "1.4.2"
+   ]
+  },
+  {
+   "slug": "xcraft_real",
+   "kind": "own-build",
+   "file": "xcraft-2.2.0-forge+1.4.2.jar",
+   "url": "https://cdn.modrinth.com/data/v8gHddm5/versions/x2ZRtCLS/xcraft-2.2.0-forge%2B1.4.2.jar",
+   "sha1": "52895b88b243bd5296ca8a7666766a8835903772",
+   "sha512": "305bb9b7a4f29051a160dc809373b8767cd2aa0b4a3fee0a2ba21cd9e587c5b4213bf1a502266cc68ba39e63e4c90e8cf34fc08ab51cb443b38d04d95915e40b",
+   "size": 33537,
+   "version": "x2ZRtCLS",
+   "game": [
+    "1.4.2"
+   ]
+  },
+  {
+   "slug": "miscperipherals",
+   "kind": "own-build",
+   "file": "miscperipherals-1.3b1.zip",
+   "url": "https://cdn.modrinth.com/data/RBasEVxx/versions/R4GHXAlJ/miscperipherals-1.3b1.zip",
+   "sha1": "dfca1309c35efb219e29f1228a6a0bd27b31b2eb",
+   "sha512": "043cc7c6d535e0b114dfd7d5f82091571f4eaadabb707fbc39969e3eccb1f004da3603a3feb46c8a5844cc08469b3536d0f578eeba5205ee31da960ac4c035d3",
+   "size": 80055,
+   "version": "R4GHXAlJ",
+   "game": [
+    "1.4.2"
+   ]
+  },
+  {
+   "slug": "class-loader-fixer",
+   "kind": "own-build",
+   "file": "ClassLoaderFixer-2.zip",
+   "url": "https://cdn.modrinth.com/data/ogIYwD2F/versions/tyZsvRDv/ClassLoaderFixer-2.zip",
+   "sha1": "419ebae747196f826b5cd0c47a1931d19b0d60b5",
+   "sha512": "06bc79073eef835fbb7e3e56834e6af97b3f8fdfab20c59edff59158e565df6ed7d61c2429efb2bb830bd1dfcc96fdbe12ccb629171acefa643fdcea6f6a0f5d",
+   "size": 6157,
+   "version": "tyZsvRDv",
+   "game": [
+    "1.3.1",
+    "1.3.2",
+    "1.4",
+    "1.4.1",
+    "1.4.2",
+    "1.4.3",
+    "1.4.4",
+    "1.4.5"
+   ]
+  }
+ ]
+}
