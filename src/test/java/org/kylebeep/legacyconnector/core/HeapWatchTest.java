@@ -92,4 +92,14 @@ class HeapWatchTest {
         var settled = new HeapWatch();
         for (int s = 0; s <= 600; s++) assertNull(settled.add(new HeapWatch.Reading(s * 1000L, 9000, s % 50 == 0 ? 5100 : 8900, s % 50 == 0 ? 8636 : 5032, 0, 0)));
     }
+
+    /** The heap pools of Java 21 and 25, as each collector names them: exactly one of them holds the old data. */
+    @Test
+    void everyCollectorHasOnePoolThatKeepsData() {
+        for (String[] pools : new String[][] {{"ZHeap"}, {"ZGC Old Generation", "ZGC Young Generation"}, {"Shenandoah"}, {"Shenandoah Old Gen", "Shenandoah Young Gen"},
+                {"G1 Old Gen", "G1 Eden Space", "G1 Survivor Space"}, {"PS Old Gen", "PS Eden Space", "PS Survivor Space"}, {"Tenured Gen", "Eden Space", "Survivor Space"}}) {
+            assertTrue(HeapWatch.keepsData(pools[0]), pools[0]);
+            for (int i = 1; i < pools.length; i++) assertFalse(HeapWatch.keepsData(pools[i]), pools[i]);
+        }
+    }
 }

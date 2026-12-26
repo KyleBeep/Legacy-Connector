@@ -51,11 +51,16 @@ public final class HeapWatch {
             fullMs += Math.max(0, b.getCollectionTime());
         }
         for (var pool : ManagementFactory.getMemoryPoolMXBeans()) {
-            if (pool.getType() != MemoryType.HEAP || !(pool.getName().contains("Old") || pool.getName().contains("Tenured"))) continue;
+            if (pool.getType() != MemoryType.HEAP || !keepsData(pool.getName())) continue;
             var after = pool.getCollectionUsage();
             if (after != null && after.getUsed() > 0) live = after.getUsed() >> 20;
         }
         return new Reading(System.nanoTime() / 1_000_000, rt.maxMemory() >> 20, (rt.totalMemory() - rt.freeMemory()) >> 20, live, full, fullMs);
+    }
+
+    /** Whether a heap pool holds what outlived collections: the old one, or the only one of a collector without ages ("ZHeap", "Shenandoah"). */
+    static boolean keepsData(String pool) {
+        return !pool.contains("Eden") && !pool.contains("Survivor") && !pool.contains("Young");
     }
 
     /** Looks at the game's memory (every second or so). The line for the log when it became too little, else null. */
@@ -80,7 +85,7 @@ public final class HeapWatch {
     public static int livePercent() {
         long live = 0;
         for (var pool : ManagementFactory.getMemoryPoolMXBeans()) {
-            if (pool.getType() != MemoryType.HEAP || pool.getName().matches(".*(Eden|Survivor|Young).*")) continue;
+            if (pool.getType() != MemoryType.HEAP || !keepsData(pool.getName())) continue;
             var after = pool.getCollectionUsage();
             var now = pool.getUsage();
             if (now != null) live += live(after == null ? 0 : after.getUsed(), now.getUsed());
