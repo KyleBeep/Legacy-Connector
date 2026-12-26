@@ -314,7 +314,37 @@ public class Loader {
     }
 
     public ModContainer activeModContainer() {
-        return LegacyModContainer1122.active();
+        ModContainer active = LegacyModContainer1122.active();
+        return active != null ? active : mcc$ownerOfTheCallingCode();
+    }
+
+    private static volatile Map<String, ModContainer> mcc$packageOwners;
+    private static volatile Object mcc$packageOwnersFor;
+
+    /**
+     * No mod is being called by FML: 1.12.2 answered the mod whose package the nearest frame of the calling code is in
+     * (LoadController.findActiveContainerFromStack), so a mod's resource reload listener or tick handler still reads its own container
+     * (Ancient Warfare 2's sound loader takes its source file from it). Null when no mod's code is on the stack.
+     */
+    private static ModContainer mcc$ownerOfTheCallingCode() {
+        if (mcc$state.ordinal() < LoaderState.PREINITIALIZATION.ordinal()) return null;
+        LegacyMods.ListState list = LegacyMods.listState();
+        Map<String, ModContainer> owners = mcc$packageOwners;
+        if (owners == null || !list.equals(mcc$packageOwnersFor)) {
+            owners = new java.util.HashMap<>();
+            for (LegacyModRecord r : LegacyMods.ordered()) {
+                if (!(r.platformData instanceof LegacyModContainer1122 c)) continue;
+                for (String p : c.getOwnedPackages()) owners.putIfAbsent(p, c);
+            }
+            mcc$packageOwners = owners;
+            mcc$packageOwnersFor = list;
+        }
+        var found = owners;
+        return StackWalker.getInstance().walk(frames -> frames.map(frame -> {
+            String name = frame.getClassName();
+            int dot = name.lastIndexOf('.');
+            return dot < 0 ? null : found.get(name.substring(0, dot));
+        }).filter(java.util.Objects::nonNull).findFirst().orElse(null));
     }
 
     /** Makes a container the one registrations are attributed to (null clears it); only the layer's own containers can be active. */
