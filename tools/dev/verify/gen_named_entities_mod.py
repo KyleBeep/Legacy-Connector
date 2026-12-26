@@ -9,13 +9,18 @@ The class files are compiled against stand-ins of the game's and Forge's classes
 
     py -3 tools/dev/verify/gen_named_entities_mod.py <out dir>      (writes <out dir>/lctestnamed-1.0.jar; needs JDK 21's javac, JAVA_HOME or PATH)
 """
+import importlib.util
 import os
 import subprocess
 import sys
 import tempfile
 import zipfile
 
-from gen_throw_mod import javac, png, stub
+# generators are run with python -I, which leaves this folder out of the import path: the one neighbour this needs is named
+_spec = importlib.util.spec_from_file_location("gen_throw_mod", os.path.join(os.path.dirname(os.path.abspath(__file__)), "gen_throw_mod.py"))
+_throw = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(_throw)
+javac, png, stub = _throw.javac, _throw.png, _throw.stub
 
 N = "net.minecraft."
 WORLD, ENTITY, PLAYER, STACK, HAND = N + "world.World", N + "entity.Entity", N + "entity.player.EntityPlayer", N + "item.ItemStack", N + "util.EnumHand"
