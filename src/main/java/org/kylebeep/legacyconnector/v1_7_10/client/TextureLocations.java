@@ -22,6 +22,7 @@ public final class TextureLocations {
             Map.entry("textures/gui/container/enchanting_table.png", LegacyGuiTextures.ENCHANTING),
             Map.entry("textures/gui/container/horse.png", LegacyGuiTextures.HORSE),
             Map.entry("textures/gui/container/beacon.png", LegacyGuiTextures.BEACON),
+            Map.entry("textures/gui/container/villager.png", LegacyGuiTextures.TRADING),
             Map.entry("textures/gui/container/generic_54.png", "textures/gui/container/generic_54.png"),
             // the chests in the layout of the old chest model (1.15 turned it over), composed by LegacyChestSheets
             Map.entry("textures/entity/chest/normal.png", "textures/entity/legacy_chest/normal.png"),
@@ -64,9 +65,11 @@ public final class TextureLocations {
      */
     public static ResourceLocation modern(legacyconnector.v1_7_10.net.minecraft.util.ResourceLocation legacy) {
         ResourceLocation cached = legacy.mcc$texture;
-        if (cached != null) return cached;
+        int generation = ClasspathTextures.generation();
+        if (cached != null && legacy.mcc$textureGeneration == generation) return cached;
         ResourceLocation modern = modern(legacy.getResourceDomain(), legacy.getResourcePath());
         if (CACHE && legacy.getClass() == legacyconnector.v1_7_10.net.minecraft.util.ResourceLocation.class && !modern.getNamespace().equals("minecraft")) {
+            legacy.mcc$textureGeneration = generation;
             legacy.mcc$texture = modern;
         }
         return modern;

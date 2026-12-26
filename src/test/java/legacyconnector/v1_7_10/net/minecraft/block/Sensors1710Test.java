@@ -26,7 +26,7 @@ class Sensors1710Test {
     @Test
     void aSensorsMetadataIsItsSignal() throws Exception {
         var world = world();
-        var sensor = new Sensors1710.Daylight();
+        var sensor = new Sensors1710.Inverted();
         world.setBlock(0, 64, 0, sensor, 11, 3);
         assertTrue(sensor.canProvidePower());
         assertEquals(11, sensor.isProvidingWeakPower(world, 0, 64, 0, 1));
@@ -46,7 +46,7 @@ class Sensors1710Test {
     @Test
     void itsTileEntityHasTheSignalWorkedOut() throws Exception {
         var world = world();
-        var sensor = new Sensors1710.Daylight();
+        var sensor = new Sensors1710.Inverted();
         var tile = assertInstanceOf(TileEntityDaylightDetector.class, sensor.createNewTileEntity(world, 0));
         world.setBlock(0, 64, 0, sensor, 0, 3);
         world.setTileEntity(0, 64, 0, tile);

@@ -21,7 +21,9 @@
     "LegacyShield1165Mixin",
     "MappedRegistryOverrideMixin",
     "MultiNeighbourUpdateEdgeMixin",
+    "MultiNoiseBiomeSourceLegacyBiomeMixin",
     "OutputSignalEdgeMixin",
+    "OverworldSurface1165Mixin",
     "ShapeUpdateEdgeMixin",
     "SimpleNeighbourUpdateEdgeMixin",
     "PlacedStackNewItemMixin",
@@ -32,11 +34,14 @@
     "StructureStartEmulationMixin",
     "StructureStartMonument1171Mixin",
     "WorldGenRegionEmulationMixin",
-    "ZombieSummonAid1201Mixin"
+    "ZombieSummonAid1201Mixin",
+    "ZombieSummonAidLegacyMixin",
+    "FabricGameTestGeneratorMixin"
   ],
   "client": [
     "FallingDustColor1122Mixin",
     "FramedLegacyMapMixin",
+    "GlintOfItemsInOrderMixin",
     "HeldLegacyMapMixin",
     "DimensionEffects1165Mixin",
     "RenderLayer1165FallingMixin",

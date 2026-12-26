@@ -444,7 +444,7 @@ public final class MiscCompat {
      * string: 1"). They passed over what a style could not use, where the codec refuses the whole component: a colour nobody knows ("none"), a click or
      * hover event without a known action or without its value. The rest is left as it is, a hover event's item and entity too.
      */
-    static JsonElement legacyText(JsonElement j) {
+    public static JsonElement legacyText(JsonElement j) {
         if (j.isJsonPrimitive() && !j.getAsJsonPrimitive().isString()) return new com.google.gson.JsonPrimitive(j.getAsString());
         if (j.isJsonArray()) {
             com.google.gson.JsonArray out = new com.google.gson.JsonArray();
@@ -877,14 +877,18 @@ public final class MiscCompat {
         return asked != null ? asked : superMobType(entity);
     }
 
-    /** {@code super.getMobType()} in a mod override: the tags only (the override itself must not run again). */
+    /**
+     * {@code super.getMobType()} in a mod override, and what a mob without one answers (the override itself must not run again): the tags, which hold the
+     * game's mobs, then for a legacy mod's mob the game's class it extends, whose {@code getMobType()} it inherited.
+     */
     public static LegacyMobType superMobType(LivingEntity entity) {
         net.minecraft.world.entity.EntityType<?> type = entity.getType();
         if (type.is(net.minecraft.tags.EntityTypeTags.UNDEAD)) return LegacyMobType.UNDEAD;
         if (type.is(net.minecraft.tags.EntityTypeTags.ARTHROPOD)) return LegacyMobType.ARTHROPOD;
         if (type.is(net.minecraft.tags.EntityTypeTags.ILLAGER)) return LegacyMobType.ILLAGER;
         if (type.is(net.minecraft.tags.EntityTypeTags.AQUATIC)) return LegacyMobType.WATER;
-        return LegacyMobType.UNDEFINED;
+        return DamageRules1201.inPlace(org.kylebeep.legacyconnector.util.LegacyCallers.writtenFor(entity.getClass())) ? MobTypes1201.inherited(entity)
+                : LegacyMobType.UNDEFINED;
     }
 
     /** {@code MinecraftServer.getLootData()}. */
@@ -934,9 +938,11 @@ public final class MiscCompat {
         synchronized (LATE_REGISTRATION) {
             if (legacyconnector.v1_20_1.ForgeApi1201.copyDuplicate(registry, id)) return value;
             // up to 1.20.4 a second registration of an id was logged ("Adding duplicate key") and loading went on; 1.21.1 throws. The first entry stays
-            // registered, the caller gets its own value back
+            // registered, the caller gets its own value back. A block or item built for the refused entry is left out at the freeze, as 1.20.1 allowed (a mod
+            // with its own minecraft:crafter)
             if (registry != null && id != null && registry.containsKey(id)) {
                 logDuplicate(registry, id);
+                org.kylebeep.legacyconnector.core.ReplacedRegistrations.note(value, registry.get(id));
                 return value;
             }
             if (registry instanceof net.minecraft.core.MappedRegistry<V> mapped && mapped.frozen) {
@@ -1769,16 +1775,6 @@ public final class MiscCompat {
     /** {@code Entity.canChangeDimensions()}: 1.21.1 asks for the two levels; the entity's own is the answer without a destination. */
     public static boolean canChangeDimensions(Entity entity) {
         return entity.canChangeDimensions(entity.level(), entity.level());
-    }
-
-    /** {@code Entity.getMyRidingOffset()}: a mod entity's override (it feeds the vehicle attachment point), else none (the attachment points replaced it). */
-    public static double myRidingOffset(Entity entity) {
-        return entity instanceof LegacyMyRidingOffsetSource source ? source.getMyRidingOffset() : 0.0D;
-    }
-
-    /** {@code super.getMyRidingOffset()} in a mod override. */
-    public static double superMyRidingOffset(Entity entity) {
-        return 0.0D;
     }
 
     /** {@code EnchantmentHelper.enchantItem(random, stack, level, allowTreasure)}: the enchantments come from the server's registry now. */

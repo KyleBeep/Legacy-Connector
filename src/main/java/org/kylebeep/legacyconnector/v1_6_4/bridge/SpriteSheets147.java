@@ -36,7 +36,7 @@ public final class SpriteSheets147 {
     private static final Map<String, IIcon> ICONS = new ConcurrentHashMap<>();
     /** {@code sheet#index} of a ModLoader override (virtual index) to its sprite id. */
     private static final Map<String, String> OVERRIDES = new ConcurrentHashMap<>();
-    private static final Map<String, Integer> NEXT_VIRTUAL = new HashMap<>();
+    private static final Map<String, Integer> NEXT_VIRTUAL = new ConcurrentHashMap<>();
     private static volatile String[] terrain;
     private static volatile String[] items;
 
@@ -61,9 +61,10 @@ public final class SpriteSheets147 {
         String key = normalize(sheet) + "#" + index + (block ? "b" : "i");
         IIcon icon = ICONS.get(key);
         if (icon == null) {
+            SheetWrites147.seen(sheet);
             String id = spriteId(sheet, index, block);
             icon = block && index >= 0 && index < 256 && normalize(sheet).equals(TERRAIN) ? new TerrainTile(id, index) : TextureAtlasSprite.makeAtlasSprite(id);
-            REVERSE.putIfAbsent(id, index);
+            REVERSE.putIfAbsent(id, index > 255 ? drawnTile(sheet, index) : index);
             ICONS.put(key, icon);
         }
         return icon;
@@ -80,6 +81,30 @@ public final class SpriteSheets147 {
             super(id);
             this.index = index;
         }
+    }
+
+    /**
+     * The tile a renderer names by number ({@code renderBlocks.overrideBlockTexture = 35}). 1.4.7 and older only kept the number and sampled it in the image that was
+     * bound when a face was drawn, the sheet of the block being drawn, so {@code RenderBlocks} looks the sheet up per face; the vanilla tile is the last resort.
+     */
+    public static final class OverrideTile extends TextureAtlasSprite {
+        public final int index;
+
+        public OverrideTile(int index) {
+            super(spriteId(TERRAIN, index, true));
+            this.index = index;
+        }
+    }
+
+    /**
+     * The tile that is drawn for an index: 1.4.7 and older took {@code index & 15} and {@code index & 240}, so an index past the sheet starts over at its first tile (a
+     * block that counts tiles by metadata does that for values it never uses). The indices ModLoader handed out here lie past 255 and stay (see {@link #uniqueIndex}).
+     */
+    public static int drawnTile(String sheet, int index) {
+        if (index >= 0 && index < 256) return index;
+        String norm = normalize(sheet);
+        if (index > 255 && (index < NEXT_VIRTUAL.getOrDefault(norm, 256) || OVERRIDES.containsKey(norm + "#" + index))) return index;
+        return index & 255;
     }
 
     /** Sprite id to sheet index of every tile handed out by {@link #icon}: mods that kept 1.4.7's index API ask for the index behind an icon. */
@@ -144,6 +169,7 @@ public final class SpriteSheets147 {
     /** The modern sprite id of a tile (not registered; the pack generator and the atlas know it from the resource pack). */
     public static String spriteId(String sheet, int index, boolean block) {
         String norm = normalize(sheet);
+        if (index > 255) index = drawnTile(norm, index);
         String override = OVERRIDES.get(norm + "#" + index);
         if (override != null) return override;
         if (norm.equals(TERRAIN) || norm.equals(ITEMS)) {
@@ -180,11 +206,18 @@ public final class SpriteSheets147 {
         return next;
     }
 
-    /** {@code ModLoader.addOverride(sheet, file)}: a new tile of the sheet, drawn from the (16x16) image {@code file} of the mod. */
+    private static final Map<String, Integer> OVERRIDE_INDEX = new ConcurrentHashMap<>();
+
+    /**
+     * {@code ModLoader.addOverride(sheet, file)}: a tile of the sheet, drawn from the (16x16) image {@code file} of the mod. The same file keeps the tile it
+     * has: a mod may ask in its block's texture method, for every face that is drawn (ModLoader ran out of tiles then).
+     */
     public static int override(String sheet, String file) {
-        int index = uniqueIndex(sheet);
-        override(sheet, file, index);
-        return index;
+        return OVERRIDE_INDEX.computeIfAbsent(normalize(sheet) + "#" + normalize(file), k -> {
+            int index = uniqueIndex(sheet);
+            override(sheet, file, index);
+            return index;
+        });
     }
 
     public static void override(String sheet, String file, int index) {

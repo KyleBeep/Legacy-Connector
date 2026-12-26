@@ -179,6 +179,8 @@ public final class LegacyConnector {
     static {
         LOOT_FUNCTIONS.register("copy_nbt", () -> org.kylebeep.legacyconnector.v1_20_1.migrate.OldTagLoot1201.Types.COPY);
         LOOT_FUNCTIONS.register("set_nbt", () -> org.kylebeep.legacyconnector.v1_20_1.migrate.OldTagLoot1201.Types.SET);
+        // the explorer maps of 1.13 to 1.17 loot, whose destination is a structure's name
+        LOOT_FUNCTIONS.register("exploration_map_1171", () -> org.kylebeep.legacyconnector.v1_17_1.migrate.ExplorationMap1171.Types.MAP);
     }
 
     static {
@@ -239,6 +241,8 @@ public final class LegacyConnector {
                 // 1.16/1.17 ParticleTypes.BARRIER (1.18 draws barriers as a block marker): a synced particle type, so keyed by the switch too
                 org.kylebeep.legacyconnector.v1_17_1.world.BarrierParticle1171.register(modBus);
                 if (FMLEnvironment.dist.isClient()) org.kylebeep.legacyconnector.v1_17_1.client.BarrierParticle1171Client.register(modBus);
+                // forge:step_height_addition of 1.18.2 to 1.20.1, a synced attribute
+                org.kylebeep.legacyconnector.v1_20_1.migrate.StepHeightAddition1201.register(modBus);
                 // ParticleTypes.ENTITY_EFFECT of 1.20.1 and older: the speeds are the colour (1.21.1's takes a colour option)
                 org.kylebeep.legacyconnector.v1_20_1.migrate.EffectParticles1201.register(modBus);
                 if (FMLEnvironment.dist.isClient()) org.kylebeep.legacyconnector.v1_20_1.client.EffectParticles1201Client.register(modBus);
@@ -249,6 +253,8 @@ public final class LegacyConnector {
         org.kylebeep.legacyconnector.core.SelfTestStalls.register();
         LegacyMods.registerPlatform(new Platform1710());
         LegacyMods.registerPlatform(new org.kylebeep.legacyconnector.v1_12_2.Platform1122());
+        org.kylebeep.legacyconnector.core.WorldNotes.lane("1.7.10", new org.kylebeep.legacyconnector.v1_7_10.bridge.WorldNotes1710());
+        org.kylebeep.legacyconnector.core.WorldNotes.lane("1.12.2", new org.kylebeep.legacyconnector.v1_12_2.bridge.WorldNotes1122());
         LegacyMods.registerPlatform(new org.kylebeep.legacyconnector.vb1_7_3.PlatformB173());
         org.kylebeep.legacyconnector.vb1_7_3.GameHookNetworkB173.install();
         org.kylebeep.legacyconnector.v1_12_2.bridge.ChunkCapabilities1122.register(modBus);
@@ -261,6 +267,7 @@ public final class LegacyConnector {
         org.kylebeep.legacyconnector.vb1_7_3.SpawnOverrideModifierB173.REGISTER.register(modBus);
         org.kylebeep.legacyconnector.core.worldgen.LegacyClimateModifier.REGISTER.register(modBus);
         org.kylebeep.legacyconnector.vb1_7_3.BetaMetadataIngredient.REGISTER.register(modBus);
+        org.kylebeep.legacyconnector.vb1_7_3.CustomRecipeB173.REGISTER.register(modBus);
         org.kylebeep.legacyconnector.v1_20_1.migrate.PredicateIngredient1201.REGISTER.register(modBus);
         org.kylebeep.legacyconnector.core.recipe.OversizedCraftingRecipe.REGISTER.register(modBus);
         org.kylebeep.legacyconnector.core.recipe.StrictShapedRecipe.REGISTER.register(modBus);
@@ -309,10 +316,12 @@ public final class LegacyConnector {
         modBus.addListener(org.kylebeep.legacyconnector.core.worldgen.BiomePlacement::onCommonSetup);
         modBus.addListener(org.kylebeep.legacyconnector.v1_19_2.migrate.DataRegistries1192::onNewRegistry);
         modBus.addListener(org.kylebeep.legacyconnector.v1_7_10.entity.LegacyHosts::onAttributeCreation);
-        modBus.addListener(org.kylebeep.legacyconnector.v1_7_10.bridge.ItemBridge::onModifyDefaultComponents);
-        modBus.addListener(org.kylebeep.legacyconnector.v1_12_2.bridge.ItemBridge1122::onModifyDefaultComponents);
+        // before other listeners (pack scripts setting stack sizes): these two bring the defaults up to what the legacy items say
+        modBus.addListener(net.neoforged.bus.api.EventPriority.HIGH, org.kylebeep.legacyconnector.v1_7_10.bridge.ItemBridge::onModifyDefaultComponents);
+        modBus.addListener(net.neoforged.bus.api.EventPriority.HIGH, org.kylebeep.legacyconnector.v1_12_2.bridge.ItemBridge1122::onModifyDefaultComponents);
         modBus.addListener(org.kylebeep.legacyconnector.v1_12_2.entity.Hosts1122::onAttributeCreation);
         modBus.addListener(org.kylebeep.legacyconnector.v1_15_2.migrate.Attributes1152::onAttributeCreation);
+        modBus.addListener(net.neoforged.bus.api.EventPriority.LOWEST, org.kylebeep.legacyconnector.v1_15_2.migrate.OwnAttributes1152::onRegister);
         modBus.addListener(org.kylebeep.legacyconnector.v1_7_10.entity.LegacyHosts::onSpawnPlacements);
         modBus.addListener(org.kylebeep.legacyconnector.v1_12_2.entity.Hosts1122::onSpawnPlacements);
         MENUS.register(modBus);
@@ -385,6 +394,7 @@ public final class LegacyConnector {
         GeneratedPack.addContributor(new org.kylebeep.legacyconnector.v1_12_2.Data1122());
         GeneratedPack.addContributor(new org.kylebeep.legacyconnector.v1_12_2.Assets1122());
         GeneratedPack.addContributor(new Assets1710());
+        org.kylebeep.legacyconnector.v1_6_4.bridge.EntitySheets147.install();
         GeneratedPack.addContributor(new org.kylebeep.legacyconnector.vb1_7_3.AssetsB173());
         GeneratedPack.addContributor(new org.kylebeep.legacyconnector.vb1_7_3.MobTexturesB173());
         GeneratedPack.addContributor((type,out)->{if(type==net.minecraft.server.packs.PackType.SERVER_DATA){org.kylebeep.legacyconnector.vb1_7_3.SpawnRulesB173.contribute(out);org.kylebeep.legacyconnector.vb1_7_3.AdvancementsB173.contribute(out);org.kylebeep.legacyconnector.vb1_7_3.RecordsB173.contribute(out);org.kylebeep.legacyconnector.vb1_7_3.DimensionsB173.contribute(out);}});
@@ -406,6 +416,7 @@ public final class LegacyConnector {
             // recipes 1.12.2 mods took out of the registry, or put in the place of the game's
             org.kylebeep.legacyconnector.v1_12_2.bridge.GameRecipes1122.generate(out);
             org.kylebeep.legacyconnector.v1_7_10.bridge.VanillaRecipes1710.generateRemovals(out);
+            org.kylebeep.legacyconnector.vb1_7_3.RecipesB173.generateRemovals(out);
             org.kylebeep.legacyconnector.v1_7_10.bridge.VanillaSmeltingRemovals.generate(out);
         });
         org.kylebeep.legacyconnector.compat.Compat1710.register();
@@ -422,6 +433,8 @@ public final class LegacyConnector {
         org.kylebeep.legacyconnector.core.pack.LegacyRecipeSync.watch(org.kylebeep.legacyconnector.v1_7_10.bridge.VanillaSmeltingRemovals::changedSinceGenerate);
         org.kylebeep.legacyconnector.core.pack.LegacyRecipeSync.watch(org.kylebeep.legacyconnector.v1_7_10.bridge.RecipeBridge::changedSinceGenerate);
         org.kylebeep.legacyconnector.core.pack.LegacyRecipeSync.watch(org.kylebeep.legacyconnector.v1_12_2.bridge.RecipeBridge1122::changedSinceGenerate);
+        org.kylebeep.legacyconnector.v1_7_10.bridge.VanillaSmeltingRemovals.add(org.kylebeep.legacyconnector.vb1_7_3.RecipesB173::removedSmelting);
+        org.kylebeep.legacyconnector.core.pack.LegacyRecipeSync.watch(org.kylebeep.legacyconnector.vb1_7_3.RecipesB173::changedSinceGenerate);
         GeneratedPack.addRecipeContributor((type, out) -> {
             if (type == net.minecraft.server.packs.PackType.SERVER_DATA) org.kylebeep.legacyconnector.vb1_7_3.RecipesB173.generate(out);
         });
@@ -463,9 +476,15 @@ public final class LegacyConnector {
         // renamed legacy biomes (core/NameMappings): their old ids resolve in the server's biome registry before any level reads a chunk
         game.addListener((net.neoforged.neoforge.event.server.ServerAboutToStartEvent e) -> org.kylebeep.legacyconnector.core.NameMappings.addAliases(
                 org.kylebeep.legacyconnector.core.NameMappings.Kind.BIOME, e.getServer().registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.BIOME)));
+        // the same for biomes and enchantments a mod renamed itself (core/MissingContent)
+        game.addListener((net.neoforged.neoforge.event.server.ServerAboutToStartEvent e) -> org.kylebeep.legacyconnector.core.MissingContent.onServerStarting(e.getServer().registryAccess()));
+        // what old mods keep in level.dat (core/WorldNotes): after their own handlers of this event and before the first level is made, as in Forge
+        game.addListener(net.neoforged.bus.api.EventPriority.LOWEST, (net.neoforged.neoforge.event.server.ServerAboutToStartEvent e) -> org.kylebeep.legacyconnector.core.WorldNotes.onServerStarting());
         // subtypes renamed since an earlier start keep their former ids as aliases (core/LearnedNames), before any level reads a stack
         game.addListener((net.neoforged.neoforge.event.server.ServerAboutToStartEvent e) -> org.kylebeep.legacyconnector.core.NameMappings.aliasRenamedSubtypes());
         // the names legacy content resolved to (core/NameMappings), for the player to look up instead of guessing numbers
+        // structures old mods build in code get their structure files, also those of dimensions nobody went to
+        game.addListener((net.neoforged.neoforge.event.server.ServerStartedEvent e) -> org.kylebeep.legacyconnector.core.worldgen.StructurePreviews.start(e.getServer()));
         game.addListener((net.neoforged.neoforge.event.server.ServerStartedEvent e) -> {
             try {
                 for (int id : legacyconnector.v1_7_10.net.minecraftforge.common.DimensionManager.mcc$modDimensions().keySet())

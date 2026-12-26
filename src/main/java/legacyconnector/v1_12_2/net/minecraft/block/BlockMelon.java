@@ -8,7 +8,7 @@ import legacyconnector.v1_12_2.net.minecraft.creativetab.CreativeTabs;
 import legacyconnector.v1_12_2.net.minecraft.init.Items;
 import legacyconnector.v1_12_2.net.minecraft.item.Item;
 
-/** 1.12.2 melon: drops three to seven slices, at most nine with Fortune. */
+/** 1.12.2's melon: 3 to 7 slices, 9 at most with Fortune. */
 public class BlockMelon extends Block {
     protected BlockMelon() {
         super(Material.GOURD, MapColor.LIME);

@@ -45,9 +45,7 @@ public final class LegacyBiomes1122 {
                     // the name maps and JourneyMap show: Biome.getName() is the translation key biome.<namespace>.<path>
                     String name = b.getBiomeName();
                     var id = BiomeBridge1122.modernId(b);
-                    if (name != null && !name.isBlank()) {
-                        org.kylebeep.legacyconnector.core.pack.GeneratedTranslations.put("en_us", "biome." + id.getNamespace() + "." + id.getPath(), name);
-                    }
+                    org.kylebeep.legacyconnector.v1_7_10.bridge.LegacyLang.biomeName(id.getNamespace(), id.getPath(), name);
                 }
             }
         } catch (RuntimeException | LinkageError e) {
@@ -188,7 +186,7 @@ public final class LegacyBiomes1122 {
                 EntityType<?> et = info != null ? info.type() : VanillaEntities1122.mcc$modernTypeOf(e.entityClass);
                 if (et == null) continue;
                 var category = Spawns1122.mobCategory(type);
-                if (info != null) Spawns1122.adoptCategory(et, category);
+                if (info != null) Spawns1122.adoptCategory(et, type);
                 ResourceLocation typeId = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(et);
                 int min = Math.max(1, e.minGroupCount);
                 JsonObject spawn = new JsonObject();

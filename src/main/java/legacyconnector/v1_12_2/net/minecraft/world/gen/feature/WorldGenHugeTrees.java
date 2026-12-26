@@ -42,10 +42,10 @@ public abstract class WorldGenHugeTrees extends WorldGenAbstractTree {
     private boolean ensureDirtsUnderneath(BlockPos pos, World worldIn) {
         BlockPos down = pos.down();
         if (!mcc$canSustain(worldIn, down) || pos.getY() < 2) return false;
-        setDirtAt(worldIn, down);
-        setDirtAt(worldIn, down.east());
-        setDirtAt(worldIn, down.south());
-        setDirtAt(worldIn, down.south().east());
+        mcc$plantGrows(worldIn, down, pos);
+        mcc$plantGrows(worldIn, down.east(), pos);
+        mcc$plantGrows(worldIn, down.south(), pos);
+        mcc$plantGrows(worldIn, down.south().east(), pos);
         return true;
     }
 
@@ -54,8 +54,7 @@ public abstract class WorldGenHugeTrees extends WorldGenAbstractTree {
     }
 
     private boolean leafAir(World world, BlockPos pos) {
-        var s = mcc$modernAt(world, pos);
-        return s.isAir() || s.getBlock() instanceof net.minecraft.world.level.block.LeavesBlock;
+        return mcc$airOrLeaves(world, pos);
     }
 
     protected void growLeavesLayerStrict(World worldIn, BlockPos layerCenter, int width) {

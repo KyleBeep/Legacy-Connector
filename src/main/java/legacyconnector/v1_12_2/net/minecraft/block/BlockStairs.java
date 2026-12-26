@@ -48,6 +48,28 @@ public class BlockStairs extends Block {
         return new legacyconnector.v1_12_2.net.minecraft.block.state.BlockStateContainer(this, FACING, HALF, SHAPE);
     }
 
+    /** Drawn as the block the stairs are made of. */
+    @Override
+    public legacyconnector.v1_12_2.net.minecraft.util.BlockRenderLayer getRenderLayer() {
+        return mcc$vanilla != null || modelBlock == null ? super.getRenderLayer() : modelBlock.getRenderLayer();
+    }
+
+    /** The colour of the block the stairs are made of. */
+    @Override
+    public legacyconnector.v1_12_2.net.minecraft.block.material.MapColor getMapColor(IBlockState state, legacyconnector.v1_12_2.net.minecraft.world.IBlockAccess worldIn,
+            legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos pos) {
+        // the game's own stairs answer from their table: they are made of a nameless stand-in here
+        return mcc$vanilla != null || modelBlock == null ? super.getMapColor(state, worldIn, pos) : modelBlock.getMapColor(modelState, worldIn, pos);
+    }
+
+    /** 1.12's stairs told the block they are made of that it was placed. The game's own blocks have nothing to do then. */
+    @Override
+    public void onBlockAdded(World world, BlockPos pos, IBlockState state) {
+        if (mcc$vanilla != null || modelBlock == null || modelBlock.mcc$vanilla != null) return;
+        modelBlock.neighborChanged(modelState, world, pos, legacyconnector.v1_12_2.net.minecraft.init.Blocks.AIR, pos);
+        modelBlock.onBlockAdded(world, pos, modelState);
+    }
+
     /** Metadata as 1.12 stored it: bit 2 is the top half, the low two bits are 5 - the index of the facing (east, west, south, north). */
     @Override
     public IBlockState getStateFromMeta(int meta) {
@@ -284,12 +306,6 @@ public class BlockStairs extends Block {
         return modelBlock.modifyAcceleration(world, pos, entity, motion);
     }
 
-    @Override
-    public legacyconnector.v1_12_2.net.minecraft.util.BlockRenderLayer getRenderLayer() {
-        if (mcc$vanilla != null) return super.getRenderLayer();
-        return modelBlock.getRenderLayer();
-    }
-
     /** The outline is the whole block's; clicks still go by the steps. */
     @Override
     public AxisAlignedBB getSelectedBoundingBox(IBlockState state, World world, BlockPos pos) {
@@ -314,16 +330,6 @@ public class BlockStairs extends Block {
     public boolean canPlaceBlockAt(World world, BlockPos pos) {
         if (mcc$vanilla != null) return super.canPlaceBlockAt(world, pos);
         return modelBlock.canPlaceBlockAt(world, pos);
-    }
-
-    @Override
-    public void onBlockAdded(World world, BlockPos pos, IBlockState state) {
-        if (mcc$vanilla != null) {
-            super.onBlockAdded(world, pos, state);
-            return;
-        }
-        modelState.neighborChanged(world, pos, legacyconnector.v1_12_2.net.minecraft.init.Blocks.AIR, pos);
-        modelBlock.onBlockAdded(world, pos, modelState);
     }
 
     @Override
@@ -363,12 +369,6 @@ public class BlockStairs extends Block {
     @Override
     public boolean isTopSolid(IBlockState state) {
         return state.getValue(HALF) == EnumHalf.TOP;
-    }
-
-    @Override
-    public legacyconnector.v1_12_2.net.minecraft.block.material.MapColor getMapColor(IBlockState state, IBlockAccess world, BlockPos pos) {
-        if (mcc$vanilla != null) return super.getMapColor(state, world, pos);
-        return modelBlock.getMapColor(modelState, world, pos);
     }
 
     /** Faces the placer, in the upper half when clicked under a block or on the upper half of a side. */

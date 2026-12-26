@@ -7,7 +7,7 @@ import legacyconnector.v1_12_2.net.minecraft.creativetab.CreativeTabs;
 import legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos;
 import legacyconnector.v1_12_2.net.minecraft.world.IBlockAccess;
 
-/** 1.12.2 nether brick (red nether brick too). */
+/** 1.12.2's nether brick block. */
 public class BlockNetherBrick extends Block {
     public BlockNetherBrick() {
         super(Material.ROCK);
@@ -15,7 +15,7 @@ public class BlockNetherBrick extends Block {
     }
 
     @Override
-    public MapColor getMapColor(IBlockState state, IBlockAccess world, BlockPos pos) {
+    public MapColor getMapColor(IBlockState state, IBlockAccess worldIn, BlockPos pos) {
         return MapColor.NETHERRACK;
     }
 }

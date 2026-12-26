@@ -681,6 +681,9 @@ public final class ItemStack implements legacyconnector.v1_12_2.net.minecraftfor
     }
 
     public void onCrafting(legacyconnector.v1_12_2.net.minecraft.world.World world, legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer player, int amount) {
+        if (amount > 0 && player != null && !isEmpty() && player.mcc$player() instanceof net.minecraft.server.level.ServerPlayer) {
+            player.addStat(legacyconnector.v1_12_2.net.minecraft.stats.StatList.getCraftStats(getItem()), amount);
+        }
         getItem().onCreated(this, world, player);
     }
 
@@ -1056,7 +1059,8 @@ public final class ItemStack implements legacyconnector.v1_12_2.net.minecraftfor
                     bus.post(event);
                     attached = event.getCapabilities();
                 }
-                if (!attached.isEmpty() || provider instanceof legacyconnector.v1_12_2.net.minecraftforge.common.util.INBTSerializable<?>) {
+                if (!attached.isEmpty() || provider instanceof legacyconnector.v1_12_2.net.minecraftforge.common.util.INBTSerializable<?>
+                        || capNbt != null && !org.kylebeep.legacyconnector.core.AbsentModData.unattached(capNbt.mcc$modern(), java.util.Set.of()).isEmpty()) {
                     var d = new legacyconnector.v1_12_2.net.minecraftforge.common.capabilities.CapabilityDispatcher(attached, provider);
                     if (capNbt != null) {
                         Throwable failed = d.mcc$load(capNbt);

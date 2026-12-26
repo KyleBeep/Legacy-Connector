@@ -195,11 +195,6 @@ public final class BlockItem1165 {
                 LegacyMaterial1192.BAMBOO, LegacyMaterial1192.VEGETABLE);
     }
 
-    /** 1.16's {@code new WoodType(name)} (a mod's subclass's super call): the wood type with oak's block set and sounds, as {@code WoodType.create} gives. */
-    public static BlockSetType woodSetType(String name) {
-        return BlockSetType.OAK;
-    }
-
     /** {@code new ItemFrameItem(properties)} (1.16; 1.17 added the frame's entity type): the item frame. */
     public static EntityType<net.minecraft.world.entity.decoration.ItemFrame> itemFrameType(Object properties) {
         return EntityType.ITEM_FRAME;
@@ -241,7 +236,7 @@ public final class BlockItem1165 {
     /** 1.16's {@code sapling.treeGrower} (an {@code AbstractTreeGrower} then): the legacy grower it was made with, or a view of the game's grower. */
     public static LegacyTreeGrower saplingGrower(SaplingBlock sapling) {
         LegacyTreeGrower legacy = ApiCompat.legacyGrower(sapling.treeGrower);
-        return legacy != null ? legacy : new VanillaTreeGrower1165(sapling.treeGrower);
+        return legacy != null ? legacy : VanillaGrowers1165.view(sapling.treeGrower);
     }
 
     // ---- Forge 36 tags of any registry (block entity types, potions) -------------------------------------------------------------------------

@@ -65,9 +65,20 @@ public final class LegacyConnectorJadePlugin implements IWailaPlugin {
             if (!(accessor instanceof BlockAccessor block)
                     || !(block.getBlock() instanceof org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyBlockAdapter)) return;
             net.minecraft.world.item.ItemStack picked = block.getPickedResult();
-            if (picked == null || picked.isEmpty()) return;
-            Component name = picked.getHoverName();
-            if (org.kylebeep.legacyconnector.v1_7_10.bridge.LegacyText.fontKeyText(name) == null) return;
+            Component name;
+            if (picked == null || picked.isEmpty()) {
+                // a block that gives no item was named by its plain stack, with its metadata
+                String built = nameWithoutItem(block);
+                if (built == null) return;
+                name = org.kylebeep.legacyconnector.v1_7_10.bridge.LegacyText.literal(built);
+            } else {
+                name = picked.getHoverName();
+                // Waila took the plain stack of a block without a tile entity first; one with a tile entity was named by its pick alone, while Jade
+                // prefers the block's own name wherever a language file has one (an internal name that no item shows). A name given to the block stays.
+                boolean byPick = block.getBlockEntity() != null && box.getTooltip().getMessage(snownee.jade.api.JadeIds.CORE_OBJECT_NAME)
+                        .equals(block.getBlock().getName().getString());
+                if (!byPick && org.kylebeep.legacyconnector.v1_7_10.bridge.LegacyText.fontKeyText(name) == null) return;
+            }
             box.getTooltip().replace(snownee.jade.api.JadeIds.CORE_OBJECT_NAME, lines -> {
                 List<List<snownee.jade.api.ui.IElement>> out = new ArrayList<>();
                 out.add(new ArrayList<>(List.of(snownee.jade.api.ui.IElementHelper.get().text(snownee.jade.api.theme.IThemeHelper.get().title(name))
@@ -194,6 +205,18 @@ public final class LegacyConnectorJadePlugin implements IWailaPlugin {
             if (m.find()) return true;
         }
         return false;
+    }
+
+    /** The name of a block whose pick gives no item, built from its plain stack with the metadata, or null. */
+    private static String nameWithoutItem(BlockAccessor accessor) {
+        try {
+            Block block = BlockBridge.legacyBlock(accessor.getBlockState());
+            String name = block == null ? null : org.kylebeep.legacyconnector.v1_7_10.bridge.ShownNames1710.byCode(block,
+                    org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyBlockAdapter.metaOf(accessor.getBlockState()));
+            return name == null || name.isBlank() || name.endsWith(".name") && name.indexOf(' ') < 0 ? null : name;
+        } catch (RuntimeException | LinkageError e) {
+            return null; // Jade's own name for the block
+        }
     }
 
     /** Appends one line to Jade's tooltip. */
@@ -370,7 +393,9 @@ public final class LegacyConnectorJadePlugin implements IWailaPlugin {
 
         @Override
         public ItemStack getStack() {
-            return ItemStack.mcc$wrap(jade.getPickedResult());
+            ItemStack picked = ItemStack.mcc$wrap(jade.getPickedResult());
+            return picked != null ? picked : org.kylebeep.legacyconnector.v1_7_10.bridge.ShownNames1710.unpicked(BlockBridge.legacyBlock(jade.getBlockState()),
+                    org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyBlockAdapter.metaOf(jade.getBlockState()));
         }
     }
 

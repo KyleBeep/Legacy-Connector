@@ -11,10 +11,10 @@ import legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos;
 import legacyconnector.v1_12_2.net.minecraft.util.math.MathHelper;
 import legacyconnector.v1_12_2.net.minecraft.world.IBlockAccess;
 
-/** 1.12.2 sea lantern: drops two or three prismarine crystals, at most five with Fortune, itself with Silk Touch. */
+/** 1.12.2's sea lantern: 2 or 3 crystals, 5 at most with Fortune. */
 public class BlockSeaLantern extends Block {
-    public BlockSeaLantern(Material material) {
-        super(material);
+    public BlockSeaLantern(Material materialIn) {
+        super(materialIn);
         setCreativeTab(CreativeTabs.BUILDING_BLOCKS);
     }
 
@@ -34,7 +34,7 @@ public class BlockSeaLantern extends Block {
     }
 
     @Override
-    public MapColor getMapColor(IBlockState state, IBlockAccess world, BlockPos pos) {
+    public MapColor getMapColor(IBlockState state, IBlockAccess worldIn, BlockPos pos) {
         return MapColor.QUARTZ;
     }
 

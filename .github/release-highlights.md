@@ -1,19 +1,43 @@
 <!-- The biggest changes since the last stable release, as bullets. Both the nightly and the Release workflow print this file at the top of the release notes, -->
 <!-- in a section "Biggest changes", above the full commit list. Add a bullet when something big lands; empty the list (keep these comments) after a stable release. -->
 
-- **Back up your worlds before the first start with this version.** Worlds now remember the numbers of old mods' blocks and items (1.7.10, 1.12.2 and the versions that run on them). A world you already play keeps the numbers it had, as long as you start it once with the same mods before you add or remove any. Going back to an older version loses that list, and things old mods saved by number can then turn into something else. Checked by tests, only partly in a game client.
-- **Data that mods keep for each chunk is saved and read again** (1.7.10 to 1.17.1), for example TerraFirmaCraft's. A world played with such a mod before may hold the data of chunk 0, 0 in other chunks; that cannot be repaired. Closing and reopening a TerraFirmaCraft world was tried in the game; mods for 1.13 to 1.17.1 were not.
-- **Mods that open their own jar to read their data load again** (broken since 0.6.1). Lycanites Mobs stopped while loading; other mods of Beta 1.7.3 to 1.16.5 could be affected too. Checked on a test server, not yet in a game client.
-- **Item data goes both ways** (1.7.10, 1.12.2 and 1.20.1 mods): names, lore, books, enchantments, potions, banners, maps, spawn eggs and more that an old mod writes are real to the game and to new mods, and the other way round. Checked on a test server, only partly seen in a game client.
-- **1.20.1 add-ons of Iron's Spells 'n Spellbooks run on its 1.21.1 version.** Learning and casting spells, staffs, swords and a summon were tried in a game client with some of the add-ons.
-- **1.12.2 add-ons of Tinkers' Construct work with the original 1.7.10 Tinkers' Construct:** their materials, traits and modifiers (tried in a game client with PlusTiC and Tinkers' Addons). Their traits now count on arrows, bolts and thrown weapons too; that part is not checked by us in a game yet.
-- **Items and blocks of old mods in the inventory should no longer look too dark** (1.7.10, 1.12.2 and the versions that run on them, Beta 1.7.3, 1.14.4). Not yet compared side by side in the game.
-- **Enchantments of old mods do more:** their protection, their effects after a hit, the levels they add to vanilla enchantments (1.12.2) and a mod's own enchanting table (1.12.2). Not yet tried in the game.
-- **PortalMod (1.16.5) works better:** opening the inventory no longer crashes and the portal gun has its model (seen in a game client). The all-black world and many of the mod's smaller hooks have fixes that are not checked in the game yet.
-- **Mods that change a player's or mob's size no longer need Pehkui** (1.7.10, 1.12.2 and older): the size goes through attributes of the game's own kind, for width, height and eye height. Tried in a game client with Fisk's Superheroes, Lucraft Core and Pym Tech.
-- **Worn armour of 1.7.10 and 1.12.2 mods sits where the mod put it,** for example Construct's Armory's boots and leggings. Not yet checked in the game.
-- **1.14.4 and 1.15.2 (early alpha):** much more of the drawing and custom models works, and the structures of these mods generate. In a server test all 12 structures of a 1.14.4 mod were built.
-- **1.16.5 to 1.20.1:** many more of the changes mods make to the game's own code apply again, also with Sodium 0.8 installed.
-- **1.8.9:** world types, chunk generators and dimensions of 1.8 mods run, and blocks and items that name themselves are registered under the right name.
-- **Worlds start again with mods that replace vanilla biomes with files in an old format** (1.14.4 to 1.20.1).
-- **1.12.2 camera monitors show places far away**, and their picture is lit right under a shader pack. Tried in a game client with SecurityCraft and Complementary Reimagined.
+- **Creatures and lit TNT that carry a mod's block no longer throw you out of the world** (1.13.2 to 1.19.2, XPlosives for example), and a world that could not be opened because of one can be opened again.
+- **Tools and other items of 1.7.10 and older mods wear out and stack as their mod says,** also when it sets that late; some never wore out and stacked to 64.
+- **Block breakers and similar machines of 1.7.10 and older mods get the drops** of stone and ore again (TubeStuff for example).
+- **You are asked before a world loses the content of a mod that failed to load,** now for 1.16.5 to 1.20.1 mods too.
+- **Worlds with old mods are safer:** when a mod cannot read its saved data, a copy is kept before anything replaces it, and a mod that fails while saving keeps what it saved last and no longer stops the rest (1.7.10, 1.12.2 and the versions that run on them; data on players, creatures and machines up to 1.20.1, also when the mod cannot read it).
+- **Machines of 1.12.2 mods keep what is in them:** a change the mod never announced to the game was lost when you left the world (1.8.9 to 1.12.2 and Beta 1.7.3).
+- **Take a mod out for a while without losing your progress in it:** what it stored on your player is kept, also through a death, and comes back with the mod (1.6.4 to 1.20.1).
+- **Many 1.14.4 to 1.16.5 mods made with MCreator work much better:** worlds no longer hang while they are created, and the mods' ores, dimensions and villager jobs are there. Dimensions that were nothing but ocean have their own biomes.
+- **Resource packs:** 1.7.10 textures of another resolution and special 1.12.2 models follow a pack change at once, without a restart.
+- **Empty machine slots of 1.13.2 to 1.20.1 mods take a whole stack again** instead of one item at a time.
+- **Mobs, potions and explosions of 1.7.10 and 1.12.2 mods follow the mod's own rules more closely:** what a mob is immune to, how far away it is drawn, which blocks its explosion spares, what a potion changes, and which damage special armor stops.
+- **Playing on someone else's server works better for 1.7.10 and 1.12.2 mods:** smelting lookups, messages and calls for "the server" behave as they did on Forge when you are only a player there.
+- **Terrain mods get their way again:** when a 1.7.10 or 1.12.2 mod switches off trees, flowers, lava lakes and similar features, the matching modern ones stay away too.
+- **Wrong library version is explained:** when a 1.20.1 mod needs the old build of a library such as Mantle but the 1.21.1 build is installed, console and chat say which one to install. A broken part of a mod no longer fails again on every jump or tick.
+- **Portal Gun for 1.4.7 loads**, with its crosshair, its sounds, and the right pictures on cubes and held blocks.
+- **SignPicture (1.12.2) places its picture signs**, and mods with a sign renderer of their own draw the game's signs.
+- **Everything craftable from mods for 1.6.4 and older is in the creative tab**, also what the mod itself never listed there.
+- **Player poses of mods using Render Player API** (1.8.9 to 1.11.2), such as the Skateboarding Mod, show on the player.
+- **Fabric 1.20.1 mods built on Architectury start:** they no longer stop the game while it loads, and their registries, screen events and mod list work.
+- **1.12.2 mods hear of more that happens in the game:** drawn tooltips (food values, for example), nether portals, arrow and fireball hits, beds and doors being placed.
+- **More 1.16.5 to 1.20.1 functions work** that were missing before, used by Vampirism, The Bumblezone, Minecraft Transit Railway, Ice and Fire, Goety and others.
+- **Chests moved by RedPower frames keep their contents** (1.4.7), and RedPower loads all of its parts in packs.
+- **1.12.2 mobs spawn where their mod wants them:** fish in water, lava mobs in lava, instead of always on the ground.
+- **Fisk's Superheroes (1.7.10):** you can walk into an open suit, sounds of hero packs load in a running game, and War Machine's shoulder gun points ahead.
+- **1.7.10 and 1.12.2 machines and doors no longer show their inner sides,** and 1.7.10 machines face the right way in the inventory.
+- **IC2 Classic (1.19.2) finishes its setup:** reactor planner, wiki and Curios support.
+- **Crash fixes:** PortalMod's antlines on walls, Crazy Diamond in Ripples of the Past, AcademyCraft at the start, and a freeze with Madoka Magica in superflat worlds.
+- **Mods for 1.3.2 and older draw their furniture and other shaped blocks properly,** with their own textures instead of full cubes.
+- **Sounds that an old mod stops and starts again at once are heard,** such as the TV channels of MrCrayfish's Furniture Mod.
+- **More 1.13.2 to 1.15.2 mods load,** with many functions added that those versions had and later ones dropped.
+- **Dedicated servers no longer stop** over a mod's creative tab (ValkyrieLib), Biomes O' Plenty's blood (1.18.2) or Ice and Fire's items (1.17.1). Biomes O' Plenty's blood and Minecraft Comes Alive's villagers work (1.18.2, 1.19.2).
+- **Fabric mods that use Fabric-ASM load.**
+- **A failed mod no longer drags others down:** when one mod's change to a game class fails, the changes of other mods in the same class still work.
+- **Trees grow on the soil of 1.12.2 mods** without turning it into dirt.
+- **Zenith (Fabric 1.20.1) starts.**
+- **1.18.2 mods that bring Architectury along no longer get stuck while they are translated.**
+- **Mods that change how the game's own saplings grow work again** (1.16.5 to 1.20.1; Verdure and Biome Makeover for example).
+- **1.7.10 and 1.12.2 mods know the game's newer blocks** as ladders, beacon bases and enchanting boosters, and 1.7.10 mods also as wood and leaf supports; young monsters of 1.7.10 mods drop loot when their mod says so.
+- **Recipe pictures in the slots of old machines show again,** such as the Automatic Crafting Table MkII's (1.7.10 and older).
+- **Many small answers now match the original game,** compared with its own code (1.7.10 and 1.12.2): shears that cut an area keep all drops, machines get experience from newer ores, items are counted correctly, and kills count for scoreboards.

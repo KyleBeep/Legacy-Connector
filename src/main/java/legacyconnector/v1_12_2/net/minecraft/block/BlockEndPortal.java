@@ -34,6 +34,12 @@ public class BlockEndPortal extends BlockContainer {
         return END_PORTAL_AABB;
     }
 
+    /** Empty in 1.12.2: nothing stands on the portal, an entity falls into its box and is taken away. */
+    @Override
+    public void addCollisionBoxToList(IBlockState state, World worldIn, BlockPos pos, AxisAlignedBB entityBox, java.util.List<AxisAlignedBB> collidingBoxes,
+            Entity entityIn, boolean isActualState) {
+    }
+
     @Override
     public boolean isOpaqueCube(IBlockState state) {
         return false;
@@ -81,11 +87,5 @@ public class BlockEndPortal extends BlockContainer {
         double py = pos.getY() + 0.8F;
         double pz = pos.getZ() + rand.nextFloat();
         worldIn.spawnParticle(legacyconnector.v1_12_2.net.minecraft.util.EnumParticleTypes.SMOKE_NORMAL, px, py, pz, 0.0D, 0.0D, 0.0D);
-    }
-
-    /** One falls through it: its box is for the touch only. */
-    @Override
-    public void addCollisionBoxToList(IBlockState state, World world, BlockPos pos, AxisAlignedBB entityBox, java.util.List<AxisAlignedBB> collidingBoxes,
-            Entity entity, boolean isActualState) {
     }
 }

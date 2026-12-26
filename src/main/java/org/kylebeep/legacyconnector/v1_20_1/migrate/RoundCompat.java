@@ -61,7 +61,12 @@ public final class RoundCompat {
     public static net.minecraft.resources.ResourceLocation defaultKey(net.minecraft.core.Registry<?> registry) {
         if (registry instanceof net.minecraft.core.DefaultedRegistry<?> d) return d.getDefaultKey();
         if (registry == null) return null;
-        Object key = registry.key();
+        return droppedDefault(registry.key());
+    }
+
+    /** The default id of the two registries 1.21.1 no longer gives one, by the registry's key; null for the others. */
+    public static net.minecraft.resources.ResourceLocation droppedDefault(net.minecraft.resources.ResourceKey<?> registry) {
+        Object key = registry;
         String name = key == net.minecraft.core.registries.Registries.POTION ? "empty" : key == net.minecraft.core.registries.Registries.PAINTING_VARIANT ? "kebab" : null;
         return name == null ? null : net.minecraft.resources.ResourceLocation.withDefaultNamespace(name);
     }
@@ -113,6 +118,14 @@ public final class RoundCompat {
                             case "equals" -> proxy == args[0];
                             default -> "registry view " + key.location();
                         };
+                    }
+                    if (args != null && args.length == 1 && (method.getName().equals("getKey") || method.getName().equals("getResourceKey"))) {
+                        // a mod's painting, which the world (and the game's own list before one) does not know as this object
+                        net.minecraft.resources.ResourceLocation inCode = DataDrivenEntries1201.registeredName(key, args[0]);
+                        if (inCode != null) {
+                            return method.getName().equals("getKey") ? inCode
+                                    : java.util.Optional.of(net.minecraft.resources.ResourceKey.create((net.minecraft.resources.ResourceKey) key, inCode));
+                        }
                     }
                     net.minecraft.core.Registry<?> real = registry.get();
                     try {
@@ -726,6 +739,13 @@ public final class RoundCompat {
                 net.minecraft.advancements.critereon.ItemEnchantmentsPredicate.enchantments(java.util.List.of(predicate)));
     }
 
+    /** {@code ItemPredicate.Builder.hasStoredEnchantment(predicate)}: the same on an enchanted book's stored enchantments. */
+    public static net.minecraft.advancements.critereon.ItemPredicate.Builder hasStoredEnchantment(
+            net.minecraft.advancements.critereon.ItemPredicate.Builder builder, net.minecraft.advancements.critereon.EnchantmentPredicate predicate) {
+        return builder.withSubPredicate(net.minecraft.advancements.critereon.ItemSubPredicates.STORED_ENCHANTMENTS,
+                net.minecraft.advancements.critereon.ItemEnchantmentsPredicate.storedEnchantments(java.util.List.of(predicate)));
+    }
+
     /** {@code CraftingBookCategory.CODEC} is typed as the plain codec now (the object is still the enum codec). */
     @SuppressWarnings("rawtypes")
     public static net.minecraft.util.StringRepresentable.EnumCodec craftingCategoryCodec(com.mojang.serialization.Codec codec) {
@@ -858,9 +878,11 @@ public final class RoundCompat {
             EnumBind.set(declared, "despawnDistance", despawn);
             return declared;
         }
-        return EnumBind.undeclared(net.minecraft.world.entity.MobCategory.class, name,
+        net.minecraft.world.entity.MobCategory standIn = EnumBind.undeclared(net.minecraft.world.entity.MobCategory.class, name,
                 friendly ? (persistent ? net.minecraft.world.entity.MobCategory.CREATURE : net.minecraft.world.entity.MobCategory.AMBIENT)
                         : net.minecraft.world.entity.MobCategory.MONSTER);
+        MobCategoryNames1201.standIn(key, standIn); // the biomes' lists of this category go where its mobs are counted
+        return standIn;
     }
 
     /** {@code SpawnPlacements.Type}-style custom placement: a placement type that asks the predicate. */

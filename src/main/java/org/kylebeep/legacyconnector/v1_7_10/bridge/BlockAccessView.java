@@ -50,20 +50,14 @@ public final class BlockAccessView implements IBlockAccess {
 
     public static int tint(BlockGetter getter, int x, int y, int z, int kind) {
         if (!(getter instanceof net.minecraft.world.level.BlockAndTintGetter tinted)) return 0xFFFFFF;
-        return tinted.getBlockTint(new BlockPos(x, y, z), resolver(kind, net.neoforged.fml.loading.FMLEnvironment.dist == net.neoforged.api.distmarker.Dist.CLIENT)) & 0xFFFFFF;
+        var resolver = resolver(kind, net.neoforged.fml.loading.FMLEnvironment.dist == net.neoforged.api.distmarker.Dist.CLIENT);
+        return tinted.getBlockTint(new BlockPos(x, y, z), resolver) & 0xFFFFFF;
     }
 
-    /** Grass (0) or leaves (1). A client world keeps its colours per resolver and knows the game's own ones only: any other one is a null cache there (ClientLevel.getBlockTint). */
+    /** The client's level keeps a colour cache for each of the game's own resolvers and fails for any other, so the client asks with those; both give the same colours. */
     static net.minecraft.world.level.ColorResolver resolver(int kind, boolean client) {
-        if (client) return ClientResolvers.of(kind);
-        return kind == 0 ? (biome, bx, bz) -> biome.getGrassColor(bx, bz) : (biome, bx, bz) -> biome.getFoliageColor();
-    }
-
-    /** Isolated: the class is the client's. */
-    private static final class ClientResolvers {
-        static net.minecraft.world.level.ColorResolver of(int kind) {
-            return kind == 0 ? net.minecraft.client.renderer.BiomeColors.GRASS_COLOR_RESOLVER : net.minecraft.client.renderer.BiomeColors.FOLIAGE_COLOR_RESOLVER;
-        }
+        if (client) return ClientAccess.resolver(kind);
+        return kind == 0 ? net.minecraft.world.level.biome.Biome::getGrassColor : (biome, x, z) -> biome.getFoliageColor();
     }
 
     @Override
@@ -85,6 +79,10 @@ public final class BlockAccessView implements IBlockAccess {
 
     /** Isolated so the dedicated server never loads client classes. */
     private static final class ClientAccess {
+        static net.minecraft.world.level.ColorResolver resolver(int kind) {
+            return kind == 0 ? net.minecraft.client.renderer.BiomeColors.GRASS_COLOR_RESOLVER : net.minecraft.client.renderer.BiomeColors.FOLIAGE_COLOR_RESOLVER;
+        }
+
         static net.minecraft.world.level.LevelReader level() {
             return net.neoforged.fml.loading.FMLEnvironment.dist.isClient() && net.minecraft.client.Minecraft.getInstance() != null
                     ? net.minecraft.client.Minecraft.getInstance().level : null;
@@ -146,7 +144,9 @@ public final class BlockAccessView implements IBlockAccess {
             net.minecraft.world.level.block.state.BlockState state, World world) {
         TileEntity te;
         try {
-            te = host.newBlockEntity(pos, state) instanceof LegacyBlockEntity l ? l.legacy(world) : null;
+            if (!(host.newBlockEntity(pos, state) instanceof LegacyBlockEntity l)) return null;
+            l.mcc$viewOnly = true;
+            te = l.legacy(world);
         } catch (RuntimeException | LinkageError e) {
             return null;
         }

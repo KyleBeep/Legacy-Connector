@@ -100,7 +100,7 @@ public final class DataConverter1201 {
             Map.entry("minecraft:blocks/sign", "minecraft:blocks/oak_sign"), Map.entry("minecraft:play_one_minute", "minecraft:play_time"));
     /** Attribute ids whose identifiers changed after Forge 1.20.1 / Minecraft 1.20.1. */
     private static final Map<String, String> ATTRIBUTE_IDS = Map.ofEntries(
-            Map.entry("forge:step_height_addition", "minecraft:generic.step_height"),
+            Map.entry("forge:step_height_addition", "legacyconnector:step_height_addition"),
             Map.entry("forge:entity_gravity", "minecraft:generic.gravity"),
             Map.entry("forge:swim_speed", "neoforge:swim_speed"),
             Map.entry("forge:block_reach", "minecraft:player.block_interaction_range"),
@@ -1800,10 +1800,32 @@ public final class DataConverter1201 {
         return tag.isJsonObject() ? tag.getAsJsonObject() : null;
     }
 
-    /** Item stack strings in Patchouli book contents: a potion with a legacy {@code {Potion:"id"}} tag gets the {@code potion_contents} component. */
+    /**
+     * Fields of Patchouli's books, categories, entries, pages and template components that never hold an item stack. An entity keeps its {@code id{nbt}} form on
+     * 1.21.1 ({@code EntityUtil}), a multiblock names block states; the rest are ids, flags, links, conditions and prose. One page that does not parse empties
+     * the whole book, so nothing here may be taken for a stack. The other fields (a template's own variables among them) can be one.
+     */
+    private static final java.util.Set<String> PATCHOULI_NO_STACK = java.util.Set.of("entity", "multiblock", "multiblock_id", "mapping", "pattern",
+            "recipe", "recipe2", "advancement", "trigger", "flag", "guard", "group", "anchor", "type", "class", "processor", "category", "parent", "link",
+            "url", "link_text", "link_recipe", "image", "images", "text", "title", "name", "header", "description", "landing_text", "subtitle", "version",
+            "macros", "color");
+
+    /**
+     * Item stack strings in Patchouli book contents: a legacy tag ({@code id#count{nbt}}) becomes components ({@code id[components]#count}), in the stack
+     * fields and in the keys of {@code extra_recipe_mappings}.
+     */
     private static JsonElement patchouliBookContents(JsonElement value, Ctx c) {
         if (value.isJsonObject()) {
             for (var entry : value.getAsJsonObject().entrySet()) {
+                if (PATCHOULI_NO_STACK.contains(entry.getKey())) continue;
+                if (entry.getKey().equals("extra_recipe_mappings") && entry.getValue().isJsonObject()) {
+                    JsonObject mappings = new JsonObject();
+                    for (var mapping : entry.getValue().getAsJsonObject().entrySet()) {
+                        mappings.add(patchouliBookContents(new JsonPrimitive(mapping.getKey()), c).getAsString(), mapping.getValue());
+                    }
+                    entry.setValue(mappings);
+                    continue;
+                }
                 JsonElement converted = patchouliBookContents(entry.getValue(), c);
                 if (converted != entry.getValue()) entry.setValue(converted);
             }
@@ -1819,11 +1841,11 @@ public final class DataConverter1201 {
             String text = value.getAsString();
             List<String> stacks = topLevelCommaSplit(text);
             // a list only when every part is an item stack (prose with a comma stays as it is)
-            if (stacks.size() > 1 && !stacks.stream().allMatch(s -> STACK_STRING.matcher(s).matches())) return value;
+            if (stacks.size() > 1 && !stacks.stream().allMatch(s -> STACK_LIST_PART.matcher(s.trim()).matches())) return value;
             StringBuilder out = new StringBuilder();
             boolean changed = false;
             for (String stack : stacks) {
-                String converted = patchouliPotionStack(stack);
+                String converted = patchouliPotionStack(stack.trim());
                 changed |= converted != null;
                 if (out.length() > 0) out.append(',');
                 out.append(converted != null ? converted : stack);
@@ -1835,27 +1857,38 @@ public final class DataConverter1201 {
         return value;
     }
 
-    /** A legacy potion stack string ({@code minecraft:potion{Potion:"id"}}) as its 1.21.1 component form, or null when it is not one. */
+    /** A stack string with a legacy tag ({@code minecraft:potion{Potion:"id"}}, {@code mod:item#2{Key:1}}) in its 1.21.1 component form, or null when it is not one. */
     private static String patchouliPotionStack(String stack) {
         int tagStart = stack.indexOf('{');
         if (tagStart < 0 || !stack.endsWith("}")) return null;
-        String item = stack.substring(0, tagStart);
-        switch (item) {
-            case "minecraft:potion", "minecraft:splash_potion", "minecraft:lingering_potion", "minecraft:tipped_arrow" -> { }
-            default -> { return patchouliStack(item, stack.substring(tagStart)); }
+        String item = stack.substring(0, tagStart), nbt = stack.substring(tagStart), count = "";
+        int hash = item.indexOf('#');
+        if (hash >= 0) {
+            // the count stood before the tag, 1.21.1 reads it after the components
+            count = item.substring(hash);
+            item = item.substring(0, hash);
+            if (!count.matches("#\\d+")) return null;
         }
-        JsonObject tag = legacyTagObject(new JsonPrimitive(stack.substring(tagStart)));
-        if (tag == null || tag.size() != 1) return null;
-        JsonElement potion = tag.get("Potion");
-        if (potion == null || !potion.isJsonPrimitive() || !potion.getAsJsonPrimitive().isString()) return null;
-        return item + "[minecraft:potion_contents={potion:" + GSON.toJson(potion) + "}]";
+        String converted = null;
+        if (item.equals("minecraft:potion") || item.equals("minecraft:splash_potion") || item.equals("minecraft:lingering_potion") || item.equals("minecraft:tipped_arrow")) {
+            JsonObject tag = legacyTagObject(new JsonPrimitive(nbt));
+            JsonElement potion = tag == null || tag.size() != 1 ? null : tag.get("Potion");
+            if (potion != null && potion.isJsonPrimitive() && potion.getAsJsonPrimitive().isString()) {
+                converted = item + "[minecraft:potion_contents={potion:" + GSON.toJson(potion) + "}]";
+            }
+        }
+        if (converted == null) converted = patchouliStack(item, nbt);
+        return converted == null ? null : converted + count;
     }
 
     /** Any other stack string with a legacy tag, as {@code item[component=value,...]}; null when it is no item id with a tag that reads as one. */
     private static String patchouliStack(String item, String nbt) {
         Snbt1201.Compound tag = STACK_STRING.matcher(item).matches() ? Snbt1201.parseCompound(nbt) : null;
-        JsonObject components = tag == null || tag.entries().isEmpty() ? null : ItemComponents1201.toComponents(item, tag);
-        if (components == null || components.size() == 0) return null;
+        if (tag == null) return null;
+        JsonObject components = tag.entries().isEmpty() ? new JsonObject() : ItemComponents1201.toComponents(item, tag);
+        if (components == null) return null;
+        // nothing to carry over: the plain item, a tag left behind would not parse and would empty the book
+        if (components.size() == 0) return item;
         StringBuilder out = new StringBuilder(item).append('[');
         for (var en : components.entrySet()) {
             if (out.charAt(out.length() - 1) != '[') out.append(',');
@@ -1866,6 +1899,8 @@ public final class DataConverter1201 {
     }
 
     private static final Pattern STACK_STRING = Pattern.compile("[a-z0-9_.-]+:[a-z0-9_./-]+([{\\[].*)?", Pattern.DOTALL);
+    /** One part of a comma-separated ingredient: a stack, with a count before (legacy) or after its data, or {@code tag:<id>}. */
+    private static final Pattern STACK_LIST_PART = Pattern.compile("(tag:)?[a-z0-9_.-]+:[a-z0-9_./-]+(#\\d+)?([{\\[].*)?", Pattern.DOTALL);
 
     /** Splits at commas outside braces, brackets and quotes (the separators of a stack list, not those inside a stack's tag). */
     static List<String> topLevelCommaSplit(String text) {
@@ -2351,7 +2386,7 @@ public final class DataConverter1201 {
         entityPredicate(o.get("direct_entity"), c);
     }
 
-    private static boolean isString(JsonElement e) {
+    static boolean isString(JsonElement e) {
         return e != null && e.isJsonPrimitive() && e.getAsJsonPrimitive().isString();
     }
 
@@ -2754,38 +2789,35 @@ public final class DataConverter1201 {
                 c.hit("loot_function");
             }
             case "minecraft:set_attributes" -> {
-                if (o.has("modifiers") && o.get("modifiers").isJsonArray()) {
-                    for (JsonElement m : o.getAsJsonArray("modifiers")) {
-                        if (!m.isJsonObject()) continue;
-                        JsonObject mod = m.getAsJsonObject();
-                        mod.remove("uuid");
-                        if (!mod.has("id")) {
-                            String name = mod.has("name") && mod.get("name").isJsonPrimitive() ? mod.get("name").getAsString() : "modifier";
-                            mod.addProperty("id", "legacy:" + name.toLowerCase().replaceAll("[^a-z0-9_./-]", "_"));
-                        }
-                        if (mod.has("operation") && mod.get("operation").isJsonPrimitive()) {
-                            String op = mod.get("operation").getAsString();
-                            mod.addProperty("operation", switch (op) {
-                                case "addition" -> "add_value";
-                                case "multiply_base" -> "add_multiplied_base";
-                                case "multiply_total" -> "add_multiplied_total";
-                                default -> op;
-                            });
-                        }
+                // a modifier's UUID ("id") was optional, a new one for each item without it, and the function added to the modifiers an earlier one gave
+                // the stack; 1.21.1 wants a fixed id and starts over: the layer's function does what the old one did (OldAttributesLoot1201)
+                o.addProperty("function", "legacyconnector:old_attributes");
+                c.hit("loot_function");
+            }
+            case "minecraft:enchant_with_levels" -> {
+                // without treasure (the default) the roll was the enchanting table's: discoverable and no treasure; with it, every discoverable one
+                // (1.20.1 EnchantmentHelper.getAvailableEnchantmentResults). 1.21.1 takes a set, and every enchantment there is without one
+                boolean treasure = o.has("treasure") && o.remove("treasure").getAsBoolean();
+                if (!o.has("options")) o.addProperty("options", treasure ? "#minecraft:on_random_loot" : "#minecraft:in_enchanting_table");
+                c.hit("loot_function");
+            }
+            case "minecraft:enchant_randomly" -> {
+                if (!o.has("options")) {
+                    JsonElement listed = o.remove("enchantments");
+                    if (listed == null || listed.isJsonArray() && listed.getAsJsonArray().isEmpty()) {
+                        // up to 1.20.1 no list and an empty one meant every discoverable enchantment the item can carry; 1.21.1 takes nothing from an
+                        // empty list and really every enchantment (Soul Speed, Swift Sneak) without one
+                        o.addProperty("options", "#minecraft:on_random_loot");
+                    } else {
+                        // a listed enchantment was given to any item; 1.21.1 asks whether the item supports it unless told not to
+                        o.add("options", listed);
+                        o.addProperty("only_compatible", false);
                     }
                     c.hit("loot_function");
                 }
-            }
-            case "minecraft:enchant_with_levels" -> {
-                if (o.has("treasure")) {
-                    boolean treasure = o.remove("treasure").getAsBoolean();
-                    if (!treasure && !o.has("options")) o.addProperty("options", "#minecraft:non_treasure");
-                    c.hit("loot_function");
-                }
-            }
-            case "minecraft:enchant_randomly" -> {
-                if (o.has("enchantments") && !o.has("options")) {
-                    o.add("options", o.remove("enchantments"));
+                // no list, or an empty one: any discoverable enchantment (1.21.1: any there is, or none)
+                if (!o.has("options") || o.get("options") instanceof JsonArray list && list.isEmpty()) {
+                    o.addProperty("options", "#minecraft:on_random_loot");
                     c.hit("loot_function");
                 }
                 // 1.20.1 read bare enchantment ids ("sweeping") and the ids that were renamed since; the 1.21.1 holder set wants the registered ids
@@ -2922,13 +2954,12 @@ public final class DataConverter1201 {
     /** Number provider types 1.20.1 wrote with their fields under {@code value} (int and float providers; the ids may come without the namespace). */
     private static final Set<String> NESTED_INT_PROVIDERS = Set.of("minecraft:uniform", "minecraft:biased_to_bottom", "minecraft:clamped", "minecraft:clamped_normal",
             "minecraft:trapezoid", "uniform", "biased_to_bottom", "clamped", "clamped_normal", "trapezoid");
-    private static final Set<String> VANILLA_MOB_CATEGORIES = Set.of("monster", "creature", "ambient", "axolotls", "underground_water_creature", "water_creature", "water_ambient", "misc");
 
     /**
      * 1.20.1 wrote an int provider other than a constant as {@code {"type": "minecraft:uniform", "value": {"min_inclusive": 1, "max_inclusive": 3}}} (the
      * dispatch codec nested the fields of a plain codec); 1.20.2 and later put the fields next to the type. Height providers were always flat and have no
-     * {@code value} object, so a {@code uniform} object with one is an int provider. Also: a biome's {@code spawners} of a mod's own mob category (Forge
-     * enum extension, gone here) are read as the monster category.
+     * {@code value} object, so a {@code uniform} object with one is an int provider. A biome's {@code spawners} of a mod's own mob category stay as they
+     * are: the runtime reads them (v1_20_1.migrate.MobCategoryNames1201).
      */
     /**
      * A biome's {@code particle.options}: 1.20.5 gave the particle types typed fields instead of a {@code value} wrapper. Block particles
@@ -3043,17 +3074,6 @@ public final class DataConverter1201 {
             c.hit("root_placer_offset");
         }
         if (o.has("particle") && o.get("particle").isJsonObject()) particleOptions(o.getAsJsonObject("particle"), c);
-        if (o.has("spawners") && o.get("spawners").isJsonObject() && !o.has("type")) {
-            JsonObject spawners = o.getAsJsonObject("spawners");
-            for (String key : new ArrayList<>(spawners.keySet())) {
-                if (VANILLA_MOB_CATEGORIES.contains(key) || !spawners.get(key).isJsonArray()) continue;
-                JsonElement list = spawners.remove(key);
-                JsonElement existing = spawners.get("monster");
-                if (existing != null && existing.isJsonArray() && list.isJsonArray()) existing.getAsJsonArray().addAll(list.getAsJsonArray());
-                else spawners.add("monster", list);
-                c.hit("mob_category");
-            }
-        }
         for (Map.Entry<String, JsonElement> en : new ArrayList<>(o.entrySet())) worldgenShapes(en.getValue(), c);
     }
 

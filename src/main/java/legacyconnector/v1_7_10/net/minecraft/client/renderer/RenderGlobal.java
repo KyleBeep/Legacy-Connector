@@ -16,14 +16,14 @@ public class RenderGlobal implements legacyconnector.v1_7_10.net.minecraft.world
         mcc$compile(glSkyList2, v -> org.kylebeep.legacyconnector.client.LegacySkyParts.plane(-16.0F, true, v));
     }
 
-    /** With a tessellator of its own: the shared one may be drawing. */
+    /** With a tessellator of its own: the shared one may be drawing. A list that is being compiled at the moment goes on afterwards. */
     private static void mcc$compile(int list, java.util.function.Consumer<org.kylebeep.legacyconnector.client.LegacySkyParts.Vertices> part) {
-        Tessellator tessellator = new Tessellator();
-        legacyconnector.v1_7_10.org.lwjgl.opengl.GL11.glNewList(list, 4864);
-        tessellator.startDrawingQuads();
-        part.accept(tessellator::addVertex);
-        tessellator.draw();
-        legacyconnector.v1_7_10.org.lwjgl.opengl.GL11.glEndList();
+        org.kylebeep.legacyconnector.v1_7_10.client.DisplayLists.compile(list, () -> {
+            Tessellator tessellator = new Tessellator();
+            tessellator.startDrawingQuads();
+            part.accept(tessellator::addVertex);
+            tessellator.draw();
+        });
     }
 
     /** 1.6.4 shape {@code new RenderGlobal(mc)}: the modern renderer is the game's own. */
@@ -200,7 +200,7 @@ public class RenderGlobal implements legacyconnector.v1_7_10.net.minecraft.world
             y2 = Math.min(y2, level.getMaxBuildHeight() - 1);
             if (x1 > x2 || y1 > y2 || z1 > z2) return;
         }
-        renderer.setBlocksDirty(x1, y1, z1, x2, y2, z2);
+        org.kylebeep.legacyconnector.core.client.DirtySections.mark(renderer, x1, y1, z1, x2, y2, z2);
     }
 
     /** Rebuilds every chunk's geometry (mods call it after changing how their blocks draw, e.g. a config toggle). */

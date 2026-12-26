@@ -357,6 +357,12 @@ public class Legacy1122RailBlock extends BaseRailBlock implements Legacy1122Bloc
     }
 
     @Override
+    public boolean isStickyBlock(BlockState state) {
+        Legacy1122BlockCore c = core;
+        return c == null ? super.isStickyBlock(state) : c.isStickyBlock(state);
+    }
+
+    @Override
     public boolean isValidBonemealTarget(LevelReader level, BlockPos pos, BlockState state) {
         Legacy1122BlockCore c = core;
         if (c == null) {
@@ -498,6 +504,12 @@ public class Legacy1122RailBlock extends BaseRailBlock implements Legacy1122Bloc
     public float getEnchantPowerBonus(BlockState state, LevelReader level, BlockPos pos) {
         Legacy1122BlockCore c = core;
         return c == null ? super.getEnchantPowerBonus(state, level, pos) : c.getEnchantPowerBonus(state, level, pos);
+    }
+
+    @Override
+    public net.minecraft.world.level.material.MapColor getMapColor(BlockState state, net.minecraft.world.level.BlockGetter level, BlockPos pos, net.minecraft.world.level.material.MapColor defaultColor) {
+        Legacy1122BlockCore c = core;
+        return c == null ? super.getMapColor(state, level, pos, defaultColor) : c.getMapColor(state, level, pos, defaultColor);
     }
 
     @Override
@@ -804,6 +816,11 @@ public class Legacy1122RailBlock extends BaseRailBlock implements Legacy1122Bloc
     }
 
     @Override
+    public boolean mcc$super$isStickyBlock(BlockState state) {
+        return super.isStickyBlock(state);
+    }
+
+    @Override
     public net.minecraft.world.phys.shapes.VoxelShape mcc$super$getShape(BlockState state, net.minecraft.world.level.BlockGetter getter, BlockPos pos, net.minecraft.world.phys.shapes.CollisionContext context) {
         return net.minecraft.world.phys.shapes.Shapes.block();
     }
@@ -896,6 +913,11 @@ public class Legacy1122RailBlock extends BaseRailBlock implements Legacy1122Bloc
     @Override
     public float mcc$super$getEnchantPowerBonus(BlockState state, LevelReader level, BlockPos pos) {
         return super.getEnchantPowerBonus(state, level, pos);
+    }
+
+    @Override
+    public net.minecraft.world.level.material.MapColor mcc$super$getMapColor(BlockState state, net.minecraft.world.level.BlockGetter level, BlockPos pos, net.minecraft.world.level.material.MapColor defaultColor) {
+        return super.getMapColor(state, level, pos, defaultColor);
     }
 
     @Override

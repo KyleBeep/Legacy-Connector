@@ -1035,16 +1035,24 @@ public final class BlockBridge {
     /** Storage-named rock blocks already logged (a block is considered again for each generator its mod registers). */
     private static final java.util.Set<ResourceLocation> STORAGE_NAMED_LOGGED = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
-    private static void considerHiddenOre(Block block, String ns) {
+    private static boolean rockOfOreHardness(Block block) {
+        if (block.hasTileEntity() || block.getMaterial() != Material.rock || block.getRenderType() != 0) return false;
+        float hardness = block.getHardness(0);
+        return hardness >= 2.0F && hardness <= 5.0F;
+    }
+
+    static void considerHiddenOre(Block block, String ns) {
         if (!(block.mcc$modern instanceof LegacyBlockAdapter adapter) || adapter.deepVariant() != null || adapter.isDeepVariant()
                 || adapter instanceof org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyEntityHost) return;
         ResourceLocation id = BuiltInRegistries.BLOCK.getKey(adapter.block());
         if (id == null || !id.getNamespace().equals(ns)) return;
         if (nonStoneHost(block) || groundByName(block, id.getPath()) != null) return;
         try {
-            if (block.hasTileEntity() || block.getMaterial() != Material.rock || block.getRenderType() != 0) return;
-            float hardness = block.getHardness(0);
-            if (hardness < 2.0F || hardness > 5.0F) return;
+            if (!rockOfOreHardness(block)) return;
+            if (!block.isOpaqueCube()) {
+                skippedTwin(id); // an ore fills its place in the rock; a hearth or a pedestal of stone does not
+                return;
+            }
         } catch (RuntimeException | LinkageError e) {
             return;
         }
@@ -1491,6 +1499,7 @@ public final class BlockBridge {
 
     /** {@code state} was already read through the read-as pairing ({@link #legacyMeta}): converted as it is, so a pairing applies once. */
     private static int vanillaMeta(BlockState state) {
+        if (state.isAir()) return org.kylebeep.legacyconnector.v1_7_10.adapter.AirWithMetadata.metadata(state);
         Block wrapper = rawLegacyBlock(state);
         if (wrapper.mcc$vanilla == null || wrapper.mcc$vanilla.legacyId() < 0) return 0;
         // a chest (single, or either half of a pair) has no state table: its metadata is the facing, 2 north, 3 south, 4 west, 5 east, as in 1.7.10
@@ -1556,6 +1565,8 @@ public final class BlockBridge {
         var equivalent = VanillaEquivalents.state(block, meta);
         if (equivalent != null) return equivalent;
         if (block.mcc$modern instanceof LegacyBlockAdapter a) return a.stateForMeta(meta);
+        // 1.7.10 kept the metadata written to air
+        if (meta != 0 && block.mcc$vanilla != null && block.mcc$vanilla.legacyId() == 0) return org.kylebeep.legacyconnector.v1_7_10.adapter.AirWithMetadata.of(meta);
         if (block.mcc$vanilla != null) return supported(stateOfVanilla(block.mcc$vanilla, meta));
         if (UNREGISTERED_WARNED.add(block)) LOG.warn("Legacy block {} used in the world before it was registered; placing air (logged once per block)", block);
         return Blocks.AIR.defaultBlockState();
@@ -1578,18 +1589,9 @@ public final class BlockBridge {
         return legacyconnector.v1_7_10.net.minecraft.item.ItemStack.mcc$wrap(modern.copyWithCount(1));
     }
 
-    /**
-     * A vanilla leaf block placed from legacy code (a world generator's trees, a mod's setBlock) must not start out as an unsupported leaf: the
-     * modern state's {@code distance} defaults to 7, and the block is then random ticking and decays within minutes (dropping saplings and sticks
-     * all over: Erebus's jungle trees). 1.7.10 leaves only decayed once no log was near, which the first neighbour update finds out again; the
-     * distance is recomputed by the leaves themselves from then on, as it is for vanilla's own trees.
-     */
+    /** A vanilla leaf written from legacy code must not start out as one beside no wood: it would decay within minutes (Erebus's jungle trees). See OldLeaves. */
     private static BlockState supported(BlockState state) {
-        if (state.getBlock() instanceof net.minecraft.world.level.block.LeavesBlock && state.hasProperty(net.minecraft.world.level.block.LeavesBlock.DISTANCE)
-                && state.getValue(net.minecraft.world.level.block.LeavesBlock.DISTANCE) == 7 && !state.getValue(net.minecraft.world.level.block.LeavesBlock.PERSISTENT)) {
-            return state.setValue(net.minecraft.world.level.block.LeavesBlock.DISTANCE, 1);
-        }
-        return state;
+        return org.kylebeep.legacyconnector.core.flatten.OldLeaves.written(state);
     }
 
     public static BlockState withMeta(BlockState current, int meta) {

@@ -14,7 +14,7 @@ import legacyconnector.v1_12_2.net.minecraft.util.Rotation;
 import legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos;
 import legacyconnector.v1_12_2.net.minecraft.world.World;
 
-/** 1.12.2 glazed terracotta: its pattern turns with the player who places it, and pistons push but do not pull it. */
+/** 1.12.2's glazed terracotta: faces its placer, and a piston pushes but never pulls it. */
 public class BlockGlazedTerracotta extends BlockHorizontal {
     public BlockGlazedTerracotta(EnumDyeColor color) {
         super(Material.ROCK, MapColor.getBlockColor(color));
@@ -36,12 +36,13 @@ public class BlockGlazedTerracotta extends BlockHorizontal {
     }
 
     @Override
-    public IBlockState withMirror(IBlockState state, Mirror mirror) {
-        return state.withRotation(mirror.toRotation(state.getValue(FACING)));
+    public IBlockState withMirror(IBlockState state, Mirror mirrorIn) {
+        return state.withRotation(mirrorIn.toRotation(state.getValue(FACING)));
     }
 
     @Override
-    public IBlockState getStateForPlacement(World world, BlockPos pos, EnumFacing facing, float hitX, float hitY, float hitZ, int meta, EntityLivingBase placer) {
+    public IBlockState getStateForPlacement(World worldIn, BlockPos pos, EnumFacing facing, float hitX, float hitY, float hitZ, int meta,
+            EntityLivingBase placer) {
         return getDefaultState().withProperty(FACING, placer.getHorizontalFacing().getOpposite());
     }
 

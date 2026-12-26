@@ -935,7 +935,19 @@ public abstract class EntityLivingBase extends Entity {
     void mcc$addOldKeys(legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound tag) {
         var old = new legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound();
         mcc$oldKeys(old);
-        org.kylebeep.legacyconnector.core.OldKeys.add(tag.mcc$modern(), old.mcc$modern());
+        org.kylebeep.legacyconnector.core.OldKeys.add(tag.mcc$modern(), old.mcc$modern(), mcc$effectPlaces());
+    }
+
+    /** Where the effects that have a number here are among all of the entity's, null when every one has. */
+    private int[] mcc$effectPlaces() {
+        if (mcc$living() == null) return null;
+        var places = new java.util.ArrayList<Integer>();
+        int at = 0;
+        for (var modern : mcc$living().getActiveEffects()) {
+            if (org.kylebeep.legacyconnector.v1_7_10.bridge.PotionBridge.idOf(modern.getEffect()) >= 0) places.add(at);
+            at++;
+        }
+        return places.size() == at ? null : places.stream().mapToInt(Integer::intValue).toArray();
     }
 
     void mcc$oldKeys(legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound tag) {
@@ -1065,9 +1077,14 @@ public abstract class EntityLivingBase extends Entity {
     protected void dropRareDrop(int looting) {
     }
 
-    /** {@code func_146066_aG} (MCP {@code canDropLoot}): whether the entity drops its loot when it dies (mods turn it off per entity). */
+    /** {@code func_146066_aG} (MCP {@code canDropLoot}): whether the entity drops its loot when it dies: no child but a monster's does (mods turn it off per entity). */
     protected boolean func_146066_aG() {
-        return true;
+        return !isChild();
+    }
+
+    /** For the host: {@link #func_146066_aG}. */
+    public final boolean mcc$canDropLoot() {
+        return func_146066_aG();
     }
 
     /** The roll that decided on the rare drop, which {@code LivingDropsEvent.specialDropValue} tells mods. */
@@ -1352,6 +1369,10 @@ public abstract class EntityLivingBase extends Entity {
      * {@code func_110146_f} (MCP {@code func_110146_f(bodyYaw, movement)}, the body turn): eases the body yaw towards the given yaw,
      * keeps it within 75 degrees of the head and returns the movement, negated when the head faces away from the body.
      */
+    public final float mcc$turnBody(float yaw, float movement) {
+        return func_110146_f(yaw, movement);
+    }
+
     protected float func_110146_f(float yaw, float movement) {
         float diff = legacyconnector.v1_7_10.net.minecraft.util.MathHelper.wrapAngleTo180_float(yaw - mcc$get$renderYawOffset(this));
         mcc$set$renderYawOffset(this, mcc$get$renderYawOffset(this) + diff * 0.3F);

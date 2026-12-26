@@ -152,6 +152,11 @@ public class Block {
 
     /** 1.7.10's values for a vanilla block (VanillaObjects1710), or null. */
     private org.kylebeep.legacyconnector.v1_7_10.bridge.VanillaObjects1710.BlockRow mcc$row;
+    /** The stand-in for a block 1.7.10 did not have: its values come from the modern block. */
+    public boolean mcc$modernOnly() {
+        return mcc$vanilla != null && mcc$row == null;
+    }
+
     /** The vanilla block's row for what a mod's subclass of its class inherits of its drops, once it took that block's place; null otherwise. */
     private org.kylebeep.legacyconnector.v1_7_10.bridge.VanillaObjects1710.BlockRow mcc$inheritedDrops;
 
@@ -220,7 +225,9 @@ public class Block {
     }
 
     public static Block getBlockById(int id) {
-        return BlockBridge.byId(id);
+        Block b = BlockBridge.byId(id);
+        // the game's registry answered air for a number nothing has (a saved number of a mod that is gone)
+        return b != null ? b : legacyconnector.v1_7_10.net.minecraft.init.Blocks.air;
     }
 
     public static Block getBlockFromItem(Item item) {
@@ -338,11 +345,13 @@ public class Block {
     }
 
     /**
-     * Forge 1.7.10 gave the vanilla blocks its tools mine a harvest tool and level (ForgeHooks.initTools) and left the rest, which
+     * Forge 1.7.10 gave the vanilla blocks its tools mine a harvest tool and level (ForgeHooks.initTools: VanillaTools1710) and left the rest, which
      * legacy tools then judged by material lists. A modern vanilla block's mineable and needs-tool tags say the same for every block
      * (stone bricks, end stone, quartz ...), so a legacy tool that asks the block gets an answer. Never for mods' own blocks (their tool is what they set).
      */
     private String mcc$vanillaTool() {
+        String named = org.kylebeep.legacyconnector.v1_7_10.bridge.VanillaTools1710.tool(mcc$vanilla.legacyName());
+        if (named != null) return named;
         try {
             var modern = org.kylebeep.legacyconnector.v1_7_10.bridge.BlockBridge.modernBlock(this);
             if (modern == null) return null;
@@ -357,6 +366,8 @@ public class Block {
     }
 
     private int mcc$vanillaLevel() {
+        int named = org.kylebeep.legacyconnector.v1_7_10.bridge.VanillaTools1710.level(mcc$vanilla.legacyName());
+        if (named >= 0) return named;
         try {
             var modern = org.kylebeep.legacyconnector.v1_7_10.bridge.BlockBridge.modernBlock(this);
             if (modern == null) return -1;
@@ -371,6 +382,9 @@ public class Block {
     }
 
     public boolean isToolEffective(String type, int metadata) {
+        // Forge left these three to the pickaxe itself, which asks for their level
+        if ("pickaxe".equals(type) && (this == legacyconnector.v1_7_10.net.minecraft.init.Blocks.redstone_ore
+                || this == legacyconnector.v1_7_10.net.minecraft.init.Blocks.lit_redstone_ore || this == legacyconnector.v1_7_10.net.minecraft.init.Blocks.obsidian)) return false;
         return type != null && type.equals(getHarvestTool(metadata));
     }
 
@@ -692,7 +706,13 @@ public class Block {
     }
 
     public boolean isWood(IBlockAccess world, int x, int y, int z) {
-        return false;
+        return mcc$shellTagged(world, x, y, z, net.minecraft.tags.BlockTags.LOGS); // the logs that came after 1.7.10
+    }
+
+    /** Whether this wraps a block of the game (none of 1.7.10's own classes for it) that has the tag at the position. */
+    private boolean mcc$shellTagged(IBlockAccess world, int x, int y, int z, net.minecraft.tags.TagKey<net.minecraft.world.level.block.Block> tag) {
+        var state = mcc$shellState(world, x, y, z);
+        return state != null && state.is(tag);
     }
 
     // ---- Forge hooks 1.7.10 mods override or call (defaults as Forge had them)
@@ -757,7 +777,10 @@ public class Block {
      * engine reaches it from the 1.7.10 shaped method above; the default is the vanilla rule.
      */
     public boolean isFireSource(legacyconnector.v1_7_10.net.minecraft.world.World world, int x, int y, int z, int metadata, ForgeDirection side) {
-        return this == legacyconnector.v1_7_10.net.minecraft.init.Blocks.netherrack && side == ForgeDirection.UP;
+        if (side != ForgeDirection.UP) return false;
+        if (this == legacyconnector.v1_7_10.net.minecraft.init.Blocks.netherrack) return true;
+        return this == legacyconnector.v1_7_10.net.minecraft.init.Blocks.bedrock && world != null && world.mcc$levelObject() != null
+                && world.mcc$levelObject().dimension() == net.minecraft.world.level.Level.END;
     }
 
     public boolean isFertile(legacyconnector.v1_7_10.net.minecraft.world.World world, int x, int y, int z) {
@@ -1248,7 +1271,7 @@ public class Block {
 
     /** Forge: whether entities can climb this block. */
     public boolean isLadder(IBlockAccess world, int x, int y, int z, EntityLivingBase entity) {
-        return false;
+        return mcc$shellTagged(world, x, y, z, net.minecraft.tags.BlockTags.CLIMBABLE);
     }
 
     /** Forge: whether the plant can grow on this block from the given side (the default rules of 1.7.10 Forge). */
@@ -1326,13 +1349,15 @@ public class Block {
 
     /** Forge: how much this block adds to an enchanting table's power (bookshelves: 1). */
     public float getEnchantPowerBonus(World world, int x, int y, int z) {
-        return this == legacyconnector.v1_7_10.net.minecraft.init.Blocks.bookshelf ? 1.0F : 0.0F;
+        return this == legacyconnector.v1_7_10.net.minecraft.init.Blocks.bookshelf
+                || mcc$shellTagged(world, x, y, z, net.minecraft.tags.BlockTags.ENCHANTMENT_POWER_PROVIDER) ? 1.0F : 0.0F;
     }
 
     /** Forge: whether the block can be part of a beacon pyramid (vanilla: emerald, gold, diamond and iron blocks). */
     public boolean isBeaconBase(IBlockAccess world, int x, int y, int z, int beaconX, int beaconY, int beaconZ) {
         return this == legacyconnector.v1_7_10.net.minecraft.init.Blocks.emerald_block || this == legacyconnector.v1_7_10.net.minecraft.init.Blocks.gold_block
-                || this == legacyconnector.v1_7_10.net.minecraft.init.Blocks.diamond_block || this == legacyconnector.v1_7_10.net.minecraft.init.Blocks.iron_block;
+                || this == legacyconnector.v1_7_10.net.minecraft.init.Blocks.diamond_block || this == legacyconnector.v1_7_10.net.minecraft.init.Blocks.iron_block
+                || mcc$shellTagged(world, x, y, z, net.minecraft.tags.BlockTags.BEACON_BASE_BLOCKS);
     }
 
     public boolean isFoliage(IBlockAccess world, int x, int y, int z) {
@@ -1346,7 +1371,7 @@ public class Block {
     }
 
     public boolean canSustainLeaves(IBlockAccess world, int x, int y, int z) {
-        return false;
+        return mcc$shellTagged(world, x, y, z, net.minecraft.tags.BlockTags.LOGS);
     }
 
     /** Vanilla: whether the block at the position (a neighbour, as liquids ask) is of a solid material. */
@@ -1410,8 +1435,12 @@ public class Block {
         harvesters.set(player);
     }
 
+    /**
+     * Forge: whether the player gets the block's drops with what is in hand. Machines that break blocks (a block breaker's stand-in player) ask it before they call
+     * {@link #harvestBlock}, and a block that overrides it asks its {@code super}.
+     */
     public boolean canHarvestBlock(EntityPlayer player, int meta) {
-        return getMaterial().isToolNotRequired();
+        return legacyconnector.v1_7_10.net.minecraftforge.common.ForgeHooks.canHarvestBlock(this, player, meta);
     }
 
     public void onEntityCollidedWithBlock(World world, int x, int y, int z, Entity entity) {
@@ -1636,9 +1665,7 @@ public class Block {
     }
 
     public float getPlayerRelativeBlockHardness(EntityPlayer player, World world, int x, int y, int z) {
-        float hardness = getBlockHardness(world, x, y, z);
-        if (hardness < 0.0F) return 0.0F;
-        return player.mcc$breakSpeed(this, world.getBlockMetadata(x, y, z)) / hardness / 30.0F;
+        return legacyconnector.v1_7_10.net.minecraftforge.common.ForgeHooks.blockStrength(this, player, world, x, y, z); // a tool that does not fit is slower
     }
 
     // ------------------------------------------------------------------ drops
@@ -1833,10 +1860,11 @@ public class Block {
     }
 
     public int getExpDrop(IBlockAccess world, int metadata, int fortune) {
-        // the game's redstone ore has no class of its own here (BlockRedstoneOre.getExpDrop)
-        boolean redstone = mcc$vanilla != null && (this == legacyconnector.v1_7_10.net.minecraft.init.Blocks.redstone_ore
-                || this == legacyconnector.v1_7_10.net.minecraft.init.Blocks.lit_redstone_ore);
-        return redstone ? 1 + java.util.concurrent.ThreadLocalRandom.current().nextInt(5) : 0;
+        // a block of the game or of a modern mod that 1.7.10 had no class for (its old ores and the spawner answer in theirs); no position is given
+        if (world != null && mcc$plainVanilla() && mcc$vanilla.modern() instanceof net.minecraft.world.level.block.Block newer) {
+            return org.kylebeep.legacyconnector.core.NewerExp.of(newer, null, world.mcc$blockGetter(), net.minecraft.core.BlockPos.ZERO);
+        }
+        return 0;
     }
 
     /** The metadata {@link #canSilkHarvest()} is asked about, while the long form asks it. */

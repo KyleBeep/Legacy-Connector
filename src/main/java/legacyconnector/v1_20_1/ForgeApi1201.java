@@ -627,7 +627,7 @@ public final class ForgeApi1201 {
         }
         try {
             bus.register(target);
-            org.kylebeep.legacyconnector.v1_20_1.ScreenBackgrounds1201.registered(target);
+            org.kylebeep.legacyconnector.v1_20_1.ScreenBackgrounds1201.registered(bus, target);
             onModBus(bus, target);
         } catch (IllegalArgumentException e) {
             String message = e.getCause() != null && e.getCause().getMessage() != null ? e.getCause().getMessage() : e.getMessage();
@@ -954,7 +954,9 @@ public final class ForgeApi1201 {
             };
             // a mod-bus handler (setup, registration, config events) gets the load guard, as one added with addListener does: a translated mod that
             // throws there is contained instead of stopping every mod's start
-            if (modEvent) listener = org.kylebeep.legacyconnector.v1_20_1.LoadGuard1201.guard(org.kylebeep.legacyconnector.v1_20_1.LoadGuard1201.activeMod(), listener);
+            String active = org.kylebeep.legacyconnector.v1_20_1.LoadGuard1201.activeMod();
+            listener = modEvent ? org.kylebeep.legacyconnector.v1_20_1.LoadGuard1201.guard(active, listener)
+                    : org.kylebeep.legacyconnector.v1_20_1.LoadGuard1201.guardGame(active, listener);
             // Forge delivered every subclass's event to a listener of an abstract one (BlockUI's RenderGuiOverlayEvent handler); NeoForge refuses the type
             java.util.List<Class<? extends net.neoforged.bus.api.Event>> types = java.lang.reflect.Modifier.isAbstract(eventType.getModifiers())
                     ? concreteEvents(eventType) : java.util.List.of(eventType);
@@ -1376,7 +1378,7 @@ public final class ForgeApi1201 {
             net.neoforged.bus.api.EventPriority priority, boolean receiveCancelled, Class<T> eventClass, Consumer<T> handler) {
         if (copyOnGameBus(bus, handler)) return;
         Class type = eventClass != null ? eventClass : genericListenerType(handler);
-        // an event the game never posts (Forge 40's id mapping event, listened to on either bus): nothing to listen to
+        // an event the game never posts (NeverPosted1182): nothing to listen to
         if (org.kylebeep.legacyconnector.v1_18_2.migrate.NeverPosted1182.class.isAssignableFrom(type)) return;
         // Forge 40's missing mappings, listened to on the game bus (Forge posted it there): the layer posts it on each mod's own bus
         // (MissingMappings1182.post), so the listener moves to the bus of the mod adding it
@@ -2158,9 +2160,9 @@ public final class ForgeApi1201 {
         return ForgeApiClient1201.categoriesCreate(name, icons);
     }
 
-    /** Forge 1.20.1's MavenVersionStringHelper implementation; the NeoForge 1.21.1 class no longer exposes this helper. */
+    /** Moved to {@link Early1201#artifactVersionToString}; kept for jars translated before. */
     public static String artifactVersionToString(org.apache.maven.artifact.versioning.ArtifactVersion artifactVersion) {
-        return artifactVersion.toString();
+        return Early1201.artifactVersionToString(artifactVersion);
     }
 
     // ---- Forge 1.20.1 ResourcePackLoader -------------------------------------------------------------------------------

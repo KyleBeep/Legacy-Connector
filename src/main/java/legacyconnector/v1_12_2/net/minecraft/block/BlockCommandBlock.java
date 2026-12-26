@@ -9,6 +9,10 @@ import legacyconnector.v1_12_2.net.minecraft.block.state.BlockStateContainer;
 import legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState;
 import legacyconnector.v1_12_2.net.minecraft.entity.EntityLivingBase;
 import legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer;
+import legacyconnector.v1_12_2.net.minecraft.init.Blocks;
+import legacyconnector.v1_12_2.net.minecraft.item.ItemStack;
+import legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound;
+import legacyconnector.v1_12_2.net.minecraft.tileentity.CommandBlockBaseLogic;
 import legacyconnector.v1_12_2.net.minecraft.tileentity.TileEntity;
 import legacyconnector.v1_12_2.net.minecraft.tileentity.TileEntityCommandBlock;
 import legacyconnector.v1_12_2.net.minecraft.util.EnumBlockRenderType;
@@ -18,10 +22,13 @@ import legacyconnector.v1_12_2.net.minecraft.util.Mirror;
 import legacyconnector.v1_12_2.net.minecraft.util.Rotation;
 import legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos;
 import legacyconnector.v1_12_2.net.minecraft.world.World;
+import org.kylebeep.legacyconnector.v1_12_2.bridge.VanillaSwap1122;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
-/** 1.12.2 command block (the impulse, repeating and chain ones). Its class, states, tile entity and screen; when a command runs is the game's own block's business:
- * the shim's tile entity does not carry 1.12.2's power, auto and condition flags, so neighborChanged and updateTick are not written here. */
+/** 1.12.2's command block: metadata is the facing, bit 8 the condition; the chain behind it runs along the facing. */
 public class BlockCommandBlock extends BlockContainer {
+    private static final Logger LOGGER = LoggerFactory.getLogger("LegacyConnector/Blocks");
     public static final PropertyDirection FACING = BlockDirectional.FACING;
     public static final PropertyBool CONDITIONAL = PropertyBool.create("conditional");
 
@@ -31,20 +38,60 @@ public class BlockCommandBlock extends BlockContainer {
     }
 
     @Override
-    public TileEntity createNewTileEntity(World world, int meta) {
-        return new TileEntityCommandBlock();
+    public TileEntity createNewTileEntity(World worldIn, int meta) {
+        TileEntityCommandBlock tile = new TileEntityCommandBlock();
+        tile.setAuto(this == Blocks.CHAIN_COMMAND_BLOCK);
+        return tile;
     }
 
     @Override
-    public int tickRate(World world) {
+    public void neighborChanged(IBlockState state, World worldIn, BlockPos pos, Block blockIn, BlockPos fromPos) {
+        if (VanillaSwap1122.superToVanilla(this)) return; // a swapped vanilla block's super call
+        if (worldIn.isRemote || !(worldIn.getTileEntity(pos) instanceof TileEntityCommandBlock tile)) return;
+        boolean powered = worldIn.isBlockPowered(pos);
+        boolean was = tile.isPowered();
+        tile.setPowered(powered);
+        if (was || tile.isAuto() || tile.getMode() == TileEntityCommandBlock.Mode.SEQUENCE || !powered) return;
+        tile.setConditionMet();
+        worldIn.scheduleUpdate(pos, this, tickRate(worldIn));
+    }
+
+    @Override
+    public void updateTick(World worldIn, BlockPos pos, IBlockState state, Random rand) {
+        if (VanillaSwap1122.superToVanilla(this)) return; // a swapped vanilla block's super call
+        if (worldIn.isRemote || !(worldIn.getTileEntity(pos) instanceof TileEntityCommandBlock tile)) return;
+        CommandBlockBaseLogic logic = tile.getCommandBlockLogic();
+        boolean says = logic.getCommand() != null && !logic.getCommand().isEmpty();
+        TileEntityCommandBlock.Mode mode = tile.getMode();
+        boolean met = tile.isConditionMet();
+        if (mode == TileEntityCommandBlock.Mode.AUTO) {
+            tile.setConditionMet();
+            if (met) execute(state, worldIn, pos, logic, says);
+            else if (tile.isConditional()) logic.setSuccessCount(0);
+            if (tile.isPowered() || tile.isAuto()) worldIn.scheduleUpdate(pos, this, tickRate(worldIn));
+        } else if (mode == TileEntityCommandBlock.Mode.REDSTONE) {
+            if (met) execute(state, worldIn, pos, logic, says);
+            else if (tile.isConditional()) logic.setSuccessCount(0);
+        }
+        worldIn.updateComparatorOutputLevel(pos, this);
+    }
+
+    private void execute(IBlockState state, World worldIn, BlockPos pos, CommandBlockBaseLogic logic, boolean says) {
+        if (says) logic.trigger(worldIn);
+        else logic.setSuccessCount(0);
+        executeChain(worldIn, pos, state.getValue(FACING));
+    }
+
+    @Override
+    public int tickRate(World worldIn) {
         return 1;
     }
 
     @Override
-    public boolean onBlockActivated(World world, BlockPos pos, IBlockState state, EntityPlayer player, EnumHand hand, EnumFacing facing, float hitX, float hitY,
-            float hitZ) {
-        if (!(world.getTileEntity(pos) instanceof TileEntityCommandBlock command) || !player.canUseCommandBlock()) return false;
-        player.displayGuiCommandBlock(command);
+    public boolean onBlockActivated(World worldIn, BlockPos pos, IBlockState state, EntityPlayer playerIn, EnumHand hand, EnumFacing facing, float hitX,
+            float hitY, float hitZ) {
+        if (!(worldIn.getTileEntity(pos) instanceof TileEntityCommandBlock tile) || !playerIn.canUseCommandBlock()) return false;
+        playerIn.displayGuiCommandBlock(tile);
         return true;
     }
 
@@ -54,8 +101,22 @@ public class BlockCommandBlock extends BlockContainer {
     }
 
     @Override
-    public int getComparatorInputOverride(IBlockState state, World world, BlockPos pos) {
-        return world.getTileEntity(pos) instanceof TileEntityCommandBlock command ? command.getCommandBlockLogic().getSuccessCount() : 0;
+    public int getComparatorInputOverride(IBlockState blockState, World worldIn, BlockPos pos) {
+        return worldIn.getTileEntity(pos) instanceof TileEntityCommandBlock tile ? tile.getCommandBlockLogic().getSuccessCount() : 0;
+    }
+
+    @Override
+    public void onBlockPlacedBy(World worldIn, BlockPos pos, IBlockState state, EntityLivingBase placer, ItemStack stack) {
+        if (!(worldIn.getTileEntity(pos) instanceof TileEntityCommandBlock tile)) return;
+        CommandBlockBaseLogic logic = tile.getCommandBlockLogic();
+        if (stack.hasDisplayName()) logic.setName(stack.getDisplayName());
+        if (worldIn.isRemote) return;
+        NBTTagCompound tag = stack.getTagCompound();
+        if (tag == null || !tag.hasKey("BlockEntityTag", 10)) {
+            logic.setTrackOutput(worldIn.getGameRules().getBoolean("sendCommandFeedback"));
+            tile.setAuto(this == Blocks.CHAIN_COMMAND_BLOCK);
+        }
+        if (tile.getMode() == TileEntityCommandBlock.Mode.SEQUENCE) tile.setPowered(worldIn.isBlockPowered(pos));
     }
 
     @Override
@@ -84,8 +145,8 @@ public class BlockCommandBlock extends BlockContainer {
     }
 
     @Override
-    public IBlockState withMirror(IBlockState state, Mirror mirror) {
-        return state.withRotation(mirror.toRotation(state.getValue(FACING)));
+    public IBlockState withMirror(IBlockState state, Mirror mirrorIn) {
+        return state.withRotation(mirrorIn.toRotation(state.getValue(FACING)));
     }
 
     @Override
@@ -94,7 +155,33 @@ public class BlockCommandBlock extends BlockContainer {
     }
 
     @Override
-    public IBlockState getStateForPlacement(World world, BlockPos pos, EnumFacing facing, float hitX, float hitY, float hitZ, int meta, EntityLivingBase placer) {
+    public IBlockState getStateForPlacement(World worldIn, BlockPos pos, EnumFacing facing, float hitX, float hitY, float hitZ, int meta,
+            EntityLivingBase placer) {
         return getDefaultState().withProperty(FACING, EnumFacing.getDirectionFromEntityLiving(pos, placer)).withProperty(CONDITIONAL, false);
+    }
+
+    /** Runs the chain command blocks the facing leads to, as many as the game rule allows. */
+    private static void executeChain(World worldIn, BlockPos pos, EnumFacing facing) {
+        BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos(pos);
+        int left = worldIn.getGameRules().getInt("maxCommandChainLength");
+        while (left-- > 0) {
+            at.move(facing);
+            IBlockState state = worldIn.getBlockState(at);
+            if (state.getBlock() != Blocks.CHAIN_COMMAND_BLOCK || !(worldIn.getTileEntity(at) instanceof TileEntityCommandBlock tile)
+                    || tile.getMode() != TileEntityCommandBlock.Mode.SEQUENCE) break;
+            if (tile.isPowered() || tile.isAuto()) {
+                CommandBlockBaseLogic logic = tile.getCommandBlockLogic();
+                if (tile.setConditionMet()) {
+                    if (!logic.trigger(worldIn)) break;
+                    worldIn.updateComparatorOutputLevel(at, state.getBlock());
+                } else if (tile.isConditional()) {
+                    logic.setSuccessCount(0);
+                }
+            }
+            facing = state.getValue(FACING);
+        }
+        if (left <= 0) {
+            LOGGER.warn("Commandblock chain tried to execute more than {} steps!", Math.max(worldIn.getGameRules().getInt("maxCommandChainLength"), 0));
+        }
     }
 }

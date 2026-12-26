@@ -361,7 +361,14 @@ public abstract class EntityLiving extends EntityLivingBase {
     }
 
     public int getMaxSafePointTries() {
-        return getAttackTarget() == null ? 3 : 3 + (int) (getHealth() - 1.0F);
+        if (getAttackTarget() == null) return 3;
+        // a mob after its target jumps as deep as a third of its health bears, less on an easier difficulty
+        int more = (int) (getHealth() - getMaxHealth() * 0.33F) - (3 - mcc$difficultyId()) * 4;
+        return Math.max(more, 0) + 3;
+    }
+
+    private int mcc$difficultyId() {
+        return mcc$entity == null ? 2 : mcc$entity.level().getDifficulty().getId();
     }
 
     /** 1.7.10's spawn armour: by the local difficulty a set of one tier, from the boots up, stopping at random. Mobs call it from {@code onSpawnWithEgg}. */
@@ -500,6 +507,25 @@ public abstract class EntityLiving extends EntityLivingBase {
         tag.setTag("Leash", leash);
     }
 
+    /** What is really in the hand: a mod's {@code getHeldItem} may answer with an item it only shows. */
+    @Override
+    org.kylebeep.legacyconnector.core.OldKeys.Held mcc$held() {
+        Mob m = mcc$mob();
+        if (m == null) return null;
+        return new org.kylebeep.legacyconnector.core.OldKeys.Held() {
+            @Override
+            public net.minecraft.nbt.CompoundTag item() {
+                for (var stack : m.getHandSlots()) return (net.minecraft.nbt.CompoundTag) stack.saveOptional(m.registryAccess());
+                return new net.minecraft.nbt.CompoundTag();
+            }
+
+            @Override
+            public float chance() {
+                return mcc$dropChance(0);
+            }
+        };
+    }
+
     /** A mod's mob keeps its chances in the array (mods write it), a vanilla mob in the modern one. */
     private float mcc$dropChance(int slot) {
         Mob m = mcc$mob();
@@ -633,6 +659,21 @@ public abstract class EntityLiving extends EntityLivingBase {
 
     public void setEquipmentDropChance(int slot, float chance) {
         mcc$putChance(slot, chance);
+    }
+
+    /** For the host: the game's chances as this array has them now. */
+    public final void mcc$showDropChances(Mob host) {
+        for (int slot = 0; slot < Math.min(5, equipmentDropChances.length); slot++) {
+            if (slot == 0) host.handDropChances[0] = equipmentDropChances[0];
+            else host.armorDropChances[slot - 1] = equipmentDropChances[slot];
+        }
+    }
+
+    /** For the host: the game set or read a chance; 1.7.10 had none for the off hand. */
+    public final void mcc$takeDropChance(net.minecraft.world.entity.EquipmentSlot modern, float chance) {
+        if (modern == net.minecraft.world.entity.EquipmentSlot.OFFHAND) return;
+        int slot = modern == net.minecraft.world.entity.EquipmentSlot.MAINHAND ? 0 : modern.getIndex() + 1;
+        if (slot < equipmentDropChances.length) equipmentDropChances[slot] = chance;
     }
 
     private void mcc$putChance(int slot, float chance) {

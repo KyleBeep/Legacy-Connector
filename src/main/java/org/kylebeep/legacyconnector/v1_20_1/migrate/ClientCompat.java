@@ -344,11 +344,6 @@ public final class ClientCompat {
         renderer.renderSectionLayer(type, x, y, z, pose.last().pose(), projection);
     }
 
-    public static void renderDirtBackground(net.minecraft.client.gui.screens.Screen screen, net.minecraft.client.gui.GuiGraphics graphics) {
-        net.minecraft.client.gui.screens.Screen.renderMenuBackgroundTexture(graphics,
-                net.minecraft.client.gui.screens.Screen.MENU_BACKGROUND, 0, 0, 0, 0, screen.width, screen.height);
-    }
-
     /** Per class: the {@code renderBackground(GuiGraphics)} a mod's screen class declares (a menu that fades its background in), or empty. */
     private static final ClassValue<java.util.Optional<java.lang.invoke.MethodHandle>> OWN_BACKGROUND = new ClassValue<>() {
         @Override
@@ -417,6 +412,12 @@ public final class ClientCompat {
 
     public static net.minecraft.resources.ResourceLocation skinTexture(net.minecraft.client.player.AbstractClientPlayer player) {
         return player.getSkin().texture();
+    }
+
+    /** {@code ItemProperties.register} with a clamped function, closed in 1.21.1: the open form takes it as it is. */
+    public static void registerItemProperty(net.minecraft.world.item.Item item, net.minecraft.resources.ResourceLocation id,
+            net.minecraft.client.renderer.item.ClampedItemPropertyFunction function) {
+        net.minecraft.client.renderer.item.ItemProperties.register(item, id, (net.minecraft.client.renderer.item.ItemPropertyFunction) function);
     }
 
     public static net.minecraft.client.renderer.item.ItemPropertyFunction itemProperty(net.minecraft.world.item.Item item, net.minecraft.resources.ResourceLocation name) {
@@ -537,13 +538,11 @@ public final class ClientCompat {
 
     /** {@code Options.renderDebug} (F3 overlay shown): the debug overlay keeps the flag now. */
     public static boolean getRenderDebug(net.minecraft.client.Options options) {
-        Minecraft mc = Minecraft.getInstance();
-        return mc != null && mc.getDebugOverlay() != null && mc.getDebugOverlay().showDebugScreen();
+        return org.kylebeep.legacyconnector.core.client.DebugScreen.shown();
     }
 
     public static void setRenderDebug(net.minecraft.client.Options options, boolean show) {
-        Minecraft mc = Minecraft.getInstance();
-        if (mc != null && mc.getDebugOverlay() != null && mc.getDebugOverlay().showDebugScreen() != show) mc.getDebugOverlay().toggleOverlay();
+        org.kylebeep.legacyconnector.core.client.DebugScreen.show(show);
     }
 
     // ---- AbstractSelectionList: the x0/x1/y0/y1 bounds are the widget's position and size now
@@ -555,6 +554,27 @@ public final class ClientCompat {
     public static int listY0(net.minecraft.client.gui.components.AbstractSelectionList<?> list) { return list.getY(); }
 
     public static int listY1(net.minecraft.client.gui.components.AbstractSelectionList<?> list) { return list.getBottom(); }
+
+    /**
+     * {@code AbstractSelectionList.width} and {@code height} (1.14.4 to 1.20.1): what the constructor or {@code updateSize} was given, the screen's height
+     * included; x0, x1, y0 and y1 bounded the list. 1.21.1's fields of these names are the list's own size.
+     */
+    public static int listWidth(net.minecraft.client.gui.components.AbstractSelectionList<?> list) { return ((LegacyListLook) list).legacyconnector$oldWidth(); }
+
+    public static int listScreenHeight(net.minecraft.client.gui.components.AbstractSelectionList<?> list) { return ((LegacyListLook) list).legacyconnector$oldHeight(); }
+
+    /** Written: the edges stayed where they were. A list no old code sized takes it as its own width. */
+    public static void setListWidth(net.minecraft.client.gui.components.AbstractSelectionList<?> list, int width) {
+        LegacyListLook look = (LegacyListLook) list;
+        if (look.legacyconnector$hasOldSize()) look.legacyconnector$size(width, look.legacyconnector$oldHeight());
+        else list.setWidth(width);
+    }
+
+    public static void setListScreenHeight(net.minecraft.client.gui.components.AbstractSelectionList<?> list, int height) {
+        LegacyListLook look = (LegacyListLook) list;
+        if (look.legacyconnector$hasOldSize()) look.legacyconnector$size(look.legacyconnector$oldWidth(), height);
+        else list.setHeight(height);
+    }
 
     public static void setListX0(net.minecraft.client.gui.components.AbstractSelectionList<?> list, int x0) {
         int right = list.getRight();

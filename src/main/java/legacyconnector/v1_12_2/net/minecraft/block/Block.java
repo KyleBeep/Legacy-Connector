@@ -262,7 +262,9 @@ public class Block extends IForgeRegistryEntry.Impl<Block> {
     }
 
     public static Block getBlockById(int id) {
-        return REGISTRY.getObjectById(id);
+        Block b = REGISTRY.getObjectById(id);
+        // the game's registry answered air for a number nothing has (a saved number of a mod that is gone)
+        return b != null ? b : legacyconnector.v1_12_2.net.minecraft.init.Blocks.AIR;
     }
 
     public static int getIdFromBlock(Block block) {
@@ -590,8 +592,8 @@ public class Block extends IForgeRegistryEntry.Impl<Block> {
     }
 
     protected static boolean isExceptionBlockForAttaching(Block attachBlock) {
-        return attachBlock instanceof BlockShulkerBox || attachBlock instanceof BlockLeaves || mcc$named(attachBlock, "beacon", "cauldron", "glass",
-                "glowstone", "ice", "sea_lantern", "stained_glass");
+        return attachBlock instanceof BlockShulkerBox || attachBlock instanceof BlockLeaves || attachBlock instanceof BlockTrapDoor
+                || mcc$named(attachBlock, "beacon", "cauldron", "glass", "glowstone", "ice", "sea_lantern", "stained_glass");
     }
 
     /** Whether a player may spawn inside the block (not solid, not liquid: signs, flowers). */
@@ -891,7 +893,7 @@ public class Block extends IForgeRegistryEntry.Impl<Block> {
             capturedDrops.get().add(stack);
             return;
         }
-        var level = world.mcc$levelObject(); // for making the entity only: a village's torch without a wall drops while its chunk generates
+        var level = world.mcc$levelObject(); // only to construct the entity: drops happen during generation too
         if (!(level instanceof net.minecraft.server.level.ServerLevel)) return;
         // the legacy world's own random, as 1.12 (worldIn.rand): drops happen during generation too, and the level's random throws when a
         // generation thread and the server thread draw from it together
@@ -1169,7 +1171,7 @@ public class Block extends IForgeRegistryEntry.Impl<Block> {
     }
 
     public float getEnchantPowerBonus(legacyconnector.v1_12_2.net.minecraft.world.World world, legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos pos) {
-        return 0.0F;
+        return mcc$vanillaTagged(net.minecraft.tags.BlockTags.ENCHANTMENT_POWER_PROVIDER) ? 1.0F : 0.0F;
     }
 
     // ------------------------------------------------------------------ more 1.12.2 block rules
@@ -1197,13 +1199,9 @@ public class Block extends IForgeRegistryEntry.Impl<Block> {
         }
     }
 
-    /** Blocks pistons and attached blocks never connect to (shulker boxes, leaves, glass, ...), as 1.12 listed them. */
+    /** What nothing hangs on although its side is solid: {@link #isExceptionBlockForAttaching} and pistons. Fences, walls and panes have longer lists of their own. */
     public static boolean isExceptBlockForAttachWithPiston(Block block) {
-        if (block == null || block.getRegistryName() == null) return false;
-        String name = block.getRegistryName().getPath();
-        return name.endsWith("shulker_box") || name.equals("leaves") || name.equals("leaves2") || name.equals("barrier") || name.equals("cauldron")
-                || name.equals("glass") || name.equals("beacon") || name.equals("sea_lantern") || name.equals("stained_glass") || name.equals("piston")
-                || name.equals("sticky_piston") || name.equals("piston_head") || name.equals("melon_block") || name.equals("pumpkin") || name.equals("lit_pumpkin");
+        return isExceptionBlockForAttaching(block) || mcc$named(block, "piston", "sticky_piston", "piston_head");
     }
 
     public boolean canEntitySpawn(legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState state, legacyconnector.v1_12_2.net.minecraft.entity.Entity entity) {
@@ -1588,8 +1586,10 @@ public class Block extends IForgeRegistryEntry.Impl<Block> {
             if (faces != null) return faces[face.getIndex()];
         }
         Boolean vanilla = org.kylebeep.legacyconnector.v1_12_2.bridge.BlockFaces1122.vanillaSturdy(state, world, pos, face);
-        return vanilla == null || vanilla ? legacyconnector.v1_12_2.net.minecraft.block.state.BlockFaceShape.SOLID
-                : legacyconnector.v1_12_2.net.minecraft.block.state.BlockFaceShape.UNDEFINED;
+        if (vanilla == null || vanilla) return legacyconnector.v1_12_2.net.minecraft.block.state.BlockFaceShape.SOLID;
+        // a block 1.12.2 did not have (a cherry fence, a blackstone wall) holds in the middle what it holds there today
+        return mcc$vanilla == null && org.kylebeep.legacyconnector.v1_12_2.bridge.BlockFaces1122.holdsInTheMiddle(state, world, pos, face)
+                ? legacyconnector.v1_12_2.net.minecraft.block.state.BlockFaceShape.CENTER : legacyconnector.v1_12_2.net.minecraft.block.state.BlockFaceShape.UNDEFINED;
     }
 
     /** Forge: whether the side is solid (torches, levers attach): a vanilla block's modern face, else a normal cube or a solid top. */
@@ -1744,11 +1744,15 @@ public class Block extends IForgeRegistryEntry.Impl<Block> {
         return !getMaterialLegacy().blocksMovement();
     }
 
-    /** Forge: whether an entity (the dragon, the wither) may destroy the block; everything but the end's own blocks may. */
+    /** Forge: whether an entity may destroy the block: only the dragon, the wither and its skulls are refused any (the game's own tags name them). */
     public boolean canEntityDestroy(legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState state, legacyconnector.v1_12_2.net.minecraft.world.IBlockAccess world,
             legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos pos, legacyconnector.v1_12_2.net.minecraft.entity.Entity entity) {
-        return this != legacyconnector.v1_12_2.net.minecraft.init.Blocks.BEDROCK && this != legacyconnector.v1_12_2.net.minecraft.init.Blocks.END_PORTAL
-                && this != legacyconnector.v1_12_2.net.minecraft.init.Blocks.END_PORTAL_FRAME && this != legacyconnector.v1_12_2.net.minecraft.init.Blocks.COMMAND_BLOCK;
+        if (entity instanceof legacyconnector.v1_12_2.net.minecraft.entity.boss.EntityDragon) return !mcc$vanillaTagged(net.minecraft.tags.BlockTags.DRAGON_IMMUNE);
+        if (entity instanceof legacyconnector.v1_12_2.net.minecraft.entity.boss.EntityWither
+                || entity instanceof legacyconnector.v1_12_2.net.minecraft.entity.projectile.EntityWitherSkull) {
+            return !mcc$vanillaTagged(net.minecraft.tags.BlockTags.WITHER_IMMUNE);
+        }
+        return true;
     }
 
     /** Forge: the stack the pick-block key gives (the block's own item by default). */
@@ -1803,20 +1807,24 @@ public class Block extends IForgeRegistryEntry.Impl<Block> {
     public boolean isFireSource(legacyconnector.v1_12_2.net.minecraft.world.World world, legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos pos,
             legacyconnector.v1_12_2.net.minecraft.util.EnumFacing side) {
         return side == legacyconnector.v1_12_2.net.minecraft.util.EnumFacing.UP && (this == legacyconnector.v1_12_2.net.minecraft.init.Blocks.NETHERRACK
-                || this == legacyconnector.v1_12_2.net.minecraft.init.Blocks.MAGMA);
+                || this == legacyconnector.v1_12_2.net.minecraft.init.Blocks.MAGMA || this == legacyconnector.v1_12_2.net.minecraft.init.Blocks.BEDROCK
+                && world != null && world.mcc$level() != null && world.mcc$level().dimensionType().effectsLocation().equals(
+                        net.minecraft.world.level.dimension.BuiltinDimensionTypes.END_EFFECTS));
     }
 
     /** Forge: whether the block is a ladder for an entity (BlockLadder and vines are). */
     public boolean isLadder(legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState state, legacyconnector.v1_12_2.net.minecraft.world.IBlockAccess world,
             legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos pos, legacyconnector.v1_12_2.net.minecraft.entity.EntityLivingBase entity) {
-        return this instanceof BlockLadder || this == legacyconnector.v1_12_2.net.minecraft.init.Blocks.LADDER || this == legacyconnector.v1_12_2.net.minecraft.init.Blocks.VINE;
+        return this instanceof BlockLadder || this == legacyconnector.v1_12_2.net.minecraft.init.Blocks.LADDER || this == legacyconnector.v1_12_2.net.minecraft.init.Blocks.VINE
+                || mcc$vanillaTagged(net.minecraft.tags.BlockTags.CLIMBABLE);
     }
 
     /** Forge: whether a beacon pyramid may be built of it (iron, gold, diamond and emerald blocks). */
     public boolean isBeaconBase(legacyconnector.v1_12_2.net.minecraft.world.IBlockAccess world, legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos pos,
             legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos beacon) {
         return this == legacyconnector.v1_12_2.net.minecraft.init.Blocks.EMERALD_BLOCK || this == legacyconnector.v1_12_2.net.minecraft.init.Blocks.GOLD_BLOCK
-                || this == legacyconnector.v1_12_2.net.minecraft.init.Blocks.DIAMOND_BLOCK || this == legacyconnector.v1_12_2.net.minecraft.init.Blocks.IRON_BLOCK;
+                || this == legacyconnector.v1_12_2.net.minecraft.init.Blocks.DIAMOND_BLOCK || this == legacyconnector.v1_12_2.net.minecraft.init.Blocks.IRON_BLOCK
+                || mcc$vanillaTagged(net.minecraft.tags.BlockTags.BEACON_BASE_BLOCKS);
     }
 
     /** Whether the block is the vanilla block of one of these 1.12 registry paths (vanilla blocks are wrappers, compared by name). */
@@ -1908,12 +1916,15 @@ public class Block extends IForgeRegistryEntry.Impl<Block> {
     /** Forge: whether a torch may stand on top (solid tops, fences, walls and glass). */
     public boolean canPlaceTorchOnTop(legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState state, legacyconnector.v1_12_2.net.minecraft.world.IBlockAccess world,
             legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos pos) {
-        if (state.isTopSolid() || state.getBlockFaceShape(world, pos, legacyconnector.v1_12_2.net.minecraft.util.EnumFacing.UP)
-                == legacyconnector.v1_12_2.net.minecraft.block.state.BlockFaceShape.SOLID) {
-            return this != legacyconnector.v1_12_2.net.minecraft.init.Blocks.END_GATEWAY && this != legacyconnector.v1_12_2.net.minecraft.init.Blocks.LIT_PUMPKIN;
+        if (this == legacyconnector.v1_12_2.net.minecraft.init.Blocks.END_GATEWAY || this == legacyconnector.v1_12_2.net.minecraft.init.Blocks.LIT_PUMPKIN) return false;
+        if (state.isTopSolid() || this instanceof BlockFence || mcc$named(this, "glass", "stained_glass", "cobblestone_wall", "fence", "nether_brick_fence",
+                "spruce_fence", "birch_fence", "jungle_fence", "dark_oak_fence", "acacia_fence")) {
+            return true;
         }
-        return mcc$named(this, "glass", "stained_glass", "cobblestone_wall", "fence", "nether_brick_fence", "spruce_fence", "birch_fence", "jungle_fence",
-                "dark_oak_fence", "acacia_fence");
+        return switch (state.getBlockFaceShape(world, pos, legacyconnector.v1_12_2.net.minecraft.util.EnumFacing.UP)) {
+            case SOLID, CENTER, CENTER_BIG -> !isExceptionBlockForAttaching(this);
+            default -> false;
+        };
     }
 
     /** Forge: whether leaves next to the block stay (logs sustain them). */
@@ -1988,12 +1999,17 @@ public class Block extends IForgeRegistryEntry.Impl<Block> {
 
     /** Forge: whether pistons drag neighbours along with this block (slime). */
     public boolean isStickyBlock(legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState state) {
-        return mcc$named(this, "slime");
+        return mcc$named(this, "slime") || mcc$modern == net.minecraft.world.level.block.Blocks.HONEY_BLOCK;
     }
 
     /** Forge: the experience the block drops when broken (ores override it); none by default. */
     public int getExpDrop(legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState state, legacyconnector.v1_12_2.net.minecraft.world.IBlockAccess world,
             legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos pos, int fortune) {
+        // a block of the game or of a modern mod that 1.12.2 had no class for
+        if (pos != null && world instanceof legacyconnector.v1_12_2.net.minecraft.world.World w && mcc$modern instanceof net.minecraft.world.level.block.Block b
+                && !(b instanceof org.kylebeep.legacyconnector.v1_12_2.adapter.Legacy1122Block)) {
+            return org.kylebeep.legacyconnector.core.NewerExp.of(b, w.mcc$stateAtLegacy(pos), w.mcc$access(), pos.mcc$modern());
+        }
         return 0;
     }
 

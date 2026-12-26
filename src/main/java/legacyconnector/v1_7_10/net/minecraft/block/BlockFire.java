@@ -12,11 +12,11 @@ public class BlockFire extends legacyconnector.v1_7_10.net.minecraft.block.Block
 
     protected BlockFire(legacyconnector.v1_7_10.net.minecraft.block.material.Material material) {
         super(material);
+        setTickRandomly(true);
     }
 
     protected BlockFire() {
         this(legacyconnector.v1_7_10.net.minecraft.block.material.Material.fire);
-        setTickRandomly(true);
     }
 
     /** Fire re-ticks every 30 ticks. */

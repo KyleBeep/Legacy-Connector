@@ -180,6 +180,7 @@ public abstract class Entity implements ICommandSender {
     @Deprecated
     public int dimension;
     private int mcc$local_dimension;
+    private org.kylebeep.legacyconnector.core.WrittenDimension mcc$writtenDimension;
     /** Phantom field: accesses are redirected to {@code mcc$get$velocityChanged}. */
     @Deprecated
     public boolean velocityChanged;
@@ -496,7 +497,14 @@ public abstract class Entity implements ICommandSender {
         if (mcc$extended == null) return;
         mcc$extended.forEach((id, p) -> {
             try {
+                var before = new java.util.HashSet<>(tag.mcc$modern().getAllKeys());
                 mcc$unread.writeShared(id, tag.mcc$modern(), t -> p.saveNBTData(t == tag.mcc$modern() ? tag : new NBTTagCompound(t)));
+                // which keys are whose, so that they can be put aside when the mod is missing for a while
+                if (mcc$entity != null && !mcc$hosted()) {
+                    var wrote = new java.util.HashSet<>(tag.mcc$modern().getAllKeys());
+                    wrote.removeAll(before);
+                    org.kylebeep.legacyconnector.core.AbsentModData.wrote(mcc$entity.getPersistentData(), id, wrote);
+                }
             } catch (RuntimeException | LinkageError e) {
                 org.slf4j.LoggerFactory.getLogger("LegacyConnector/Entities").warn("Extended properties {} failed to save: {}", id, e.toString());
             }
@@ -519,6 +527,10 @@ public abstract class Entity implements ICommandSender {
         mcc$extended = old.mcc$extended;
         mcc$unread = old.mcc$unread;
         mcc$initExtended();
+    }
+
+    public final java.util.Set<String> mcc$extendedIds() {
+        return mcc$extended == null ? java.util.Set.of() : mcc$extended.keySet();
     }
 
     public final boolean mcc$hasExtended() {
@@ -1247,13 +1259,13 @@ public abstract class Entity implements ICommandSender {
 
     public static int mcc$get$dimension(Entity e) {
         var m = e.mcc$entity;
-        return m != null ? WorldProvider.dimensionId(m.level().dimension()) : e.mcc$local_dimension;
+        return m != null ? org.kylebeep.legacyconnector.core.WrittenDimension.read(e.mcc$writtenDimension, m, WorldProvider.dimensionId(m.level().dimension())) : e.mcc$local_dimension;
     }
 
     public static void mcc$set$dimension(Entity e, int v) {
         var m = e.mcc$entity;
         if (m != null) {
-            // read-only in modern Minecraft;
+            e.mcc$writtenDimension = org.kylebeep.legacyconnector.core.WrittenDimension.of(m, v);
         } else {
             e.mcc$local_dimension = v;
         }
@@ -1747,6 +1759,23 @@ public abstract class Entity implements ICommandSender {
         else e.mcc$local_distanceWalkedOnStepModified = v;
     }
 
+    /**
+     * Phantom field: the walked distance at which the next step sounds, the modern {@code nextStep}. Private in 1.7.10; armour with a step sound of its own
+     * reads it by reflection and plays when {@link #distanceWalkedOnStepModified} has passed it: without the field that was always so.
+     */
+    @Deprecated
+    public int nextStepDistance;
+    private int mcc$local_nextStepDistance = 1;
+
+    public static int mcc$get$nextStepDistance(Entity e) {
+        return e.mcc$entity instanceof org.kylebeep.legacyconnector.mixin.EntityNextStepAccess step ? (int) step.legacyconnector$nextStep() : e.mcc$local_nextStepDistance;
+    }
+
+    public static void mcc$set$nextStepDistance(Entity e, int v) {
+        if (e.mcc$entity instanceof org.kylebeep.legacyconnector.mixin.EntityNextStepAccess step) step.legacyconnector$nextStep(v);
+        else e.mcc$local_nextStepDistance = v;
+    }
+
     public float getShadowSize() {
         float size = mcc$get$height(this) / 2.0F;
         var hooks = org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSites.SHADOW_SIZE;
@@ -2227,16 +2256,22 @@ public abstract class Entity implements ICommandSender {
     void mcc$addOldKeys(NBTTagCompound tag) {
     }
 
-    public static net.minecraft.nbt.CompoundTag mcc$present(net.minecraft.nbt.CompoundTag tag) {
+    /** {@code held}: what the mob that reads the tag holds, null for one still to be made. */
+    public static net.minecraft.nbt.CompoundTag mcc$present(net.minecraft.nbt.CompoundTag tag, org.kylebeep.legacyconnector.core.OldKeys.Held held) {
         return org.kylebeep.legacyconnector.core.OldKeys.present(tag, name -> {
             var attribute = SharedMonsterAttributes.mcc$modern(new legacyconnector.v1_7_10.net.minecraft.entity.ai.attributes.RangedAttribute(name, 0.0D, 0.0D, Double.MAX_VALUE));
             return attribute == null ? null : attribute.unwrapKey().orElseThrow().location().toString();
-        });
+        }, held);
+    }
+
+    /** For a mob: what it holds and how likely that drops. */
+    org.kylebeep.legacyconnector.core.OldKeys.Held mcc$held() {
+        return null;
     }
 
     /** The tag without what {@link #mcc$addOldKeys} added and nobody changed; the same one when there is nothing of it. */
-    static NBTTagCompound mcc$present(NBTTagCompound tag) {
-        var out = mcc$present(tag.mcc$modern());
+    NBTTagCompound mcc$present(NBTTagCompound tag) {
+        var out = mcc$present(tag.mcc$modern(), mcc$held());
         return out == tag.mcc$modern() ? tag : new NBTTagCompound(out);
     }
 

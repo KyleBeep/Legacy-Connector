@@ -7,8 +7,9 @@ import legacyconnector.v1_12_2.net.minecraft.entity.Entity;
 import legacyconnector.v1_12_2.net.minecraft.util.EnumFacing;
 import legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos;
 import legacyconnector.v1_12_2.net.minecraft.world.World;
+import org.kylebeep.legacyconnector.v1_12_2.bridge.VanillaSwap1122;
 
-/** 1.12.2 hay bale: lies along one of three axes and takes most of a fall. */
+/** 1.12.2's hay bale: a fall onto it hurts a fifth as much. */
 public class BlockHay extends BlockRotatedPillar {
     public BlockHay() {
         super(Material.GRASS, MapColor.YELLOW);
@@ -17,7 +18,8 @@ public class BlockHay extends BlockRotatedPillar {
     }
 
     @Override
-    public void onFallenUpon(World world, BlockPos pos, Entity entity, float fallDistance) {
-        entity.fall(fallDistance, 0.2F);
+    public void onFallenUpon(World worldIn, BlockPos pos, Entity entityIn, float fallDistance) {
+        if (VanillaSwap1122.superToVanilla(this)) return; // a swapped vanilla block's super call
+        entityIn.fall(fallDistance, 0.2F);
     }
 }

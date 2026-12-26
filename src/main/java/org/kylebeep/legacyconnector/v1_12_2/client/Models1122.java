@@ -41,6 +41,13 @@ import org.kylebeep.legacyconnector.v1_12_2.bridge.StatesBridge1122;
 public final class Models1122 {
     private static final Map<BakedModel, IBakedModel> LEGACY = Collections.synchronizedMap(new WeakHashMap<>());
     private static final Map<IBakedModel, BakedModel> MODERN = Collections.synchronizedMap(new WeakHashMap<>());
+    /** A new bake: each wrapper holds the model it is kept under, so the weak maps alone never let the old ones go. */
+    static void reloaded() {
+        LEGACY.clear();
+        MODERN.clear();
+        BLOCK_ONLY.clear();
+    }
+
     private record LocationIndex(Map<String, List<net.minecraft.client.resources.model.ModelResourceLocation>> modern,
             Map<IBlockState, net.minecraft.client.resources.model.ModelResourceLocation> states,
             Map<String, ModelResourceLocation> originals) {}
@@ -305,6 +312,13 @@ public final class Models1122 {
         return List.of(new net.minecraft.client.resources.model.ModelResourceLocation(id, variant.equals("normal") ? "" : variant));
     }
 
+    /** The metadata value each value of a block is drawn as, or null when all of them have states of their own (see Assets1122.metaAliases). */
+    private static int[] metaAliases(Block block) {
+        java.util.Set<Integer> held = new java.util.HashSet<>();
+        for (IBlockState state : block.getBlockState().getValidStates()) held.add(block.getMetaFromState(state) & 15);
+        return org.kylebeep.legacyconnector.v1_12_2.Assets1122.metaAliases(block, held);
+    }
+
     private static LocationIndex buildLocations() {
         Map<String, List<net.minecraft.client.resources.model.ModelResourceLocation>> map = new HashMap<>();
         Map<IBlockState, net.minecraft.client.resources.model.ModelResourceLocation> byState = new java.util.IdentityHashMap<>();
@@ -314,6 +328,8 @@ public final class Models1122 {
             try {
                 var mapper = legacyconnector.v1_12_2.net.minecraftforge.client.model.ModelLoader.mcc$stateMapper(block);
                 if (mapper == null) mapper = new legacyconnector.v1_12_2.net.minecraft.client.renderer.block.statemap.DefaultStateMapper();
+                int[] aliases = metaAliases(block);
+                Map<String, Integer> held = new java.util.LinkedHashMap<>();
                 for (var e : mapper.putStateModelLocations(block).entrySet()) {
                     String name = e.getValue().toString();
                     originals.putIfAbsent(name, e.getValue());
@@ -328,6 +344,18 @@ public final class Models1122 {
                     int meta = block.getMetaFromState(e.getKey()) & 15;
                     BlockState state = org.kylebeep.legacyconnector.v1_12_2.bridge.SubtypeBlocks1122.canonical(modern.stateForMeta(meta));
                     map.computeIfAbsent(e.getValue().toString(), k -> new ArrayList<>()).add(BlockModelShaper.stateToModelLocation(state));
+                    if (aliases != null && StatesBridge1122.metaHolds(e.getKey())) held.put(name, meta);
+                }
+                // the metadata values that only read as one of these states draw its model too (the default state, metadata 0, of a block saved as 2 to 5);
+                // after the state's own, which answers for the name
+                for (var e : held.entrySet()) {
+                    for (int meta = 0; meta < 16; meta++) {
+                        if (meta == e.getValue() || aliases[meta] != e.getValue()) continue;
+                        var location = BlockModelShaper.stateToModelLocation(
+                                org.kylebeep.legacyconnector.v1_12_2.bridge.SubtypeBlocks1122.canonical(modern.stateForMeta(meta)));
+                        var locations = map.get(e.getKey());
+                        if (!locations.contains(location)) locations.add(location);
+                    }
                 }
             } catch (RuntimeException | LinkageError e) {
                 // a mapper reaching an API the layer lacks: this block's variants keep their plain names
@@ -661,6 +689,12 @@ public final class Models1122 {
                     }
                 }
             };
+        }
+
+        /** An item model's quads are drawn in the order the model lists them, as 1.12.2 did. */
+        @Override
+        public List<net.minecraft.client.renderer.RenderType> getRenderTypes(net.minecraft.world.item.ItemStack stack, boolean fabulous) {
+            return org.kylebeep.legacyconnector.client.DrawnInOrder.of(BakedModel.super.getRenderTypes(stack, fabulous));
         }
 
         /** The legacy perspective handler picks the model and the matrix of a display type (Forge 1.12's handlePerspective). */

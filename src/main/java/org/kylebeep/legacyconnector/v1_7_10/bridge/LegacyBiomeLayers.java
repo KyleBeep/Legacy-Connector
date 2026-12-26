@@ -28,8 +28,8 @@ import org.slf4j.LoggerFactory;
 /**
  * Legacy mod biomes in the overworld.
  * <ul>
- * <li>Default world: the biomes enter the overworld through the connector-owned multi-noise overlay ({@link BiomePlacement}).
- * TerraBlender is used only as an optional integration when already installed. Climate and weight come from the legacy data
+ * <li>Default world: the biomes enter the overworld by climate ({@link BiomePlacement}):
+ * as TerraBlender regions when it is installed, else by Legacy Connector itself. Climate and weight come from the legacy data
  * ({@link LegacyBiomeClimate}).</li>
  * <li>World created with a legacy mod's world type preset (BoP's "BIOMESOP"): its biome source is a {@link LegacyLayeredBiomeSource},
  * whose land biomes come from that world type's 1.7.10 biome layers (this class holds the layer state of one such source).</li>
@@ -93,6 +93,7 @@ public final class LegacyBiomeLayers {
         if (registered) return;
         registered = true;
         BiomePlacement.setEntries(LegacyBiomeClimate::entries);
+        org.kylebeep.legacyconnector.core.worldgen.OldBiomeMap.add(new OldBiomeMap1710());
         NeoForge.EVENT_BUS.addListener( LegacyBiomeLayers::onServerAboutToStart);
         NeoForge.EVENT_BUS.addListener((ServerStoppedEvent e) -> unbind());
         NeoForge.EVENT_BUS.addListener((ServerStartedEvent e) -> {
@@ -107,7 +108,6 @@ public final class LegacyBiomeLayers {
         bound = null;
         if (s != null) s.mcc$bind(null);
         mode = "none";
-        BiomePlacement.clearNative();
     }
 
     private static void onServerAboutToStart(ServerAboutToStartEvent event) {
@@ -123,16 +123,10 @@ public final class LegacyBiomeLayers {
                     bindOwnGenerator(own);
                 } else if (source instanceof LegacyLayeredBiomeSource layered) {
                     bindLayers(server, layered);
-                } else if (source instanceof MultiNoiseBiomeSource multiNoise) {
-                    if (BiomePlacement.hasTerraBlenderRegion()) {
-                        mode = "TerraBlender region";
-                    } else if (BiomePlacement.bindNative(server, multiNoise)) {
-                        mode = "native multi-noise overlay";
-                    } else {
-                        mode = "original multi-noise source";
-                    }
+                } else if (source instanceof MultiNoiseBiomeSource) {
+                    mode = "the old biome map";
                 } else {
-                    mode = "custom biome source (native overlay not applicable)";
+                    mode = "custom biome source (legacy biomes are not placed)";
                     warnOldLayeredWorld(stem);
                     LOG.warn("Overworld biome source {} is not multi-noise; the connector leaves it unchanged and legacy default-world biome placement is unavailable",
                             source.getClass().getName());

@@ -79,7 +79,7 @@ public class LegacyMobHost extends PathfinderMob implements LegacyLivingHost, or
     /** Forge {@code getPickedResult}: the stack the middle click gives. */
     @Override
     public net.minecraft.world.item.ItemStack getPickResult() {
-        return LegacyHosts.customPick(legacy) ? LegacyHosts.pick(legacy) : super.getPickResult();
+        return LegacyHosts.customPick(legacy) ? LegacyHosts.pick(legacy) : LegacySpawnEggs.listed(super.getPickResult());
     }
 
     /**
@@ -517,6 +517,18 @@ public class LegacyMobHost extends PathfinderMob implements LegacyLivingHost, or
         super.die(source);
     }
 
+    /** The modern rule lets no child drop anything; 1.7.10 asked the entity, and a monster's child does. */
+    @Override
+    protected boolean shouldDropLoot() {
+        EntityLivingBase l = living();
+        if (l == null) return super.shouldDropLoot();
+        try {
+            return l.mcc$canDropLoot();
+        } catch (RuntimeException | LinkageError e) {
+            return super.shouldDropLoot();
+        }
+    }
+
     @Override
     protected void dropCustomDeathLoot(ServerLevel level, DamageSource source, boolean recentlyHit) {
         EntityLivingBase l = living();
@@ -939,7 +951,7 @@ public class LegacyMobHost extends PathfinderMob implements LegacyLivingHost, or
 
     @Override
     protected SoundEvent getSwimSound() {
-        SoundEvent own = legacy != null && LegacyHosts.overrides(legacy.getClass(), "getSwimSound") ? SoundBridge.sound(legacy.mcc$swimSound()) : null;
+        SoundEvent own = legacy != null && LegacyHosts.overrides(legacy.getClass(), "getSwimSound") ? SoundBridge.soundOrSilence(legacy.mcc$swimSound()) : null;
         return own != null ? own : super.getSwimSound();
     }
 
@@ -957,7 +969,7 @@ public class LegacyMobHost extends PathfinderMob implements LegacyLivingHost, or
     }
 
     private SoundEvent splashSound() {
-        return legacy != null && LegacyHosts.overrides(legacy.getClass(), "getSplashSound") ? SoundBridge.sound(legacy.mcc$splashSound()) : null;
+        return legacy != null && LegacyHosts.overrides(legacy.getClass(), "getSplashSound") ? SoundBridge.soundOrSilence(legacy.mcc$splashSound()) : null;
     }
 
     /**
@@ -973,6 +985,14 @@ public class LegacyMobHost extends PathfinderMob implements LegacyLivingHost, or
     @Override
     protected SoundEvent getAmbientSound() {
         return legacy instanceof EntityLiving l ? SoundBridge.sound(l.mcc$livingSound()) : super.getAmbientSound();
+    }
+
+    /** 1.7.10 turned the body in {@code func_110146_f}, which mods override (a turret that keeps facing one way). */
+    @Override
+    protected float tickHeadTurn(float yaw, float movement) {
+        EntityLivingBase l = living();
+        if (l != null && LegacyHosts.overrides(l.getClass(), "func_110146_f", float.class, float.class)) return l.mcc$turnBody(yaw, movement);
+        return super.tickHeadTurn(yaw, movement);
     }
 
     @Override
@@ -1067,8 +1087,7 @@ public class LegacyMobHost extends PathfinderMob implements LegacyLivingHost, or
             mcc$spawnerAllowed = false;
             return true;
         }
-        if (org.kylebeep.legacyconnector.v1_7_10.bridge.LegacyEntitySpawns.listedAs(legacy.getClass(),
-                legacyconnector.v1_7_10.net.minecraft.entity.EnumCreatureType.waterCreature)) {
+        if (org.kylebeep.legacyconnector.v1_7_10.bridge.LegacyEntitySpawns.listedInWater(legacy.getClass())) {
             return level.isUnobstructed(this);
         }
         return super.checkSpawnObstruction(level);
@@ -1186,10 +1205,64 @@ public class LegacyMobHost extends PathfinderMob implements LegacyLivingHost, or
 
     // ------------------------------------------------------------------ saving and spawn data
 
+    // ---- gear drop chances (OwnDropChances)
+
+    private void showDropChances() {
+        if (legacy instanceof EntityLiving l) l.mcc$showDropChances(this);
+    }
+
+    private void takeDropChance(net.minecraft.world.entity.EquipmentSlot slot) {
+        if (legacy instanceof EntityLiving l && slot.getType() != net.minecraft.world.entity.EquipmentSlot.Type.ANIMAL_ARMOR) {
+            l.mcc$takeDropChance(slot, org.kylebeep.legacyconnector.core.OwnDropChances.of(this, slot));
+        }
+    }
+
+    @Override
+    protected float getEquipmentDropChance(net.minecraft.world.entity.EquipmentSlot slot) {
+        showDropChances();
+        float chance = super.getEquipmentDropChance(slot);
+        if (!(legacy instanceof EntityLiving)) return chance;
+        return replacing ? org.kylebeep.legacyconnector.core.OwnDropChances.replaced(chance, random) : org.kylebeep.legacyconnector.core.OwnDropChances.rolled(chance);
+    }
+
+    /** While a picked up item takes the place of what the mob has: that drops by a rule of its own. */
+    private boolean replacing;
+
+    @Override
+    public net.minecraft.world.item.ItemStack equipItemIfPossible(net.minecraft.world.item.ItemStack stack) {
+        replacing = true;
+        try {
+            return super.equipItemIfPossible(stack);
+        } finally {
+            replacing = false;
+        }
+    }
+
+    @Override
+    public void setDropChance(net.minecraft.world.entity.EquipmentSlot slot, float chance) {
+        super.setDropChance(slot, chance);
+        takeDropChance(slot);
+    }
+
+    @Override
+    public void setGuaranteedDrop(net.minecraft.world.entity.EquipmentSlot slot) {
+        super.setGuaranteedDrop(slot);
+        takeDropChance(slot);
+    }
+
+    private void readDropChances(CompoundTag tag) {
+        for (var slot : net.minecraft.world.entity.EquipmentSlot.values()) {
+            if (slot.getType() != net.minecraft.world.entity.EquipmentSlot.Type.ANIMAL_ARMOR
+                    && org.kylebeep.legacyconnector.core.OwnDropChances.counts(tag, slot, this)) takeDropChance(slot);
+        }
+    }
+
     @Override
     public void addAdditionalSaveData(CompoundTag tag) {
+        showDropChances();
         super.addAdditionalSaveData(tag);
-        if (legacy != null) {
+        if (legacy instanceof EntityLiving) org.kylebeep.legacyconnector.core.OwnDropChances.mark(tag);
+        if (legacy != null && !unread.write(tag)) {
             // a throwing writeEntityToNBT must not fail the chunk save: the last good legacy keys are saved instead
             lastGoodNbt = org.kylebeep.legacyconnector.core.NbtSaveGuard.guardInPlace(tag, lastGoodNbt, () -> {
                 legacy.mcc$writeEntityToNBT(new NBTTagCompound(tag));
@@ -1203,19 +1276,20 @@ public class LegacyMobHost extends PathfinderMob implements LegacyLivingHost, or
         return super.shouldBeSaved() && LegacyHosts.legacyKeeps(this);
     }
 
+    private final org.kylebeep.legacyconnector.core.UnreadEntityNbt unread = new org.kylebeep.legacyconnector.core.UnreadEntityNbt();
+
     /** The legacy keys of this entity's last successful save (see NbtSaveGuard). */
     private CompoundTag lastGoodNbt;
 
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
+        readDropChances(tag);
         if (legacy != null && !LegacyHosts.bareTag(tag)) {
-            try {
-                legacy.mcc$readEntityFromNBT(new NBTTagCompound(tag));
-                legacy.mcc$loadExtended(new NBTTagCompound(tag));
-            } catch (RuntimeException | LinkageError e) {
-                LegacyHosts.nbtFailure(this, "reading", e);
-            }
+            unread.read(tag, saved -> {
+                legacy.mcc$readEntityFromNBT(new NBTTagCompound(saved));
+                legacy.mcc$loadExtended(new NBTTagCompound(saved));
+            }, e -> LegacyHosts.nbtFailure(this, "reading", e));
         }
     }
 
@@ -1507,5 +1581,17 @@ public class LegacyMobHost extends PathfinderMob implements LegacyLivingHost, or
         } finally {
             inTeam = false;
         }
+    }
+
+    @Override
+    public boolean isInvulnerableTo(net.minecraft.world.damagesource.DamageSource source) {
+        return super.isInvulnerableTo(source)
+                || !source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY) && HostForwards1710.invulnerable(legacy);
+    }
+
+    @Override
+    public boolean shouldRenderAtSqrDistance(double distanceSq) {
+        Boolean own = HostForwards1710.inRenderRange(legacy, distanceSq);
+        return own != null ? own : super.shouldRenderAtSqrDistance(distanceSq);
     }
 }

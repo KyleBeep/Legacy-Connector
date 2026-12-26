@@ -391,6 +391,14 @@ public abstract class EntityLiving extends EntityLivingBase {
         return 1.0F;
     }
 
+    /** How deep a drop its paths take: after a target, as deep as a third of its health bears, less on an easier difficulty. */
+    @Override
+    public int getMaxFallHeight() {
+        if (getAttackTarget() == null) return 3;
+        int difficulty = mcc$entity == null ? 2 : mcc$entity.level().getDifficulty().getId();
+        return Math.max((int) (getHealth() - getMaxHealth() * 0.33F) - (3 - difficulty) * 4, 0) + 3;
+    }
+
     public int getMaxSpawnedInChunk() {
         return 4;
     }
@@ -521,6 +529,18 @@ public abstract class EntityLiving extends EntityLivingBase {
 
     public void setDropChance(EntityEquipmentSlot slot, float chance) {
         mcc$putChance(slot, chance);
+    }
+
+    /** For the host: the game's chances as these arrays have them now. */
+    public final void mcc$showDropChances(Mob host) {
+        System.arraycopy(inventoryHandsDropChances, 0, host.handDropChances, 0, Math.min(2, inventoryHandsDropChances.length));
+        System.arraycopy(inventoryArmorDropChances, 0, host.armorDropChances, 0, Math.min(4, inventoryArmorDropChances.length));
+    }
+
+    /** For the host: the game set or read a chance. */
+    public final void mcc$takeDropChance(net.minecraft.world.entity.EquipmentSlot slot, float chance) {
+        float[] chances = slot.getType() == net.minecraft.world.entity.EquipmentSlot.Type.HAND ? inventoryHandsDropChances : inventoryArmorDropChances;
+        if (slot.getIndex() < chances.length) chances[slot.getIndex()] = chance;
     }
 
     private void mcc$putChance(EntityEquipmentSlot slot, float chance) {

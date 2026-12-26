@@ -94,7 +94,48 @@ public final class Entity1132 {
 
     /** {@code EntityType.Builder.create(class, factory)}: 1.13 sorted entities into spawn categories by their class. */
     public static <T extends Entity> EntityType.Builder<T> entityType(Class<? extends T> type, Function<? super Level, ? extends T> factory) {
-        return EntityType.Builder.of((made, level) -> factory.apply(level), category(type));
+        return EntityType.Builder.of(new ClassFactory<T>(type, factory), category(type));
+    }
+
+    /** A mod type's factory, which keeps the class it was built with: 1.21.1 types have none. */
+    record ClassFactory<T extends Entity>(Class<? extends T> type, Function<? super Level, ? extends T> factory) implements EntityType.EntityFactory<T> {
+        @Override
+        public T create(EntityType<T> made, Level level) {
+            return factory.apply(level);
+        }
+    }
+
+    private static java.util.Map<EntityType<?>, Class<?>> gameClasses;
+
+    /**
+     * {@code entityType.getEntityClass()}: a mod's type keeps its class; the game's types say theirs in the type of their {@code EntityType} constant. Another
+     * type answers {@code Entity}.
+     */
+    public static Class<?> entityClass(EntityType<?> type) {
+        try {
+            for (var field : EntityType.class.getDeclaredFields()) {
+                if (field.getType() != EntityType.EntityFactory.class) continue;
+                field.setAccessible(true);
+                if (field.get(type) instanceof ClassFactory<?> own) return own.type();
+            }
+            if (gameClasses == null) gameClasses = constantClasses(EntityType.class);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
+        return gameClasses.getOrDefault(type, Entity.class);
+    }
+
+    /** The class each {@code static EntityType<X>} constant of the holder names in its type. */
+    static java.util.Map<EntityType<?>, Class<?>> constantClasses(Class<?> holder) throws ReflectiveOperationException {
+        var classes = new java.util.HashMap<EntityType<?>, Class<?>>();
+        for (var field : holder.getDeclaredFields()) {
+            if (field.getType() == EntityType.class && java.lang.reflect.Modifier.isStatic(field.getModifiers())
+                    && field.getGenericType() instanceof java.lang.reflect.ParameterizedType generic
+                    && generic.getActualTypeArguments()[0] instanceof Class<?> entity) {
+                classes.put((EntityType<?>) field.get(null), entity);
+            }
+        }
+        return classes;
     }
 
     private static MobCategory category(Class<?> type) {
@@ -108,6 +149,11 @@ public final class Entity1132 {
     /** {@code new AttributeModifier(id, name, amount, operation)} with the operation as its number (add, multiply base, multiply total). */
     public static AttributeModifier modifier(UUID id, String name, double amount, int operation) {
         return HolderCompat.newModifier(id, name, amount, AttributeModifier.Operation.values()[operation]);
+    }
+
+    /** {@code new AttributeModifier(name, amount, operation)}: its id is random. */
+    public static AttributeModifier modifier(String name, double amount, int operation) {
+        return org.kylebeep.legacyconnector.v1_15_2.migrate.Modifiers1152.named(name, amount, AttributeModifier.Operation.values()[operation]);
     }
 
     public static int operation(AttributeModifier modifier) {

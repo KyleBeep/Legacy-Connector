@@ -620,9 +620,10 @@ public final class Misc1165 {
         return new java.util.ArrayList<>((java.util.List<Entity>) level.getEntities(test, (java.util.function.Predicate) predicate));
     }
 
-    /** {@code chunkSource.isEntityTickingChunk(pos)}: a server chunk that ticks; a client one always did. */
+    /** {@code chunkSource.isEntityTickingChunk(pos)}: a server chunk that ticks; a client one always did. One being saved that stays counts as ticking. */
     public static boolean isEntityTickingChunk(net.minecraft.world.level.chunk.ChunkSource source, ChunkPos pos) {
-        return !(source instanceof net.minecraft.server.level.ServerChunkCache cache) || cache.isPositionTicking(pos.toLong());
+        return !(source instanceof net.minecraft.server.level.ServerChunkCache cache) || cache.isPositionTicking(pos.toLong())
+                || org.kylebeep.legacyconnector.core.UnchangedChunkSaves.savedAndStays(source, pos);
     }
 
     // ---- batch 7 ------------------------------------------------------------------------------------------------------------------------------
@@ -846,17 +847,6 @@ public final class Misc1165 {
 
     // ---- batch 10: found by the first 1.16.5 server run
 
-    /** 1.16's tree builder {@code heightmap(type)} and {@code maxWaterDepth(n)}: 1.17 trees have neither (dropped; the builder goes on). */
-    public static net.minecraft.world.level.levelgen.feature.configurations.TreeConfiguration.TreeConfigurationBuilder treeSettingDropped(
-            net.minecraft.world.level.levelgen.feature.configurations.TreeConfiguration.TreeConfigurationBuilder builder, Object ignored) {
-        return builder;
-    }
-
-    public static net.minecraft.world.level.levelgen.feature.configurations.TreeConfiguration.TreeConfigurationBuilder treeSettingDropped(
-            net.minecraft.world.level.levelgen.feature.configurations.TreeConfiguration.TreeConfigurationBuilder builder, int ignored) {
-        return builder;
-    }
-
     /** Forge 36 {@code FMLHandshakeHandler.biConsumerFor(ThreeConsumer)}: the handler's consumer of a login message. */
     @SuppressWarnings({"rawtypes", "unchecked"})
     public static java.util.function.BiConsumer handshake(ThreeConsumer1165 consumer) {
@@ -899,14 +889,14 @@ public final class Misc1165 {
         return parts[1];
     }
 
-    /** 1.16's {@code Block.box} (pixels): inverted bounds gave an empty shape, where 1.17 throws. */
+    /** 1.16's {@code Block.box} (pixels): the corners came in any order (it went through an {@code AABB}, which sorts them), where 1.17 throws. */
     public static net.minecraft.world.phys.shapes.VoxelShape box(double x1, double y1, double z1, double x2, double y2, double z2) {
-        return net.minecraft.world.phys.shapes.Shapes.create(x1 / 16.0, y1 / 16.0, z1 / 16.0, x2 / 16.0, y2 / 16.0, z2 / 16.0);
+        return net.minecraft.world.phys.shapes.Shapes.create(new net.minecraft.world.phys.AABB(x1 / 16.0, y1 / 16.0, z1 / 16.0, x2 / 16.0, y2 / 16.0, z2 / 16.0));
     }
 
-    /** 1.16's {@code Shapes.box} (block units): inverted bounds gave an empty shape, where 1.17 throws. */
+    /** 1.16's {@code Shapes.box} (block units): the corners came in any order, where 1.17 throws. */
     public static net.minecraft.world.phys.shapes.VoxelShape shapesBox(double x1, double y1, double z1, double x2, double y2, double z2) {
-        return net.minecraft.world.phys.shapes.Shapes.create(x1, y1, z1, x2, y2, z2);
+        return net.minecraft.world.phys.shapes.Shapes.create(new net.minecraft.world.phys.AABB(x1, y1, z1, x2, y2, z2));
     }
 
     /** 1.16's {@code Item.Properties.durability(n)}: 0 meant not damageable (and a stack of one, until {@code stacksTo}); 1.21 would mark it damageable. */

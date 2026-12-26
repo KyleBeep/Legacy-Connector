@@ -23,7 +23,6 @@ public final class CapsSave1201 {
     private static final String FILE = "capabilities";
     private static final org.slf4j.Logger LOG = org.slf4j.LoggerFactory.getLogger("LegacyConnector/Forge1201");
     private static volatile boolean active;
-    private static int warnings;
 
     /** Called once when 1.20.1 mods are present; until then the save hooks do nothing. */
     public static void enable(net.neoforged.bus.api.IEventBus gameBus) {
@@ -37,16 +36,21 @@ public final class CapsSave1201 {
     public static void save(Object object, CompoundTag tag) {
         if (!active || tag == null) return;
         CapabilityDispatcher saved = Caps1201.saved(object);
-        if (saved == null) return;
-        CompoundTag caps = new CompoundTag();
-        Throwable failed = saved.mcc$save(caps);
-        if (failed != null) warn("save", object, failed);
+        CompoundTag absent = object instanceof net.minecraft.world.entity.Entity ? null : Caps1201.absent(object);
+        if (saved == null && absent == null) return;
+        CompoundTag caps = absent == null ? new CompoundTag() : absent.copy();
+        if (saved != null) {
+            Throwable failed = saved.mcc$save(caps);
+            if (failed != null) warn("save", object, failed);
+        }
         if (!caps.isEmpty()) tag.put(KEY, caps);
     }
 
     /** Attaches the providers of an object being loaded and gives them their saved data back. */
     public static void load(Object object, CompoundTag tag) {
-        if (!active || tag == null || !tag.contains(KEY, 10)) return;
+        if (!active || tag == null) return;
+        boolean aside = object instanceof net.minecraft.world.entity.Entity e && org.kylebeep.legacyconnector.core.AbsentModData.any(e.getPersistentData());
+        if (!tag.contains(KEY, 10) && !aside) return;
         restore(object, tag.getCompound(KEY));
     }
 
@@ -55,6 +59,13 @@ public final class CapsSave1201 {
         try {
             Caps1201.attach(object);
             CapabilityDispatcher saved = Caps1201.saved(object);
+            if (object instanceof net.minecraft.world.entity.Entity entity) {
+                // a missing mod's part is put aside: the next save writes only what has a provider
+                caps = org.kylebeep.legacyconnector.core.AbsentModData.caps(entity.getPersistentData(), caps, saved == null ? java.util.Set.of() : saved.mcc$names(),
+                        org.kylebeep.legacyconnector.core.AbsentModData::installed);
+            } else if (saved == null) {
+                Caps1201.absent(object, org.kylebeep.legacyconnector.core.AbsentModData.unattached(caps, java.util.Set.of()));
+            }
             Throwable failed = saved == null ? null : saved.mcc$load(caps);
             if (failed != null) warn("load", object, failed);
         } catch (RuntimeException | LinkageError e) {
@@ -62,11 +73,22 @@ public final class CapsSave1201 {
         }
     }
 
-    private static void warn(String what, Object object, Throwable e) {
-        if (warnings < 10) {
-            warnings++;
-            LOG.warn("Could not {} the attached capabilities of {}", what, object.getClass().getName(), e);
-        }
+    /** What was reported: every failure of its own is, once (one flag for all would let the first, harmless one hide another mod's lost data). */
+    private static final java.util.Set<String> WARNED = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
+    /** Reports a failure (Forge 1.20.1 caught none of them). */
+    static void warn(String what, Object object, Throwable e) {
+        String subject = object instanceof net.minecraft.world.item.ItemStack stack ? net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem()).toString()
+                : object.getClass().getName();
+        if (!WARNED.add(key(what, subject, e))) return;
+        if (what.equals("attach")) LOG.warn("An AttachCapabilitiesEvent handler failed for {}", subject, e);
+        else LOG.warn("Could not {} the attached capabilities of {}", what, subject, e);
+    }
+
+    /** The same failure: of the same kind of object, thrown at the same place. */
+    static String key(String what, String subject, Throwable e) {
+        StackTraceElement[] trace = e.getStackTrace();
+        return what + ' ' + subject + ' ' + e.getClass().getName() + (trace.length == 0 ? "" : " " + trace[0]);
     }
 
     private static void onLevelLoad(LevelEvent.Load event) {

@@ -188,6 +188,8 @@ public interface LegacyBlockHostBase {
 
     boolean mcc$super$isFireSource(BlockState state, net.minecraft.world.level.LevelReader level, BlockPos pos, net.minecraft.core.Direction side);
 
+    net.minecraft.world.level.material.MapColor mcc$super$getMapColor(BlockState state, net.minecraft.world.level.BlockGetter level, BlockPos pos, net.minecraft.world.level.material.MapColor defaultColor);
+
     boolean mcc$super$canEntityDestroy(BlockState state, net.minecraft.world.level.BlockGetter level, BlockPos pos, net.minecraft.world.entity.Entity entity);
 
     net.minecraft.world.item.ItemStack mcc$super$getCloneItemStack(LevelReader level, BlockPos pos, BlockState state);
@@ -247,6 +249,14 @@ public interface LegacyBlockHostBase {
 
     default void onFallingBlockLanded(Level level, BlockPos pos, BlockState landed) {
         mcc$core().onFallingBlockLanded(level, pos, landed);
+    }
+
+    default void sitsInOwnRock(int meta) {
+        mcc$core().sitsInOwnRock(meta);
+    }
+
+    default boolean inOwnRock(int meta) {
+        return mcc$core().inOwnRock(meta);
     }
 
     default LegacyBlockAdapter deepVariant() {

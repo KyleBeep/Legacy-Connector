@@ -26,8 +26,12 @@ cmd /item replace entity @s armor.chest with derpysquid:derpychest
 cmd /item replace entity @s armor.legs with derpysquid:derpylegs
 cmd /item replace entity @s armor.feet with derpysquid:derpyboots
 wait 10
+cmd /gamemode survival @s
+wait 10
 inv
 wait 10
+mouse 2 2
+expect ^InventoryScreen$ :: mc.screen == null ? 'none' : mc.screen.getClass().getSimpleName()
 shot derpysquid152-armor
 logabsent names the class path file /resinresin/
 cmd /gamemode spectator
@@ -37,7 +41,7 @@ cmd /execute in derpysquid:squid run tp @s 600 120 0
 wait 600
 cmd /execute in derpysquid:squid run tp @s 1200 120 0
 wait 600
-cmd /execute in derpysquid:squid run locate structure derpysquid:legacy/derpy_squid
+cmd /execute in derpysquid:squid run locate structure derpysquid:derpy_squid
 wait 40
-expect ^TOWER found :: (function(){var t=Java.type('java.nio.file.Files').readString(mc.gameDirectory.toPath().resolve('logs/latest.log'),Java.type('java.nio.charset.StandardCharsets').ISO_8859_1);return /The nearest derpysquid:legacy\/derpy_squid/.test(t)?'TOWER found':'TOWER none in the chunks visited';})()
+expect ^TOWER found :: (function(){var t=Java.type('java.nio.file.Files').readString(mc.gameDirectory.toPath().resolve('logs/latest.log'),Java.type('java.nio.charset.StandardCharsets').ISO_8859_1);return /The nearest derpysquid:derpy_squid/.test(t)?'TOWER found':'TOWER none in the chunks visited';})()
 logabsent (?i)(derpysquid|resinresin).*(NullPointer|failed to)

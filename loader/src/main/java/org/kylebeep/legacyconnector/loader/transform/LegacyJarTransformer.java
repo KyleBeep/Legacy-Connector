@@ -18,6 +18,7 @@ import java.util.jar.JarOutputStream;
 import java.util.jar.Manifest;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
+import org.kylebeep.legacyconnector.loader.ClassRefs;
 import org.kylebeep.legacyconnector.loader.LegacyJar;
 import org.kylebeep.legacyconnector.loader.LegacyModDecl;
 import org.kylebeep.legacyconnector.loader.LegacyVersion;
@@ -320,7 +321,7 @@ public final class LegacyJarTransformer {
             Enumeration<? extends ZipEntry> entries = zip.entries();
             while (entries.hasMoreElements()) {
                 ZipEntry e = entries.nextElement();
-                if (e.isDirectory()) continue;
+                if (e.isDirectory() || ClassRefs.isMacFile(e.getName())) continue;
                 byte[] data;
                 try (InputStream in = zip.getInputStream(e)) {
                     data = in.readAllBytes();
@@ -334,7 +335,7 @@ public final class LegacyJarTransformer {
                             String nn = n.getName();
                             if (n.isDirectory() || nn.startsWith("META-INF/") && !nn.startsWith("META-INF/services/")) continue;
                             byte[] bytes = nested.readAllBytes();
-                            if (nn.endsWith(".class")) classes.putIfAbsent(nn.substring(0, nn.length() - 6), bytes);
+                            if (nn.endsWith(".class") && ClassRefs.isClassFile(bytes)) classes.putIfAbsent(nn.substring(0, nn.length() - 6), bytes);
                             else if (nn.startsWith(SERVICES)) other.merge(nn, bytes, LegacyJarTransformer::joinProviders);
                             else other.putIfAbsent(nn, bytes);
                         }
@@ -351,7 +352,7 @@ public final class LegacyJarTransformer {
                     // a class file kept as data under assets/ or data/ (TFC Florae carries the TFC classes it replaces there): its internal name is
                     // not its path, so no class loader would load it from here; it stays a resource the mod reads
                     other.put(name, data);
-                } else if (name.endsWith(".class")) {
+                } else if (name.endsWith(".class") && ClassRefs.isClassFile(data)) {
                     classes.put(name.substring(0, name.length() - 6), data);
                 } else if (name.startsWith(SERVICES)) {
                     other.merge(name, data, LegacyJarTransformer::joinProviders);
@@ -963,6 +964,8 @@ public final class LegacyJarTransformer {
             // the fix renames a method: refresh the member index the link check reads
             if (org.kylebeep.legacyconnector.loader.transform.compat.UpdateCheckFix.apply(node) > 0) hierarchy.addLocal(ClassInfo.of(node));
         }
+        for (ClassNode node : nodes.values()) org.kylebeep.legacyconnector.loader.transform.compat.RedPowerIds.apply(node);
+        for (ClassNode node : nodes.values()) org.kylebeep.legacyconnector.loader.transform.compat.RedPowerAlloys.apply(node);
         for (ClassNode node : nodes.values()) CofhWorldProxyFix.apply(node);
         for (ClassNode node : nodes.values()) org.kylebeep.legacyconnector.loader.transform.compat.FatalErrorScreenFix.apply(node);
         for (ClassNode node : nodes.values()) Am2SpellIconFix.apply(node);
@@ -1022,6 +1025,7 @@ public final class LegacyJarTransformer {
                 hierarchy.addLocal(ClassInfo.of(node));
             }
             result.compatRedirects += JavaCompatRedirects.apply(node);
+            if (ModsFolderListing.handles(version)) result.compatRedirects += ModsFolderListing.apply(node, (jar.sourceVersion != null ? jar.sourceVersion : version).id());
             int superWrappers = SuperWrappers.apply(node);
             if (superWrappers > 0) result.notes.add(superWrappers + " SuperWrapper placeholder(s) in " + node.name.replace('/', '.') + " call the target class's own method");
             if (jar.sourceVersion != null && jar.sourceVersion.isPre13()) result.compatRedirects += SingleWorldRemote.apply(node);
@@ -1050,6 +1054,7 @@ public final class LegacyJarTransformer {
             if (jar.sourceVersion == LegacyVersion.V1_2_5 || jar.sourceVersion == LegacyVersion.V1_3_2) result.compatRedirects += Torches125Pass.apply(node);
             // after ForwardCalls: the tick handlers' registration is one of its calls
             if (jar.sourceVersion != null && jar.sourceVersion.isPre13()) result.compatRedirects += Client125.apply(node, jar.notchSide != 's');
+            if (jar.sourceVersion != null && jar.sourceVersion.isNotchSource()) result.compatRedirects += DrawnBounds132.apply(node, hierarchy, version);
             buildHeightChecks += BuildHeightRewriter.apply(node, hierarchy, version);
             buildHeightChecks += PosHeightChecks.apply1122(node, version);
             floorReads += WorldFloorReadRewriter.apply(node, hierarchy, version);
@@ -1068,6 +1073,8 @@ public final class LegacyJarTransformer {
             org.kylebeep.legacyconnector.loader.transform.compat.AoaParticleAtlas1122.apply(node, version);
             floorClamps += WorldFloorClampRewriter.apply(node, hierarchy, version);
             EntityHeightAbsRewriter.apply(node, version);
+            int placeSearches = PlaceSearchFloor.apply(node, hierarchy, version);
+            if (placeSearches > 0) result.notes.add(placeSearches + " search(es) for a place above 1.7.10's ground now count from the world's bottom");
             // 1.7.10 first: it reaches the sections below 0 and above 255 too; the bounds-safe read then covers what is left (1.12.2)
             SectionArrayRewriter.apply(node, version);
             ChunkSectionIndexRewriter.apply(node, version);
@@ -1075,6 +1082,8 @@ public final class LegacyJarTransformer {
             LegacyVersion builtFor = jar.sourceVersion != null ? jar.sourceVersion : version;
             if (builtFor.forward() == LegacyVersion.V1_7_10 || builtFor.forward() == LegacyVersion.V1_12_2) versionQuestions += AskedGameVersion.apply(node, builtFor.id());
             if (version == LegacyVersion.V1_7_10 || version == LegacyVersion.V1_12_2) numberTables += NumberTableReads.apply(node, version.linkPrefix());
+            // a baked model's own quad caches: chunk meshing threads fill them at once
+            if (version == LegacyVersion.V1_12_2) ModelCaches.apply(node, name -> hierarchy.isSubclassOf(name, version.linkPrefix() + ModelCaches.BAKED_MODEL_1122));
             int boundedScans = WorldGenHeightScan1122.apply(node, hierarchy, version);
             if (boundedScans > 0) result.notes.add(boundedScans + " legacy feature air scan(s) bounded to the live world height");
             BetaActorTargets.apply(node,hierarchy,version);
@@ -1102,6 +1111,8 @@ public final class LegacyJarTransformer {
         // Resources.
         LegacyResourceConverter resources = new LegacyResourceConverter().bareSoundsAreVanilla(bareSoundsAreVanilla(version, jar.sourceVersion))
                 .squareAnimationFrames(version != LegacyVersion.V1_20_1).textAnimations(version == LegacyVersion.V1_5_2);
+        if (version == LegacyVersion.V1_7_10 || version.forward() == LegacyVersion.V1_7_10) resources.keepLaterVanilla(true);
+        else if (version == LegacyVersion.V1_12_2) resources.keepLaterVanilla(false);
         Map<String, byte[]> outResources = new LinkedHashMap<>();
         for (var e : other.entrySet()) {
             String name = e.getKey();
@@ -1126,6 +1137,10 @@ public final class LegacyJarTransformer {
                 resources.accept("assets/" + rest, e.getValue());
             }
             if (version == LegacyVersion.V1_5_2) resources.acceptRootTexture(name, e.getValue());
+            if (version == LegacyVersion.V1_12_2) {
+                String structure = org.kylebeep.legacyconnector.loader.resource.StructureFiles1122.modernPath(name);
+                if (structure != null && !other.containsKey(structure)) outResources.put(structure, e.getValue());
+            }
             if (resources.accept(name, e.getValue())) continue;
             outResources.put(name, e.getValue());
         }

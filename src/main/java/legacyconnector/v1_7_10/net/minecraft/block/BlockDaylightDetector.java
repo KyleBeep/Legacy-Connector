@@ -1,29 +1,46 @@
 package legacyconnector.v1_7_10.net.minecraft.block;
 
+import legacyconnector.v1_7_10.net.minecraft.client.renderer.texture.IIconRegister;
+import legacyconnector.v1_7_10.net.minecraft.creativetab.CreativeTabs;
+import legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntity;
+import legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntityDaylightDetector;
+import legacyconnector.v1_7_10.net.minecraft.util.IIcon;
+import legacyconnector.v1_7_10.net.minecraft.util.MathHelper;
+import legacyconnector.v1_7_10.net.minecraft.world.EnumSkyBlock;
+import legacyconnector.v1_7_10.net.minecraft.world.IBlockAccess;
+import legacyconnector.v1_7_10.net.minecraft.world.World;
+
 /**
- * The 1.7.10 class {@code net.minecraft.block.BlockDaylightDetector} (hand-written: do not regenerate). A mod's sensor that extends it lives by
- * these methods: the slab, the tile entity that has the power worked out again every 20 ticks, and the metadata, which is the signal. The game's
- * own sensor is the modern block.
+ * 1.7.10's daylight sensor for mods that extend it (an inverted sensor): six pixels high, a top and a side icon, and a tile entity that sets the metadata
+ * to the signal it gives. The wrapper of the game's own sensor ({@code mcc$vanilla}) answers from the modern block, which works itself out.
  */
-public class BlockDaylightDetector extends legacyconnector.v1_7_10.net.minecraft.block.BlockContainer {
+public class BlockDaylightDetector extends BlockContainer {
+    /** The top icon, then the one of every other side. */
+    private IIcon[] field_149958_a;
+
     public BlockDaylightDetector(org.kylebeep.legacyconnector.v1_7_10.bridge.VanillaInfo info) {
         super(info);
     }
 
     protected BlockDaylightDetector(legacyconnector.v1_7_10.net.minecraft.block.material.Material material) {
         super(material);
+        field_149958_a = new IIcon[2];
+        setBlockBounds(0.0F, 0.0F, 0.0F, 1.0F, 0.375F, 1.0F);
+        setCreativeTab(CreativeTabs.tabRedstone);
     }
 
     public BlockDaylightDetector() {
         this(legacyconnector.v1_7_10.net.minecraft.block.material.Material.wood);
-        setBlockBounds(0.0F, 0.0F, 0.0F, 1.0F, 0.375F, 1.0F);
-        setCreativeTab(legacyconnector.v1_7_10.net.minecraft.creativetab.CreativeTabs.tabRedstone);
     }
 
     @Override
-    public void setBlockBoundsBasedOnState(legacyconnector.v1_7_10.net.minecraft.world.IBlockAccess world, int x, int y, int z) {
-        if (mcc$vanilla != null) super.setBlockBoundsBasedOnState(world, x, y, z);
-        else setBlockBounds(0.0F, 0.0F, 0.0F, 1.0F, 0.375F, 1.0F);
+    public void setBlockBoundsBasedOnState(IBlockAccess world, int x, int y, int z) {
+        setBlockBounds(0.0F, 0.0F, 0.0F, 1.0F, 0.375F, 1.0F);
+    }
+
+    @Override
+    public int isProvidingWeakPower(IBlockAccess world, int x, int y, int z, int side) {
+        return mcc$vanilla != null ? super.isProvidingWeakPower(world, x, y, z, side) : world.getBlockMetadata(x, y, z);
     }
 
     @Override
@@ -31,28 +48,32 @@ public class BlockDaylightDetector extends legacyconnector.v1_7_10.net.minecraft
         return mcc$vanilla == null || super.canProvidePower();
     }
 
-    @Override
-    public int isProvidingWeakPower(legacyconnector.v1_7_10.net.minecraft.world.IBlockAccess world, int x, int y, int z, int side) {
-        return mcc$vanilla != null ? super.isProvidingWeakPower(world, x, y, z, side) : world.getBlockMetadata(x, y, z);
+    /** Sets the signal from the sky light and the sun's height; the tile entity asks once a second. The game's own sensor does this itself. */
+    public void func_149957_e(World world, int x, int y, int z) {
+        if (mcc$vanilla != null || World.mcc$get$provider(world).hasNoSky) return;
+        int meta = world.getBlockMetadata(x, y, z);
+        int light = world.getSavedLightValue(EnumSkyBlock.Sky, x, y, z) - World.mcc$get$skylightSubtracted(world);
+        float sun = world.getCelestialAngleRadians(1.0F);
+        sun += ((sun < (float) Math.PI ? 0.0F : (float) Math.PI * 2.0F) - sun) * 0.2F;
+        int signal = Math.max(0, Math.min(15, Math.round(light * MathHelper.cos(sun))));
+        if (meta != signal) world.setBlockMetadataWithNotify(x, y, z, signal, 3);
     }
 
     @Override
-    public legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntity createNewTileEntity(legacyconnector.v1_7_10.net.minecraft.world.World world, int meta) {
-        return new legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntityDaylightDetector();
+    public TileEntity createNewTileEntity(World world, int meta) {
+        TileEntity own = super.createNewTileEntity(world, meta); // an older mod's factory without the metadata
+        return own != null || mcc$vanilla != null ? own : new TileEntityDaylightDetector();
     }
 
-    /** Works out the power from the sky light and the height of the sun, and stores it as the metadata. */
-    public void func_149957_e(legacyconnector.v1_7_10.net.minecraft.world.World world, int x, int y, int z) {
-        if (mcc$vanilla != null || legacyconnector.v1_7_10.net.minecraft.world.World.mcc$get$provider(world).hasNoSky) return;
-        int sky = world.getSavedLightValue(legacyconnector.v1_7_10.net.minecraft.world.EnumSkyBlock.Sky, x, y, z)
-                - legacyconnector.v1_7_10.net.minecraft.world.World.mcc$get$skylightSubtracted(world);
-        int power = mcc$power(sky, world.getCelestialAngleRadians(1.0F));
-        if (world.getBlockMetadata(x, y, z) != power) world.setBlockMetadataWithNotify(x, y, z, power, 3);
+    @Override
+    public IIcon getIcon(int side, int meta) {
+        return mcc$vanilla != null ? super.getIcon(side, meta) : field_149958_a[side == 1 ? 0 : 1];
     }
 
-    /** The signal, 0 to 15, for that much sky light with the sun at that angle (0 at noon), which is drawn a fifth of the way to noon. */
-    static int mcc$power(int sky, float angle) {
-        angle += ((angle < (float) Math.PI ? 0.0F : (float) Math.PI * 2.0F) - angle) * 0.2F;
-        return Math.max(0, Math.min(15, Math.round(sky * legacyconnector.v1_7_10.net.minecraft.util.MathHelper.cos(angle))));
+    @Override
+    public void registerBlockIcons(IIconRegister register) {
+        if (field_149958_a == null) field_149958_a = new IIcon[2];
+        field_149958_a[0] = register.registerIcon(getTextureName() + "_top");
+        field_149958_a[1] = register.registerIcon(getTextureName() + "_side");
     }
 }

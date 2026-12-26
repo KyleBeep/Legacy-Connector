@@ -6,43 +6,79 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 
-/** The live tables are the HashMaps they were in the old games. */
+/** The live map is the HashMap mods cast it to (Mekanism of 1.11.2 on each chunk load), and every way to change a HashMap reaches the store. */
 class LiveMapsTest {
-    private final Map<String, Integer> store = new HashMap<>(Map.of("a", 1, "b", 2));
-    private final Map<String, Integer> view = LiveMaps.map(() -> store, store::put, store::remove);
+    private final Map<String, Integer> store = new java.util.TreeMap<>(Map.of("a", 1, "b", 2, "c", 3));
+    /** Read as a chunk's tiles are: a new map per call. */
+    private final Map<String, Integer> live = LiveMaps.map(() -> new HashMap<>(store), store::put, store::remove);
 
     @Test
     @SuppressWarnings("unchecked")
-    void aModMayCopyItAsAHashMap() {
-        Map<String, Integer> copy = (Map<String, Integer>) ((HashMap<String, Integer>) view).clone();
-        assertEquals(Map.of("a", 1, "b", 2), copy);
-        store.put("c", 3);
+    void theCloneOfTheHashMapHoldsTheEntriesAndIsTheModsOwn() {
+        HashMap<String, Integer> copy = (HashMap<String, Integer>) ((HashMap<String, Integer>) live).clone();
+        assertEquals(store, copy);
         copy.remove("a");
-        assertEquals(2, store.size() - 1);
-        assertFalse(copy.containsKey("c"), "the copy stands alone");
-        assertTrue(store.containsKey("a"));
+        assertEquals(3, store.size());
+        assertEquals(store, new HashMap<>(live));
+        assertEquals(live, store);
+        assertEquals(store.hashCode(), live.hashCode());
+        assertEquals(store.toString(), new java.util.TreeMap<>(live).toString());
     }
 
     @Test
-    void readsAndWritesGoToTheStore() {
-        store.put("c", 3);
-        assertEquals(3, view.get("c"));
-        assertEquals(store, view);
-        assertEquals(store.hashCode(), view.hashCode());
-        assertNull(view.put("d", 4));
-        assertEquals(4, view.computeIfAbsent("d", k -> 9));
-        assertEquals(5, view.computeIfAbsent("e", k -> 5));
-        assertEquals(6, view.merge("e", 1, Integer::sum));
-        assertEquals(6, store.get("e"));
-        assertEquals(1, view.remove("a"));
-        assertTrue(view.keySet().remove("b"));
-        assertEquals(Map.of("c", 3, "d", 4, "e", 6), store);
-        view.replaceAll((k, v) -> v * 2);
-        assertEquals(12, store.get("e"));
-        view.clear();
-        assertTrue(store.isEmpty() && view.isEmpty());
+    void readsFollowTheStore() {
+        store.put("d", 4);
+        assertEquals(4, live.size());
+        assertEquals(4, live.get("d"));
+        assertTrue(live.containsKey("d") && live.containsValue(4) && live.keySet().contains("d") && live.values().contains(4));
+        assertNull(live.get(null));
+        assertEquals(9, live.getOrDefault("x", 9));
+        int[] sum = {0};
+        live.forEach((k, v) -> sum[0] += v);
+        assertEquals(10, sum[0]);
+    }
+
+    @Test
+    void writesReachTheStore() {
+        assertEquals(1, live.put("a", 10));
+        live.putAll(Map.of("d", 4));
+        assertEquals(4, live.putIfAbsent("d", 5));
+        assertEquals(6, live.computeIfAbsent("e", k -> 6));
+        assertEquals(7, live.merge("e", 1, Integer::sum));
+        assertNull(live.compute("d", (k, v) -> null));
+        assertEquals(2, live.replace("b", 20));
+        assertNull(live.replace("x", 1));
+        assertEquals(Map.of("a", 10, "b", 20, "c", 3, "e", 7), store);
+        live.replaceAll((k, v) -> v + 1);
+        assertEquals(21, store.get("b"));
+        assertEquals(4, live.remove("c"));
+        assertFalse(live.remove("a", 0));
+        assertEquals(Map.of("a", 11, "b", 21, "e", 8), store);
+        live.clear();
+        assertTrue(store.isEmpty() && live.isEmpty());
+    }
+
+    @Test
+    void removalsOfItsViewsReachTheStore() {
+        for (var it = live.entrySet().iterator(); it.hasNext();) {
+            var e = it.next();
+            if (e.getKey().equals("a")) it.remove();
+            else e.setValue(e.getValue() * 2);
+        }
+        assertEquals(Map.of("b", 4, "c", 6), store);
+        assertTrue(live.values().remove(4));
+        assertTrue(live.keySet().removeAll(List.of("c", "x", "y")));
+        assertTrue(store.isEmpty());
+        store.putAll(Map.of("p", 1, "q", 2));
+        assertTrue(live.values().removeIf(v -> v == 1));
+        assertTrue(live.keySet().retainAll(List.of("none")));
+        assertTrue(store.isEmpty());
+        store.put("r", 1);
+        for (String k : live.keySet()) live.remove(k); // the walk is over the entries of its start
+        assertTrue(store.isEmpty());
     }
 }

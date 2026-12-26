@@ -6,14 +6,14 @@ import legacyconnector.v1_12_2.net.minecraft.util.EnumBlockRenderType;
 import legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos;
 import legacyconnector.v1_12_2.net.minecraft.world.World;
 
-/** 1.12.2 barrier: solid, unseen, unbreakable, never dropped. */
+/** 1.12.2's barrier: unseen, unbreakable, drops nothing. */
 public class BlockBarrier extends Block {
     protected BlockBarrier() {
         super(Material.BARRIER);
         setBlockUnbreakable();
         setResistance(6000001.0F);
         disableStats();
-        translucent = true;
+        this.translucent = true;
     }
 
     @Override
@@ -32,6 +32,5 @@ public class BlockBarrier extends Block {
     }
 
     @Override
-    public void dropBlockAsItemWithChance(World world, BlockPos pos, IBlockState state, float chance, int fortune) {
-    }
+    public void dropBlockAsItemWithChance(World worldIn, BlockPos pos, IBlockState state, float chance, int fortune) {}
 }

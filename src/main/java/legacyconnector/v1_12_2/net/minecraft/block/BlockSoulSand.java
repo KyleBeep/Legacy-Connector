@@ -9,8 +9,9 @@ import legacyconnector.v1_12_2.net.minecraft.util.math.AxisAlignedBB;
 import legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos;
 import legacyconnector.v1_12_2.net.minecraft.world.IBlockAccess;
 import legacyconnector.v1_12_2.net.minecraft.world.World;
+import org.kylebeep.legacyconnector.v1_12_2.bridge.VanillaSwap1122;
 
-/** 1.12.2 soul sand: two pixels lower than a block, and it slows what walks on it. */
+/** 1.12.2's soul sand: one sinks in by an eighth and walks at 0.4 of the speed. */
 public class BlockSoulSand extends Block {
     protected static final AxisAlignedBB SOUL_SAND_AABB = new AxisAlignedBB(0.0D, 0.0D, 0.0D, 1.0D, 0.875D, 1.0D);
 
@@ -20,13 +21,14 @@ public class BlockSoulSand extends Block {
     }
 
     @Override
-    public AxisAlignedBB getCollisionBoundingBox(IBlockState state, IBlockAccess world, BlockPos pos) {
+    public AxisAlignedBB getCollisionBoundingBox(IBlockState blockState, IBlockAccess worldIn, BlockPos pos) {
         return SOUL_SAND_AABB;
     }
 
     @Override
-    public void onEntityCollision(World world, BlockPos pos, IBlockState state, Entity entity) {
-        Entity.mcc$set$motionX(entity, Entity.mcc$get$motionX(entity) * 0.4D);
-        Entity.mcc$set$motionZ(entity, Entity.mcc$get$motionZ(entity) * 0.4D);
+    public void onEntityCollision(World worldIn, BlockPos pos, IBlockState state, Entity entityIn) {
+        if (VanillaSwap1122.superToVanilla(this)) return; // a swapped vanilla block's super call
+        Entity.mcc$set$motionX(entityIn, Entity.mcc$get$motionX(entityIn) * 0.4D);
+        Entity.mcc$set$motionZ(entityIn, Entity.mcc$get$motionZ(entityIn) * 0.4D);
     }
 }
