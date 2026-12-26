@@ -79,6 +79,7 @@ final class NeiTransfer {
             try {
                 Page page = pages.of(gui, recipe, slots);
                 IOverlayHandler overlay = page == null ? null : page.handler().getOverlayHandler(gui, page.index());
+                if (overlay != null && !overlay.canFillCraftingGrid(gui, page.handler(), page.index())) overlay = null;
                 if (overlay == null) {
                     if (page == null || !(page.handler().getOverlayRenderer(gui, page.index())
                             instanceof legacyconnector.v1_7_10.codechicken.nei.api.DefaultOverlayRenderer ghosts)) return helper.createInternalError();

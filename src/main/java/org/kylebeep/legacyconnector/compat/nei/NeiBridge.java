@@ -522,6 +522,7 @@ public final class NeiBridge {
                 }
             }
         }
+        NeiMessages.process();
         org.kylebeep.legacyconnector.compat.mods.buildcraft.AssemblyTableNei.register();
         org.kylebeep.legacyconnector.compat.mods.buildcraft.RefineryNei.register();
         org.kylebeep.legacyconnector.compat.mods.forestry.ForestryNei.register();
@@ -1166,6 +1167,12 @@ public final class NeiBridge {
                     // an unregistered catalyst
                 }
             }
+        }
+        if (catalysts.isEmpty()) {
+            // no machine named: the item the mod put on the handler's tab
+            ItemStack icon = NeiMessages.icon(ids);
+            net.minecraft.world.item.ItemStack m = icon == null ? net.minecraft.world.item.ItemStack.EMPTY : icon.mcc$modern();
+            if (!m.isEmpty()) catalysts.add(m.copyWithCount(1));
         }
         String resultNamespace = commonResultNamespace(recipes);
         if (catalysts.isEmpty()) {
