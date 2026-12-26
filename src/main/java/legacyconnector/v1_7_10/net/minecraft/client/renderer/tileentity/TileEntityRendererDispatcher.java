@@ -17,7 +17,8 @@ public class TileEntityRendererDispatcher {
     public static double staticPlayerX;
     public static double staticPlayerY;
     public static double staticPlayerZ;
-    public Map mapSpecialRenderers = new HashMap();
+    /** The chunk mesh threads look renderers up too, which adds a found parent's; null keys and values stay allowed, as in 1.7.10's HashMap. */
+    public Map mapSpecialRenderers = java.util.Collections.synchronizedMap(new HashMap());
     public TextureManager renderEngine = TextureManager.INSTANCE;
     public World worldObj;
     public EntityLivingBase field_147551_g;

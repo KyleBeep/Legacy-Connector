@@ -131,6 +131,18 @@ class InheritedTileRenderers1710Test {
         assertArrayEquals(want, got, 1e-4, java.util.Arrays.toString(got));
     }
 
+    /** Mesh threads ask at the same time as the render thread; a mod may also hold null in the map, or ask for no class. */
+    @Test
+    void manyThreadsMayAsk() {
+        var dispatcher = new TileEntityRendererDispatcher();
+        Class<?>[] tiles = {ModChest.class, ModTable.class, TileEntityChest.class, TileEntityEndPortal.class};
+        java.util.stream.IntStream.range(0, 4000).parallel().forEach(i -> org.junit.jupiter.api.Assertions.assertNotNull(dispatcher.getSpecialRendererByClass(tiles[i % tiles.length])));
+        assertSame(dispatcher.getSpecialRendererByClass(TileEntityChest.class), dispatcher.getSpecialRendererByClass(ModChest.class));
+        dispatcher.mapSpecialRenderers.put(TileEntityFurnace.class, null);
+        assertNull(dispatcher.getSpecialRendererByClass(TileEntityFurnace.class));
+        assertNull(dispatcher.getSpecialRendererByClass(null));
+    }
+
     @Test
     void theGamesNineAreThere() {
         Map<Class<? extends TileEntity>, Class<?>> want = Map.of(TileEntitySign.class, TileEntitySignRenderer.class,
