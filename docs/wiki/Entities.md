@@ -92,6 +92,13 @@ Swords of 1.8.9 to 1.12.2 mods sweep: the game asks an item for NeoForge's `SWOR
 in the main hand (a declared "sword" tool class is not enough, as there). Box (1, 0.25, 1), damage and sound are the current game's. Swords of 1.7.10 and older mods
 sweep with `items.modernCombat` (their game had no sweep).
 
+### Mobs an old mod knows by an older name
+
+To a 1.7.10 mod a husk is a "Zombie", a stray a "Skeleton" and a cat an "Ozelot", also another mod's subclass of such a mob: `EntityList.getEntityString`
+answers the name of the kind, which mods look things up by (Thaumcraft's scans, head drops). When a mod saves the mob into a tag (soul vials, safari nets) its
+present id is noted beside it (`SavedKind`, key `LegacyConnectorKind`), and `EntityList.createEntityFromNBT` makes that mob again as long as the tag still
+has the same name. A mod that keeps only the name and makes the mob with `createEntityByName` gets the plain one.
+
 ### Levels a mod adds to a vanilla enchantment
 
 A mod's "advanced looting" is a mixin on `EnchantmentHelper.getLootingModifier`. The game reads the vanilla enchantment's data instead, so `EnchantmentGetters1122`
