@@ -77,7 +77,7 @@ class StructureLockOrder1710Test {
         assertNull(generator.mcc$startAt(yard, 3, 4));
         assertEquals(List.of("true true true"), generator.held);
         generator.held.clear();
-        generator.generate(null, yard, 0, 0, null);
+        generator.generate(null, yard, 0, 0, (legacyconnector.v1_7_10.net.minecraft.block.Block[]) null);
         assertEquals(17 * 17, generator.held.size());
         assertEquals(List.of("true true true"), generator.held.stream().distinct().toList());
     }
@@ -104,7 +104,7 @@ class StructureLockOrder1710Test {
                     } catch (InterruptedException e) {
                         return;
                     }
-                    generator.generate(null, yard, 0, 0, null);
+                    generator.generate(null, yard, 0, 0, (legacyconnector.v1_7_10.net.minecraft.block.Block[]) null);
                 }
             }
         }, "terrain");
