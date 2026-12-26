@@ -278,9 +278,13 @@ public final class LegacyGeneratorStructures {
         return o;
     }
 
-    /** A run built a structure: enough blocks that are not natural, or so many solid blocks at once that the thing is a landmark. */
-    static boolean isStructure(int builds, int made, int solid) {
-        return builds >= BUILD_MIN && made >= MADE_MIN || solid >= LANDMARK_MIN;
+    /**
+     * A run built a structure: enough blocks that are not natural, or so many solid blocks at once that the thing is a landmark.
+     * {@code listed}: a structure class of the mod built it, so one block that is not natural is enough (a lair of the mod's own
+     * ice with a few spawn blocks in it).
+     */
+    static boolean isStructure(int builds, int made, int solid, boolean listed) {
+        return builds >= BUILD_MIN && made >= (listed ? 1 : MADE_MIN) || solid >= LANDMARK_MIN;
     }
 
     /** Ends an observation: records a start where the run built a structure. Never throws. */
@@ -292,7 +296,7 @@ public final class LegacyGeneratorStructures {
         try {
             Stats s = STATS.computeIfAbsent(o.structure, k -> new Stats());
             int calls = s.calls.incrementAndGet();
-            if (o.undone || !isStructure(o.builds, o.made, o.solid) || s.off) return;
+            if (o.undone || !isStructure(o.builds, o.made, o.solid, o.sub != null) || s.off) return;
             int marks = s.marks.incrementAndGet();
             if (calls >= SHARE_MIN_CALLS && marks > calls * SHARE_MAX) {
                 s.off = true;
