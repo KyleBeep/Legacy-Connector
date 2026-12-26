@@ -120,5 +120,24 @@ public class MapGenVillage extends MapGenStructure {
         public boolean isSizeableStructure() {
             return this.hasMoreThanTwoComponents;
         }
+
+        @Override
+        public void func_143022_a(legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound tag) {
+            super.func_143022_a(tag);
+            tag.setBoolean("Valid", this.hasMoreThanTwoComponents);
+        }
+
+        @Override
+        public void func_143017_b(legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound tag) {
+            super.func_143017_b(tag);
+            // villages saved before the layer wrote the flag are counted
+            if (tag.hasKey("Valid")) {
+                this.hasMoreThanTwoComponents = tag.getBoolean("Valid");
+                return;
+            }
+            int n = 0;
+            for (Object o : this.components) if (!(o instanceof StructureVillagePieces.Road)) n++;
+            this.hasMoreThanTwoComponents = n > 2;
+        }
     }
 }

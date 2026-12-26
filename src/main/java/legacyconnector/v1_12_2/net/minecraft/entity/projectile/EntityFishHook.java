@@ -135,7 +135,8 @@ public class EntityFishHook extends Entity {
         m.xRotO = m.getXRot();
     }
 
-    protected EntityFishHook(net.minecraft.world.entity.Entity modern) {
+    /** The view of the game's own hook. */
+    public EntityFishHook(net.minecraft.world.entity.projectile.FishingHook modern) {
         super(modern);
     }
 
