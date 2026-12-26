@@ -36,4 +36,3 @@ novacraft1710-pack-world
 recurrent1710-broken-buildings
 recurrent1710-buildings
 inventorypets1710-pets
-novacraft1710-world
