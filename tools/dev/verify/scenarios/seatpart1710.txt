@@ -16,7 +16,7 @@ wait 20
 expect ^HANDLER true$ :: 'HANDLER '+mc.getConnection().getConnection().channel().pipeline().names().contains('lctestseat')
 expect ^SPAWNED true$ :: (function(){var out=false;server.executeBlocking(function(){var R=Java.type('net.minecraft.core.registries.BuiltInRegistries'),k=R.ENTITY_TYPE.keySet().stream().filter(function(i){return String(i).indexOf('lctestseat')>=0;}).findFirst().orElse(null);if(k==null)return;var e=R.ENTITY_TYPE.get(k).create(server.overworld());e.setPos(0.5,150,3.5);out=server.overworld().addFreshEntity(e);});return 'SPAWNED '+out;})()
 wait 40
-use
+holduse 5
 wait 40
 expect ^SERVER EntityLcSeatPart$ :: (function(){var out='none';server.executeBlocking(function(){var p=server.getPlayerList().getPlayers().get(0),E=Java.type('legacyconnector.v1_7_10.net.minecraft.entity.Entity'),B=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge'),v=E['mcc$get$ridingEntity'](B.wrap(p));out=v==null?'none':v.getClass().getSimpleName();});return 'SERVER '+out;})()
 expect ^CLIENT EntityLcSeatPart$ :: (function(){var E=Java.type('legacyconnector.v1_7_10.net.minecraft.entity.Entity'),B=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge'),v=E['mcc$get$ridingEntity'](B.wrap(mc.player));return 'CLIENT '+(v==null?'none':v.getClass().getSimpleName());})()
