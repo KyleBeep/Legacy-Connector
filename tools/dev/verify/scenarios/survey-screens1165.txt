@@ -1,0 +1,20 @@
+# 1.16.5 machine and storage mods, their screens surveyed: every block is placed and right-clicked with an empty hand, every other item used; each screen
+# that opens is looked at and a stack goes in and out of it (RemoteControlScreens), with a contact sheet. docs/wiki/Development.md, "Screen survey".
+# Run: SEARCH_EXTRA=<test jars> tools/dev/verify-client.sh survey-screens1165
+mods: 1.16.5 Mekanism-1.16.5-10.1.2.457
+mods: 1.16.5 MekanismGenerators-1.16.5-10.1.2.457
+mods: 1.16.5 cofh_core-1.16.5-1.5.2.22
+mods: 1.16.5 thermal_foundation-1.16.5-1.5.2.30
+mods: 1.16.5 thermal_expansion-1.16.5-1.5.0.7
+mods: 1.16.5 refinedstorage-1.9.18
+mods: 1.16.5 ImmersiveEngineering-1.16.5-5.1.0-148
+mods: 1.16.5 StorageDrawers-1.16.3-8.5.2
+mods: 1.16.5 ironchest-1.16.5-11.2.21
+mods: 1.16.5 TConstruct-1.16.5-3.3.4.335
+mods: 1.16.5 Mantle-1.16.5-1.6.157
+failures: all
+wait 100
+expect ^LOADED all$ :: (function(){var L=Java.type('net.neoforged.fml.ModList').get(),m=['mekanism','mekanismgenerators','cofh_core','thermal','thermal_expansion','refinedstorage','immersiveengineering','storagedrawers','ironchest','tconstruct'].filter(function(i){return !L.isLoaded(i);});return 'LOADED '+(m.length?'without '+m.join(' '):'all');})()
+survey screens
+shot survey-screens1165-end
+logabsent (Reported exception thrown|Rendering screen)

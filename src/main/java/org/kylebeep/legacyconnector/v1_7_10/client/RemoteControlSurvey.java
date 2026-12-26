@@ -57,12 +57,12 @@ import org.slf4j.LoggerFactory;
  */
 final class RemoteControlSurvey {
     private static final Logger LOG = LoggerFactory.getLogger("LegacyConnector/Survey");
-    private static final Set<String> NOT_MODS = Set.of("minecraft", "neoforge", "forge", "c", "legacyconnector");
-    private static final int FLOOR = 150;
+    static final Set<String> NOT_MODS = Set.of("minecraft", "neoforge", "forge", "c", "legacyconnector");
+    static final int FLOOR = 150;
     private static final int CHANGED = 30;
     private static final int THUMB_W = 160, THUMB_H = 105, COLUMNS = 8;
 
-    private static int frames;
+    static int frames;
     private static boolean counting;
 
     private final boolean blocks;
@@ -228,7 +228,7 @@ final class RemoteControlSurvey {
                 else if (changed < CHANGED && changed(empty, shot, 6) >= CHANGED) status = "FAINT";
                 else if (changed < CHANGED) status = "INVISIBLE";
                 else if (!blocks || renderer != null) status = untextured(empty, shot);
-                thumbs.add(label(thumb[0], id, status));
+                thumbs.add(label(thumb[0], id.toString(), status));
                 boolean suspect = status.equals("INVISIBLE") || status.equals("WHITE") || status.equals("NO-TEXTURE");
                 // one drawn entity of each mod is described too, to compare with
                 if (!blocks && !suspect && status.equals("OK") && described.add(id.getNamespace())) {
@@ -305,7 +305,7 @@ final class RemoteControlSurvey {
     }
 
     /** Removes everything but the player and lays the stage again. */
-    private static void clear(ServerLevel level, MinecraftServer server) {
+    static void clear(ServerLevel level, MinecraftServer server) {
         List<Entity> gone = new ArrayList<>();
         level.getAllEntities().forEach(e -> {
             if (!(e instanceof ServerPlayer)) gone.add(e);
@@ -319,8 +319,8 @@ final class RemoteControlSurvey {
         }
     }
 
-    private void start(Minecraft mc, MinecraftServer server) {
-        index = 0;
+    /** An empty lit floor in the overworld where nothing spawns or changes by itself, and the player's own things put away. */
+    static void prepareStage(MinecraftServer server) {
         if (!counting) {
             counting = true;
             NeoForge.EVENT_BUS.addListener((Consumer<RenderFrameEvent.Post>) e -> frames++);
@@ -343,13 +343,11 @@ final class RemoteControlSurvey {
                 player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, MobEffectInstance.INFINITE_DURATION, 0, false, false, false));
             }
         });
-        oldHideGui = mc.options.hideGui;
-        mc.options.hideGui = true;
-        mc.options.entityShadows().set(false);
-        mc.options.bobView().set(false);
-        mc.options.cloudStatus().set(CloudStatus.OFF);
-        mc.options.particles().set(ParticleStatus.MINIMAL);
-        appender = new AbstractAppender("legacyconnector-survey", null, null, true, Property.EMPTY_ARRAY) {
+    }
+
+    /** Collects the errors the game logs (at most five until the list is cleared) until {@link #unlisten}. */
+    static AbstractAppender listen(List<String> errors) {
+        AbstractAppender appender = new AbstractAppender("legacyconnector-survey", null, null, true, Property.EMPTY_ARRAY) {
             @Override
             public void append(LogEvent event) {
                 if (event.getLevel().isMoreSpecificThan(Level.ERROR) && !event.getLoggerName().endsWith("/Survey") && errors.size() < 5) {
@@ -360,15 +358,32 @@ final class RemoteControlSurvey {
         };
         appender.start();
         ((org.apache.logging.log4j.core.Logger) LogManager.getRootLogger()).addAppender(appender);
+        return appender;
+    }
+
+    static void unlisten(AbstractAppender appender) {
+        ((org.apache.logging.log4j.core.Logger) LogManager.getRootLogger()).removeAppender(appender);
+        appender.stop();
+    }
+
+    private void start(Minecraft mc, MinecraftServer server) {
+        index = 0;
+        prepareStage(server);
+        oldHideGui = mc.options.hideGui;
+        mc.options.hideGui = true;
+        mc.options.entityShadows().set(false);
+        mc.options.bobView().set(false);
+        mc.options.cloudStatus().set(CloudStatus.OFF);
+        mc.options.particles().set(ParticleStatus.MINIMAL);
+        appender = listen(errors);
     }
 
     private String finish(Minecraft mc) {
         TranslatedRenderGuard.suppressed = null;
-        ((org.apache.logging.log4j.core.Logger) LogManager.getRootLogger()).removeAppender(appender);
-        appender.stop();
+        unlisten(appender);
         mc.options.hideGui = oldHideGui;
         String kind = blocks ? "blocks" : "entities";
-        writeSheet(new File(out, "survey-" + kind + ".png"));
+        writeSheet(thumbs, COLUMNS, new File(out, "survey-" + kind + ".png"));
         String summary = "SURVEY " + kind + ": " + tested + " tested of " + ids.size() + ", " + findings.size() + " findings"
                 + (blocks ? ", " + notDrawnByRenderer + " renderers adding nothing" : "") + (findings.isEmpty() ? "" : ": " + String.join(" ", findings));
         LOG.info("[survey] {}", summary);
@@ -442,17 +457,18 @@ final class RemoteControlSurvey {
         return n;
     }
 
-    private static BufferedImage label(BufferedImage thumb, ResourceLocation id, String status) {
+    static BufferedImage label(BufferedImage thumb, String id, String status) {
+        int w = thumb.getWidth(), h = thumb.getHeight();
         try {
             Graphics2D g = thumb.createGraphics();
             if (!status.equals("OK")) {
                 g.setColor(Color.RED);
-                for (int i = 0; i < 3; i++) g.drawRect(i, i, THUMB_W - 1 - 2 * i, THUMB_H - 1 - 2 * i);
+                for (int i = 0; i < 3; i++) g.drawRect(i, i, w - 1 - 2 * i, h - 1 - 2 * i);
             }
             g.setColor(Color.BLACK);
-            g.fillRect(0, THUMB_H - 13, THUMB_W, 13);
+            g.fillRect(0, h - 13, w, 13);
             g.setColor(status.equals("OK") ? Color.WHITE : Color.RED);
-            g.drawString((status.equals("OK") ? "" : status + " ") + id, 2, THUMB_H - 3);
+            g.drawString((status.equals("OK") ? "" : status + " ") + id, 2, h - 3);
             g.dispose();
         } catch (Throwable t) { // no fonts on this machine: the log names every type in the sheet's order
             LOG.warn("[survey] no label on the contact sheet: {}", t.toString());
@@ -460,12 +476,13 @@ final class RemoteControlSurvey {
         return thumb;
     }
 
-    private void writeSheet(File file) {
+    static void writeSheet(List<BufferedImage> thumbs, int columns, File file) {
         if (thumbs.isEmpty()) return;
-        int rows = (thumbs.size() + COLUMNS - 1) / COLUMNS;
-        BufferedImage sheet = new BufferedImage(COLUMNS * (THUMB_W + 2), rows * (THUMB_H + 2), BufferedImage.TYPE_INT_RGB);
+        int w = thumbs.get(0).getWidth(), h = thumbs.get(0).getHeight();
+        int rows = (thumbs.size() + columns - 1) / columns;
+        BufferedImage sheet = new BufferedImage(columns * (w + 2), rows * (h + 2), BufferedImage.TYPE_INT_RGB);
         for (int i = 0; i < thumbs.size(); i++)
-            sheet.getRaster().setRect(i % COLUMNS * (THUMB_W + 2), i / COLUMNS * (THUMB_H + 2), thumbs.get(i).getRaster());
+            sheet.getRaster().setRect(i % columns * (w + 2), i / columns * (h + 2), thumbs.get(i).getRaster());
         try {
             ImageIO.write(sheet, "png", file);
         } catch (Exception e) {

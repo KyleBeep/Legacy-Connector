@@ -1,0 +1,20 @@
+# 1.20.1 machine and storage mods, their screens surveyed: every block is placed and right-clicked with an empty hand, every other item used; each screen
+# that opens is looked at and a stack goes in and out of it (RemoteControlScreens), with a contact sheet. docs/wiki/Development.md, "Screen survey".
+# Run: SEARCH_EXTRA=<test jars> tools/dev/verify-client.sh survey-screens1201
+mods: 1.20.1 Mekanism-1.20.1-10.4.16.80
+mods: 1.20.1 refinedstorage-1.12.4
+mods: 1.20.1 TConstruct-1.20.1-3.12.1.231
+mods: 1.20.1 Mantle-1.20.1-1.11.128
+mods: 1.20.1 StorageDrawers-forge-1.20.1-12.15.1
+mods: 1.20.1 industrial-foregoing-1.20.1-3.5.28
+mods: 1.20.1 titanium-1.20.1-3.8.37
+mods: 1.20.1 toms_storage-1.20-1.7.1
+mods: 1.20.1 ironfurnaces-1.20.1-4.1.8
+mods: 1.20.1 sophisticatedstorage-1.20.1-1.5.33.2294
+mods: 1.20.1 sophisticatedcore-1.20.1-1.5.51.2549
+failures: all
+wait 100
+expect ^LOADED all$ :: (function(){var L=Java.type('net.neoforged.fml.ModList').get(),m=['mekanism','refinedstorage','tconstruct','storagedrawers','industrialforegoing','toms_storage','ironfurnaces','sophisticatedstorage'].filter(function(i){return !L.isLoaded(i);});return 'LOADED '+(m.length?'without '+m.join(' '):'all');})()
+survey screens
+shot survey-screens1201-end
+logabsent (Reported exception thrown|Rendering screen)

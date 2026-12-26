@@ -690,6 +690,24 @@ colour and texture coordinates. A new set is a scenario of `mods:` lines, one `e
 and the two steps (`tools/dev/verify/scenarios/survey-mobs1152.txt`). Options: `mods=a,b`, `only=ns:id`, `skip=ns:id` (after a type that ends the
 game: the log's last `[survey]` line is the one before it), `max=n`. Open the sheet: a picture can change without looking right.
 
+### Screen survey
+
+`survey screens [mods=a,b] [only=ns:id] [skip=ns:id] [max=n] [minutes=n]` does the same for screens (`RemoteControlScreens`). The player, in survival, places
+every block of the mods (each subtype their creative tabs list), right-clicks it with an empty hand, and uses every other item. For each screen that opens it checks:
+
+- client and server have the same menu (`NO-SCREEN`: only the server opened one; `MISMATCH(client/server)` slots; `OTHER-MENU`), the screen's code did not throw
+  (`THREW`) and no error was logged (`ERRORS`);
+- the window is painted (`NO-BACKGROUND`: compared with the same view without the screen and behind an empty one), no missing texture (`NO-TEXTURE`);
+- the slots are in the window (`SLOTS-OUTSIDE`, `SLOTS-STACKED`, `NO-SLOT-SHOWN`) and are found by the mouse where they are drawn (`SLOT-NOT-HIT`);
+- a stack put into the first slot that takes one shows there (`STACK-NOT-DRAWN`), is the same on both sides (`OUT-OF-STEP`), and none of it is lost or doubled as it
+  goes in, comes out, is moved by shift-click both ways, and stays inside while the screen is closed and opened again (`PUT-`, `TAKE-`, `SHIFT-IN-`, `SHIFT-OUT-`,
+  `REOPEN-LOST|-DOUBLED`). Up to three slots are tried: a slot that uses its stack up is only a note when another slot keeps it. A screen class is tried out twice at most;
+- it closes on both sides (`NOT-CLOSED`, `OPEN-ON-SERVER`, `NOT-OPENED-AGAIN`).
+
+A container whose block opens nothing is listed in the log and counted, not a finding: parts of multiblocks and machines that want a tool or power do that by
+design. `survey-screens.png` is the contact sheet, `screen-<n>.png` the full picture of a finding (the `[survey]` line names it). After `minutes` (35) the survey
+stops and says how many it did. Sets: `tools/dev/verify/scenarios/survey-screens*.txt`. A finding is a place to look, not a proven defect of the layer: a mod can use up a stack by design.
+
 ## Re-rating stale rows (`tools/compat/rerate.py`)
 
 Rows of `docs/data/mods.json` rated "fails" long ago often predate fixes, and probe results never override client or corpus rows. `rerate.py`
