@@ -47,7 +47,7 @@ class TextsAndKills1122Test {
         var out = (TextComponentTranslation) TextComponentUtils.processComponent(nobody(), text, null);
         assertNotSame(text, out);
         assertEquals("some.key", out.getKey());
-        assertEquals(new TextComponentString(""), out.getFormatArgs()[0]);
+        assertEquals("", ((TextComponentString) out.getFormatArgs()[0]).getUnformattedText());
         assertEquals(4, out.getFormatArgs()[1]);
         assertEquals("in side", ((TextComponentString) out.getFormatArgs()[2]).getUnformattedText());
         assertEquals(TextFormatting.RED, out.getStyle().getColor());
