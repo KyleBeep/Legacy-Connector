@@ -3868,7 +3868,7 @@
    "details": "https://www.minecraftforum.net/forums/mapping-and-modding-java-edition/minecraft-mods/1290396-1-6-2-forge-hoonpad-mod-a-portable-tablet-device this is a 1.6.2 mod and there does seem to be differences between 1.6.2 and 1.6.4 as on real 1.6.4 is also crashes on 16.4 and fails at init on 1.21.1 with [15:11:08,modloading-sync-worker/ERROR,Legacy Connector/]: Legacy mod hoonPad (1.6.4, from HoonPad_M…",
    "lc": "",
    "neoforge": "21.1.268",
-   "link": "https://www.mediafire.com/file/m78dk9058rvo2cg/HoonPad_Mod_1.6.2.zip/file",
+   "link": "https://www.mediafire.com/file/m78dk9058rvo2cg/HoonPad_Mod_1.6.2.zip/file\n\n[HoonPad Mod 1.6.2.zip](https://github.com/user-attachments/files/36869790/HoonPad.Mod.1.6.2.zip)",
    "date": "2026-12-26",
    "open": true
   },
@@ -3882,7 +3882,7 @@
    "details": "this is a 1.6.2 mod and there does seem to be differences between 1.6.2 and 1.6.4 as on real 1.6.4 is also crashes on 16.4 and fails at init on 1.21.1 with [15:21:07,modloading-sync-worker/ERROR,Legacy Connector/]: Legacy mod MoreExplosives (1.6.4, from MoreExplosivesModRelease3.7forMC1.6.2-bceab3bacbf7fe90.jar) failed during construction: java.lang.VerifyError: Bad type on operand stack Exceptio…",
    "lc": "",
    "neoforge": "21.1.268",
-   "link": "https://eu2.contabostorage.com/f9f5ea7cee6e4089be6fd576f7af4a70:mcmodarchive/Mods/M/more%20explosives%20mod/1.6.2/MoreExplosivesModRelease3.7forMC1.6.2.zip",
+   "link": "https://eu2.contabostorage.com/f9f5ea7cee6e4089be6fd576f7af4a70:mcmodarchive/Mods/M/more%20explosives%20mod/1.6.2/MoreExplosivesModRelease3.7forMC1.6.2.zip\n\n[MoreExplosivesModRelease3.7forMC1.6.2.zip](https://github.com/user-attachments/files/36869802/MoreExplosivesModRelease3.7forMC1.6.2.zip)",
    "date": "2026-12-26",
    "open": true
   }
