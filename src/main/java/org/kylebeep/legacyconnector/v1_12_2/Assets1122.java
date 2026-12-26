@@ -184,7 +184,8 @@ public final class Assets1122 implements GeneratedPack.Contributor {
 
     /**
      * Modern state locations ("ns:block#meta=N") drawn by a stand-in cube because the legacy block had no usable model json (1.12 drew the missing model there),
-     * and the locations ("ns:item#inventory") of items without a model file that got the empty built-in model or their block's stand-in cube.
+     * and the locations ("ns:item#inventory") of items without a model file that got the empty built-in model, a flat model of their texture or their
+     * block's stand-in cube.
      */
     private static final java.util.Set<String> FALLBACK_STATES = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
@@ -4220,6 +4221,13 @@ public final class Assets1122 implements GeneratedPack.Contributor {
                     JsonObject textures = new JsonObject();
                     textures.addProperty("layer0", texture);
                     model.add("textures", textures);
+                    var mrl = legacyconnector.v1_12_2.net.minecraftforge.client.model.ModelLoader.mcc$model(item, meta);
+                    String atNs = Ids.namespace(mrl != null ? mrl.getNamespace() : item.getRegistryName().getNamespace());
+                    String at = Ids.normalizePath(mrl != null ? mrl.getPath() : item.getRegistryName().getPath());
+                    if (noModel(atNs, at, file1122 -> readJson(file1122) != null) && !loaderAccepts(atNs, "item/" + at)
+                            && (mrl == null || legacyconnector.v1_12_2.net.minecraftforge.client.model.ModelLoaderRegistry.mcc$loaderFor(mrl) == null)) {
+                        FALLBACK_STATES.add(id + "#inventory");
+                    }
                 } else if (item instanceof legacyconnector.v1_12_2.net.minecraft.item.ItemBlock && modelExists(ns, "block/" + base)) {
                     model.addProperty("parent", ns + ":block/" + base);
                 } else {
@@ -4240,6 +4248,15 @@ public final class Assets1122 implements GeneratedPack.Contributor {
         }
         if (codeDrawn > 0) LOG.info("1.12.2 item models: {} item(s) without a model file or texture got a built-in model (drawn by code)", codeDrawn);
         if (made > 0) LOG.info("1.12.2 item models: {} item(s) without a model file got a flat model of their texture", made);
+    }
+
+    /**
+     * Whether 1.12.2 had the missing model at an item's location: Forge's ModelLoader.loadItemModels read {@code models/item/<path>}, then the blockstate
+     * file's variant, and put the missing model where neither was there. A mod that asks the registry (and puts its own model there) must see that,
+     * not the flat model the layer draws instead. With a blockstate file the answer is no: its variant may be there.
+     */
+    static boolean noModel(String ns, String path, java.util.function.Predicate<String> file) {
+        return !file.test("assets/" + ns + "/models/item/" + path + ".json") && !file.test("assets/" + ns + "/blockstates/" + path + ".json");
     }
 
     /** The item models of a block's items (an ItemBlock without a model file of its own draws the block's model of its metadata). */
