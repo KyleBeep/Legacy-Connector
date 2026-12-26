@@ -267,11 +267,11 @@
       let own = native.containsKey(ns) ? native.get(ns) : null
       let camel = LC.recipeType(own)  // event.recipes.createCrushing(...)
       if (camel !== null) {
-        return LC.hasSchema(event, camel) ? own : function () { return withoutSchema(event, camel, argsOf(arguments)) }
+        return LC.hasSchema(event, camel) ? LC.recipeCall(event, own, noRecipe) : function () { return withoutSchema(event, camel, argsOf(arguments)) }
       }
       return LC.answers(function (type) {
         let id = ns + ':' + type
-        if (LC.hasSchema(event, id)) return own[type]
+        if (LC.hasSchema(event, id)) return LC.recipeCall(event, own[type], noRecipe)
         return function () { return withoutSchema(event, id, argsOf(arguments)) }
       })
     })

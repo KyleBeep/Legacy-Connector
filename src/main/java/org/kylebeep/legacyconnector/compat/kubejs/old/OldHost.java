@@ -698,6 +698,24 @@ public final class OldHost {
         return function instanceof dev.latvian.mods.kubejs.recipe.RecipeTypeFunction f ? f.idString : null;
     }
 
+    /**
+     * KubeJS's own function of a recipe type, called from the script's own line; the one argument that is the recipe's JSON goes the way of
+     * {@code event.custom}, which reads the JSON of older versions too. {@code none} stands for a recipe left out.
+     */
+    public Object recipeCall(RecipesKubeEvent event, Object function, Object none) {
+        if (!(function instanceof dev.latvian.mods.kubejs.recipe.RecipeTypeFunction type)) return function;
+        return new BaseFunction(scope.api, null) {
+            @Override
+            public Object call(Context cx, Scriptable callScope, Scriptable thisObj, Object[] args) {
+                if (args.length != 1 || !isMap(args[0]) || type.schemaType.schema.constructors().get(1) != null) return type.call(cx, callScope, thisObj, args);
+                if (!(json(cx, args[0]) instanceof JsonObject json)) return none;
+                json.addProperty("type", type.idString);
+                KubeRecipe recipe = custom(cx, event, json);
+                return recipe == null ? none : cx.javaToJS(recipe, callScope);
+            }
+        };
+    }
+
     public JsonObject recipeForm(String id) {
         return RecipeForms.get(id);
     }
