@@ -172,12 +172,8 @@ def parse_scenario(name, text, scenario_dir=None, seen=None):
     mods, world, steps, scripts, data, server, props = [], "minecraft:flat", [], [], [], None, []
     seen = list(seen) if seen else [name]
     steps_from, all_failures, heap = [], False, []
-<<<<<<< HEAD
     original = kubejs = None
-=======
-    original = None
     server_only = []
->>>>>>> origin/master
     for no, raw in enumerate(text.splitlines(), 1):
         line = raw.strip()
         if not line or line.startswith("#"):
@@ -272,11 +268,8 @@ def parse_scenario(name, text, scenario_dir=None, seen=None):
                 st.text = "connect 127.0.0.1:%d" % server  # not localhost: it may resolve to ::1 where the server is not bound
     scenario = Scenario(name, mods, world, steps, scripts, data, server, steps_from, props, all_failures, heap)
     scenario.original = original
-<<<<<<< HEAD
     scenario.kubejs = kubejs
-=======
     scenario.server_only = server_only
->>>>>>> origin/master
     return scenario
 
 
@@ -976,11 +969,7 @@ def run_scenarios(scs, out_root, without=()):
         shutil.rmtree(d, ignore_errors=True)
         os.makedirs(d, exist_ok=True)
     shots = shots_of[first.name]
-<<<<<<< HEAD
-    prepare(jars, game_dir, first.scripts, data, first.kubejs)
-=======
-    prepare([j for j in jars if not any(os.path.basename(j[1]).startswith(f) for f in first.server_only)], game_dir, first.scripts, data)
->>>>>>> origin/master
+    prepare([j for j in jars if not any(os.path.basename(j[1]).startswith(f) for f in first.server_only)], game_dir, first.scripts, data, first.kubejs)
     if first.original:
         try:
             original_world.write_config(first.original, game_dir)
