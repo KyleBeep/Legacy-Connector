@@ -102,6 +102,7 @@ In game they can be edited from Mods -> Legacy Connector -> Config: a toggle or 
 | `perf.reuseBlockPos` | `true` | 1.7.10 `getBlock`/`getBlockMetadata` read with one mutable position per thread instead of a new `BlockPos` per call |
 | `perf.generationReads` | `true` | Block and biome reads of one 1.7.10 world generator run share its generation region, height shift and chunks (no thread-local and shared counter lookups per read) |
 | `perf.screenRectangles` | `true` | Plain rectangles a 1.7.10 screen draws one after the other are sent to the graphics card together |
+| `perf.drawRuns` | `true` | What one 1.7.10 or 1.12.2 renderer draws in the world, with all its textures, is sent to the graphics card in one upload |
 | `perf.hookOverrideCache` | `true` | "Does this legacy entity class override hook X" is answered per class without building a key or lambda per call |
 
 The `perf.*` switches are read once at startup; each turns one tick optimization off if it ever misbehaves. They are all on by default

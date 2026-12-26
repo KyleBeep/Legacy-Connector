@@ -27,6 +27,8 @@ public final class Perf {
     public static final boolean GENERATION_READS = read("generationReads");
     /** Consecutive untextured rectangles of a legacy screen share one batch (GuiHold). */
     public static final boolean SCREEN_RECTANGLES = read("screenRectangles");
+    /** Everything one legacy renderer draws in the world goes to the graphics card in one upload (DrawRun). */
+    public static final boolean DRAW_RUNS = read("drawRuns");
     /** LegacyHosts.overrides answered from a per-class cache without building a key or a lambda per call. */
     public static final boolean HOOK_OVERRIDE_CACHE = read("hookOverrideCache");
 

@@ -386,6 +386,8 @@ public final class LegacyConfig {
             # Client performance switches (see the Performance page of the wiki). Each can be turned off on its own.
             # Plain rectangles a 1.7.10 screen draws one after the other (a map painted cell by cell) go to the graphics card together.
             perf.screenRectangles = true
+            # What one legacy renderer draws in the world (a suit on a stand: many textures) goes to the graphics card in one upload.
+            perf.drawRuns = true
             # Legacy particles drawn by the built-in particle classes are skipped outside the view (they look the same).
             perf.cullLegacyParticles = true
             # The same for particles that mods draw themselves (beams can reach into the view from outside: off by default).

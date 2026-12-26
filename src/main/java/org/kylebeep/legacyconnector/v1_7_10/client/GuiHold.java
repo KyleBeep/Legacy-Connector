@@ -78,6 +78,11 @@ public final class GuiHold {
         if (held == null || !RenderSystem.isOnRenderThread()) return;
         gui = null;
         type = null;
+        keepingState(() -> white(held::flush));
+    }
+
+    /** Draws something early: the GL state and shader set for what comes are the same afterwards. */
+    static void keepingState(Runnable draw) {
         boolean blend = GL11.glIsEnabled(GL11.GL_BLEND), depth = GL11.glIsEnabled(GL11.GL_DEPTH_TEST), cull = GL11.glIsEnabled(GL11.GL_CULL_FACE);
         boolean write = GL11.glGetBoolean(GL11.GL_DEPTH_WRITEMASK);
         int func = GL11.glGetInteger(GL11.GL_DEPTH_FUNC);
@@ -85,7 +90,7 @@ public final class GuiHold {
         int srcA = GL11.glGetInteger(GL14.GL_BLEND_SRC_ALPHA), dstA = GL11.glGetInteger(GL14.GL_BLEND_DST_ALPHA);
         ShaderInstance shader = RenderSystem.getShader();
         try {
-            white(held::flush);
+            draw.run();
         } finally {
             RenderSystem.setShader(() -> shader);
             RenderSystem.blendFuncSeparate(src, dst, srcA, dstA);

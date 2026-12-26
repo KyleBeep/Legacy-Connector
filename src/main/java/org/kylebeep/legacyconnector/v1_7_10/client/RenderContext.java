@@ -542,6 +542,10 @@ public final class RenderContext {
         GuiHold.settle();
         State s = st();
         if (s.held.held()) drawHeld(s);
+        else if (DrawRun.waiting() && RenderSystem.isOnRenderThread()) {
+            dropBuffers();
+            DrawRun.end();
+        }
         Frame f = s.frames.pop();
         f.order.end();
         GuiMatrices guiMatrices = f.isolated ? s.guiMatrices.pop() : null;
@@ -792,7 +796,7 @@ public final class RenderContext {
         if (!RenderSystem.isOnRenderThread() || gui(s) != null) return false;
         MultiBufferSource.BufferSource source = batched(s.frames.peek().buffers);
         if (source == null || source.getClass() != MultiBufferSource.BufferSource.class) return false;
-        if (!s.held.hold(PendingBatches.sharedType(source), PendingBatches.onlySharedStarted(source))) return false;
+        if (!s.held.hold(PendingBatches.sharedType(source), PendingBatches.onlySharedStarted(source) && DrawRun.carriesMasks())) return false;
         s.drawBuffer = null;
         s.lineBuffer = null;
         return true;
@@ -1026,15 +1030,30 @@ public final class RenderContext {
         if (f == null || f.gui != null || f.kind != KIND_WORLD || !RenderSystem.isOnRenderThread() || IrisState.compatShadowPass()) return buffers;
         MultiBufferSource.BufferSource source = batched(IrisState.unwrapped(buffers));
         return source == null ? buffers : type -> {
+            boolean run = runs(s, buffers, source) && DrawRun.fits(type);
             RenderType given = f.order.next(type, s.blend, buffers, source, held -> {
                 s.drawBuffer = null;
                 s.lineBuffer = null;
-                held.endLastBatch();
+                if (!run) held.endLastBatch(); // a run keeps the order by itself
             });
-            VertexConsumer buffer = buffers.getBuffer(given); // draws a held batch of another type first, which still has to know it was held
+            // draws a held batch of another type first, which still has to know it was held
+            VertexConsumer buffer = run ? DrawRun.next(source, given, s.carriesMasks) : buffers.getBuffer(given);
             s.held.given(given, s.carriesMasks);
             return buffer;
         };
+    }
+
+    /** Whether what is drawn now may share an upload with what comes before and after ({@link DrawRun}). */
+    private static boolean runs(State s, MultiBufferSource buffers, MultiBufferSource.BufferSource source) {
+        return DrawRun.on && buffers == source && source.getClass() == MultiBufferSource.BufferSource.class && s.clip == null
+                && !org.kylebeep.legacyconnector.core.glsl.LegacyPrograms.anyCurrent() && !Boolean.TRUE.equals(IrisState.shaderPackInUse());
+    }
+
+    /** What was batched is drawn: the next geometry asks for its buffer again. */
+    static void dropBuffers() {
+        State s = st();
+        s.drawBuffer = null;
+        s.lineBuffer = null;
     }
 
     public static int light() {
