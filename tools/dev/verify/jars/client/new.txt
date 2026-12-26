@@ -108,7 +108,6 @@ turnedtile1122-template
 mob-data1122
 novacraft1710-recurrent-world
 recurrent1710-world
-novacraft1710-world
 draconic1710-generator
 chickenchunks1710-loader
 inventorypets1710-pets
@@ -125,6 +124,6 @@ real1122-opencomputers
 real1122-scaling-health
 real1122-spartan-shields
 real1122-techguns
-novacraft1710-world
 real1122-depths-thrall
 swim1122-soldier
+original-world-1710-low-numbers
