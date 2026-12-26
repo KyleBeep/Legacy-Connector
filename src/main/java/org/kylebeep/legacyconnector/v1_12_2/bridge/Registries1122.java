@@ -980,6 +980,7 @@ public final class Registries1122 {
                 }
                 mcc$added(value);
                 if (value instanceof legacyconnector.v1_12_2.net.minecraftforge.fml.common.registry.EntityEntry entry) entry.mcc$registered();
+                if (value instanceof legacyconnector.v1_12_2.net.minecraft.world.biome.Biome biome) legacyconnector.v1_12_2.net.minecraft.world.biome.Biome.mcc$registered(biome);
                 return;
             }
             if (!replacesStandIn && byName.containsKey(name)) {
@@ -994,6 +995,7 @@ public final class Registries1122 {
             onRegister.accept(value);
             mcc$added(value);
             if (value instanceof legacyconnector.v1_12_2.net.minecraftforge.fml.common.registry.EntityEntry entry) entry.mcc$registered();
+            if (value instanceof legacyconnector.v1_12_2.net.minecraft.world.biome.Biome biome) legacyconnector.v1_12_2.net.minecraft.world.biome.Biome.mcc$registered(biome);
         }
 
         /**

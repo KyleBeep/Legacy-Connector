@@ -188,8 +188,10 @@ public abstract class ForgeRegistry<V extends IForgeRegistryEntry<V>> implements
 
     public static <V extends IForgeRegistryEntry<V>> com.google.common.collect.BiMap<ResourceLocation, V> mcc$get$names(ForgeRegistry<V> r) {
         return org.kylebeep.legacyconnector.core.LiveMaps.biMap(() -> mcc$nameTable(r), (name, v) -> {
-            if (v != null && !r.containsValue(v)) r.mcc$nameOnly(v);
+            boolean named = v != null && !r.containsValue(v);
+            if (named) r.mcc$nameOnly(v);
             mcc$put(r, name, v);
+            if (named) r.mcc$nameOnly(v); // registering it numbers it again
         }, r::mcc$dropName);
     }
 

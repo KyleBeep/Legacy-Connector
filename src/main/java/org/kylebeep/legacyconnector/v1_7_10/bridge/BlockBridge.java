@@ -468,12 +468,7 @@ public final class BlockBridge {
      * name (the jar's en_US lang file, or a name registered in code before the content), else the key itself; NameMappings makes the path.
      */
     public static String ownName(String unlocalized) {
-        if (unlocalized == null) return null;
-        String english = org.kylebeep.legacyconnector.core.pack.GeneratedTranslations.get("en_US", unlocalized + ".name");
-        // a mod whose items answer with the whole key (tile.thermalexpansion.tank.basic.name) and translate it themselves
-        if (english == null && unlocalized.endsWith(".name")) english = org.kylebeep.legacyconnector.core.pack.GeneratedTranslations.get("en_US", unlocalized);
-        String path = org.kylebeep.legacyconnector.core.NameMappings.ownPath(english);
-        return path != null ? path : org.kylebeep.legacyconnector.core.NameMappings.keyWithoutName(unlocalized);
+        return org.kylebeep.legacyconnector.core.NameMappings.nameOfKey(unlocalized);
     }
 
     /**
@@ -573,7 +568,8 @@ public final class BlockBridge {
         ResourceLocation derivedId = ResourceLocation.fromNamespaceAndPath(namespace, Ids.normalizePath(name).replace('/', '_'));
         // a mapping list may give an unreadable name a readable one (blocks.names, core/NameMappings); the derived id stays an alias
         ResourceLocation id = org.kylebeep.legacyconnector.core.NameMappings.mappedOrOwnName(org.kylebeep.legacyconnector.core.NameMappings.Kind.BLOCK_ITEM,
-                derivedId, legacyDomain, () -> ownName(block.getUnlocalizedName()), BlockBridge::idTaken, derivedId.getPath(), name);
+                derivedId, legacyDomain, () -> ownName(block.getUnlocalizedName()),
+                () -> org.kylebeep.legacyconnector.core.NameMappings.formerNameOfKey(block.getUnlocalizedName()), BlockBridge::idTaken, derivedId.getPath(), name);
         String legacyName = legacyDomain + ":" + name;
 
         LegacyBlockAdapter adapter = (LegacyBlockAdapter) LegacyRegistrar.register(BuiltInRegistries.BLOCK, id, (net.minecraft.world.level.block.Block) LegacyBlockAdapter.create(block));

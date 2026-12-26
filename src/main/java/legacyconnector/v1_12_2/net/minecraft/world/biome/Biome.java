@@ -434,6 +434,13 @@ public class Biome extends IForgeRegistryEntry.Impl<Biome> {
         }
     }
 
+    /** The biome was registered: it gets a number again, also after it was taken out (Forge gave one with every registration). */
+    public static void mcc$registered(Biome biome) {
+        synchronized (MCC_BY_ID) {
+            MCC_NAMED_ONLY.remove(biome);
+        }
+    }
+
     /** A mod gives the biome this number (the registry's {@code ids} table was written): whoever had it has none from now on, as in 1.12. */
     public static void mcc$setId(int id, Biome biome) {
         if (id < 0 || id >= 256) {

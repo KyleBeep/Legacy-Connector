@@ -339,4 +339,14 @@ class NameMappingsTest {
         NameMappings.configureForTest(Kind.BLOCK_ITEM, "testmod:item.ingot_x:named_ingot");
         assertEquals(rl("named_ingot"), NameMappings.mappedOrOwnName(Kind.BLOCK_ITEM, rl("item.ingot_x"), "testmod", () -> null, x -> false, "item.ingot_x"));
     }
+
+    /** Numbered content was called name, name_2... by earlier builds when its key ended in ".name": those ids stay aliases. */
+    @Test
+    void contentThatWasCalledNameKeepsThatIdAsAnAlias() {
+        assertEquals("name", NameMappings.formerNameOfKey("tile.testmod.crate.name"));
+        assertNull(NameMappings.formerNameOfKey("tile.testmod.crate"));
+        var first = NameMappings.mappedOrOwnName(Kind.BLOCK_ITEM, rl("testmodblock1"), "testmod", () -> "crate", () -> "name", id -> false, "testmodblock1");
+        var second = NameMappings.mappedOrOwnName(Kind.BLOCK_ITEM, rl("testmodblock2"), "testmod", () -> "barrel", () -> "name", id -> false, "testmodblock2");
+        assertEquals(java.util.Map.of(rl("name"), first, rl("name_2"), second), NameMappings.renamedSubtypes(Kind.BLOCK_ITEM));
+    }
 }
