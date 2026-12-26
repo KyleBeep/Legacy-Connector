@@ -3834,6 +3834,21 @@
    "date": "2026-12-26",
    "open": true,
    "crash": "gameplay"
+  },
+  {
+   "issue": 776,
+   "mod": "the dawn era",
+   "reported_as": "the dawn era 0.642 (1.20.1)",
+   "mc": "1.20.1",
+   "status": "crashes",
+   "basis": "label",
+   "details": "-sneak right clicking a tamed dinosaur crashes the game, it should open a radial menu that allows to modify its behaviour (wandering, waiting...etc)",
+   "lc": "",
+   "neoforge": "21.1.268",
+   "link": "https://www.curseforge.com/minecraft/mc-mods/the-dawn-era",
+   "date": "2026-12-26",
+   "open": true,
+   "crash": "gameplay"
   }
  ]
 }
