@@ -248,7 +248,7 @@ The levels are counted once per session and once per report; while the server ke
 Whether a server gets slower with time: `-Dlegacyconnector.serverLoadLog=1200` (`core/ServerLoadLog`) logs every 1200 ticks what a tick cost and
 the same counts, each with its number in the first period. The client scenarios `slow659-*` play ten such periods (three at one place, two in new land,
 five back at the first place) and compare the last two with the second and third; compare the scenarios with each other: `slow659-fisk-rotp`,
-each mod alone (`slow659-fisk`, `slow659-rotp`), and `slow659-nospawn` without natural spawning. `slow659-all` and `slow659-tf2` need a jar that
+each mod alone (`slow659-fisk`, `slow659-rotp`), and `slow659-nospawn` without natural spawning. `slow659-nospawn-view12` is the same with a player who gets view distance 12: the others set the option without sending it to the server, so their player may have stayed at the distance of the login. `slow659-all` and `slow659-tf2` need a jar that
 is not on Modrinth and run only on a machine that has it.
 
 ## What a legacy search for entities and a legacy frame cost
