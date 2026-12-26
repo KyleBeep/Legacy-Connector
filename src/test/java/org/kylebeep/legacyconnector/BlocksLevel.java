@@ -51,13 +51,6 @@ public final class BlocksLevel extends ServerLevel implements org.kylebeep.legac
     }
 
     @Override
-    public boolean setBlock(BlockPos pos, BlockState state, int flags, int limit) {
-        if (!writable) return super.setBlock(pos, state, flags, limit);
-        put(pos, state);
-        return true;
-    }
-
-    @Override
     public boolean isLoaded(BlockPos pos) {
         return true;
     }
@@ -347,8 +340,12 @@ public final class BlocksLevel extends ServerLevel implements org.kylebeep.legac
 
     @Override
     public boolean setBlock(BlockPos pos, BlockState state, int flags, int depth) {
-        if (!writes) return super.setBlock(pos, state, flags, depth);
+        if (!writes && !writable) return super.setBlock(pos, state, flags, depth);
         BlockState old = getBlockState(pos);
+        if (!writes) {
+            put(pos, state);
+            return old != state;
+        }
         if (old == state) return false;
         org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyBlockCore.beforeWrite(this, pos, old, state, false);
         put(pos, state);
