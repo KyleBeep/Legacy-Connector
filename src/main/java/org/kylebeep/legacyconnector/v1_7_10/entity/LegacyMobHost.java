@@ -517,6 +517,18 @@ public class LegacyMobHost extends PathfinderMob implements LegacyLivingHost, or
         super.die(source);
     }
 
+    /** The modern rule lets no child drop anything; 1.7.10 asked the entity, and a monster's child does. */
+    @Override
+    protected boolean shouldDropLoot() {
+        EntityLivingBase l = living();
+        if (l == null) return super.shouldDropLoot();
+        try {
+            return l.mcc$canDropLoot();
+        } catch (RuntimeException | LinkageError e) {
+            return super.shouldDropLoot();
+        }
+    }
+
     @Override
     protected void dropCustomDeathLoot(ServerLevel level, DamageSource source, boolean recentlyHit) {
         EntityLivingBase l = living();
@@ -939,7 +951,7 @@ public class LegacyMobHost extends PathfinderMob implements LegacyLivingHost, or
 
     @Override
     protected SoundEvent getSwimSound() {
-        SoundEvent own = legacy != null && LegacyHosts.overrides(legacy.getClass(), "getSwimSound") ? SoundBridge.sound(legacy.mcc$swimSound()) : null;
+        SoundEvent own = legacy != null && LegacyHosts.overrides(legacy.getClass(), "getSwimSound") ? SoundBridge.soundOrSilence(legacy.mcc$swimSound()) : null;
         return own != null ? own : super.getSwimSound();
     }
 
@@ -957,7 +969,7 @@ public class LegacyMobHost extends PathfinderMob implements LegacyLivingHost, or
     }
 
     private SoundEvent splashSound() {
-        return legacy != null && LegacyHosts.overrides(legacy.getClass(), "getSplashSound") ? SoundBridge.sound(legacy.mcc$splashSound()) : null;
+        return legacy != null && LegacyHosts.overrides(legacy.getClass(), "getSplashSound") ? SoundBridge.soundOrSilence(legacy.mcc$splashSound()) : null;
     }
 
     /**

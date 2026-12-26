@@ -4,7 +4,7 @@ tools/dev/verify.sh for it, judges the run and the notes' owed checks on it, and
 
 usage: MINECRAFT_EULA=true python3 tools/dev/verify/ci_suite.py <suite>        exit 0 only for a run that started, tested, saved and lost nothing
 
-Header lines of a suite file this script reads (verify.sh judges the last kind too, unless the suite has a script; it takes the others for comments):
+Header lines of a suite file this script reads (verify.sh judges the last kind too, of a suite whose script did not run only reject-log; it takes the others for comments):
   # script: [lib+]<name> <autostop ticks> <first tick>    a file of tools/dev/server-scripts (or its scenarios/), run on every server tick
   # answers: <note file> / <check>                        that owed check is judged on this run although the note names other jars (the header says which differ)
   # expect: | expect-log: | reject-log: | control-log:    a check of the suite itself, as in the notes' check blocks
@@ -331,7 +331,8 @@ def main(argv):
         logs = [read(os.path.join(work, "verify-%s-gradle%s.log" % (suite, "" if n == 1 else "-launch%d" % n))) for n in range(1, launches + 1)]
         # the suite without mods is what the others are measured against: it is reported whole
         control = None if headers(text, "no-mods") == ["yes"] else world_compare.control()
-        bad, worlds = world_compare.compare(os.path.join(run, "fingerprint"), launches, logs, control)
+        bad, worlds = world_compare.compare(os.path.join(run, "fingerprint"), launches, logs, control,
+                                            require_villages="LC_FINGERPRINT_VILLAGE=1" in headers(text, "env"))
         if not bad:
             metrics = dict(metrics, world=world_compare.measure(os.path.join(run, "fingerprint")))
         problems, status = problems + bad, "FAIL" if bad else status
