@@ -273,8 +273,8 @@ public final class RenderContext {
         final HeldBatch held = new HeldBatch();
         /** The type picked last carries its masks, and batches of it can be one ({@link HeldBatch}). */
         boolean carriesMasks;
-        /** glBlendColor: all zero, as GL starts. */
-        boolean blendConstantZero = true;
+        /** glBlendColor as legacy code set it: all zero, as GL starts. */
+        float blendR, blendG, blendB, blendA;
     }
 
     private static final ThreadLocal<State> STATE = ThreadLocal.withInitial(State::new);
@@ -777,7 +777,11 @@ public final class RenderContext {
     /** glBlendColor: a blend function with the constant adds light only while the constant is zero. */
     public static void mcc$blendConstant(float r, float g, float b, float a) {
         mcc$beforeGlChange(0x8009);
-        st().blendConstantZero = r == 0 && g == 0 && b == 0 && a == 0;
+        State s = st();
+        s.blendR = r;
+        s.blendG = g;
+        s.blendB = b;
+        s.blendA = a;
     }
 
     /** Whether the world's batch can wait over a change of the depth mask ({@link HeldBatch}); the next quads look their buffer up again then. */
@@ -1596,10 +1600,24 @@ public final class RenderContext {
         return packed >>> 16 == 0 ? packed & 0xFFFF : (packed >>> 16) - 1;
     }
 
-    /** Sets a (possibly packed, see {@link #packBlend}) blend function on the host. */
+    /**
+     * Sets a (possibly packed, see {@link #packBlend}) blend function on the host. A function with the constant colour gets legacy code's own constant: mods
+     * of other versions leave theirs set (Ripples of the Past 1.16.5 leaves white), and a glow drawn with GL_ONE_MINUS_CONSTANT_COLOR, which is GL_ONE with
+     * 1.7.10's constant, then blackened what is behind it (Fisk's force field, #151).
+     */
     public static void applyBlend(int src, int dst) {
+        if (usesConstant(src) || usesConstant(dst)) {
+            State s = st();
+            org.lwjgl.opengl.GL14.glBlendColor(s.blendR, s.blendG, s.blendB, s.blendA);
+        }
         if ((src | dst) >>> 16 == 0) RenderSystem.blendFunc(src, dst);
         else RenderSystem.blendFuncSeparate(blendRgb(src), blendRgb(dst), blendAlpha(src), blendAlpha(dst));
+    }
+
+    /** GL_CONSTANT_COLOR to GL_ONE_MINUS_CONSTANT_ALPHA, for the colour or the alpha. */
+    static boolean usesConstant(int packed) {
+        int rgb = blendRgb(packed), alpha = blendAlpha(packed);
+        return rgb >= 0x8001 && rgb <= 0x8004 || alpha >= 0x8001 && alpha <= 0x8004;
     }
 
     public static void setBlendFunc(int src, int dst) {
@@ -2311,7 +2329,8 @@ public final class RenderContext {
                 || s.colorWrite != 0xF;
         boolean blendState = s.blend && (exactDepthState || s.blendSrc != 770 || s.blendDst != 771);
         int logicOp = s.logic ? s.logicOp : -1;
-        s.carriesMasks = depthState && logicOp < 0 && HeldBatch.mergeable(base.sortOnUpload(), s.depthWrite, s.blendSrc, s.blendDst, s.blendConstantZero);
+        s.carriesMasks = depthState && logicOp < 0 && HeldBatch.mergeable(base.sortOnUpload(), s.depthWrite, s.blendSrc, s.blendDst,
+                s.blendR == 0 && s.blendG == 0 && s.blendB == 0 && s.blendA == 0);
         // the depth function alone, where the write masks are not carried (the world): GL_GREATER, GL_EQUAL... were drawn as GL_LEQUAL
         int worldDepthFunc = !depthState && s.depthTest && s.depthFunc != 515 ? s.depthFunc : -1;
         // GL_CULL_FACE on: the types draw both sides
