@@ -42,30 +42,8 @@ public final class DataRegisters1192 {
             PENDING.add(holder);
             BY_KEY.putIfAbsent(key, holder);
         }
-        list(register, holder, supplier);
         return holder;
     }
-
-    /**
-     * Puts the holder among the register's own entries, which {@code getEntries()} shows: a mod walks its register at common setup (to give its biomes their
-     * types, spawns and features) or later (to draw one of its biomes for a place). No {@code RegisterEvent} is fired for these registries, so
-     * NeoForge registers nothing from there.
-     */
-    @SuppressWarnings({"unchecked", "rawtypes"})
-    private static void list(DeferredRegister register, DataHolder holder, Supplier supplier) {
-        try {
-            if (entries == null) {
-                java.lang.reflect.Field f = DeferredRegister.class.getDeclaredField("entries");
-                f.setAccessible(true);
-                entries = f;
-            }
-            ((java.util.Map) entries.get(register)).putIfAbsent(holder, supplier);
-        } catch (ReflectiveOperationException | RuntimeException e) {
-            LOG.warn("Legacy Connector: the {} entry {} is not listed in its deferred register: {}", holder.getKey().registry(), holder.getId(), e.toString());
-        }
-    }
-
-    private static volatile java.lang.reflect.Field entries;
 
     /**
      * Forge 1.19.2's own data pack registries (biome and structure modifiers): a deferred register on them gave built-in entries, which Forge copied

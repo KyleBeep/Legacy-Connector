@@ -49,6 +49,7 @@ public final class LegacyInventoryContainer implements net.minecraft.world.World
         return inv == null ? NONE : VIEWS.computeIfAbsent(inv, LegacyInventoryContainer::new);
     }
 
+    /** The inventory, null for a slot that has none. */
     public IInventory legacy() {
         return inv;
     }

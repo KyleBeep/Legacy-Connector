@@ -105,6 +105,32 @@ public class BlockPistonMoving extends BlockContainer {
         return world.getTileEntity(pos) instanceof TileEntityPiston piston ? piston : null;
     }
 
+    /** The block in motion where it is now; a full block without its tile entity. */
+    @Override
+    public legacyconnector.v1_12_2.net.minecraft.util.math.AxisAlignedBB getBoundingBox(IBlockState state, IBlockAccess source, BlockPos pos) {
+        TileEntityPiston piston = getTilePistonAt(source, pos);
+        return piston != null ? piston.getAABB(source, pos) : FULL_BLOCK_AABB;
+    }
+
+    @Override
+    public legacyconnector.v1_12_2.net.minecraft.util.math.AxisAlignedBB getCollisionBoundingBox(IBlockState state, IBlockAccess world, BlockPos pos) {
+        TileEntityPiston piston = getTilePistonAt(world, pos);
+        return piston == null ? null : piston.getAABB(world, pos);
+    }
+
+    @Override
+    public void addCollisionBoxToList(IBlockState state, World worldIn, BlockPos pos, legacyconnector.v1_12_2.net.minecraft.util.math.AxisAlignedBB entityBox,
+            java.util.List<legacyconnector.v1_12_2.net.minecraft.util.math.AxisAlignedBB> collidingBoxes, legacyconnector.v1_12_2.net.minecraft.entity.Entity entityIn,
+            boolean isActualState) {
+        TileEntityPiston piston = getTilePistonAt(worldIn, pos);
+        if (piston != null) piston.addCollissionAABBs(worldIn, pos, entityBox, collidingBoxes, entityIn);
+    }
+
+    @Override
+    public void neighborChanged(IBlockState state, World worldIn, BlockPos pos, Block blockIn, BlockPos fromPos) {
+        if (!worldIn.isRemote) worldIn.getTileEntity(pos);
+    }
+
     /** Broken while it moves, the block is put in place first. */
     @Override
     public void breakBlock(World worldIn, BlockPos pos, IBlockState state) {

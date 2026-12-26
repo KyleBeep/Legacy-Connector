@@ -131,11 +131,11 @@ public class ChunkProviderGenerate implements IChunkProvider {
         return biome == null ? java.util.List.of() : biome.getSpawnableList(type);
     }
 
-    /** Whether the strongholds of the dimension are this generator's (elsewhere than in the overworld, whose strongholds the modern game places). */
+    /** Whether the strongholds of the dimension are this generator's (not in an overworld the modern game generates, which places its own). */
     public boolean mcc$ownStrongholds() {
         if (!mapFeaturesEnabled || worldObj == null) return false;
         var provider = World.mcc$get$provider(worldObj);
-        return provider != null && provider.dimensionId != 0;
+        return provider != null && (provider.dimensionId != 0 || org.kylebeep.legacyconnector.core.worldgen.OldStructures.in(worldObj.mcc$levelObject()));
     }
 
     /** Eyes of ender: the strongholds this generator places. */

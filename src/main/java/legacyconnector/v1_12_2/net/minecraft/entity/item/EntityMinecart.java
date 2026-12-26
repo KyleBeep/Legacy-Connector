@@ -32,7 +32,7 @@ public abstract class EntityMinecart extends Entity implements legacyconnector.v
     public EntityMinecart(World world) {
         super(world);
         mcc$set$preventEntitySpawning(this, true);
-        setSize(0.98F, 0.7F);
+        mcc$kindSize(0.98F, 0.7F);
     }
 
     public EntityMinecart(World world, double x, double y, double z) {
@@ -141,7 +141,26 @@ public abstract class EntityMinecart extends Entity implements legacyconnector.v
     /** Pushable things stop the cart although they are not solid by themselves. */
     @Override
     public legacyconnector.v1_12_2.net.minecraft.util.math.AxisAlignedBB getCollisionBox(Entity other) {
+        if (collisionHandler != null) return collisionHandler.getCollisionBox(this, other);
         return other.canBePushed() ? other.getEntityBoundingBox() : null;
+    }
+
+    @Override
+    public legacyconnector.v1_12_2.net.minecraft.util.math.AxisAlignedBB getCollisionBoundingBox() {
+        return collisionHandler != null ? collisionHandler.getBoundingBox(this) : null;
+    }
+
+    private static legacyconnector.v1_12_2.net.minecraftforge.common.IMinecartCollisionHandler collisionHandler;
+
+    /** Forge: the mod's replacement for how carts collide, or null. */
+    public static legacyconnector.v1_12_2.net.minecraftforge.common.IMinecartCollisionHandler getCollisionHandler() {
+        return collisionHandler;
+    }
+
+    /** Forge: replaces how carts collide, the game's carts too. */
+    public static void setCollisionHandler(legacyconnector.v1_12_2.net.minecraftforge.common.IMinecartCollisionHandler handler) {
+        collisionHandler = handler;
+        org.kylebeep.legacyconnector.v1_12_2.bridge.MinecartCollisionBridge1122.install(handler);
     }
 
     /**
@@ -372,7 +391,9 @@ public abstract class EntityMinecart extends Entity implements legacyconnector.v
     private void mcc$pushOthers(World world) {
         var box = getEntityBoundingBox();
         if (box == null) return;
-        java.util.List<?> list = world.getEntitiesWithinAABBExcludingEntity(this, box.grow(0.20000000298023224D, 0.0D, 0.20000000298023224D));
+        var reach = collisionHandler != null ? collisionHandler.getMinecartCollisionBox(this) : box.grow(0.20000000298023224D, 0.0D, 0.20000000298023224D);
+        if (reach == null) return;
+        java.util.List<?> list = world.getEntitiesWithinAABBExcludingEntity(this, reach);
         if (list == null || list.isEmpty()) return;
         double mx = mcc$get$motionX(this);
         double mz = mcc$get$motionZ(this);
@@ -679,6 +700,10 @@ public abstract class EntityMinecart extends Entity implements legacyconnector.v
             } catch (RuntimeException | LinkageError e) {
                 // a failing handler never breaks the collision
             }
+        }
+        if (collisionHandler != null) {
+            collisionHandler.onEntityCollision(this, other);
+            return;
         }
         if (world == null || world.isRemote || mcc$get$noClip(other) || mcc$get$noClip(this) || isPassenger(other)) return;
         double dx = mcc$get$posX(other) - mcc$get$posX(this);

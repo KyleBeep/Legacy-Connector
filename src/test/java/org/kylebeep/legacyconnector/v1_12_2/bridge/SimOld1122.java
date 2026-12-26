@@ -32,6 +32,7 @@ public final class SimOld1122 implements WorldSim.Old {
 
     public SimOld1122(List<Path> jars) throws Exception {
         mods = new SimMods(jars);
+        mods.setup(jars.get(0).toAbsolutePath().getParent(), "");
         biomes = mods.below("legacyconnector/v1_12_2/net/minecraft/world/biome/Biome");
         MinecraftForge.EVENT_BUS.register(this);
     }

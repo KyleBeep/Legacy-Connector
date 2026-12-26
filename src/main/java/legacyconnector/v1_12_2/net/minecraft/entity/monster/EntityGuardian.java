@@ -19,7 +19,7 @@ public class EntityGuardian extends EntityMob {
     public EntityGuardian(World world) {
         super(world);
         experienceValue = 10;
-        setSize(0.85F, 0.85F);
+        mcc$kindSize(0.85F, 0.85F);
         mcc$local_clientSideTailAnimation = rand.nextFloat();
         mcc$local_clientSideTailAnimationO = mcc$local_clientSideTailAnimation;
         if (!mcc$existingNativeView()) moveHelper = new GuardianMoveHelper(this);

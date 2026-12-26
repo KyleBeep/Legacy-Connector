@@ -84,6 +84,37 @@ class OldBiomeMap1710Test {
         }
     }
 
+    private static int dry, streams;
+
+    /** A river layer's hook: no river through one biome, a mod's own one through the next, the game's elsewhere. */
+    public static void rivers(int[] biomes, int[] rivers, int[] out, int i) {
+        out[i] = biomes[i] == dry ? dry : biomes[i] == streams ? dry : rivers[i];
+    }
+
+    /** Where the hook lets no river in, the biome itself lies over the modern river; where it names a biome, that one; elsewhere the river stays. */
+    @Test
+    void aBiomeThatKeepsRiversOutCoversThem() throws Exception {
+        BiomeGenBase[] made = new BiomeGenBase[3];
+        var before = BiomeGenBase.getBiomeGenArray().clone();
+        for (int i = 0; i < 3; i++) {
+            made[i] = new BiomeGenBase(180 + i, true) {};
+            made[i].setBiomeName("River Test " + i);
+            made[i].mcc$owner = "rivertest";
+        }
+        dry = made[0].biomeID;
+        streams = made[1].biomeID;
+        var site = BiomeAmounts1710.hook(CoremodSitesGen.RIVER_MIX, OldBiomeMap1710Test.class.getMethod("rivers", int[].class, int[].class, int[].class, int.class), "([I[I[II)V");
+        try {
+            var key = net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.BIOME, made[0].mcc$modernId());
+            assertEquals(key, OldBiomeMap1710.river(made[0]));
+            assertEquals(key, OldBiomeMap1710.river(made[1]));
+            org.junit.jupiter.api.Assertions.assertNull(OldBiomeMap1710.river(made[2]));
+        } finally {
+            site.close();
+            System.arraycopy(before, 0, BiomeGenBase.getBiomeGenArray(), 0, before.length);
+        }
+    }
+
     /** One cell of the biome with the other on all sides. */
     private static int between(int biome, int around) {
         return new GenLayerShore(1000L, new GenLayer(1L) {

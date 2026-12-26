@@ -2411,6 +2411,10 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
             }
             return;
         }
+        if (org.kylebeep.legacyconnector.v1_12_2.bridge.LegacyMovingPiston1122.put(this, p, tileEntity)) {
+            mcc$tileListKey = Long.MIN_VALUE;
+            return;
+        }
         var be = acc().getBlockEntity(p);
         if (be instanceof org.kylebeep.legacyconnector.v1_12_2.adapter.Legacy1122BlockEntity host) {
             tileEntity.setPos(pos);
@@ -3804,7 +3808,11 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
     }
 
     /** Sends a packet to the server: only a client world does ({@code WorldClient}); a server world has nowhere to send it. */
+    /** The client's world sends it; the server's refuses, as in 1.12.2. */
     public void sendPacketToServer(legacyconnector.v1_12_2.net.minecraft.network.Packet<?> packet) {
+        var live = mcc$liveLevel();
+        var modern = packet == null ? null : packet.mcc$modern();
+        if (live != null && modern != null) live.sendPacketToServer(modern);
     }
 
     public Chunk getChunkFromBlockCoords(BlockPos pos) {

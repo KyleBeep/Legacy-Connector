@@ -35,8 +35,7 @@ public abstract class ServerChunkCacheReadyOffThreadMixin {
         var cache = (ServerChunkCache) (Object) this;
         var holder = cache.getVisibleChunkIfPresent(ChunkPos.asLong(x, z));
         if (holder != null && holder.getChunkIfPresent(ChunkStatus.FULL) instanceof LevelChunk chunk) cir.setReturnValue(chunk);
-        // legacy code that generates: marked as such, or run under its mod's lock
-        else if (ServerWork.active() || load && LegacyModLocks.holdsAny()) {
+        else if (ServerWork.active() || LegacyModLocks.holdsAny()) {
             cir.setReturnValue(GenerationChunkWait.await(cache.getChunkFuture(x, z, status, load), x, z, load));
         }
     }

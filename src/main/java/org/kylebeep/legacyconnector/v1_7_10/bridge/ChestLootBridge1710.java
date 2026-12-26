@@ -71,7 +71,7 @@ public final class ChestLootBridge1710 {
             for (var entry : TABLES.entrySet()) {
                 if (!e.getName().toString().equals(entry.getValue())) continue;
                 try {
-                    LootPool pool = pool(entry.getKey(), e.getRegistries());
+                    LootPool pool = pool(entry.getKey(), org.kylebeep.legacyconnector.v1_20_1.migrate.LootTableRegistries.of(e));
                     if (pool != null) e.getTable().addPool(pool);
                 } catch (RuntimeException | LinkageError ex) {
                     LOG.warn("Could not add the legacy loot of {} to {}: {}", entry.getKey(), entry.getValue(), ex.toString());

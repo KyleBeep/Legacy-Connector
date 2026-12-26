@@ -26,7 +26,7 @@ public class EntityArmorStand extends legacyconnector.v1_12_2.net.minecraft.enti
 
     public EntityArmorStand(World world) {
         super(world);
-        setSize(0.5F, 1.975F);
+        mcc$kindSize(0.5F, 1.975F);
     }
 
     public EntityArmorStand(World world, double x, double y, double z) {
@@ -523,7 +523,7 @@ public class EntityArmorStand extends legacyconnector.v1_12_2.net.minecraft.enti
             return;
         }
         for (Object near : mcc$get$world(this).getEntitiesWithinAABBExcludingEntity(this, getEntityBoundingBox())) {
-            if (near instanceof EntityMinecart cart && cart.getType() == EntityMinecart.Type.RIDEABLE && getDistanceSq(cart) <= 0.2D) cart.applyEntityCollision(this);
+            if (near instanceof EntityMinecart cart && cart.canBeRidden() && getDistanceSq(cart) <= 0.2D) cart.applyEntityCollision(this);
         }
     }
 
@@ -540,6 +540,20 @@ public class EntityArmorStand extends legacyconnector.v1_12_2.net.minecraft.enti
     @Override
     public boolean isImmuneToExplosions() {
         return isInvisible();
+    }
+
+    /** The visibility it was given, which its effects do not change. */
+    private boolean canInteract;
+
+    @Override
+    public void setInvisible(boolean invisible) {
+        canInteract = invisible;
+        super.setInvisible(invisible);
+    }
+
+    @Override
+    protected void updatePotionMetadata() {
+        setInvisible(canInteract);
     }
 
     @Override

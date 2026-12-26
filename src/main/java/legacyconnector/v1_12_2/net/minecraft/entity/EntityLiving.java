@@ -601,6 +601,13 @@ public abstract class EntityLiving extends EntityLivingBase {
     }
 
 
+    /** Whether the stack belongs into the slot; both hands take what one of them takes. */
+    public static boolean isItemStackInSlot(EntityEquipmentSlot slot, ItemStack stack) {
+        EntityEquipmentSlot own = getSlotForItemStack(stack);
+        return own == slot || own == EntityEquipmentSlot.MAINHAND && slot == EntityEquipmentSlot.OFFHAND
+                || own == EntityEquipmentSlot.OFFHAND && slot == EntityEquipmentSlot.MAINHAND;
+    }
+
     public static EntityEquipmentSlot getSlotForItemStack(ItemStack stack) {
         if (stack == null) return EntityEquipmentSlot.MAINHAND;
         EntityEquipmentSlot own = stack.getItem() == null ? null : stack.getItem().getEquipmentSlot(stack);

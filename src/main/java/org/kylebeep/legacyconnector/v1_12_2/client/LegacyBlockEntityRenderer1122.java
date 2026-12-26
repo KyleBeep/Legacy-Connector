@@ -33,6 +33,14 @@ public final class LegacyBlockEntityRenderer1122 implements BlockEntityRenderer<
         renderTile(be, be.legacy(), partialTick, pose, hostBuffers, light, overlay);
     }
 
+    /** Draws a mod's own tile entity of a moving block; false when no renderer is bound to its class. */
+    public static boolean drawsMoving(net.minecraft.world.level.block.entity.BlockEntity be, TileEntity te, float partialTick, PoseStack pose, MultiBufferSource buffers, int light,
+            int overlay) {
+        if (TileEntityRendererDispatcher.instance.getRenderer(te) == null) return false;
+        renderTile(be, te, partialTick, pose, buffers, light, overlay);
+        return true;
+    }
+
     /** Draws the legacy tile entity {@code te} of {@code be} (one it hosts, or the view of a block entity of the game's) with the renderer bound to its class. */
     static void renderTile(net.minecraft.world.level.block.entity.BlockEntity be, TileEntity te, float partialTick, PoseStack pose, MultiBufferSource hostBuffers,
             int light, int overlay) {

@@ -27,6 +27,10 @@ public final class GenerationChunkWait {
         org.kylebeep.legacyconnector.core.WorldStateReset.onServerStopped(() -> inVain = false); // the next world gets the long limit again
     }
 
+    static {
+        org.kylebeep.legacyconnector.core.WorldStateReset.onServerStopped(() -> inVain = false); // the next world gets the long limit again
+    }
+
     private GenerationChunkWait() {}
 
     /** The chunk when it arrives in time (null when there is none and it was not to be loaded), else an {@link IllegalStateException}. */

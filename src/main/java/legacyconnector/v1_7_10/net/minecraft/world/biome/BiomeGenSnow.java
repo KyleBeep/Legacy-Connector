@@ -42,7 +42,7 @@ public class BiomeGenSnow extends BiomeGenBase {
 
     @Override
     public WorldGenAbstractTree func_150567_a(Random rand) {
-        return org.kylebeep.legacyconnector.v1_7_10.bridge.VanillaTrees1710.spruce();
+        return org.kylebeep.legacyconnector.v1_7_10.bridge.VanillaTrees1710.snow();
     }
 
     @Override

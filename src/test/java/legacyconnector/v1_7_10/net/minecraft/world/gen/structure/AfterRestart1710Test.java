@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
 import java.util.Random;
@@ -84,6 +85,69 @@ class AfterRestart1710Test {
         made.mineshaftGenerator = new NoShafts();
         made.villageGenerator = new NoVillages();
         return made;
+    }
+
+    /** A hut is set on the ground when it is built; a restart does not put it back to where it was laid out. */
+    @Test
+    void theSaveKeepsTheGroundOfAHut() {
+        var storage = new legacyconnector.v1_7_10.net.minecraft.world.storage.MapStorage((net.minecraft.world.level.storage.DimensionDataStorage) null);
+        World world = swamp();
+        Huts before = new Huts();
+        before.worldObj = world;
+        before.mcc$load(world, storage);
+        StructureStart start = before.getStructureStart(3, 5);
+        var hut = (ComponentScatteredFeaturePieces.SwampHut) start.getComponents().get(0);
+        hut.getBoundingBox().offset(0, 20, 0);
+        start.updateBoundingBox();
+        before.func_143026_a(3, 5, start);
+        Huts after = new Huts();
+        after.worldObj = world;
+        after.mcc$load(world, storage);
+        var box = hut.getBoundingBox();
+        assertNotNull(after.func_143028_c(box.minX + 1, box.minY + 1, box.minZ + 1));
+        assertNull(after.func_143028_c(box.minX + 1, box.minY - 10, box.minZ + 1));
+    }
+
+    /** Asked before any chunk was handled, the generator reads the save first. */
+    @Test
+    void aPlaceAskedForReadsTheSave() {
+        var storage = new legacyconnector.v1_7_10.net.minecraft.world.storage.MapStorage((net.minecraft.world.level.storage.DimensionDataStorage) null);
+        World world = swamp();
+        class Saved extends MapGenScatteredFeature {
+            @Override
+            public void func_143027_a(World asked) {
+                mcc$load(asked, storage);
+            }
+        }
+        Saved before = new Saved();
+        before.worldObj = world;
+        StructureStart start = before.getStructureStart(3, 5);
+        before.func_143026_a(3, 5, start);
+        var box = ((StructureComponent) start.getComponents().get(0)).getBoundingBox();
+        for (boolean column : new boolean[] {true, false}) {
+            Saved after = new Saved();
+            assertTrue(!after.hasStructureAt(box.minX + 1, box.minY + 1, box.minZ + 1), "it has no world yet");
+            after.worldObj = world;
+            assertTrue(column ? after.func_142038_b(box.minX + 1, 0, box.minZ + 1) : after.hasStructureAt(box.minX + 1, box.minY + 1, box.minZ + 1));
+        }
+    }
+
+    /** Another thread may not seed the numbers of a chunk anew between their seeding and their use. */
+    @Test
+    void aPassSeedsItsRandomUnderTheGeneratorsLock() {
+        NoShafts shafts = new NoShafts();
+        int[] seeded = new int[2];
+        shafts.rand = new Random(1) {
+            @Override
+            public synchronized void setSeed(long seed) {
+                if (seeded != null) seeded[Thread.holdsLock(shafts) ? 0 : 1]++;
+                super.setSeed(seed);
+            }
+        };
+        seeded[0] = seeded[1] = 0;
+        shafts.generate(null, swamp(), 0, 0, (legacyconnector.v1_7_10.net.minecraft.block.Block[]) null);
+        assertEquals(1 + 17 * 17, seeded[0]);
+        assertEquals(0, seeded[1]);
     }
 
     @Test

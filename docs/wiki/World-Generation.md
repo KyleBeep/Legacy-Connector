@@ -67,7 +67,8 @@ of the multi-noise biome source (`core/worldgen/BiomePlacement`, data from `v1_7
   - A place gets a biome only where the map has a **mod's** biome. Where it has one of the game's own, the modern choice stays: vanilla's, or that of
     TerraBlender's regions and other world mods.
   - Oceans, shores, peaks and caves stay as the modern terrain has them, and so do rivers, unless a coremod gives a river through that biome, or the
-    shore between it and the sea, a biome of its own (rainbow streams, the shore of the luminous cliffs). A biome without relief needs flat ground (#339), a swamp too, but also near the coast and on low land that rises a little; steep slopes only get mountainous biomes, and a biome does not stand
+    shore between it and the sea, a biome of its own (rainbow streams, the shore of the luminous cliffs). Where a coremod lets no
+    river through a biome (the luminous cliffs), the biome lies over the modern river too. A biome without relief needs flat ground (#339), a swamp too, but also near the coast and on low land that rises a little; steep slopes only get mountainous biomes, and a biome does not stand
     where the place's own temperature is two steps from the cell's.
   - `legacyBiomeFrequency` below 1 leaves the map out in that share of areas; above 1 a second map with another seed fills in where the first has none.
   The rest of this list is about the other versions' biomes (1.16.5 and near it) and about biomes that took the place of an ocean (BuildCraft's oil ocean).
@@ -438,7 +439,7 @@ What an `IWorldGenerator` builds in place is found by `/locate structure` (`core
 does not change: the same generator builds at the same places in the same decoration step; the build is only recorded.
 
 - Every 1.7.10 generator with a placed feature of its own gets a modern structure `<mod>:<name>` (type
-  `legacyconnector:legacy_generator_structure`), its structure set (`random_spread`, spacing 1, `locate_offset` 8, 0, 8) and the biome tag
+  `legacyconnector:legacy_generator_structure`), its structure set (placement `legacyconnector:recorded`: `/locate` looks at every chunk, the game starts none) and the biome tag
   `<mod>:has_structure/<name>` (`#minecraft:is_overworld`, `#minecraft:is_nether`, `#minecraft:is_end`). The name is the
   generator's class in snake case without `_generator`/`_world_generator` and without the mod's name; a mod's one world generator is
   `structures`. In ATM10 for example: `chromaticraft:pylon`, `chromaticraft:dungeon` (all of ChromatiCraft's
@@ -446,6 +447,8 @@ does not change: the same generator builds at the same places in the same decora
   The list is logged at startup ("N legacy world generator(s) are locatable structures ...").
 - Every building also has a structure tag `#<mod>:<building>`, so `/locate structure #witchery:coven` and `/locate biome
   #witchery:has_structure/coven` complete like a modern mod's. Numbered kinds of one building (`a_house1`, `a_house2`) share both tags.
+  Three or more structures of a mod whose names begin or end with the same words are a group with both tags as well: `#lotr:angmar` (camp, shrine,
+  tower, ...), `#lotr:blue_mountains`, `#lotr:tower` (`LegacyStructureNames.groups`).
   A map structure has the name its generator gives it (`getStructureName`: "Dreadlands Mineshaft" is `abyssalcraft:dreadlands_mineshaft`), without
   the mod's own name in front. For generators of mod dimensions it is read from their code, with the pieces they build
   (`core/worldgen/MapStructureNames`). Buildings without one are named after their class (`abyssalcraft:abyruin`).
@@ -475,16 +478,17 @@ does not change: the same generator builds at the same places in the same decora
   <mod>:<name>` answers from it at any distance without loading chunks (the handler is merged into the game's own `locate structure
   <structure>` node; a structure with nothing recorded, vanilla structures and tags go to the game's command). Worlds generated before the index
   existed fall back to the chunk walk. Tab completion lists the structures (they are in the structure registry).
-- Cost: one block read per legacy write while a generator runs (the replaced block), and per chunk one empty structure check per
-  generator. `/locate` with spacing 1 reads every chunk's saved structure data out to the nearest find (vanilla's own path; slow only
+- Cost: one block read per legacy write while a generator runs (the replaced block), and per chunk one look at whether each
+  structure has a start there already. `/locate` with spacing 1 reads every chunk's saved structure data out to the nearest find (vanilla's own path; slow only
   when nothing is found within the radius).
 - Structure classes (`core/worldgen/LegacyStructureClasses`, families: `v1_7_10/bridge/StructureClasses1710`, `v1_12_2/bridge/StructureClasses1122`): one generator
   usually builds several kinds of structure, each by a class of its own. Every class of a legacy mod built on `WorldGenerator` itself
   (not on the API's tree, plant, ore or lake generators) or on `StructureComponent` (not village houses) is a structure of its own,
-  `<mod>:<class>` (`ComponentWitchHut` -> `witch_hut`, `WorldGenMound` -> `mound`; generator string `class:<name>` in the
+  `<mod>:<class>` (`ComponentWitchHut` -> `witch_hut`, `WorldGenMound` -> `mound`, `LOTRWorldGenAngmarTower` -> `angmar_tower`; generator string `class:<name>` in the
   structure file). The classes come from the mods' jars (FML's scan data, followed up to the first API class), so the ids exist before
   the data pack is built; a world generator class counts only when its code builds like a structure (it places or reads tile entities,
-  names chest loot, or writes blocks from 12 or more places; plant and ore generators loop over a few writes). A recorded build goes
+  names chest loot, or writes blocks from 12 or more places; plant and ore generators loop over a few writes). For a class built on a base class of its mod this looks at all the code it runs,
+  with the helpers and buildings it inherits (`core/worldgen/StructureCode`). A recorded build goes
   to the outermost such class on the stack when the run made its first non-natural block (one stack walk per run that builds), else
   to the generator's own id. The list is logged ("N legacy structure class(es) are structures of their own ...").
 - `/place structure` (`LegacyPlace`, set by `PlaceCommandLegacyStructureMixin` for the command's thread only, so chunk generation and

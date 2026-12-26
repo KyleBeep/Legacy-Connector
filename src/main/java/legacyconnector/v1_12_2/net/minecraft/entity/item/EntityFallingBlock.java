@@ -36,7 +36,7 @@ public class EntityFallingBlock extends Entity {
         super(world);
         mcc$fallTile = state;
         mcc$set$preventEntitySpawning(this, true);
-        setSize(0.98F, 0.98F);
+        mcc$kindSize(0.98F, 0.98F);
         setPosition(x, y + (1.0F - mcc$get$height(this)) / 2.0F, z);
         mcc$set$motionX(this, 0.0D);
         mcc$set$motionY(this, 0.0D);
