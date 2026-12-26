@@ -18,6 +18,12 @@ public class TileEntityEndGateway extends TileEntityEndPortal {
         this.mcc$gateway = gateway;
     }
 
+    /** The faces no solid block covers. */
+    @Override
+    public boolean shouldRenderFace(legacyconnector.v1_12_2.net.minecraft.util.EnumFacing facing) {
+        return world != null && getBlockType().getDefaultState().shouldSideBeRendered(world, getPos(), facing);
+    }
+
     /** Sends entities to exactly this position (not the nearest safe spot). */
     public void setExactPosition(BlockPos p_190603_1_) {
         exactTeleport = true;
@@ -42,5 +48,15 @@ public class TileEntityEndGateway extends TileEntityEndPortal {
         if (target == null) return;
         var e = entityIn.mcc$entity;
         e.teleportTo(target.getX() + 0.5D, target.getY(), target.getZ() + 0.5D);
+    }
+
+    @Override
+    public legacyconnector.v1_12_2.net.minecraft.network.play.server.SPacketUpdateTileEntity getUpdatePacket() {
+        return new legacyconnector.v1_12_2.net.minecraft.network.play.server.SPacketUpdateTileEntity(pos, 8, getUpdateTag());
+    }
+
+    @Override
+    public boolean mcc$loadsPacket(int type) {
+        return type == 8;
     }
 }

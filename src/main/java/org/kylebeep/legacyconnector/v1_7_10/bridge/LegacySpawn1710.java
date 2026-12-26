@@ -46,11 +46,19 @@ public final class LegacySpawn1710 {
     public static boolean create(ServerLevel level, ServerLevelData data) {
         if (level.dimension() != Level.OVERWORLD) return false;
         WorldType type = WorldInfo.mcc$overworldType;
-        if (type == null || type == WorldType.DEFAULT || !LegacyWorldPresets.modTypes().contains(type)) return false;
+        boolean replaced = org.kylebeep.legacyconnector.v1_7_10.dimension.ReplacedOverworld.provider() != null; // a mod's own provider chooses for any type
+        if (replaced && type == null) type = WorldType.DEFAULT;
+        if (!replaced && (type == null || type == WorldType.DEFAULT || !LegacyWorldPresets.modTypes().contains(type))) return false;
         try {
             World world = World.mcc$wrap(level);
             WorldProvider provider = World.mcc$get$provider(world);
-            WorldChunkManager manager = provider.worldChunkMgr != null ? provider.worldChunkMgr : type.getChunkManager(world);
+            if (!provider.canRespawnHere()) {
+                data.setSpawn(new BlockPos(0, provider.getAverageGroundLevel(), 0), 0.0F);
+                return true;
+            }
+            // a provider that leaves the terrain to the game leaves its biomes too: they are the ones to look in
+            WorldChunkManager manager = provider.worldChunkMgr != null ? provider.worldChunkMgr
+                    : LegacyWorldPresets.modTypes().contains(type) ? type.getChunkManager(world) : world.getWorldChunkManager();
             if (manager == null) return false;
             List<?> spawnBiomes = manager.getBiomesToSpawnIn();
             int[] xz = Search.choose(level.getSeed(), (x, z, range, random) -> {

@@ -468,7 +468,8 @@ public class Item extends IForgeRegistryEntry.Impl<Item> {
     }
 
     public void setHarvestLevel(String toolClass, int level) {
-        toolClasses.put(toolClass, level);
+        if (level < 0) toolClasses.remove(toolClass);
+        else toolClasses.put(toolClass, level);
     }
 
     public int getHarvestLevel(ItemStack stack, String toolClass, legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer player,

@@ -187,7 +187,9 @@ public final class WorldGenBridge {
         IChunkProvider chunkProvider = world.getChunkProvider();
         // the chunk provider's populate came first in 1.7.10, with its terrain events; their provider was the world's own
         // (ChunkProviderServer handed itself down), which handlers ask for the chunk
-        if (!modDimension) org.kylebeep.legacyconnector.core.worldgen.InPlaceStructureGuard.run(level, "populate events",
+        // (1.7.10's ChunkProviderFlat.populate posted none, only the biome's decorator did where the world decorates)
+        if (!modDimension && !org.kylebeep.legacyconnector.core.worldgen.FlatWorldGenerators.undecorated(level))
+            org.kylebeep.legacyconnector.core.worldgen.InPlaceStructureGuard.run(level, "populate events",
                 () -> TerrainEvents1710.populate(level, world, chunkX, chunkZ, chunkProvider));
         // 1.7.10 decorated one chunk at a time on the server thread, and generators keep their state in plain fields and
         // HashMaps (CustomOreGen's per-world caches and geometry buffers): a mod's generators run on one thread at a time.

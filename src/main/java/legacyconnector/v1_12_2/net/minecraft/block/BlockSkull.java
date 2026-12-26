@@ -104,16 +104,7 @@ public class BlockSkull extends BlockContainer {
     public void breakBlock(World worldIn, BlockPos pos, IBlockState state) {
         if (!worldIn.isRemote && !state.getValue(NODROP)) {
             TileEntity te = worldIn.getTileEntity(pos);
-            if (te instanceof TileEntitySkull skull) {
-                ItemStack head = getItem(worldIn, pos, state);
-                if (skull.getSkullType() == 3 && skull.getPlayerProfile() != null) {
-                    var tag = new legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound();
-                    tag.setTag("SkullOwner", legacyconnector.v1_12_2.net.minecraft.nbt.NBTUtil.writeGameProfile(
-                            new legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound(), skull.getPlayerProfile()));
-                    head.setTagCompound(tag);
-                }
-                spawnAsEntity(worldIn, pos, head);
-            }
+            if (te instanceof TileEntitySkull) for (ItemStack drop : getDrops(worldIn, pos, state, 0)) spawnAsEntity(worldIn, pos, drop);
         }
         super.breakBlock(worldIn, pos, state);
     }
@@ -179,5 +170,19 @@ public class BlockSkull extends BlockContainer {
     @Override
     public BlockFaceShape getBlockFaceShape(IBlockAccess worldIn, IBlockState state, BlockPos pos, EnumFacing face) {
         return BlockFaceShape.UNDEFINED;
+    }
+
+    /** The head of the tile entity's kind; a player's head keeps whose it is. */
+    @Override
+    public void getDrops(legacyconnector.v1_12_2.net.minecraft.util.NonNullList<ItemStack> drops, IBlockAccess worldIn, BlockPos pos, IBlockState state, int fortune) {
+        if (state.getValue(NODROP) || !(worldIn.getTileEntity(pos) instanceof TileEntitySkull skull)) return;
+        ItemStack stack = new ItemStack(legacyconnector.v1_12_2.net.minecraft.init.Items.SKULL, 1, skull.getSkullType());
+        if (skull.getSkullType() == 3 && skull.getPlayerProfile() != null) {
+            stack.setTagCompound(new legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound());
+            var owner = new legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound();
+            legacyconnector.v1_12_2.net.minecraft.nbt.NBTUtil.writeGameProfile(owner, skull.getPlayerProfile());
+            stack.getTagCompound().setTag("SkullOwner", owner);
+        }
+        drops.add(stack);
     }
 }

@@ -344,4 +344,14 @@ public class EntityFallingBlock extends Entity {
         if (tag.hasKey("DropItem", 99)) mcc$set$shouldDropItem(this, tag.getBoolean("DropItem"));
         if (tag.hasKey("TileEntityData", 10)) mcc$set$tileEntityData(this, tag.getCompoundTag("TileEntityData"));
     }
+
+    @Override
+    public boolean canBeAttackedWithItem() {
+        return false;
+    }
+
+    @Override
+    public boolean canRenderOnFire() {
+        return false;
+    }
 }

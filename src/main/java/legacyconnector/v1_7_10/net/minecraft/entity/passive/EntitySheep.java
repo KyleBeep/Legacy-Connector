@@ -107,6 +107,11 @@ public class EntitySheep extends EntityAnimal implements legacyconnector.v1_7_10
         return roll < 5 ? 15 : roll < 10 ? 7 : roll < 15 ? 8 : roll < 18 ? 12 : random.nextInt(500) == 0 ? 6 : 0;
     }
 
+    /** 1.7.10's name of {@link #getRandomSheepColor}. */
+    public static int getRandomFleeceColor(Random random) {
+        return getRandomSheepColor(random);
+    }
+
     @Override
     public EntityAgeable createChild(EntityAgeable mate) {
         EntitySheep child = new EntitySheep(worldObj());

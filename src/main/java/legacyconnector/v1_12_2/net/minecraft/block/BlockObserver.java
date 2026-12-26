@@ -55,8 +55,21 @@ public class BlockObserver extends BlockDirectional {
         if (!world.isRemote && observerPos.offset(observerState.getValue(FACING)).equals(changedBlockPos)) startSignal(observerState, world, observerPos);
     }
 
+    /** One that is put down (or pushed) pulses. */
+    @Override
+    public void onBlockAdded(World worldIn, BlockPos pos, IBlockState state) {
+        if (worldIn.isRemote) return;
+        if (state.getValue(POWERED)) updateTick(worldIn, pos, state, worldIn.rand);
+        startSignal(state, worldIn, pos);
+    }
+
+    @Override
+    public void breakBlock(World worldIn, BlockPos pos, IBlockState state) {
+        if (state.getValue(POWERED) && worldIn.isUpdateScheduled(pos, this)) updateNeighborsInFront(worldIn, pos, state.withProperty(POWERED, false));
+    }
+
     private void startSignal(IBlockState state, World worldIn, BlockPos pos) {
-        if (!state.getValue(POWERED)) worldIn.scheduleUpdate(pos, this, 2);
+        if (!state.getValue(POWERED) && !worldIn.isUpdateScheduled(pos, this)) worldIn.scheduleUpdate(pos, this, 2);
     }
 
     protected void updateNeighborsInFront(World worldIn, BlockPos pos, IBlockState state) {

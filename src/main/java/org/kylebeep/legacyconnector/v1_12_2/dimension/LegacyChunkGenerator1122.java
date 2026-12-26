@@ -83,8 +83,26 @@ public class LegacyChunkGenerator1122 extends ChunkGenerator implements org.kyle
         }
     }
 
+    /** The generators that belong to a level: registries that outlive a stopped server hold them, and they must not hold its levels. */
+    private static final java.util.Set<LegacyChunkGenerator1122> ATTACHED =
+            java.util.Collections.newSetFromMap(new com.google.common.collect.MapMaker().weakKeys().makeMap());
+
+    static {
+        org.kylebeep.legacyconnector.core.LevelReleases.onServerStopped(server -> {
+            for (LegacyChunkGenerator1122 g : ATTACHED) {
+                var level = g.attached != null ? g.attached : g.legacyLevel;
+                if (level != null && level.getServer() != server) continue;
+                g.attached = null;
+                g.legacyLevel = null;
+                g.laneCheck = null;
+                ATTACHED.remove(g);
+            }
+        });
+    }
+
     void attachTo(net.minecraft.server.level.ServerLevel level) {
         attached = level;
+        ATTACHED.add(this);
         legacy();
     }
 
@@ -98,6 +116,7 @@ public class LegacyChunkGenerator1122 extends ChunkGenerator implements org.kyle
     synchronized void bind(net.minecraft.server.level.ServerLevel level) {
         if (attached != null) return;
         attached = level;
+        ATTACHED.add(this);
         if (legacy != null && legacyLevel != level) {
             LOG.info("1.12.2 dimension {}: its generator is made again over its own level {} (it was made over {})", dimension,
                     level.dimension().location(), legacyLevel == null ? "another level" : legacyLevel.dimension().location());
@@ -456,6 +475,7 @@ public class LegacyChunkGenerator1122 extends ChunkGenerator implements org.kyle
                     World world = WorldBridge1122.wrap(level);
                     legacy = World.mcc$get$provider(world).createChunkGenerator();
                     legacyLevel = level;
+                    ATTACHED.add(this);
                     if (legacy == null) {
                         LOG.warn("The world provider of 1.12.2 dimension {} has no chunk generator", dimension);
                         failed = true;

@@ -196,14 +196,14 @@ public final class CoremodSitesServer {
             CRAFTING.set(open);
             return previous;
         }
-        ContainerWorkbench view = VIEWS.get(menu);
+        ContainerWorkbench view = Tables.VIEWS.get(menu);
         if (view == null) {
             Object legacyPlayer = EntityBridge.wrap(player);
             if (!(legacyPlayer instanceof legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayer p)) return previous;
             World world = World.mcc$wrap(level);
             var pos = player.blockPosition();
             view = ContainerWorkbench.mcc$view(p.inventory, world, pos.getX(), pos.getY(), pos.getZ());
-            VIEWS.put(menu, view);
+            Tables.VIEWS.put(menu, view);
             workbenchCreated(view, p.inventory, world, pos.getX(), pos.getY(), pos.getZ());
         }
         CRAFTING.set(view);
@@ -220,6 +220,14 @@ public final class CoremodSitesServer {
         return WORKBENCH_INIT.listed() ? CRAFTING.get() : null;
     }
 
-    /** One view per open 1.21 menu (weak: it goes with the menu). */
-    private static final java.util.Map<Object, ContainerWorkbench> VIEWS = java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
+    /** One view per open 1.21 menu; a class of its own, so that nothing listens before the first one is made. */
+    private static final class Tables {
+        static final java.util.Map<Object, ContainerWorkbench> VIEWS = java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
+
+        static {
+            // a view holds the player and with it the open menu: it goes when the table is closed (its grid is emptied before the event)
+            net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.player.PlayerContainerEvent.Close e) -> VIEWS.remove(e.getContainer()));
+            org.kylebeep.legacyconnector.core.WorldStateReset.onServerStopped(VIEWS::clear);
+        }
+    }
 }

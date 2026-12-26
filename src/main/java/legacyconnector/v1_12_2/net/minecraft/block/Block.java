@@ -1003,10 +1003,12 @@ public class Block extends IForgeRegistryEntry.Impl<Block> {
                     for (var drop : net.minecraft.world.level.block.Block.getDrops(nativeState, level, pos.mcc$modern(), nativeTile, nativePlayer, nativeTool)) {
                         spawnAsEntity(world, pos, org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.fromModern(drop));
                     }
-                } else if (nativePlayer != null) {
-                    nativeState.getBlock().playerDestroy(level, nativePlayer, pos.mcc$modern(), nativeState, nativeTile, nativeTool);
                 } else {
-                    net.minecraft.world.level.block.Block.dropResources(nativeState, level, pos.mcc$modern(), nativeTile, null, nativeTool);
+                    var broken = nativeState;
+                    org.kylebeep.legacyconnector.core.BreakExperience.without(() -> {
+                        if (nativePlayer != null) broken.getBlock().playerDestroy(level, nativePlayer, pos.mcc$modern(), broken, nativeTile, nativeTool);
+                        else net.minecraft.world.level.block.Block.dropResources(broken, level, pos.mcc$modern(), nativeTile, null, nativeTool);
+                    });
                 }
                 return;
             }
@@ -1106,6 +1108,25 @@ public class Block extends IForgeRegistryEntry.Impl<Block> {
         if (rotated == state) return false;
         level.setBlock(mp, rotated, 3);
         return true;
+    }
+
+    /** Forge's rotateBlock of pillars and rails: the next value of the property of this name; a block without it cannot be turned. */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    final boolean mcc$cycles(legacyconnector.v1_12_2.net.minecraft.world.World world, legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos pos, legacyconnector.v1_12_2.net.minecraft.util.EnumFacing axis, String property) {
+        var state = world.getBlockState(pos);
+        for (var prop : state.getPropertyKeys()) {
+            if (!prop.getName().equals(property)) continue;
+            world.setBlockState(pos, state.cycleProperty((legacyconnector.v1_12_2.net.minecraft.block.properties.IProperty) prop));
+            return true;
+        }
+        // a block of the modern game or of a modern mod that is only seen as this class turns by its own rule
+        var level = world.mcc$access();
+        if (level == null) return false;
+        var mp = pos.mcc$modern();
+        var there = level.getBlockState(mp);
+        if (there.getBlock() instanceof org.kylebeep.legacyconnector.v1_12_2.adapter.Legacy1122BlockHostBase) return false;
+        var rotated = there.rotate(level, mp, net.minecraft.world.level.block.Rotation.CLOCKWISE_90);
+        return rotated != there && level.setBlock(mp, rotated, 3);
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})

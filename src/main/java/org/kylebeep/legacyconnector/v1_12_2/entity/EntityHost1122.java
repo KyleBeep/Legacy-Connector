@@ -95,6 +95,7 @@ public class EntityHost1122 extends net.minecraft.world.entity.Entity implements
         ticking.mcc$beginTick();
         try {
             legacy.onUpdate();
+            HostForwards1122.pushedByStands(this, legacy);
             failedTicks = 0;
         } catch (RuntimeException | LinkageError e) {
             if (Hosts1122.tickFailed(this, legacy.getClass(), e, ++failedTicks)) discard();
@@ -177,7 +178,8 @@ public class EntityHost1122 extends net.minecraft.world.entity.Entity implements
 
     @Override
     public void push(net.minecraft.world.entity.Entity other) {
-        if (legacy != null && Hosts1122.overrides(legacy.getClass(), "applyEntityCollision", Entity.class)) {
+        if (legacy != null && (legacy instanceof legacyconnector.v1_12_2.net.minecraft.entity.item.EntityBoat
+                || Hosts1122.answers(legacy.getClass(), "applyEntityCollision", Entity.class))) {
             var wrapped = EntityBridge1122.wrap(other);
             if (wrapped != null) legacy.applyEntityCollision(wrapped);
         } else {
@@ -269,6 +271,16 @@ public class EntityHost1122 extends net.minecraft.world.entity.Entity implements
     }
 
     @Override
+    public float rotate(net.minecraft.world.level.block.Rotation rotation) {
+        return legacy == null ? super.rotate(rotation) : legacy.getRotatedYaw(legacyconnector.v1_12_2.net.minecraft.util.Rotation.valueOf(rotation.name()));
+    }
+
+    @Override
+    public float mirror(net.minecraft.world.level.block.Mirror mirror) {
+        return legacy == null ? super.mirror(mirror) : legacy.getMirroredYaw(legacyconnector.v1_12_2.net.minecraft.util.Mirror.valueOf(mirror.name()));
+    }
+
+    @Override
     public void thunderHit(net.minecraft.server.level.ServerLevel level, net.minecraft.world.entity.LightningBolt bolt) {
         if (legacy == null) super.thunderHit(level, bolt);
         else legacy.onStruckByLightning(HookState1122.wrapBolt(bolt));
@@ -349,7 +361,7 @@ public class EntityHost1122 extends net.minecraft.world.entity.Entity implements
 
     @Override
     public boolean shouldRenderAtSqrDistance(double distance) {
-        if (legacy != null && Hosts1122.overrides(legacy.getClass(), "isInRangeToRenderDist", double.class)) return legacy.isInRangeToRenderDist(distance);
+        if (legacy != null && Hosts1122.answers(legacy.getClass(), "isInRangeToRenderDist", double.class)) return legacy.isInRangeToRenderDist(distance);
         return super.shouldRenderAtSqrDistance(distance);
     }
 

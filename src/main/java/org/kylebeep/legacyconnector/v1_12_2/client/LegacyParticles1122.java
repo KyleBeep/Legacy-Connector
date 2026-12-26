@@ -56,9 +56,6 @@ public final class LegacyParticles1122 {
         if (list.isEmpty()) return;
         var camera = event.getCamera();
         var cam = camera.getPosition();
-        Particle.interpPosX = cam.x;
-        Particle.interpPosY = cam.y;
-        Particle.interpPosZ = cam.z;
         var look = camera.getLookVector();
         Particle.cameraViewDir = new legacyconnector.v1_12_2.net.minecraft.util.math.Vec3d(look.x(), look.y(), look.z());
         // 1.12's ActiveRenderInfo camera basis, in the order renderParticle takes it
@@ -71,7 +68,12 @@ public final class LegacyParticles1122 {
         float rxz = (float) Math.cos(pitch);
         float partial = event.getPartialTick().getGameTimeDeltaPartialTick(false);
         var buffers = Minecraft.getInstance().renderBuffers().bufferSource();
-        RenderContext.beginWorld(event.getPoseStack(), buffers, 0xF000F0, net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY,
+        var origin = WorldFrame1122.origin(camera, partial);
+        WorldFrame1122.tell(legacyconnector.v1_12_2.net.minecraft.client.Minecraft.getMinecraft().getRenderManager(), origin);
+        var pose = event.getPoseStack();
+        pose.pushPose();
+        WorldFrame1122.toOrigin(pose, origin, cam);
+        RenderContext.beginWorld(pose, buffers, 0xF000F0, net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY,
                 RenderContext.KIND_PARTICLES);
         try {
             RenderContext.setBlend(true);
@@ -117,6 +119,7 @@ public final class LegacyParticles1122 {
         } finally {
             RenderContext.resetState();
             RenderContext.end();
+            pose.popPose();
         }
         buffers.endBatch();
     }

@@ -33,10 +33,11 @@ import org.kylebeep.legacyconnector.v1_12_2.bridge.StatesBridge1122;
  * while legacy world generators run (blocks are then read and written through the region only, and nothing reaches the live
  * level: no neighbour updates, sounds or entity searches). Coordinates are absolute, so legacy code sees the modern height range.
  */
-public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraftforge.common.capabilities.ICapabilityProvider {
+public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraftforge.common.capabilities.ICapabilityProvider,
+        org.kylebeep.legacyconnector.core.StoppedServerViews.View {
     private static final int LOADED_ENTITY_CAPACITY_LIMIT = 16_384;
     private final org.kylebeep.legacyconnector.core.worldgen.RegionRef mcc$accessRef;
-    private final Level level;
+    private Level level;
 
     public final boolean isRemote;
     /** 1.12's {@code World.advancementManager} (a mod reads it reflectively): the one manager of the server. */
@@ -169,6 +170,31 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
         this.level = acc() instanceof Level l ? l : acc() instanceof WorldGenLevel g ? g.getLevel() : null;
         this.isRemote = acc() != null && acc().isClientSide();
         if (level != null) this.seaLevel = mcc$seaLevelOf(level);
+        org.kylebeep.legacyconnector.core.StoppedServerViews.track(this, access);
+    }
+
+    /** The server has stopped: what a mod still keeps of this world must not keep the server (see StoppedServerViews). */
+    @Override
+    public void mcc$letGo() {
+        if (mcc$accessRef != null) mcc$accessRef.letGo();
+        level = null;
+        mcc$chunkProvider = null;
+        mcc$villages = null;
+        mcc$removals = null;
+        mcc$entityList = null;
+        mcc$tileList = null;
+        mcc$playerList = null;
+        mcc$generated.clear();
+        mcc$generatedByChunk.clear();
+        mcc$generatedAt.clear();
+        mcc$liveByChunk = java.util.Map.of();
+        mcc$removedBlocks.clear();
+        mcc$invalidateLists();
+    }
+
+    @Override
+    public LevelAccessor mcc$standsOn() {
+        return level;
     }
 
     /** A world a mod builds itself (a fake world for rendering or simulation): no level behind it, every query sees empty space. */
@@ -942,8 +968,7 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
     /** Legacy generators spill past the chunk being decorated; a generation region only accepts writes within one chunk of its centre. */
     private boolean outsideRegion(net.minecraft.core.BlockPos p) {
         if (acc() instanceof net.minecraft.server.level.WorldGenRegion r) {
-            var c = r.getCenter();
-            return Math.abs((p.getX() >> 4) - c.x) > 1 || Math.abs((p.getZ() >> 4) - c.z) > 1;
+            return !org.kylebeep.legacyconnector.core.worldgen.RegionChunks.writable(r, p.getX() >> 4, p.getZ() >> 4);
         }
         return acc() == null;
     }
@@ -1004,7 +1029,9 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
         BlockState read = internal ? mcc$stateInternal(modern(pos)) : mcc$state(modern(pos));
         if (pos.getY() == 0 && !shifted() && mcc$generatedBedrockLayer(pos, read)) read = net.minecraft.world.level.block.Blocks.BEDROCK.defaultBlockState();
         if (read.is(net.minecraft.world.level.block.Blocks.DEEPSLATE) && shifted()) read = net.minecraft.world.level.block.Blocks.STONE.defaultBlockState();
-        IBlockState state = StatesBridge1122.toLegacy(read);
+        IBlockState state = org.kylebeep.legacyconnector.v1_12_2.bridge.HandedState1122.any()
+                ? org.kylebeep.legacyconnector.v1_12_2.bridge.HandedState1122.at(acc(), modern(pos), read) : null;
+        if (state == null) state = StatesBridge1122.toLegacy(read);
         if (state == null) state = org.kylebeep.legacyconnector.v1_12_2.bridge.Vanilla1122.airState();
         return state;
     }
@@ -1337,11 +1364,11 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
     public boolean destroyBlock(BlockPos pos, boolean dropBlock) {
         var p = modern(pos);
         if (outsideRegion(p) || mcc$aboveOrBelow(pos)) return false;
-        if (dropBlock && acc() instanceof net.minecraft.server.level.ServerLevel sl
-                && sl.getBlockState(p).getBlock() instanceof org.kylebeep.legacyconnector.v1_12_2.adapter.Legacy1122BlockHostBase) {
-            org.kylebeep.legacyconnector.core.BreakExperience.noneFor(sl, p);
-        }
-        return acc().destroyBlock(p, dropBlock);
+        if (!dropBlock) return acc().destroyBlock(p, false);
+        // it dropped the items alone: the experience is the caller's to drop, with what the break event answered
+        boolean[] gone = new boolean[1];
+        org.kylebeep.legacyconnector.core.BreakExperience.without(() -> gone[0] = acc().destroyBlock(p, true));
+        return gone[0];
     }
 
     /** Above or below the running level: 1.12.2 wrote nothing there and did not take the chunk, which Lithium's Level.getBlockState does first. */
@@ -1608,8 +1635,17 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
         return !unloaded(p) && acc().canSeeSky(p);
     }
 
+    /** As {@link #canSeeSky}, but below the sea level water (any liquid) does not hide the sky. */
     public boolean canBlockSeeSky(BlockPos pos) {
-        return canSeeSky(pos);
+        if (acc() == null) return false;
+        if (pos.getY() >= getSeaLevel()) return canSeeSky(pos);
+        BlockPos top = new BlockPos(pos.getX(), getSeaLevel(), pos.getZ());
+        if (!canSeeSky(top)) return false;
+        for (BlockPos p = top.down(); p.getY() > pos.getY(); p = p.down()) {
+            IBlockState state = getBlockState(p);
+            if (state.getBlock().getLightOpacity(state, this, top) > 0 && !state.getMaterial().isLiquid()) return false;
+        }
+        return true;
     }
 
     public boolean containsAnyLiquid(AxisAlignedBB bb) {
@@ -1899,7 +1935,16 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
 
     /** 1.12's {@code getLight(pos)} is {@code getLightSubtracted(pos, 0)}: no night darkening (plants test it, #326); the neighbour form is darkened. */
     public int getLight(BlockPos pos) {
-        return level == null || acc() instanceof net.minecraft.server.level.WorldGenRegion ? 15 : level.getRawBrightness(modern(pos), 0);
+        if (acc() instanceof net.minecraft.server.level.WorldGenRegion) return mcc$unlit(modern(pos), null);
+        return level == null ? 15 : level.getRawBrightness(modern(pos), 0);
+    }
+
+    /** The light in a chunk being generated, all of it or one kind; what no chunk was answered (EmptyChunk) where none can be read. */
+    private int mcc$unlit(net.minecraft.core.BlockPos p, EnumSkyBlock kind) {
+        if (kind != null && kind != EnumSkyBlock.SKY) return acc().getBrightness(kind.mcc$modern(), p);
+        if (outsideRegion(p) && !shifted()) return p.getY() >= surface(p.getX(), p.getZ(), Heightmap.Types.MOTION_BLOCKING) ? 15 : 0;
+        if (org.kylebeep.legacyconnector.core.worldgen.RegionChunks.outOfReach(acc(), p.getX(), p.getZ())) return kind == null ? 0 : kind.defaultLightValue;
+        return kind == null ? org.kylebeep.legacyconnector.core.worldgen.GenerationLight.at(acc(), p) : org.kylebeep.legacyconnector.core.worldgen.GenerationLight.sky(acc(), p);
     }
 
     public int getLight(BlockPos pos, boolean checkNeighbors) {
@@ -1909,8 +1954,13 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
 
     /** The highest light of the block and (for slabs, stairs, farmland: blocks that use neighbour brightness) its neighbours. */
     public int getLightFromNeighbors(BlockPos pos) {
-        if (level == null || acc() instanceof net.minecraft.server.level.WorldGenRegion) return 15;
         var p = modern(pos);
+        if (acc() instanceof net.minecraft.server.level.WorldGenRegion) {
+            int best = mcc$unlit(p, null);
+            if (mcc$state(p).useShapeForLightOcclusion()) for (Direction d : Direction.values()) best = Math.max(best, mcc$unlit(p.relative(d), null));
+            return best;
+        }
+        if (level == null) return 15;
         int best = level.getMaxLocalRawBrightness(p);
         if (mcc$state(p).useShapeForLightOcclusion()) {
             for (Direction d : Direction.values()) best = Math.max(best, level.getMaxLocalRawBrightness(p.relative(d)));
@@ -1920,13 +1970,20 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
 
     public int getLightFor(EnumSkyBlock type, BlockPos pos) {
         // a kind added through EnumHelper.addSkyBlock is not stored: 1.12.2's chunks answered its default level
-        if (level == null || acc() instanceof net.minecraft.server.level.WorldGenRegion || !type.mcc$stored()) return type.defaultLightValue;
-        return level.getBrightness(type.mcc$modern(), modern(pos));
+        if (!type.mcc$stored()) return type.defaultLightValue;
+        if (acc() instanceof net.minecraft.server.level.WorldGenRegion) return mcc$unlit(modern(pos), type);
+        return level == null ? type.defaultLightValue : level.getBrightness(type.mcc$modern(), modern(pos));
     }
 
     public int getLightFromNeighborsFor(EnumSkyBlock type, BlockPos pos) {
-        if (level == null || acc() instanceof net.minecraft.server.level.WorldGenRegion || !type.mcc$stored()) return type.defaultLightValue;
+        if (!type.mcc$stored()) return type.defaultLightValue;
         var p = modern(pos);
+        if (acc() instanceof net.minecraft.server.level.WorldGenRegion) {
+            int best = mcc$unlit(p, type);
+            if (mcc$state(p).useShapeForLightOcclusion()) for (Direction d : Direction.values()) best = Math.max(best, mcc$unlit(p.relative(d), type));
+            return best;
+        }
+        if (level == null) return type.defaultLightValue;
         int best = level.getBrightness(type.mcc$modern(), p);
         if (mcc$state(p).useShapeForLightOcclusion()) {
             for (Direction d : Direction.values()) best = Math.max(best, level.getBrightness(type.mcc$modern(), p.relative(d)));
@@ -2993,7 +3050,7 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
     }
 
     public int getMoonPhase() {
-        return level == null ? 0 : level.getMoonPhase();
+        return level == null ? 0 : mcc$get$provider(this).getMoonPhase(getWorldTime());
     }
 
     public float getCurrentMoonPhaseFactor() {

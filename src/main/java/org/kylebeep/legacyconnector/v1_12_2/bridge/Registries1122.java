@@ -686,8 +686,58 @@ public final class Registries1122 {
             }
         }
 
+        /** A biome's place among the registered ones, for the biome that finds no number free any more. */
+        public int mcc$place(V value) {
+            return numberOf(value);
+        }
+
+        /** 1.12's {@code Biome.getIdForBiome} is this registry's number: they are one here too, kept by the biomes ({@code Biome.mcc$setId}). */
+        @Override
+        protected boolean mcc$numberStore() {
+            return this == (Reg<?>) BIOMES;
+        }
+
+        @SuppressWarnings("unchecked")
+        @Override
+        protected com.google.common.collect.BiMap<Integer, V> mcc$numbers() {
+            return (com.google.common.collect.BiMap<Integer, V>) (Object) legacyconnector.v1_12_2.net.minecraft.world.biome.Biome.mcc$idTable();
+        }
+
+        @Override
+        protected java.util.BitSet mcc$taken() {
+            return legacyconnector.v1_12_2.net.minecraft.world.biome.Biome.mcc$takenIds();
+        }
+
+        @Override
+        protected void mcc$setNumber(int id, V value) {
+            legacyconnector.v1_12_2.net.minecraft.world.biome.Biome.mcc$setId(id, (legacyconnector.v1_12_2.net.minecraft.world.biome.Biome) (Object) value);
+        }
+
+        @Override
+        protected void mcc$dropNumber(int id) {
+            legacyconnector.v1_12_2.net.minecraft.world.biome.Biome.mcc$dropId(id);
+        }
+
+        @Override
+        protected void mcc$nameOnly(V value) {
+            if (mcc$numberStore()) legacyconnector.v1_12_2.net.minecraft.world.biome.Biome.mcc$nameOnly((legacyconnector.v1_12_2.net.minecraft.world.biome.Biome) (Object) value);
+        }
+
+        @Override
+        protected void mcc$dropName(ResourceLocation name) {
+            take(name);
+        }
+
         @Override
         public int getID(V value) {
+            // not under this registry's lock: the biomes' numbers have their own, and are given while the registry is walked
+            if (mcc$numberStore()) {
+                legacyconnector.v1_12_2.net.minecraft.world.biome.Biome biome = (legacyconnector.v1_12_2.net.minecraft.world.biome.Biome) (Object) value;
+                if (biome == null) return -1;
+                if (containsValue(value)) return legacyconnector.v1_12_2.net.minecraft.world.biome.Biome.getIdForBiome(biome);
+                Integer known = legacyconnector.v1_12_2.net.minecraft.world.biome.Biome.mcc$knownId(biome);
+                return known == null ? -1 : known;
+            }
             // a stand-in joins the registry when it is first asked for: builds from before the tables numbered in that order (mcc$earlier). Not under this
             // registry's lock, adopting takes Vanilla1122's, which registering holds before this one
             if (type == Item.class && value instanceof Item item && !containsValue(value)) Vanilla1122.adoptStandIn(item);
@@ -781,15 +831,24 @@ public final class Registries1122 {
         }
 
         @Override
-        public synchronized int getID(ResourceLocation name) {
-            ensureVanilla();
-            V v = named(name);
+        public int getID(ResourceLocation name) {
+            V v;
+            synchronized (this) {
+                ensureVanilla();
+                v = named(name);
+            }
             return v == null ? -1 : getID(v);
         }
 
         @Override
         public V getValue(int id) {
+            if (mcc$numberStore()) return biomeOf(id);
             return game != null ? gameValue(id) : numberedValue(id);
+        }
+
+        @SuppressWarnings("unchecked")
+        private V biomeOf(int id) {
+            return (V) (Object) legacyconnector.v1_12_2.net.minecraft.world.biome.Biome.getBiomeForId(id);
         }
 
         private synchronized V numberedValue(int id) {
@@ -809,7 +868,16 @@ public final class Registries1122 {
         }
 
         @Override
-        public synchronized V remove(ResourceLocation key) {
+        public V remove(ResourceLocation key) {
+            V v = take(key);
+            if (v != null && mcc$numberStore()) {
+                Integer id = legacyconnector.v1_12_2.net.minecraft.world.biome.Biome.mcc$knownId((legacyconnector.v1_12_2.net.minecraft.world.biome.Biome) (Object) v);
+                if (id != null) mcc$dropNumber(id);
+            }
+            return v;
+        }
+
+        private synchronized V take(ResourceLocation key) {
             shared.remove(key);
             own.remove(key);
             V v = byName.remove(key);
@@ -916,6 +984,7 @@ public final class Registries1122 {
                 }
                 mcc$added(value);
                 if (value instanceof legacyconnector.v1_12_2.net.minecraftforge.fml.common.registry.EntityEntry entry) entry.mcc$registered();
+                if (value instanceof legacyconnector.v1_12_2.net.minecraft.world.biome.Biome biome) legacyconnector.v1_12_2.net.minecraft.world.biome.Biome.mcc$registered(biome);
                 return;
             }
             if (!replacesStandIn && byName.containsKey(name)) {
@@ -930,6 +999,7 @@ public final class Registries1122 {
             onRegister.accept(value);
             mcc$added(value);
             if (value instanceof legacyconnector.v1_12_2.net.minecraftforge.fml.common.registry.EntityEntry entry) entry.mcc$registered();
+            if (value instanceof legacyconnector.v1_12_2.net.minecraft.world.biome.Biome biome) legacyconnector.v1_12_2.net.minecraft.world.biome.Biome.mcc$registered(biome);
         }
 
         /**

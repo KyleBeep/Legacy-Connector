@@ -625,7 +625,8 @@ public final class ItemBridge {
         // a mapping list, or for a numbered id the item's own name, gives an unreadable name a readable one (blocks.names,
         // core/NameMappings); the derived ids stay aliases. After the item block case: that one takes its block's id.
         ResourceLocation base = org.kylebeep.legacyconnector.core.NameMappings.mappedOrOwnName(org.kylebeep.legacyconnector.core.NameMappings.Kind.BLOCK_ITEM,
-                derivedBase, domain, () -> BlockBridge.ownName(item.getUnlocalizedName()), BlockBridge::idTaken, derivedBase.getPath(), name);
+                derivedBase, domain, () -> BlockBridge.ownName(item.getUnlocalizedName()),
+                () -> org.kylebeep.legacyconnector.core.NameMappings.formerNameOfKey(item.getUnlocalizedName()), BlockBridge::idTaken, derivedBase.getPath(), name);
         index(legacyName, takeId(), item);
         MOD_ITEMS.add(item);
         if (org.kylebeep.legacyconnector.compat.backport.BackportStandIns1710.registered(item, legacyName) || VanillaEquivalents.considerItem(item, name)) {

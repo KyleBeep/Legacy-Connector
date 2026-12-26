@@ -467,6 +467,7 @@ public class LegacyBlockEntity extends BlockEntity implements org.kylebeep.legac
         var outer = org.kylebeep.legacyconnector.v1_7_10.bridge.TileTickReads.enter(this);
         try {
             te.updateEntity();
+            settled = te;
         } catch (RuntimeException | LinkageError e) {
             tickFailed = true;
             org.kylebeep.legacyconnector.core.degraded.Ledgers.swallowed("1.7.10 tile entity tick", te, e);
@@ -550,17 +551,7 @@ public class LegacyBlockEntity extends BlockEntity implements org.kylebeep.legac
         TileEntity te = legacy();
         if (te != null) {
             // a throwing writeToNBT (or a tag the chunk writer rejects) must neither fail the chunk save nor wipe the tile's data: save the last good copy
-            CompoundTag fresh = org.kylebeep.legacyconnector.core.NbtSaveGuard.attempt(() -> {
-                NBTTagCompound out = new NBTTagCompound();
-                // the tile reads its own block (BuildCraft's engine saves its kind from the metadata) although the saving chunk is not "loaded"
-                Object[] previous = legacyconnector.v1_7_10.net.minecraft.world.World.mcc$enterOwnState(getBlockPos(), getBlockState());
-                try {
-                    te.writeToNBT(out);
-                } finally {
-                    legacyconnector.v1_7_10.net.minecraft.world.World.mcc$leaveOwnState(previous);
-                }
-                return out.mcc$modern();
-            }, te, net.minecraft.core.registries.BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(getType()), getBlockPos().toShortString());
+            CompoundTag fresh = org.kylebeep.legacyconnector.core.NbtSaveGuard.attempt(() -> written(te), te, net.minecraft.core.registries.BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(getType()), getBlockPos().toShortString());
             if (fresh != null) lastGood = fresh;
             if (lastGood != null) tag.put("legacy", lastGood);
             // saved from a chunk still generating (no level yet): the object keeps what its NBT does not carry (GenerationTiles)
@@ -570,7 +561,67 @@ public class LegacyBlockEntity extends BlockEntity implements org.kylebeep.legac
         }
     }
 
+    private CompoundTag written(TileEntity te) {
+        NBTTagCompound out = new NBTTagCompound();
+        // the tile reads its own block (BuildCraft's engine saves its kind from the metadata) although the saving chunk is not "loaded"
+        Object[] previous = World.mcc$enterOwnState(getBlockPos(), getBlockState());
+        try {
+            te.writeToNBT(out);
+        } finally {
+            World.mcc$leaveOwnState(previous);
+        }
+        return out.mcc$modern();
+    }
+
     // ------------------------------------------------------------------ client sync (getDescriptionPacket/onDataPacket)
+
+    /** The client's tile entity of a mod of one world that has its data: it ran or read it once (see {@code SingleWorldTiles}). */
+    private TileEntity settled;
+
+    /** Client, once a tick: the tile entities of mods of one world near the player get the values of the server's. */
+    public static void mcc$followServer(Level client, Level server, BlockPos near) {
+        for (LegacyBlockEntity host : HOSTS.hosts(server, h -> h.legacy != null && h.worldPosition.closerThan(near, 96)
+                && org.kylebeep.legacyconnector.v1_6_4.bridge.SingleWorldTiles.needs(h.legacy))) {
+            if (client.isLoaded(host.worldPosition) && client.getBlockEntity(host.worldPosition) instanceof LegacyBlockEntity mine) mine.follow(host.legacy);
+        }
+    }
+
+    /** Before its first run a tile entity still sets itself up, and the server's flags would say that it is done. */
+    private void follow(TileEntity server) {
+        if (server == null || legacy == null || legacy != settled || server == legacy) return;
+        try {
+            org.kylebeep.legacyconnector.v1_6_4.bridge.SingleWorldTiles.copy(server, legacy);
+        } catch (RuntimeException | LinkageError e) {
+            logNbtFailure("following", e);
+        }
+    }
+
+    /**
+     * The first data make the client's tile entity, as a loaded chunk's do: read, then its world and {@code validate()}. A pipe of BuildCraft 3.1.5 is made anew by
+     * each read and learns its world in {@code validate()} only; read into a tile entity already in the world, it had none and failed in its first tick.
+     */
+    private void deliverOneWorld(CompoundTag tag) {
+        TileEntity te = legacy;
+        if (te == null || te != settled) {
+            CompoundTag data = atThisPosition(tag.getCompound("mcc$oneWorld"));
+            if (tag.contains("mcc$tileId")) {
+                data = data.copy();
+                data.putString("id", tag.getString("mcc$tileId"));
+            }
+            te = TileEntityBridge.createAndLoad(new NBTTagCompound(data));
+            if (te != null) replaceLegacy(te);
+            else te = legacy();
+            if (te == null) return;
+            if (!ticks(te)) settled = te;
+        }
+        var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
+        var there = server == null || level == null ? null : server.getLevel(level.dimension());
+        if (there != null) {
+            for (LegacyBlockEntity host : HOSTS.hosts(there, h -> h.worldPosition.equals(worldPosition) && !h.isRemoved())) follow(host.legacy);
+        }
+        // the mod's own markBlockNeedsUpdate drew the block again, each time
+        if (level != null) level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 0);
+    }
 
     private CompoundTag descriptionTag() {
         TileEntity te = legacy();
@@ -599,6 +650,11 @@ public class LegacyBlockEntity extends BlockEntity implements org.kylebeep.legac
         if (p instanceof S35PacketUpdateTileEntity s35) {
             CompoundTag tag = s35.mcc$subclassTag();
             if (tag != null) return tag;
+        }
+        if (p instanceof legacyconnector.v1_7_10.net.minecraft.network.play.server.S33PacketUpdateSign sign) {
+            CompoundTag tag = new CompoundTag();
+            for (int i = 0; i < 4; i++) tag.putString("mcc$line" + i, sign.func_149347_f()[i] == null ? "" : sign.func_149347_f()[i]);
+            return tag;
         }
         // an FML "tiny packet" (Packet131MapData with a mod): it travels on the layer's tiny channel like a custom payload, so the mod's ITinyPacketHandler gets it
         if (p instanceof legacyconnector.v1_6_4.net.minecraft.network.packet.Packet131MapData tiny && tiny.mcc$modId != null) {
@@ -638,6 +694,15 @@ public class LegacyBlockEntity extends BlockEntity implements org.kylebeep.legac
                 tag.putByteArray("mcc$wire", bytes.toByteArray());
                 return tag;
             } catch (java.io.IOException | RuntimeException | LinkageError e) {
+                logNbtFailure("describing", e);
+            }
+        }
+        if (p == null && org.kylebeep.legacyconnector.v1_6_4.bridge.SingleWorldTiles.needs(te)) {
+            try {
+                CompoundTag tag = new CompoundTag();
+                tag.put("mcc$oneWorld", written(te));
+                return tag;
+            } catch (RuntimeException | LinkageError e) {
                 logNbtFailure("describing", e);
             }
         }
@@ -726,6 +791,10 @@ public class LegacyBlockEntity extends BlockEntity implements org.kylebeep.legac
     }
 
     private void deliver(CompoundTag tag) {
+        if (tag.contains("mcc$oneWorld")) {
+            deliverOneWorld(tag);
+            return;
+        }
         if (ownPacket(tag) ? level != null && level.isClientSide && level.getBlockEntity(worldPosition) != this : beforeItsChunk()) {
             // An executor task can run after newer custom-channel updates and overwrite them with this older chunk snapshot.
             pendingDescription = tag.copy();
@@ -788,6 +857,14 @@ public class LegacyBlockEntity extends BlockEntity implements org.kylebeep.legac
         }
         TileEntity te = legacy();
         if (te == null) return;
+        if (tag.contains("mcc$line0")) {
+            // a mod's own sign: the lines of the game's sign packet, unless the sign is not to be changed (NetHandlerPlayClient.handleUpdateSign)
+            if (te instanceof legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntitySign sign && sign.getIsEditable()) {
+                for (int i = 0; i < 4; i++) sign.signText[i] = tag.getString("mcc$line" + i);
+                sign.markDirty();
+            }
+            return;
+        }
         if (tag.contains("mcc$s35")) {
             // a mod's own tile update packet (DragonAPI's sync of changed keys): rebuilt and handed to the tile as the mod sent it
             try {
@@ -808,6 +885,10 @@ public class LegacyBlockEntity extends BlockEntity implements org.kylebeep.legac
         boolean legacy164 = copy.getBoolean("mcc$164");
         copy.remove("mcc$164");
         try {
+            if (te.mcc$loadsPacket(type)) { // the kinds of the game: the client itself reads them back
+                te.readFromNBT(new NBTTagCompound(copy));
+                return;
+            }
             if (legacy164 && org.kylebeep.legacyconnector.v1_6_4.bridge.Tiles164.deliver(te, worldPosition.getX(), worldPosition.getY(),
                     worldPosition.getZ(), type, new NBTTagCompound(copy))) {
                 return;

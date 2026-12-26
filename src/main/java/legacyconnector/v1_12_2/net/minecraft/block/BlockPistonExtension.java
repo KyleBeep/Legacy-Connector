@@ -13,6 +13,7 @@ import legacyconnector.v1_12_2.net.minecraft.util.EnumFacing;
 import legacyconnector.v1_12_2.net.minecraft.util.IStringSerializable;
 import legacyconnector.v1_12_2.net.minecraft.util.Mirror;
 import legacyconnector.v1_12_2.net.minecraft.util.Rotation;
+import legacyconnector.v1_12_2.net.minecraft.util.math.AxisAlignedBB;
 import legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos;
 import legacyconnector.v1_12_2.net.minecraft.world.IBlockAccess;
 import legacyconnector.v1_12_2.net.minecraft.world.World;
@@ -152,5 +153,51 @@ public class BlockPistonExtension extends BlockDirectional {
         public String getName() {
             return variantName;
         }
+    }
+
+    protected static final AxisAlignedBB PISTON_EXTENSION_EAST_AABB = new AxisAlignedBB(0.75D, 0.0D, 0.0D, 1.0D, 1.0D, 1.0D);
+    protected static final AxisAlignedBB PISTON_EXTENSION_WEST_AABB = new AxisAlignedBB(0.0D, 0.0D, 0.0D, 0.25D, 1.0D, 1.0D);
+    protected static final AxisAlignedBB PISTON_EXTENSION_SOUTH_AABB = new AxisAlignedBB(0.0D, 0.0D, 0.75D, 1.0D, 1.0D, 1.0D);
+    protected static final AxisAlignedBB PISTON_EXTENSION_NORTH_AABB = new AxisAlignedBB(0.0D, 0.0D, 0.0D, 1.0D, 1.0D, 0.25D);
+    protected static final AxisAlignedBB PISTON_EXTENSION_UP_AABB = new AxisAlignedBB(0.0D, 0.75D, 0.0D, 1.0D, 1.0D, 1.0D);
+    protected static final AxisAlignedBB PISTON_EXTENSION_DOWN_AABB = new AxisAlignedBB(0.0D, 0.0D, 0.0D, 1.0D, 0.25D, 1.0D);
+
+    /** The plate; the arm behind it only collides. */
+    @Override
+    public AxisAlignedBB getBoundingBox(IBlockState state, IBlockAccess source, BlockPos pos) {
+        return switch (state.getValue(FACING)) {
+            case UP -> PISTON_EXTENSION_UP_AABB;
+            case NORTH -> PISTON_EXTENSION_NORTH_AABB;
+            case SOUTH -> PISTON_EXTENSION_SOUTH_AABB;
+            case WEST -> PISTON_EXTENSION_WEST_AABB;
+            case EAST -> PISTON_EXTENSION_EAST_AABB;
+            default -> PISTON_EXTENSION_DOWN_AABB;
+        };
+    }
+
+    @Override
+    public void addCollisionBoxToList(IBlockState state, World world, BlockPos pos, AxisAlignedBB entityBox, java.util.List<AxisAlignedBB> collidingBoxes,
+            legacyconnector.v1_12_2.net.minecraft.entity.Entity entity, boolean isActualState) {
+        addCollisionBoxToList(pos, entityBox, collidingBoxes, state.getBoundingBox(world, pos));
+        addCollisionBoxToList(pos, entityBox, collidingBoxes, arm(state));
+    }
+
+    /** It reaches a quarter of a block into the piston, unless the head is still on its way. */
+    private static AxisAlignedBB arm(IBlockState state) {
+        double far = state.getValue(SHORT) ? 1.0D : 1.25D;
+        double near = 1.0D - far;
+        return switch (state.getValue(FACING)) {
+            case UP -> new AxisAlignedBB(0.375D, near, 0.375D, 0.625D, 0.75D, 0.625D);
+            case NORTH -> new AxisAlignedBB(0.375D, 0.375D, 0.25D, 0.625D, 0.625D, far);
+            case SOUTH -> new AxisAlignedBB(0.375D, 0.375D, near, 0.625D, 0.625D, 0.75D);
+            case WEST -> new AxisAlignedBB(0.25D, 0.375D, 0.375D, far, 0.625D, 0.625D);
+            case EAST -> new AxisAlignedBB(near, 0.375D, 0.375D, 0.75D, 0.625D, 0.625D);
+            default -> new AxisAlignedBB(0.375D, 0.25D, 0.375D, 0.625D, far, 0.625D);
+        };
+    }
+
+    @Override
+    public boolean shouldSideBeRendered(IBlockState state, IBlockAccess world, BlockPos pos, EnumFacing side) {
+        return true;
     }
 }

@@ -434,7 +434,7 @@ public class MobHost1122 extends PathfinderMob implements LivingHost1122, org.ky
      */
     @Override
     public void kill() {
-        if (legacy != null && Hosts1122.overrides(legacy.getClass(), "onKillCommand")) {
+        if (legacy != null && Hosts1122.answers(legacy.getClass(), "onKillCommand")) {
             legacy.onKillCommand();
             return;
         }
@@ -513,7 +513,7 @@ public class MobHost1122 extends PathfinderMob implements LivingHost1122, org.ky
     @Override
     public boolean doHurtTarget(net.minecraft.world.entity.Entity target) {
         EntityLivingBase l = living();
-        if (l != null && Hosts1122.answers(legacy.getClass(), "attackEntityAsMob", Entity.class)) {
+        if (l != null && (!(l instanceof legacyconnector.v1_12_2.net.minecraft.entity.monster.EntityMob) || Hosts1122.answers(legacy.getClass(), "attackEntityAsMob", Entity.class))) {
             Entity t = EntityBridge1122.wrap(target);
             return t != null && l.attackEntityAsMob(t);
         }
@@ -1191,11 +1191,12 @@ public class MobHost1122 extends PathfinderMob implements LivingHost1122, org.ky
         else super.playAmbientSound();
     }
 
-    /** 1.12 turned the body in {@code updateDistance}, which mods override (a turret that keeps facing one way). */
+    /** 1.12 turned the body in {@code updateDistance}, which mods override (a turret that keeps facing one way), as they do the helper it asks. */
     @Override
     protected float tickHeadTurn(float yaw, float movement) {
         EntityLivingBase l = living();
-        if (l != null && Hosts1122.overrides(l.getClass(), "updateDistance", float.class, float.class)) return l.mcc$turnBody(yaw, movement);
+        if (l != null && (Hosts1122.overrides(l.getClass(), "updateDistance", float.class, float.class) || Hosts1122.overrides(l.getClass(), "createBodyHelper")))
+            return l.mcc$turnBody(yaw, movement);
         return super.tickHeadTurn(yaw, movement);
     }
 

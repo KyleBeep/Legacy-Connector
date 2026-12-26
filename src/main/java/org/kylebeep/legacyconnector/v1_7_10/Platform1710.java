@@ -545,6 +545,11 @@ public final class Platform1710 implements LegacyPlatform {
     }
 
     @Override
+    public void loaded() {
+        org.kylebeep.legacyconnector.v1_7_10.bridge.LegacyBiomeClimate.readAhead();
+    }
+
+    @Override
     public void loadComplete(LegacyModRecord mod) throws Exception {
         legacyconnector.v1_7_10.cpw.mods.fml.common.Loader.mcc$setState(legacyconnector.v1_7_10.cpw.mods.fml.common.LoaderState.AVAILABLE);
         dispatch(mod, new FMLLoadCompleteEvent());

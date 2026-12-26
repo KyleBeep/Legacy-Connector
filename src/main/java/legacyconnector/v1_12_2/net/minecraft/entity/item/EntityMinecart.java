@@ -902,4 +902,17 @@ public abstract class EntityMinecart extends Entity implements legacyconnector.v
     public int getComparatorLevel() {
         return mcc$entity instanceof net.minecraft.world.entity.vehicle.AbstractMinecart cart ? cart.getComparatorLevel() : -1;
     }
+
+    @Override
+    public legacyconnector.v1_12_2.net.minecraft.util.EnumFacing getAdjustedHorizontalFacing() {
+        var facing = getHorizontalFacing();
+        return (isInReverse ? facing.getOpposite() : facing).rotateY();
+    }
+
+    /** A block shown higher or lower than usual is still drawn when only it is in view. */
+    @Override
+    public legacyconnector.v1_12_2.net.minecraft.util.math.AxisAlignedBB getRenderBoundingBox() {
+        var box = getEntityBoundingBox();
+        return hasDisplayTile() ? box.grow(Math.abs(getDisplayTileOffset()) / 16.0D) : box;
+    }
 }

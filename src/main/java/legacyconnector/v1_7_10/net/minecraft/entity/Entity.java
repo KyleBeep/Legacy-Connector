@@ -689,14 +689,40 @@ public abstract class Entity implements ICommandSender {
         mcc$tickPrevKnown = true;
     }
 
+    /**
+     * What {@code prevPos} held when a client-side write to {@code lastTickPos} went on to the modern {@code xo} as well (the modern camera follows that
+     * one): the three values, then the three that were written over them. 1.7.10 had two fields; a mod that moves both by a step for one frame (Morph) read
+     * its own first step back and moved the camera twice. Holds within one tick, while the modern field still has what was written.
+     */
+    private double[] mcc$prevKept;
+    private int mcc$prevKeptTick;
+
+    private static double mcc$ownPrev(Entity e, net.minecraft.world.entity.Entity m, int axis, double now) {
+        double[] kept = e.mcc$prevKept;
+        return kept != null && e.mcc$prevKeptTick == m.tickCount && kept[axis + 3] == now ? kept[axis] : now;
+    }
+
+    /** Remembers {@code now}, the modern field's value, before {@code next} goes over it; answers {@code next}. */
+    private static double mcc$keepPrev(Entity e, net.minecraft.world.entity.Entity m, int axis, double now, double next) {
+        double own = mcc$ownPrev(e, m, axis, now);
+        if (e.mcc$prevKept == null || e.mcc$prevKeptTick != m.tickCount) {
+            e.mcc$prevKept = new double[] {0, 0, 0, Double.NaN, Double.NaN, Double.NaN};
+            e.mcc$prevKeptTick = m.tickCount;
+        }
+        e.mcc$prevKept[axis] = own;
+        e.mcc$prevKept[axis + 3] = next;
+        return next;
+    }
+
     public static double mcc$get$prevPosX(Entity e) {
         var m = e.mcc$entity;
-        return m != null ? (e.mcc$beforeBase ? e.mcc$tickPrevX : m.xo) : e.mcc$local_prevPosX;
+        return m != null ? (e.mcc$beforeBase ? e.mcc$tickPrevX : mcc$ownPrev(e, m, 0, m.xo)) : e.mcc$local_prevPosX;
     }
 
     public static void mcc$set$prevPosX(Entity e, double v) {
         var m = e.mcc$entity;
         if (m != null) {
+            if (e.mcc$prevKept != null) e.mcc$prevKept[3] = Double.NaN;
             m.xo = v;
             e.mcc$tickPrevX = v;
         } else {
@@ -706,12 +732,13 @@ public abstract class Entity implements ICommandSender {
 
     public static double mcc$get$prevPosY(Entity e) {
         var m = e.mcc$entity;
-        return m != null ? (e.mcc$beforeBase ? e.mcc$tickPrevY : m.yo) + e.mcc$yShift() : e.mcc$local_prevPosY;
+        return m != null ? (e.mcc$beforeBase ? e.mcc$tickPrevY : mcc$ownPrev(e, m, 1, m.yo)) + e.mcc$yShift() : e.mcc$local_prevPosY;
     }
 
     public static void mcc$set$prevPosY(Entity e, double v) {
         var m = e.mcc$entity;
         if (m != null) {
+            if (e.mcc$prevKept != null) e.mcc$prevKept[4] = Double.NaN;
             e.mcc$tickPrevY = m.yo = v - e.mcc$yShift();
         } else {
             e.mcc$local_prevPosY = v;
@@ -720,12 +747,13 @@ public abstract class Entity implements ICommandSender {
 
     public static double mcc$get$prevPosZ(Entity e) {
         var m = e.mcc$entity;
-        return m != null ? (e.mcc$beforeBase ? e.mcc$tickPrevZ : m.zo) : e.mcc$local_prevPosZ;
+        return m != null ? (e.mcc$beforeBase ? e.mcc$tickPrevZ : mcc$ownPrev(e, m, 2, m.zo)) : e.mcc$local_prevPosZ;
     }
 
     public static void mcc$set$prevPosZ(Entity e, double v) {
         var m = e.mcc$entity;
         if (m != null) {
+            if (e.mcc$prevKept != null) e.mcc$prevKept[5] = Double.NaN;
             m.zo = v;
             e.mcc$tickPrevZ = v;
         } else {
@@ -742,7 +770,7 @@ public abstract class Entity implements ICommandSender {
         var m = e.mcc$entity;
         if (m != null) {
             m.xOld = v;
-            if (m.level() != null && m.level().isClientSide()) m.xo = v;
+            if (m.level() != null && m.level().isClientSide()) m.xo = mcc$keepPrev(e, m, 0, m.xo, v);
         } else {
             e.mcc$local_lastTickPosX = v;
         }
@@ -758,7 +786,7 @@ public abstract class Entity implements ICommandSender {
         if (m != null) {
             double y = v - e.mcc$yShift();
             m.yOld = y;
-            if (m.level() != null && m.level().isClientSide()) m.yo = y;
+            if (m.level() != null && m.level().isClientSide()) m.yo = mcc$keepPrev(e, m, 1, m.yo, y);
         } else {
             e.mcc$local_lastTickPosY = v;
         }
@@ -773,7 +801,7 @@ public abstract class Entity implements ICommandSender {
         var m = e.mcc$entity;
         if (m != null) {
             m.zOld = v;
-            if (m.level() != null && m.level().isClientSide()) m.zo = v;
+            if (m.level() != null && m.level().isClientSide()) m.zo = mcc$keepPrev(e, m, 2, m.zo, v);
         } else {
             e.mcc$local_lastTickPosZ = v;
         }
@@ -1659,6 +1687,10 @@ public abstract class Entity implements ICommandSender {
         }
     }
 
+    /** The entity was read from the save with its chunk and is about to join the world. */
+    public void onChunkLoad() {
+    }
+
     /** Stands in a nether portal: the game's own waiting time and journey (a mod's portal block calls this). */
     public void setInPortal() {
         // the class swap replays the game's portal call, with the arguments of the dispatch that reached the mod's override
@@ -1745,6 +1777,10 @@ public abstract class Entity implements ICommandSender {
     public static void mcc$set$nextStepDistance(Entity e, int v) {
         if (e.mcc$entity instanceof org.kylebeep.legacyconnector.mixin.EntityNextStepAccess step) step.legacyconnector$nextStep(v);
         else e.mcc$local_nextStepDistance = v;
+    }
+
+    /** Client: the shake of a hit; living entities, carts and boats have one. */
+    public void performHurtAnimation() {
     }
 
     public float getShadowSize() {

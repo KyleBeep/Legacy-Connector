@@ -116,6 +116,7 @@ public final class Platform1122 implements LegacyPlatform {
     @Override
     public void loaded() {
         savedNumbers().getFirst().loaded();
+        org.kylebeep.legacyconnector.v1_12_2.bridge.LegacyBiomeClimate1122.readAhead();
     }
 
     @Override

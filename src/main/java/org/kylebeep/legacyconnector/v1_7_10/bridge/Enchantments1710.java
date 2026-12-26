@@ -4,6 +4,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import java.nio.charset.StandardCharsets;
 import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
@@ -121,13 +122,15 @@ public final class Enchantments1710 {
     public static void contribute(Map<String, Supplier<byte[]>> out) {
         Map<String, Set<String>> tags = new TreeMap<>();
         int n = 0;
+        List<Asked> stacks = null;
         for (Enchantment enchantment : Enchantment.enchantmentsList) {
             ResourceLocation id = modernId(enchantment);
             if (id == null) continue;
+            if (stacks == null) stacks = askedStacks();
             try {
                 String itemsTag = id.getNamespace() + ":enchantable/" + id.getPath();
-                Set<String> table = items(enchantment::canApplyAtEnchantingTable);
-                Set<String> items = items(enchantment::canApply);
+                Set<String> table = items(stacks, enchantment::canApplyAtEnchantingTable);
+                Set<String> items = items(stacks, enchantment::canApply);
                 items.addAll(table); // 1.21.1 enchants no item outside supported_items, 1.7.10 asked the table's rule alone
                 put(out, "data/" + id.getNamespace() + "/tags/item/enchantable/" + id.getPath() + ".json", itemTag(items));
                 JsonObject definition = json(enchantment, "#" + itemsTag);
@@ -220,23 +223,59 @@ public final class Enchantments1710 {
         return tag;
     }
 
-    /** The modern ids of every item whose stack passes one of the enchantment's rules, over the vanilla items and every legacy mod item. */
-    private static Set<String> items(java.util.function.Predicate<legacyconnector.v1_7_10.net.minecraft.item.ItemStack> rule) {
-        Set<String> out = new TreeSet<>();
+    /** One item the enchantments' rules are asked about, with the stack they get: made once for all of them, anew when a rule changed it. */
+    private static final class Asked {
+        final String id;
+        private final net.minecraft.world.item.Item item;
+        private net.minecraft.world.item.ItemStack modern;
+        private legacyconnector.v1_7_10.net.minecraft.item.ItemStack legacy;
+        private net.minecraft.core.component.DataComponentPatch data;
+
+        Asked(String id, net.minecraft.world.item.Item item) {
+            this.id = id;
+            this.item = item;
+        }
+
+        boolean passes(java.util.function.Predicate<legacyconnector.v1_7_10.net.minecraft.item.ItemStack> rule) {
+            try {
+                if (modern == null) {
+                    modern = new net.minecraft.world.item.ItemStack(item);
+                    legacy = legacyconnector.v1_7_10.net.minecraft.item.ItemStack.mcc$wrap(modern);
+                    data = modern.getComponentsPatch();
+                }
+                return legacy != null && rule.test(legacy);
+            } catch (RuntimeException | LinkageError e) {
+                return false;
+            } finally {
+                if (modern != null && !untouched()) modern = null;
+            }
+        }
+
+        private boolean untouched() {
+            try {
+                return legacy == null || legacy.mcc$modern() == modern && modern.getItem() == item && modern.getCount() == 1 && modern.getComponentsPatch().equals(data);
+            } catch (RuntimeException | LinkageError e) {
+                return false;
+            }
+        }
+    }
+
+    /** The vanilla items and every legacy mod item. */
+    private static List<Asked> askedStacks() {
+        List<Asked> out = new java.util.ArrayList<>();
         for (net.minecraft.world.item.Item modern : BuiltInRegistries.ITEM) {
             var key = BuiltInRegistries.ITEM.getKey(modern);
             if (key == null || modern == net.minecraft.world.item.Items.AIR) continue;
             boolean ours = modern instanceof org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyItemHolder;
-            if (!ours && !"minecraft".equals(key.getNamespace())) continue;
-            boolean applies;
-            try {
-                var legacy = legacyconnector.v1_7_10.net.minecraft.item.ItemStack.mcc$wrap(new net.minecraft.world.item.ItemStack(modern));
-                applies = legacy != null && rule.test(legacy);
-            } catch (RuntimeException | LinkageError e) {
-                applies = false;
-            }
-            if (applies) out.add(key.toString());
+            if (ours || "minecraft".equals(key.getNamespace())) out.add(new Asked(key.toString(), modern));
         }
+        return out;
+    }
+
+    /** The modern ids of every item whose stack passes one of the enchantment's rules. */
+    private static Set<String> items(List<Asked> stacks, java.util.function.Predicate<legacyconnector.v1_7_10.net.minecraft.item.ItemStack> rule) {
+        Set<String> out = new TreeSet<>();
+        for (Asked asked : stacks) if (asked.passes(rule)) out.add(asked.id);
         return out;
     }
 

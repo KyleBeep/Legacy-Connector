@@ -42,6 +42,11 @@ public class EntitySilverfish extends EntityMob {
     }
 
     @Override
+    protected void playStepSound(int x, int y, int z, legacyconnector.v1_7_10.net.minecraft.block.Block block) {
+        playSound("mob.silverfish.step", 0.15F, 1.0F);
+    }
+
+    @Override
     protected String getLivingSound() {
         return "mob.silverfish.say";
     }

@@ -81,6 +81,21 @@ public class EntityFireworkRocket extends Entity {
     }
 
     @Override
+    public boolean isInRangeToRenderDist(double distanceSq) {
+        return distanceSq < 4096.0D;
+    }
+
+    @Override
+    public boolean mcc$answers(String method) {
+        return method.equals("canAttackWithItem") || method.equals("isInRangeToRenderDist") || super.mcc$answers(method);
+    }
+
+    @Override
+    public boolean canAttackWithItem() {
+        return false;
+    }
+
+    @Override
     protected void readEntityFromNBT(NBTTagCompound tag) {
         fireworkAge = tag.getInteger("Life");
         lifetime = tag.getInteger("LifeTime");

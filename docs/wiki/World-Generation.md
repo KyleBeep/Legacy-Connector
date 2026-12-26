@@ -5,9 +5,10 @@ Back to [Home](Home.md); see also [Mod dimensions](Mod-Dimensions.md).
 ## World generation
 
 Legacy biomes (for example Biomes O' Plenty's) become real 1.21 biomes, generated as data (they also join the vanilla biome tags of the vanilla biome they are modelled on, so vanilla structures, mob spawns and biome modifiers apply to them): climate, colours, and the
-ores, caves and small plants of the closest vanilla biome. Trees and grass come from the legacy biome itself: its
-decorator runs the legacy passes (the biome's own tree and plant generators) and its extra features, gated by Forge's
-terrain-gen events as on 1.7.10. Mods' `IWorldGenerator`s (ores, structures) run for every chunk.
+ores, caves and springs of the closest vanilla biome. Trees, grass, flowers, mushrooms, reeds and the patches of sand, clay and gravel come from the
+legacy biome itself, in the numbers the mod gave it: its decorator runs the legacy passes (the biome's own tree and plant generators) and its extra
+features, gated by Forge's terrain-gen events as on 1.7.10. While a chunk generates, legacy code reads the sky light the old chunk had at that moment
+(`GenerationLight`: column by column from the top, so it is darker under trees), which is where mushrooms grow. Mods' `IWorldGenerator`s (ores, structures) run for every chunk.
 As on 1.7.10/1.12.2 they run in every dimension and filter by `world.provider` themselves; the `chunkGenerator` argument they get is an
 instance of the class the legacy game passed there (`ChunkProviderHell`/`ChunkGeneratorHell` in the Nether, `...End` in the End,
 `...Generate`/`...Overworld` or `...Flat` in the overworld; a do-nothing stand-in, `GeneratorProviders1710`/`1122`), because many mods
@@ -65,8 +66,8 @@ of the multi-noise biome source (`core/worldgen/BiomePlacement`, data from `v1_7
     cool, 9 % icy.
   - A place gets a biome only where the map has a **mod's** biome. Where it has one of the game's own, the modern choice stays: vanilla's, or that of
     TerraBlender's regions and other world mods.
-  - Oceans, shores, peaks and caves stay as the modern terrain has them, and so do rivers, unless a coremod gives a river through that biome a biome of
-    its own (rainbow streams). A biome without relief needs flat ground (#339), a swamp too, but also near the coast and on low land that rises a little; steep slopes only get mountainous biomes, and a biome does not stand
+  - Oceans, shores, peaks and caves stay as the modern terrain has them, and so do rivers, unless a coremod gives a river through that biome, or the
+    shore between it and the sea, a biome of its own (rainbow streams, the shore of the luminous cliffs). A biome without relief needs flat ground (#339), a swamp too, but also near the coast and on low land that rises a little; steep slopes only get mountainous biomes, and a biome does not stand
     where the place's own temperature is two steps from the cell's.
   - `legacyBiomeFrequency` below 1 leaves the map out in that share of areas; above 1 a second map with another seed fills in where the first has none.
   The rest of this list is about the other versions' biomes (1.16.5 and near it) and about biomes that took the place of an ocean (BuildCraft's oil ocean).
@@ -175,6 +176,14 @@ modern feature:
   `GameRegistry.generateWorld`, so generation does not depend on the other generators), the generator's mod lock, and a view
   of the generation region; a failure is logged (throttled) and the chunk goes on. The deep-layer pass of 1.7.10 generators
   (below y=0) is a placed feature of its own, see the next section.
+- **When they run** (`core/worldgen/LatePopulation`). Up to 1.12 a chunk was populated over the 16x16 blocks that begin in its middle, with the game's trees and
+  plants first and the mods' generators after them in the same square. The game's features now fill the chunk itself, so at the end of a chunk's own features
+  three quarters of the square lie in chunks that may still be bare: bee hives on trunks, ivy and nests were too rare, and buildings on open ground got trees planted into
+  them. So the features above are only noted when the game places them; they run, in the same order, in the features step that decorates the last of the four chunks
+  (the chunk and those in +x, +z and both). No chunk gets its light before that, so none is seen without them. What waits is saved with the chunk
+  (`legacyconnector:late_population`). Such a run writes into the chunks the running step holds; a block for the one or two columns of chunks on the far side
+  waits for its chunk, like one past the region. The deep passes, `/place`, previews other mods draw (Distant Horizons) and dimensions a legacy mod generates
+  itself are not affected. Switch: `worldgen.latePopulation`.
 - **Structure files of 1.12.2 mods** (`assets/<mod>/structures/**.nbt`) also lie where the game looks for them today, `data/<mod>/structure/`, with their
   subfolders, so `/place template`, the structure block and tools that list a pack's structures find them. The game reads them with the mod's blocks in
   the state the old file gives them; pots, note blocks, skulls, beds and banners, which 1.12.2 told apart by their tile entity, become the matching modern block.

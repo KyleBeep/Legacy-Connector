@@ -223,12 +223,20 @@ public class TextureAtlasSprite implements IIcon {
 
     /** Placed by a legacy {@link Stitcher} into a mod's own atlas texture: only then does {@link #updateAnimation} upload frames. */
     public boolean mcc$ownAtlas;
+    /** The sprite's class redraws it in the game's atlas ({@code OwnSpriteTicks1710}), which leaves it alone: {@link #updateAnimation} uploads there too. */
+    public boolean mcc$ownTicks;
 
     public void loadSprite(BufferedImage[] images, AnimationMetadataSection animation) {
         loadSprite(images, animation, false);
     }
 
+    /** The smaller pictures of every frame, for a sprite whose class uploads its frames itself. */
     public void generateMipmaps(int levels) {
+        List<int[][]> out = new ArrayList<>();
+        for (int i = 0; i < framesTextureData.size(); i++) {
+            if (framesTextureData.get(i) != null) out.add(TextureUtil.generateMipmapData(levels, width, getFrameTextureData(i)));
+        }
+        setFramesTextureData(out);
     }
 
     public void resetSprite() {
@@ -262,18 +270,23 @@ public class TextureAtlasSprite implements IIcon {
 
     /**
      * 1.7.10: advances the animation and uploads the new frame into the bound texture at this sprite's place. Only for sprites of a mod's own
-     * atlas (its texture object binds itself, then ticks its sprites); the modern atlases animate their sprites themselves.
+     * atlas (its texture object binds itself, then ticks its sprites) and for a class that redraws its sprite itself; the modern atlases animate all others.
      */
     public void updateAnimation() {
-        if (!mcc$ownAtlas || animationMetadata == null || animationMetadata.getFrameCount() <= 0 || framesTextureData.size() < 2) return;
+        if (!mcc$ownAtlas && !mcc$ownTicks || animationMetadata == null || animationMetadata.getFrameCount() <= 0 || framesTextureData.size() < 2) return;
         if (++tickCounter < animationMetadata.getFrameTimeSingle(frameCounter)) return;
         int previous = animationMetadata.getFrameIndex(frameCounter);
         frameCounter = (frameCounter + 1) % animationMetadata.getFrameCount();
         tickCounter = 0;
         int current = animationMetadata.getFrameIndex(frameCounter);
         if (previous != current && current >= 0 && current < framesTextureData.size()) {
-            TextureUtil.uploadTextureMipmap(getFrameTextureData(current), width, height, originX, originY, false, false);
+            mcc$upload(getFrameTextureData(current));
         }
+    }
+
+    /** Draws a frame at the sprite's place in the bound atlas. */
+    protected void mcc$upload(int[][] levels) {
+        TextureUtil.uploadTextureMipmap(levels, width, height, originX, originY, false, false);
     }
 
     /** The loaded pixel size (the icon size reports the atlas size once on the client). */

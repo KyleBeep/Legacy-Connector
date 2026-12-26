@@ -52,6 +52,12 @@ public class EntityXPOrb extends Entity {
         return false;
     }
 
+    /** An orb is only pushed by water. */
+    @Override
+    public boolean handleWaterMovement() {
+        return mcc$entity != null && mcc$entity.updateFluidHeightAndDoFluidPushing(net.minecraft.tags.FluidTags.WATER, 0.014D);
+    }
+
     @Override
     public boolean canAttackWithItem() {
         return false;

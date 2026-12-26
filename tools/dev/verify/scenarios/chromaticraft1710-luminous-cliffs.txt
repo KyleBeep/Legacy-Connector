@@ -7,7 +7,7 @@ cmd /gamemode spectator @s
 cmd /time set noon
 cmd /gamerule doDaylightCycle false
 cmd /weather clear
-expect ^VIEW 12 :: (function(){mc.getWindow().setWindowed(1280,720);mc.options.renderDistance().set(Java.type('java.lang.Integer').valueOf(12));mc.options.hideGui=true;return 'VIEW '+mc.options.renderDistance().get();})()
+expect ^VIEW 12 :: (function(){mc.getWindow().setWindowed(1280,720);mc.options.renderDistance().set(Java.type('java.lang.Integer').valueOf(12));mc.options.broadcastOptions();mc.options.hideGui=true;return 'VIEW '+mc.options.renderDistance().get();})()
 expect ^PLACE -?\d :: (function(){var out='PLACE none';server.executeBlocking(function(){var J=Java.type,l=server.overworld(),s=l.getChunkSource(),src=s.getGenerator().getBiomeSource(),smp=s.randomState().sampler(),best=null;for(var r=0;r<=64&&best==null;r++)for(var x=-r;x<=r&&best==null;x++)for(var z=-r;z<=r;z+=(Math.abs(x)==r?1:Math.max(1,2*r))){if(String(src.getNoiseBiome(x*32,16,z*32,smp).unwrapKey().get().location())=='chromaticraft:luminous_cliffs'){best=[x*128,z*128];break;}}if(best==null)return;J('java.lang.System').setProperty('lc.cliffs',best[0]+','+best[1]);out='PLACE '+best[0]+' '+best[1];});return out;})()
 expect ^THERE :: (function(){var a=String(Java.type('java.lang.System').getProperty('lc.cliffs')).split(',');server.executeBlocking(function(){server.getPlayerList().getPlayers().get(0).teleportTo(server.overworld(),+a[0]+(0)+0.5,170,+a[1]+(0)+0.5,0,90);});return 'THERE '+a;})()
 wait 600
