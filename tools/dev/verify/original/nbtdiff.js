@@ -23,7 +23,9 @@
                 [/\]\.tag\.mcc:components: null ->/, 'the present game\'s own data carried with the stack'],
                 [/\]\.tag\.SkullOwner: /, 'the game resolves the player\'s name to the profile'],
                 [/minecraft:written_book\]\.tag\.(generation|resolved): null -> 0/, 'defaults the present game writes into a book'],
-                [/\.TicksElapsed: /, 'a counter that runs while the world is open']];
+                [/\.TicksElapsed: /, 'a counter that runs while the world is open'],
+                [/^[^ ]+ (minecraft:ender chest|minecraft:tconstruct\.toolstation|ccmp:saved_multipart)\.id: /,
+                    'the tile writes its id in its own spelling, or leaves it to its host; it reads back after a reload']];
             function diff(a, b, path, skip) {
                 if (a == null || b == null) {
                     diffs.push(path + ': ' + String(a).substring(0, 80) + ' -> ' + String(b).substring(0, 80));
