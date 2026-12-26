@@ -15,6 +15,7 @@ import legacyconnector.v1_7_10.net.minecraft.entity.monster.EntityBlaze;
 import legacyconnector.v1_7_10.net.minecraft.entity.monster.EntityCreeper;
 import legacyconnector.v1_7_10.net.minecraft.entity.monster.EntityWitch;
 import legacyconnector.v1_7_10.net.minecraft.entity.monster.EntityZombie;
+import legacyconnector.v1_7_10.net.minecraft.entity.passive.EntityOcelot;
 import legacyconnector.v1_7_10.net.minecraft.world.biome.BiomeGenBase;
 import legacyconnector.v1_7_10.net.minecraftforge.common.BiomeDictionary;
 import org.junit.jupiter.api.AfterEach;
@@ -47,6 +48,10 @@ class SpawnRegistry1710Test {
         return EntityRegistry.mcc$spawns().stream().filter(s -> s.entityClass() == ModMob.class).toList();
     }
 
+    private static List<Integer> weights(BiomeGenBase biome) {
+        return modSpawns().stream().filter(s -> s.biomes().contains(biome)).map(EntityRegistry.Spawn::weight).toList();
+    }
+
     private static String entries(BiomeGenBase biome, Class<?> mob) {
         StringBuilder out = new StringBuilder();
         for (var e : biome.getSpawnableList(MONSTER)) if (e.entityClass == mob) out.append(e.itemWeight).append('/').append(e.minGroupCount).append('/').append(e.maxGroupCount).append(' ');
@@ -62,13 +67,15 @@ class SpawnRegistry1710Test {
     }
 
     @Test
-    void addingAgainChangesTheEntry() {
+    void addingAgainChangesTheFirstEntryAndAddsAnother() {
         EntityRegistry.addSpawn(ModMob.class, 7, 1, 2, MONSTER, BiomeGenBase.plains, BiomeGenBase.desert);
         EntityRegistry.addSpawn(ModMob.class, 9, 3, 4, MONSTER, BiomeGenBase.plains);
-        assertEquals(2, modSpawns().size());
-        assertEquals(1, modSpawns().stream().filter(s -> s.biomes().contains(BiomeGenBase.plains)).count());
+        assertEquals(List.of(7), weights(BiomeGenBase.desert));
+        assertEquals(List.of(9, 9), weights(BiomeGenBase.plains));
+        EntityRegistry.addSpawn(ModMob.class, 2, 1, 1, MONSTER, BiomeGenBase.plains);
+        assertEquals(List.of(2, 9, 2), weights(BiomeGenBase.plains), "only the first one changes");
         EntityRegistry.addSpawn(EntityZombie.class, 5, 1, 1, MONSTER, BiomeGenBase.plains);
-        assertEquals("5/1/1", entries(BiomeGenBase.plains, EntityZombie.class));
+        assertEquals("5/1/1 5/1/1", entries(BiomeGenBase.plains, EntityZombie.class));
         assertEquals("100/4/4", entries(BiomeGenBase.desert, EntityZombie.class));
     }
 
@@ -88,7 +95,7 @@ class SpawnRegistry1710Test {
         String all = String.join("\n", out.entrySet().stream().filter(e -> e.getKey().contains("/spawns/game_"))
                 .map(e -> new String(e.getValue().get(), StandardCharsets.UTF_8)).toList());
         assertTrue(all.contains("\"biomes\":[\"minecraft:desert\"],\"families\":[\"c:is_desert\"],\"category\":\"monster\",\"entity\":\"minecraft:creeper\",\"spawners\":[]"), all);
-        assertTrue(all.contains("\"entity\":\"minecraft:zombie\",\"spawners\":[{\"weight\":5,\"minCount\":1,\"maxCount\":1}]"), all);
+        assertTrue(all.contains("\"entity\":\"minecraft:zombie\",\"spawners\":[{\"weight\":5,\"minCount\":1,\"maxCount\":1},{\"weight\":5,\"minCount\":1,\"maxCount\":1}]"), all);
         assertTrue(all.contains("\"minecraft:nether_wastes\"") && all.contains("\"entity\":\"minecraft:witch\",\"spawners\":[{\"weight\":3,\"minCount\":1,\"maxCount\":1}]"), all);
         assertEquals(3, all.lines().count(), all);
     }
@@ -100,6 +107,9 @@ class SpawnRegistry1710Test {
         assertEquals(3, BiomeGenBase.hell.getSpawnableList(MONSTER).size());
         assertTrue(BiomeGenBase.icePlains.getSpawnableList(EnumCreatureType.creature).isEmpty());
         assertEquals(5, BiomeGenBase.jungle.getSpawnableList(EnumCreatureType.creature).size());
+        assertEquals(5, BiomeGenBase.jungleEdge.getSpawnableList(EnumCreatureType.creature).size());
+        assertEquals("2/1/1", entries(BiomeGenBase.jungle, EntityOcelot.class));
+        assertEquals("", entries(BiomeGenBase.jungleEdge, EntityOcelot.class));
         assertEquals(1, BiomeGenBase.mushroomIsland.getSpawnableList(EnumCreatureType.creature).size());
     }
 

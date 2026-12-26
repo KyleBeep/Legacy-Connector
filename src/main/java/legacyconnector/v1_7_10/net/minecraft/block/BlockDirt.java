@@ -28,10 +28,11 @@ public class BlockDirt extends Block {
         list.add(new ItemStack(this, 1, 2));
     }
 
-    /** {@code func_149643_k}: the pick-block damage (coarse dirt picks as itself). */
+    /** {@code func_149643_k}: the pick-block damage (coarse dirt picks as plain dirt). */
     @Override
     public int getDamageValue(legacyconnector.v1_7_10.net.minecraft.world.World world, int x, int y, int z) {
-        return world.getBlockMetadata(x, y, z);
+        int meta = world.getBlockMetadata(x, y, z);
+        return meta == 1 ? 0 : meta;
     }
 
     // ------------------------------------------------------------------ what a mod's dirt inherits

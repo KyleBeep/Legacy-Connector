@@ -123,7 +123,9 @@ public class BlockJukebox extends BlockContainer {
         if (level != null && level.getBlockEntity(VanillaOps.pos(x, y, z)) instanceof net.minecraft.world.level.block.entity.JukeboxBlockEntity jukebox) {
             return jukebox.getComparatorOutput();
         }
-        return 0;
+        ItemStack disc = mcc$vanilla == null && world.getTileEntity(x, y, z) instanceof TileEntityJukebox own ? own.func_145856_a() : null;
+        return disc == null ? 0 : legacyconnector.v1_7_10.net.minecraft.item.Item.getIdFromItem(disc.getItem()) + 1
+                - legacyconnector.v1_7_10.net.minecraft.item.Item.getIdFromItem(legacyconnector.v1_7_10.net.minecraft.init.Items.record_13);
     }
 
     // ------------------------------------------------------------------ what a mod's jukebox inherits

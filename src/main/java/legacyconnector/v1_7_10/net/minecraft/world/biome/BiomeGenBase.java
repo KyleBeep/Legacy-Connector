@@ -108,7 +108,7 @@ public class BiomeGenBase {
             b.spawnableCreatureList.add(new SpawnListEntry(legacyconnector.v1_7_10.net.minecraft.entity.passive.EntityMooshroom.class, 8, 4, 8));
         }
         for (BiomeGenBase b : new BiomeGenBase[] {jungle, jungleHills, jungleEdge}) {
-            b.spawnableMonsterList.add(new SpawnListEntry(legacyconnector.v1_7_10.net.minecraft.entity.passive.EntityOcelot.class, 2, 1, 1));
+            if (b != jungleEdge) b.spawnableMonsterList.add(new SpawnListEntry(legacyconnector.v1_7_10.net.minecraft.entity.passive.EntityOcelot.class, 2, 1, 1));
             b.spawnableCreatureList.add(new SpawnListEntry(legacyconnector.v1_7_10.net.minecraft.entity.passive.EntityChicken.class, 10, 4, 4));
         }
         swampland.spawnableMonsterList.add(new SpawnListEntry(legacyconnector.v1_7_10.net.minecraft.entity.monster.EntitySlime.class, 1, 1, 1));

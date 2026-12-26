@@ -1,6 +1,7 @@
 package org.kylebeep.legacyconnector.v1_7_10.bridge;
 
 import java.util.List;
+import java.util.Set;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import legacyconnector.v1_7_10.net.minecraft.entity.EnumCreatureType;
@@ -57,10 +58,11 @@ public final class ProviderSpawns1710 {
                     for (var old : List.copyOf(e.getSpawnerDataList())) e.removeSpawnerData(old);
                 }
                 if (list == null) continue;
+                Set<EntityType<?>> before = listed(e);
                 for (Object o : list) {
                     if (!(o instanceof BiomeGenBase.SpawnListEntry entry) || entry.itemWeight <= 0) continue;
                     EntityType<?> modern = SpawnClasses.modernType(entry.entityClass);
-                    if (modern == null || modern.getCategory() == MobCategory.MISC || listed(e, modern)) continue;
+                    if (modern == null || modern.getCategory() == MobCategory.MISC || before.contains(modern)) continue;
                     e.addSpawnerData(data(modern, entry.itemWeight, entry.minGroupCount, entry.maxGroupCount));
                 }
                 registeredSpawns(e, level, list, type, pos.getX(), pos.getZ());
@@ -84,17 +86,19 @@ public final class ProviderSpawns1710 {
         } catch (RuntimeException | LinkageError failure) {
             return;
         }
+        Set<EntityType<?>> before = listed(e); // a mob added twice has two entries
         for (var s : legacyconnector.v1_7_10.cpw.mods.fml.common.registry.EntityRegistry.mcc$spawns()) {
             if (s.type() != type || s.weight() <= 0 || s.biomes().stream().noneMatch(b -> b == biome)) continue;
             EntityType<?> modern = SpawnClasses.modernType(s.entityClass());
             // a type has one modern category (as the biome modifiers place it): a mob the mod added as creature and monster joins its own list only
-            if (modern == null || modern.getCategory() != e.getMobCategory() || listed(e, modern)) continue;
+            if (modern == null || modern.getCategory() != e.getMobCategory() || before.contains(modern)) continue;
             e.addSpawnerData(data(modern, s.weight(), s.min(), s.max()));
         }
     }
 
-    private static boolean listed(LevelEvent.PotentialSpawns e, EntityType<?> type) {
-        for (var data : e.getSpawnerDataList()) if (data.type == type) return true;
-        return false;
+    private static Set<EntityType<?>> listed(LevelEvent.PotentialSpawns e) {
+        Set<EntityType<?>> types = new java.util.HashSet<>();
+        for (var data : e.getSpawnerDataList()) types.add(data.type);
+        return types;
     }
 }

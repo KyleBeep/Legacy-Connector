@@ -1,6 +1,6 @@
 package legacyconnector.v1_7_10.net.minecraft.world.biome;
 
-/** The jungle (and its edge): warm and wet, mods extend it for their own rainforests. */
+/** The jungle (and its edge, where no ocelots spawn): warm and wet, mods extend it for their own rainforests. */
 public class BiomeGenJungle extends BiomeGenBase {
     private final boolean field_150614_aC;
 
@@ -11,7 +11,7 @@ public class BiomeGenJungle extends BiomeGenBase {
         this.theBiomeDecorator.flowersPerChunk = 4;
         if (!edge) this.theBiomeDecorator.treesPerChunk = 50;
         else this.theBiomeDecorator.treesPerChunk = 2;
-        this.spawnableMonsterList.add(new SpawnListEntry(legacyconnector.v1_7_10.net.minecraft.entity.passive.EntityOcelot.class, 2, 1, 1));
+        if (!edge) this.spawnableMonsterList.add(new SpawnListEntry(legacyconnector.v1_7_10.net.minecraft.entity.passive.EntityOcelot.class, 2, 1, 1));
         this.spawnableCreatureList.add(new SpawnListEntry(legacyconnector.v1_7_10.net.minecraft.entity.passive.EntityChicken.class, 10, 4, 4));
     }
 

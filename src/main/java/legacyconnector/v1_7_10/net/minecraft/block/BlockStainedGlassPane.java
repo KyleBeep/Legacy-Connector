@@ -49,15 +49,17 @@ public class BlockStainedGlassPane extends legacyconnector.v1_7_10.net.minecraft
         return meta;
     }
 
-    /** The face of a colour in dye order. */
-    public legacyconnector.v1_7_10.net.minecraft.util.IIcon func_149735_b(int side, int colour) {
+    /** The face of a colour in dye order (black first): what the block's item draws. */
+    @Override
+    public legacyconnector.v1_7_10.net.minecraft.util.IIcon getItemIcon(int side, int colour) {
+        if (mcc$vanilla != null || blockIndexInTexture >= 0) return super.getIcon(side, ~colour & 15);
         legacyconnector.v1_7_10.net.minecraft.util.IIcon icon = field_150106_a[colour % field_150106_a.length];
         return icon != null ? icon : super.getIcon(side, ~colour & 15);
     }
 
     @Override
     public legacyconnector.v1_7_10.net.minecraft.util.IIcon getIcon(int side, int meta) {
-        return mcc$vanilla != null || blockIndexInTexture >= 0 ? super.getIcon(side, meta) : func_149735_b(side, ~meta & 15);
+        return mcc$vanilla != null || blockIndexInTexture >= 0 ? super.getIcon(side, meta) : getItemIcon(side, ~meta & 15);
     }
 
     @Override
