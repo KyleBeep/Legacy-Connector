@@ -144,6 +144,26 @@ public final class LegacyDimensionEffects extends DimensionSpecialEffects {
         }
     }
 
+    /**
+     * How bright the light map takes the sky to be, from a provider that overrides {@code getSunBrightness} (The Betweenlands: nothing while its Rift is
+     * closed). The old versions' {@code EntityRenderer.updateLightmap} asked the world for it, and Forge's world its provider.
+     */
+    public static float sunBrightness(ClientLevel level, float current, float partialTick) {
+        if (IN_HOOK.get() || level != Minecraft.getInstance().level) return current;
+        WorldProvider p = provider();
+        if (p == null || FAILED.contains(p.getClass().getName() + ":sunBrightness") || !overridesCached(p, "getSunBrightness", float.class)) return current;
+        IN_HOOK.set(Boolean.TRUE);
+        try {
+            float sun = p.getSunBrightness(partialTick);
+            return Float.isFinite(sun) ? sun : current;
+        } catch (RuntimeException | LinkageError e) {
+            fail(p, "sunBrightness", e);
+            return current;
+        } finally {
+            IN_HOOK.set(Boolean.FALSE);
+        }
+    }
+
     /** The star brightness a provider overrides {@code getStarBrightness} with (a planet with always-visible stars), from the mixin. */
     public static float starBrightness(ClientLevel level, float current, float partialTick) {
         if (IN_HOOK.get() || level != Minecraft.getInstance().level) return current;
