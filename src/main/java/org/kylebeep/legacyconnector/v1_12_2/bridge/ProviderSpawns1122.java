@@ -47,6 +47,11 @@ public final class ProviderSpawns1122 {
         var bus = net.neoforged.neoforge.common.NeoForge.EVENT_BUS;
         bus.addListener(EventPriority.HIGH, ProviderSpawns1122::ofTheGenerator);
         bus.addListener(EventPriority.LOW, ProviderSpawns1122::ofTheListeners); // after the late edits of the biomes' lists
+        // each question starts anew, before either of the two answers it
+        bus.addListener(EventPriority.HIGHEST, (LevelEvent.PotentialSpawns e) -> SpawnEntryData1122.forget());
+        bus.addListener((net.neoforged.neoforge.event.entity.living.FinalizeSpawnEvent e) -> {
+            if (e.getSpawnType() == net.minecraft.world.entity.MobSpawnType.NATURAL && !e.getLevel().isClientSide()) SpawnEntryData1122.apply(e.getEntity());
+        });
     }
 
     static EntityType<?> modern(Class<?> cls) {
@@ -84,6 +89,7 @@ public final class ProviderSpawns1122 {
             List<Biome.SpawnListEntry> list = generator.getPossibleCreatures(type, pos);
             if (biome == null || list != biome.getSpawnableList(type)) own = true;
             if (list == null) continue;
+            SpawnEntryData1122.offered(list);
             for (Biome.SpawnListEntry entry : List.copyOf(list)) {
                 if (entry == null || entry.entityClass == null || entry.itemWeight <= 0) continue;
                 EntityType<?> modern = modern(entry.entityClass);
@@ -120,6 +126,7 @@ public final class ProviderSpawns1122 {
             e.setCanceled(true);
             return;
         }
+        SpawnEntryData1122.offered(event.getList());
         Set<MobSpawnSettings.SpawnerData> kept = Collections.newSetFromMap(new IdentityHashMap<>());
         List<MobSpawnSettings.SpawnerData> added = new ArrayList<>();
         for (Biome.SpawnListEntry entry : event.getList()) {
