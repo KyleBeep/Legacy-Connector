@@ -277,6 +277,7 @@ public final class ForgeApi1201 {
     }
 
     public static <T extends net.neoforged.bus.api.Event> void addListenerSafe(net.neoforged.bus.api.IEventBus bus, java.util.function.Consumer<T> listener) {
+        if (bus == net.neoforged.neoforge.common.NeoForge.EVENT_BUS) bus = org.kylebeep.legacyconnector.v1_13_2.migrate.MainBus1132.busOf(bus, listenerEventType(listener));
         try {
             addGuarded(bus, net.neoforged.bus.api.EventPriority.NORMAL, false, listener);
         } catch (IllegalArgumentException e) {

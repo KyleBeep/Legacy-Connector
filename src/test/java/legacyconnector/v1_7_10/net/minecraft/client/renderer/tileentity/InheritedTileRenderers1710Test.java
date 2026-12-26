@@ -76,16 +76,11 @@ class InheritedTileRenderers1710Test {
         u.putObjectVolatile(u.staticFieldBase(field), u.staticFieldOffset(field), d);
     }
 
-    /** A new renderer of the same class, built as on a client: a model gets its drawable boxes there only, and an earlier test may have built the dispatcher's. */
+    /** A new renderer of the same class, its boxes drawable: they get their cubes on a client only, and this test runs as a server. */
     private static TileEntitySpecialRenderer client(TileEntitySpecialRenderer asked) throws Exception {
-        side(net.neoforged.api.distmarker.Dist.CLIENT);
-        try {
-            TileEntitySpecialRenderer made = asked.getClass().getDeclaredConstructor().newInstance();
-            made.func_147497_a(TileEntityRendererDispatcher.instance);
-            return made;
-        } finally {
-            side(net.neoforged.api.distmarker.Dist.DEDICATED_SERVER);
-        }
+        TileEntitySpecialRenderer made = asked.getClass().getDeclaredConstructor().newInstance();
+        made.func_147497_a(TileEntityRendererDispatcher.instance);
+        return made instanceof RenderEndPortal ? made : org.kylebeep.legacyconnector.testsupport.ModelCubes.fill(made);
     }
 
     /** What the dispatcher draws for the tile entity at the origin: minX, minY, minZ, maxX, maxY, maxZ; null for nothing. */

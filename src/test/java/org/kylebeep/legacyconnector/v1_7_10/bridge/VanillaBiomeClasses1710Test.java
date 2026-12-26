@@ -167,4 +167,35 @@ class VanillaBiomeClasses1710Test {
         assertNull(blocks[90]);
         return blocks[89];
     }
+
+    /** What the biome's own class does must not change what the constant was: name, climate, height. */
+    @Test
+    void theConstantsKeepTheirClimate() {
+        assertEquals("Plains", BiomeGenBase.plains.biomeName);
+        assertEquals(0.25F, BiomeGenBase.taiga.temperature);
+        assertEquals(-0.5F, BiomeGenBase.coldTaiga.temperature);
+        assertEquals(0.6F, BiomeGenBase.birchForest.temperature);
+        assertEquals(1.0F, BiomeGenBase.savannaPlateau.temperature);
+        assertEquals(-0.2F, BiomeGenBase.swampland.rootHeight);
+        assertEquals(0.1F, BiomeGenBase.jungle.rootHeight);
+        assertTrue(BiomeGenBase.mcc$climateChanges().isEmpty(), "the game's own values are no edits of a mod");
+        assertSame(Blocks.sand, BiomeGenBase.desert.topBlock);
+        assertSame(Blocks.grass, BiomeGenBase.plains.topBlock);
+        for (int i = 0; i < 40; i++) assertFalse(BiomeGenBase.getBiome(i).mcc$isModBiome());
+    }
+
+    /** 1.6.4 and older had no second argument. */
+    @Test
+    void theOlderConstructors() {
+        BiomeGenBase[] before = BiomeGenBase.getBiomeGenArray().clone();
+        try {
+            assertNotNull(new legacyconnector.v1_7_10.net.minecraft.world.biome.BiomeGenHills(200));
+            assertNotNull(new legacyconnector.v1_7_10.net.minecraft.world.biome.BiomeGenSnow(201));
+            assertNotNull(new legacyconnector.v1_7_10.net.minecraft.world.biome.BiomeGenForest(202));
+            assertNotNull(new legacyconnector.v1_7_10.net.minecraft.world.biome.BiomeGenTaiga(203));
+            assertNotNull(new legacyconnector.v1_7_10.net.minecraft.world.biome.BiomeGenJungle(204));
+        } finally {
+            System.arraycopy(before, 0, BiomeGenBase.getBiomeGenArray(), 0, before.length);
+        }
+    }
 }

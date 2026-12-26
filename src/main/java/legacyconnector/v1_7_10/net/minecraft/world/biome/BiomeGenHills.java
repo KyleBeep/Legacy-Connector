@@ -21,6 +21,11 @@ public class BiomeGenHills extends BiomeGenBase {
     private final int field_150637_aG = 2;
     private int field_150638_aH = field_150635_aE;
 
+    /** 1.6.4 and older. */
+    public BiomeGenHills(int id) {
+        this(id, false);
+    }
+
     public BiomeGenHills(int id, boolean wooded) {
         super(id);
         if (wooded) {

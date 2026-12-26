@@ -233,6 +233,7 @@ public final class LegacyConnector {
         org.kylebeep.legacyconnector.core.EntityCensus.register();
         org.kylebeep.legacyconnector.v1_7_10.bridge.BreakingTool.register(); // LegacyItems.breakingTool for every block break
         org.kylebeep.legacyconnector.core.ExitWatchdog.install();
+        org.kylebeep.legacyconnector.core.worldgen.GenerationStallLog.register();
         org.kylebeep.legacyconnector.core.problems.LegacyProblems.register(modBus);
         org.kylebeep.legacyconnector.core.LegacyCrashInfo.register();
         org.kylebeep.legacyconnector.core.scripts.LegacyScripts.register(); // legacy pack scripts as data pack recipes and tags
@@ -521,6 +522,13 @@ public final class LegacyConnector {
         game.addListener((net.neoforged.neoforge.event.server.ServerAboutToStartEvent e) -> org.kylebeep.legacyconnector.core.original.OriginalIds
                 .onServerStarting(org.kylebeep.legacyconnector.core.WorldQuestion.takeBackup()));
         game.addListener((net.neoforged.neoforge.event.server.ServerStoppedEvent e) -> org.kylebeep.legacyconnector.core.original.OriginalIds.onServerStopped());
+        game.addListener((net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent e) -> {
+            if (e.getEntity() instanceof net.minecraft.server.level.ServerPlayer p) {
+                boolean curios = net.neoforged.fml.ModList.get().isLoaded("curios");
+                org.kylebeep.legacyconnector.core.original.OriginalSlots.onLogin(p,
+                        (slot, stack) -> curios && org.kylebeep.legacyconnector.compat.curios.CuriosBaubles.wear(p, slot, stack));
+            }
+        });
         game.addListener((net.neoforged.neoforge.event.server.ServerStoppedEvent e) -> org.kylebeep.legacyconnector.core.numbers.SavedNumbers.onServerStopped());
         game.addListener((net.neoforged.neoforge.event.tick.ServerTickEvent.Post e) -> {
             var server = e.getServer();

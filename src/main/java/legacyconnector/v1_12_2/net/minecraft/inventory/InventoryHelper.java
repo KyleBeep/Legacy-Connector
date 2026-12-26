@@ -30,7 +30,7 @@ public class InventoryHelper {
     /** Splits the stack into random handfuls (10-30) thrown from a random point of the block; the stack ends up empty. */
     public static void spawnItemStack(World world, double x, double y, double z, ItemStack stack) {
         if (world == null || stack == null) return;
-        var level = world.mcc$levelObject(); // only to construct the entity: a generator may replace a filled chest
+        var level = world.mcc$levelObject(); // to construct the entities: drops happen during generation too
         if (!(level instanceof net.minecraft.server.level.ServerLevel)) return;
         float f = RANDOM.nextFloat() * 0.8F + 0.1F;
         float f1 = RANDOM.nextFloat() * 0.8F + 0.1F;

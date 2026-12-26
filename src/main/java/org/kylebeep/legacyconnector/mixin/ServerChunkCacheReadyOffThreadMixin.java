@@ -6,7 +6,8 @@ import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
 import org.kylebeep.legacyconnector.core.LegacyModLocks;
-import org.kylebeep.legacyconnector.core.worldgen.GenerationWaits;
+import org.kylebeep.legacyconnector.core.ServerWork;
+import org.kylebeep.legacyconnector.core.worldgen.GenerationChunkWait;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -18,8 +19,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  * A block, height or shape read of a server level from another thread asks the server thread for the chunk and waits for the answer, even when the chunk is
  * loaded. Legacy mods read their world from threads of their own (nothing waited in 1.7.10 or 1.12.2) and wait for those threads on the server thread:
  * Mystcraft's save waits until its chunk profiler thread has emptied its queue, so both waited for each other for good (#308). A chunk that is fully loaded
- * is handed out at once, the same chunk the server thread would answer with. A generator that asks for a chunk which is not finished waits for a limited time
- * only ({@link GenerationWaits}): its own chunk is never finished before it returns. Any other request goes on as before.
+ * is handed out at once, the same chunk the server thread would answer with; any other request goes on as before, only that a legacy generator does not
+ * wait for ever ({@link GenerationChunkWait}).
  */
 @Mixin(ServerChunkCache.class)
 public abstract class ServerChunkCacheReadyOffThreadMixin {
@@ -31,10 +32,11 @@ public abstract class ServerChunkCacheReadyOffThreadMixin {
             cancellable = true, require = 0)
     private void legacyconnector$readyWithoutWaiting(int x, int z, ChunkStatus status, boolean load, CallbackInfoReturnable<ChunkAccess> cir) {
         if (Thread.currentThread() == this.mainThread || status != ChunkStatus.FULL) return;
-        var holder = ((ServerChunkCache) (Object) this).getVisibleChunkIfPresent(ChunkPos.asLong(x, z));
+        var cache = (ServerChunkCache) (Object) this;
+        var holder = cache.getVisibleChunkIfPresent(ChunkPos.asLong(x, z));
         if (holder != null && holder.getChunkIfPresent(ChunkStatus.FULL) instanceof LevelChunk chunk) cir.setReturnValue(chunk);
-        else if (load && LegacyModLocks.holdsAny()) {
-            cir.setReturnValue(GenerationWaits.chunk(((ServerChunkCache) (Object) this).getChunkFuture(x, z, status, true), x, z));
+        else if (ServerWork.active() || LegacyModLocks.holdsAny()) {
+            cir.setReturnValue(GenerationChunkWait.await(cache.getChunkFuture(x, z, status, load), x, z, load));
         }
     }
 }

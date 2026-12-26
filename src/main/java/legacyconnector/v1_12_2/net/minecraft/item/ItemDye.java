@@ -59,7 +59,7 @@ public class ItemDye extends Item {
     public static boolean applyBonemeal(ItemStack stack, World worldIn, BlockPos target, EntityPlayer player, legacyconnector.v1_12_2.net.minecraft.util.EnumHand hand) {
         if (worldIn != null && worldIn.mcc$liveLevel() == null) return mcc$generated(stack, worldIn, target, player, hand);
         var level = worldIn == null ? null : worldIn.mcc$level();
-        if (level == null || player == null) return applyBonemeal(stack, worldIn, target);
+        if (level == null || player == null || worldIn.mcc$liveLevel() == null) return applyBonemeal(stack, worldIn, target);
         return grow(stack, level, target, player.mcc$player());
     }
 

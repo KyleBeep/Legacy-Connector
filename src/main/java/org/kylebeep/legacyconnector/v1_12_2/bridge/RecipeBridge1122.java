@@ -148,7 +148,7 @@ public final class RecipeBridge1122 {
         var listed = legacyconnector.v1_12_2.net.minecraft.item.crafting.FurnaceRecipes.instance().getSmeltingList();
         Set<SmeltingContent.Entry> smelts = SmeltingContent.set(smeltingEntries(listed));
         Map<Object, net.minecraft.resources.ResourceLocation> ids = new java.util.IdentityHashMap<>();
-        Set<String> used = new java.util.HashSet<>();
+        var used = new org.kylebeep.legacyconnector.core.pack.UniqueNames();
         int emptyResults = 0;
         for (IRecipe r : RECIPES) {
             if (!Registries1122.RECIPES.containsValue(r)) continue; // removed (CraftTweaker, mods)
@@ -194,9 +194,7 @@ public final class RecipeBridge1122 {
                 o.addProperty("cookingtime", 200);
                 byte[] bytes = GSON.toJson(o).getBytes(StandardCharsets.UTF_8);
                 var outId = BuiltInRegistries.ITEM.getKey(Stacks1122.toModern((ItemStack) s[1]).getItem());
-                String base = "smelting_1122/" + outId.getNamespace() + "/" + outId.getPath();
-                String path = base;
-                for (int k = 2; !used.add(path); k++) path = base + "_" + k;
+                String path = used.of("legacyconnector", "smelting_1122/" + outId.getNamespace() + "/" + outId.getPath());
                 out.put("data/legacyconnector/recipe/" + path + ".json", () -> bytes);
                 ids.put(s[0], net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("legacyconnector", path));
             } catch (RuntimeException e) {
@@ -240,7 +238,7 @@ public final class RecipeBridge1122 {
             JsonObject json = null;
             if (!(r instanceof ShapedRecipes) && !(r instanceof ShapelessRecipes) && !r.isDynamic() && LegacyRecipes1122.overridesLogic(r)) {
                 List<Ingredient> listed = new ArrayList<>();
-                for (Ingredient ing : r.getIngredients()) listed.add(ing == null || ing == Ingredient.EMPTY ? Ingredient.EMPTY : Ingredient.fromStacks(ing.getMatchingStacks()));
+                for (Ingredient ing : r.getIngredients()) listed.add(ing == null || ing == Ingredient.EMPTY ? Ingredient.EMPTY : Ingredient.fromStacks(ing.mcc$listedStacks()));
                 if (!listed.isEmpty()) {
                     json = r instanceof legacyconnector.v1_12_2.net.minecraftforge.common.crafting.IShapedRecipe s && listed.size() == s.getRecipeWidth() * s.getRecipeHeight()
                             ? pattern(null, LegacyRecipes1122.shapedType(), s.getRecipeWidth(), s.getRecipeHeight(), listed, r.getRecipeOutput())
@@ -440,7 +438,7 @@ public final class RecipeBridge1122 {
     /** What recipe viewers show for the ingredient: its own stacks, a wildcard as every subtype. */
     private static List<net.minecraft.world.item.ItemStack> shown(Ingredient ing) {
         List<net.minecraft.world.item.ItemStack> out = new ArrayList<>();
-        ItemStack[] stacks = ing.getMatchingStacks();
+        ItemStack[] stacks = ing.mcc$listedStacks();
         if (stacks != null) for (ItemStack stack : stacks) {
             if (stack == null || stack.isEmpty()) continue;
             if (stack.mcc$rawDamage() != OreDictionary.WILDCARD_VALUE) {
@@ -508,7 +506,7 @@ public final class RecipeBridge1122 {
             }
         }
         Set<String> ids = new LinkedHashSet<>();
-        for (ItemStack stack : ing.getMatchingStacks()) {
+        for (ItemStack stack : ing.mcc$listedStacks()) {
             if (stack.isEmpty()) continue;
             if (stack.mcc$rawDamage() == OreDictionary.WILDCARD_VALUE) {
                 var base = ItemBridge1122.modern(stack.getItem(), 0);
@@ -545,7 +543,7 @@ public final class RecipeBridge1122 {
         if (ing.getClass() != Ingredient.class) return null;
         List<net.minecraft.world.item.ItemStack> stacks = new ArrayList<>();
         boolean tagged = false;
-        for (ItemStack stack : ing.getMatchingStacks()) {
+        for (ItemStack stack : ing.mcc$listedStacks()) {
             if (stack.isEmpty()) continue;
             if (stack.mcc$rawDamage() == OreDictionary.WILDCARD_VALUE) return null;
             var modern = named(stack);
