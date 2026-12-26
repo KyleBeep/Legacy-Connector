@@ -185,10 +185,13 @@ public final class WorldGenBridge {
         // FML's generateWorld passed the world's own chunk provider (ChunkProviderServer) as the last argument: generators call
         // chunkExists/loadChunk on it and dereference the chunk (Mystcraft's MystWorldGenerator profiles the neighbours this way)
         IChunkProvider chunkProvider = world.getChunkProvider();
+        // a chunk the old game populated gets the deep layer only
+        boolean old = !modDimension && org.kylebeep.legacyconnector.core.worldgen.RegionChunks.populatedBefore(level);
+        if (old) gens = List.of();
         // the chunk provider's populate came first in 1.7.10, with its terrain events; their provider was the world's own
         // (ChunkProviderServer handed itself down), which handlers ask for the chunk
         // (1.7.10's ChunkProviderFlat.populate posted none, only the biome's decorator did where the world decorates)
-        if (!modDimension && !org.kylebeep.legacyconnector.core.worldgen.FlatWorldGenerators.undecorated(level))
+        if (!modDimension && !old && !org.kylebeep.legacyconnector.core.worldgen.FlatWorldGenerators.undecorated(level))
             org.kylebeep.legacyconnector.core.worldgen.InPlaceStructureGuard.run(level, "populate events",
                 () -> TerrainEvents1710.populate(level, world, chunkX, chunkZ, chunkProvider));
         // 1.7.10 decorated one chunk at a time on the server thread, and generators keep their state in plain fields and
