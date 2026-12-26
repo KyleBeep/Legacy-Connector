@@ -913,7 +913,7 @@ through them when several tables share a list) in a slot under its result.
 Later NEI builds: mods read NEI's version to see what it can do, so the stand-in reports `2.7.8-GTNH` and has what that build added and mods use. An overlay
 handler's `transferRecipe` moves the ingredients of a number of crafts (JEI's transfer button calls it through `overlayRecipe`; `canFillCraftingGrid` false only
 shows the recipe as ghost items). `ItemList` has the item filters (`EverythingItemFilter`, `AnyMultiItemFilter`, ...). Machines and tab items sent as messages
-(`registerCatalystInfo`, `registerHandlerInfo`) are the category's catalysts and icon. GTNHLib's `RenderTooltipEvent` is posted for every item tooltip
+(`registerCatalystInfo`, `registerHandlerInfo`) or put in `GuiRecipeTab.handlerMap` are the category's catalysts and icon. GTNHLib's `RenderTooltipEvent` is posted for every item tooltip
 (`compat/gtnhlib`): moving, colours, font, cancelling and a handler's own drawing work. Not carried over: bookmark pulling (`registerBookmarkContainerHandler`
 is kept, the recipe viewers have no such button), NEI's own recipe page (its tabs, sizes and extra buttons) and `NEIRegisterHandlerInfosEvent`.
 

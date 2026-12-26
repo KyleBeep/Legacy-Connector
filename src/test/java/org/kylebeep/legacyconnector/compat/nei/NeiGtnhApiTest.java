@@ -14,6 +14,9 @@ import legacyconnector.v1_7_10.codechicken.nei.NEIClientUtils;
 import legacyconnector.v1_7_10.codechicken.nei.NEIServerUtils;
 import legacyconnector.v1_7_10.codechicken.nei.PositionedStack;
 import legacyconnector.v1_7_10.codechicken.nei.api.ItemFilter;
+import legacyconnector.v1_7_10.codechicken.nei.recipe.GuiRecipeTab;
+import legacyconnector.v1_7_10.codechicken.nei.recipe.HandlerInfo;
+import legacyconnector.v1_7_10.codechicken.nei.recipe.RecipeCatalysts;
 import legacyconnector.v1_7_10.net.minecraft.init.Items;
 import legacyconnector.v1_7_10.net.minecraft.item.ItemStack;
 import legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound;
@@ -30,6 +33,25 @@ class NeiGtnhApiTest {
     static void boot() {
         GameForTests.boot();
         org.kylebeep.legacyconnector.core.data.TestComponents.bindLegacyMeta();
+    }
+
+    @Test
+    void aTabsItemAndTheMachinesAreKept() {
+        ItemStack coal = new ItemStack(Items.coal), stick = new ItemStack(Items.stick);
+        var info = new HandlerInfo.Builder("some.Handler", "Some Mod", "some").setDisplayStack(coal).setHeight(82).build();
+        assertEquals(82, info.getHeight());
+        assertEquals(166, info.getWidth());
+        GuiRecipeTab.handlerMap.put("some.Handler", info);
+        assertSame(info, GuiRecipeTab.getHandlerInfo("some.Handler", null));
+        assertSame(coal, NeiMessages.icon(List.of("other", "some.Handler")));
+        assertNull(NeiMessages.icon(List.of("other")));
+
+        RecipeCatalysts.putRecipeCatalysts("some.Handler", List.of(coal, stick));
+        RecipeCatalysts.loadCatalystInfo();
+        assertTrue(RecipeCatalysts.containsCatalyst("some.Handler", stick));
+        RecipeCatalysts.removeRecipeCatalyst("some.Handler", stick);
+        assertFalse(RecipeCatalysts.containsCatalyst("some.Handler", stick));
+        assertTrue(RecipeCatalysts.containsCatalyst("some.Handler", coal));
     }
 
     @Test

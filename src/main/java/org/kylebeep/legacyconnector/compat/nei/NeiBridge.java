@@ -451,6 +451,17 @@ public final class NeiBridge {
         if (list != null) list.removeIf(s -> s.getItem() == stack.getItem() && s.getItemDamage() == stack.getItemDamage());
     }
 
+    public static synchronized void putCatalysts(String handlerId, List<ItemStack> stacks) {
+        if (handlerId != null && stacks != null) CATALYSTS.put(handlerId, new ArrayList<>(stacks));
+    }
+
+    public static synchronized boolean isCatalyst(String handlerId, ItemStack stack) {
+        if (stack != null) {
+            for (ItemStack s : CATALYSTS.getOrDefault(handlerId, List.of())) if (s.getItem() == stack.getItem() && s.getItemDamage() == stack.getItemDamage()) return true;
+        }
+        return false;
+    }
+
     /** The id NEI keys a handler's catalysts by: its overlay identifier, else its class name. */
     public static String handlerId(Object handler) {
         if (handler instanceof TemplateRecipeHandler t) {
@@ -518,7 +529,9 @@ public final class NeiBridge {
                     legacyconnector.v1_7_10.codechicken.nei.NEIModContainer.plugins.add(plugin);
                     n++;
                 } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
-                    LOG.warn("NEI plugin {} failed: {}", name, e.toString());
+                    Throwable cause = e;
+                    while (cause.getCause() != null && cause.getCause() != cause) cause = cause.getCause();
+                    LOG.warn("NEI plugin {} failed: {}{}", name, e, cause == e ? "" : ", caused by " + cause);
                 }
             }
         }

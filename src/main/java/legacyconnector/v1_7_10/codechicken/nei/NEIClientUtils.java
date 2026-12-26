@@ -12,10 +12,10 @@ public class NEIClientUtils {
         return NEIServerUtils.areStacksSameTypeCrafting(a, b);
     }
 
-    /** The stack in the local player's hand (null for an empty hand). */
+    /** The stack on the mouse (NEI read {@code inventory.getItemStack()}), not the one in the hand. */
     public static ItemStack getHeldItem() {
         var player = legacyconnector.v1_7_10.net.minecraft.client.Minecraft.mcc$get$thePlayer(legacyconnector.v1_7_10.net.minecraft.client.Minecraft.getMinecraft());
-        return player == null ? null : player.getHeldItem();
+        return player == null ? null : player.inventory.getItemStack();
     }
 
     /** The open container GUI of a legacy mod, null for any other screen. */

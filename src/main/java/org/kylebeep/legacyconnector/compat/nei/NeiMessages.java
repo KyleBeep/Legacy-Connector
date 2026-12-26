@@ -58,6 +58,8 @@ public final class NeiMessages {
         for (String name : handlerNames) {
             ItemStack stack = ICONS.get(name);
             if (stack != null) return stack;
+            var info = legacyconnector.v1_7_10.codechicken.nei.recipe.GuiRecipeTab.handlerMap.get(name);
+            if (info != null && info.getItemStack() != null) return info.getItemStack();
         }
         return null;
     }
