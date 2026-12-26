@@ -10,7 +10,8 @@ import java.util.Set;
 /**
  * Whether the game has enough memory. With too little of it Java stops the whole game for a second or more to clear the heap (a full collection)
  * and soon has to again: the server falls behind and the picture stands still although no tick and no frame costs much. The reports say so
- * ({@link ServerLagLog}, {@code logs/legacyconnector-degraded.txt}), because nothing in their list of busy methods would.
+ * ({@link ServerLagLog}, {@code logs/legacyconnector-degraded.txt}), because nothing in their list of busy methods would. Collectors that work beside the
+ * game (ZGC, Shenandoah) do no full collections: there it is a heap that stays nearly full after them, when they run without end and threads wait for memory.
  */
 public final class HeapWatch {
     /** Collectors that stop the game and clear the whole heap. The others run beside it or take milliseconds. */
@@ -21,6 +22,9 @@ public final class HeapWatch {
     private static final long WINDOW_MS = 120_000;
     /** One long collection while a world loads is no lack of memory. */
     private static final int MIN_FULL = 3;
+    /** Percent of the heap left in use by a collection from which the game has no room to work in, when it stays so for {@link #STAYS_MS}. */
+    static final int NO_ROOM = 90;
+    private static final long STAYS_MS = 60_000;
     /** The log has the line again after this long. */
     private static final long AGAIN_MS = 15 * 60_000;
 
@@ -33,6 +37,8 @@ public final class HeapWatch {
     private Reading told;
     private long worstPercent;
     private long warnedAt = Long.MIN_VALUE;
+    /** Since when the heap is nearly full after collections; -1 when it is not. */
+    private long fullSince = -1;
 
     HeapWatch() {}
 
@@ -94,9 +100,20 @@ public final class HeapWatch {
         while (window.size() > 2 && now.atMs - second().atMs >= WINDOW_MS) window.removeFirst();
         long percent = recentPercent(now);
         worstPercent = Math.max(worstPercent, percent);
-        if (percent <= TOO_MUCH || warnedAt != Long.MIN_VALUE && now.atMs - warnedAt < AGAIN_MS) return null;
+        if (heldPercent(now) < NO_ROOM) fullSince = -1;
+        else if (fullSince < 0) fullSince = now.atMs;
+        boolean noRoom = noRoom(now);
+        if (percent <= TOO_MUCH && !noRoom || warnedAt != Long.MIN_VALUE && now.atMs - warnedAt < AGAIN_MS) return null;
         warnedAt = now.atMs;
-        return tooLittle(percent, now);
+        return percent > TOO_MUCH ? tooLittle(percent, now) : noRoomLeft(now);
+    }
+
+    private static long heldPercent(Reading now) {
+        return now.liveMb < 0 ? 0 : live(now.liveMb, now.usedMb) * 100 / Math.max(1, now.maxMb);
+    }
+
+    private boolean noRoom(Reading now) {
+        return fullSince >= 0 && now.atMs - fullSince >= STAYS_MS && heldPercent(now) >= NO_ROOM;
     }
 
     private Reading second() {
@@ -130,7 +147,13 @@ public final class HeapWatch {
             told = now;
         } else percent = Math.max(percent, worstPercent);
         if (percent > TOO_MUCH) out.append(' ').append(tooLittle(percent, now));
+        else if (noRoom(now)) out.append(' ').append(noRoomLeft(now));
         return out.toString();
+    }
+
+    private static String noRoomLeft(Reading now) {
+        return "The game has too little memory: " + live(now.liveMb, now.usedMb) + " of its " + now.maxMb
+                + " MB stay in use, so Java clears the heap without end and everything waits for it. Give it more in the launcher (-Xmx), as long as the computer has that much free.";
     }
 
     private static String tooLittle(long percent, Reading now) {
