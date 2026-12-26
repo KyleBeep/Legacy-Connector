@@ -148,7 +148,8 @@ public class BiomeDecorator {
      */
     private boolean mcc$gamesPass(World world, Random rand, BiomeGenBase biome, int cx, int cz) {
         var vanilla = org.kylebeep.legacyconnector.core.worldgen.LegacyBiomeFeature.vanillaPass();
-        if (vanilla == null || vanilla.made || biome == null || biome.mcc$owner != null || biome.theBiomeDecorator != this) return false;
+        if (vanilla == null || vanilla.made || biome == null || biome.mcc$owner != null
+                || (biome instanceof BiomeGenMutated m && biome.theBiomeDecorator != this ? m.baseBiome : biome).theBiomeDecorator != this) return false;
         vanilla.made = true;
         org.kylebeep.legacyconnector.v1_7_10.bridge.TerrainEvents1710.decoration(world, rand, cx, cz, !(this instanceof BiomeEndDecorator));
         return true;
@@ -238,8 +239,9 @@ public class BiomeDecorator {
         // A mod dimension's generator never runs the modern biome's own features (ores, sand and clay discs, flowers, springs...): the
         // legacy decorator makes them as 1.7.10 did. The vanilla dimensions and the overworld presets still get them from the modern biome.
         // The same goes for a biome in a vanilla one's place whose first pass was the game's (mcc$gamesPass): this second one is all its own.
-        var vanilla = org.kylebeep.legacyconnector.core.worldgen.LegacyBiomeFeature.vanillaPass();
-        boolean own = ownsDecoration(world) || vanilla != null && vanilla.made;
+        boolean own = mcc$own(world);
+        // one of the game's biomes where the modern biome runs: that one makes the trees and grass too, mods get the events
+        boolean modern = !own && biome.mcc$owner == null;
         if (own) {
             generateOres();
             sandAndClay(world, rand, cx, cz);
@@ -250,8 +252,9 @@ public class BiomeDecorator {
         }
         // the modern biome makes these; mods generate theirs from the events (Botania's flowers on FLOWERS)
         if (!own) decorations(world, rand, cx, cz, "SAND", "CLAY", "SAND_PASS2");
-        int trees = treesPerChunk;
-        if (rand.nextInt(10) == 0) trees++;
+        if (modern) decorations(world, rand, cx, cz, "TREE");
+        int trees = modern ? 0 : treesPerChunk;
+        if (!modern && rand.nextInt(10) == 0) trees++;
         if (trees > 0 && legacyconnector.v1_7_10.net.minecraftforge.event.terraingen.TerrainGen.decorate(world, rand, cx, cz,
                 legacyconnector.v1_7_10.net.minecraftforge.event.terraingen.DecorateBiomeEvent.Decorate.EventType.TREE)) {
             for (int i = 0; i < trees; i++) {
@@ -269,7 +272,8 @@ public class BiomeDecorator {
             }
         }
         if (!own) decorations(world, rand, cx, cz, "BIG_SHROOM", "FLOWERS");
-        if (grassPerChunk > 0 && legacyconnector.v1_7_10.net.minecraftforge.event.terraingen.TerrainGen.decorate(world, rand, cx, cz,
+        if (modern) decorations(world, rand, cx, cz, "GRASS");
+        if (!modern && grassPerChunk > 0 && legacyconnector.v1_7_10.net.minecraftforge.event.terraingen.TerrainGen.decorate(world, rand, cx, cz,
                 legacyconnector.v1_7_10.net.minecraftforge.event.terraingen.DecorateBiomeEvent.Decorate.EventType.GRASS)) {
             for (int i = 0; i < grassPerChunk; i++) {
                 int x = cx + rand.nextInt(16) + 8;
@@ -284,6 +288,12 @@ public class BiomeDecorator {
         if (own) smallFeatures(world, rand, cx, cz, biome);
         else decorations(world, rand, cx, cz, "DEAD_BUSH", "LILYPAD", "SHROOM", "REED", "PUMPKIN", "CACTUS", "LAKE");
         bus.post(new legacyconnector.v1_7_10.net.minecraftforge.event.terraingen.DecorateBiomeEvent.Post(world, rand, cx, cz));
+    }
+
+    /** Whether the legacy decorators make everything here: a mod's dimension, or a mod's biome in a vanilla one's place after the game's own pass. */
+    static boolean mcc$own(World world) {
+        var vanilla = org.kylebeep.legacyconnector.core.worldgen.LegacyBiomeFeature.vanillaPass();
+        return ownsDecoration(world) || vanilla != null && vanilla.made;
     }
 
     /** Whether the world is a mod dimension (its terrain is the mod's chunk provider; no modern biome features run there). */
