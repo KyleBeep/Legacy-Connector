@@ -31,6 +31,26 @@ class LegacyOrigin1710Test {
         assertEquals(-5, origin.z, 1e-9);
     }
 
+    /** A mod's rain in 1.12.2: it subtracts the player's position itself, so what it draws at a place in the world must come out there, seen from the turned camera. */
+    @Test
+    void aSkyOrWeatherRendererStartsThereToo() {
+        Vec3 camera = FEET.add(0, 1.62, 0), thing = new Vec3(14, 70, -9);
+        var turned = new org.joml.Matrix4f().rotateX(0.4F).rotateY(1.1F);
+        Vector3f got = LegacyDimensionEffects.handlerPose(turned, FEET, camera).last().pose().transformPosition(thing.subtract(FEET).toVector3f());
+        Vector3f want = turned.transformPosition(thing.subtract(camera).toVector3f());
+        assertEquals(want.x, got.x, 1e-4);
+        assertEquals(want.y, got.y, 1e-4);
+        assertEquals(want.z, got.z, 1e-4);
+    }
+
+    @Test
+    void onlyADrawInTheWorldIsToldFromTheOrigin() {
+        Vec3 camera = FEET.add(0, 3, 4), origin = FEET.add(0, 1.62, 0), thing = new Vec3(14, 66, -9);
+        Vec3 shift = RenderEvents1710.worldShift(thing.subtract(camera), thing, origin, camera);
+        assertEquals(0.0, shift.distanceTo(origin.subtract(camera)), 1e-9);
+        assertSame(Vec3.ZERO, RenderEvents1710.worldShift(Vec3.ZERO, thing, origin, camera));
+    }
+
     @Test
     void thePoseMovesWithIt() {
         Vec3 camera = FEET.add(0, 3, 4), origin = RenderEvents1710.clientPlayerOrigin(camera, true, 0.0, FEET, 1.62), thing = new Vec3(14, 66, -9);
