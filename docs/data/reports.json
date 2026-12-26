@@ -399,8 +399,7 @@
    "neoforge": "0.3.18",
    "link": "https://www.curseforge.com/minecraft/mc-mods/fiskheroes",
    "date": "2026-12-11",
-   "open": true,
-   "awaiting_retest": true
+   "open": true
   },
   {
    "issue": 152,
@@ -2966,8 +2965,7 @@
    "neoforge": "21.1.268",
    "link": "https://www.curseforge.com/minecraft/mc-mods/galacticraft-legacy/files/4501439",
    "date": "2026-12-22",
-   "open": true,
-   "awaiting_retest": true
+   "open": true
   },
   {
    "issue": 667,
@@ -3081,8 +3079,7 @@
    "neoforge": "21.1.268",
    "link": "https://www.curseforge.com/minecraft/mc-mods/billund-67503",
    "date": "2026-12-20",
-   "open": true,
-   "awaiting_retest": true
+   "open": true
   },
   {
    "issue": 681,
@@ -3209,8 +3206,7 @@
    "neoforge": "21.1.268",
    "link": "https://www.planetminecraft.com/mod/181710-mrcrayfishs-skateboarding-mod-in-development/\n\nhere is the mod and its required dependency\n[Render-Player-API-Core-1.9.4.zip](https://github.com/user-attachments/files/36659289/Render-Player-API-Core-1.9.4.zip)\n[Skateboarding-Mod-1.9.4.zip](https://github.com/user-attachments/files/36659290/Skateboarding-Mod-1.9.4.zip)",
    "date": "2026-12-25",
-   "open": true,
-   "awaiting_retest": true
+   "open": true
   },
   {
    "issue": 705,
@@ -3693,15 +3689,14 @@
    "mod": "Decoratives",
    "reported_as": "Decoratives Mod 1.5 (1.3.2)",
    "mc": "1.3.2",
-   "status": "partial",
+   "status": "works",
    "basis": "label",
    "details": "blocks don't render correctly, can't put carpet on stairs,the carpet item has no lang and does not render correctly in inventory, recipes do work though 1.3.2 <img width=\"1920\" height=\"1080\" alt=\"2026-12-25_20 23 33\" src=\"https://github.com/user-attachments/assets/52eb4770-f47b-458d-9da8-11878d20d6fc\" /> 1.21.1 legacy connector <img width=\"1920\" height=\"1080\" alt=\"2026-12-25_20 24 31\" src=\"https:…",
    "lc": "",
    "neoforge": "21.1.268",
    "link": "https://www.minecraftforum.net/forums/mapping-and-modding-java-edition/minecraft-mods/1276546-1-3-2-decoratives-mod-true-aesthetics\n\n[Decoratives-Mod-1.3.2.zip](https://github.com/user-attachments/files/36850478/Decoratives-Mod-1.3.2.zip)",
-   "date": "2026-12-25",
-   "open": true,
-   "awaiting_retest": true
+   "date": "2026-12-26",
+   "open": true
   },
   {
    "issue": 764,
@@ -3833,7 +3828,8 @@
    "link": "https://www.curseforge.com/minecraft/mc-mods/ancient-aether/files/all?page=1&pageSize=20&showAlphaFiles=hide",
    "date": "2026-12-26",
    "open": true,
-   "crash": "gameplay"
+   "crash": "gameplay",
+   "awaiting_retest": true
   },
   {
    "issue": 776,
