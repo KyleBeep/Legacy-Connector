@@ -554,6 +554,7 @@ public final class RenderContext {
                             // Draw it on this target before restoring the caller's stencil state.
                             try {
                                 if (s.gl.saved(LegacyGlState.STENCIL) && gui(s) != null) flushBatch(s, "the end of a stencil screen");
+                                else if (!blendConstantZero(s) && RenderSystem.isOnRenderThread()) flushBatch(s, "the end of a blend colour");
                             } finally {
                                 resetMatrixModes(s);
                             }
@@ -782,6 +783,16 @@ public final class RenderContext {
         s.blendG = g;
         s.blendB = b;
         s.blendA = a;
+    }
+
+    private static boolean blendConstantZero(State s) {
+        return s.blendR == 0 && s.blendG == 0 && s.blendB == 0 && s.blendA == 0;
+    }
+
+    /** The red, green, blue and alpha of legacy code's glBlendColor now. */
+    static float[] blendConstant() {
+        State s = st();
+        return new float[] {s.blendR, s.blendG, s.blendB, s.blendA};
     }
 
     /** Whether the world's batch can wait over a change of the depth mask ({@link HeldBatch}); the next quads look their buffer up again then. */
@@ -2330,7 +2341,7 @@ public final class RenderContext {
         boolean blendState = s.blend && (exactDepthState || s.blendSrc != 770 || s.blendDst != 771);
         int logicOp = s.logic ? s.logicOp : -1;
         s.carriesMasks = depthState && logicOp < 0 && HeldBatch.mergeable(base.sortOnUpload(), s.depthWrite, s.blendSrc, s.blendDst,
-                s.blendR == 0 && s.blendG == 0 && s.blendB == 0 && s.blendA == 0);
+                blendConstantZero(s));
         // the depth function alone, where the write masks are not carried (the world): GL_GREATER, GL_EQUAL... were drawn as GL_LEQUAL
         int worldDepthFunc = !depthState && s.depthTest && s.depthFunc != 515 ? s.depthFunc : -1;
         // GL_CULL_FACE on: the types draw both sides
@@ -2643,6 +2654,8 @@ public final class RenderContext {
             s.constantMix.clear();
             s.tintOverlay = -1;
         }
+        // glBlendColor of one frame is not the next one's: a mod that fades its screens with it (MalisisCore) leaves white
+        if (s.frames.isEmpty()) s.blendR = s.blendG = s.blendB = s.blendA = 0;
         s.lineWidth = 0;
         s.lineStipple = false;
         s.stippleFactor = 1;
