@@ -2393,6 +2393,7 @@ public abstract class Entity implements ICommandSender {
     public void writeToNBT(NBTTagCompound tag) {
         org.kylebeep.legacyconnector.core.OldKeys.forget(tag.mcc$modern());
         org.kylebeep.legacyconnector.core.SavedName.forget(tag.mcc$modern());
+        org.kylebeep.legacyconnector.core.entity.SavedKind.forget(tag.mcc$modern());
         if (mcc$entity == null || mcc$hosted()) { // a host's save already includes the legacy data
             if (mcc$entity == null) {
                 mcc$callWrite(tag);
@@ -2409,6 +2410,7 @@ public abstract class Entity implements ICommandSender {
         for (String key : saved.getAllKeys()) tag.mcc$modern().put(key, saved.get(key));
         mcc$callWrite(tag);
         for (String key : saved.getAllKeys()) if (!MCC$OTHER_MEANING.contains(key)) tag.mcc$modern().put(key, saved.get(key));
+        EntityList.mcc$noteKind(this, tag);
         org.kylebeep.legacyconnector.core.SavedName.old(tag.mcc$modern(), mcc$entity.registryAccess());
         mcc$addOldKeys(tag);
     }
