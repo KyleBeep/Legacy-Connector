@@ -1,0 +1,61 @@
+{
+ "version": "1.6.1",
+ "lineRelease": "1.6.4",
+ "projects": 34,
+ "only": 0,
+ "only121": 0,
+ "sample": [
+  {
+   "slug": "enchanting-plus",
+   "kind": "own-build",
+   "file": "EnchantingPlus-1.16.jar",
+   "url": "https://cdn.modrinth.com/data/SXmIbFhs/versions/9HuyQD5n/EnchantingPlus-1.16.jar",
+   "sha1": "513837db3d3978dc0a548485abd5e0bd6a8fe7b3",
+   "sha512": "041a19167a3d0620bec15c6996cffc4b34bf1da5c9cc1b007fd09cfbc55e54f43c157de3e2bc17a1b32563e9b371722bae7b5371f7e324b5ede52d57a117b96a",
+   "size": 87685,
+   "version": "9HuyQD5n",
+   "game": [
+    "1.6.1"
+   ]
+  },
+  {
+   "slug": "purescale",
+   "kind": "own-build",
+   "file": "purescale-normal-1.3.5-forge-mc1.6.1.jar",
+   "url": "https://cdn.modrinth.com/data/OKV8azEt/versions/bd49opvZ/purescale-normal-1.3.5-forge-mc1.6.1.jar",
+   "sha1": "95f06cd58d057dd7461a087ef16e039833691435",
+   "sha512": "be4d06ad2be80f152d0e808dbe259254f2788090872b0d8d7bee22c9889aa73a3e564ab5af90c28e2abcf8078d582034e9b507c67420f046ea0249a069f330ee",
+   "size": 63473,
+   "version": "bd49opvZ",
+   "game": [
+    "1.6.1"
+   ]
+  },
+  {
+   "slug": "anti-chest-esp-donut-smp",
+   "kind": "own-build",
+   "file": "DonutAntiESP-Forge-1.6.1.jar",
+   "url": "https://cdn.modrinth.com/data/HkLGQxsU/versions/LYpfXA9K/DonutAntiESP-Forge-1.6.1.jar",
+   "sha1": "9b4c72f430dcfb17bf63fa0186c425423c81dc0d",
+   "sha512": "8300bb7a90adfcab8017c5eca967040b7cea552de7af6a2d311558da64711e995ccfd981b36a887becbb75513a2b1841a7e28bc0151e8d4ab82722bdfb0d0953",
+   "size": 142789,
+   "version": "LYpfXA9K",
+   "game": [
+    "1.6.1"
+   ]
+  },
+  {
+   "slug": "xcraft_real",
+   "kind": "own-build",
+   "file": "xcraft-2.2.0-forge+1.6.1.jar",
+   "url": "https://cdn.modrinth.com/data/v8gHddm5/versions/EbOuJgPF/xcraft-2.2.0-forge%2B1.6.1.jar",
+   "sha1": "2007dc2c9004b59b06c6b8a4996925222c57b993",
+   "sha512": "ee23d3316d15c0977790ea8a1f39fc7c5eee6c57cae5b828931671e93a256dbd6260ee773122fe4312ce6f94340216bf479cf3d872ac943cd9f86f12a2f6f97d",
+   "size": 32947,
+   "version": "EbOuJgPF",
+   "game": [
+    "1.6.1"
+   ]
+  }
+ ]
+}

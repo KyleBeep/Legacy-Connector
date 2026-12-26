@@ -1,0 +1,74 @@
+{
+ "version": "1.3.1",
+ "lineRelease": "1.3.2",
+ "projects": 28,
+ "only": 2,
+ "only121": 2,
+ "sample": [
+  {
+   "slug": "tnt-flash-fix",
+   "kind": "only",
+   "file": "tnt_flash_fix_mc1.3.1.zip",
+   "url": "https://cdn.modrinth.com/data/1VW0f4vj/versions/KpgdZjgD/tnt_flash_fix_mc1.3.1.zip",
+   "sha1": "ef36d00fc265f129076b3090dc7afe55f3d0b406",
+   "sha512": "4fbd3ca7b429aa8a044b247fd34aa4dc1c8a8680029119206c07167c81856eb7a9c59ab103709fe696fa883b8668bae2ed557e0da0641ca59dc990ac6497ef20",
+   "size": 1153,
+   "version": "KpgdZjgD",
+   "game": [
+    "1.3.1"
+   ]
+  },
+  {
+   "slug": "optimized-profiler",
+   "kind": "only",
+   "file": "profiler_fix_mc1.3.1.zip",
+   "url": "https://cdn.modrinth.com/data/k0QUJczC/versions/n8h4JCn2/profiler_fix_mc1.3.1.zip",
+   "sha1": "941bdab79e74b7c0c776a98b9b475e975cc8c2cb",
+   "sha512": "15818e1f4ed35837810db32fe49b0b8766dc12b9f07751c793fad8d6f3a8e5d58200f71b19fd35a7d988ccf087104b76b02aff981ae556bb1ac14e83be899401",
+   "size": 3224,
+   "version": "n8h4JCn2",
+   "game": [
+    "1.3.1"
+   ]
+  },
+  {
+   "slug": "optimized-object-pool-memory-leak-fix",
+   "kind": "own-build",
+   "file": "object_pool_fix_mc1.3.1.zip",
+   "url": "https://cdn.modrinth.com/data/xDAYRUdX/versions/65IVJa4o/object_pool_fix_mc1.3.1.zip",
+   "sha1": "75534d861122006fa9a1e4afaef54495702ca7ff",
+   "sha512": "63bcc836a93dcd64d0cd19c6d9347465b26dd30f20c6e4d64c1915705e689e426eafa3667c289d3308179e01bedf28da9f542474f4d90069cee9dd7aa08e4745",
+   "size": 2797,
+   "version": "65IVJa4o",
+   "game": [
+    "1.3.1"
+   ]
+  },
+  {
+   "slug": "skeleton-model-fix",
+   "kind": "own-build",
+   "file": "skeleton_model_fix_mc1.3.1.zip",
+   "url": "https://cdn.modrinth.com/data/geQSQl6y/versions/kMp7Ja2d/skeleton_model_fix_mc1.3.1.zip",
+   "sha1": "808b6c15d0838f5adc4504c594868f3a04a5c357",
+   "sha512": "14fe1fc862dc5e25e8dce8473555ef4b9478e8d401fe2d9d9f1d9cce10db8d88a852cf94e5a36b416033caa631202d4829069253858455f36785fc2cec54bec3",
+   "size": 1538,
+   "version": "kMp7Ja2d",
+   "game": [
+    "1.3.1"
+   ]
+  },
+  {
+   "slug": "particle-enhancer",
+   "kind": "own-build",
+   "file": "particle_enhancer_mc1.3.1.zip",
+   "url": "https://cdn.modrinth.com/data/BKkyJMtL/versions/gEEtEYKe/particle_enhancer_mc1.3.1.zip",
+   "sha1": "efcae14db42a56bbd53db83fd487d742d253b7cb",
+   "sha512": "8e9a01fae4e73d873bddb849612a23356795814c6a678b8cb5147e55c5fb0e3c31b82f8e6dfa5d61708c4991b14e7f00c2e364853186d7bc5917764c41e13ab7",
+   "size": 3138,
+   "version": "gEEtEYKe",
+   "game": [
+    "1.3.1"
+   ]
+  }
+ ]
+}
