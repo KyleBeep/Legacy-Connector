@@ -174,15 +174,22 @@ public class Loader {
     private static volatile long mcc$namesStamp = -1L;
 
     /**
+     * The same number while the mod list is the same; below 0 while it can change at any time (the containers appear while the mods are constructed:
+     * until then what is made from the list is made anew on each call, afterwards once per state).
+     */
+    public static long mcc$modListStamp() {
+        LoaderState state = mcc$state;
+        return state.ordinal() <= LoaderState.CONSTRUCTING.ordinal() ? -1L : (long) state.ordinal() << 32 | MCC$CORE_CONTAINERS.size();
+    }
+
+    /**
      * The mod id of the one loaded mod (hosted on this shim, or a coremod's container) whose display name is exactly {@code name}; null when
      * none or several carry it. O(1) once the mods are constructed (mods look up thousands of absent names).
      */
     private static String mcc$idForDisplayName(String name) {
-        // the containers appear while the mods are constructed: until then the index is rebuilt on each call, afterwards once per state
-        LoaderState state = mcc$state;
-        long stamp = ((long) state.ordinal() << 32) | MCC$CORE_CONTAINERS.size();
+        long stamp = mcc$modListStamp();
         Map<String, String> index = mcc$namesIndex;
-        if (stamp != mcc$namesStamp || state.ordinal() <= LoaderState.CONSTRUCTING.ordinal()) {
+        if (stamp != mcc$namesStamp || stamp < 0) {
             Map<String, String> idToName = new LinkedHashMap<>();
             for (LegacyModRecord r : LegacyMods.ordered()) {
                 if (r.platformData instanceof LegacyModContainer1710) idToName.putIfAbsent(r.legacyId, r.name());
