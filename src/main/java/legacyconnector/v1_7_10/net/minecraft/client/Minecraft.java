@@ -552,7 +552,7 @@ public class Minecraft {
      */
     public void launchIntegratedServer(String folder, String worldName, legacyconnector.v1_7_10.net.minecraft.world.WorldSettings settings) {
         var mc = mc();
-        if (getSaveLoader().canLoadWorld(folder)) {
+        if (org.kylebeep.legacyconnector.core.SavedWorlds.holdsWorld(mc.getLevelSource().getBaseDir(), folder)) {
             mc.createWorldOpenFlows().openWorld(folder, () -> mc.setScreen((net.minecraft.client.gui.screens.Screen) (Object) new net.minecraft.client.gui.screens.TitleScreen()));
         } else {
             net.minecraft.client.gui.screens.worldselection.CreateWorldScreen.openFresh(mc, mc.screen);

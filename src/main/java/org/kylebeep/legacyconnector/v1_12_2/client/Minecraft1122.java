@@ -142,7 +142,7 @@ public final class Minecraft1122 {
      */
     public static void launchIntegratedServer(String folder, String name, legacyconnector.v1_12_2.net.minecraft.world.WorldSettings settings) {
         var mc = mc();
-        if (mc.getLevelSource().levelExists(folder)) {
+        if (org.kylebeep.legacyconnector.core.SavedWorlds.holdsWorld(mc.getLevelSource().getBaseDir(), folder)) {
             mc.createWorldOpenFlows().openWorld(folder, () -> mc.setScreen(new net.minecraft.client.gui.screens.TitleScreen()));
         } else if (settings != null) {
             createWorld(folder, name, settings);
