@@ -29,18 +29,18 @@ public final class StructureWalls {
     private static final AtomicBoolean TOLD = new AtomicBoolean();
     private static final Object NOTHING = new Object();
 
-    /** Per generator and block: walls the split layer's normal pass kept, with the lowest and highest one. */
+    /** Per generator and block: walls the split layer kept above or took back from the deep layer, with the lowest and highest one. */
     private static final java.util.Map<String, int[]> SPLIT_WALLS = new java.util.concurrent.ConcurrentHashMap<>();
 
     /**
-     * Notes a block the split normal pass placed after all, having left it out as an ore: the only blocks this rule adds to a world there. Said at the
+     * Notes a block the split layer treats as a wall and not as an ore: placed after all by the normal pass, or taken back by the deep pass. Said at the
      * first one of a generator and block and each time their number doubles, so a log tells which generators' output differs, by how much and where.
      */
     public static void splitWall(String owner, Object block, int y) {
         int[] seen = SPLIT_WALLS.merge(owner + " " + block, new int[] {1, y, y},
                 (a, b) -> new int[] {a[0] + 1, Math.min(a[1], b[1]), Math.max(a[2], b[2])});
         if (Integer.bitCount(seen[0]) == 1) {
-            LOG.info("Split ore layer: {} of legacy world generator {} are walls of a building, not ores: {} placed so far, y {} to {}", block, owner,
+            LOG.info("Split ore layer: {} of legacy world generator {} are walls of a building, not ores: {} so far, y {} to {}", block, owner,
                     seen[0], seen[1], seen[2]);
         }
     }
