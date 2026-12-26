@@ -18,6 +18,8 @@ public class MapGenStructureIO {
         StructureStrongholdPieces.registerStrongholdPieces();
         ComponentScatteredFeaturePieces.registerScatteredFeaturePieces();
         StructureMineshaftPieces.registerStructurePieces();
+        StructureNetherBridgePieces.registerNetherFortressPieces();
+        registerStructure(MapGenNetherBridge.Start.class, "Fortress");
         registerStructure(StructureMineshaftStart.class, "Mineshaft");
         registerStructure(MapGenVillage.Start.class, "Village");
         registerStructure(MapGenStronghold.Start.class, "Stronghold");
