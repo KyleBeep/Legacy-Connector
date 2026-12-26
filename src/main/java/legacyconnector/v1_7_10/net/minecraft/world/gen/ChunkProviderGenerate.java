@@ -121,11 +121,14 @@ public class ChunkProviderGenerate implements IChunkProvider {
         if (worldObj != null) mcc$structures(cx, cz, null);
     }
 
-    /** Witches in the huts this generator built; null leaves the biome's own list. */
+    /** Witches in the huts this generator built, else the biome's list. */
     @Override
     public java.util.List getPossibleCreatures(legacyconnector.v1_7_10.net.minecraft.entity.EnumCreatureType type, int x, int y, int z) {
-        if (type != legacyconnector.v1_7_10.net.minecraft.entity.EnumCreatureType.monster || !scatteredFeatureGenerator.func_143030_a(x, y, z)) return null;
-        return scatteredFeatureGenerator.getScatteredFeatureSpawnList();
+        if (type == legacyconnector.v1_7_10.net.minecraft.entity.EnumCreatureType.monster && scatteredFeatureGenerator.func_143030_a(x, y, z)) {
+            return scatteredFeatureGenerator.getScatteredFeatureSpawnList();
+        }
+        BiomeGenBase biome = worldObj.getBiomeGenForCoords(x, z);
+        return biome == null ? java.util.List.of() : biome.getSpawnableList(type);
     }
 
     /** Whether the strongholds of the dimension are this generator's (elsewhere than in the overworld, whose strongholds the modern game places). */

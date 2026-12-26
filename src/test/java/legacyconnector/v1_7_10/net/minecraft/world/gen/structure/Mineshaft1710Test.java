@@ -10,6 +10,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Random;
 import java.util.Set;
+import legacyconnector.v1_7_10.net.minecraft.block.Block;
 import legacyconnector.v1_7_10.net.minecraft.init.Blocks;
 import legacyconnector.v1_7_10.net.minecraft.world.ChunkPosition;
 import legacyconnector.v1_7_10.net.minecraft.world.biome.BiomeGenBase;
@@ -78,9 +79,20 @@ class Mineshaft1710Test {
         }
     }
 
+    /** A world of air (the yard is stone where nothing was set). */
+    private static Broken1710.Yard empty() {
+        return new Broken1710.Yard() {
+            @Override
+            public Block getBlock(int x, int y, int z) {
+                Block block = super.getBlock(x, y, z);
+                return block == Blocks.stone ? Blocks.air : block;
+            }
+        };
+    }
+
     @Test
     void aCorridorHasItsSupportsAndAFloorOverTheVoid() {
-        Broken1710.Yard yard = new Broken1710.Yard();
+        Broken1710.Yard yard = empty();
         var box = new StructureBoundingBox(0, 30, 0, 2, 32, 9);
         var corridor = new StructureMineshaftPieces.Corridor(1, new Random(4), box, 0);
         assertTrue(corridor.addComponentParts(yard, new Random(4), new StructureBoundingBox(-16, -16, 31, 31)));

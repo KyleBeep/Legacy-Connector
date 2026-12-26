@@ -81,4 +81,30 @@ class OwnGenerators1710Test {
             assertEquals(alongZ ? 9 : 7, box.getZSize());
         }
     }
+
+    /** The original's desert temple stands at 64 whatever the ground is; only the other two look for it. */
+    @Test
+    void theDesertTempleDoesNotLookForTheGround() {
+        var temple = new ComponentScatteredFeaturePieces.DesertPyramid(new Random(9), 160, -32);
+        assertTrue(temple.mcc$settled(null, null));
+        var saved = new NBTTagCompound();
+        temple.writeStructureToNBT(saved);
+        var tag = saved.mcc$modern().copy();
+        tag.putIntArray("BB", new int[] {160, 64, -32, 180, 78, -12});
+        temple.mcc$modern(tag);
+        assertEquals(0, tag.getInt("HPos"));
+    }
+
+    @Test
+    void aBiomeAModTookOutGetsNoStronghold() {
+        var plains = legacyconnector.v1_7_10.net.minecraft.world.biome.BiomeGenBase.plains;
+        assertTrue(MapGenStronghold.mcc$biomes().contains(plains));
+        var out = legacyconnector.v1_7_10.net.minecraftforge.common.BiomeManager.strongHoldBiomesBlackList;
+        out.add(plains);
+        try {
+            assertEquals(false, MapGenStronghold.mcc$biomes().contains(plains));
+        } finally {
+            out.remove(plains);
+        }
+    }
 }

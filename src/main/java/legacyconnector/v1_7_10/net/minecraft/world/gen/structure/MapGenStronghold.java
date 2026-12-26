@@ -25,10 +25,12 @@ public class MapGenStronghold extends MapGenStructure {
         if (options.get("spread") instanceof String s) field_82672_i = MathHelper.parseIntWithDefaultAndMax(s, field_82672_i, 1);
     }
 
-    /** The biomes a stronghold is moved to when one is near: land of every kind, and those mods named. */
-    private static java.util.List<legacyconnector.v1_7_10.net.minecraft.world.biome.BiomeGenBase> mcc$biomes() {
+    /** The biomes a stronghold is moved to when one is near: land of every kind but what mods took out, and those mods named. */
+    static java.util.List<legacyconnector.v1_7_10.net.minecraft.world.biome.BiomeGenBase> mcc$biomes() {
         java.util.List<legacyconnector.v1_7_10.net.minecraft.world.biome.BiomeGenBase> out = new java.util.ArrayList<>();
-        for (var biome : legacyconnector.v1_7_10.net.minecraft.world.biome.BiomeGenBase.getBiomeGenArray()) if (biome != null && biome.rootHeight > 0.0F) out.add(biome);
+        for (var biome : legacyconnector.v1_7_10.net.minecraft.world.biome.BiomeGenBase.getBiomeGenArray()) {
+            if (biome != null && biome.rootHeight > 0.0F && !legacyconnector.v1_7_10.net.minecraftforge.common.BiomeManager.strongHoldBiomesBlackList.contains(biome)) out.add(biome);
+        }
         for (var biome : legacyconnector.v1_7_10.net.minecraftforge.common.BiomeManager.strongHoldBiomes) if (!out.contains(biome)) out.add(biome);
         return out;
     }
