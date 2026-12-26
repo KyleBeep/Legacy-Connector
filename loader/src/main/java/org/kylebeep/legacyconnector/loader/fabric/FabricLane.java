@@ -186,8 +186,11 @@ public final class FabricLane {
                     FabricMetadata meta = FabricMetadata.of(jar);
                     if (meta == null || !meta.isFor(source, !dir.equals(modsDir))) continue;
                     if (!source.enabled()) {
-                        String line = jar.getFileName() + ": a Fabric mod (its mods.toml only asks for Sinytra Connector): set " + source.configKey
-                                + "=true in config/legacyconnector.properties and install Sinytra Connector and Forgified Fabric API for Minecraft 1.21.1";
+                        String native121 = installed.get(key(meta.id()));
+                        String line = jar.getFileName() + ": a Fabric mod for Minecraft " + source.mc + " (its mods.toml only asks for Sinytra Connector)"
+                                + (native121 != null ? "; the mod is installed for Minecraft 1.21.1 (" + native121 + "), so remove this jar"
+                                : ": if the mod has a build for Minecraft 1.21.1, install that instead; otherwise set " + source.configKey
+                                + "=true in config/legacyconnector.properties and install Sinytra Connector and Forgified Fabric API for Minecraft 1.21.1");
                         LOG.warn("Legacy Connector: {}", line);
                         notices.add(line);
                     } else if (!dir.equals(modsDir)) {

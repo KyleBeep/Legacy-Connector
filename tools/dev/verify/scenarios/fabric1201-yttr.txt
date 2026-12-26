@@ -1,13 +1,14 @@
 # Yttr 1.20.1 (its mods.toml only asks Forge players for Sinytra Connector), put in mods/1.20.1/, as the player who reported it had them: no Cardinal Components installed:
-# the layer moves it to mods/fabric-1.20.1/, its creative tab opens and its blocks are placed.
+# beside Continuity's build marked the same way; the layer moves it to mods/fabric-1.20.1/, its creative tab opens and its blocks are placed.
 # Jars: tools/dev/verify/jars/client/fabric1201-yttr.json.
 mods: 1.20.1 yttr-9.20.1152.jar
+mods: 1.20.1 continuity-3.0.0+1.20.1.forge.jar
 mods: . connector-2.0.0-beta.17+1.21.1-full.jar
 mods: . forgified-fabric-api-0.116.15+2.3.6+1.21.1.jar
 prop: legacyconnector.fabric1201=true
 failures: all
 wait 40
-expect ^loaded true$ :: 'loaded '+Java.type('net.neoforged.fml.ModList').get().isLoaded('yttr')
+expect ^loaded true true$ :: 'loaded '+Java.type('net.neoforged.fml.ModList').get().isLoaded('yttr')+' '+Java.type('net.neoforged.fml.ModList').get().isLoaded('continuity')
 cmd /gamerule doMobSpawning false
 cmd /gamemode creative @s
 cmd /clear @s
