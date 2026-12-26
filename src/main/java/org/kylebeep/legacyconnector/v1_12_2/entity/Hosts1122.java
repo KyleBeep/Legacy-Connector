@@ -129,10 +129,10 @@ public final class Hosts1122 {
         registerFallbacks();
         Kind kind = kindOf(cls);
         String path = entry.getRegistryName().getPath();
-        String gameNs = ns, modernPath = Ids.normalizePath(path).replace('/', '_');
-        ns = org.kylebeep.legacyconnector.v1_12_2.bridge.GameNamed1122.owner(ns,
+        String modernPath = Ids.normalizePath(path).replace('/', '_');
+        // (a namespace of its own stays as it is written: the language keys have it so)
+        if ("minecraft".equals(ns)) ns = org.kylebeep.legacyconnector.v1_12_2.bridge.GameNamed1122.owner(ns,
                 legacyconnector.v1_12_2.net.minecraftforge.registries.IForgeRegistryEntry.Impl.mcc$activeModId());
-        if (!"minecraft".equals(gameNs)) ns = gameNs; // the language keys have the mod's id as it wrote it
         ResourceLocation id = ResourceLocation.fromNamespaceAndPath(Ids.modernModId(ns), modernPath);
         if (BuiltInRegistries.ENTITY_TYPE.containsKey(id)) {
             id = ResourceLocation.fromNamespaceAndPath(id.getNamespace(), id.getPath() + "_" + Integer.toHexString(cls.getName().hashCode()));
@@ -162,7 +162,6 @@ public final class Hosts1122 {
         BY_CLASS.put(cls, info);
         BY_TYPE.put(type, info);
         LegacyRegistrar.register(BuiltInRegistries.ENTITY_TYPE, id, type);
-        org.kylebeep.legacyconnector.v1_12_2.bridge.GameNamed1122.alias(BuiltInRegistries.ENTITY_TYPE, gameNs, modernPath, id);
         String regName = entry.getRegistryName().getNamespace() + ":" + entry.getRegistryName().getPath();
         EGG_TARGETS.put(regName, new Object[] {id, type, kind});
         registerSpawnEgg(entry.getEgg() != null ? entry.getEgg() : legacyconnector.v1_12_2.net.minecraft.entity.EntityList.ENTITY_EGGS.get(entry.getRegistryName()),
@@ -194,6 +193,12 @@ public final class Hosts1122 {
         if (info == null) {
             LOG.info("Registry override: entity {} replaces {} under {}; the first had no modern type, so it is registered as a new one",
                     rc == null ? "?" : rc.getName(), oc == null ? "?" : oc.getName(), replacement.getRegistryName());
+            register(replacement);
+            return;
+        }
+        if ("minecraft".equals(replacement.getRegistryName().getNamespace())) {
+            // two mods that name their mobs without their id: the later one has the name, the first keeps its type and goes on working
+            LOG.info("Entity {} is registered by two mods: the name is {} now, {} stays {}", replacement.getRegistryName(), rc == null ? "?" : rc.getName(), oc.getName(), info.id());
             register(replacement);
             return;
         }

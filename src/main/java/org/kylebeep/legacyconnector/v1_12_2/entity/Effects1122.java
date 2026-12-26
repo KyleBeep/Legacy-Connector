@@ -73,7 +73,6 @@ public final class Effects1122 {
                         mod.getAmount(), operation);
             }
             MobEffect registered = LegacyRegistrar.register(BuiltInRegistries.MOB_EFFECT, id, effect);
-            org.kylebeep.legacyconnector.v1_12_2.bridge.GameNamed1122.alias(BuiltInRegistries.MOB_EFFECT, name.getNamespace(), path, id);
             BuiltInRegistries.MOB_EFFECT.getHolder(BuiltInRegistries.MOB_EFFECT.getKey(registered)).ifPresent(h -> EFFECTS.put(potion, h));
         } catch (RuntimeException | LinkageError e) {
             LoggerFactory.getLogger("LegacyConnector/Potions").warn("Potion {} could not become a modern effect: {}", name, e.toString());
