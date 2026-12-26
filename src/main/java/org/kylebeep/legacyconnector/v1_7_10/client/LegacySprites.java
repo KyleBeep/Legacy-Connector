@@ -168,7 +168,8 @@ public final class LegacySprites {
             // "textures/items/"): 1.7.10 returned the registered name without it. Retry with the folder once.
             String once = rawPath.replaceFirst("^textures/(items|blocks)/\\1/", "textures/$1/");
             if (!once.equals(rawPath)) return getResource(new ResourceLocation(location.getResourceDomain(), once));
-            byte[] fallback = modernResource(ns, path);
+            byte[] fallback = ns.equals("minecraft") ? org.kylebeep.legacyconnector.core.client.LegacyHorseSheets.png(path) : null;
+            if (fallback == null) fallback = modernResource(ns, path);
             if (fallback != null) {
                 byte[] bytes = legacyFontPixels(ns, path, fallback);
                 return new IResource() {

@@ -301,6 +301,12 @@ public class SimpleReloadableResourceManager implements IReloadableResourceManag
             if (location.getNamespace().equals("minecraft") && path.endsWith(".png") && (path.startsWith("textures/blocks/") || path.startsWith("textures/items/"))) {
                 path = "textures/" + org.kylebeep.legacyconnector.v1_12_2.VanillaTextures1122.modern(path.substring("textures/".length(), path.length() - 4)) + ".png";
             }
+            // the game's horse skins, as the sheets the horse model of 1.12 is drawn with
+            byte[] horse = location.getNamespace().equals("minecraft") ? org.kylebeep.legacyconnector.core.client.LegacyHorseSheets.png(path) : null;
+            if (horse != null) {
+                out.add(new Resource(location, horse, null, "vanilla"));
+                return;
+            }
             var id = net.minecraft.resources.ResourceLocation.tryBuild(location.getNamespace(), path);
             if (id == null) id = location.mcc$modern();
             for (var r : manager.getResourceStack(id)) {
