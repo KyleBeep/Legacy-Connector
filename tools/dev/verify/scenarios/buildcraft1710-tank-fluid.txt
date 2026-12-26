@@ -1,0 +1,12 @@
+# BuildCraft 7.1 (1.7.10): the fluid of a tank is drawn by the mod's tile entity renderer from the client's copy of the tile, which the tile's own packet fills.
+# In the picture of original-numbers-forge1710 the tank with 9000 mB of lava looked empty.
+# judge: buildcraft1710-tank-fluid: a glass tank with red bars, lava in its lower half.
+mods: 1.7.10 buildcraft-7.1.23
+world: minecraft:flat
+cmd /gamerule doMobSpawning false
+cmd /tp @s 1.5 -60 0.5 0 25
+wait 20
+js server.execute(function(){var W=Java.type('legacyconnector.v1_7_10.net.minecraft.world.World').mcc$wrap(server.overworld());var b=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.BlockBridge').byName('BuildCraft|Factory:tankBlock');W.setBlock(1,-60,3,b,0,3);var F=Java.type('legacyconnector.v1_7_10.net.minecraftforge.fluids.FluidRegistry');var S=Java.type('legacyconnector.v1_7_10.net.minecraftforge.fluids.FluidStack');W.getTileEntity(1,-60,3).tank.setFluid(new S(F.LAVA,9000));W.getTileEntity(1,-60,3).hasUpdate=true;}); 'placed'
+wait 60
+expect ^SERVER 9000 CLIENT 9000$ :: (function(){try{var P=Java.type('net.minecraft.core.BlockPos');var amount=function(l){var f=l.getBlockEntity(new P(1,-60,3)).legacy().tank.getFluid();return f==null?'none':Java.type('legacyconnector.v1_7_10.net.minecraftforge.fluids.FluidStack').class.getField('amount').get(f);};var s='';server.executeBlocking(function(){s=amount(server.overworld());});return 'SERVER '+s+' CLIENT '+amount(mc.level);}catch(e){return 'err '+e;}})()
+shot buildcraft1710-tank-fluid
