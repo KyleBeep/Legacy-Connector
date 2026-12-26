@@ -12,11 +12,7 @@ public class GenLayerHills extends GenLayer {
         this.rivers = rivers;
     }
 
-    @Override
-    public void initWorldGenSeed(long seed) {
-        super.initWorldGenSeed(seed);
-        rivers.initWorldGenSeed(seed);
-    }
+    // No initWorldGenSeed here, as in the original: the zooms over the river noise that only this layer reads keep the seed 0.
 
     private static int hills(int b) {
         if (b == BiomeGenBase.desert.biomeID) return BiomeGenBase.desertHills.biomeID;
@@ -31,7 +27,7 @@ public class GenLayerHills extends GenLayer {
         if (b == BiomeGenBase.ocean.biomeID) return BiomeGenBase.deepOcean.biomeID;
         if (b == BiomeGenBase.extremeHills.biomeID) return BiomeGenBase.extremeHillsPlus.biomeID;
         if (b == BiomeGenBase.savanna.biomeID) return BiomeGenBase.savannaPlateau.biomeID;
-        if (b == BiomeGenBase.mesaPlateau_F.biomeID) return BiomeGenBase.mesa.biomeID;
+        if (compareBiomesById(b, BiomeGenBase.mesaPlateau_F.biomeID)) return BiomeGenBase.mesa.biomeID;
         return b;
     }
 

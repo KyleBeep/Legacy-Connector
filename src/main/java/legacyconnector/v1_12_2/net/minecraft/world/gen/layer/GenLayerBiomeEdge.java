@@ -1,6 +1,7 @@
 package legacyconnector.v1_12_2.net.minecraft.world.gen.layer;
 
 import legacyconnector.v1_12_2.net.minecraft.init.Biomes;
+import legacyconnector.v1_12_2.net.minecraft.world.biome.Biome;
 
 /** Transitions between incompatible neighbours (hills edges, mesa rims, jungle edges, no swamp next to desert). */
 public class GenLayerBiomeEdge extends GenLayerNeighbors {
@@ -12,18 +13,35 @@ public class GenLayerBiomeEdge extends GenLayerNeighbors {
         return biomesEqualOrMesaPlateau(n, c) && biomesEqualOrMesaPlateau(e, c) && biomesEqualOrMesaPlateau(w, c) && biomesEqualOrMesaPlateau(s, c);
     }
 
+    /** A mountain edge appears only where the climates do not go together, not at every border. */
+    private static boolean canBiomesBeNeighbors(int a, int b) {
+        if (biomesEqualOrMesaPlateau(a, b)) return true;
+        Biome ba = Biome.getBiome(a);
+        Biome bb = Biome.getBiome(b);
+        if (ba == null || bb == null) return false;
+        Biome.TempCategory ta = ba.getTempCategory();
+        Biome.TempCategory tb = bb.getTempCategory();
+        return ta == tb || ta == Biome.TempCategory.MEDIUM || tb == Biome.TempCategory.MEDIUM;
+    }
+
+    private static boolean any(int biome, int n, int e, int w, int s) {
+        return n == biome || e == biome || w == biome || s == biome;
+    }
+
     @Override
     int transform(int c, int n, int e, int w, int s, int nw, int ne, int sw, int se) {
-        if (c == id(Biomes.EXTREME_HILLS) && !allSame(c, n, e, w, s)) return id(Biomes.EXTREME_HILLS_EDGE);
-        if ((c == id(Biomes.MESA_ROCK) || c == id(Biomes.MESA_CLEAR_ROCK)) && !allSame(c, n, e, w, s)) return id(Biomes.MESA);
-        if (c == id(Biomes.REDWOOD_TAIGA) && !allSame(c, n, e, w, s)) return id(Biomes.TAIGA);
+        int hills = id(Biomes.EXTREME_HILLS);
+        if (biomesEqualOrMesaPlateau(c, hills)) {
+            return canBiomesBeNeighbors(n, hills) && canBiomesBeNeighbors(e, hills) && canBiomesBeNeighbors(w, hills) && canBiomesBeNeighbors(s, hills) ? c
+                    : id(Biomes.EXTREME_HILLS_EDGE);
+        }
+        if (c == id(Biomes.MESA_ROCK) || c == id(Biomes.MESA_CLEAR_ROCK)) return allSame(c, n, e, w, s) ? c : id(Biomes.MESA);
+        if (c == id(Biomes.REDWOOD_TAIGA)) return allSame(c, n, e, w, s) ? c : id(Biomes.TAIGA);
         int ice = id(Biomes.ICE_PLAINS);
-        if (c == id(Biomes.DESERT) && (n == ice || e == ice || w == ice || s == ice)) return id(Biomes.EXTREME_HILLS_WITH_TREES);
+        if (c == id(Biomes.DESERT)) return any(ice, n, e, w, s) ? id(Biomes.EXTREME_HILLS_WITH_TREES) : c;
         if (c == id(Biomes.SWAMPLAND)) {
-            for (int v : new int[] {n, e, w, s}) {
-                if (v == id(Biomes.DESERT) || v == id(Biomes.COLD_TAIGA) || v == ice) return id(Biomes.PLAINS);
-                if (v == id(Biomes.JUNGLE)) return id(Biomes.JUNGLE_EDGE);
-            }
+            if (any(id(Biomes.DESERT), n, e, w, s) || any(id(Biomes.COLD_TAIGA), n, e, w, s) || any(ice, n, e, w, s)) return id(Biomes.PLAINS);
+            if (any(id(Biomes.JUNGLE), n, e, w, s)) return id(Biomes.JUNGLE_EDGE);
         }
         return c;
     }

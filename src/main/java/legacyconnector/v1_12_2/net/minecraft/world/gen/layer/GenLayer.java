@@ -187,7 +187,7 @@ public abstract class GenLayer {
         if (ba == null || bb == null) return false;
         Biome plateau = legacyconnector.v1_12_2.net.minecraft.init.Biomes.MESA_ROCK;
         Biome plateauClear = legacyconnector.v1_12_2.net.minecraft.init.Biomes.MESA_CLEAR_ROCK;
-        if ((ba == plateau || ba == plateauClear) && (bb == plateau || bb == plateauClear)) return true;
+        if (ba == plateau || ba == plateauClear) return bb == plateau || bb == plateauClear; // a plateau is no other mesa
         return ba == bb || ba.getBiomeClass() == bb.getBiomeClass();
     }
 

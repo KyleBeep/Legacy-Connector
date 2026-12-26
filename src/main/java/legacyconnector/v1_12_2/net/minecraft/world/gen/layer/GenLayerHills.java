@@ -1,6 +1,7 @@
 package legacyconnector.v1_12_2.net.minecraft.world.gen.layer;
 
 import legacyconnector.v1_12_2.net.minecraft.init.Biomes;
+import legacyconnector.v1_12_2.net.minecraft.world.biome.Biome;
 
 /** Hilly variants inside larger biomes (one in three, plus where the river noise allows). */
 public class GenLayerHills extends GenLayer {
@@ -12,11 +13,10 @@ public class GenLayerHills extends GenLayer {
         this.riverLayer = rivers;
     }
 
-    @Override
-    public void initWorldGenSeed(long seed) {
-        super.initWorldGenSeed(seed);
-        riverLayer.initWorldGenSeed(seed);
-    }
+    /** Asked for on every river line: the list of biomes is not walked each time. */
+    private final java.util.Map<Integer, Integer> mutations = new java.util.concurrent.ConcurrentHashMap<>();
+
+    // No initWorldGenSeed here, as in the original: the zooms over the river noise that only this layer reads keep the seed 0.
 
     private static int hills(int b) {
         if (b == id(Biomes.DESERT)) return id(Biomes.DESERT_HILLS);
@@ -31,7 +31,7 @@ public class GenLayerHills extends GenLayer {
         if (b == id(Biomes.OCEAN)) return id(Biomes.DEEP_OCEAN);
         if (b == id(Biomes.EXTREME_HILLS)) return id(Biomes.EXTREME_HILLS_WITH_TREES);
         if (b == id(Biomes.SAVANNA)) return id(Biomes.SAVANNA_PLATEAU);
-        if (b == id(Biomes.MESA_ROCK)) return id(Biomes.MESA);
+        if (biomesEqualOrMesaPlateau(b, id(Biomes.MESA_ROCK))) return id(Biomes.MESA);
         return b;
     }
 
@@ -47,26 +47,41 @@ public class GenLayerHills extends GenLayer {
                 int c = in[j + 1 + (i + 1) * pw];
                 int r = river[j + 1 + (i + 1) * pw];
                 boolean noise = (r - 2) % 29 == 0;
-                if (c == id(Biomes.PLAINS) && nextInt(3) == 0) {
-                    out[j + i * w] = nextInt(3) == 0 ? id(Biomes.FOREST_HILLS) : id(Biomes.FOREST);
-                } else if (nextInt(3) == 0 || noise) {
-                    int hill = hills(c);
-                    if (noise && hill != c) hill = hill + 128 < 256 && legacyconnector.v1_12_2.net.minecraft.world.biome.Biome.getBiome(hill + 128) != null ? hill + 128 : hill;
-                    if (hill != c) {
+                if (c != 0 && r >= 2 && (r - 2) % 29 == 1 && !mutation(c)) {
+                    out[j + i * w] = mutated(c, c);
+                } else if (nextInt(3) != 0 && !noise) {
+                    out[j + i * w] = c;
+                } else {
+                    int hill = c == id(Biomes.PLAINS) ? (nextInt(3) == 0 ? id(Biomes.FOREST_HILLS) : id(Biomes.FOREST))
+                            : c == id(Biomes.DEEP_OCEAN) && nextInt(3) == 0 ? (nextInt(2) == 0 ? id(Biomes.PLAINS) : id(Biomes.FOREST))
+                            : hills(c);
+                    if (noise && hill != c) hill = mutated(hill, c);
+                    if (hill == c) {
+                        out[j + i * w] = c;
+                    } else {
                         int same = 0;
                         if (biomesEqualOrMesaPlateau(in[j + 1 + i * pw], c)) same++;
                         if (biomesEqualOrMesaPlateau(in[j + 2 + (i + 1) * pw], c)) same++;
                         if (biomesEqualOrMesaPlateau(in[j + (i + 1) * pw], c)) same++;
                         if (biomesEqualOrMesaPlateau(in[j + 1 + (i + 2) * pw], c)) same++;
                         out[j + i * w] = same >= 3 ? hill : c;
-                    } else {
-                        out[j + i * w] = c;
                     }
-                } else {
-                    out[j + i * w] = c;
                 }
             }
         }
         return out;
+    }
+
+    private static boolean mutation(int biome) {
+        Biome b = Biome.getBiome(biome);
+        return b != null && b.isMutation();
+    }
+
+    /** The number of the mutated kind of a biome (Sunflower Plains, Ice Spikes, ...), {@code otherwise} without one. */
+    private int mutated(int biome, int otherwise) {
+        return mutations.computeIfAbsent(biome, b -> {
+            Biome kind = Biome.getMutationForBiome(Biome.getBiome(b));
+            return kind == null ? -1 : id(kind);
+        }) instanceof Integer found && found >= 0 ? found : otherwise;
     }
 }

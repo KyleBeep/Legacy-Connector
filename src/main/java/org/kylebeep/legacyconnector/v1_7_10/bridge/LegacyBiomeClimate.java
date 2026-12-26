@@ -157,6 +157,7 @@ public final class LegacyBiomeClimate {
     private static void special(java.util.Map<Integer, Special> out, SpecialBiomes chosen, int place, int vanilla, BiomeManager.BiomeType type, double share) {
         int total = 0;
         for (BiomeManager.BiomeEntry e : BiomeManager.getBiomes(type)) total += Math.max(0, e.itemWeight);
+        if (type == BiomeManager.BiomeType.DESERT) for (BiomeManager.BiomeEntry e : BiomeManager.mcc$gameDesert()) total += e.itemWeight;
         for (int number = 1; number <= 15; number++) {
             int id = chosen.biome(place, vanilla, number);
             if (id == vanilla) continue;
