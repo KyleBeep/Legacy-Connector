@@ -146,6 +146,18 @@ class BeaconBeam1122Test {
         assertEquals(1, beacon.getLevels());
     }
 
+    /** The payment slot of a view of the game's beacon belongs to nobody; a mod's beacon offers its own, as 1.12.2 did. */
+    @Test
+    void onlyAModsOwnBeaconTakesItemsFromPipes() {
+        var handler = legacyconnector.v1_12_2.net.minecraftforge.items.CapabilityItemHandler.ITEM_HANDLER_CAPABILITY;
+        org.junit.jupiter.api.Assumptions.assumeTrue(handler != null);
+        var view = new TileEntityBeacon(new net.minecraft.world.level.block.entity.BeaconBlockEntity(net.minecraft.core.BlockPos.ZERO,
+                net.minecraft.world.level.block.Blocks.BEACON.defaultBlockState()));
+        org.junit.jupiter.api.Assertions.assertFalse(view.hasCapability(handler, null));
+        org.junit.jupiter.api.Assertions.assertNull(view.getCapability(handler, null));
+        assertTrue(new TileEntityBeacon().hasCapability(handler, null));
+    }
+
     @Test
     void itKeepsItsEffectsAndTakesNoOthers() {
         var beacon = beacon();
