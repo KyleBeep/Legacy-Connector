@@ -23,13 +23,13 @@ cmd /setblock 200 -60 4 ancientwarfareautomation:waterwheel_generator
 cmd /setblock 203 -60 4 ancientwarfareautomation:hand_cranked_generator
 cmd /setblock 206 -60 4 ancientwarfareautomation:windmill_blade
 cmd /setblock 209 -60 4 ancientwarfareautomation:windmill_generator
-cmd /setblock 215 -60 4 ancientwarfarestructure:sound_block
-cmd /setblock 200 -60 8 ancientwarfarestructure:advanced_loot_chest
-cmd /setblock 203 -60 8 ancientwarfarestructure:protection_flag
-cmd /setblock 206 -60 8 ancientwarfarestructure:decorative_flag
-cmd /setblock 209 -60 8 ancientwarfarestructure:wooden_coffin
-cmd /setblock 212 -60 8 ancientwarfarestructure:stone_coffin
-cmd /setblock 215 -60 8 ancientwarfarestructure:statue
+cmd /setblock 212 -60 4 ancientwarfarestructure:sound_block
+cmd /setblock 215 -60 4 ancientwarfarestructure:advanced_loot_chest
+cmd /setblock 200 -60 8 ancientwarfarestructure:protection_flag
+cmd /setblock 203 -60 8 ancientwarfarestructure:decorative_flag
+cmd /setblock 206 -60 8 ancientwarfarestructure:wooden_coffin
+cmd /setblock 209 -60 8 ancientwarfarestructure:stone_coffin
+cmd /setblock 212 -60 8 ancientwarfarestructure:statue
 wait 40
 expect ^PLACED 17 :: (function(){var n=0,miss=[];var ids=['ancientwarfareautomation:flywheel_controller','ancientwarfareautomation:flywheel_storage','ancientwarfareautomation:torque_junction','ancientwarfareautomation:torque_shaft','ancientwarfareautomation:torque_distributor','ancientwarfareautomation:stirling_generator','ancientwarfareautomation:waterwheel_generator','ancientwarfareautomation:hand_cranked_generator','ancientwarfareautomation:windmill_blade','ancientwarfareautomation:windmill_generator','ancientwarfarestructure:sound_block','ancientwarfarestructure:advanced_loot_chest','ancientwarfarestructure:protection_flag','ancientwarfarestructure:decorative_flag','ancientwarfarestructure:wooden_coffin','ancientwarfarestructure:stone_coffin','ancientwarfarestructure:statue'];server.executeBlocking(function(){var l=server.overworld(),P=Java.type('net.minecraft.core.BlockPos');for(var i=0;i<ids.length;i++){var s=l.getBlockState(new P(200+(i%6)*3,-60,Math.floor(i/6)*4));if(!s.isAir())n++;else miss.push(ids[i]);}});return 'PLACED '+n+' '+miss;})()
 cmd /tp @s 207 -56 -7 0 30
