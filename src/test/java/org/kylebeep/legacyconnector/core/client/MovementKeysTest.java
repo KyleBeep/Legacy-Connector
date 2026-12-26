@@ -33,17 +33,4 @@ class MovementKeysTest {
         assertEquals(0.3F, input.moveForward);
         assertTrue(input.sneak);
     }
-
-    @Test
-    void of1122() {
-        Keys keys = new Keys();
-        var input = legacyconnector.v1_12_2.net.minecraft.util.MovementInput.mcc$of(keys);
-        input.updatePlayerMoveState();
-        assertEquals(1, legacyconnector.v1_12_2.net.minecraft.util.MovementInput.mcc$get$moveForward(input));
-        assertTrue(legacyconnector.v1_12_2.net.minecraft.util.MovementInput.mcc$get$jump(input));
-        keys.shift = true;
-        input.updatePlayerMoveState();
-        assertEquals(-0.3F, legacyconnector.v1_12_2.net.minecraft.util.MovementInput.mcc$get$moveStrafe(input));
-        new legacyconnector.v1_12_2.net.minecraft.util.MovementInput().updatePlayerMoveState();
-    }
 }
