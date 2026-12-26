@@ -2,6 +2,7 @@ package org.kylebeep.legacyconnector.v1_7_10.entity;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
@@ -10,7 +11,9 @@ import java.util.Random;
 import legacyconnector.v1_7_10.net.minecraft.entity.passive.EntitySheep;
 import legacyconnector.v1_7_10.net.minecraft.init.Items;
 import legacyconnector.v1_7_10.net.minecraft.item.ItemStack;
+import legacyconnector.v1_7_10.net.minecraft.network.PacketBuffer;
 import legacyconnector.v1_7_10.net.minecraft.village.MerchantRecipe;
+import legacyconnector.v1_7_10.net.minecraft.village.MerchantRecipeList;
 import legacyconnector.v1_7_10.net.minecraft.world.chunk.EmptyChunk;
 import net.minecraft.sounds.SoundEvents;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
@@ -48,14 +51,56 @@ class Leftovers1710Test {
         assertEquals(1, mob.read);
     }
 
+    private static MerchantRecipe trade(int emeralds, int second) {
+        return new MerchantRecipe(new ItemStack(Items.emerald, emeralds), second == 0 ? null : new ItemStack(Items.apple, second), new ItemStack(Items.bread));
+    }
+
     @Test
-    void tradesCompareTheirAmounts() {
-        var three = new MerchantRecipe(new ItemStack(Items.emerald, 3), null, new ItemStack(Items.bread));
-        var five = new MerchantRecipe(new ItemStack(Items.emerald, 5), null, new ItemStack(Items.bread));
-        assertTrue(five.hasSameItemsAs(three));
-        assertTrue(three.hasSameItemsAs(three));
-        assertFalse(three.hasSameItemsAs(five));
-        assertFalse(three.hasSameItemsAs(new MerchantRecipe(new ItemStack(Items.emerald, 3), null, new ItemStack(Items.apple))));
+    void theSameTradeForLess() {
+        assertTrue(trade(3, 0).hasSameItemsAs(trade(5, 0)));
+        assertFalse(trade(5, 0).hasSameItemsAs(trade(5, 0)), "equal is not less");
+        assertFalse(trade(5, 0).hasSameItemsAs(trade(3, 0)));
+        assertTrue(trade(5, 1).hasSameItemsAs(trade(3, 2)), "less of one of the two is enough");
+        assertFalse(trade(3, 1).hasSameItemsAs(trade(5, 0)), "another trade");
+    }
+
+    @Test
+    void theCheaperOfferTakesThePlace() {
+        var list = new MerchantRecipeList();
+        var first = trade(5, 0);
+        list.addToListWithCheck(first);
+        list.addToListWithCheck(trade(7, 0));
+        assertEquals(List.of(first), list);
+        var other = trade(5, 2);
+        list.addToListWithCheck(other);
+        var cheap = trade(3, 0);
+        list.addToListWithCheck(cheap);
+        assertEquals(List.of(cheap, other), list);
+    }
+
+    @Test
+    void aUsedUpOfferIsStillTheOneThatMatches() {
+        var list = new MerchantRecipeList();
+        var used = trade(3, 0);
+        used.func_82785_h();
+        list.add(used);
+        list.add(trade(2, 0));
+        assertSame(used, list.canRecipeBeUsed(new ItemStack(Items.emerald, 9), null, 0));
+    }
+
+    @Test
+    void tradesTravelInTheOldForm() {
+        var list = new MerchantRecipeList();
+        var used = trade(3, 2);
+        used.func_82785_h();
+        list.add(used);
+        list.add(trade(4, 0));
+        var buf = new PacketBuffer(io.netty.buffer.Unpooled.buffer());
+        list.func_151391_a(buf);
+        var back = MerchantRecipeList.func_151390_b(buf);
+        assertEquals(0, buf.readableBytes());
+        assertTrue(((MerchantRecipe) back.get(0)).isRecipeDisabled());
+        assertFalse(((MerchantRecipe) back.get(1)).isRecipeDisabled());
     }
 
     @Test

@@ -60,10 +60,10 @@ public class MerchantRecipe {
         return other.secondItemToBuy != null && secondItemToBuy.getItem() == other.secondItemToBuy.getItem();
     }
 
-    /** The same items, and this one asks at least as many of each. */
+    /** The same offer for less, whatever the name says: the same items, and this one asks fewer of the first or fewer of the second. */
     public boolean hasSameItemsAs(MerchantRecipe other) {
-        return hasSameIDsAs(other) && itemToBuy.mcc$count() >= other.itemToBuy.mcc$count()
-                && (secondItemToBuy == null || secondItemToBuy.mcc$count() >= other.secondItemToBuy.mcc$count());
+        return hasSameIDsAs(other) && (itemToBuy.mcc$count() < other.itemToBuy.mcc$count()
+                || secondItemToBuy != null && secondItemToBuy.mcc$count() < other.secondItemToBuy.mcc$count());
     }
 
     public ItemStack getItemToBuy() {

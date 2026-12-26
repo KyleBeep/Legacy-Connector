@@ -846,12 +846,12 @@ public abstract class EntityPlayer extends EntityLivingBase implements legacycon
         return 0.12F;
     }
 
-    /** Whether the player turned their cape off in the skin customisation options. */
     @Override
     protected String func_146067_o(int damage) {
         return damage > 4 ? "game.player.hurt.fall.big" : "game.player.hurt.fall.small";
     }
 
+    /** Whether the player turned their cape off in the skin customisation options. */
     public boolean getHideCape() {
         return getHideCape(1);
     }
