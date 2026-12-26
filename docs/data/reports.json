@@ -3871,6 +3871,20 @@
    "link": "https://www.mediafire.com/file/m78dk9058rvo2cg/HoonPad_Mod_1.6.2.zip/file",
    "date": "2026-12-26",
    "open": true
+  },
+  {
+   "issue": 781,
+   "mod": "More Explosives adds more tnt",
+   "reported_as": "More Explosives Mod 3.7 (1.6.2) adds more tnt",
+   "mc": "1.6.4",
+   "status": "fails",
+   "basis": "label",
+   "details": "this is a 1.6.2 mod and there does seem to be differences between 1.6.2 and 1.6.4 as on real 1.6.4 is also crashes on 16.4 and fails at init on 1.21.1 with [15:21:07,modloading-sync-worker/ERROR,Legacy Connector/]: Legacy mod MoreExplosives (1.6.4, from MoreExplosivesModRelease3.7forMC1.6.2-bceab3bacbf7fe90.jar) failed during construction: java.lang.VerifyError: Bad type on operand stack Exceptio…",
+   "lc": "",
+   "neoforge": "21.1.268",
+   "link": "https://eu2.contabostorage.com/f9f5ea7cee6e4089be6fd576f7af4a70:mcmodarchive/Mods/M/more%20explosives%20mod/1.6.2/MoreExplosivesModRelease3.7forMC1.6.2.zip",
+   "date": "2026-12-26",
+   "open": true
   }
  ]
 }
