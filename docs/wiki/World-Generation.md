@@ -530,7 +530,7 @@ chunk, so the buildings have to be told apart:
 Mods of 1.7.10, and many of 1.12.2, build their towers and shrines in code and ship no structure files. What such a mod builds (in generation, or by `/place structure`)
 is written as `data/<mod>/structure/<name>.nbt` into the data pack `old_mod_structures` of the world (`LegacyStructureFiles`), under the id `/locate structure`
 completes. The largest of the first eight builds of a session is kept; a file the mod brings itself is never replaced.
-- A structure whose class can be built by itself gets its file some seconds after the world opened: it is built once on a piece of throwaway ground
+- With `structures.previews=true` (off by default: large buildings make the server wait) a structure whose class can be built by itself gets its file some seconds after the world opened: it is built once on a piece of throwaway ground
   (`StructurePreviews`; the ground of the mod's own biomes first, then grass, sand, stone, netherrack, end stone), of which nothing reaches the world. So
   one that stands only in the mod's own dimension has a file before anyone goes there. One that stands on none of these grounds has its file once it was
   built in that world (`/place structure <id>` is the quick way); one of more than 400,000 blocks gets none. The log says how many there were of each.
@@ -539,7 +539,7 @@ completes. The largest of the first eight builds of a session is kept; a file th
 - The game reads the pack from the next start of the world on (`/reload` does it at once), then `/place template <mod>:<name>` works.
 - Not in the file: natural blocks the builder set in place of others (stone, ores), and entities. A generator that builds several things in one run
   gets them in one file.
-- Off: `structures.files=false`.
+- Off: `structures.files=false`; only the job that builds ahead of time: `structures.previews=false`.
 
 ### Legacy structure code
 

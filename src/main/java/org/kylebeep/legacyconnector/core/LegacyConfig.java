@@ -69,6 +69,10 @@ public final class LegacyConfig {
             # old_mod_structures: data/<mod>/structure/<name>.nbt, for structure viewers, structure blocks and /place template.
             structures.files = true
 
+            # true: a background job also builds each of these structures once on throwaway ground, so that it has its file before anyone comes near one.
+            # Large buildings make the server wait for that job (long pauses) and take much memory. false: a structure gets its file when it is built.
+            structures.previews = false
+
             # A legacy mod that denies a kind of terrain feature for a chunk (Forge's PopulateChunkEvent.Populate: dungeons, lava lakes, ice;
             # DecorateBiomeEvent.Decorate: trees, flowers, grass, springs, sand and clay disks, ...) stops the game's features of that kind there;
             # such mods mostly make their own instead. false: the game's are made as well.
@@ -844,6 +848,11 @@ public final class LegacyConfig {
     /** {@code structures.files}: what old mods build is written as structure files into the world (LegacyStructureFiles). */
     public static boolean structureFiles() {
         return bool("structures.files", true);
+    }
+
+    /** {@code structures.previews}: structures get their files ahead of time, built by a background job (StructurePreviews). It can hold up the server. */
+    public static boolean structurePreviews() {
+        return org.kylebeep.legacyconnector.core.flags.Flags.STRUCTURE_PREVIEWS.on() || bool("structures.previews", false);
     }
 
     /**
