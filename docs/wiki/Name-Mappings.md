@@ -40,6 +40,8 @@ touched. Rules:
 
 - the name becomes a path: formatting codes and apostrophes dropped, words joined with `_`, at most 64 characters; a name that is
   missing, `null` or itself a number leaves the derived id;
+- a name key that ends in `.name` already (`tile.thermalexpansion.cache.basic.name`) is looked up as it is, and without an English name of
+  its own gives its last two parts (`cache_basic`); such ids were `name`, `name_2`, ... before and stay aliases;
 - two pieces with the same name: the later one (registration order, the same on client and server) gets `_2`, `_3`, ...;
 - subtypes (an item's damage values, flattened block subtypes) of such content take the English name of their damage value when it
   differs from the base's (`b9_1` -> `light_pink_sweet_grass`), else `<base>_<n>`; subtypes of readable content keep `<base>_<n>`;

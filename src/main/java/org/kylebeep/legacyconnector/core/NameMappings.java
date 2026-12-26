@@ -278,6 +278,20 @@ public final class NameMappings {
         return p;
     }
 
+    /**
+     * A name key that carries the lang file's own ending ({@code tile.mod.cache.basic.name}) as the two parts that tell the content apart
+     * ({@code cache_basic}); every other key unchanged. The last part of such a key is {@code name} for all of a mod's content.
+     */
+    public static String keyWithoutName(String key) {
+        if (key == null || !key.endsWith(".name")) return key;
+        String s = key.substring(0, key.length() - ".name".length()).replaceFirst("^(item|tile)\\.", "");
+        int last = s.lastIndexOf('.');
+        return last < 0 ? s : s.substring(s.lastIndexOf('.', last - 1) + 1).replace('.', '_');
+    }
+
+    /** What earlier builds called content whose key ends in {@code .name}: {@code name}, {@code name_2}... ({@link #keyWithoutName}). */
+    private static final java.util.regex.Pattern ONLY_NAME = java.util.regex.Pattern.compile("name(_\\d+)?");
+
     private static final Map<Kind, Boolean> OWN_ON = new EnumMap<>(Kind.class);
     /** Ids given from the content's own name, and the derived ids they replaced. */
     private static final java.util.Set<ResourceLocation> OWN_IDS = new java.util.HashSet<>();
@@ -441,6 +455,9 @@ public final class NameMappings {
                 // the mod names it now, differently (an earlier build named it from a stand-in's key): the name it gives wins, as on a fresh
                 // install, and the cached one stays a former name (aliased below)
                 String own = own(ownName, derivedSub.getPath(), base.getNamespace(), from.getNamespace(), legacyModId);
+                if ((own == null || own.equals(base.getPath())) && unlocalized != null && ONLY_NAME.matcher(now.getPath()).matches()) {
+                    own = own(unlocalized, derivedSub.getPath(), base.getNamespace(), from.getNamespace(), legacyModId);
+                }
                 if (own != null && !own.equals(now.getPath()) && !own.equals(base.getPath())) {
                     ResourceLocation renamed = ResourceLocation.fromNamespaceAndPath(base.getNamespace(), own);
                     if (!OWN_IDS.contains(renamed) && (taken == null || !taken.test(renamed))) {

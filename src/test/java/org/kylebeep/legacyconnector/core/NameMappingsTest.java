@@ -38,6 +38,20 @@ class NameMappingsTest {
         assertEquals(java.util.Map.of(rl("green"), rl("blue_petal")), NameMappings.renamedSubtypes(Kind.BLOCK_ITEM));
     }
 
+    /** Thermal Expansion's tanks and caches were name, name_2 ... name_15: their keys end in ".name" already. */
+    @Test
+    void aKeyThatEndsInNameIsReadWithoutIt() {
+        assertEquals("cache_basic", NameMappings.keyWithoutName("tile.testmod.cache.basic.name"));
+        assertEquals("crate", NameMappings.keyWithoutName("tile.crate.name"));
+        assertEquals("tile.testmod.crate", NameMappings.keyWithoutName("tile.testmod.crate"));
+
+        LearnedNames.useForTests(java.util.Map.of("testmod\tcache_1", "name_15", "testmod\ttank_1", "name_9"));
+        // its English name is the base's own ("Cache"): the key tells it apart
+        assertEquals(rl("cache_basic"), NameMappings.subtype(Kind.BLOCK_ITEM, rl("cache"), 1, null, () -> "Cache", () -> "cache_basic", id -> false));
+        assertEquals(rl("portable_tank"), NameMappings.subtype(Kind.BLOCK_ITEM, rl("tank"), 1, null, () -> "Portable Tank", () -> "tank_basic", id -> false));
+        assertEquals(java.util.Map.of(rl("name_15"), rl("cache_basic"), rl("name_9"), rl("portable_tank")), NameMappings.renamedSubtypes(Kind.BLOCK_ITEM));
+    }
+
     @Test
     void anUnchangedOrUnnamedSubtypeKeepsItsCachedId() {
         LearnedNames.useForTests(java.util.Map.of("testmod\tflower_3", "blue_petal", "testmod\tflower_4", "late_name"));

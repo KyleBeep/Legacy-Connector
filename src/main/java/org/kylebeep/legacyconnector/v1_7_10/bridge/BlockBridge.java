@@ -137,7 +137,7 @@ public final class BlockBridge {
 
     /** 1.7.10 runtime classes of vanilla blocks whose declared type is less specific (mods cast to these). */
     private static final Map<String, String> RUNTIME_CLASSES = Map.ofEntries(
-            Map.entry("stone", "BlockStone"), Map.entry("dirt", "BlockDirt"), Map.entry("planks", "BlockWood"),
+            Map.entry("air", "BlockAir"), Map.entry("stone", "BlockStone"), Map.entry("dirt", "BlockDirt"), Map.entry("planks", "BlockWood"),
             Map.entry("sapling", "BlockSapling"), Map.entry("flowing_water", "BlockDynamicLiquid"), Map.entry("water", "BlockStaticLiquid"),
             Map.entry("flowing_lava", "BlockDynamicLiquid"), Map.entry("lava", "BlockStaticLiquid"), Map.entry("gravel", "BlockGravel"),
             Map.entry("gold_ore", "BlockOre"), Map.entry("iron_ore", "BlockOre"), Map.entry("coal_ore", "BlockOre"),
@@ -168,7 +168,7 @@ public final class BlockBridge {
             Map.entry("vine", "BlockVine"), Map.entry("fence_gate", "BlockFenceGate"), Map.entry("brick_stairs", "BlockStairs"),
             Map.entry("stone_brick_stairs", "BlockStairs"), Map.entry("waterlily", "BlockLilyPad"), Map.entry("nether_brick_fence", "BlockFence"),
             Map.entry("nether_brick_stairs", "BlockStairs"), Map.entry("nether_wart", "BlockNetherWart"), Map.entry("enchanting_table", "BlockEnchantmentTable"),
-            Map.entry("end_portal", "BlockEndPortal"), Map.entry("end_portal_frame", "BlockEndPortalFrame"), Map.entry("dragon_egg", "BlockDragonEgg"),
+            Map.entry("brewing_stand", "BlockBrewingStand"), Map.entry("end_portal", "BlockEndPortal"), Map.entry("end_portal_frame", "BlockEndPortalFrame"), Map.entry("dragon_egg", "BlockDragonEgg"),
             Map.entry("redstone_lamp", "BlockRedstoneLight"), Map.entry("lit_redstone_lamp", "BlockRedstoneLight"),
             Map.entry("double_wooden_slab", "BlockWoodSlab"), Map.entry("wooden_slab", "BlockWoodSlab"), Map.entry("cocoa", "BlockCocoa"),
             Map.entry("sandstone_stairs", "BlockStairs"), Map.entry("emerald_ore", "BlockOre"), Map.entry("ender_chest", "BlockEnderChest"),
@@ -470,8 +470,10 @@ public final class BlockBridge {
     public static String ownName(String unlocalized) {
         if (unlocalized == null) return null;
         String english = org.kylebeep.legacyconnector.core.pack.GeneratedTranslations.get("en_US", unlocalized + ".name");
+        // a mod whose items answer with the whole key (tile.thermalexpansion.tank.basic.name) and translate it themselves
+        if (english == null && unlocalized.endsWith(".name")) english = org.kylebeep.legacyconnector.core.pack.GeneratedTranslations.get("en_US", unlocalized);
         String path = org.kylebeep.legacyconnector.core.NameMappings.ownPath(english);
-        return path != null ? path : unlocalized;
+        return path != null ? path : org.kylebeep.legacyconnector.core.NameMappings.keyWithoutName(unlocalized);
     }
 
     /**
@@ -490,7 +492,7 @@ public final class BlockBridge {
     /** The name key of an item's damage value when it differs from damage 0's (null when every subtype shares one). */
     public static String subtypeKey(legacyconnector.v1_7_10.net.minecraft.item.Item item, int meta) {
         String key = unlocalized(item, meta);
-        return key != null && !key.equals(unlocalized(item, 0)) ? key : null;
+        return key != null && !key.equals(unlocalized(item, 0)) ? org.kylebeep.legacyconnector.core.NameMappings.keyWithoutName(key) : null;
     }
 
     private static String unlocalized(legacyconnector.v1_7_10.net.minecraft.item.Item item, int meta) {
