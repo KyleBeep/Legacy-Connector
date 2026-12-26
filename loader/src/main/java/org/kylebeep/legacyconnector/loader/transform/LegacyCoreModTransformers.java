@@ -154,6 +154,22 @@ public final class LegacyCoreModTransformers {
         return transformers.isEmpty();
     }
 
+    private ShimLoader shimClasses;
+
+    /**
+     * Minecraft's classes under their obfuscated names, as class files for the coremods while they are shown these classes (null: no more). They were files of the
+     * class path, and a library that follows the superclasses of the class it is shown reads them ({@code squeek.asmhelper}: BiomeTweaker failed on every one of
+     * Minecraft's classes that has a superclass of Minecraft's).
+     */
+    void obfuscatedClasses(Map<String, byte[]> classes) {
+        if (shimClasses != null) shimClasses.obfuscated = classes == null ? Map.of() : classes;
+    }
+
+    /** The class names of the transformers, in their order. */
+    public List<String> names() {
+        return transformers.stream().map(Transformer::name).toList();
+    }
+
     /**
      * Launcher-provided libraries that legacy coremods may use. Scala 2.10 and 2.11 are not binary compatible;
      * only expose the family corresponding to this isolated loader's Forge API.
@@ -517,6 +533,7 @@ public final class LegacyCoreModTransformers {
             LegacyCoreModTransformers result = new LegacyCoreModTransformers(out, exclusions, transform);
             result.mixinRequests = List.copyOf(requests);
             result.frames = frames;
+            result.shimClasses = fml instanceof ShimLoader shim ? shim : null;
             if (api == LegacyVersion.V1_12_2) {
                 @SuppressWarnings("unchecked")
                 UnaryOperator<byte[]> definer = (UnaryOperator<byte[]>) lclClass.getField("mcc$definer").get(null);
@@ -1071,8 +1088,18 @@ public final class LegacyCoreModTransformers {
      * @param notchBytes the class is in obfuscated names: a source version's coremod that names its targets by SRG id does not see it (its own version's
      *         obfuscated names would match other members of {@code mc}'s class)
      */
-    public synchronized void applyToVanilla(String name, String transformedName, byte[] bytes, boolean afterDeobf, String mc, boolean notchBytes, VanillaResult out) {
+    public void applyToVanilla(String name, String transformedName, byte[] bytes, boolean afterDeobf, String mc, boolean notchBytes, VanillaResult out) {
+        applyToVanilla(name, transformedName, bytes, afterDeobf, mc, notchBytes, java.util.Set.of(), out);
+    }
+
+    /**
+     * The same without the transformers named in {@code done}: the game showed a class once, and a transformer that patched it under one name finds nothing
+     * under the next. Fisk's Superheroes logged "Patching Class ... FAILED!" twice for each of the 46 classes it had just patched.
+     */
+    public synchronized void applyToVanilla(String name, String transformedName, byte[] bytes, boolean afterDeobf, String mc, boolean notchBytes, java.util.Set<String> done,
+            VanillaResult out) {
         for (Transformer t : transformers) {
+            if (done.contains(t.name)) continue;
             if (t.afterDeobf != afterDeobf || !t.mc.equals(mc) || notchBytes && t.srgSource != null) continue;
             if (t.from132 && (!notchBytes || view132() == null)) continue; // FML 1.3.2 had one name per class, the obfuscated one
             try {
@@ -1297,6 +1324,7 @@ public final class LegacyCoreModTransformers {
         }
 
         private final Map<String, byte[]> classFiles = new java.util.concurrent.ConcurrentHashMap<>();
+        private volatile Map<String, byte[]> obfuscated = Map.of();
 
         /**
          * A legacy Minecraft, FML or Forge class as a class file. Under LaunchWrapper these were files of the class path, and coremod libraries read them
@@ -1308,6 +1336,8 @@ public final class LegacyCoreModTransformers {
             String path = name.startsWith("/") ? name.substring(1) : name;
             if (path.endsWith(".class")) {
                 String internal = path.substring(0, path.length() - 6);
+                byte[] old = obfuscated.get(internal);
+                if (old != null) return bytesUrl(path, old);
                 if (hierarchy.relocatesRoot(internal) && !internal.startsWith("net/minecraft/launchwrapper/")) {
                     byte[] bytes = classFiles.computeIfAbsent(internal, k -> {
                         try {
