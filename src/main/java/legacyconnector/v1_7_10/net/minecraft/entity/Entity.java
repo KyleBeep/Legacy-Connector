@@ -1775,6 +1775,10 @@ public abstract class Entity implements ICommandSender {
         else e.mcc$local_nextStepDistance = v;
     }
 
+    /** Client: the shake of a hit; living entities, carts and boats have one. */
+    public void performHurtAnimation() {
+    }
+
     public float getShadowSize() {
         float size = mcc$get$height(this) / 2.0F;
         var hooks = org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSites.SHADOW_SIZE;

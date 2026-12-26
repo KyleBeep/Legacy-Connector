@@ -380,7 +380,7 @@ public class LegacyEntityHost extends net.minecraft.world.entity.Entity implemen
      */
     @Override
     public void lerpMotion(double x, double y, double z) {
-        if (legacy != null && LegacyHosts.overrides(legacy.getClass(), "setVelocity", double.class, double.class, double.class)) legacy.setVelocity(x, y, z);
+        if (legacy != null && (legacy.mcc$answers("setVelocity") || LegacyHosts.overrides(legacy.getClass(), "setVelocity", double.class, double.class, double.class))) legacy.setVelocity(x, y, z);
         else super.lerpMotion(x, y, z);
     }
 

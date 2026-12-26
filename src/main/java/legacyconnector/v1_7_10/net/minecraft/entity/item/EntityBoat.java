@@ -28,6 +28,9 @@ public class EntityBoat extends Entity {
     private double boatZ;
     private double boatYaw;
     private double boatPitch;
+    private double velocityX;
+    private double velocityY;
+    private double velocityZ;
 
     public EntityBoat(World world) {
         super(world);
@@ -190,6 +193,10 @@ public class EntityBoat extends Entity {
         boatZ = z;
         boatYaw = yaw;
         boatPitch = pitch;
+        // it drifts on with the speed the server last told
+        mcc$set$motionX(this, velocityX);
+        mcc$set$motionY(this, velocityY);
+        mcc$set$motionZ(this, velocityZ);
     }
 
     /** The game told the boat when its own player got in or out; the subclass's {@code onUpdate} may read the field right after this. */
@@ -341,7 +348,28 @@ public class EntityBoat extends Entity {
 
     @Override
     public boolean mcc$answers(String method) {
-        return method.equals("updateFallState") || super.mcc$answers(method);
+        return method.equals("updateFallState") || method.equals("setVelocity") || super.mcc$answers(method);
+    }
+
+    /** Client: the speed the server tells, kept for the next position it tells. */
+    @Override
+    public void setVelocity(double x, double y, double z) {
+        velocityX = x;
+        velocityY = y;
+        velocityZ = z;
+        super.setVelocity(x, y, z);
+    }
+
+    @Override
+    public void performHurtAnimation() {
+        setForwardDirection(-getForwardDirection());
+        setTimeSinceHit(10);
+        setDamageTaken(getDamageTaken() * 11.0F);
+    }
+
+    @Override
+    public float getShadowSize() {
+        return mcc$hosted() ? 0.0F : super.getShadowSize();
     }
 
     /** A boat that lands after more than three blocks breaks into planks and sticks; above water it does not count as falling. */
