@@ -27,7 +27,7 @@ public abstract class ParticleEngineFaintMixin {
             at = @At(value = "INVOKE", target = "Lnet/minecraft/client/particle/ParticleRenderType;begin(Lcom/mojang/blaze3d/vertex/Tesselator;Lnet/minecraft/client/renderer/texture/TextureManager;)Lcom/mojang/blaze3d/vertex/BufferBuilder;"),
             require = 0)
     private void legacyconnector$beforeTheNext(CallbackInfo ci) {
-        FaintParticles.ended();
+        FaintParticles.next();
     }
 
     @Inject(method = "render(Lnet/minecraft/client/renderer/LightTexture;Lnet/minecraft/client/Camera;FLnet/minecraft/client/renderer/culling/Frustum;Ljava/util/function/Predicate;)V",

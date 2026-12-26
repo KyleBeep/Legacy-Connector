@@ -1,6 +1,7 @@
 package org.kylebeep.legacyconnector.client;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertSame;
@@ -9,6 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import net.minecraft.client.particle.ParticleRenderType;
+import org.kylebeep.legacyconnector.compat.IrisFixedState;
 import org.junit.jupiter.api.Test;
 
 /** Which of the game's sheets drew faint particles in which version (read in the particle engines and sheets of the originals). */
@@ -36,6 +38,23 @@ class FaintParticlesTest {
     void theOtherSheetsStay() {
         for (ParticleRenderType type : new ParticleRenderType[] {ParticleRenderType.PARTICLE_SHEET_OPAQUE, ParticleRenderType.PARTICLE_SHEET_LIT,
                 ParticleRenderType.CUSTOM, ParticleRenderType.NO_RENDER}) assertSame(type, FaintParticles.sheet("1.13.2", type));
+    }
+
+    @Test
+    void aModsOwnTypeHandsItsLimitToThePackWhileTheEngineDrawsIt() {
+        FaintParticles.ended();
+        FaintParticles.ownType(0.004F);
+        assertFalse(IrisFixedState.armed(), "outside the engine's drawing nothing would take it back");
+        FaintParticles.next();
+        assertFalse(IrisFixedState.armed());
+        FaintParticles.ownType(0.004F);
+        assertTrue(IrisFixedState.armed());
+        FaintParticles.next();
+        assertFalse(IrisFixedState.armed(), "the next type starts without it");
+        FaintParticles.ownType(-1.0F);
+        assertTrue(IrisFixedState.armed());
+        FaintParticles.ended();
+        assertFalse(IrisFixedState.armed());
     }
 
     @Test
