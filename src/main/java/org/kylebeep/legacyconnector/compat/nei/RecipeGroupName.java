@@ -61,11 +61,15 @@ public record RecipeGroupName(Component title, ResourceLocation tag, boolean who
         return "tag.item." + tag.getNamespace() + "." + tag.getPath().replace('/', '.');
     }
 
-    private static Component title(ResourceLocation tag) {
+    /** The everyday word where the tag's own name is a technical one ({@code minecraft:foot_armor}: "Boots"), else the tag's name. */
+    static Component title(ResourceLocation tag) {
+        String path = tag.getPath();
+        String everyday = "legacyconnector.recipe_group.tag." + path.substring(path.lastIndexOf('/') + 1);
+        if (tag.getNamespace().equals("minecraft") && net.minecraft.locale.Language.getInstance().has(everyday)) return Component.translatable(everyday);
         return Component.translatableWithFallback(key(tag), spelled(tag.getPath()));
     }
 
-    /** "enchantable/foot_armor": "Foot Armor". */
+    /** "beacon_payment_items": "Beacon Payment Items". */
     static String spelled(String path) {
         StringBuilder out = new StringBuilder();
         for (String word : path.substring(path.lastIndexOf('/') + 1).split("[_.-]+")) {

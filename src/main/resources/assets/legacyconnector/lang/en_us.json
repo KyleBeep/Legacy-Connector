@@ -188,5 +188,9 @@
   "item.legacyconnector.original_item": "Item of a missing mod (%s)",
   "legacyconnector.missing.more": "and %s more",
   "legacyconnector.recipe_group.any": "Any of these %s items",
+  "legacyconnector.recipe_group.tag.head_armor": "Helmets",
+  "legacyconnector.recipe_group.tag.chest_armor": "Chestplates",
+  "legacyconnector.recipe_group.tag.leg_armor": "Leggings",
+  "legacyconnector.recipe_group.tag.foot_armor": "Boots",
   "legacyconnector.recipe_group.part": "%1$s of the %2$s items in %3$s"
 }

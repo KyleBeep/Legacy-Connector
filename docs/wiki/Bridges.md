@@ -928,7 +928,7 @@ numbers and texts it keeps, the place of every slot and its content are the same
 Three or more must agree; two stay two pages. A repeat of the same recipe, an item hidden from recipe viewers and everything in doubt keep their own page. The rule reads the recipes'
 content and knows no mod.
 
-- **Name:** the smallest item tag that holds all the items, if they are at least a quarter of it (`minecraft:foot_armor`: "Foot Armor"). With all of its items the
+- **Name:** the smallest item tag that holds all the items, if they are at least a quarter of it (`minecraft:foot_armor`: "Boots"). With all of its items the
   slot is that tag; with fewer the tooltip says how many, and only items that have a recipe are shown.
 - **EMI** (`compat/emi/GroupSlot`): the item and the result look like EMI's tag slots (mark in the corner, all items in the tooltip). EMI does not tell a page
   what was looked up; an optional mixin (`EmiLookupMixin`) does, so the page stays on that item. Without it the page steps through all.

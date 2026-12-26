@@ -275,6 +275,31 @@ class RecipeGroupsTest {
         assertEquals("Boots", RecipeGroupName.spelled("armors/boots"));
     }
 
+    /** The game's tag of all boots is "foot_armor": players call them boots. */
+    @Test
+    void armourIsCalledWhatPlayersCallIt() throws Exception {
+        var texts = new java.util.HashMap<String, String>();
+        try (var in = java.nio.file.Files.newInputStream(java.nio.file.Path.of("src/main/resources/assets/legacyconnector/lang/en_us.json"))) {
+            net.minecraft.locale.Language.loadFromJson(in, texts::put);
+        }
+        var before = net.minecraft.locale.Language.getInstance();
+        net.minecraft.locale.Language.inject(new net.minecraft.locale.Language() {
+            @Override public String getOrDefault(String key, String fallback) { return texts.getOrDefault(key, before.getOrDefault(key, fallback)); }
+            @Override public boolean has(String key) { return texts.containsKey(key) || before.has(key); }
+            @Override public boolean isDefaultRightToLeft() { return false; }
+            @Override public net.minecraft.util.FormattedCharSequence getVisualOrder(net.minecraft.network.chat.FormattedText text) { return before.getVisualOrder(text); }
+        });
+        try {
+            for (var e : java.util.Map.of("foot_armor", "Boots", "enchantable/foot_armor", "Boots", "head_armor", "Helmets", "chest_armor", "Chestplates",
+                    "leg_armor", "Leggings", "beacon_payment_items", "Beacon Payment Items").entrySet()) {
+                assertEquals(e.getValue(), RecipeGroupName.title(net.minecraft.resources.ResourceLocation.withDefaultNamespace(e.getKey())).getString());
+            }
+            assertEquals("Foot Armor", RecipeGroupName.title(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("othermod", "foot_armor")).getString());
+        } finally {
+            net.minecraft.locale.Language.inject(before);
+        }
+    }
+
     /** A handler that lays its recipes out for a shared page: each listed recipe is moved back into its own box, so they can share one here too. */
     @Test
     void aHandlersPageStepIsTakenOffItsListedRecipes() {
