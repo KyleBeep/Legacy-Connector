@@ -113,6 +113,7 @@ public class BlockRedstoneTorch extends BlockTorch {
 
     @Override
     public void neighborChanged(IBlockState state, World worldIn, BlockPos pos, Block blockIn, BlockPos fromPos) {
+        if (mcc$tellGame(worldIn, pos, blockIn, fromPos)) return;
         if (!onNeighborChangeInternal(worldIn, pos, state)) {
             if (isOn == shouldBeOff(worldIn, pos, state)) worldIn.scheduleUpdate(pos, this, tickRate(worldIn));
         }
@@ -152,5 +153,24 @@ public class BlockRedstoneTorch extends BlockTorch {
             this.pos = pos;
             this.time = time;
         }
+    }
+
+    /** Red dust around the tip of a lit torch. */
+    @Override
+    public void randomDisplayTick(legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState stateIn, legacyconnector.v1_12_2.net.minecraft.world.World worldIn,
+            legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos pos, java.util.Random rand) {
+        if (org.kylebeep.legacyconnector.v1_12_2.bridge.VanillaSwap1122.superToVanilla(this)) return; // a swapped vanilla block's super call
+        if (!isOn) return;
+        double px = pos.getX() + 0.5D + (rand.nextDouble() - 0.5D) * 0.2D;
+        double py = pos.getY() + 0.7D + (rand.nextDouble() - 0.5D) * 0.2D;
+        double pz = pos.getZ() + 0.5D + (rand.nextDouble() - 0.5D) * 0.2D;
+        var facing = stateIn.getValue(FACING);
+        if (facing.getAxis().isHorizontal()) {
+            var wall = facing.getOpposite();
+            px += 0.27D * wall.getXOffset();
+            py += 0.22D;
+            pz += 0.27D * wall.getZOffset();
+        }
+        worldIn.spawnParticle(legacyconnector.v1_12_2.net.minecraft.util.EnumParticleTypes.REDSTONE, px, py, pz, 0.0D, 0.0D, 0.0D);
     }
 }

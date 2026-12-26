@@ -1,5 +1,8 @@
 package org.kylebeep.legacyconnector.loader.transform;
 
+import org.objectweb.asm.tree.AnnotationNode;
+import java.util.ArrayList;
+import java.util.Set;
 import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.List;
@@ -113,6 +116,7 @@ public final class Mc1201Migration {
         swapChatSerializerSuper(node);
         swapBiomeSourceSuper(node);
         swapDamageSourceSuper(node, c);
+        swapBehaviorSuper(node, c);
         swapLootContextSuper(node);
         swapProcessingRecipeSuper(node);
         swapItemPredicateSuper(node, c);
@@ -124,6 +128,7 @@ public final class Mc1201Migration {
         keepAbstractOnlyInMethods(node, h);
         keepLayerReadOnlyInMethods(node, h);
         dropEmptySubscriber(node);
+        clientExtensionsOffServer(node);
         // a switch over a class that is no enum any more: a value its table does not know takes the default branch
         c.calls += FormerEnumSwitch1201.apply(node, t);
         c.calls += WidenedStandInTests1201.apply(node, t);
@@ -685,6 +690,37 @@ public final class Mc1201Migration {
         node.superName = standIn;
     }
 
+    /** The brain behaviors 1.19.3 (and before it) left as factories, which a mod's subclass extends: factory class to the stand-in with its old shape. */
+    static final java.util.Map<String, String> FORMER_BEHAVIORS = java.util.Map.of(
+            "net/minecraft/world/entity/ai/behavior/RandomStroll", "org/kylebeep/legacyconnector/v1_19_2/migrate/LegacyRandomStroll1192",
+            "net/minecraft/world/entity/ai/behavior/SetWalkTargetFromLookTarget",
+            "org/kylebeep/legacyconnector/v1_19_2/migrate/LegacySetWalkTargetFromLookTarget1192",
+            "net/minecraft/world/entity/ai/behavior/DoNothing", "org/kylebeep/legacyconnector/v1_19_2/migrate/LegacyDoNothing1192",
+            "net/minecraft/world/entity/ai/behavior/AcquirePoi", "org/kylebeep/legacyconnector/v1_19_2/migrate/LegacyAcquirePoi1192",
+            "net/minecraft/world/entity/ai/behavior/ValidateNearbyPoi", "org/kylebeep/legacyconnector/v1_19_2/migrate/LegacyValidateNearbyPoi1192");
+
+    /**
+     * A class extending a behavior that is a factory today (a villager mod's stroll, wait or point-of-interest task): it extends the stand-in, a
+     * {@code Behavior} with the old constructors and methods; its super calls follow. Only the superclass: {@code new RandomStroll(..)} elsewhere
+     * stays with the constructor rows of {@code mc-calls.tsv}.
+     */
+    static void swapBehaviorSuper(ClassNode node, Counts counts) {
+        String factory = node.superName;
+        String standIn = factory == null ? null : FORMER_BEHAVIORS.get(factory);
+        if (standIn == null) return;
+        for (MethodNode m : node.methods) {
+            for (AbstractInsnNode in : m.instructions.toArray()) {
+                if (in instanceof MethodInsnNode call && call.getOpcode() == Opcodes.INVOKESPECIAL && call.owner.equals(factory)) {
+                    call.owner = standIn;
+                    if (!call.name.equals("<init>")) counts.standInSuperCalls.add(call);
+                } else if (in instanceof FieldInsnNode field && field.owner.equals(factory) && field.getOpcode() != Opcodes.GETSTATIC) {
+                    field.owner = standIn;
+                }
+            }
+        }
+        node.superName = standIn;
+    }
+
     /**
      * A class extending {@code LootContext} and calling its 1.19.2 constructor {@code (random, luck, level, tables, conditions, params, dynamicDrops)}
      * (a recipe viewer's random context, made without a level): it extends the stand-in {@code LegacyLootContext1192}, which has that constructor.
@@ -743,6 +779,47 @@ public final class Mc1201Migration {
                 }
             }
         }
+    }
+
+    /** NeoForge's client extension interfaces: a default method of each needs a client class to verify. */
+    private static final Set<String> CLIENT_EXTENSIONS = Set.of("net/neoforged/neoforge/client/extensions/common/IClientItemExtensions",
+            "net/neoforged/neoforge/client/extensions/common/IClientBlockExtensions", "net/neoforged/neoforge/client/extensions/common/IClientFluidTypeExtensions",
+            "net/neoforged/neoforge/client/extensions/common/IClientMobEffectExtensions");
+
+    /**
+     * A class that is itself a client extension object ({@code class ArmorItem implements IItemRenderProperties}) keeps the interface on the client only
+     * ({@code @OnlyIn(value = CLIENT, _interface = ...)}, which FML's dist cleaner applies). The JVM links a class's interfaces with it, and verifying
+     * {@code IClientItemExtensions.getGenericArmorModel} (a {@code HumanoidModel} returned as a {@code Model}) loads a client class: on a dedicated
+     * server the item's class could not be loaded, and the mod's item class died with it (Ice and Fire registered no item).
+     */
+    static void clientExtensionsOffServer(ClassNode node) {
+        List<AnnotationNode> marks = new ArrayList<>();
+        for (String itf : node.interfaces) {
+            if (!CLIENT_EXTENSIONS.contains(itf)) continue;
+            AnnotationNode mark = new AnnotationNode("Lnet/neoforged/api/distmarker/OnlyIn;");
+            mark.values = new ArrayList<>(List.of("value", new String[] {"Lnet/neoforged/api/distmarker/Dist;", "CLIENT"}, "_interface", Type.getObjectType(itf)));
+            marks.add(mark);
+        }
+        if (marks.isEmpty()) return;
+        if (node.visibleAnnotations == null) node.visibleAnnotations = new ArrayList<>();
+        // the class's own interface marks join them: one annotation type may stand on a class once, several go into its container
+        for (var it = node.visibleAnnotations.iterator(); it.hasNext(); ) {
+            AnnotationNode a = it.next();
+            if (a.desc.equals("Lnet/neoforged/api/distmarker/OnlyIn;")) {
+                marks.add(a);
+                it.remove();
+            } else if (a.desc.equals("Lnet/neoforged/api/distmarker/OnlyIns;") && a.values != null && a.values.size() == 2) {
+                for (Object o : (List<?>) a.values.get(1)) marks.add((AnnotationNode) o);
+                it.remove();
+            }
+        }
+        if (marks.size() == 1) {
+            node.visibleAnnotations.add(marks.get(0));
+            return;
+        }
+        AnnotationNode all = new AnnotationNode("Lnet/neoforged/api/distmarker/OnlyIns;");
+        all.values = new ArrayList<>(List.of("value", marks));
+        node.visibleAnnotations.add(all);
     }
 
     /**
@@ -934,6 +1011,8 @@ public final class Mc1201Migration {
     private static final String POSE_ARG = "(Lnet/minecraft/world/entity/Pose;)";
     private static final String ENTITY_DIMENSIONS = "net/minecraft/world/entity/EntityDimensions";
     private static final String LEGACY_POSE_EYE_HEIGHT = "mcc$legacyPoseEyeHeight";
+    private static final String ASK_EYE_HEIGHT = "mcc$askPoseEyeHeight";
+    private static final String ASK_EYE_HEIGHT_DESC = "(L" + ENTITY_DIMENSIONS + ";Lnet/minecraft/world/entity/Pose;)F";
 
     /** The pose getter is final on the host and reads eye height from the dimensions override. */
     private static void migratePoseEyeHeight(ClassNode node, Mc1201Hierarchy h, Counts c) {
@@ -965,9 +1044,10 @@ public final class Mc1201Migration {
             }
         }
         if (eyeHeight == null || (eyeHeight.access & Opcodes.ACC_ABSTRACT) != 0) return;
+        askEyeHeight(node, eyeHeight, eyeDesc);
         MethodNode dimensions = declared(node, dimensionsName, dimensionsDesc);
         if (dimensions != null && (dimensions.access & Opcodes.ACC_ABSTRACT) == 0 && clientOnly(eyeHeight) && !clientOnly(dimensions)) {
-            clientEyeHeight(node, dimensions, eyeDesc);
+            clientEyeHeight(node, dimensions);
             c.bridges++;
             return;
         }
@@ -986,13 +1066,15 @@ public final class Mc1201Migration {
         for (AbstractInsnNode insn : dimensions.instructions.toArray()) {
             if (insn.getOpcode() != Opcodes.ARETURN) continue;
             InsnList adapt = new InsnList();
+            adapt.add(new InsnNode(Opcodes.DUP));
             adapt.add(new VarInsnNode(Opcodes.ALOAD, 0));
+            adapt.add(new InsnNode(Opcodes.SWAP));
             adapt.add(new VarInsnNode(Opcodes.ALOAD, 1));
-            adapt.add(new MethodInsnNode(Opcodes.INVOKESPECIAL, node.name, LEGACY_POSE_EYE_HEIGHT, eyeDesc, false));
+            adapt.add(new MethodInsnNode(Opcodes.INVOKESPECIAL, node.name, ASK_EYE_HEIGHT, ASK_EYE_HEIGHT_DESC, false));
             adapt.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, ENTITY_DIMENSIONS, "withEyeHeight", "(F)L" + ENTITY_DIMENSIONS + ";", false));
             dimensions.instructions.insertBefore(insn, adapt);
         }
-        dimensions.maxStack = Math.max(3, dimensions.maxStack + 2);
+        dimensions.maxStack = Math.max(4, dimensions.maxStack + 3);
         c.bridges++;
     }
 
@@ -1000,7 +1082,7 @@ public final class Mc1201Migration {
      * A class with its own dimensions and an eye height for the client only: FML removes the eye height on a dedicated server, the dimensions stay. The class's
      * method becomes a private one, and the new one adds the eye height where the game is a client.
      */
-    private static void clientEyeHeight(ClassNode node, MethodNode dimensions, String eyeDesc) {
+    private static void clientEyeHeight(ClassNode node, MethodNode dimensions) {
         MethodNode all = new MethodNode(dimensions.access, dimensions.name, dimensions.desc, dimensions.signature,
                 dimensions.exceptions == null ? null : dimensions.exceptions.toArray(new String[0]));
         dimensions.name = "mcc$own$" + dimensions.name;
@@ -1015,17 +1097,54 @@ public final class Mc1201Migration {
         all.instructions.add(new JumpInsnNode(Opcodes.IFEQ, server));
         all.instructions.add(new VarInsnNode(Opcodes.ALOAD, 2));
         all.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0));
+        all.instructions.add(new VarInsnNode(Opcodes.ALOAD, 2));
         all.instructions.add(new VarInsnNode(Opcodes.ALOAD, 1));
-        all.instructions.add(new MethodInsnNode(Opcodes.INVOKESPECIAL, node.name, LEGACY_POSE_EYE_HEIGHT, eyeDesc, false));
+        all.instructions.add(new MethodInsnNode(Opcodes.INVOKESPECIAL, node.name, ASK_EYE_HEIGHT, ASK_EYE_HEIGHT_DESC, false));
         all.instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, ENTITY_DIMENSIONS, "withEyeHeight", "(F)L" + ENTITY_DIMENSIONS + ";", false));
         all.instructions.add(new InsnNode(Opcodes.ARETURN));
         all.instructions.add(server);
         all.instructions.add(new org.objectweb.asm.tree.FrameNode(Opcodes.F_APPEND, 1, new Object[] {ENTITY_DIMENSIONS}, 0, null));
         all.instructions.add(new VarInsnNode(Opcodes.ALOAD, 2));
         all.instructions.add(new InsnNode(Opcodes.ARETURN));
-        all.maxStack = 3;
+        all.maxStack = 4;
         all.maxLocals = 3;
         node.methods.add(all);
+    }
+
+    /**
+     * The question the dimensions put to the class's eye height. The dimensions knew nothing of the eyes up to 1.20.1, so the mod's method may ask for them
+     * ({@code getDimensions(pose).height * 3}): asked for the same pose again from in there, the dimensions keep the eyes they have, else the two would call each other forever.
+     */
+    private static void askEyeHeight(ClassNode node, MethodNode eyeHeight, String eyeDesc) {
+        String guard = "org/kylebeep/legacyconnector/v1_20_1/migrate/EyeQuestions1201";
+        MethodNode ask = new MethodNode(Opcodes.ACC_PRIVATE | Opcodes.ACC_SYNTHETIC, ASK_EYE_HEIGHT, ASK_EYE_HEIGHT_DESC, null, null);
+        if (clientOnly(eyeHeight)) ask.visibleAnnotations = new java.util.ArrayList<>(eyeHeight.visibleAnnotations);
+        org.objectweb.asm.tree.LabelNode start = new org.objectweb.asm.tree.LabelNode(), end = new org.objectweb.asm.tree.LabelNode(),
+                failed = new org.objectweb.asm.tree.LabelNode();
+        InsnList l = ask.instructions;
+        l.add(new VarInsnNode(Opcodes.ALOAD, 0));
+        l.add(new VarInsnNode(Opcodes.ALOAD, 2));
+        l.add(new MethodInsnNode(Opcodes.INVOKESTATIC, guard, "begin", "(Ljava/lang/Object;Ljava/lang/Object;)Z", false));
+        l.add(new JumpInsnNode(Opcodes.IFNE, start));
+        l.add(new VarInsnNode(Opcodes.ALOAD, 1));
+        l.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, ENTITY_DIMENSIONS, "eyeHeight", "()F", false));
+        l.add(new InsnNode(Opcodes.FRETURN));
+        l.add(start);
+        l.add(new org.objectweb.asm.tree.FrameNode(Opcodes.F_SAME, 0, null, 0, null));
+        l.add(new VarInsnNode(Opcodes.ALOAD, 0));
+        l.add(new VarInsnNode(Opcodes.ALOAD, 2));
+        l.add(new MethodInsnNode(Opcodes.INVOKESPECIAL, node.name, LEGACY_POSE_EYE_HEIGHT, eyeDesc, false));
+        l.add(end);
+        l.add(new MethodInsnNode(Opcodes.INVOKESTATIC, guard, "end", "()V", false));
+        l.add(new InsnNode(Opcodes.FRETURN));
+        l.add(failed);
+        l.add(new org.objectweb.asm.tree.FrameNode(Opcodes.F_SAME1, 0, null, 1, new Object[] {"java/lang/Throwable"}));
+        l.add(new MethodInsnNode(Opcodes.INVOKESTATIC, guard, "end", "()V", false));
+        l.add(new InsnNode(Opcodes.ATHROW));
+        ask.tryCatchBlocks.add(new org.objectweb.asm.tree.TryCatchBlockNode(start, end, failed, null));
+        ask.maxStack = 2;
+        ask.maxLocals = 3;
+        node.methods.add(ask);
     }
 
     /** Renames a legacy override of a now-final method, including its super and own-class calls, or disables it if no replacement exists. */

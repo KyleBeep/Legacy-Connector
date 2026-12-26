@@ -116,6 +116,7 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
     @Deprecated
     public int dimension;
     private int mcc$local_dimension;
+    private org.kylebeep.legacyconnector.core.WrittenDimension mcc$writtenDimension;
     @Deprecated
     public int hurtResistantTime;
     private int mcc$local_hurtResistantTime;
@@ -170,8 +171,10 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
     private boolean mcc$local_glowing;
     @Deprecated
     public float distanceWalkedOnStepModified;
-    /** 1.12's walked distance of the next step sound (private there; sound mods read and set it through accessor mixins). */
-    public int nextStepDistance = 1;
+    /** Phantom field: 1.12's walked distance of the next step sound, the modern {@code nextStep} (private there; mods use reflection or accessor mixins). */
+    @Deprecated
+    public int nextStepDistance;
+    private int mcc$local_nextStepDistance = 1;
     @Deprecated
     public boolean inWater;
     private boolean mcc$local_inWater;
@@ -764,11 +767,12 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
 
     public static int mcc$get$dimension(Entity e) {
         var m = e.mcc$entity;
-        return m != null ? EntityBridge1122.dimensionId(m.level()) : e.mcc$local_dimension;
+        return m != null ? org.kylebeep.legacyconnector.core.WrittenDimension.read(e.mcc$writtenDimension, m, EntityBridge1122.dimensionId(m.level())) : e.mcc$local_dimension;
     }
 
     public static void mcc$set$dimension(Entity e, int v) {
         e.mcc$local_dimension = v;
+        if (e.mcc$entity != null) e.mcc$writtenDimension = org.kylebeep.legacyconnector.core.WrittenDimension.of(e.mcc$entity, v);
     }
 
     public static int mcc$get$hurtResistantTime(Entity e) {
@@ -1276,11 +1280,17 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
         return tag;
     }
 
+    private static net.minecraft.world.item.ItemStack mcc$readStack(net.minecraft.nbt.CompoundTag old) {
+        return org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.toModern(new legacyconnector.v1_12_2.net.minecraft.item.ItemStack(new NBTTagCompound(old)));
+    }
+
     public void readFromNBT(NBTTagCompound tag) {
         if (mcc$entity != null) {
             // converted here, so that load passes this very tag on (the host's callback is known by it)
             var modernTag = org.kylebeep.legacyconnector.v1_20_1.migrate.OldEntityTags.present(tag.mcc$modern().copy());
             if (modernTag.contains("attributes")) modernTag.remove("Attributes");
+            if (!mcc$hosted()) modernTag = org.kylebeep.legacyconnector.core.OldStackTags.present(mcc$entity, modernTag, Entity::mcc$readStack,
+                    old -> new legacyconnector.v1_12_2.net.minecraft.village.MerchantRecipeList(new NBTTagCompound(old)).mcc$toModern());
             boolean emptyName = tag.hasKey("CustomName", 8) && tag.getString("CustomName").isEmpty();
             if (emptyName) {
                 modernTag.remove("CustomName");
@@ -1550,6 +1560,17 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
         mcc$initExtended();
     }
 
+    public final java.util.Set<String> mcc$extendedIds() {
+        return mcc$extended == null ? java.util.Set.of() : mcc$extended.keySet();
+    }
+
+    /** The names of the capability providers attached to this entity (the keys of its {@code ForgeCaps}). */
+    public final java.util.Set<String> mcc$capNames() {
+        var names = new java.util.HashSet<String>();
+        if (mcc$caps != null) mcc$caps.keySet().forEach(key -> names.add(key.toString()));
+        return names;
+    }
+
     public final boolean mcc$hasExtended() {
         return mcc$extended != null;
     }
@@ -1559,7 +1580,14 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
         if (mcc$extended == null) return;
         mcc$extended.forEach((id, p) -> {
             try {
+                var before = new java.util.HashSet<>(tag.mcc$modern().getAllKeys());
                 mcc$unread.writeShared(id, tag.mcc$modern(), t -> p.saveNBTData(t == tag.mcc$modern() ? tag : new NBTTagCompound(t)));
+                // which keys are whose, so that they can be put aside when the mod is missing for a while
+                if (mcc$entity != null && !mcc$hosted()) {
+                    var wrote = new java.util.HashSet<>(tag.mcc$modern().getAllKeys());
+                    wrote.removeAll(before);
+                    org.kylebeep.legacyconnector.core.AbsentModData.wrote(mcc$entity.getPersistentData(), id, wrote);
+                }
             } catch (RuntimeException | LinkageError e) {
                 org.slf4j.LoggerFactory.getLogger("LegacyConnector/Entities").warn("Extended properties {} failed to save: {}", id, e.toString());
             }
@@ -1570,7 +1598,7 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
     public final void mcc$loadExtended(NBTTagCompound tag) {
         if (mcc$extended == null) return;
         mcc$extended.forEach((id, p) -> {
-            Throwable e = mcc$unread.readShared(id, tag.mcc$modern(), () -> p.loadNBTData(tag), t -> p.saveNBTData(new NBTTagCompound(t)));
+            Throwable e = mcc$unread.readShared(id, tag.mcc$modern(), t -> p.loadNBTData(t == tag.mcc$modern() ? tag : new NBTTagCompound(t)), t -> p.saveNBTData(new NBTTagCompound(t)));
             if (e != null) org.slf4j.LoggerFactory.getLogger("LegacyConnector/Entities").warn("Extended properties {} failed to load: {}", id, e.toString());
         });
     }
@@ -1625,7 +1653,11 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
         if (!mcc$hasCaps() || !tag.hasKey("ForgeCaps", 10)) return;
         NBTTagCompound caps = tag.getCompoundTag("ForgeCaps");
         mcc$caps.forEach((key, p) -> {
-            if (!(p instanceof legacyconnector.v1_12_2.net.minecraftforge.common.util.INBTSerializable s) || !caps.hasKey(key.toString())) return;
+            if (!(p instanceof legacyconnector.v1_12_2.net.minecraftforge.common.util.INBTSerializable s)) return;
+            if (!caps.hasKey(key.toString())) {
+                mcc$unread.forget(key.toString());
+                return;
+            }
             var saved = caps.getTag(key.toString());
             Throwable e = mcc$unread.read(key.toString(), saved.mcc$modern(), () -> s.deserializeNBT(saved), () -> mcc$saved(s));
             if (e != null) org.slf4j.LoggerFactory.getLogger("LegacyConnector/Entities").warn("Capability {} failed to load: {}", key, e.toString());
@@ -1903,6 +1935,7 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
     public float getEyeHeight() {
         var m = mcc$entity;
         if (m == null) return mcc$local_height * 0.85F;
+        if (mcc$hosted()) return mcc$get$height(this) * 0.85F;
         try (var scope = org.kylebeep.legacyconnector.core.swap.SwapGuard.forward(m, org.kylebeep.legacyconnector.core.swap.SwapSlot.EYE_HEIGHT)) {
             return m.getEyeHeight();
         }
@@ -2017,17 +2050,17 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
     public boolean isInRangeToRenderDist(double distanceSq) {
         double size = getEntityBoundingBox().getAverageEdgeLength();
         if (Double.isNaN(size)) size = 1.0D;
-        size = size * 64.0D * renderDistanceWeight;
+        size = size * 64.0D * getRenderDistanceWeight();
         return distanceSq < size * size;
     }
 
-    private double renderDistanceWeight = 1.0D;
-
+    /** The factor the render distance puts on how far entities are drawn (1 to 2.5, from 8 chunks on); the modern game keeps it too, with the entity distance setting in it. */
     public static double getRenderDistanceWeight() {
-        return 1.0D;
+        return net.minecraft.world.entity.Entity.getViewScale();
     }
 
     public static void setRenderDistanceWeight(double weight) {
+        net.minecraft.world.entity.Entity.setViewScale(weight);
     }
 
     public int getBrightnessForRender() {
@@ -2040,8 +2073,12 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
     }
 
     public float getBrightness() {
-        if (mcc$entity == null) return 1.0F;
-        return mcc$entity.level().getMaxLocalRawBrightness(mcc$entity.blockPosition()) / 15.0F;
+        World world = mcc$get$world(this);
+        if (mcc$entity == null || world == null) return 1.0F;
+        int x = net.minecraft.util.Mth.floor(mcc$get$posX(this)), z = net.minecraft.util.Mth.floor(mcc$get$posZ(this));
+        if (!world.isBlockLoaded(new BlockPos(x, 0, z))) return 0.0F;
+        // at the eyes, by the dimension's curve (level 12 is 0.5)
+        return world.getLightBrightness(new BlockPos(x, net.minecraft.util.Mth.floor(mcc$get$posY(this) + getEyeHeight()), z));
     }
 
     public void setWorld(World world) {
@@ -2354,6 +2391,7 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
 
     public boolean isInsideOfMaterial(legacyconnector.v1_12_2.net.minecraft.block.material.Material material) {
         if (mcc$entity == null || material == null) return false;
+        if (mcc$entity.getVehicle() instanceof net.minecraft.world.entity.vehicle.Boat) return false; // as 1.12.2: the first thing it asks
         World world = mcc$get$world(this);
         double eyes = mcc$get$posY(this) + getEyeHeight();
         var state = world == null ? null : world.getBlockState(new BlockPos(mcc$get$posX(this), eyes, mcc$get$posZ(this)));
@@ -2527,7 +2565,7 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
         return true;
     }
 
-    /** The entry position and facing the last portal use recorded (vanilla keeps them for the next teleport; modern portals do not expose them). */
+    /** Where in the portal the entity entered (x along it and y from its top, as fractions) and the portal's facing; teleporters place the arrival by them. */
     protected Vec3d lastPortalVec;
     protected EnumFacing teleportDirection;
 
@@ -2549,8 +2587,24 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
             }
             return;
         }
-        lastPortalVec = new Vec3d(pos.getX() + 0.5D, pos.getY(), pos.getZ() + 0.5D);
-        teleportDirection = getHorizontalFacing();
+        var m = mcc$entity;
+        if (m == null) return;
+        if (!m.level().isClientSide() && !m.isOnPortalCooldown() && !pos.equals(mcc$get$lastPortalPos(this))) {
+            var portal = legacyconnector.v1_12_2.net.minecraft.block.BlockPortal.createPatternHelper(mcc$get$world(this), pos);
+            boolean alongZ = portal.getForwards().getAxis() == EnumFacing.Axis.X;
+            double from = alongZ ? portal.getFrontTopLeft().getZ() : portal.getFrontTopLeft().getX();
+            double at = alongZ ? mcc$get$posZ(this) : mcc$get$posX(this);
+            boolean backwards = portal.getForwards().rotateY().getAxisDirection() == EnumFacing.AxisDirection.NEGATIVE;
+            double top = portal.getFrontTopLeft().getY();
+            lastPortalVec = new Vec3d(
+                    Math.abs(legacyconnector.v1_12_2.net.minecraft.util.math.MathHelper.pct(at - (backwards ? 1 : 0), from, from - portal.getWidth())),
+                    legacyconnector.v1_12_2.net.minecraft.util.math.MathHelper.pct(mcc$get$posY(this) - 1.0D, top, top - portal.getHeight()), 0.0D);
+            teleportDirection = portal.getForwards();
+        }
+        // the game's own waiting time and journey: a mod's portal block that calls this leads to the nether
+        try (var scope = org.kylebeep.legacyconnector.core.swap.SwapGuard.forward(m, org.kylebeep.legacyconnector.core.swap.SwapSlot.PORTAL)) {
+            m.setAsInsidePortal((net.minecraft.world.level.block.Portal) net.minecraft.world.level.block.Blocks.NETHER_PORTAL, pos.mcc$modern());
+        }
     }
 
     /** Whether a rider is thrown off when this mount enters water (living mounts only). */
@@ -2580,7 +2634,15 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
     }
 
     /** Moves to another dimension (the same position in the target level), returning the entity there. */
+    /** To another dimension; that world's own teleporter places the traveller, at a nether portal it finds or builds. */
     public Entity changeDimension(int dimension) {
+        var m = mcc$modern();
+        var target = m != null && m.level() instanceof net.minecraft.server.level.ServerLevel from ? EntityBridge1122.level(from.getServer(), dimension) : null;
+        return changeDimension(dimension, target != null && org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122.wrap(target)
+                instanceof legacyconnector.v1_12_2.net.minecraft.world.WorldServer world ? world.getDefaultTeleporter() : null);
+    }
+
+    private Entity mcc$move(int dimension) {
         // Forge 1.12 fired EntityTravelToDimensionEvent from here (and from portals), never from command or transferPlayerToDimension travel
         var outer = org.kylebeep.legacyconnector.v1_12_2.entity.ForgeEvents1122.LEGACY_TRAVEL.get();
         org.kylebeep.legacyconnector.v1_12_2.entity.ForgeEvents1122.LEGACY_TRAVEL.set(Boolean.TRUE);
@@ -2811,7 +2873,7 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
     }
 
     private void mcc$placeRider(Entity passenger) {
-        if (org.kylebeep.legacyconnector.v1_12_2.entity.Hosts1122.overrides(getClass(), "getMountedYOffset")) {
+        if (org.kylebeep.legacyconnector.v1_12_2.entity.Hosts1122.answers(getClass(), "getMountedYOffset")) {
             passenger.mcc$entity.setPos(mcc$entity.getX(), mcc$get$posY(this) + getMountedYOffset() + passenger.getYOffset(), mcc$entity.getZ());
             return;
         }
@@ -2990,6 +3052,15 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
         return m != null ? m.moveDist : e.mcc$local_distanceWalkedOnStepModified;
     }
 
+    public static int mcc$get$nextStepDistance(Entity e) {
+        return e.mcc$entity instanceof org.kylebeep.legacyconnector.mixin.EntityNextStepAccess step ? (int) step.legacyconnector$nextStep() : e.mcc$local_nextStepDistance;
+    }
+
+    public static void mcc$set$nextStepDistance(Entity e, int v) {
+        if (e.mcc$entity instanceof org.kylebeep.legacyconnector.mixin.EntityNextStepAccess step) step.legacyconnector$nextStep(v);
+        else e.mcc$local_nextStepDistance = v;
+    }
+
     public static void mcc$set$distanceWalkedOnStepModified(Entity e, float v) {
         var m = e.mcc$entity;
         if (m != null) m.moveDist = v;
@@ -2997,8 +3068,7 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
     }
 
     /**
-     * Forge: moves to another dimension and lets the teleporter place the entity there (a vanilla teleporter keeps the arrival, as
-     * the modern game's own portal logic does the placing for vanilla travel).
+     * Forge: moves to another dimension and lets the teleporter place the entity there.
      */
     public Entity changeDimension(int dimension, legacyconnector.v1_12_2.net.minecraftforge.common.util.ITeleporter teleporter) {
         Entity[] arrived = new Entity[1];
@@ -3009,17 +3079,19 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
     private Entity mcc$travelAndPlace(int dimension, legacyconnector.v1_12_2.net.minecraftforge.common.util.ITeleporter teleporter) {
         float yaw = mcc$get$rotationYaw(this);
         var m = mcc$modern();
-        if (teleporter == null || teleporter.isVanilla() || m == null || !(m.level() instanceof net.minecraft.server.level.ServerLevel from)) return changeDimension(dimension);
+        if (teleporter == null || m == null || !(m.level() instanceof net.minecraft.server.level.ServerLevel from)) return mcc$move(dimension);
         var target = EntityBridge1122.level(from.getServer(), dimension);
+        // to the End the move itself ends on its platform, and out of it the game's own teleporter was not asked
+        if (teleporter.isVanilla() && (target == null || target == from || from.dimension() == net.minecraft.world.level.Level.END
+                || target.dimension() == net.minecraft.world.level.Level.END)) return mcc$move(dimension);
         Entity[] moved = new Entity[1];
         // a player whose travel was refused is answered too (Forge returned the player), and is not placed
         org.kylebeep.legacyconnector.core.LegacyTravel.<net.minecraft.world.entity.Entity, net.minecraft.world.level.Level>go(target,
                 net.minecraft.world.entity.Entity::level, () -> {
-                    moved[0] = changeDimension(dimension);
+                    moved[0] = mcc$move(dimension);
                     return moved[0] == null ? null : moved[0].mcc$modern();
                 }, mm -> {
                     try {
-                        legacyconnector.v1_12_2.net.minecraft.world.Teleporter.mcc$loadDestination(mm.level(), mm.getX(), mm.getZ());
                         legacyconnector.v1_12_2.net.minecraft.world.Teleporter.mcc$place(teleporter, mcc$get$world(moved[0]), moved[0], yaw);
                     } catch (RuntimeException | LinkageError e) {
                         org.slf4j.LoggerFactory.getLogger("LegacyConnector/Entities").warn("Teleporter {} failed to place {}: {}", teleporter.getClass().getName(),
@@ -3063,10 +3135,24 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
         }
     }
 
+    /** Whether the entity is put at its position once more after its own data was read (the hanging ones place themselves while reading). */
+    protected boolean shouldSetPosAfterLoading() {
+        return true;
+    }
+
+    public final boolean mcc$setsPosAfterLoading() {
+        return shouldSetPosAfterLoading();
+    }
+
     /** Forge: whether this entity counts as the creature type (spawn caps skip persistent mobs when {@code forSpawnCount}). */
     public boolean isCreatureType(EnumCreatureType type, boolean forSpawnCount) {
         if (type == null) return false;
         if (forSpawnCount && this instanceof EntityLiving l && l.isNoDespawnRequired()) return false;
+        // one of the game's four types (a type a mod added is told by its class alone)
+        if (type.ordinal() < 4 && mcc$entity != null && org.kylebeep.legacyconnector.core.MobKinds.view(getClass())) {
+            return org.kylebeep.legacyconnector.core.MobKinds.counts(org.kylebeep.legacyconnector.v1_12_2.bridge.Spawns1122.mobCategory(type),
+                    mcc$entity.getClassification(forSpawnCount));
+        }
         return type.getCreatureClass().isAssignableFrom(getClass());
     }
 
@@ -3257,6 +3343,14 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
         tag.removeTag("Dimension");
         readFromNBT(tag);
         mcc$set$timeUntilPortal(this, mcc$get$timeUntilPortal(old));
+        mcc$copyPortal(old);
+    }
+
+    /** Where and which way it went into a portal: the teleporter at the other end reads that from the copy that arrives. */
+    public final void mcc$copyPortal(Entity old) {
+        mcc$set$lastPortalPos(this, mcc$get$lastPortalPos(old));
+        lastPortalVec = old.lastPortalVec;
+        teleportDirection = old.teleportDirection;
     }
 
     /** After a hit: the target's thorns and the attacker's weapon enchantments act (the modern post-attack enchantment effects). */

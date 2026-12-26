@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import legacyconnector.v1_7_10.codechicken.nei.PositionedStack;
 import legacyconnector.v1_7_10.codechicken.nei.api.IConfigureNEI;
 import legacyconnector.v1_7_10.codechicken.nei.api.ItemInfo;
@@ -240,7 +241,16 @@ public final class NeiBridge {
         if (result != null) {
             List<Slot> kept = new ArrayList<>(inputs.size());
             List<Slot> extra = new ArrayList<>(outputs);
-            for (Slot s : inputs) (s.x() >= result.relx ? extra : kept).add(s);
+            String asked = null; // the recipe as the handler's own lookups show it
+            for (Slot s : inputs) {
+                boolean product = s.x() >= result.relx;
+                if (product && !s.stacks().isEmpty()) {
+                    // unless the handler itself says it is used up: a machine may draw its result between its two inputs (Gany's centrifuge)
+                    if (asked == null) asked = signature(new Recipe(inputs, slots(List.of(result)), List.of(), h, i));
+                    product = !finds(h, s.stacks().get(0), true, asked) || finds(h, s.stacks().get(0), false, asked);
+                }
+                (product ? extra : kept).add(s);
+            }
             if (extra.size() > outputs.size()) {
                 inputs = kept;
                 outputs = extra;
@@ -442,6 +452,21 @@ public final class NeiBridge {
         if (list != null) list.removeIf(s -> s.getItem() == stack.getItem() && s.getItemDamage() == stack.getItemDamage());
     }
 
+    public static synchronized void putCatalysts(String handlerId, List<ItemStack> stacks) {
+        if (handlerId != null && stacks != null) CATALYSTS.put(handlerId, new ArrayList<>(stacks.stream().filter(Objects::nonNull).toList()));
+    }
+
+    public static synchronized List<ItemStack> catalysts(String handlerId) {
+        return List.copyOf(CATALYSTS.getOrDefault(handlerId, List.of()));
+    }
+
+    public static synchronized boolean isCatalyst(String handlerId, ItemStack stack) {
+        if (stack != null) {
+            for (ItemStack s : CATALYSTS.getOrDefault(handlerId, List.of())) if (s.getItem() == stack.getItem() && s.getItemDamage() == stack.getItemDamage()) return true;
+        }
+        return false;
+    }
+
     /** The id NEI keys a handler's catalysts by: its overlay identifier, else its class name. */
     public static String handlerId(Object handler) {
         if (handler instanceof TemplateRecipeHandler t) {
@@ -509,10 +534,13 @@ public final class NeiBridge {
                     legacyconnector.v1_7_10.codechicken.nei.NEIModContainer.plugins.add(plugin);
                     n++;
                 } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
-                    LOG.warn("NEI plugin {} failed: {}", name, e.toString());
+                    Throwable cause = e;
+                    while (cause.getCause() != null && cause.getCause() != cause) cause = cause.getCause();
+                    LOG.warn("NEI plugin {} failed: {}{}", name, e, cause == e ? "" : ", caused by " + cause);
                 }
             }
         }
+        NeiMessages.process();
         org.kylebeep.legacyconnector.compat.mods.buildcraft.AssemblyTableNei.register();
         org.kylebeep.legacyconnector.compat.mods.buildcraft.RefineryNei.register();
         org.kylebeep.legacyconnector.compat.mods.forestry.ForestryNei.register();
@@ -1157,6 +1185,12 @@ public final class NeiBridge {
                     // an unregistered catalyst
                 }
             }
+        }
+        if (catalysts.isEmpty()) {
+            // no machine named: the item the mod put on the handler's tab
+            ItemStack icon = NeiMessages.icon(ids);
+            net.minecraft.world.item.ItemStack m = icon == null ? net.minecraft.world.item.ItemStack.EMPTY : icon.mcc$modern();
+            if (!m.isEmpty()) catalysts.add(m.copyWithCount(1));
         }
         String resultNamespace = commonResultNamespace(recipes);
         if (catalysts.isEmpty()) {

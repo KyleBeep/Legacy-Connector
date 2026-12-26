@@ -1117,7 +1117,9 @@ public class GL11Guard extends org.lwjgl.opengl.GL11 {
 
     public static void glPolygonOffset(float p0, float p1) {
         org.kylebeep.legacyconnector.v1_7_10.client.GuiHold.settle();
-        if (RenderSystem.isOnRenderThread()) org.lwjgl.opengl.GL11.glPolygonOffset(p0, p1);
+        // through the game's cache, which the game's own types ask before they set theirs
+        org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.mcc$beforePolygonOffset();
+        if (RenderSystem.isOnRenderThread()) RenderSystem.polygonOffset(p0, p1);
     }
 
     public static void glPolygonStipple(java.nio.ByteBuffer p0) {
@@ -1549,7 +1551,7 @@ public class GL11Guard extends org.lwjgl.opengl.GL11 {
 
     public static void glTexEnvi(int p0, int p1, int p2) {
         if (org.kylebeep.legacyconnector.client.renderoracle.RenderTrace.on) org.kylebeep.legacyconnector.client.renderoracle.RenderTrace.op("GL11.glTexEnvi", p0, p1, p2);
-        // not in the core profile
+        org.kylebeep.legacyconnector.v1_7_10.client.ConstantMix.set(p0, p1, p2);
     }
 
     public static void glTexEnviv(int p0, int p1, java.nio.IntBuffer p2) {
@@ -1558,11 +1560,11 @@ public class GL11Guard extends org.lwjgl.opengl.GL11 {
 
     public static void glTexEnvf(int p0, int p1, float p2) {
         if (org.kylebeep.legacyconnector.client.renderoracle.RenderTrace.on) org.kylebeep.legacyconnector.client.renderoracle.RenderTrace.op("GL11.glTexEnvf", p0, p1, p2);
-        // not in the core profile
+        org.kylebeep.legacyconnector.v1_7_10.client.ConstantMix.set(p0, p1, (int) p2);
     }
 
     public static void glTexEnvfv(int p0, int p1, java.nio.FloatBuffer p2) {
-        // not in the core profile
+        org.kylebeep.legacyconnector.v1_7_10.client.ConstantMix.set(p0, p1, p2);
     }
 
     public static void glTexGeni(int p0, int p1, int p2) {

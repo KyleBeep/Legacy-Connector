@@ -22,20 +22,21 @@ import net.minecraft.world.item.trading.ItemCost;
 import net.minecraft.world.item.trading.MerchantOffer;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.village.VillagerTradesEvent;
+import org.kylebeep.legacyconnector.core.entity.OldVillagerNames;
 import org.kylebeep.legacyconnector.core.registry.LegacyRegistrar;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
  * Forge's numeric villager professions as modern ones. Ids 0-4 are the vanilla farmer, librarian, priest, smith and
- * butcher; every id a mod registers becomes a {@code minecraft:villager_<id>} profession with the mod's skin as its
- * clothes layer and its trade handlers' trades (in the minecraft namespace: a legacy villager is a vanilla villager with
- * another job, and Jade and the like name a villager's mod after its profession's namespace, which read "Legacy Connector"); some freshly spawned unemployed villagers take such a profession (the
+ * butcher; every id a mod registers becomes a profession of that mod ({@code witchery:apothecary}, see {@link OldVillagerNames}) with the
+ * mod's skin as its clothes layer and its trade handlers' trades; some freshly spawned unemployed villagers take such a profession (the
  * modern villages have no hook for legacy village components).
  */
 public final class VillagerBridge {
     private static final Logger LOG = LoggerFactory.getLogger("LegacyConnector/Villagers");
     private static final Map<Integer, VillagerProfession> CUSTOM = new ConcurrentHashMap<>();
+    private static final Map<Integer, ResourceLocation> KEYS = new ConcurrentHashMap<>();
     private static final Map<Integer, ResourceLocation> SKINS = new ConcurrentHashMap<>();
     private static final Map<Integer, List<VillagerRegistry.IVillageTradeHandler>> HANDLERS = new ConcurrentHashMap<>();
     private static final List<VillagerRegistry.IVillageCreationHandler> CREATION_HANDLERS = new java.util.concurrent.CopyOnWriteArrayList<>();
@@ -54,15 +55,17 @@ public final class VillagerBridge {
     public static void registerId(int id) {
         if (id >= 0 && id <= 4) return;
         CUSTOM.computeIfAbsent(id, i -> {
-            ResourceLocation key = ResourceLocation.withDefaultNamespace("villager_" + i);
-            var poi = jobSite(i);
-            VillagerProfession profession = new VillagerProfession("villager_" + i, holder -> poi != null && holder.is(poi), holder -> poi != null && holder.is(poi),
+            ResourceLocation key = key(i);
+            KEYS.put(i, key);
+            var poi = jobSite(i, key);
+            VillagerProfession profession = new VillagerProfession(key.getPath(), holder -> poi != null && holder.is(poi), holder -> poi != null && holder.is(poi),
                     ImmutableSet.of(), ImmutableSet.of(), null);
             // 1.7.10 professions had no names: the trade screen showed "entity.minecraft.villager.legacyconnector.villager_243"
-            org.kylebeep.legacyconnector.core.pack.GeneratedTranslations.put("en_us", translationKey(i), SKINS.containsKey(i) ? nameFromSkin(SKINS.get(i)) : "Villager");
+            org.kylebeep.legacyconnector.core.pack.GeneratedTranslations.put("en_us", translationKey(key),
+                    named(i) ? OldVillagerNames.title(key.getPath()) : SKINS.containsKey(i) ? nameFromSkin(SKINS.get(i)) : "Villager");
             try {
                 VillagerProfession registered = LegacyRegistrar.register(BuiltInRegistries.VILLAGER_PROFESSION, key, profession);
-                aliasOldKey(i, key);
+                aliasOldKeys(i, key);
                 org.kylebeep.legacyconnector.core.entity.LegacyProfessions.add(registered, key, () -> SKINS.get(i), null);
                 return registered;
             } catch (RuntimeException e) {
@@ -73,11 +76,22 @@ public final class VillagerBridge {
         register();
     }
 
+    private static ResourceLocation key(int id) {
+        ResourceLocation key = OldVillagerNames.id(id);
+        if (key == null) return ResourceLocation.withDefaultNamespace("villager_" + id); // no mod's code asked
+        return BuiltInRegistries.VILLAGER_PROFESSION.containsKey(key) ? key.withSuffix("_" + id) : key;
+    }
+
+    /** Whether the profession has a name of its own, not only its number. */
+    private static boolean named(int id) {
+        return !KEYS.get(id).getPath().equals("villager_" + id);
+    }
+
     /**
      * The point of interest of a profession's job site when {@code villagers.jobSites} maps it to a block (1.7.10 professions declare none):
-     * a POI type {@code minecraft:villager_<id>_job} of that block's states (NeoForge maps the states when the type is registered; a block that is another profession's job site is refused), which the profession accepts as its job site.
+     * a POI type {@code <mod>:<profession>_job} of that block's states (NeoForge maps the states when the type is registered; a block that is another profession's job site is refused), which the profession accepts as its job site.
      */
-    private static net.minecraft.resources.ResourceKey<net.minecraft.world.entity.ai.village.poi.PoiType> jobSite(int id) {
+    private static net.minecraft.resources.ResourceKey<net.minecraft.world.entity.ai.village.poi.PoiType> jobSite(int id, ResourceLocation profession) {
         String block = org.kylebeep.legacyconnector.core.LegacyConfig.villagerJobSites().get(id);
         if (block == null) return null;
         var blockId = ResourceLocation.tryParse(block);
@@ -87,7 +101,7 @@ public final class VillagerBridge {
             return null;
         }
         try {
-            var key = ResourceLocation.withDefaultNamespace("villager_" + id + "_job");
+            var key = profession.withSuffix("_job");
             var states = com.google.common.collect.ImmutableSet.copyOf(found.get().getStateDefinition().getPossibleStates());
             var type = LegacyRegistrar.register(BuiltInRegistries.POINT_OF_INTEREST_TYPE, key, new net.minecraft.world.entity.ai.village.poi.PoiType(states, 1, 1));
             return type == null ? null : net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.POINT_OF_INTEREST_TYPE, key);
@@ -97,23 +111,25 @@ public final class VillagerBridge {
         }
     }
 
-    /** Villagers saved while the professions were {@code legacyconnector:villager_<id>} keep their job. */
-    private static void aliasOldKey(int id, ResourceLocation key) {
-        try {
-            BuiltInRegistries.VILLAGER_PROFESSION.addAlias(ResourceLocation.fromNamespaceAndPath("legacyconnector", "villager_" + id), key);
-        } catch (RuntimeException e) {
-            LOG.debug("No alias for the old key of villager profession {}: {}", id, e.toString());
+    /** Villagers saved while the professions were {@code minecraft:villager_<id>} or {@code legacyconnector:villager_<id>} keep their job. */
+    private static void aliasOldKeys(int id, ResourceLocation key) {
+        for (String namespace : new String[] {"minecraft", "legacyconnector"}) {
+            try {
+                BuiltInRegistries.VILLAGER_PROFESSION.addAlias(ResourceLocation.fromNamespaceAndPath(namespace, "villager_" + id), key);
+            } catch (RuntimeException e) {
+                LOG.debug("No alias for the old key of villager profession {}: {}", id, e.toString());
+            }
         }
     }
 
     public static void registerSkin(int id, ResourceLocation skin) {
         SKINS.put(id, skin);
-        if (id > 4) org.kylebeep.legacyconnector.core.pack.GeneratedTranslations.put("en_us", translationKey(id), nameFromSkin(skin));
+        if (KEYS.containsKey(id) && !named(id)) org.kylebeep.legacyconnector.core.pack.GeneratedTranslations.put("en_us", translationKey(KEYS.get(id)), nameFromSkin(skin));
     }
 
-    /** Vanilla's key for a villager of a profession in the minecraft namespace (Villager.getTypeName). */
-    private static String translationKey(int id) {
-        return "entity.minecraft.villager.villager_" + id;
+    /** The game's key for the name of a villager of a profession (Villager.getTypeName). */
+    private static String translationKey(ResourceLocation key) {
+        return "entity.minecraft.villager." + (key.getNamespace().equals("minecraft") ? "" : key.getNamespace() + ".") + key.getPath();
     }
 
     /** A display name from the skin's file name ({@code villager_wizard.png} is "Wizard"); "Villager" when nothing is left. */
@@ -206,7 +222,11 @@ public final class VillagerBridge {
     // ------------------------------------------------------------------ trades
 
     public static void applyHandlers(int id, EntityVillager villager, MerchantRecipeList list, Random random) {
-        for (var handler : HANDLERS.getOrDefault(id, List.of())) {
+        applyHandlers(HANDLERS.getOrDefault(id, List.of()), villager, list, random);
+    }
+
+    private static void applyHandlers(List<VillagerRegistry.IVillageTradeHandler> handlers, EntityVillager villager, MerchantRecipeList list, Random random) {
+        for (var handler : handlers) {
             try {
                 handler.manipulateTradesForVillager(villager, list, random);
             } catch (RuntimeException | LinkageError e) {
@@ -263,14 +283,51 @@ public final class VillagerBridge {
         if (event.getType() != VillagerProfession.NONE && id == 0 && event.getType() != VillagerProfession.FARMER) return;
         List<VillagerRegistry.IVillageTradeHandler> handlers = HANDLERS.get(id);
         if (handlers == null || handlers.isEmpty()) return;
-        MerchantRecipeList list = new MerchantRecipeList();
-        applyHandlers(id, placeholder(id), list, new Random(id * 31L + 7));
+        MerchantRecipeList list = askEarly(handlers, placeholder(id), new Random(id * 31L + 7));
         List<VillagerTrades.ItemListing> listings = event.getTrades().computeIfAbsent(1, k -> new ArrayList<>());
         for (Object o : list) {
             MerchantRecipe recipe = (MerchantRecipe) o;
             listings.add(listing(recipe));
         }
         if (!list.isEmpty()) LOG.info("Villager profession {}: {} legacy trade(s)", id, list.size());
+    }
+
+    /** Handlers that could not be asked while the trade pools were made; {@link #offersMade} takes their trades per villager. */
+    private static final java.util.Set<VillagerRegistry.IVillageTradeHandler> PER_VILLAGER = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
+    /**
+     * The handlers' trades for the pool of a profession. NeoForge asks for the pool before any world is loaded, 1.7.10 asked when a villager made
+     * its recipes: a handler that needs the loaded world (lists a mod fills on world load, the villager's world) fails here and is asked later.
+     */
+    static MerchantRecipeList askEarly(List<VillagerRegistry.IVillageTradeHandler> handlers, EntityVillager villager, Random random) {
+        MerchantRecipeList out = new MerchantRecipeList();
+        for (var handler : handlers) {
+            MerchantRecipeList own = new MerchantRecipeList();
+            try {
+                handler.manipulateTradesForVillager(villager, own, random);
+                PER_VILLAGER.remove(handler);
+                for (Object o : own) out.add((MerchantRecipe) o);
+            } catch (RuntimeException | LinkageError e) {
+                PER_VILLAGER.add(handler);
+                LOG.info("Trade handler {} needs a loaded world: its trades are taken from each villager", handler.getClass().getName());
+                LOG.debug("Early ask of {}", handler.getClass().getName(), e);
+            }
+        }
+        return out;
+    }
+
+    /** 1.7.10 picked one recipe of the handlers' list for each set of offers: the pick for the handlers the pool does not hold, or null. */
+    static MerchantRecipe pickPerVillager(List<VillagerRegistry.IVillageTradeHandler> handlers, EntityVillager villager, Random random) {
+        MerchantRecipeList list = new MerchantRecipeList();
+        for (var handler : handlers) {
+            if (!PER_VILLAGER.contains(handler)) continue;
+            try {
+                handler.manipulateTradesForVillager(villager, list, random);
+            } catch (RuntimeException | LinkageError e) {
+                LOG.warn("Trade handler {} failed: {}", handler.getClass().getName(), e.toString());
+            }
+        }
+        return list.isEmpty() ? null : (MerchantRecipe) list.get(random.nextInt(list.size()));
     }
 
     /**
@@ -284,7 +341,17 @@ public final class VillagerBridge {
         int id = idOf(profession);
         if (profession == VillagerProfession.NONE || id == 0 && profession != VillagerProfession.FARMER || !HANDLERS.containsKey(id)) return;
         if (!(EntityBridge.wrap(villager) instanceof EntityVillager view)) return;
-        MerchantRecipeList added = view.mcc$collectTrades(() -> applyHandlers(id, view, new MerchantRecipeList(), new Random(villager.getRandom().nextLong())));
+        List<VillagerRegistry.IVillageTradeHandler> handlers = HANDLERS.get(id);
+        Random random = new Random(villager.getRandom().nextLong());
+        MerchantRecipeList added = view.mcc$collectTrades(() -> {
+            // handlers in the pool run for what they add to the villager's own list; the list they are given is already in the pool
+            applyHandlers(handlers.stream().filter(h -> !PER_VILLAGER.contains(h)).toList(), view, new MerchantRecipeList(), random);
+            MerchantRecipe pick = pickPerVillager(handlers, view, random);
+            if (pick == null) return;
+            MerchantRecipeList own = EntityVillager.mcc$get$buyingList(view);
+            if (own == null) EntityVillager.mcc$set$buyingList(view, own = new MerchantRecipeList());
+            own.add(pick);
+        });
         if (added == null) return;
         var offers = villager.getOffers();
         for (Object o : added) {

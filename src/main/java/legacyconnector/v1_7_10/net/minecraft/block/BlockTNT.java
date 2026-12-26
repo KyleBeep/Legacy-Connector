@@ -41,6 +41,7 @@ public class BlockTNT extends Block {
     @Override
     public void onBlockAdded(World world, int x, int y, int z) {
         super.onBlockAdded(world, x, y, z);
+        if (mcc$vanilla != null) return; // the game's own TNT looked for power itself
         if (world.isBlockIndirectlyGettingPowered(x, y, z)) {
             onBlockDestroyedByPlayer(world, x, y, z, 1);
             world.setBlockToAir(x, y, z);
@@ -49,6 +50,10 @@ public class BlockTNT extends Block {
 
     @Override
     public void onNeighborBlockChange(World world, int x, int y, int z, Block neighbor) {
+        if (mcc$vanilla != null) {
+            super.onNeighborBlockChange(world, x, y, z, neighbor);
+            return;
+        }
         if (world.isBlockIndirectlyGettingPowered(x, y, z)) {
             onBlockDestroyedByPlayer(world, x, y, z, 1);
             world.setBlockToAir(x, y, z);

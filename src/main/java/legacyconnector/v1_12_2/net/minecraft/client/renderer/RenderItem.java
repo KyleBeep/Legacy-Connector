@@ -205,7 +205,8 @@ public class RenderItem implements legacyconnector.v1_12_2.net.minecraft.client.
         gui.pose().pushPose();
         try {
             if (zLevel != 0) gui.pose().translate(0.0F, 0.0F, zLevel);
-            gui.renderItemDecorations(net.minecraft.client.Minecraft.getInstance().font, Stacks1122.toModern(stack), xPosition, yPosition, text);
+            // a mod's own font writes the count; chosen there: two font types joined here would load the client's Font on a dedicated server
+            gui.renderItemDecorations(org.kylebeep.legacyconnector.v1_12_2.client.LegacyFont1122.orGame(fr), Stacks1122.toModern(stack), xPosition, yPosition, text);
         } catch (RuntimeException e) {
             org.kylebeep.legacyconnector.v1_12_2.client.RenderErrors1122.report("drawing item overlays", e);
         } finally {
@@ -226,7 +227,7 @@ public class RenderItem implements legacyconnector.v1_12_2.net.minecraft.client.
             var buffer = mcc$ownSheet(model) ? org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.modelBuffer()
                     : buffers.getBuffer(RenderContext.gui() != null && !RenderContext.isLightingEnabled()
                             ? org.kylebeep.legacyconnector.v1_7_10.client.LegacyRenderTypes.guiUnlit(net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_BLOCKS)
-                            : net.minecraft.client.renderer.Sheets.translucentItemSheet());
+                            : org.kylebeep.legacyconnector.client.DrawnInOrder.of(net.minecraft.client.renderer.Sheets.translucentItemSheet()));
             modernRenderer().renderModelLists(Models1122.modern(model), stack == null ? net.minecraft.world.item.ItemStack.EMPTY : Stacks1122.toModern(stack),
                     RenderContext.vertexLight(), RenderContext.overlay(), pose, buffer);
         } catch (RuntimeException e) {
@@ -268,7 +269,7 @@ public class RenderItem implements legacyconnector.v1_12_2.net.minecraft.client.
 
     /** A model's quads in one ARGB colour. */
     public void renderModel(IBakedModel model, int color) {
-        mcc$quads(model, net.minecraft.client.renderer.Sheets.translucentItemSheet(), color);
+        mcc$quads(model, org.kylebeep.legacyconnector.client.DrawnInOrder.of(net.minecraft.client.renderer.Sheets.translucentItemSheet()), color);
     }
 
     /** 1.12's renderModel(model, color, stack): in one colour, or with the stack's tints when the colour is -1 (mixins shadow it). */

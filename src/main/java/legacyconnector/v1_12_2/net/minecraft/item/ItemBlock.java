@@ -58,12 +58,12 @@ public class ItemBlock extends Item {
             legacyconnector.v1_12_2.net.minecraft.util.EnumHand hand, legacyconnector.v1_12_2.net.minecraft.util.EnumFacing facing, float hitX, float hitY,
             float hitZ) {
         var level = world.mcc$level();
-        if (!level.getBlockState(pos.mcc$modern()).canBeReplaced()) pos = pos.offset(facing);
+        if (!world.getBlockState(pos).getBlock().isReplaceable(world, pos)) pos = pos.offset(facing);
         ItemStack stack = mcc$held(player, hand);
         var target = pos.mcc$modern();
         boolean editable = !(player != null && player.mcc$entity instanceof net.minecraft.world.entity.player.Player p)
                 || p.mayUseItemAt(target, facing.mcc$modern(), org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.toModernLive(stack));
-        if (stack.isEmpty() || !editable || !level.getBlockState(target).canBeReplaced() || !level.isInWorldBounds(target)) {
+        if (stack.isEmpty() || !editable || !level.isInWorldBounds(target) || !world.mayPlace(block, pos, false, facing, player)) {
             return legacyconnector.v1_12_2.net.minecraft.util.EnumActionResult.FAIL;
         }
         int meta = getMetadata(stack.getMetadata());
@@ -101,6 +101,8 @@ public class ItemBlock extends Item {
         if (tag == null) return false;
         var te = world.getTileEntity(pos);
         if (te == null) return false;
+        // a command block, spawner or sign: only an operator in creative mode may bring its contents along
+        if (te.onlyOpsCanSetNbt() && (player == null || !player.canUseCommandBlock())) return false;
         var data = te.writeToNBT(new legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound());
         var before = (legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound) data.copy();
         data.merge(tag);
@@ -115,9 +117,10 @@ public class ItemBlock extends Item {
 
     public boolean canPlaceBlockOnSide(legacyconnector.v1_12_2.net.minecraft.world.World world, legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos pos,
             legacyconnector.v1_12_2.net.minecraft.util.EnumFacing side, legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer player, ItemStack stack) {
-        var level = world.mcc$access();
-        if (!level.getBlockState(pos.mcc$modern()).canBeReplaced()) pos = pos.offset(side);
-        return level.getBlockState(pos.mcc$modern()).canBeReplaced() && block.canPlaceBlockOnSide(world, pos, side);
+        var there = world.getBlockState(pos).getBlock();
+        if (!there.isReplaceable(world, pos)) pos = pos.offset(side);
+        else if (there == legacyconnector.v1_12_2.net.minecraft.init.Blocks.SNOW_LAYER) side = legacyconnector.v1_12_2.net.minecraft.util.EnumFacing.UP;
+        return world.mayPlace(block, pos, false, side, player);
     }
 
     @Override

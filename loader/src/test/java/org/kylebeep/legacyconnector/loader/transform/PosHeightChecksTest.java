@@ -105,6 +105,27 @@ class PosHeightChecksTest implements Opcodes {
         verify(node);
     }
 
+    /** {@code if (getter instanceof Level l) l.getBlockState(pos); ... pos.getY() < 0}: the check also runs for a getter that is no level (HBM's cables, #114). */
+    @Test
+    void aCastOfAnotherBranchIsNotRepeatedAtTheCheck() throws Exception {
+        ClassNode node = mod("(Lnet/minecraft/world/level/BlockGetter;L" + POS + ";)Z", ACC_PUBLIC | ACC_STATIC, mv -> {
+            Label noLevel = new Label();
+            mv.visitVarInsn(ALOAD, 0);
+            mv.visitTypeInsn(INSTANCEOF, LEVEL);
+            mv.visitJumpInsn(IFEQ, noLevel);
+            mv.visitVarInsn(ALOAD, 0);
+            mv.visitTypeInsn(CHECKCAST, LEVEL);
+            mv.visitVarInsn(ALOAD, 1);
+            mv.visitMethodInsn(INVOKEVIRTUAL, LEVEL, "getBlockState", "(L" + POS + ";)L" + STATE + ";", false);
+            mv.visitInsn(POP);
+            mv.visitLabel(noLevel);
+        }, 1, null, 0, 255);
+        assertEquals(2, PosHeightChecks.apply(node, PosHeightChecks.MODERN));
+        assertTrue(helper(node, "bottom").getPrevious() instanceof VarInsnNode v && v.var == 0, "the getter itself is asked");
+        assertTrue(helper(node, "lastY").getPrevious() instanceof VarInsnNode v && v.var == 0, "the getter itself is asked");
+        verify(node);
+    }
+
     @Test
     void aPositionTheContextGivesIsAPlace() throws Exception {
         ClassNode node = mod("(L" + CONTEXT + ";)Z", ACC_PUBLIC | ACC_STATIC, null, 0, mv -> {
@@ -320,5 +341,72 @@ class PosHeightChecksTest implements Opcodes {
         for (AbstractInsnNode in : node.methods.get(0).instructions) found |= in instanceof MethodInsnNode c && c.owner.equals(PosHeightChecks.HELPER_1122);
         assertTrue(found);
         verify(node);
+    }
+
+    private static final String OLD = LegacyVersion.V1_12_2.linkPrefix() + "net/minecraft/";
+    private static final String OLD_WORLD = OLD + "world/World", OLD_POS = OLD + "util/math/BlockPos";
+
+    /** BuildCraft 8's {@code TileQuarry}: {@code int bottom = top - depth; if (world.isOutsideBuildHeight(new BlockPos(x, bottom, z))) bottom = zero; return bottom;}. */
+    private static ClassNode quarry(int zero, int askedSlot, Consumer<MethodVisitor> inBranch) {
+        ClassWriter cw = new ClassWriter(ClassWriter.COMPUTE_FRAMES);
+        cw.visit(V1_8, ACC_PUBLIC, "test/Quarry", null, OLD + "tileentity/TileEntity", null);
+        MethodVisitor mv = cw.visitMethod(ACC_PUBLIC, "bottom", "(IIII)I", null, null);
+        mv.visitCode();
+        mv.visitVarInsn(ILOAD, 2);
+        mv.visitVarInsn(ILOAD, 4);
+        mv.visitInsn(ISUB);
+        mv.visitVarInsn(ISTORE, 5);
+        mv.visitVarInsn(ALOAD, 0);
+        mv.visitFieldInsn(GETFIELD, "test/Quarry", "world", "L" + OLD_WORLD + ";");
+        mv.visitTypeInsn(NEW, OLD_POS);
+        mv.visitInsn(DUP);
+        mv.visitVarInsn(ILOAD, 1);
+        mv.visitVarInsn(ILOAD, askedSlot);
+        mv.visitVarInsn(ILOAD, 3);
+        mv.visitMethodInsn(INVOKESPECIAL, OLD_POS, "<init>", "(III)V", false);
+        mv.visitMethodInsn(INVOKEVIRTUAL, OLD_WORLD, "isOutsideBuildHeight", "(L" + OLD_POS + ";)Z", false);
+        Label inside = new Label();
+        mv.visitJumpInsn(IFEQ, inside);
+        Label line = new Label(); // the compiler numbers the next source line here
+        mv.visitLabel(line);
+        mv.visitLineNumber(12, line);
+        mv.visitInsn(ICONST_0 + zero);
+        mv.visitVarInsn(ISTORE, 5);
+        if (inBranch != null) inBranch.accept(mv);
+        mv.visitLabel(inside);
+        mv.visitVarInsn(ILOAD, 5);
+        mv.visitInsn(IRETURN);
+        mv.visitMaxs(0, 0);
+        mv.visitEnd();
+        cw.visitEnd();
+        ClassNode node = new ClassNode();
+        new ClassReader(cw.toByteArray()).accept(node, 0);
+        return node;
+    }
+
+    @Test
+    void aHeightOutsideTheWorldBecomesItsRealBottom() throws Exception {
+        ClassNode node = quarry(0, 5, null);
+        assertEquals(1, PosHeightChecks.apply1122(node, LegacyVersion.V1_12_2));
+        MethodInsnNode bottom = null;
+        for (AbstractInsnNode in : node.methods.get(0).instructions) {
+            assertTrue(in.getOpcode() != ICONST_0, "the old floor is gone");
+            if (in instanceof MethodInsnNode c && c.owner.equals(PosHeightChecks.HELPER_1122)) bottom = c;
+        }
+        assertEquals("bottom", bottom.name);
+        assertEquals(GETFIELD, bottom.getPrevious().getOpcode(), "the world that was asked");
+        assertEquals(ISTORE, bottom.getNext().getOpcode());
+        verify(node);
+    }
+
+    @Test
+    void onlyTheHeightThatWasAskedForAndOnlyZero() {
+        assertEquals(0, PosHeightChecks.apply1122(quarry(1, 5, null), LegacyVersion.V1_12_2), "1 is not the world's floor");
+        assertEquals(0, PosHeightChecks.apply1122(quarry(0, 2, null), LegacyVersion.V1_12_2), "another height was asked about");
+        assertEquals(0, PosHeightChecks.apply1122(quarry(0, 5, mv -> {
+            mv.visitInsn(ICONST_0);
+            mv.visitVarInsn(ISTORE, 4);
+        }), LegacyVersion.V1_12_2), "the branch does more: 0 means something else");
+        assertEquals(0, PosHeightChecks.apply1122(quarry(0, 5, null), LegacyVersion.V1_7_10));
     }
 }

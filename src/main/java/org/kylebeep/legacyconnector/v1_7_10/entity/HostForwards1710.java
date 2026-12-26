@@ -5,7 +5,9 @@ import java.util.function.Supplier;
 import legacyconnector.v1_7_10.net.minecraft.entity.Entity;
 import legacyconnector.v1_7_10.net.minecraft.entity.EntityLiving;
 import legacyconnector.v1_7_10.net.minecraft.entity.EntityLivingBase;
+import org.kylebeep.legacyconnector.v1_7_10.bridge.BlockBridge;
 import org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge;
+import org.kylebeep.legacyconnector.v1_7_10.bridge.EventBridge1710;
 import org.kylebeep.legacyconnector.v1_7_10.bridge.SoundBridge;
 
 /**
@@ -15,6 +17,10 @@ import org.kylebeep.legacyconnector.v1_7_10.bridge.SoundBridge;
  */
 public final class HostForwards1710 {
     private static final Class<?>[] LIVING = {EntityLivingBase.class};
+    private static final Class<?>[] EXPLODED = {legacyconnector.v1_7_10.net.minecraft.world.Explosion.class, legacyconnector.v1_7_10.net.minecraft.world.World.class,
+            int.class, int.class, int.class, legacyconnector.v1_7_10.net.minecraft.block.Block.class};
+    private static final Class<?>[] EXPLODED_POWER = {legacyconnector.v1_7_10.net.minecraft.world.Explosion.class, legacyconnector.v1_7_10.net.minecraft.world.World.class,
+            int.class, int.class, int.class, legacyconnector.v1_7_10.net.minecraft.block.Block.class, float.class};
     private static final ThreadLocal<ArrayList<Object>> ACTIVE = ThreadLocal.withInitial(ArrayList::new);
 
     private HostForwards1710() {}
@@ -49,7 +55,14 @@ public final class HostForwards1710 {
 
     /** {@code canRenderOnFire}: whether flames are drawn on the entity. */
     public static Boolean rendersOnFire(Entity legacy) {
-        return declares(legacy, "canRenderOnFire") ? guarded(legacy, "canRenderOnFire", legacy::canRenderOnFire) : null;
+        if (declares(legacy, "canRenderOnFire")) return guarded(legacy, "canRenderOnFire", legacy::canRenderOnFire);
+        // 1.7.10 drew the flames by isBurning(), which a blaze answers by its attack and not by a fire it cannot catch
+        return legacy != null && legacy.mcc$answers("isBurning") ? guarded(legacy, "isBurning", legacy::isBurning) : null;
+    }
+
+    /** {@code shouldSetPosAfterLoading}: true but for the hanging entities, which place themselves while they read their data; null leaves it to the game. */
+    public static Boolean setsPosAfterLoading(Entity legacy) {
+        return legacy == null ? null : guarded(legacy, "shouldSetPosAfterLoading", legacy::mcc$setsPosAfterLoading);
     }
 
     /** Forge's {@code canRiderInteract}: a rider may hit and use things around it. */
@@ -61,7 +74,7 @@ public final class HostForwards1710 {
     public static net.minecraft.sounds.SoundEvent splashSound(Entity legacy) {
         if (!declares(legacy, "getSplashSound")) return null;
         String name = guarded(legacy, "getSplashSound", legacy::mcc$splashSound);
-        return name == null ? null : SoundBridge.sound(name);
+        return name == null ? null : SoundBridge.soundOrSilence(name);
     }
 
     /** {@code handleWaterMovement}: whether the entity is in water after it; the splash runs when the game's own method finds the entity falling in. */
@@ -98,14 +111,43 @@ public final class HostForwards1710 {
         return guarded(legacy, "getBrightnessForRender", () -> legacy.isBurning() ? 15728880 : legacy.getBrightnessForRender(partial));
     }
 
+    /** {@code func_145774_a} (Forge's {@code shouldExplodeBlock}): the exploding entity may spare a block. */
+    public static Boolean explosionDestroys(Entity legacy, net.minecraft.world.level.Explosion explosion, net.minecraft.core.BlockPos pos,
+            net.minecraft.world.level.block.state.BlockState state, float power) {
+        if (state.isAir() || !declares(legacy, "func_145774_a", EXPLODED_POWER) && !(legacy != null && legacy.mcc$answers("func_145774_a"))) return null;
+        var world = legacy.mcc$world();
+        return guarded(legacy, "func_145774_a", () -> legacy.func_145774_a(EventBridge1710.legacyExplosion(world, explosion), world, pos.getX(), pos.getY(), pos.getZ(),
+                BlockBridge.legacyBlock(state), power));
+    }
+
+    /** {@code func_145772_a} (Forge's {@code getExplosionResistance}): how well a block resists the explosion of this entity; same units as the modern. */
+    public static Float explosionResistance(Entity legacy, net.minecraft.world.level.Explosion explosion, net.minecraft.core.BlockPos pos,
+            net.minecraft.world.level.block.state.BlockState state) {
+        if (state.isAir() || !declares(legacy, "getExplosionResistance", EXPLODED) && !(legacy != null && legacy.mcc$answers("getExplosionResistance"))) return null;
+        var world = legacy.mcc$world();
+        return guarded(legacy, "getExplosionResistance", () -> legacy.getExplosionResistance(EventBridge1710.legacyExplosion(world, explosion), world,
+                pos.getX(), pos.getY(), pos.getZ(), BlockBridge.legacyBlock(state)));
+    }
+
     /** {@code getMaxSafePointTries}: how deep a drop the mob's paths take. */
     public static Integer maxFall(Entity legacy) {
-        return declares(legacy, "getMaxSafePointTries") ? guarded(legacy, "getMaxSafePointTries", legacy::getMaxSafePointTries) : null;
+        return declares(legacy, "getMaxSafePointTries") || legacy != null && legacy.mcc$answers("getMaxSafePointTries") ? guarded(legacy, "getMaxSafePointTries", legacy::getMaxSafePointTries) : null;
     }
 
     /** {@code allowLeashing}: whether a lead can be put on the mob. */
     public static Boolean leashable(Entity legacy) {
-        return legacy instanceof EntityLiving living && declares(legacy, "allowLeashing") ? guarded(legacy, "allowLeashing", living::allowLeashing) : null;
+        return legacy instanceof EntityLiving living ? guarded(legacy, "allowLeashing", living::allowLeashing) : null;
+    }
+
+    /** {@code isEntityInvulnerable}: what the mod's class refuses all damage with. */
+    public static boolean invulnerable(Entity legacy) {
+        return declares(legacy, "isEntityInvulnerable") && Boolean.TRUE.equals(guarded(legacy, "isEntityInvulnerable", legacy::isEntityInvulnerable));
+    }
+
+    /** {@code isInRangeToRenderDist}: how far off the mod's entity is still drawn; null when its class says nothing of its own. */
+    public static Boolean inRenderRange(Entity legacy, double distanceSq) {
+        if (!declares(legacy, "isInRangeToRenderDist", double.class)) return null;
+        return guarded(legacy, "isInRangeToRenderDist", () -> legacy.isInRangeToRenderDist(distanceSq));
     }
 
     /** Whether the mod's class has a {@code collideWithNearbyEntities} of its own. */
@@ -124,7 +166,7 @@ public final class HostForwards1710 {
 
     /** {@code setRevengeTarget}: true when the mod's method took the attacker (null: forgotten). */
     public static boolean revenge(Entity legacy, net.minecraft.world.entity.LivingEntity attacker) {
-        if (!(legacy instanceof EntityLivingBase living) || !declares(legacy, "setRevengeTarget", LIVING)) return false;
+        if (!(legacy instanceof EntityLivingBase living) || !declares(legacy, "setRevengeTarget", LIVING) && !legacy.mcc$answers("setRevengeTarget")) return false;
         var view = attacker == null ? null : EntityBridge.wrap(attacker) instanceof EntityLivingBase l ? l : null;
         if (attacker != null && view == null) return false;
         return guarded(legacy, "setRevengeTarget", () -> {

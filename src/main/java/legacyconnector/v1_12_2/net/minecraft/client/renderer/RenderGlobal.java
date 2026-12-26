@@ -19,8 +19,8 @@ import org.kylebeep.legacyconnector.v1_12_2.bridge.WorldClient1122;
 
 /**
  * 1.12.2 {@code Minecraft.renderGlobal}. The world, sky and chunks are the modern level renderer's: block updates mark its sections
- * dirty, and the box helpers mods use for outlines draw lines through the emulated GL. Sky and chunk internals (display lists, VBOs)
- * have no modern counterpart and stay empty.
+ * dirty, and the box helpers mods use for outlines draw lines through the emulated GL. The meshes of vanilla's sky are built as 1.12.2 built them,
+ * for mods' own sky renderers. Chunk internals (display lists, VBOs) have no modern counterpart and stay empty.
  */
 public class RenderGlobal implements legacyconnector.v1_12_2.net.minecraft.client.resources.IResourceManagerReloadListener,
         legacyconnector.v1_12_2.net.minecraft.world.IWorldEventListener {
@@ -30,12 +30,16 @@ public class RenderGlobal implements legacyconnector.v1_12_2.net.minecraft.clien
             new legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation("textures/environment/sun.png");
     private static RenderGlobal instance;
     private final Minecraft mc;
+    /** The sky's stars, the plane above and the plane below ({@link org.kylebeep.legacyconnector.client.LegacySkyParts}): as buffers when {@link #vboEnabled}, else as lists. */
     public int starGLCallList = -1;
     public int glSkyList = -1;
     public int glSkyList2 = -1;
     public VertexBuffer starVBO;
     public VertexBuffer skyVBO;
     public VertexBuffer sky2VBO;
+    private final legacyconnector.v1_12_2.net.minecraft.client.renderer.vertex.VertexFormat vertexBufferFormat =
+            new legacyconnector.v1_12_2.net.minecraft.client.renderer.vertex.VertexFormat();
+    private boolean vboEnabled;
     /** The renderer's age in ticks (cloud drift, animated skies). Brought up to date whenever the game's renderer is fetched, so reflective reads see it too. */
     public int cloudTickCounter;
 
@@ -169,6 +173,61 @@ public class RenderGlobal implements legacyconnector.v1_12_2.net.minecraft.clien
             this.renderManager = mcIn.getRenderManager();
             this.renderEngine = mcIn.getTextureManager();
         }
+        vboEnabled = OpenGlHelper.useVbo();
+        vertexBufferFormat.addElement(DefaultVertexFormats.POSITION_3F);
+        generateStars();
+        generateSky();
+        generateSky2();
+    }
+
+    private void generateStars() {
+        if (starVBO != null) starVBO.deleteGlBuffers();
+        if (starGLCallList >= 0) GLAllocation.deleteDisplayLists(starGLCallList);
+        starGLCallList = -1;
+        BufferBuilder buffer = mcc$skyPart(org.kylebeep.legacyconnector.client.LegacySkyParts::stars);
+        if (vboEnabled) starVBO = mcc$buffer(buffer);
+        else starGLCallList = mcc$list(buffer);
+    }
+
+    private void generateSky() {
+        if (skyVBO != null) skyVBO.deleteGlBuffers();
+        if (glSkyList >= 0) GLAllocation.deleteDisplayLists(glSkyList);
+        glSkyList = -1;
+        BufferBuilder buffer = mcc$skyPart(v -> org.kylebeep.legacyconnector.client.LegacySkyParts.plane(16.0F, false, v));
+        if (vboEnabled) skyVBO = mcc$buffer(buffer);
+        else glSkyList = mcc$list(buffer);
+    }
+
+    private void generateSky2() {
+        if (sky2VBO != null) sky2VBO.deleteGlBuffers();
+        if (glSkyList2 >= 0) GLAllocation.deleteDisplayLists(glSkyList2);
+        glSkyList2 = -1;
+        BufferBuilder buffer = mcc$skyPart(v -> org.kylebeep.legacyconnector.client.LegacySkyParts.plane(-16.0F, true, v));
+        if (vboEnabled) sky2VBO = mcc$buffer(buffer);
+        else glSkyList2 = mcc$list(buffer);
+    }
+
+    /** In a builder of its own: the renderer is made when a mod first asks for it, which may be in the middle of a draw with the shared one. */
+    private static BufferBuilder mcc$skyPart(java.util.function.Consumer<org.kylebeep.legacyconnector.client.LegacySkyParts.Vertices> part) {
+        BufferBuilder buffer = new BufferBuilder(16384);
+        buffer.begin(7, DefaultVertexFormats.POSITION);
+        part.accept((x, y, z) -> buffer.pos(x, y, z).endVertex());
+        buffer.finishDrawing();
+        return buffer;
+    }
+
+    private VertexBuffer mcc$buffer(BufferBuilder buffer) {
+        VertexBuffer vbo = new VertexBuffer(vertexBufferFormat);
+        vbo.bufferData(buffer.getByteBuffer());
+        return vbo;
+    }
+
+    private static int mcc$list(BufferBuilder buffer) {
+        int list = GLAllocation.generateDisplayLists(1);
+        GlStateManager.glNewList(list, 4864);
+        new WorldVertexBufferUploader().draw(buffer);
+        GlStateManager.glEndList();
+        return list;
     }
 
     // The pass entry points of 1.12's chunk renderer. The modern level renderer owns these passes. On the game's own instance they draw
@@ -251,7 +310,7 @@ public class RenderGlobal implements legacyconnector.v1_12_2.net.minecraft.clien
     /** Rebuilds every chunk (the modern renderer's allChanged). */
     public void loadRenderers() {
         var mc = net.minecraft.client.Minecraft.getInstance();
-        if (mc.levelRenderer != null && mc.level != null) mc.levelRenderer.allChanged();
+        if (mc.level != null) org.kylebeep.legacyconnector.client.RendererReload.request();
     }
 
     public void setDisplayListEntitiesDirty() {
@@ -272,6 +331,7 @@ public class RenderGlobal implements legacyconnector.v1_12_2.net.minecraft.clien
     }
 
     public void notifyLightSet(BlockPos pos) {
+        if (World.mcc$dispatching()) return;
         notifyBlockUpdate(null, pos, null, null, 0);
     }
 
@@ -328,6 +388,11 @@ public class RenderGlobal implements legacyconnector.v1_12_2.net.minecraft.clien
     @Override
     public void playRecord(legacyconnector.v1_12_2.net.minecraft.util.SoundEvent sound, BlockPos pos) {
         if (pos != null) Records.play(mcc$records, sound, pos);
+    }
+
+    /** Stops the record this renderer itself started there. */
+    public void mcc$stopRecord(BlockPos pos) {
+        if (!mcc$records.isEmpty()) Records.play(mcc$records, null, pos);
     }
 
     /** The records this renderer started, by position (a new one or null stops the old one, as 1.12's mapSoundPositions did). */
@@ -536,8 +601,56 @@ public class RenderGlobal implements legacyconnector.v1_12_2.net.minecraft.clien
     public void renderSkyEnd() {
     }
 
-    /** Vanilla clouds: drawn by the modern level renderer at the dimension's cloud height (see {@link #renderSky}). */
+    private static final legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation CLOUDS_TEXTURES =
+            new legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation("textures/environment/clouds.png");
+
+    /**
+     * 1.12.2's clouds, drawn where the caller is drawing. The game's own are the modern level renderer's, so only a mod asks for these: for a sky of its
+     * own seen through something. Like there, a dimension with a cloud renderer gets that one's and one that is no surface world none. {@code pass}: 2, or
+     * the half of a picture for red and cyan glasses.
+     */
     public void renderClouds(float partialTicks, int pass, double x, double y, double z) {
+        if (legacyconnector.v1_12_2.net.minecraftforge.fml.client.FMLClientHandler.instance().renderClouds(cloudTickCounter, partialTicks)) return;
+        World world = Minecraft.mcc$get$world(mc);
+        if (world == null || !World.mcc$get$provider(world).isSurfaceWorld()) return;
+        boolean fancy = Minecraft.mcc$get$gameSettings(mc).shouldRenderClouds() == 2;
+        GlStateManager.disableCull();
+        mc.getTextureManager().bindTexture(CLOUDS_TEXTURES);
+        GlStateManager.enableBlend();
+        GlStateManager.tryBlendFuncSeparate(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA,
+                GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ZERO);
+        var colour = world.getCloudColour(partialTicks);
+        float r = (float) colour.x, g = (float) colour.y, b = (float) colour.z;
+        if (pass != 2) {
+            float red = (r * 30.0F + g * 59.0F + b * 11.0F) / 100.0F, green = (r * 30.0F + g * 70.0F) / 100.0F, blue = (r * 30.0F + b * 70.0F) / 100.0F;
+            r = red;
+            g = green;
+            b = blue;
+        }
+        float height = World.mcc$get$provider(world).getCloudHeight() - (float) y + 0.33F;
+        double drift = (float) cloudTickCounter + partialTicks;
+        if (fancy) {
+            GlStateManager.scale(12.0F, 1.0F, 12.0F);
+            // their depth first: of clouds behind clouds only the nearest is mixed with the sky
+            GlStateManager.colorMask(false, false, false, false);
+            mcc$clouds(true, x, z, drift, height, r, g, b);
+            GlStateManager.colorMask(pass != 0, pass != 1, pass != 1, true);
+        }
+        mcc$clouds(fancy, x, z, drift, height, r, g, b);
+        GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
+        GlStateManager.disableBlend();
+        GlStateManager.enableCull();
+    }
+
+    private static void mcc$clouds(boolean fancy, double x, double z, double drift, float height, float r, float g, float b) {
+        Tessellator tessellator = Tessellator.getInstance();
+        BufferBuilder buffer = tessellator.getBuffer();
+        buffer.begin(7, DefaultVertexFormats.POSITION_TEX_COLOR);
+        org.kylebeep.legacyconnector.v1_12_2.client.CloudMesh1122.Corners out =
+                (px, py, pz, u, v, cr, cg, cb) -> buffer.pos(px, py, pz).tex(u, v).color(cr, cg, cb, 0.8F).endVertex();
+        if (fancy) org.kylebeep.legacyconnector.v1_12_2.client.CloudMesh1122.fancy(out, x, z, drift, height, r, g, b);
+        else org.kylebeep.legacyconnector.v1_12_2.client.CloudMesh1122.fast(out, x, z, drift, height, r, g, b);
+        tessellator.draw();
     }
 
     /**

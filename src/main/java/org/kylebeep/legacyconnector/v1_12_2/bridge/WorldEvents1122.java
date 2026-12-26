@@ -44,6 +44,14 @@ public final class WorldEvents1122 {
         }
     }
 
+    private static boolean listensToImpacts() {
+        return listens(legacyconnector.v1_12_2.net.minecraftforge.event.entity.ProjectileImpactEvent.class)
+                || listens(legacyconnector.v1_12_2.net.minecraftforge.event.entity.ProjectileImpactEvent.Arrow.class)
+                || listens(legacyconnector.v1_12_2.net.minecraftforge.event.entity.ProjectileImpactEvent.Throwable.class)
+                || listens(legacyconnector.v1_12_2.net.minecraftforge.event.entity.ProjectileImpactEvent.Fireball.class)
+                || listens(legacyconnector.v1_12_2.net.minecraftforge.event.entity.ThrowableImpactEvent.class);
+    }
+
     private static World world(net.minecraft.world.level.LevelAccessor level) {
         return level == null ? null : WorldBridge1122.wrap(level);
     }
@@ -62,12 +70,12 @@ public final class WorldEvents1122 {
                 ? l : null;
     }
 
-    /** Chunks whose legacy ChunkEvent.Load went out before the modern one (per level, packed chunk positions). */
-    private static final java.util.Map<Level, java.util.Set<Long>> EARLY = java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
+    /** Chunks whose legacy ChunkEvent.Load went out before the modern one. */
+    private static final org.kylebeep.legacyconnector.core.worldgen.EarlyChunkLoads EARLY = new org.kylebeep.legacyconnector.core.worldgen.EarlyChunkLoads();
 
-    private static boolean consumeEarly(Level level, long pos) {
-        java.util.Set<Long> set = EARLY.get(level);
-        return set != null && set.remove(pos);
+    /** A generator of this level was told that the chunk is not loaded. */
+    public static void refused(Level level, int x, int z) {
+        EARLY.refused(level, net.minecraft.world.level.ChunkPos.asLong(x, z));
     }
 
     /**
@@ -78,9 +86,9 @@ public final class WorldEvents1122 {
      * thread and only hands the handlers views of the region's chunks (the handlers read blocks through the region).
      */
     public static void earlyLoad(net.minecraft.world.level.WorldGenLevel region, int cx, int cz) {
+        if (org.kylebeep.legacyconnector.core.worldgen.RegionChunks.preview(region)) return; // no chunk of the level is loaded by it
         if ("false".equals(org.kylebeep.legacyconnector.core.flags.Flags.EARLY_CHUNK_LOAD.get()) || !(listens(ChunkEvent.Load.class) || ChunkCapabilities1122.listened())) return;
         Level level = region.getLevel();
-        java.util.Set<Long> set = EARLY.computeIfAbsent(level, k -> java.util.concurrent.ConcurrentHashMap.newKeySet());
         for (int dx = -1; dx <= 1; dx++) {
             for (int dz = -1; dz <= 1; dz++) {
                 int x = cx + dx, z = cz + dz;
@@ -92,7 +100,7 @@ public final class WorldEvents1122 {
                     continue;
                 }
                 if (access == null || access instanceof net.minecraft.world.level.chunk.LevelChunk) continue;
-                if (!set.add(net.minecraft.world.level.ChunkPos.asLong(x, z))) continue;
+                if (!EARLY.post(level, net.minecraft.world.level.ChunkPos.asLong(x, z))) continue;
                 var world = world(level);
                 legacyconnector.v1_12_2.net.minecraft.world.World.mcc$inChunkLoad.set(Boolean.TRUE);
                 try {
@@ -126,13 +134,13 @@ public final class WorldEvents1122 {
                 var chunk = legacyconnector.v1_12_2.net.minecraft.world.chunk.Chunk.mcc$of(world(l), e.getChunk());
                 ChunkCapabilities1122.attach(chunk);
                 // posted early, before this chunk's decoration (see earlyLoad): not twice
-                if (listens(ChunkEvent.Load.class) && !consumeEarly(l, e.getChunk().getPos().toLong())) TerrainEvents1122.exclusive(() -> post(new ChunkEvent.Load(chunk)));
+                if (listens(ChunkEvent.Load.class) && !EARLY.consume(l, e.getChunk().getPos().toLong())) TerrainEvents1122.exclusive(() -> post(new ChunkEvent.Load(chunk)));
             } finally {
                 legacyconnector.v1_12_2.net.minecraft.world.World.mcc$inChunkLoad.remove();
             }
         });
         b.addListener((net.neoforged.neoforge.event.level.ChunkEvent.Unload e) -> {
-            if (e.getLevel() instanceof Level ul) consumeEarly(ul, e.getChunk().getPos().toLong());
+            if (e.getLevel() instanceof Level ul) EARLY.consume(ul, e.getChunk().getPos().toLong());
             if (!listens(ChunkEvent.Unload.class) || !(e.getLevel() instanceof Level l)) return;
             var chunk = legacyconnector.v1_12_2.net.minecraft.world.chunk.Chunk.mcc$of(world(l), e.getChunk());
             TerrainEvents1122.exclusive(() -> post(new ChunkEvent.Unload(chunk)));
@@ -146,15 +154,19 @@ public final class WorldEvents1122 {
                 () -> org.kylebeep.legacyconnector.core.worldgen.LegacyBiomeColors.add(org.kylebeep.legacyconnector.core.worldgen.LegacyBiomeColors.Kind.WATER, BiomeColors1122.LANE));
         // like Save: a modern ChunkDataEvent listener is a hook other mods see (ByePregen and C2ME check for one), so hook it once a 1.12.2 mod listens
         bus().mcc$whenListened(ChunkDataEvent.Load.class, () -> b.addListener((net.neoforged.neoforge.event.level.ChunkDataEvent.Load e) -> {
-            if (!listens(ChunkDataEvent.Load.class) || !(e.getLevel() instanceof Level l)) return;
-            post(new ChunkDataEvent.Load(legacyconnector.v1_12_2.net.minecraft.world.chunk.Chunk.mcc$of(world(l), e.getChunk()),
-                    new legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound(e.getData())));
+            if (!(e.getLevel() instanceof Level l)) return;
+            EARLY.forget(l, e.getChunk().getPos().toLong());
+            if (!listens(ChunkDataEvent.Load.class)) return;
+            org.kylebeep.legacyconnector.core.ChunkLevelTag.during(e.getData(), data -> post(new ChunkDataEvent.Load(
+                    legacyconnector.v1_12_2.net.minecraft.world.chunk.Chunk.mcc$of(world(l), e.getChunk()), new legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound(data))));
         }));
         // a modern ChunkDataEvent.Save listener makes C2ME turn off optimizations: only hook it once a 1.12.2 mod listens
+        bus().mcc$whenListened(ChunkDataEvent.Save.class, org.kylebeep.legacyconnector.core.UnchangedChunkSaves::listen);
         bus().mcc$whenListened(ChunkDataEvent.Save.class, () -> b.addListener((net.neoforged.neoforge.event.level.ChunkDataEvent.Save e) -> {
             if (!listens(ChunkDataEvent.Save.class) || !(e.getLevel() instanceof Level l)) return;
-            post(new ChunkDataEvent.Save(legacyconnector.v1_12_2.net.minecraft.world.chunk.Chunk.mcc$of(world(l), e.getChunk()),
-                    new legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound(e.getData())));
+            org.kylebeep.legacyconnector.core.UnchangedChunkSaves.saving(e.getChunk(), () -> org.kylebeep.legacyconnector.core.ChunkLevelTag.during(e.getData(),
+                    data -> post(new ChunkDataEvent.Save(legacyconnector.v1_12_2.net.minecraft.world.chunk.Chunk.mcc$of(world(l), e.getChunk()),
+                            new legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound(data)))));
         }));
         b.addListener((net.neoforged.neoforge.event.level.BlockEvent.EntityPlaceEvent e) -> {
             if (!(e.getLevel() instanceof Level l)) return;
@@ -167,11 +179,23 @@ public final class WorldEvents1122 {
                 if (post(legacy)) e.setCanceled(true);
                 return;
             }
-            if (!listens(BlockEvent.PlaceEvent.class)) return;
+            boolean multi = e instanceof net.neoforged.neoforge.event.level.BlockEvent.EntityMultiPlaceEvent;
+            if (!listens(BlockEvent.PlaceEvent.class) && !(multi && listens(BlockEvent.MultiPlaceEvent.class))) return;
             var hand = e.getEntity() instanceof net.minecraft.world.entity.LivingEntity living && living.getUsedItemHand() == net.minecraft.world.InteractionHand.OFF_HAND
                     ? legacyconnector.v1_12_2.net.minecraft.util.EnumHand.OFF_HAND : legacyconnector.v1_12_2.net.minecraft.util.EnumHand.MAIN_HAND;
-            var legacy = new BlockEvent.PlaceEvent(world(l), pos(e.getPos()), state(e.getPlacedBlock()), legacyconnector.v1_12_2.net.minecraftforge.common.util.BlockSnapshot.mcc$of(e.getBlockSnapshot()), state(e.getPlacedAgainst()),
-                    player(e.getEntity()), hand);
+            BlockEvent.PlaceEvent legacy;
+            if (e instanceof net.neoforged.neoforge.event.level.BlockEvent.EntityMultiPlaceEvent parts) {
+                // beds, doors, tall plants: Forge 1.12.2 posted one event with every replaced block
+                var snapshots = new ArrayList<legacyconnector.v1_12_2.net.minecraftforge.common.util.BlockSnapshot>();
+                for (var snapshot : parts.getReplacedBlockSnapshots()) {
+                    snapshots.add(legacyconnector.v1_12_2.net.minecraftforge.common.util.BlockSnapshot.mcc$of(snapshot));
+                }
+                legacy = new BlockEvent.MultiPlaceEvent(snapshots, state(e.getPlacedAgainst()), player(e.getEntity()), hand);
+            } else {
+                legacy = new BlockEvent.PlaceEvent(world(l), pos(e.getPos()), state(e.getPlacedBlock()),
+                        legacyconnector.v1_12_2.net.minecraftforge.common.util.BlockSnapshot.mcc$of(e.getBlockSnapshot()), state(e.getPlacedAgainst()),
+                        player(e.getEntity()), hand);
+            }
             if (post(legacy)) e.setCanceled(true);
         });
         b.addListener((net.neoforged.neoforge.event.level.BlockEvent.NeighborNotifyEvent e) -> {
@@ -185,6 +209,28 @@ public final class WorldEvents1122 {
             if (!listens(BlockEvent.FarmlandTrampleEvent.class) || !(e.getLevel() instanceof Level l)) return;
             var entity = e.getEntity() == null ? null : EntityBridge1122.wrap(e.getEntity());
             if (post(new BlockEvent.FarmlandTrampleEvent(world(l), pos(e.getPos()), state(e.getState()), e.getFallDistance(), entity))) e.setCanceled(true);
+        });
+        // water (or a fluid with that rule) turning into a source: ALLOW and DENY of a 1.12.2 handler decide it
+        b.addListener((net.neoforged.neoforge.event.level.block.CreateFluidSourceEvent e) -> {
+            if (!listens(BlockEvent.CreateFluidSourceEvent.class)) return;
+            var legacy = new BlockEvent.CreateFluidSourceEvent(world(e.getLevel()), pos(e.getPos()), state(e.getState()));
+            post(legacy);
+            if (legacy.getResult() != Event.Result.DEFAULT) e.setCanConvert(legacy.getResult() == Event.Result.ALLOW);
+        });
+        b.addListener((net.neoforged.neoforge.event.level.BlockEvent.PortalSpawnEvent e) -> {
+            if (!listens(BlockEvent.PortalSpawnEvent.class) || !(e.getLevel() instanceof Level l)) return;
+            World w = world(l);
+            var at = pos(e.getPos());
+            var size = new legacyconnector.v1_12_2.net.minecraft.block.BlockPortal.Size(w, at, legacyconnector.v1_12_2.net.minecraft.util.EnumFacing.Axis.X);
+            if (!size.isValid()) size = new legacyconnector.v1_12_2.net.minecraft.block.BlockPortal.Size(w, at, legacyconnector.v1_12_2.net.minecraft.util.EnumFacing.Axis.Z);
+            if (post(new BlockEvent.PortalSpawnEvent(w, at, state(e.getState()), size))) e.setCanceled(true);
+        });
+        // impacts of the game's own projectiles (arrows, fireballs, thrown items); the legacy ones post theirs as they fly
+        b.addListener((net.neoforged.neoforge.event.entity.ProjectileImpactEvent e) -> {
+            if (e.getProjectile() instanceof org.kylebeep.legacyconnector.v1_12_2.entity.Host1122 || !listensToImpacts()) return;
+            var projectile = EntityBridge1122.wrap(e.getProjectile());
+            var hit = legacyconnector.v1_12_2.net.minecraft.util.math.RayTraceResult.mcc$of(e.getRayTraceResult());
+            if (projectile != null && hit != null && org.kylebeep.legacyconnector.v1_12_2.entity.ProjectileEvents1122.impact(projectile, hit)) e.setCanceled(true);
         });
         b.addListener((net.neoforged.neoforge.event.level.ExplosionEvent.Start e) -> {
             if (!listens(ExplosionEvent.Start.class)) return;

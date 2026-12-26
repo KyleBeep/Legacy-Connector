@@ -26,6 +26,11 @@ public class WorldGenMinable extends WorldGenerator {
         this.predicate = p_i45631_3_;
     }
 
+    /** The modern block this makes veins of in plain stone (granite is a state of stone here), or null when it looks for something else. */
+    public final net.minecraft.world.level.block.Block mcc$inStone() {
+        return predicate == null && oreBlock != null ? org.kylebeep.legacyconnector.v1_12_2.bridge.StatesBridge1122.toModern(oreBlock).getBlock() : null;
+    }
+
     private boolean replaceable(World world, BlockPos pos) {
         var modern = mcc$modernAt(world, pos);
         if (predicate == null) return isStone(modern);
@@ -47,6 +52,10 @@ public class WorldGenMinable extends WorldGenerator {
 
     @Override
     public boolean generate(World worldIn, Random rand, BlockPos position) {
+        return org.kylebeep.legacyconnector.core.worldgen.OreSpread.vein(position.getX(), position.getY(), position.getZ(), () -> mcc$vein(worldIn, rand, position));
+    }
+
+    private boolean mcc$vein(World worldIn, Random rand, BlockPos position) {
         float f = rand.nextFloat() * (float) Math.PI;
         double d0 = position.getX() + 8 + MathHelper.sin(f) * numberOfBlocks / 8.0F;
         double d1 = position.getX() + 8 - MathHelper.sin(f) * numberOfBlocks / 8.0F;

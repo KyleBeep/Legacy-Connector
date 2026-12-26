@@ -143,6 +143,11 @@ public final class ItemStack {
     private static final int RECENT_SIZE = 64;
     private static final ThreadLocal<Object[]> RECENT = ThreadLocal.withInitial(() -> new Object[RECENT_SIZE * 2]);
 
+    static {
+        // the client's thread outlives the world, and a stack that was drawn as an item entity knows its level
+        org.kylebeep.legacyconnector.core.WorldStateReset.onClientLogout(RECENT::remove);
+    }
+
     /**
      * Wraps a modern stack without copying. Returns null for empty stacks (legacy code expects null), except for a stack legacy code
      * just decremented to 0 through a view of it: 1.7.10 kept that object in the slot until the caller removed it, and mods fetch it
@@ -220,6 +225,19 @@ public final class ItemStack {
 
     public int mcc$count() {
         return mcc$stack.getCount();
+    }
+
+    /** A modern copy of this stack that is not empty: one item where the stack is used up. */
+    public net.minecraft.world.item.ItemStack mcc$asOne() {
+        var modern = mcc$modern();
+        if (modern == net.minecraft.world.item.ItemStack.EMPTY || modern.getCount() > 0) return modern.copy();
+        int count = modern.getCount();
+        modern.setCount(1);
+        try {
+            return modern.copy();
+        } finally {
+            modern.setCount(count);
+        }
     }
 
     public void mcc$setCount(int count) {
@@ -301,6 +319,8 @@ public final class ItemStack {
 
     /** Inside this stack's own Item damage hook: a hook that reads the stack's damage gets the field (no endless recursion). */
     private boolean mcc$inDamageHook;
+    /** The last damage set on this view was past the maximum; a modern stack clamps it to the maximum, so the value itself cannot tell. */
+    private boolean mcc$wornPast;
 
     /**
      * Forge 1.7.10: the item's {@code getDamage(stack)}, so items that keep their wear elsewhere (an energy tool's charge) answer it.
@@ -350,8 +370,19 @@ public final class ItemStack {
         }
     }
 
+    /** 1.7.10's {@code getItemDamage() > getMaxDamage()} of a container item: true when crafting wore it out. */
+    public boolean mcc$brokenByCrafting() {
+        return isItemStackDamageable() && (getItemDamage() > getMaxDamage() || mcc$wornPast && getItemDamage() >= getMaxDamage());
+    }
+
+    /** Forgets an earlier write past the maximum, before the item is asked for its container item. */
+    public void mcc$resetWear() {
+        mcc$wornPast = false;
+    }
+
     /** Stores damage or metadata (1.7.10's itemDamage field). */
     public void mcc$setLegacyDamage(int damage) {
+        mcc$wornPast = damage > 0 && damage != Short.MAX_VALUE && mcc$item != null && isItemStackDamageable() && damage > getMaxDamage();
         if (mcc$item == null && mcc$deferredBlock != null) {
             // a stack of a block with no item yet keeps its metadata for when it binds (Thermal Expansion's sawmill sets it per Forestry log, #382)
             mcc$resolveDeferred();
@@ -410,6 +441,20 @@ public final class ItemStack {
 
     public boolean attemptDamageItem(int amount, Random random) {
         if (!isItemStackDamageable()) return false;
+        if (amount > 0) {
+            // each point on its own, as 1.7.10; no more points are asked for than it takes to break the item (a huge amount asked billions of times)
+            int unbreaking = legacyconnector.v1_7_10.net.minecraft.enchantment.EnchantmentHelper.getEnchantmentLevel(
+                    legacyconnector.v1_7_10.net.minecraft.enchantment.Enchantment.unbreaking.effectId, this);
+            if (unbreaking > 0) {
+                long left = (long) getMaxDamage() - getItemDamage() + 1;
+                int taken = 0;
+                for (int i = 0; i < amount && taken < left; i++) {
+                    if (!org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesWorld.sparesPoint(this, unbreaking, random)) taken++;
+                }
+                amount = taken;
+            }
+            if (amount <= 0) return false;
+        }
         // added as a long and stopped just past breaking: a huge amount wrapped negative and repaired the item
         int damage = (int) Math.min((long) getItemDamage() + amount, (long) getMaxDamage() + 1);
         setItemDamage(damage);
@@ -420,7 +465,15 @@ public final class ItemStack {
         if (entity instanceof EntityPlayer player && player.capabilities.mcc$creative()) return;
         if (isItemStackDamageable() && attemptDamageItem(amount, entity.getRNG())) {
             entity.renderBrokenItemStack(this);
+            net.minecraft.world.item.Item broken = mcc$modern().getItem();
             mcc$setCount(mcc$count() - 1);
+            if (entity instanceof EntityPlayer player) {
+                // the "times broken" statistic (1.7.10 had one for each item with durability and no subtypes)
+                if (mcc$item != null && mcc$item.isDamageable() && player.mcc$player() instanceof net.minecraft.server.level.ServerPlayer sp) {
+                    sp.awardStat(net.minecraft.stats.Stats.ITEM_BROKEN.get(broken));
+                }
+                if (mcc$count() == 0 && mcc$item instanceof ItemBow) player.mcc$destroyCurrentEquippedItem(this);
+            }
             if (mcc$count() < 0) mcc$setCount(0);
             setItemDamage(0);
         }
@@ -817,6 +870,10 @@ public final class ItemStack {
     }
 
     public void onCrafting(World world, EntityPlayer player, int amount) {
+        if (amount > 0 && player != null && player.mcc$player() instanceof net.minecraft.server.level.ServerPlayer crafter) {
+            var made = mcc$modern();
+            if (made != null && !made.isEmpty()) crafter.awardStat(net.minecraft.stats.Stats.ITEM_CRAFTED.get(made.getItem()), amount);
+        }
         if (mcc$item != null) mcc$item.onCreated(this, world, player);
     }
 
@@ -851,6 +908,7 @@ public final class ItemStack {
         ItemStack c = new ItemStack(ItemBridge.upgradeVariant(mcc$item, mcc$stack.copy()), mcc$item);
         c.mcc$enchantmentsWait = mcc$enchantmentsWait;
         c.mcc$shownAsOre = mcc$shownAsOre;
+        c.mcc$wornPast = mcc$wornPast;
         return c;
     }
 
@@ -866,6 +924,14 @@ public final class ItemStack {
         if (shown == net.minecraft.world.item.ItemStack.EMPTY) return modern;
         shown.setCount(1);
         return shown.isEmpty() ? modern : shown;
+    }
+
+    /**
+     * Whether a mod made this a stack of size 0 to show an item without having one (a recipe programmed into a machine). A view of a game stack that was used up
+     * is none: the game leaves such stacks in its inventories.
+     */
+    public boolean mcc$showsOnly() {
+        return !mcc$wrapped && getItem() != null && mcc$count() == 0;
     }
 
     public static ItemStack copyItemStack(ItemStack stack) {

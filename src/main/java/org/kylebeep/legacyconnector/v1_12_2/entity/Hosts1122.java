@@ -45,6 +45,8 @@ public final class Hosts1122 {
 
     public enum Kind {
         ENTITY, MOB, MONSTER,
+        /** A horse ({@code AbstractHorse}): its rider's inventory key opens its window ({@link HorseHost1122}). */
+        HORSE,
         /** A non-living projectile ({@code IProjectile}, fireballs): hosted by a modern Projectile ({@link ProjectileHost1122}). */
         PROJECTILE,
         /** A mod's subclass of the item entity: hosted by a modern ItemEntity ({@link ItemHost1122}), which hoppers and other mods look for. */
@@ -52,7 +54,7 @@ public final class Hosts1122 {
 
         /** Living kinds get attributes, spawn rules and eggs. */
         public boolean living() {
-            return this == MOB || this == MONSTER;
+            return this == MOB || this == MONSTER || this == HORSE;
         }
     }
 
@@ -148,6 +150,8 @@ public final class Hosts1122 {
         // built from the id, never asked of the type: EntityType caches its description id on first use from its registry key, and the type
         // is not registered yet here (it would keep the defaulted registry's fallback, entity.minecraft.pig, for good)
         org.kylebeep.legacyconnector.v1_7_10.bridge.LegacyLang.alias(net.minecraft.Util.makeDescriptionId("entity", id), () -> java.util.List.of(key, plain, prefixed));
+        org.kylebeep.legacyconnector.v1_7_10.bridge.LegacyLang.fallbackText(net.minecraft.Util.makeDescriptionId("entity", id),
+                org.kylebeep.legacyconnector.core.NameMappings.readableName(name));
         Info info = new Info(cls, id, type, kind, key, name, entry.mcc$factory);
         // indexed before the registry callbacks so the type's factory can already resolve its class
         BY_CLASS.put(cls, info);
@@ -229,10 +233,18 @@ public final class Hosts1122 {
                 }
             };
             LegacyRegistrar.register(BuiltInRegistries.ITEM, eggId, item);
+            org.kylebeep.legacyconnector.v1_7_10.bridge.LegacyLang.computed(net.minecraft.Util.makeDescriptionId("item", eggId),
+                    () -> item.getName(net.minecraft.world.item.ItemStack.EMPTY).getString());
             EGG_ITEMS.add(eggId);
         } catch (RuntimeException | LinkageError e) {
             LOG.warn("Could not make the spawn egg of {}: {}", id, e.toString());
         }
+    }
+
+    /** Every mob its mod gave no egg gets one no tab lists ({@link org.kylebeep.legacyconnector.v1_7_10.entity.LegacySpawnEggs#registerMissing}). */
+    public static void registerMissingEggs() {
+        org.kylebeep.legacyconnector.v1_7_10.entity.LegacySpawnEggs.registerMissing(
+                all().stream().filter(i -> i.kind().living()).map(Info::type).toList(), Hosts1122::displayName);
     }
 
     private static boolean isFireImmune(Class<?> cls) {
@@ -258,6 +270,7 @@ public final class Hosts1122 {
             case ENTITY -> EntityType.Builder.<EntityHost1122>of((t, l) -> new EntityHost1122((EntityType) t, l, null), category).sized(0.6F, 1.8F);
             case ITEM -> EntityType.Builder.<ItemHost1122>of((t, l) -> new ItemHost1122((EntityType) t, l, null), category).sized(0.25F, 0.25F);
             case MOB -> EntityType.Builder.<MobHost1122>of((t, l) -> new MobHost1122((EntityType) t, l, null), category).sized(0.6F, 1.8F);
+            case HORSE -> EntityType.Builder.<HorseHost1122>of((t, l) -> new HorseHost1122((EntityType) t, l, null), category).sized(0.6F, 1.8F);
             case MONSTER -> EntityType.Builder.<MonsterHost1122>of((t, l) -> new MonsterHost1122((EntityType) t, l, null), category).sized(0.6F, 1.8F);
         };
     }
@@ -273,7 +286,8 @@ public final class Hosts1122 {
             if (legacyconnector.v1_12_2.net.minecraft.entity.item.EntityItem.class.isAssignableFrom(cls)) return Kind.ITEM;
             return isProjectile(cls) ? Kind.PROJECTILE : Kind.ENTITY;
         }
-        return IMob.class.isAssignableFrom(cls) ? Kind.MONSTER : Kind.MOB;
+        if (IMob.class.isAssignableFrom(cls)) return Kind.MONSTER;
+        return legacyconnector.v1_12_2.net.minecraft.entity.passive.AbstractHorse.class.isAssignableFrom(cls) ? Kind.HORSE : Kind.MOB;
     }
 
     /** Spawn category from the legacy hierarchy (by simple name: several of these classes are only synthesized). */
@@ -410,6 +424,7 @@ public final class Hosts1122 {
             case PROJECTILE -> new ProjectileHost1122((EntityType) type, level, legacy);
             case ITEM -> new ItemHost1122((EntityType) type, level, legacy);
             case MOB -> new MobHost1122((EntityType) type, level, legacy);
+            case HORSE -> new HorseHost1122((EntityType) type, level, legacy);
             case MONSTER -> new MonsterHost1122((EntityType) type, level, legacy);
         };
     }
@@ -449,6 +464,22 @@ public final class Hosts1122 {
         if (org.kylebeep.legacyconnector.core.perf.Perf.HOOK_OVERRIDE_CACHE) return OVERRIDE_CACHE.get(cls, name, params, LEGACY_SCAN);
         String key = params.length == 0 ? name : name + java.util.Arrays.toString(params);
         return OVERRIDES.computeIfAbsent(cls, c -> new ConcurrentHashMap<>()).computeIfAbsent(key, k -> scanOverrides(cls, name, params));
+    }
+
+    /** The classes whose methods the modern base of a host does already; what the old game's classes below them declare is behaviour of that mob. */
+    private static final Set<Class<?>> COMMON_BASES = Set.of(Entity.class, legacyconnector.v1_12_2.net.minecraft.entity.EntityLivingBase.class,
+            legacyconnector.v1_12_2.net.minecraft.entity.EntityLiving.class, legacyconnector.v1_12_2.net.minecraft.entity.EntityCreature.class,
+            legacyconnector.v1_12_2.net.minecraft.entity.EntityAgeable.class);
+    private static final org.kylebeep.legacyconnector.core.perf.OverrideCache ASKED_CACHE = new org.kylebeep.legacyconnector.core.perf.OverrideCache();
+    private static final org.kylebeep.legacyconnector.core.perf.OverrideCache.Scan ASKED_SCAN = (cls, name, params) ->
+            scanOverrides(cls, name, params) || org.kylebeep.legacyconnector.v1_12_2.adapter.LegacyOverrideLookup1122.declaredBelow(cls, COMMON_BASES, name, params);
+
+    /**
+     * Whether the mob answers this itself: a mod's class declares the method, or the old game's class it extends does (a spider's
+     * {@code isOnLadder}, a cave spider's bite, an enderman's {@code setAttackTarget}), which the host's modern base knows nothing of.
+     */
+    public static boolean answers(Class<?> cls, String name, Class<?>... params) {
+        return ASKED_CACHE.get(cls, name, params, ASKED_SCAN);
     }
 
     private static final org.kylebeep.legacyconnector.core.perf.OverrideCache OVERRIDE_CACHE = new org.kylebeep.legacyconnector.core.perf.OverrideCache();
@@ -502,8 +533,8 @@ public final class Hosts1122 {
     // ------------------------------------------------------------------ spawn placements
 
     /**
-     * Spawn rules of legacy mobs: on the ground, monsters in the dark, others on a solid block (1.7.10/1.12 mobs checked light and the
-     * block below in getCanSpawnHere). Without a placement NeoForge lets them spawn anywhere, inside blocks and in the air.
+     * Spawn rules of legacy mobs: where the mod's placement says ({@link SpawnPlaces1122}), on a solid block when that is the ground (1.7.10/1.12
+     * mobs checked light and the block below in getCanSpawnHere). Without a placement NeoForge lets them spawn anywhere, inside blocks and in the air.
      */
     public static void onSpawnPlacements(net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent event) {
         for (EntityType<?> type : allTypes()) {
@@ -512,9 +543,11 @@ public final class Hosts1122 {
             boolean monster = i.kind() == Kind.MONSTER;
             @SuppressWarnings({"unchecked", "rawtypes"})
             EntityType<? extends net.minecraft.world.entity.Mob> mobType = (EntityType) type;
-            event.register(mobType, net.minecraft.world.entity.SpawnPlacementTypes.ON_GROUND, net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+            Class<?> cls = i.legacyClass();
+            event.register(mobType, SpawnPlaces1122.of(cls), net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                     (t, level, reason, pos, random) -> (!monster || level.getDifficulty() != net.minecraft.world.Difficulty.PEACEFUL)
-                            && net.minecraft.world.entity.Mob.checkMobSpawnRules(t, level, reason, pos, random),
+                            && (!SpawnPlaces1122.onGround(cls) || net.minecraft.world.entity.Mob.checkMobSpawnRules(t, level, reason, pos, random))
+                            && (reason != net.minecraft.world.entity.MobSpawnType.NATURAL || SpawnPlaces1122.belowOwnCap(t, level)),
                     net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent.Operation.REPLACE);
         }
     }

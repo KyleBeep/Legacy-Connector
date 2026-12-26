@@ -86,6 +86,8 @@ public final class Legacy1122BlockCore {
     private final boolean harvested;
     private final boolean playerDestroy;
     private final boolean collision;
+    /** A mod's own {@code modifyAcceleration} on a water-material block. */
+    private final boolean acceleration;
     private final boolean walk;
     private final boolean fallen;
     private final boolean landed;
@@ -156,6 +158,7 @@ public final class Legacy1122BlockCore {
     private final boolean turnsState;
     private final boolean mirrorsState;
     private int failures;
+    private Read read;
     /** Set while legacy code computes a shape or breaking speed: the shim's defaults ask the modern block again, which must not recurse. */
     private static final ThreadLocal<boolean[]> IN_LEGACY_SHAPE = ThreadLocal.withInitial(() -> new boolean[1]);
     private static final ThreadLocal<boolean[]> IN_LEGACY_HARDNESS = ThreadLocal.withInitial(() -> new boolean[1]);
@@ -182,6 +185,9 @@ public final class Legacy1122BlockCore {
         this.harvested = overrides(legacy, "onBlockHarvested", W, P, S, EntityPlayer.class);
         this.playerDestroy = overrides(legacy, "onPlayerDestroy", W, P, S);
         this.collision = overrides(legacy, "onEntityCollision", W, P, S, legacyconnector.v1_12_2.net.minecraft.entity.Entity.class);
+        this.acceleration = legacy.getMaterialLegacy() == legacyconnector.v1_12_2.net.minecraft.block.material.Material.WATER
+                && modDeclares(legacy.getClass(), "modifyAcceleration", W, P, legacyconnector.v1_12_2.net.minecraft.entity.Entity.class,
+                        legacyconnector.v1_12_2.net.minecraft.util.math.Vec3d.class);
         this.walk = overrides(legacy, "onEntityWalk", W, P, legacyconnector.v1_12_2.net.minecraft.entity.Entity.class);
         this.fallen = overrides(legacy, "onFallenUpon", W, P, legacyconnector.v1_12_2.net.minecraft.entity.Entity.class, float.class);
         this.landed = overrides(legacy, "onLanded", W, legacyconnector.v1_12_2.net.minecraft.entity.Entity.class);
@@ -255,6 +261,11 @@ public final class Legacy1122BlockCore {
         this.entityDestroy = overrides(legacy, "canEntityDestroy", S, A, P, E);
         this.pathNode = overrides(legacy, "getAiPathNodeType", S, A, P) || overrides(legacy, "getAiPathNodeType", S, A, P, legacyconnector.v1_12_2.net.minecraft.entity.EntityLiving.class)
                 || legacy instanceof legacyconnector.v1_12_2.net.minecraft.block.BlockDoor || legacy instanceof legacyconnector.v1_12_2.net.minecraft.block.BlockFenceGate;
+        try {
+            this.read = readNow();
+        } catch (RuntimeException | LinkageError e) {
+            // a getter that cannot answer yet: the block keeps what registration gave it
+        }
         if (!initial) return;
         host.mcc$registerDefaultState(host.mcc$synced(block.getStateDefinition().any().setValue(META, 0)));
         synchronized (BY_LEGACY) {
@@ -310,6 +321,40 @@ public final class Legacy1122BlockCore {
         }
     }
 
+    /** What {@code BlockBridge1122.register} read of the legacy block's settable fields. */
+    private record Read(Object sound, float hardness, float resistance, float slipperiness, int light) {
+    }
+
+    private Read readNow() {
+        return new Read(legacy.getSoundType(), legacy.mcc$hardness(), legacy.mcc$resistance(), legacy.slipperiness, legacy.mcc$light());
+    }
+
+    /**
+     * After the mods' postInit: a mod may register its block and set its hardness, resistance, sound, light or slipperiness afterwards (1.12 read
+     * them on use). Only blocks whose values changed since registration are written, so nothing else adjusted on a modern block is undone.
+     */
+    public static void refreshChanged() {
+        boolean cachesBuilt = ((net.minecraft.core.MappedRegistry<?>) net.minecraft.core.registries.BuiltInRegistries.BLOCK).frozen;
+        java.util.List<Legacy1122Block> all;
+        synchronized (BY_LEGACY) {
+            all = BY_LEGACY.values().stream().flatMap(java.util.List::stream).toList();
+        }
+        int changed = 0;
+        for (Legacy1122Block host : all) {
+            Legacy1122BlockCore core = host.mcc$core();
+            try {
+                if (core.read == null || core.read.equals(core.readNow())) continue;
+                core.refreshProperties();
+                if (cachesBuilt) org.kylebeep.legacyconnector.util.StateCaches.rebuild(core.block);
+                changed++;
+            } catch (RuntimeException | LinkageError e) {
+                org.slf4j.LoggerFactory.getLogger("LegacyConnector/Blocks").warn("The properties set after registration of {} could not be read",
+                        core.legacy.getClass().getName(), e);
+            }
+        }
+        if (changed > 0) org.slf4j.LoggerFactory.getLogger("LegacyConnector/Blocks").info("Legacy blocks with properties set after registration: {} updated", changed);
+    }
+
     /** The properties the registration read from the legacy block (BlockBridge1122.register), read again from the one now behind the host. */
     private void refreshProperties() {
         var properties = block.properties();
@@ -334,6 +379,7 @@ public final class Legacy1122BlockCore {
             state.destroySpeed = destroy;
             state.lightEmission = light;
         }
+        read = readNow();
     }
 
     /**
@@ -404,7 +450,7 @@ public final class Legacy1122BlockCore {
     /**
      * The keys a 1.12 block with no text under its own key is named by, as 1.12's tools named it: its item's key (an ItemBlock that adds the
      * mod's namespace), its key with the registry namespace added (the same convention, for a block without an item: a double slab), its
-     * pick item's key.
+     * pick item's key, and the key of what it is when picked up whole (Silk Touch: the lit state of an ore is called what the ore is).
      */
     private java.util.List<String> nameCandidates(String key) {
         java.util.List<String> keys = new java.util.ArrayList<>(3);
@@ -422,6 +468,13 @@ public final class Legacy1122BlockCore {
             if (modern != null && !modern.isEmpty() && modern.getItem() != item) keys.add(modern.getDescriptionId());
         } catch (RuntimeException | LinkageError e) {
             // a pick item that needs the world: not a candidate
+        }
+        try {
+            var whole = legacy.mcc$silkTouchDrop(legacy.getDefaultState());
+            var modern = whole == null || whole.isEmpty() ? null : org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.toModern(whole);
+            if (modern != null && !modern.isEmpty() && modern.getItem() != item) keys.add(modern.getItem().getDescriptionId(modern));
+        } catch (RuntimeException | LinkageError e) {
+            // the mod's own code cannot answer without a world: not a candidate
         }
         return keys;
     }
@@ -719,6 +772,18 @@ public final class Legacy1122BlockCore {
         host.mcc$super$onRemove(state, level, pos, newState, moving);
     }
 
+    /** A block of a generator's run that is undone: 1.12.2's {@code Chunk.setBlockState} called {@code breakBlock} for every block that went. */
+    void takenBack(net.minecraft.server.level.WorldGenRegion region, BlockPos pos, BlockState state) {
+        if (!broken) return;
+        org.kylebeep.legacyconnector.core.LegacyModLocks.generation(org.kylebeep.legacyconnector.core.LegacyModLocks.of(legacy), () -> {
+            try {
+                legacy.breakBlock(WorldBridge1122.wrap((net.minecraft.world.level.LevelAccessor) region), pos(pos), state(state));
+            } catch (RuntimeException | LinkageError e) {
+                failure("breakBlock", e);
+            }
+        });
+    }
+
     /**
      * Forge's TileEntity.shouldRefresh: a tile entity that says so survives the change to another block and is hosted by it. Recreating it lost
      * what only the tile entity knew (the colour of a mod's repeater placed next to a power source, at its swap to the powered block).
@@ -726,7 +791,8 @@ public final class Legacy1122BlockCore {
     private boolean keepsTileEntity(BlockState state, Level level, BlockPos pos, BlockState newState) {
         if (newState.is(block) || !state.hasBlockEntity() || !newState.hasBlockEntity()) return false;
         if (!(level.getBlockEntity(pos) instanceof Legacy1122BlockEntity host) || !host.getType().isValid(newState)) return false;
-        var tile = host.mcc$legacyIfPresent();
+        // on the client its data may have arrived without anything having asked for the tile entity yet: in 1.12 it was there from the packet on
+        var tile = level.isClientSide ? host.legacy() : host.mcc$legacyIfPresent();
         if (tile == null) return false;
         try {
             return !Legacy1122BlockEntity.replaces(tile, world(level), pos(pos), state(state), state(newState));
@@ -735,6 +801,13 @@ public final class Legacy1122BlockCore {
             failure("shouldRefresh", e);
             return false;
         }
+    }
+
+    /** The same question for the client, whose chunk drops the block entity of a changed block without {@code onRemove}; Forge's asked on both sides. */
+    public static boolean keepsTileEntityOnClient(BlockState state, Level level, BlockPos pos, BlockState newState) {
+        if (!(state.getBlock() instanceof Legacy1122Block block)) return false;
+        Legacy1122BlockCore core = block.mcc$core();
+        return core != null && core.keepsTileEntity(state, level, pos, newState);
     }
 
     @HostOverride
@@ -869,13 +942,39 @@ public final class Legacy1122BlockCore {
 
     @HostOverride
     protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
-        if (!collision) return;
-        try {
-            legacy.onEntityCollision(world(level), pos(pos), state(state), entity(entity));
-        } catch (RuntimeException | LinkageError e) {
-            LegacyCall.failed("entityInside", legacy, e, null);
-            failure("onEntityCollision", e);
+        if (collision) {
+            try {
+                legacy.onEntityCollision(world(level), pos(pos), state(state), entity(entity));
+            } catch (RuntimeException | LinkageError e) {
+                LegacyCall.failed("entityInside", legacy, e, null);
+                failure("onEntityCollision", e);
+            }
         }
+        if (acceleration) {
+            // 1.12.2 asked every water block an entity was in (World.handleMaterialAcceleration); mods' fluids give their effects there. The push it
+            // returns is left alone: the modern fluid moves the entity
+            try {
+                legacy.modifyAcceleration(world(level), pos(pos), entity(entity), legacyconnector.v1_12_2.net.minecraft.util.math.Vec3d.ZERO);
+            } catch (RuntimeException | LinkageError e) {
+                LegacyCall.failed("modifyAcceleration", legacy, e, null);
+                failure("modifyAcceleration", e);
+            }
+        }
+    }
+
+    /** Whether a class of the mod, below the layer's own, declares the method. */
+    static boolean modDeclares(Class<?> cls, String name, Class<?>... params) {
+        for (Class<?> c = cls; c != null && !c.getName().startsWith("legacyconnector."); c = c.getSuperclass()) {
+            try {
+                c.getDeclaredMethod(name, params);
+                return true;
+            } catch (NoSuchMethodException ignored) {
+                // the next class up
+            } catch (LinkageError e) {
+                return false;
+            }
+        }
+        return false;
     }
 
     @HostOverride
@@ -1019,6 +1118,19 @@ public final class Legacy1122BlockCore {
             failure("isLadder", e);
         }
         return host.mcc$super$isLadder(state, level, pos, entity);
+    }
+
+    /** Forge's {@code isStickyBlock}: pistons drag the neighbours of a mod's slime-like block along. */
+    @HostOverride
+    public boolean isStickyBlock(BlockState state) {
+        if (overrides(legacy, "isStickyBlock", legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState.class)) {
+            try {
+                return legacy.isStickyBlock(state(state));
+            } catch (RuntimeException | LinkageError e) {
+                failure("isStickyBlock", e);
+            }
+        }
+        return host.mcc$super$isStickyBlock(state);
     }
 
     /** IGrowable blocks (crops, saplings): bone meal asks and grows them through the legacy code. */
@@ -1663,6 +1775,19 @@ public final class Legacy1122BlockCore {
         }
     }
 
+    /** The block's colour on maps, by state and place. */
+    @HostOverride
+    public net.minecraft.world.level.material.MapColor getMapColor(BlockState state, net.minecraft.world.level.BlockGetter level, BlockPos pos,
+            net.minecraft.world.level.material.MapColor defaultColor) {
+        try {
+            var color = legacy.getMapColor(state(state), WorldBridge1122.access(level), pos(pos));
+            return color == null ? defaultColor : color.mcc$modern();
+        } catch (RuntimeException | LinkageError e) {
+            LegacyCall.failed("getMapColor", legacy, e, null);
+            return defaultColor;
+        }
+    }
+
     /** Forge's {@code canEntityDestroy}: whether the dragon or the wither may break the block. */
     @HostOverride
     public boolean canEntityDestroy(BlockState state, net.minecraft.world.level.BlockGetter level, BlockPos pos, Entity entity) {
@@ -1841,18 +1966,28 @@ public final class Legacy1122BlockCore {
     /** A mod's own harvestBlock replaces the modern harvesting (exhaustion and drops), as in 1.12. */
     @HostOverride
     public void playerDestroy(Level level, Player player, BlockPos pos, BlockState state, BlockEntity blockEntity, net.minecraft.world.item.ItemStack tool) {
-        if (!harvest) {
+        var te = blockEntity instanceof Legacy1122BlockEntity hosted ? hosted.legacy() : null;
+        if (!harvest && !namesDrop(te)) {
             host.mcc$super$playerDestroy(level, player, pos, state, blockEntity, tool);
             return;
         }
         try {
-            var te = blockEntity instanceof Legacy1122BlockEntity host ? host.legacy() : null;
             legacy.harvestBlock(world(level), player(player), pos(pos), state(state), te, Stacks1122.view(tool));
         } catch (RuntimeException | LinkageError e) {
             LegacyCall.failed("playerDestroy", legacy, e, null);
             failure("harvestBlock", e);
         } finally {
             Stacks1122.flushViews();
+        }
+    }
+
+    private boolean namesDrop(legacyconnector.v1_12_2.net.minecraft.tileentity.TileEntity te) {
+        if (!(legacy instanceof legacyconnector.v1_12_2.net.minecraft.block.BlockContainer container)) return false;
+        try {
+            return container.mcc$namesDrop(te);
+        } catch (RuntimeException | LinkageError e) {
+            LegacyCall.failed("hasCustomName", te, e, null);
+            return false;
         }
     }
 
@@ -1974,6 +2109,10 @@ public final class Legacy1122BlockCore {
     static boolean positionalLight(Object block) {
         Class<?> S = IBlockState.class, A = legacyconnector.v1_12_2.net.minecraft.world.IBlockAccess.class,
                 P = legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos.class;
+        // Forge's fluid blocks work it out of the level, but only for a fluid that gives light
+        if (block instanceof legacyconnector.v1_12_2.net.minecraftforge.fluids.BlockFluidBase fluid && !fluid.mcc$scalesLight()
+                && !LegacyOverrideLookup1122.overridesBeforeConnectorBase(block.getClass(), "getLightValue", S, A, P)
+                && !LegacyOverrideLookup1122.overridesBeforeConnectorBase(block.getClass(), "getLightValue", S)) return false;
         return overrides(block, "getLightValue", S, A, P) || overrides(block, "getLightValue", S)
                 || overrides(block, "getLightValue", A, P) || overrides(block, "getLightValue");
     }
@@ -1993,9 +2132,21 @@ public final class Legacy1122BlockCore {
         }
     }
 
+    /**
+     * 1.12.2 dimmed light by the block's own light opacity (Block's constructor: 0 for every block that is no opaque cube, Forge's fluids too, unless the
+     * mod set one). The game's default goes by the shape and the fluid, so a full see-through block and a mod's water took light away.
+     */
     @HostOverride
     protected int getLightBlock(BlockState state, net.minecraft.world.level.BlockGetter level, BlockPos pos) {
-        if (!lightOpacity) return host.mcc$super$getLightBlock(state, level, pos);
+        if (!lightOpacity) {
+            int game = host.mcc$super$getLightBlock(state, level, pos);
+            try {
+                return ownLightBlock(game, legacy.getLightOpacity(state(state)));
+            } catch (RuntimeException | LinkageError e) {
+                LegacyCall.failed("getLightBlock", legacy, e, null);
+                return game;
+            }
+        }
         try {
             return Math.max(0, Math.min(15, legacy.getLightOpacity(state(state), WorldBridge1122.access(level), pos(pos))));
         } catch (RuntimeException | LinkageError e) {
@@ -2003,6 +2154,15 @@ public final class Legacy1122BlockCore {
             failure("getLightOpacity", e);
             return host.mcc$super$getLightBlock(state, level, pos);
         }
+    }
+
+    /**
+     * What a block takes from the light by its own opacity. An opaque cube keeps the game's answer. Stairs and half slabs are opaque to light yet lit by their
+     * neighbours in 1.12.2 (useNeighborBrightness); as with the game's own, light passes the empty part of the cell ({@code game} is 0 for such a shape).
+     */
+    static int ownLightBlock(int game, int own) {
+        if (game >= 15 || own >= 15 && game == 0) return game;
+        return Math.max(0, Math.min(15, own));
     }
 
     @HostOverride

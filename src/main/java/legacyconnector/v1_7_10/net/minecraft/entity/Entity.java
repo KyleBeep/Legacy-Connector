@@ -180,6 +180,7 @@ public abstract class Entity implements ICommandSender {
     @Deprecated
     public int dimension;
     private int mcc$local_dimension;
+    private org.kylebeep.legacyconnector.core.WrittenDimension mcc$writtenDimension;
     /** Phantom field: accesses are redirected to {@code mcc$get$velocityChanged}. */
     @Deprecated
     public boolean velocityChanged;
@@ -325,6 +326,7 @@ public abstract class Entity implements ICommandSender {
         }
         // A host constructing this legacy entity, or a new host for an entity a mod constructs itself.
         org.kylebeep.legacyconnector.v1_7_10.entity.LegacyHost host = org.kylebeep.legacyconnector.v1_7_10.entity.LegacyHosts.takeBinding();
+        this.mcc$madeForHost = host != null;
         // An exact vanilla class (new EntityGhast(world)) is a view of the real modern entity.
         net.minecraft.world.entity.Entity vanilla = host == null ? org.kylebeep.legacyconnector.v1_7_10.entity.VanillaEntities.create(this, world) : null;
         if (vanilla != null) {
@@ -415,6 +417,7 @@ public abstract class Entity implements ICommandSender {
             } catch (RuntimeException e) {
                 // already plain text
             }
+            org.kylebeep.legacyconnector.core.SavedName.plain(plain); // "[Guard]" is no text to read once more
             mcc$callRead(new NBTTagCompound(plain));
             return;
         }
@@ -442,8 +445,12 @@ public abstract class Entity implements ICommandSender {
 
     /** True when this legacy object is run by a host (rather than being a view of a vanilla entity). */
     public final boolean mcc$hosted() {
-        return mcc$entity instanceof org.kylebeep.legacyconnector.v1_7_10.entity.LegacyHost h && h.mcc$legacy() == this;
+        return mcc$entity instanceof org.kylebeep.legacyconnector.v1_7_10.entity.LegacyHost h
+                && (h.mcc$legacy() == this || mcc$madeForHost && h.mcc$legacy() == null);
     }
+
+    /** A host is making this object: it stores the object only when the constructor is done, which calls setSize, setTamed... before that. */
+    private boolean mcc$madeForHost;
 
     protected final org.kylebeep.legacyconnector.v1_7_10.entity.LegacyHost mcc$host() {
         return mcc$entity instanceof org.kylebeep.legacyconnector.v1_7_10.entity.LegacyHost h ? h : null;
@@ -482,15 +489,22 @@ public abstract class Entity implements ICommandSender {
         return mcc$extended == null ? null : mcc$extended.get(identifier);
     }
 
-    /** Saves every extended property into its own compound under {@code tag} (legacy layout). */
     /** What a property could not read, saved again as it was. */
     private org.kylebeep.legacyconnector.core.UnreadData mcc$unread = new org.kylebeep.legacyconnector.core.UnreadData();
 
+    /** Saves every extended property into its own compound under {@code tag} (legacy layout). */
     public final void mcc$saveExtended(NBTTagCompound tag) {
         if (mcc$extended == null) return;
         mcc$extended.forEach((id, p) -> {
             try {
+                var before = new java.util.HashSet<>(tag.mcc$modern().getAllKeys());
                 mcc$unread.writeShared(id, tag.mcc$modern(), t -> p.saveNBTData(t == tag.mcc$modern() ? tag : new NBTTagCompound(t)));
+                // which keys are whose, so that they can be put aside when the mod is missing for a while
+                if (mcc$entity != null && !mcc$hosted()) {
+                    var wrote = new java.util.HashSet<>(tag.mcc$modern().getAllKeys());
+                    wrote.removeAll(before);
+                    org.kylebeep.legacyconnector.core.AbsentModData.wrote(mcc$entity.getPersistentData(), id, wrote);
+                }
             } catch (RuntimeException | LinkageError e) {
                 org.slf4j.LoggerFactory.getLogger("LegacyConnector/Entities").warn("Extended properties {} failed to save: {}", id, e.toString());
             }
@@ -500,7 +514,7 @@ public abstract class Entity implements ICommandSender {
     public final void mcc$loadExtended(NBTTagCompound tag) {
         if (mcc$extended == null) return;
         mcc$extended.forEach((id, p) -> {
-            Throwable e = mcc$unread.readShared(id, tag.mcc$modern(), () -> p.loadNBTData(tag), t -> p.saveNBTData(new NBTTagCompound(t)));
+            Throwable e = mcc$unread.readShared(id, tag.mcc$modern(), t -> p.loadNBTData(t == tag.mcc$modern() ? tag : new NBTTagCompound(t)), t -> p.saveNBTData(new NBTTagCompound(t)));
             if (e != null) org.slf4j.LoggerFactory.getLogger("LegacyConnector/Entities").warn("Extended properties {} failed to load: {}", id, e.toString());
         });
     }
@@ -513,6 +527,10 @@ public abstract class Entity implements ICommandSender {
         mcc$extended = old.mcc$extended;
         mcc$unread = old.mcc$unread;
         mcc$initExtended();
+    }
+
+    public final java.util.Set<String> mcc$extendedIds() {
+        return mcc$extended == null ? java.util.Set.of() : mcc$extended.keySet();
     }
 
     public final boolean mcc$hasExtended() {
@@ -1122,7 +1140,7 @@ public abstract class Entity implements ICommandSender {
             // the modern entity takes its size from its dimensions: a hosted legacy entity resizes its host, any other one gets a size override
             var host = e.mcc$host();
             if (host != null) host.mcc$setSize(v, m.getBbHeight());
-            else org.kylebeep.legacyconnector.v1_7_10.entity.EntitySizes1710.setWidth(m, v);
+            else org.kylebeep.legacyconnector.core.LegacyEntitySizes.setWidth(m, v, true);
         } else {
             e.mcc$local_width = v;
         }
@@ -1140,7 +1158,7 @@ public abstract class Entity implements ICommandSender {
             // the modern entity takes its size from its dimensions: a hosted legacy entity resizes its host, any other one gets a size override
             var host = e.mcc$host();
             if (host != null) host.mcc$setSize(m.getBbWidth(), v);
-            else org.kylebeep.legacyconnector.v1_7_10.entity.EntitySizes1710.setHeight(m, v);
+            else org.kylebeep.legacyconnector.core.LegacyEntitySizes.setHeight(m, v, true);
         } else {
             e.mcc$local_height = v;
         }
@@ -1213,13 +1231,13 @@ public abstract class Entity implements ICommandSender {
 
     public static int mcc$get$dimension(Entity e) {
         var m = e.mcc$entity;
-        return m != null ? WorldProvider.dimensionId(m.level().dimension()) : e.mcc$local_dimension;
+        return m != null ? org.kylebeep.legacyconnector.core.WrittenDimension.read(e.mcc$writtenDimension, m, WorldProvider.dimensionId(m.level().dimension())) : e.mcc$local_dimension;
     }
 
     public static void mcc$set$dimension(Entity e, int v) {
         var m = e.mcc$entity;
         if (m != null) {
-            // read-only in modern Minecraft;
+            e.mcc$writtenDimension = org.kylebeep.legacyconnector.core.WrittenDimension.of(m, v);
         } else {
             e.mcc$local_dimension = v;
         }
@@ -1423,9 +1441,8 @@ public abstract class Entity implements ICommandSender {
      */
     private static String mcc$inheritedVanillaName(Class<?> cls) {
         return INHERITED_NAMES.computeIfAbsent(cls, c -> {
-            var registry = legacyconnector.v1_7_10.cpw.mods.fml.common.registry.EntityRegistry.instance();
             for (Class<?> k = c; k != null && Entity.class.isAssignableFrom(k); k = k.getSuperclass()) {
-                if (registry.lookupModSpawn(k, false) != null) return java.util.Optional.empty();
+                if (legacyconnector.v1_7_10.cpw.mods.fml.common.registry.EntityRegistry.mcc$registered(k) != null) return java.util.Optional.empty();
                 String legacyName = EntityList.classToStringMapping.get(k);
                 if (legacyName == null) continue;
                 var type = legacyconnector.v1_7_10.net.minecraft.tileentity.MobSpawnerBaseLogic.typeFor(legacyName);
@@ -1642,10 +1659,22 @@ public abstract class Entity implements ICommandSender {
         }
     }
 
+    /** Stands in a nether portal: the game's own waiting time and journey (a mod's portal block calls this). */
     public void setInPortal() {
-        // only the class swap replays it: the game's portal call, with the arguments of the dispatch that reached the mod's override
+        // the class swap replays the game's portal call, with the arguments of the dispatch that reached the mod's override
         var pending = org.kylebeep.legacyconnector.core.swap.PlayerSwapRuntime.pending(mcc$entity, org.kylebeep.legacyconnector.core.swap.SwapSlot.PORTAL);
-        if (pending == null || !(pending[2] instanceof net.minecraft.world.level.block.Portal portal) || !(pending[3] instanceof net.minecraft.core.BlockPos pos)) return;
+        var m = mcc$entity;
+        if (m != null && !m.level().isClientSide() && !m.isOnPortalCooldown() && (m.portalProcess == null || !m.portalProcess.isInsidePortalThisTick())) {
+            teleportDirection = legacyconnector.v1_7_10.net.minecraft.util.Direction.getMovementDirection(mcc$get$prevPosX(this) - mcc$get$posX(this),
+                    mcc$get$prevPosZ(this) - mcc$get$posZ(this));
+        }
+        if (pending == null || !(pending[2] instanceof net.minecraft.world.level.block.Portal portal) || !(pending[3] instanceof net.minecraft.core.BlockPos pos)) {
+            if (m == null) return;
+            try (var scope = org.kylebeep.legacyconnector.core.swap.SwapGuard.forward(m, org.kylebeep.legacyconnector.core.swap.SwapSlot.PORTAL)) {
+                m.setAsInsidePortal((net.minecraft.world.level.block.Portal) net.minecraft.world.level.block.Blocks.NETHER_PORTAL, m.blockPosition());
+            }
+            return;
+        }
         try (var scope = org.kylebeep.legacyconnector.core.swap.SwapGuard.forward(mcc$entity, org.kylebeep.legacyconnector.core.swap.SwapSlot.PORTAL)) {
             mcc$entity.setAsInsidePortal(portal, pos);
         }
@@ -1699,6 +1728,23 @@ public abstract class Entity implements ICommandSender {
     public static void mcc$set$distanceWalkedOnStepModified(Entity e, float v) {
         if (e.mcc$entity != null) e.mcc$entity.moveDist = v;
         else e.mcc$local_distanceWalkedOnStepModified = v;
+    }
+
+    /**
+     * Phantom field: the walked distance at which the next step sounds, the modern {@code nextStep}. Private in 1.7.10; armour with a step sound of its own
+     * reads it by reflection and plays when {@link #distanceWalkedOnStepModified} has passed it: without the field that was always so.
+     */
+    @Deprecated
+    public int nextStepDistance;
+    private int mcc$local_nextStepDistance = 1;
+
+    public static int mcc$get$nextStepDistance(Entity e) {
+        return e.mcc$entity instanceof org.kylebeep.legacyconnector.mixin.EntityNextStepAccess step ? (int) step.legacyconnector$nextStep() : e.mcc$local_nextStepDistance;
+    }
+
+    public static void mcc$set$nextStepDistance(Entity e, int v) {
+        if (e.mcc$entity instanceof org.kylebeep.legacyconnector.mixin.EntityNextStepAccess step) step.legacyconnector$nextStep(v);
+        else e.mcc$local_nextStepDistance = v;
     }
 
     public float getShadowSize() {
@@ -1762,7 +1808,7 @@ public abstract class Entity implements ICommandSender {
 
     /** Ticks before the entity can use a portal again: 900 in 1.7.10 (the modern game's 300 came later), 10 for players. */
     public int getPortalCooldown() {
-        return 900;
+        return 300;
     }
 
     /** Pushes the entity out of the blocks it is stuck in; true when it moved (the base asks the modern game to do it for a hosted entity). */
@@ -1776,6 +1822,7 @@ public abstract class Entity implements ICommandSender {
 
     public float getEyeHeight() {
         if (mcc$entity == null) return 1.62F;
+        if (mcc$hosted()) return this instanceof EntityLivingBase ? mcc$get$height(this) * 0.85F : 0.0F;
         try (var scope = org.kylebeep.legacyconnector.core.swap.SwapGuard.forward(mcc$entity, org.kylebeep.legacyconnector.core.swap.SwapSlot.EYE_HEIGHT)) {
             return mcc$entity.getEyeHeight();
         }
@@ -1874,10 +1921,22 @@ public abstract class Entity implements ICommandSender {
     }
 
     /** Forge: whether the entity counts as {@code type} for natural spawning limits. */
+    /** Whether the entity is put at its position once more after its own data was read (the hanging ones place themselves while reading). */
+    protected boolean shouldSetPosAfterLoading() {
+        return true;
+    }
+
+    public final boolean mcc$setsPosAfterLoading() {
+        return shouldSetPosAfterLoading();
+    }
+
     public boolean isCreatureType(EnumCreatureType type, boolean forSpawnCount) {
-        return type != null && (type.getCreatureClass() != null && type.getCreatureClass().isAssignableFrom(getClass())
-                // a modern mod's mob has no legacy class of its own: its category answers
-                || mcc$entity != null && getClass() == EntityBridge.LivingView.class && type.mcc$modern() == mcc$entity.getClassification(forSpawnCount));
+        if (type == null) return false;
+        // one of the game's four types (a type a mod added is told by its class alone)
+        if (type.ordinal() < 4 && mcc$entity != null && org.kylebeep.legacyconnector.core.MobKinds.view(getClass())) {
+            return org.kylebeep.legacyconnector.core.MobKinds.counts(type.mcc$modern(), mcc$entity.getClassification(forSpawnCount));
+        }
+        return type.getCreatureClass() != null && type.getCreatureClass().isAssignableFrom(getClass());
     }
 
     public boolean isInWater() {
@@ -2036,7 +2095,7 @@ public abstract class Entity implements ICommandSender {
             }
         } else {
             // players, vanilla mobs and other modern entities: the modern entity takes its size from its type and pose, so the size is an override
-            org.kylebeep.legacyconnector.v1_7_10.entity.EntitySizes1710.setSize(mcc$entity, width, height);
+            org.kylebeep.legacyconnector.core.LegacyEntitySizes.setSize(mcc$entity, width, height, true);
         }
         // 1.7.10 picked the tracker's position rounding from the width (HBM's TrackerUtil reads it)
         float f = width % 2.0F;
@@ -2161,14 +2220,62 @@ public abstract class Entity implements ICommandSender {
         return mcc$customData;
     }
 
-    public void writeToNBT(NBTTagCompound tag) {
-        if (mcc$entity != null) mcc$entity.saveWithoutId(tag.mcc$modern());
-        if (!mcc$hosted()) mcc$callWrite(tag); // a host's save already includes the legacy data
+    /** Keys both games write with another meaning: the frame's turn is an eighth now and was a quarter. The name is {@code SavedName}'s. */
+    private static final java.util.Set<String> MCC$OTHER_MEANING = java.util.Set.of("ItemRotation");
+
+    /** What only this game's living entities wrote, beside the present game's save, for a mod that reads the tag ({@code OldKeys}). */
+    void mcc$addOldKeys(NBTTagCompound tag) {
     }
 
-    public void readFromNBT(NBTTagCompound tag) {
+    /** {@code held}: what the mob that reads the tag holds, null for one still to be made. */
+    public static net.minecraft.nbt.CompoundTag mcc$present(net.minecraft.nbt.CompoundTag tag, org.kylebeep.legacyconnector.core.OldKeys.Held held) {
+        return org.kylebeep.legacyconnector.core.OldKeys.present(tag, name -> {
+            var attribute = SharedMonsterAttributes.mcc$modern(new legacyconnector.v1_7_10.net.minecraft.entity.ai.attributes.RangedAttribute(name, 0.0D, 0.0D, Double.MAX_VALUE));
+            return attribute == null ? null : attribute.unwrapKey().orElseThrow().location().toString();
+        }, held);
+    }
+
+    /** For a mob: what it holds and how likely that drops. */
+    org.kylebeep.legacyconnector.core.OldKeys.Held mcc$held() {
+        return null;
+    }
+
+    /** The tag without what {@link #mcc$addOldKeys} added and nobody changed; the same one when there is nothing of it. */
+    NBTTagCompound mcc$present(NBTTagCompound tag) {
+        var out = mcc$present(tag.mcc$modern(), mcc$held());
+        return out == tag.mcc$modern() ? tag : new NBTTagCompound(out);
+    }
+
+    public void writeToNBT(NBTTagCompound tag) {
+        org.kylebeep.legacyconnector.core.OldKeys.forget(tag.mcc$modern());
+        org.kylebeep.legacyconnector.core.SavedName.forget(tag.mcc$modern());
+        if (mcc$entity == null || mcc$hosted()) { // a host's save already includes the legacy data
+            if (mcc$entity == null) {
+                mcc$callWrite(tag);
+                return;
+            }
+            mcc$entity.saveWithoutId(tag.mcc$modern());
+            org.kylebeep.legacyconnector.core.SavedName.old(tag.mcc$modern(), mcc$entity.registryAccess());
+            mcc$addOldKeys(tag);
+            return;
+        }
+        // one of the game's own: what it saved stays, 1.7.10's other keys come beside it (a view's fields are not what the entity holds)
+        var saved = new net.minecraft.nbt.CompoundTag();
+        mcc$entity.saveWithoutId(saved);
+        for (String key : saved.getAllKeys()) tag.mcc$modern().put(key, saved.get(key));
+        mcc$callWrite(tag);
+        for (String key : saved.getAllKeys()) if (!MCC$OTHER_MEANING.contains(key)) tag.mcc$modern().put(key, saved.get(key));
+        org.kylebeep.legacyconnector.core.SavedName.old(tag.mcc$modern(), mcc$entity.registryAccess());
+        mcc$addOldKeys(tag);
+    }
+
+    public void readFromNBT(NBTTagCompound saved) {
+        NBTTagCompound tag = mcc$present(saved);
         if (mcc$entity != null) {
-            mcc$entity.load(tag.mcc$modern());
+            var present = org.kylebeep.legacyconnector.core.SavedName.present(tag.mcc$modern(), mcc$entity.registryAccess());
+            mcc$entity.load(mcc$hosted() ? present : org.kylebeep.legacyconnector.core.OldStackTags.present(mcc$entity, present,
+                    old -> legacyconnector.v1_7_10.net.minecraft.item.ItemStack.mcc$toModern(legacyconnector.v1_7_10.net.minecraft.item.ItemStack.loadItemStackFromNBT(new NBTTagCompound(old))),
+                    old -> org.kylebeep.legacyconnector.v1_7_10.bridge.MerchantBridge.offers(new legacyconnector.v1_7_10.net.minecraft.village.MerchantRecipeList(new NBTTagCompound(old)))));
             // EntityPlayerMP.readEntityFromNBT also applied the stored game mode, which 1.21.1's load leaves out
             org.kylebeep.legacyconnector.core.LegacyPlayerGameType.apply(mcc$entity, tag.mcc$modern());
         }
@@ -2244,6 +2351,13 @@ public abstract class Entity implements ICommandSender {
         other.writeToNBT(tag);
         tag.removeTag("Dimension");
         readFromNBT(tag);
+        mcc$set$timeUntilPortal(this, mcc$get$timeUntilPortal(other));
+        mcc$copyPortal(other);
+    }
+
+    /** Which way it went into a portal: the teleporter at the other end reads that from the copy that arrives. */
+    public final void mcc$copyPortal(Entity old) {
+        teleportDirection = old.teleportDirection;
     }
 
     public int getBrightnessForRender(float partial) {
@@ -2266,8 +2380,13 @@ public abstract class Entity implements ICommandSender {
     }
 
     public float getBrightness(float partial) {
-        if (mcc$entity == null) return 1.0F;
-        return mcc$entity.level().getLightEngine().getRawBrightness(mcc$entity.blockPosition(), 0) / 15.0F;
+        World world = mcc$world();
+        if (mcc$entity == null || world == null) return 1.0F;
+        int x = net.minecraft.util.Mth.floor(mcc$get$posX(this)), z = net.minecraft.util.Mth.floor(mcc$get$posZ(this));
+        if (!world.blockExists(x, 0, z)) return 0.0F;
+        // two thirds up its body, by the dimension's curve (level 12 is 0.5) and with the night's darkness
+        AxisAlignedBB box = mcc$get$boundingBox(this);
+        return world.getLightBrightness(x, net.minecraft.util.Mth.floor(mcc$get$posY(this) - mcc$yShift() + (box.maxY - box.minY) * 0.66D), z);
     }
 
     public double getYOffset() {

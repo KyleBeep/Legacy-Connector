@@ -114,8 +114,20 @@ public final class EntityBridge1122 {
 
     /** Gives a view the extended properties and capabilities kept in the persistent data. */
     private static void readSaved(Entity view, net.minecraft.world.entity.Entity modern) {
-        if ((view.mcc$hasCaps() || view.mcc$hasExtended()) && modern.getPersistentData().contains(CAPS_KEY, 10)) {
-            var saved = new legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound(modern.getPersistentData().getCompound(CAPS_KEY));
+        var persistent = modern.getPersistentData();
+        boolean stored = persistent.contains(CAPS_KEY, 10);
+        if (!stored && !org.kylebeep.legacyconnector.core.AbsentModData.any(persistent)) return;
+        // also without any provider: what a missing mod saved is put aside before the player dies or it is written over
+        var all = persistent.getCompound(CAPS_KEY).copy();
+        var caps = all.getCompound("ForgeCaps");
+        all.remove("ForgeCaps");
+        all = org.kylebeep.legacyconnector.core.AbsentModData.extended(persistent, all, view.mcc$extendedIds());
+        caps = org.kylebeep.legacyconnector.core.AbsentModData.caps(persistent, caps, view.mcc$capNames(), org.kylebeep.legacyconnector.core.AbsentModData::installed);
+        boolean data = stored || !all.isEmpty() || !caps.isEmpty();
+        if (!caps.isEmpty()) all.put("ForgeCaps", caps);
+        if (!all.isEmpty()) persistent.put(CAPS_KEY, all); // what came back stays, should the data be read again
+        if ((view.mcc$hasCaps() || view.mcc$hasExtended()) && data) {
+            var saved = new legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound(all);
             view.mcc$loadExtended(saved);
             view.mcc$readCaps(saved);
         }
@@ -340,6 +352,11 @@ public final class EntityBridge1122 {
             // the view was made before the entity's data was read
             Entity view = ENTITIES.get(modern);
             if (view != null && !view.mcc$hosted()) readSaved(view, modern);
+        });
+        // only one that a mod knows has anything to take along
+        org.kylebeep.legacyconnector.core.EntityLegacyData.keepTravelling((old, copy) -> {
+            Entity view = existing(old);
+            if (view != null && wrap(copy) instanceof Entity arrived) arrived.mcc$copyPortal(view);
         });
         bus.addListener((net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent e) -> saveCaps(e.getEntity()));
         bus.addListener((net.neoforged.neoforge.event.entity.player.PlayerEvent.SaveToFile e) -> saveCaps(e.getEntity()));

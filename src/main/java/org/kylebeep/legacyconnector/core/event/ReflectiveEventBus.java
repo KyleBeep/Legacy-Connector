@@ -501,16 +501,6 @@ public final class ReflectiveEventBus {
         }
     }
 
-    /** Waits a few seconds for the lock (a handler that waits on a chunk must not deadlock the game); the caller runs unlocked when it did not get it. */
-    private static boolean lockForHandler(java.util.concurrent.locks.ReentrantLock lock) {
-        try {
-            return lock.tryLock(5, java.util.concurrent.TimeUnit.SECONDS);
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-            return false;
-        }
-    }
-
     /** Posts a server or world tick event: each handler runs in its mod's turn ({@link org.kylebeep.legacyconnector.core.LegacyTickTurns}). */
     public void postTick(Object event) {
         post(event, true);
@@ -544,6 +534,7 @@ public final class ReflectiveEventBus {
         List<Listener> targets = targets(eventClass);
         HudHook hud = hudHook;
         boolean hudEvent = hud != null && hud.covers(eventClass);
+        SomeListeners some = event instanceof SomeListeners s ? s : null;
         // indexed: posted for every entity every tick and for HUD elements every frame (no iterator, no lambda per post)
         for (int i = 0, count = targets.size(); i < count; i++) {
             Listener l = targets.get(i);
@@ -551,14 +542,14 @@ public final class ReflectiveEventBus {
             boolean canceledBefore = adapter.isCanceled(event);
             if (!l.receiveCanceled && canceledBefore) continue;
             if (l.generic != null && event instanceof GenericEventType g && g.mcc$genericType() != l.generic) continue;
-            java.util.concurrent.locks.ReentrantLock modLock = null;
+            if (some != null && l.owner != null && !some.mcc$reaches(ownerClass(l))) continue;
+            org.kylebeep.legacyconnector.core.LegacyModLocks.Turn modLock = null;
             if (tick && l.owner != null) {
                 org.kylebeep.legacyconnector.core.LegacyTickTurns.run(ownerClass(l), () -> dispatch(l, index, event, eventClass, null, canceledBefore));
                 continue;
             }
             if (MOD_LOCKED.get() != null && l.owner != null) {
-                var candidate = org.kylebeep.legacyconnector.core.LegacyModLocks.of(ownerClass(l));
-                if (lockForHandler(candidate)) modLock = candidate;
+                modLock = org.kylebeep.legacyconnector.core.LegacyModLocks.forHandler(org.kylebeep.legacyconnector.core.LegacyModLocks.of(ownerClass(l)));
             }
             try {
                 dispatch(l, index, event, eventClass, hudEvent ? hud : null, canceledBefore);
@@ -595,10 +586,22 @@ public final class ReflectiveEventBus {
             }
         } catch (Throwable t) {
             org.kylebeep.legacyconnector.core.SafeLog.repairAfter("legacy event handler " + l.name);
+            org.kylebeep.legacyconnector.core.LegacyLifecycle.handlerFailed(l.ownerToken);
             FailureHandler own = failureHandler;
             if (own != null) own.failed(event, listenersFor(eventClass), index, t);
             // A handler that fails every tick would flood the log (and the disk) in seconds: say so a few times.
             org.kylebeep.legacyconnector.core.degraded.Ledgers.swallowed("legacy event handler " + l.name + " for " + eventClass.getSimpleName(), l.owner, t);
+            String dead = DeadClass.of(t);
+            // a listener of the layer may serve several mods (world extensions, ModLoaderMP): it goes by the rule for repeated failures below
+            if (dead != null && !(l.owner != null && DeadClass.layer(ownerClass(l).getName()))) {
+                String mod = l.owner == null ? org.kylebeep.legacyconnector.core.degraded.Degraded.OTHER : org.kylebeep.legacyconnector.core.degraded.DegradedOwners.of(ownerClass(l)), reason = DeadClass.reason(t);
+                org.kylebeep.legacyconnector.core.problems.LegacyProblems.record(org.kylebeep.legacyconnector.core.problems.LegacyProblems.Kind.RUNTIME_ERROR, mod,
+                        eventClass.getSimpleName() + " handler removed", "class " + dead + " cannot be initialized: " + reason);
+                LOG.error("[{}] Legacy event handler {} of {} is not called any more: its class {} cannot be initialized (first cause: {})", name, l.name, mod, dead,
+                        reason, t);
+                disable(l, t, 1);
+                return;
+            }
             int n = FAILURES.computeIfAbsent(l.name, k -> new java.util.concurrent.atomic.AtomicInteger()).incrementAndGet();
             if (n <= 3) {
                 LOG.error("[{}] Exception in legacy event handler {} for {}", name, l.name, eventClass.getName(), t);

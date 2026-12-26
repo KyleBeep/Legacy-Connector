@@ -270,6 +270,10 @@ public final class Model1144 {
     private static final ThreadLocal<Pass> PASS = new ThreadLocal<>();
     private static final java.util.Map<Object, Anim> LAST = java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
 
+    static {
+        org.kylebeep.legacyconnector.core.WorldStateReset.onClientLogout(LAST::clear); // a model lives as long as the game and held the last mob it drew, with its level
+    }
+
     /** The 1.15 {@code setupAnim(entity, 5 floats)} of a 1.14.4 model: remembers the arguments for {@link #renderToBuffer}, runs the old method. */
     public static void setupAnim(Object model, net.minecraft.world.entity.Entity entity, float limbSwing, float amount, float age, float headYaw, float headPitch) {
         LAST.put(model, new Anim(entity, limbSwing, amount, age, headYaw, headPitch));
@@ -390,6 +394,18 @@ public final class Model1144 {
     /** {@link #callRender} for a call on the humanoid model class. */
     public static void callHumanoidRender(net.minecraft.client.model.HumanoidModel<?> model, net.minecraft.world.entity.LivingEntity entity, float limbSwing, float amount,
             float age, float headYaw, float headPitch, float scale) {
+        callRender(model, entity, limbSwing, amount, age, headYaw, headPitch, scale);
+    }
+
+    /** {@link #callSetupAnim} for a call on the elytra model class (typed as that class: a dedicated server verifies the caller without loading either). */
+    public static void callElytraSetupAnim(net.minecraft.client.model.ElytraModel<?> model, net.minecraft.world.entity.LivingEntity entity, float limbSwing,
+            float amount, float age, float headYaw, float headPitch, float scale) {
+        animate(model, entity, limbSwing, amount, age, headYaw, headPitch);
+    }
+
+    /** {@link #callRender} for a call on the elytra model class (typed as that class: a dedicated server verifies the caller without loading either). */
+    public static void callElytraRender(net.minecraft.client.model.ElytraModel<?> model, net.minecraft.world.entity.LivingEntity entity, float limbSwing,
+            float amount, float age, float headYaw, float headPitch, float scale) {
         callRender(model, entity, limbSwing, amount, age, headYaw, headPitch, scale);
     }
 

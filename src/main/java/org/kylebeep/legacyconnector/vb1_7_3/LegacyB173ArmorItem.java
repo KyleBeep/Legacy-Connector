@@ -19,12 +19,15 @@ public final class LegacyB173ArmorItem extends net.minecraft.world.item.ArmorIte
         // Beta dispensers ejected armor as items; native ArmorItem registers an auto-equip behavior.
         net.minecraft.world.level.block.DispenserBlock.registerBehavior(this,new net.minecraft.core.dispenser.DefaultDispenseItemBehavior());
     }
+    @Override public boolean hasCraftingRemainingItem(ItemStack stack){return !callbacks.remainder().isEmpty();}
+    @Override public ItemStack getCraftingRemainingItem(ItemStack stack){return callbacks.remainder();}
     /** Asked while worn armor is drawn, as Beta Forge did: null leaves the armor material's texture. */
     @Override public net.minecraft.resources.ResourceLocation getArmorTexture(ItemStack stack,net.minecraft.world.entity.Entity entity,net.minecraft.world.entity.EquipmentSlot slot,net.minecraft.world.item.ArmorMaterial.Layer layer,boolean inner){
         return ArmorMaterialsB173.ownTexture(legacy);
     }
     @Override public net.minecraft.world.entity.EquipmentSlot getEquipmentSlot(ItemStack stack){return callbacks.getEquipmentSlot(stack);}
     @Override public net.minecraft.network.chat.Component getName(ItemStack stack){var name=callbacks.getName(stack);return name==null?super.getName(stack):name;}
+    @Override public String getDescriptionId(ItemStack stack){return callbacks.getDescriptionId(stack,getDescriptionId());}
     @Override public float getDestroySpeed(ItemStack stack,net.minecraft.world.level.block.state.BlockState state){return callbacks.getDestroySpeed(stack,state);}
     @Override public boolean isCorrectToolForDrops(ItemStack stack,net.minecraft.world.level.block.state.BlockState state){return callbacks.isCorrectToolForDrops(stack,state);}
     @Override public InteractionResult useOn(UseOnContext context){return callbacks.useOn(context);}

@@ -27,7 +27,6 @@ public class BlockTallGrass extends BlockBush implements IGrowable, IShearable {
     protected BlockTallGrass() {
         super(Material.VINE);
         setDefaultState(blockState.getBaseState().withProperty(TYPE, EnumType.DEAD_BUSH));
-        setSoundType(SoundType.PLANT);
     }
 
     @Override
@@ -177,5 +176,29 @@ public class BlockTallGrass extends BlockBush implements IGrowable, IShearable {
     @Override
     public int getBlockColor() {
         return legacyconnector.v1_12_2.net.minecraft.world.ColorizerGrass.getGrassColor(0.5D, 1.0D);
+    }
+
+    /** Shears take the plant itself, whatever it drops otherwise. */
+    @Override
+    public void harvestBlock(legacyconnector.v1_12_2.net.minecraft.world.World world, legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer player, legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos pos, legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState state, legacyconnector.v1_12_2.net.minecraft.tileentity.TileEntity te, legacyconnector.v1_12_2.net.minecraft.item.ItemStack stack) {
+        if (mcc$vanilla != null || world.isRemote || stack.getItem() != legacyconnector.v1_12_2.net.minecraft.init.Items.SHEARS) {
+            super.harvestBlock(world, player, pos, state, te, stack);
+            return;
+        }
+        player.addStat(legacyconnector.v1_12_2.net.minecraft.stats.StatList.getBlockStats(this));
+        spawnAsEntity(world, pos, new legacyconnector.v1_12_2.net.minecraft.item.ItemStack(legacyconnector.v1_12_2.net.minecraft.init.Blocks.TALLGRASS, 1, state.getValue(TYPE).getMeta()));
+    }
+
+    // 1.8, client only: the class tinted itself, so a mod's subclass needs no colour of its own (from 1.9 on only the game's own blocks had a handler)
+
+    @Override
+    public int getRenderColor(legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState state) {
+        if (state.getBlock() != this) return super.getRenderColor(state);
+        return state.getValue(TYPE) == EnumType.DEAD_BUSH ? 0xFFFFFF : legacyconnector.v1_12_2.net.minecraft.world.ColorizerGrass.getGrassColor(0.5D, 1.0D);
+    }
+
+    @Override
+    public int colorMultiplier(legacyconnector.v1_12_2.net.minecraft.world.IBlockAccess world, legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos pos, int renderPass) {
+        return world.getBiome(pos).getGrassColorAtPos(pos);
     }
 }

@@ -6,6 +6,7 @@ import java.util.List;
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.Direction;
+import org.kylebeep.legacyconnector.core.client.FaceCorners;
 import net.minecraft.util.Mth;
 
 /** Converts captured legacy quads into baked quads (positions made relative to the block, atlas UVs kept). */
@@ -86,6 +87,13 @@ final class IsbrhQuads {
                 if (max <= shade + 0.01F) unshade = 1.0F / shade;
             }
             int packedNormal = pack(n0, n1, n2);
+            boolean inside = !capture.smooth(q);
+            if (inside) {
+                double[] at = new double[4];
+                int axis = dir.getAxis().ordinal();
+                for (int i = 0; i < 4; i++) at[i] = capture.get(q, i, axis) - (axis == 0 ? bx : axis == 1 ? by : bz);
+                inside = !onItsSide(at, dir);
+            }
             for (int i = 0; i < 4; i++) {
                 int o = i * 8;
                 long argb = (long) capture.get(q, i, 5);
@@ -102,7 +110,7 @@ final class IsbrhQuads {
                 }
                 data[o + 4] = Float.floatToRawIntBits(tu);
                 data[o + 5] = Float.floatToRawIntBits(tv);
-                data[o + 6] = emissive(capture, q, i);
+                data[o + 6] = emissive(capture, q, i, inside);
                 data[o + 7] = packedNormal;
             }
             if (DUMP) {
@@ -114,6 +122,9 @@ final class IsbrhQuads {
             // Ambient occlusion only on a standard block's faces, which 1.7.10 lit smoothly (Capture.smooth); faces a renderer drew itself
             // were lit flat (warded glass walls showed every block as a shaded square under AO)
             boolean ao = capture.smooth(q);
+            // every face, not only the smoothly lit one: the corner a face starts at also says along which diagonal it is cut into triangles, and two
+            // layers in one plane cut differently differ in depth by a rounding and flicker (the glowing part of ChromatiCraft's lighted logs)
+            data = FaceCorners.inModernOrder(data, dir);
             if (!coloured) out.add(new BakedQuad(data, -1, dir, quadSprite, true, ao));
             else out.add(new BakedQuad(data, -1, dir, quadSprite, unshade != 1.0F, uniform && ao));
         }
@@ -171,10 +182,13 @@ final class IsbrhQuads {
         return max - min < SAME_PLANE ? (min + max) / 2 : Float.NaN;
     }
 
-    /** The block atlas sprite of a non-square 1.4.7 image (a model texture) the pack added whole; null for a tile sheet. */
+    /** The block atlas sprite of a non-square 1.4.7 image (a model texture) or an entity skin of the game the pack added whole; null for a tile sheet. */
     static TextureAtlasSprite wholeSprite(String sheet) {
-        net.minecraft.resources.ResourceLocation rl = WHOLE.computeIfAbsent(sheet, s -> net.minecraft.resources.ResourceLocation.parse(
-                "legacy147:blocks/whole/" + org.kylebeep.legacyconnector.v1_6_4.bridge.SpriteSheets147.slug(org.kylebeep.legacyconnector.v1_6_4.bridge.SpriteSheets147.normalize(s))));
+        net.minecraft.resources.ResourceLocation rl = WHOLE.computeIfAbsent(sheet, s -> {
+            var skin = org.kylebeep.legacyconnector.v1_6_4.bridge.EntitySheets147.sprite(s);
+            return skin != null ? skin : net.minecraft.resources.ResourceLocation.parse(
+                    "legacy147:blocks/whole/" + org.kylebeep.legacyconnector.v1_6_4.bridge.SpriteSheets147.slug(org.kylebeep.legacyconnector.v1_6_4.bridge.SpriteSheets147.normalize(s)));
+        });
         try {
             var atlas = org.kylebeep.legacyconnector.core.client.StitchedAtlases.blocks();
             TextureAtlasSprite found = atlas.getSprite(rl);
@@ -240,17 +254,37 @@ final class IsbrhQuads {
      * light (or at least block light 10, a dimmer glow), as glowing overlays are drawn in 1.7.10 ({@code setBrightness(240)}: ChromatiCraft's pylon structure runes, glowing ore
      * layers), else 0. The modern pipeline lights a corner with the larger of the baked and the world light, so those parts glow
      * in the dark as they did instead of taking the world's light; the world brightness legacy RenderBlocks sets for ordinary faces is
-     * left to the modern lighting (and its ambient occlusion).
+     * left to the modern lighting (and its ambient occlusion), except on a face inside the block (see {@link #cornerLight}).
      */
-    private static int emissive(RenderContext.Capture capture, int q, int i) {
+    private static int emissive(RenderContext.Capture capture, int q, int i, boolean inside) {
         if (capture.get(q, i, 8) == 0.0D) return 0;
         int light = (int) capture.get(q, i, 6);
-        // the world's own light passed through (getMixedBrightnessForBlock beside a torch) is no glow: the modern pipeline lights the
-        // face itself, smoothly; baked, it flattened the faces of blocks near light into patches
-        if (org.kylebeep.legacyconnector.v1_7_10.bridge.BlockAccessView.mcc$isWorldLight(light)) return 0;
+        return cornerLight(light, org.kylebeep.legacyconnector.v1_7_10.bridge.BlockAccessView.mcc$isWorldLight(light), inside);
+    }
+
+    /**
+     * The light baked into a corner of brightness {@code light}. {@code world}: it is the world's own light passed through
+     * (getMixedBrightnessForBlock); {@code inside}: the renderer drew the face itself and it does not lie on the block's side.
+     */
+    static int cornerLight(int light, boolean world, boolean inside) {
+        // the modern pipeline lights only a face on the block's side with the light of the place in front of it. One inside the block gets the light of
+        // the block's own place, which is none in an opaque block: the uneven stone rim of ChromatiCraft's geode ores was black, where 1.7.10 drew it
+        // with the light of the place beside, which its renderer had set
+        if (inside && (world || (light & 0xFFFF) < 0xA0)) return light;
+        // on the side the world's light is no glow: the modern pipeline lights the face itself, smoothly; baked, it flattened the faces of blocks
+        // near light into patches
+        if (world) return 0;
         if ((light & 0xFFFF) >= 0xF0) return light;
         // a glow short of full (Thaumcraft's ore shards: setBrightness(max(world, 160))): its block light only, never the sky's (the time of day is the world's)
         return (light & 0xFFFF) >= 0xA0 ? light & 0xFFFF : 0;
+    }
+
+    /** Whether a face looking to {@code dir}, whose corners are at {@code at} (0 to 1) along that direction's axis, lies on that side of the block or beyond it. */
+    static boolean onItsSide(double[] at, Direction dir) {
+        for (double a : at) {
+            if (dir.getAxisDirection() == Direction.AxisDirection.POSITIVE ? a < 0.9999D : a > 0.0001D) return false;
+        }
+        return true;
     }
 
     /** 1.7.10's (and the modern) directional shade of a face. */

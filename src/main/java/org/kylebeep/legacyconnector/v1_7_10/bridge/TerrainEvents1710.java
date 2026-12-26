@@ -58,7 +58,7 @@ public final class TerrainEvents1710 {
             exclusive(() -> world.mcc$reading(() -> {
                 BiomeGenBase biome = world.getBiomeGenForCoords(x + 16, z + 16);
                 overworld(provider, world, rand, chunkX, chunkZ, ores, biome == BiomeGenBase.desert || biome == BiomeGenBase.desertHills,
-                        kind -> DeniedKinds.asked(KINDS, level, chunkX, chunkZ, kind));
+                        event -> DeniedKinds.asked(KINDS, level, chunkX, chunkZ, event));
             }));
         }
     }
@@ -76,12 +76,52 @@ public final class TerrainEvents1710 {
     static final DeniedKinds.Source KINDS = new DeniedKinds.Source() {
         @Override
         public boolean listens() {
-            return MinecraftForge.TERRAIN_GEN_BUS.mcc$hasListeners(PopulateChunkEvent.Populate.class) || MinecraftForge.TERRAIN_GEN_BUS.mcc$hasListeners(PopulateChunkEvent.class);
+            return populating() || decorating();
+        }
+
+        private boolean populating() {
+            return MinecraftForge.TERRAIN_GEN_BUS.mcc$hasListeners(PopulateChunkEvent.Populate.class)
+                    || MinecraftForge.TERRAIN_GEN_BUS.mcc$hasListeners(PopulateChunkEvent.class);
+        }
+
+        private boolean decorating() {
+            return MinecraftForge.TERRAIN_GEN_BUS.mcc$hasListeners(DecorateBiomeEvent.Decorate.class)
+                    || MinecraftForge.TERRAIN_GEN_BUS.mcc$hasListeners(DecorateBiomeEvent.class);
         }
 
         @Override
-        public boolean denies(WorldGenLevel level, int chunkX, int chunkZ, DeniedKinds.Kind kind) {
-            var type = kind == DeniedKinds.Kind.DUNGEON ? PopulateChunkEvent.Populate.EventType.DUNGEON : PopulateChunkEvent.Populate.EventType.ICE;
+        public Object event(WorldGenLevel level, int chunkX, int chunkZ, DeniedKinds.Kind kind) {
+            Object populate = switch (kind) {
+                case DUNGEON -> PopulateChunkEvent.Populate.EventType.DUNGEON;
+                case ICE -> PopulateChunkEvent.Populate.EventType.ICE;
+                case LAVA_LAKE -> PopulateChunkEvent.Populate.EventType.LAVA;
+                default -> null;
+            };
+            if (populate != null) return populating() ? populate : null;
+            // the decorator of a legacy biome asks for its own kinds
+            if (!decorating() || LegacyBiomes.isLegacyChunk(level, chunkX, chunkZ)) return null;
+            return switch (kind) {
+                case SPRING_WATER, SPRING_LAVA -> DecorateBiomeEvent.Decorate.EventType.LAKE; // 1.7.10 asked once for both
+                case ROCK, ICE_SPIKES, DESERT_WELL, FOSSIL -> null;
+                case GRAVEL -> DecorateBiomeEvent.Decorate.EventType.SAND_PASS2;
+                case SAND -> DecorateBiomeEvent.Decorate.EventType.SAND;
+                case CLAY -> DecorateBiomeEvent.Decorate.EventType.CLAY;
+                case TREE -> DecorateBiomeEvent.Decorate.EventType.TREE;
+                case BIG_SHROOM -> DecorateBiomeEvent.Decorate.EventType.BIG_SHROOM;
+                case FLOWERS -> DecorateBiomeEvent.Decorate.EventType.FLOWERS;
+                case GRASS -> DecorateBiomeEvent.Decorate.EventType.GRASS;
+                case DEAD_BUSH -> DecorateBiomeEvent.Decorate.EventType.DEAD_BUSH;
+                case LILYPAD -> DecorateBiomeEvent.Decorate.EventType.LILYPAD;
+                case SHROOM -> DecorateBiomeEvent.Decorate.EventType.SHROOM;
+                case REED -> DecorateBiomeEvent.Decorate.EventType.REED;
+                case PUMPKIN -> DecorateBiomeEvent.Decorate.EventType.PUMPKIN;
+                case CACTUS -> DecorateBiomeEvent.Decorate.EventType.CACTUS;
+                case DUNGEON, ICE, LAVA_LAKE -> null;
+            };
+        }
+
+        @Override
+        public boolean denies(WorldGenLevel level, int chunkX, int chunkZ, Object event) {
             boolean[] denied = new boolean[1];
             try {
                 EventBridge1710.earlyLoad(level, chunkX, chunkZ); // handlers saw a loaded chunk (once per chunk, whoever comes first)
@@ -91,9 +131,13 @@ public final class TerrainEvents1710 {
             }
             World world = World.mcc$wrap(level);
             Random rand = populateRandom(level.getSeed(), chunkX, chunkZ);
+            // decoration kinds each draw their own numbers: handlers that build something would put all of it at one spot otherwise
+            if (event instanceof DecorateBiomeEvent.Decorate.EventType type) rand.setSeed(rand.nextLong() + type.ordinal() * 0x9E3779B97F4A7C15L);
             org.kylebeep.legacyconnector.core.worldgen.InPlaceStructureGuard.run(level, "populate events", () -> {
                 try (var turn = org.kylebeep.legacyconnector.core.worldgen.GenerationTurns.turn(LOCK, level.getLevel(), chunkX, chunkZ)) {
-                    exclusive(() -> denied[0] = !TerrainGen.populate(world.getChunkProvider(), world, rand, chunkX, chunkZ, false, type));
+                    exclusive(() -> denied[0] = event instanceof PopulateChunkEvent.Populate.EventType populate
+                            ? !TerrainGen.populate(world.getChunkProvider(), world, rand, chunkX, chunkZ, false, populate)
+                            : !TerrainGen.decorate(world, rand, chunkX << 4, chunkZ << 4, (DecorateBiomeEvent.Decorate.EventType) event));
                 }
             });
             return denied[0];
@@ -115,20 +159,17 @@ public final class TerrainEvents1710 {
      * @param asked the kinds that already went out for this chunk, with their modern feature
      */
     static void overworld(IChunkProvider provider, World world, Random rand, int chunkX, int chunkZ, boolean decorate, boolean desert,
-            java.util.function.Predicate<DeniedKinds.Kind> asked) {
+            java.util.function.Predicate<Object> asked) {
         int x = chunkX << 4, z = chunkZ << 4;
         MinecraftForge.EVENT_BUS.post(new PopulateChunkEvent.Pre(provider, world, rand, chunkX, chunkZ, false));
         if (!desert && rand.nextInt(4) == 0) TerrainGen.populate(provider, world, rand, chunkX, chunkZ, false, PopulateChunkEvent.Populate.EventType.LAKE);
-        TerrainGen.populate(provider, world, rand, chunkX, chunkZ, false, PopulateChunkEvent.Populate.EventType.LAVA);
-        if (!asked.test(DeniedKinds.Kind.DUNGEON)) TerrainGen.populate(provider, world, rand, chunkX, chunkZ, false, PopulateChunkEvent.Populate.EventType.DUNGEON);
+        if (!asked.test(PopulateChunkEvent.Populate.EventType.LAVA)) TerrainGen.populate(provider, world, rand, chunkX, chunkZ, false, PopulateChunkEvent.Populate.EventType.LAVA);
+        if (!asked.test(PopulateChunkEvent.Populate.EventType.DUNGEON)) TerrainGen.populate(provider, world, rand, chunkX, chunkZ, false, PopulateChunkEvent.Populate.EventType.DUNGEON);
         if (decorate) {
-            MinecraftForge.EVENT_BUS.post(new DecorateBiomeEvent.Pre(world, rand, x, z));
-            ores(world, rand, x, z);
-            for (var type : DECORATIONS) TerrainGen.decorate(world, rand, x, z, type);
-            MinecraftForge.EVENT_BUS.post(new DecorateBiomeEvent.Post(world, rand, x, z));
+            decoration(world, rand, x, z, true, asked);
         }
         TerrainGen.populate(provider, world, rand, chunkX, chunkZ, false, PopulateChunkEvent.Populate.EventType.ANIMALS);
-        if (!asked.test(DeniedKinds.Kind.ICE)) TerrainGen.populate(provider, world, rand, chunkX, chunkZ, false, PopulateChunkEvent.Populate.EventType.ICE);
+        if (!asked.test(PopulateChunkEvent.Populate.EventType.ICE)) TerrainGen.populate(provider, world, rand, chunkX, chunkZ, false, PopulateChunkEvent.Populate.EventType.ICE);
         MinecraftForge.EVENT_BUS.post(new PopulateChunkEvent.Post(provider, world, rand, chunkX, chunkZ, false));
     }
 
@@ -140,6 +181,19 @@ public final class TerrainEvents1710 {
         MinecraftForge.EVENT_BUS.post(new PopulateChunkEvent.Pre(provider, world, rand, chunkX, chunkZ, false));
         if (ores) ores(world, rand, chunkX << 4, chunkZ << 4);
         MinecraftForge.EVENT_BUS.post(new PopulateChunkEvent.Post(provider, world, rand, chunkX, chunkZ, false));
+    }
+
+    /** What the game's biome decorator posted for the chunk at the block position; the End's ({@code kinds} false) posted only the ore events. */
+    public static void decoration(World world, Random rand, int x, int z, boolean kinds) {
+        decoration(world, rand, x, z, kinds, type -> false);
+    }
+
+    private static void decoration(World world, Random rand, int x, int z, boolean kinds, java.util.function.Predicate<Object> asked) {
+        if (kinds) MinecraftForge.EVENT_BUS.post(new DecorateBiomeEvent.Pre(world, rand, x, z));
+        ores(world, rand, x, z);
+        if (!kinds) return;
+        for (var type : DECORATIONS) if (!asked.test(type)) TerrainGen.decorate(world, rand, x, z, type);
+        MinecraftForge.EVENT_BUS.post(new DecorateBiomeEvent.Post(world, rand, x, z));
     }
 
     private static void ores(World world, Random rand, int x, int z) {
@@ -189,9 +243,13 @@ public final class TerrainEvents1710 {
         return denied[0];
     }
 
-    static boolean postSurface(World world, net.minecraft.world.level.chunk.ChunkAccess chunk, int cx, int cz, int height) {
-        Block[] blocks = new Block[256 * height];
-        byte[] meta = new byte[256 * height];
+    /** The turn at the terrain events for a chunk (the thread may hold it already). */
+    static org.kylebeep.legacyconnector.core.worldgen.GenerationTurns.Turn turn(net.minecraft.server.level.WorldGenRegion region, int cx, int cz) {
+        return org.kylebeep.legacyconnector.core.worldgen.GenerationTurns.turn(LOCK, region.getLevel(), cx, cz);
+    }
+
+    /** Fills 1.7.10's arrays with the chunk's blocks from 0 up. */
+    static void read(net.minecraft.world.level.chunk.ChunkAccess chunk, Block[] blocks, byte[] meta, int height) {
         int from = Math.max(0, chunk.getMinBuildHeight()), to = Math.min(height, chunk.getMaxBuildHeight());
         for (int y0 = from; y0 < to; y0 += 16) {
             var section = chunk.getSection(chunk.getSectionIndex(y0));
@@ -210,6 +268,13 @@ public final class TerrainEvents1710 {
                 }
             }
         }
+    }
+
+    static boolean postSurface(World world, net.minecraft.world.level.chunk.ChunkAccess chunk, int cx, int cz, int height) {
+        Block[] blocks = new Block[256 * height];
+        byte[] meta = MapGens1710.META.get(); // what mods' map generators get after the surface
+        if (meta == null || meta.length != blocks.length) meta = new byte[256 * height];
+        read(chunk, blocks, meta, height);
         BiomeGenBase[] biomes = new BiomeGenBase[256];
         for (int x = 0; x < 16; x++) for (int z = 0; z < 16; z++) biomes[x + z * 16] = world.getBiomeGenForCoords((cx << 4) + x, (cz << 4) + z);
         Block[] oldBlocks = blocks.clone();
@@ -217,16 +282,25 @@ public final class TerrainEvents1710 {
         var event = new ReplaceBiomeBlocks(world.getChunkProvider(), cx, cz, blocks, meta, biomes, world);
         MinecraftForge.EVENT_BUS.post(event);
         event.mcc$syncIds();
+        write(chunk, blocks, meta, oldBlocks, oldMeta, height, state -> {});
+        return event.getResult() == legacyconnector.v1_7_10.cpw.mods.fml.common.eventhandler.Event.Result.DENY;
+    }
+
+    /** Writes back what changed in the arrays. */
+    static void write(net.minecraft.world.level.chunk.ChunkAccess chunk, Block[] blocks, byte[] meta, Block[] oldBlocks, byte[] oldMeta, int height,
+            java.util.function.Consumer<net.minecraft.world.level.block.state.BlockState> placed) {
+        int from = Math.max(0, chunk.getMinBuildHeight()), to = Math.min(height, chunk.getMaxBuildHeight()), cx = chunk.getPos().x, cz = chunk.getPos().z;
         var pos = new net.minecraft.core.BlockPos.MutableBlockPos();
         for (int i = 0; i < blocks.length; i++) {
             if (blocks[i] == oldBlocks[i] && meta[i] == oldMeta[i]) continue;
             int y = i % height, column = i / height;
             if (y < from || y >= to) continue;
+            if (blocks[i] == Blocks.bedrock && org.kylebeep.legacyconnector.core.worldgen.WorldFloor.oldFloor(y, chunk.getMinBuildHeight())) continue;
             var state = blocks[i] == null ? null : BlockBridge.toModern(blocks[i], meta[i] & 15);
             if (state == null) state = net.minecraft.world.level.block.Blocks.AIR.defaultBlockState();
             chunk.setBlockState(pos.set((cx << 4) + (column >> 4), y, (cz << 4) + (column & 15)), state, false);
+            placed.accept(state);
         }
-        return event.getResult() == legacyconnector.v1_7_10.cpw.mods.fml.common.eventhandler.Event.Result.DENY;
     }
 
     private static boolean wanted() {

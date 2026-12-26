@@ -60,6 +60,38 @@ public final class Blocks1192 {
         return new WoodType(name, BlockSetType.OAK);
     }
 
+    /** The block set of {@code new WoodType(String)}, also as the super call of a mod's own wood type class. */
+    public static BlockSetType woodSet(String name) {
+        return BlockSetType.OAK;
+    }
+
+    /** {@code WoodType.VALUES}, the set of all wood types: 1.19.3 keeps them in a map by name. What a mod adds is registered. */
+    public static java.util.Set<WoodType> woodTypes() {
+        return new java.util.AbstractSet<>() {
+            @Override
+            public boolean add(WoodType type) {
+                if (contains(type)) return false;
+                WoodType.register(type);
+                return true;
+            }
+
+            @Override
+            public boolean contains(Object type) {
+                return WoodType.values().anyMatch(t -> t.equals(type));
+            }
+
+            @Override
+            public java.util.Iterator<WoodType> iterator() {
+                return WoodType.values().iterator();
+            }
+
+            @Override
+            public int size() {
+                return (int) WoodType.values().count();
+            }
+        };
+    }
+
     /** {@code WeightedPressurePlateBlock(int maxWeight, Properties)}: the light (gold, 15) and heavy (iron, 150) plates; 1.19.3 named their set. */
     public static BlockSetType weightedSet(int maxWeight) {
         return maxWeight <= 15 ? BlockSetType.GOLD : BlockSetType.IRON;
@@ -75,21 +107,10 @@ public final class Blocks1192 {
 
     /**
      * {@code MushroomBlock(Properties, Supplier<Holder<ConfiguredFeature>>)}: 1.19.3 keys the huge mushroom by its feature's resource key. The supplier is
-     * asked once; a holder without a key (or a supplier that cannot answer yet) leaves a key nothing is registered under, so bone meal grows nothing, as a
-     * 1.19.2 mushroom whose supplier gave nothing did.
+     * asked when a server starts ({@link LateFeatures1192}), not while blocks register.
      */
     @SuppressWarnings({"unchecked", "rawtypes"})
     public static net.minecraft.resources.ResourceKey mushroomFeature(java.util.function.Supplier supplier) {
-        try {
-            Object h = supplier == null ? null : supplier.get();
-            if (h instanceof net.minecraft.core.Holder<?> holder) {
-                var key = holder.unwrapKey();
-                if (key.isPresent()) return key.get();
-            }
-        } catch (RuntimeException | LinkageError ignored) {
-            // the feature is not there yet
-        }
-        return net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.CONFIGURED_FEATURE,
-                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("legacyconnector", "no_huge_mushroom"));
+        return LateFeatures1192.placeholder(supplier);
     }
 }

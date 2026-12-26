@@ -1,5 +1,7 @@
 package org.kylebeep.legacyconnector.mixin;
 
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
@@ -9,6 +11,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 import org.kylebeep.legacyconnector.v1_14_4.migrate.Trees1144;
+import org.kylebeep.legacyconnector.v1_16_5.migrate.VanillaGrowers1165;
+import org.kylebeep.legacyconnector.v1_16_5.world.TreeGround1165;
 import org.kylebeep.legacyconnector.v1_20_1.migrate.ApiCompat;
 import org.kylebeep.legacyconnector.v1_20_1.migrate.LegacyTreeGrower;
 import org.spongepowered.asm.mixin.Mixin;
@@ -27,6 +31,12 @@ public abstract class TreeGrowerLegacyMixin {
         if (ApiCompat.legacyGrowerFeature((TreeGrower) (Object) this, random, flowers, cir)) return;
     }
 
+    /** A 1.15 or 1.16 tree that a sapling grows stays where the sapling stood; one that is generated looks for its own height. */
+    @WrapMethod(method = "growTree")
+    private boolean legacyconnector$fromSapling(ServerLevel level, ChunkGenerator generator, BlockPos pos, BlockState state, RandomSource random, Operation<Boolean> original) {
+        return TreeGround1165.growing(() -> original.call(level, generator, pos, state, random));
+    }
+
     /** A 1.14 grower answers a tree feature written in code, which has no key: the tree is placed there. */
     @Inject(method = "growTree", at = @At("HEAD"), cancellable = true, require = 0)
     private void legacyconnector$growLegacyTree(ServerLevel level, ChunkGenerator generator, BlockPos pos, BlockState state, RandomSource random,
@@ -39,5 +49,10 @@ public abstract class TreeGrowerLegacyMixin {
         // a grower that overrides growTree, or one of 2x2 patches: its own method (the game's grower made for it has no mega tree)
         LegacyTreeGrower legacy = ApiCompat.legacyGrower((TreeGrower) (Object) this);
         if (legacy != null && legacy.legacyconnector$growsItself()) cir.setReturnValue(legacy.growTree(level, generator, pos, state, random));
+        else if (legacy == null) {
+            // a saplings' grower of the game that a legacy mod's mixin changed: the stand-in carries the mixin
+            LegacyTreeGrower changed = VanillaGrowers1165.changedStandIn((TreeGrower) (Object) this);
+            if (changed != null) cir.setReturnValue(changed.growTree(level, generator, pos, state, random));
+        }
     }
 }

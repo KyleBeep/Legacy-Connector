@@ -87,9 +87,18 @@ public final class ItemStack implements legacyconnector.v1_12_2.net.minecraftfor
 
     public ItemStack(NBTTagCompound tag) {
         this((Item) null);
-        if (tag != null && tag.hasKey("id")) {
-            var found = org.kylebeep.legacyconnector.v1_12_2.bridge.Registries1122.ITEMS.getValue(
-                    new legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation(tag.getString("id")));
+        var present = tag == null ? null : org.kylebeep.legacyconnector.core.OldStackTags.present(tag.mcc$modern(), org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122::registries);
+        if (present != null) { // the present game's shape: a mod reads the save of one of the game's entities or chests
+            ItemStack read = org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.fromModern(present);
+            if (read.isEmpty()) return;
+            this.item = read.item;
+            this.stackSize = read.getCount();
+            this.itemDamage = read.getMetadata();
+            this.stackTagCompound = read.getTagCompound();
+            this.mcc$deepslate = read.mcc$deepslate;
+        } else if (tag != null && tag.hasKey("id")) {
+            var found = org.kylebeep.legacyconnector.v1_12_2.bridge.SavedItems1122.read(tag, org.kylebeep.legacyconnector.v1_12_2.bridge.Registries1122.ITEMS.getValue(
+                    new legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation(tag.getString("id"))));
             if (found != null) {
                 this.item = found;
                 this.stackSize = tag.getByte("Count");
@@ -672,6 +681,9 @@ public final class ItemStack implements legacyconnector.v1_12_2.net.minecraftfor
     }
 
     public void onCrafting(legacyconnector.v1_12_2.net.minecraft.world.World world, legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer player, int amount) {
+        if (amount > 0 && player != null && !isEmpty() && player.mcc$player() instanceof net.minecraft.server.level.ServerPlayer) {
+            player.addStat(legacyconnector.v1_12_2.net.minecraft.stats.StatList.getCraftStats(getItem()), amount);
+        }
         getItem().onCreated(this, world, player);
     }
 
@@ -1047,7 +1059,8 @@ public final class ItemStack implements legacyconnector.v1_12_2.net.minecraftfor
                     bus.post(event);
                     attached = event.getCapabilities();
                 }
-                if (!attached.isEmpty() || provider instanceof legacyconnector.v1_12_2.net.minecraftforge.common.util.INBTSerializable<?>) {
+                if (!attached.isEmpty() || provider instanceof legacyconnector.v1_12_2.net.minecraftforge.common.util.INBTSerializable<?>
+                        || capNbt != null && !org.kylebeep.legacyconnector.core.AbsentModData.unattached(capNbt.mcc$modern(), java.util.Set.of()).isEmpty()) {
                     var d = new legacyconnector.v1_12_2.net.minecraftforge.common.capabilities.CapabilityDispatcher(attached, provider);
                     if (capNbt != null) {
                         Throwable failed = d.mcc$load(capNbt);
@@ -1134,7 +1147,11 @@ public final class ItemStack implements legacyconnector.v1_12_2.net.minecraftfor
     }
 
     public ItemStack copy() {
-        if (isEmpty()) return EMPTY;
+        return isEmpty() ? EMPTY : mcc$copyOfAnySize();
+    }
+
+    /** A copy that keeps item, damage and tag of a stack of size 0, as every copy did up to 1.10.2. */
+    public ItemStack mcc$copyOfAnySize() {
         mcc$refreshTag();
         // Copy the stored metadata, not the item's potentially computed damage. Item.getDamage
         // may itself copy the stack (for example to inspect a fluid capability).
@@ -1228,6 +1245,7 @@ public final class ItemStack implements legacyconnector.v1_12_2.net.minecraftfor
     public NBTTagCompound writeToNBT(NBTTagCompound tag) {
         var name = item == null ? null : item.getRegistryName();
         tag.setString("id", name == null ? "minecraft:air" : name.toString());
+        org.kylebeep.legacyconnector.v1_12_2.bridge.SavedItems1122.write(tag, item);
         tag.setByte("Count", (byte) stackSize);
         tag.setShort("Damage", (short) itemDamage);
         if (stackTagCompound != null) tag.setTag("tag", stackTagCompound);
@@ -1267,7 +1285,8 @@ public final class ItemStack implements legacyconnector.v1_12_2.net.minecraftfor
     }
 
     /** {@link #readFromNBT} with the item already looked up (1.8 also knew numeric ids). */
-    public void mcc$readFromNBT(NBTTagCompound nbt, Item found) {
+    public void mcc$readFromNBT(NBTTagCompound nbt, Item byName) {
+        Item found = org.kylebeep.legacyconnector.v1_12_2.bridge.SavedItems1122.read(nbt, byName);
         setItem(found);
         setCount(nbt.getByte("Count"));
         int damage = Math.max(0, nbt.getShort("Damage"));

@@ -82,6 +82,11 @@ public class BlockFence extends Block {
         return false;
     }
 
+    /** Its own list: what nothing hangs on, and the barrier, melons and pumpkins. */
+    protected static boolean isExcepBlockForAttachWithPiston(Block block) {
+        return isExceptBlockForAttachWithPiston(block) || Block.mcc$named(block, "barrier", "melon_block", "pumpkin", "lit_pumpkin");
+    }
+
     /** Whether the fence joins the block on that side: solid faces (not pistons and such) and other fences of its material. */
     public boolean canConnectTo(IBlockAccess worldIn, BlockPos pos, EnumFacing facing) {
         IBlockState iblockstate = worldIn.getBlockState(pos);
@@ -89,7 +94,7 @@ public class BlockFence extends Block {
         Block block = iblockstate.getBlock();
         boolean pole = shape == BlockFaceShape.MIDDLE_POLE && (iblockstate.getMaterial() == getMaterialLegacy() || block instanceof BlockFenceGate || Block.mcc$named(block, "fence_gate",
                 "spruce_fence_gate", "birch_fence_gate", "jungle_fence_gate", "dark_oak_fence_gate", "acacia_fence_gate"));
-        return !isExceptBlockForAttachWithPiston(block) && shape == BlockFaceShape.SOLID || pole || block instanceof BlockFence && iblockstate.getMaterial() == getMaterialLegacy();
+        return !isExcepBlockForAttachWithPiston(block) && shape == BlockFaceShape.SOLID || pole || block instanceof BlockFence && iblockstate.getMaterial() == getMaterialLegacy();
     }
 
     @Override
@@ -131,6 +136,15 @@ public class BlockFence extends Block {
         return face != EnumFacing.UP && face != EnumFacing.DOWN ? BlockFaceShape.MIDDLE_POLE : BlockFaceShape.CENTER;
     }
 
+    /** A click ties the mobs the player leads to the fence; the client answers yes for a lead or an empty hand. */
+    @Override
+    public boolean onBlockActivated(World worldIn, BlockPos pos, IBlockState state, legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer playerIn,
+            legacyconnector.v1_12_2.net.minecraft.util.EnumHand hand, EnumFacing facing, float hitX, float hitY, float hitZ) {
+        if (!worldIn.isRemote) return legacyconnector.v1_12_2.net.minecraft.item.ItemLead.attachToFence(playerIn, worldIn, pos);
+        legacyconnector.v1_12_2.net.minecraft.item.ItemStack held = playerIn.getHeldItem(hand);
+        return held.getItem() == legacyconnector.v1_12_2.net.minecraft.init.Items.LEAD || held.isEmpty();
+    }
+
     /** 1.8: a one-material fence. */
     public BlockFence(Material materialIn) {
         this(materialIn, materialIn.getMaterialMapColor());
@@ -143,5 +157,35 @@ public class BlockFence extends Block {
         if (block == legacyconnector.v1_12_2.net.minecraft.init.Blocks.BARRIER) return false;
         if (block instanceof BlockFence && state.getMaterial() == getMaterialLegacy() || block instanceof BlockFenceGate) return true;
         return state.getMaterial().isOpaque() && state.isFullCube() && state.getMaterial() != Material.GOURD;
+    }
+
+    @Override
+    public legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState withRotation(legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState state, legacyconnector.v1_12_2.net.minecraft.util.Rotation rot) {
+        return mcc$turned(state, rot, NORTH, EAST, SOUTH, WEST);
+    }
+
+    @Override
+    public legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState withMirror(legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState state, legacyconnector.v1_12_2.net.minecraft.util.Mirror mirrorIn) {
+        return mcc$mirrored(state, mirrorIn, NORTH, EAST, SOUTH, WEST);
+    }
+
+    /** What a block with one property for each side does when a structure is turned: fence, pane, redstone dust and tripwire alike. */
+    static <T extends Comparable<T>> legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState mcc$turned(legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState state, legacyconnector.v1_12_2.net.minecraft.util.Rotation rot, legacyconnector.v1_12_2.net.minecraft.block.properties.IProperty<T> north, legacyconnector.v1_12_2.net.minecraft.block.properties.IProperty<T> east, legacyconnector.v1_12_2.net.minecraft.block.properties.IProperty<T> south, legacyconnector.v1_12_2.net.minecraft.block.properties.IProperty<T> west) {
+        T n = state.getValue(north), e = state.getValue(east), s = state.getValue(south), w = state.getValue(west);
+        return switch (rot) {
+            case CLOCKWISE_180 -> state.withProperty(north, s).withProperty(east, w).withProperty(south, n).withProperty(west, e);
+            case COUNTERCLOCKWISE_90 -> state.withProperty(north, e).withProperty(east, s).withProperty(south, w).withProperty(west, n);
+            case CLOCKWISE_90 -> state.withProperty(north, w).withProperty(east, n).withProperty(south, e).withProperty(west, s);
+            default -> state;
+        };
+    }
+
+    static <T extends Comparable<T>> legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState mcc$mirrored(legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState state, legacyconnector.v1_12_2.net.minecraft.util.Mirror mirror, legacyconnector.v1_12_2.net.minecraft.block.properties.IProperty<T> north, legacyconnector.v1_12_2.net.minecraft.block.properties.IProperty<T> east, legacyconnector.v1_12_2.net.minecraft.block.properties.IProperty<T> south, legacyconnector.v1_12_2.net.minecraft.block.properties.IProperty<T> west) {
+        T n = state.getValue(north), e = state.getValue(east), s = state.getValue(south), w = state.getValue(west);
+        return switch (mirror) {
+            case LEFT_RIGHT -> state.withProperty(north, s).withProperty(south, n);
+            case FRONT_BACK -> state.withProperty(east, w).withProperty(west, e);
+            default -> state;
+        };
     }
 }

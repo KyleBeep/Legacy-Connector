@@ -37,7 +37,7 @@ public class BlockChorusFlower extends Block {
         var mp = org.kylebeep.legacyconnector.v1_12_2.bridge.Inventories1122.pos(pos);
         try {
             // through the generation region while decorating (never the live level from a worker)
-            net.minecraft.world.level.block.ChorusFlowerBlock.generatePlant(access, mp, net.minecraft.util.RandomSource.create(rand.nextLong()), p_185603_3_);
+            net.minecraft.world.level.block.ChorusFlowerBlock.generatePlant(access, mp, org.kylebeep.legacyconnector.core.worldgen.DrawnRandom.of(rand), p_185603_3_);
         } catch (RuntimeException e) {
             // a tree that does not fit is simply not grown
         }
@@ -79,5 +79,10 @@ public class BlockChorusFlower extends Block {
     @Override
     public BlockFaceShape getBlockFaceShape(IBlockAccess worldIn, IBlockState state, BlockPos pos, EnumFacing face) {
         return BlockFaceShape.UNDEFINED;
+    }
+
+    @Override
+    public legacyconnector.v1_12_2.net.minecraft.util.BlockRenderLayer getRenderLayer() {
+        return legacyconnector.v1_12_2.net.minecraft.util.BlockRenderLayer.CUTOUT;
     }
 }

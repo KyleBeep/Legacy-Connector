@@ -42,6 +42,8 @@ public final class ClassInfo {
      */
     public final Map<String, String> retypedAccessors = new HashMap<>();
     public boolean accessorsGone;
+    /** Accessors of a peer jar's mixin accessor interface that its translation renames ({@code AccessorNames1201}): {@code owner.name+desc} to the new name. */
+    public final Map<String, String> renamedAccessors = new HashMap<>();
     /**
      * For a class of an in-place (Forge 1.16.5 to 1.20.1) peer jar: its own methods that its translation renamed because they collided with a game method
      * the class calls by SRG id ({@code SelfCallCollisions}), as {@code name+desc} in the jar's names before translation. Another jar of the set that calls
@@ -57,6 +59,8 @@ public final class ClassInfo {
     public java.util.Set<String> mixinMethods = java.util.Set.of();
     /** For a mixin class of an in-place peer jar: the interfaces it puts on its targets. For an interface, while a jar is scanned: its instance methods. */
     public List<String> mixinInterfaces = List.of();
+    /** For an interface of an in-place peer jar (not a mixin): its default methods, {@code name+desc}. */
+    public java.util.Set<String> defaultMethods = java.util.Set.of();
     public java.util.Set<String> interfaceMethods = java.util.Set.of();
 
     public ClassInfo(String name, String superName, List<String> interfaces, int access) {

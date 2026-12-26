@@ -118,11 +118,17 @@ public class BlockPane extends Block {
         return attachesTo(world, world.getBlockState(other), other, facing.getOpposite());
     }
 
+    /** Its own list: without glass and trapdoors, which hold a pane, and with the barrier, melons and pumpkins. */
+    protected static boolean isExcepBlockForAttachWithPiston(Block block) {
+        return block instanceof BlockShulkerBox || block instanceof BlockLeaves || Block.mcc$named(block, "beacon", "cauldron", "glowstone", "ice", "sea_lantern",
+                "piston", "sticky_piston", "piston_head", "melon_block", "pumpkin", "lit_pumpkin", "barrier");
+    }
+
     /** Whether the pane joins the block on that side: solid faces, thin poles (other panes), and glass. */
     public boolean attachesTo(IBlockAccess world, IBlockState state, BlockPos pos, EnumFacing facing) {
         Block block = state.getBlock();
         BlockFaceShape shape = state.getBlockFaceShape(world, pos, facing);
-        return !isExceptBlockForAttachWithPiston(block) && shape == BlockFaceShape.SOLID || shape == BlockFaceShape.MIDDLE_POLE_THIN
+        return !isExcepBlockForAttachWithPiston(block) && shape == BlockFaceShape.SOLID || shape == BlockFaceShape.MIDDLE_POLE_THIN
                 || block instanceof BlockPane || Block.mcc$named(block, "glass", "stained_glass", "stained_glass_pane", "glass_pane", "iron_bars");
     }
 
@@ -135,5 +141,15 @@ public class BlockPane extends Block {
     @Override
     public BlockFaceShape getBlockFaceShape(IBlockAccess worldIn, IBlockState state, BlockPos pos, EnumFacing face) {
         return face != EnumFacing.UP && face != EnumFacing.DOWN ? BlockFaceShape.MIDDLE_POLE_THIN : BlockFaceShape.CENTER_SMALL;
+    }
+
+    @Override
+    public legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState withRotation(legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState state, legacyconnector.v1_12_2.net.minecraft.util.Rotation rot) {
+        return BlockFence.mcc$turned(state, rot, NORTH, EAST, SOUTH, WEST);
+    }
+
+    @Override
+    public legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState withMirror(legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState state, legacyconnector.v1_12_2.net.minecraft.util.Mirror mirrorIn) {
+        return BlockFence.mcc$mirrored(state, mirrorIn, NORTH, EAST, SOUTH, WEST);
     }
 }

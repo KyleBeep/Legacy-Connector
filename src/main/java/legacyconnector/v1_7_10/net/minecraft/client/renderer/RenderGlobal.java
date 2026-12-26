@@ -2,15 +2,38 @@ package legacyconnector.v1_7_10.net.minecraft.client.renderer;
 
 /** The world renderer; mods only ask it to redraw blocks after their tile entities changed. */
 public class RenderGlobal implements legacyconnector.v1_7_10.net.minecraft.world.IWorldAccess {
+    /** The sky's stars, the plane above and the plane below ({@link org.kylebeep.legacyconnector.client.LegacySkyParts}), compiled as 1.7.10's constructor did. */
+    private int starGLCallList;
+    private int glSkyList;
+    private int glSkyList2;
+
     public RenderGlobal() {
+        starGLCallList = GLAllocation.generateDisplayLists(3);
+        glSkyList = starGLCallList + 1;
+        glSkyList2 = starGLCallList + 2;
+        mcc$compile(starGLCallList, org.kylebeep.legacyconnector.client.LegacySkyParts::stars);
+        mcc$compile(glSkyList, v -> org.kylebeep.legacyconnector.client.LegacySkyParts.plane(16.0F, false, v));
+        mcc$compile(glSkyList2, v -> org.kylebeep.legacyconnector.client.LegacySkyParts.plane(-16.0F, true, v));
+    }
+
+    /** With a tessellator of its own: the shared one may be drawing. A list that is being compiled at the moment goes on afterwards. */
+    private static void mcc$compile(int list, java.util.function.Consumer<org.kylebeep.legacyconnector.client.LegacySkyParts.Vertices> part) {
+        org.kylebeep.legacyconnector.v1_7_10.client.DisplayLists.compile(list, () -> {
+            Tessellator tessellator = new Tessellator();
+            tessellator.startDrawingQuads();
+            part.accept(tessellator::addVertex);
+            tessellator.draw();
+        });
     }
 
     /** 1.6.4 shape {@code new RenderGlobal(mc)}: the modern renderer is the game's own. */
     public RenderGlobal(legacyconnector.v1_7_10.net.minecraft.client.Minecraft mc) {
+        this();
     }
 
     /** 1.5.2 shape {@code new RenderGlobal(mc, textureManager)}. */
     public RenderGlobal(legacyconnector.v1_7_10.net.minecraft.client.Minecraft mc, legacyconnector.v1_7_10.net.minecraft.client.renderer.texture.TextureManager textures) {
+        this();
     }
 
     /**
@@ -177,13 +200,12 @@ public class RenderGlobal implements legacyconnector.v1_7_10.net.minecraft.world
             y2 = Math.min(y2, level.getMaxBuildHeight() - 1);
             if (x1 > x2 || y1 > y2 || z1 > z2) return;
         }
-        renderer.setBlocksDirty(x1, y1, z1, x2, y2, z2);
+        org.kylebeep.legacyconnector.core.client.DirtySections.mark(renderer, x1, y1, z1, x2, y2, z2);
     }
 
     /** Rebuilds every chunk's geometry (mods call it after changing how their blocks draw, e.g. a config toggle). */
     public void loadRenderers() {
-        var renderer = net.minecraft.client.Minecraft.getInstance().levelRenderer;
-        if (renderer != null) renderer.allChanged();
+        org.kylebeep.legacyconnector.client.RendererReload.request();
     }
 
     /**
@@ -208,6 +230,8 @@ public class RenderGlobal implements legacyconnector.v1_7_10.net.minecraft.world
     }
 
     public void spawnParticle(String name, double x, double y, double z, double vx, double vy, double vz) {
+        // a world listener that hands the particle on to the renderer: the world has drawn it already
+        if (legacyconnector.v1_7_10.net.minecraft.world.World.mcc$telling()) return;
         doSpawnParticle(name, x, y, z, vx, vy, vz);
     }
 

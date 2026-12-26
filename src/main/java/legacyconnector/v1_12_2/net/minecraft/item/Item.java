@@ -467,7 +467,7 @@ public class Item extends IForgeRegistryEntry.Impl<Item> {
     }
 
     public static int getIdFromItem(Item item) {
-        return REGISTRY.getIDForObject(item);
+        return item == null ? 0 : REGISTRY.getIDForObject(item);
     }
 
     public static Item getByNameOrId(String id) {
@@ -555,10 +555,12 @@ public class Item extends IForgeRegistryEntry.Impl<Item> {
         return displayName;
     }
 
-    /** Forge: properties a mod's item animation reads (none). */
+    /** Forge: what a mod's item animation reads: every model property of the item, asked for this stack and holder. */
     public com.google.common.collect.ImmutableMap<String, legacyconnector.v1_12_2.net.minecraftforge.common.animation.ITimeValue> getAnimationParameters(ItemStack stack,
             legacyconnector.v1_12_2.net.minecraft.world.World world, legacyconnector.v1_12_2.net.minecraft.entity.EntityLivingBase entity) {
-        return com.google.common.collect.ImmutableMap.of();
+        var out = com.google.common.collect.ImmutableMap.<String, legacyconnector.v1_12_2.net.minecraftforge.common.animation.ITimeValue>builder();
+        mcc$properties().forEach((name, getter) -> out.put(name.toString(), time -> getter.apply(stack, world, entity)));
+        return out.build();
     }
 
     /** Forge: draws an overlay when the item is worn on the head, in first person. */
@@ -776,8 +778,10 @@ public class Item extends IForgeRegistryEntry.Impl<Item> {
         return -1.0F;
     }
 
+    /** Emeralds, diamonds, gold and iron ingots pay for a beacon's effect. */
     public boolean isBeaconPayment(ItemStack stack) {
-        return false;
+        return this == legacyconnector.v1_12_2.net.minecraft.init.Items.EMERALD || this == legacyconnector.v1_12_2.net.minecraft.init.Items.DIAMOND
+                || this == legacyconnector.v1_12_2.net.minecraft.init.Items.GOLD_INGOT || this == legacyconnector.v1_12_2.net.minecraft.init.Items.IRON_INGOT;
     }
 
     public boolean canContinueUsing(ItemStack oldStack, ItemStack newStack) {

@@ -139,6 +139,14 @@ public final class TileEntityBridge {
         }
     }
 
+    /** Whether a registered (or findable) tile entity class goes by this saved id. */
+    public static boolean knows(String id) {
+        synchronized (TileEntityBridge.class) {
+            if (BY_ID.containsKey(id)) return true;
+        }
+        return resolveFallback(id) != null;
+    }
+
     public static TileEntity createAndLoad(NBTTagCompound tag) {
         TileEntity te = create(tag.getString("id"));
         if (te == null) return null;
@@ -207,6 +215,9 @@ public final class TileEntityBridge {
     }
 
     public static TileEntity legacyAt(World world, BlockPos pos) {
+        // as 1.7.10's World.getTileEntity, before anything takes the chunk: Lithium's Level.getBlockState takes it first and looks at the height
+        // afterwards, and a chunk made for a position that has run over (ChromatiCraft's lone pylon block: 2147483647) never gets ready
+        if (world.mcc$level() != null && world.mcc$level().isOutsideBuildHeight(pos)) return null;
         var be = blockEntityAt(world.mcc$level(), pos);
         if (be == null && world.mcc$level() instanceof net.minecraft.server.level.ServerLevel stopping && !stopping.getServer().isRunning()) return null;
         if (be == null && world.mcc$level() instanceof net.minecraft.world.level.Level live) {
@@ -226,10 +237,9 @@ public final class TileEntityBridge {
                 if (be != null) region.getChunk(pos).setBlockEntity(be);
             } else {
                 // a write the in-place structure guard refused (inside a modern structure): a detached tile entity, never placed
-                var refused = org.kylebeep.legacyconnector.core.worldgen.InPlaceStructureGuard.refusedAt(region, pos);
-                if (refused != null && refused.getBlock() instanceof org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyEntityHost a && refused.hasBlockEntity()) {
-                    be = a.newBlockEntity(pos.immutable(), refused);
-                }
+                be = org.kylebeep.legacyconnector.core.worldgen.InPlaceStructureGuard.refusedTile(region, pos, refused ->
+                        refused.getBlock() instanceof org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyEntityHost a && refused.hasBlockEntity()
+                                ? a.newBlockEntity(pos.immutable(), refused) : null);
             }
         }
         if (be == null) return stateView(world, pos);
@@ -470,8 +480,34 @@ public final class TileEntityBridge {
             }
             var modern = piston.mcc$toModern(pos, level.getBlockState(pos));
             if (modern != null && modern != be && level instanceof net.minecraft.world.level.Level live) live.setBlockEntity(modern);
-        } else if (te != null) {
+        } else if (te != null && (be == null || !fill(be, te, world.mcc$level().registryAccess()))) {
             LOG.debug("Legacy setTileEntity at {} ignored: block there does not host legacy tile entities", pos);
+        }
+    }
+
+    /**
+     * A tile entity put on a block that has the game's own (or a modern mod's) block entity: that one takes over what the tile holds. The tile is the
+     * view of one taken away elsewhere (RedPower's frames carry a chest: pick up, remove, set the block, put the tile there), or a tile of its own
+     * that a mod filled or loaded from a tag ({@code createAndLoadEntity}). Whether anything was done.
+     */
+    static boolean fill(net.minecraft.world.level.block.entity.BlockEntity be, TileEntity te, net.minecraft.core.HolderLookup.Provider registries) {
+        if (te.mcc$host == be) return true;
+        try {
+            if (te instanceof legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntityChest chest) chest.mcc$flush();
+            else if (te instanceof legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntitySign sign) sign.mcc$flush();
+            if (te.mcc$host != null && org.kylebeep.legacyconnector.core.MovedBlockEntities.copy(te.mcc$host, be, registries)) return true;
+            TileEntity view = VIEWS.computeIfAbsent(be, TileEntityBridge::view);
+            // a class of the mod's own is no tile of this block
+            if (view == null || view == te || view.getClass() != te.getClass()) return false;
+            NBTTagCompound tag = new NBTTagCompound();
+            te.writeToNBT(tag);
+            view.readFromNBT(tag);
+            if (view instanceof legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntitySign sign) sign.mcc$flush();
+            org.kylebeep.legacyconnector.core.MovedBlockEntities.changed(be);
+            return true;
+        } catch (RuntimeException | LinkageError e) {
+            LOG.warn("The contents of a legacy tile entity {} did not reach the block at {}", te.getClass().getName(), be.getBlockPos(), e);
+            return false;
         }
     }
 }

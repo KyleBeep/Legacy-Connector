@@ -197,6 +197,7 @@ public final class SoundBridge {
                 SOUNDS.put(legacyName, known);
                 return known;
             }
+            if (legacyName.equals("none")) return null; // a golem's: 1.7.10 had no such sound and played nothing
         }
         String renamed = RENAMES.get(legacyName.startsWith("minecraft:") ? legacyName.substring("minecraft:".length()) : legacyName);
         if (renamed != null) {
@@ -214,6 +215,15 @@ public final class SoundBridge {
         }
         // modid:path stays a mod sound; vanilla names that changed fall back to their 1.9+ dotted path guess.
         return SoundEvent.createVariableRangeEvent(Ids.location(legacyName, "minecraft"));
+    }
+
+    /**
+     * What a mod names in place of a sound of the game's own (a block's step, a splash, the sound of an event): {@code none} is silence there, where
+     * null would mean that the mod names nothing and the game's own sound stays.
+     */
+    public static SoundEvent soundOrSilence(String legacyName) {
+        SoundEvent sound = sound(legacyName);
+        return sound == null && "none".equals(legacyName) ? net.minecraft.sounds.SoundEvents.EMPTY : sound;
     }
 
     /** "namespace:normalized key" -> the 1.7.10 category ("block", "hostile", ...) its sounds.json gave; built with {@link #modSoundKeys}. */
@@ -356,15 +366,16 @@ public final class SoundBridge {
      *     ({@code hostile}, {@code neutral}...) as the 1.7.10 vanilla mob sounds did, not to the block slider
      */
     public static void play(Level level, Player except, double x, double y, double z, String name, float volume, float pitch, SoundSource fallback) {
-        if (name == null || name.isEmpty()) return;
+        SoundEvent sound = sound(name);
+        if (sound == null) return; // no name, or "none"
         if (level.isClientSide) {
             // A 1.7.10 client world played its sounds itself (Thaumcraft's thaumometer ticks, wand charging...): ClientLevel.playSound(null, ...) plays
             // nothing in 1.21 (it only answers the local player's own sounds), so the sound goes out as a local one, unless it excludes the local player.
             if (except != null && except.isLocalPlayer()) return;
-            level.playLocalSound(x, y, z, sound(name), legacySource(name, fallback), volume, pitch, false);
+            level.playLocalSound(x, y, z, sound, legacySource(name, fallback), volume, pitch, false);
             return;
         }
-        level.playSound(except, x, y, z, Holder.direct(sound(name)), legacySource(name, fallback), volume, pitch);
+        level.playSound(except, x, y, z, Holder.direct(sound), legacySource(name, fallback), volume, pitch);
     }
 
     public static void particle(LevelAccessor level, String name, double x, double y, double z, double vx, double vy, double vz) {

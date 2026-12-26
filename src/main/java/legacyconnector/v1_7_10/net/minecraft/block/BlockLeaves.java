@@ -151,8 +151,19 @@ public class BlockLeaves extends legacyconnector.v1_7_10.net.minecraft.block.Blo
     @Override
     public java.util.ArrayList<legacyconnector.v1_7_10.net.minecraft.item.ItemStack> getDrops(legacyconnector.v1_7_10.net.minecraft.world.World world, int x, int y, int z,
             int metadata, int fortune) {
-        var drops = super.getDrops(world, x, y, z, metadata, fortune);
-        if (mcc$vanilla != null || world == null) return drops;
+        if (mcc$vanilla != null || world == null) return super.getDrops(world, x, y, z, metadata, fortune);
+        java.util.ArrayList<legacyconnector.v1_7_10.net.minecraft.item.ItemStack> drops;
+        if (legacyconnector.v1_6_4.net.minecraft.util.Ids.idEraClass(getClass())) {
+            drops = super.getDrops(world, x, y, z, metadata, fortune);
+        } else {
+            drops = new java.util.ArrayList<>();
+            int sapling = func_150123_b(metadata);
+            if (fortune > 0) sapling = Math.max(10, sapling - (2 << fortune));
+            if (world.rand.nextInt(sapling) == 0) {
+                var item = getItemDropped(metadata, world.rand, fortune);
+                if (item != null) drops.add(new legacyconnector.v1_7_10.net.minecraft.item.ItemStack(item, 1, damageDropped(metadata)));
+            }
+        }
         int chance = fortune > 0 ? Math.max(40, 200 - (10 << fortune)) : 200;
         if (captureDrops.get()) {
             func_150124_c(world, x, y, z, metadata, chance); // a caller collects already: it gets them
@@ -165,6 +176,33 @@ public class BlockLeaves extends legacyconnector.v1_7_10.net.minecraft.block.Blo
             drops.addAll(captureDrops(false));
         }
         return drops;
+    }
+
+    /** A sapling comes from one leaf in this many. */
+    protected int func_150123_b(int meta) {
+        return 20;
+    }
+
+    @Override
+    public int quantityDropped(java.util.Random random) {
+        return mcc$vanilla != null ? super.quantityDropped(random) : random.nextInt(20) == 0 ? 1 : 0;
+    }
+
+    @Override
+    public legacyconnector.v1_7_10.net.minecraft.item.Item getItemDropped(int meta, java.util.Random random, int fortune) {
+        return mcc$vanilla != null ? super.getItemDropped(meta, random, fortune) : legacyconnector.v1_7_10.net.minecraft.item.Item.getItemFromBlock(legacyconnector.v1_7_10.net.minecraft.init.Blocks.sapling);
+    }
+
+    /** An explosion does not thin the drops of leaves. */
+    @Override
+    public void dropBlockAsItemWithChance(legacyconnector.v1_7_10.net.minecraft.world.World world, int x, int y, int z, int meta, float chance, int fortune) {
+        super.dropBlockAsItemWithChance(world, x, y, z, meta, 1.0F, fortune);
+    }
+
+    /** With Silk Touch: the leaf type without the decay bits. */
+    @Override
+    protected legacyconnector.v1_7_10.net.minecraft.item.ItemStack createStackedBlock(int meta) {
+        return mcc$vanilla != null ? super.createStackedBlock(meta) : new legacyconnector.v1_7_10.net.minecraft.item.ItemStack(legacyconnector.v1_7_10.net.minecraft.item.Item.getItemFromBlock(this), 1, meta & 3);
     }
 
     /** Hook for extra drops of a leaf that is broken or decays (the oak's apples): nothing by default. */
@@ -232,6 +270,19 @@ public class BlockLeaves extends legacyconnector.v1_7_10.net.minecraft.block.Blo
         } else {
             dropBlockAsItem(world, x, y, z, world.getBlockMetadata(x, y, z), 0);
             world.setBlockToAir(x, y, z);
+        }
+    }
+
+    /** Rain drips through leaves with open space below. */
+    @Override
+    public void randomDisplayTick(legacyconnector.v1_7_10.net.minecraft.world.World world, int x, int y, int z, java.util.Random random) {
+        if (mcc$vanilla != null) {
+            super.randomDisplayTick(world, x, y, z, random); // the game's own block shows its own
+            return;
+        }
+        if (world.canLightningStrikeAt(x, y + 1, z) && !legacyconnector.v1_7_10.net.minecraft.world.World.doesBlockHaveSolidTopSurface(world, x, y - 1, z)
+                && random.nextInt(15) == 1) {
+            world.spawnParticle("dripWater", x + random.nextFloat(), y - 0.05D, z + random.nextFloat(), 0.0D, 0.0D, 0.0D);
         }
     }
 }

@@ -58,6 +58,11 @@ public final class LegacyMods {
         return "1.2.5".equals(sourceVersion) || "1.1".equals(sourceVersion) || "1.0".equals(sourceVersion);
     }
 
+    /** Whether the mod is for Minecraft 1.3.2 or older, where a block was drawn, hit and outlined by the one set of bounds it had at that moment. */
+    public static boolean isPre14(LegacyModRecord mod) {
+        return isPre13(mod) || mod != null && "1.3.2".equals(mod.minecraftVersion());
+    }
+
     public static synchronized LegacyPlatform platform(String version) {
         LegacyPlatform p = PLATFORMS.get(family(version));
         if (p == null) throw new IllegalStateException("No legacy platform for Minecraft " + version);
@@ -441,7 +446,10 @@ public final class LegacyMods {
                 || org.kylebeep.legacyconnector.core.LegacyLifecycle.isPartlyLoaded(record);
     }
 
-    /** True when at least one loaded legacy mod runs on the platform family of {@code version} (see {@link #family}). */
+    /**
+     * True when at least one loaded legacy mod runs on the platform family of {@code version} (see {@link #family}). Only the shims' mods are listed here: mods
+     * translated in place (1.13 to 1.20.1) are {@code Forge1201Runtime.modIds()}, and asking for one of their versions is always false.
+     */
     public static boolean hasFamily(String version) {
         java.util.Set<String> known = families;
         if (known == null) known = families();

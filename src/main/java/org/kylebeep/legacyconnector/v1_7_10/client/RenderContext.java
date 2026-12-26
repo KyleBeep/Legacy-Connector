@@ -115,6 +115,8 @@ public final class RenderContext {
         VertexConsumer lineBuffer;
         boolean lineBufferDepth;
         float lineBufferWidth;
+        boolean lineBufferAdditive;
+        boolean lineBufferWrites;
         int lineBufferProgram;
         /** glLineWidth as the mod last set it, 0 if it set none. */
         float lineWidth;
@@ -146,6 +148,9 @@ public final class RenderContext {
         /** While a display list is baked: 1 until the list sets a colour itself, 2 after; 0 when none is. {@link #bakeColorDep}: it read the colour it was called with first. */
         int bakeColor;
         boolean bakeColorDep;
+        /** While a display list is baked: the light directions in the list's own space, and whether a colour was made for them ({@link LitTint}). */
+        org.joml.Vector3f[] bakeLights;
+        boolean bakeLit;
         /** Matrices pushed by legacy code outside any context (should be rare): count only, so pops stay balanced. */
         int strayPushes;
         boolean texture2d = true;
@@ -177,6 +182,9 @@ public final class RenderContext {
         /** Additive with the source weighted by alpha (GL_SRC_ALPHA, GL_ONE) rather than GL_ONE, GL_ONE. */
         boolean additiveAlpha;
         boolean lighting = true;
+        /** GL_RESCALE_NORMAL, and a glNormal shorter than one set while it is on (x, y, z, length 0..1), else null: see {@link #currentNormal}. */
+        boolean rescaleNormal;
+        float[] shortNormal;
         /** In a slot: the lights it is drawn with (see {@link #beginSlotItem}), else null. */
         SlotLight slotLight;
         /** The old lights as RenderHelper set them under a matrix of the item or screen being drawn; null: those of the item's slot. */
@@ -186,6 +194,7 @@ public final class RenderContext {
         int forcedLight = -1;
         /** The overlay (hurt red, flash white) of the living model being drawn in place of the frame's, or -1 ({@link #beginTint}). */
         int tintOverlay = -1;
+        final ConstantMix constantMix = new ConstantMix();
         /** The emulated active texture unit, relative to GL_TEXTURE0. */
         int activeUnit;
         /** GL textures legacy code bound on units 1-31 (index = unit; 0 for none): what a bound legacy program's samplers read (see LegacyProgramDraw). */
@@ -203,7 +212,6 @@ public final class RenderContext {
         /** Set while a quad the legacy code gave no normal is emitted (LegacyVertices). */
         boolean noOwnNormal;
         /** Set while RenderBlocks draws a standard block's faces (see {@link Capture#smooth}). */
-        boolean standardFaces;
         boolean armorLayering;
         final ArrayDeque<Attribs> attribs = new ArrayDeque<>();
         int matrixMode = GL_MODELVIEW;
@@ -285,7 +293,7 @@ public final class RenderContext {
      * This thread's state. The render thread asks for it several times per emulated GL call (a wireframe is thousands of calls per frame) and a
      * ThreadLocal lookup in a crowded thread map was the biggest single cost of drawing one: the last thread's state is kept beside it.
      */
-    private static State st() {
+    static State st() {
         if (firstUse != null) firstUse();
         Thread t = Thread.currentThread();
         Cached c = cached;
@@ -302,8 +310,8 @@ public final class RenderContext {
     /** {@code -Dlegacyconnector.itemLock=false} turns off the lock {@link #beginItem} forces (measurement A/B for #293). */
     private static final boolean ITEM_LOCK = !"false".equals(Flags.ITEM_LOCK.get());
     private static final boolean RENDER_LOCK =Flags.RENDER_LOCK.on();
-    /** Fair when the render thread takes it too: chunk threads re-taking it back to back must not starve the frame. */
-    private static final java.util.concurrent.locks.ReentrantLock CAPTURE_LOCK = new java.util.concurrent.locks.ReentrantLock(true);
+    /** Chunk threads re-taking it back to back must not starve the frame, nor may the frame wait for all of them. */
+    private static final CaptureTurns CAPTURE_LOCK = new CaptureTurns(RenderSystem::isOnRenderThread);
     /**
      * {@code -Dlegacyconnector.renderLock=true}: the render thread takes {@link #CAPTURE_LOCK} for every legacy render too, as
      * before the state was made per thread (a mod whose block renderer and tile/item renderer share static scratch state).
@@ -373,14 +381,6 @@ public final class RenderContext {
             }
             return quads++;
         }
-    }
-
-    /** Marks the faces drawn until the matching call with false as a standard block's (smooth lit in 1.7.10); returns the previous value. */
-    public static boolean standardFaces(boolean on) {
-        State s = st();
-        boolean was = s.standardFaces;
-        s.standardFaces = on;
-        return was;
     }
 
     static State state() {
@@ -643,11 +643,22 @@ public final class RenderContext {
         st().defaultSheet = sheet;
     }
 
-    /** An atlas icon's UVs were read (TextureAtlasSprite): the next vertices (one quad) carry atlas UVs. */
+    /** Whether an atlas icon was read outside a capture while a sheet's positions were expected (a 1.4.7 mod's renderer drawing with {@code /terrain.png} bound). */
+    private static volatile boolean directAtlasUvs;
+
+    /**
+     * An atlas icon's UVs were read (TextureAtlasSprite): the next vertices (one quad) carry atlas UVs. Outside a capture this matters while quads are
+     * mapped from a sheet's positions: a block no old sheet has a tile for (a modern one an entity holds) is drawn with its own sprite then.
+     */
     public static void noteAtlasUv() {
-        if (!defaultSheets) return;
+        if (!defaultSheets && !has147Mods()) return;
         State s = st();
-        if (s.capture != null) s.atlasUvLeft = 4;
+        if (s.capture != null) {
+            if (defaultSheets) s.atlasUvLeft = 4;
+        } else if (s.sheet != null && sheetMapped()) {
+            directAtlasUvs = true;
+            s.atlasUvLeft = 4;
+        }
     }
 
     /**
@@ -656,7 +667,7 @@ public final class RenderContext {
      * kept their texture on the bottom face only, the other faces' atlas UVs were taken as positions in the block's sheet).
      */
     static boolean takeAtlasUv() {
-        if (!defaultSheets) return false;
+        if (!defaultSheets && !directAtlasUvs) return false;
         State s = st();
         if (s.atlasUvLeft <= 0) return false;
         s.atlasUvLeft--;
@@ -671,6 +682,11 @@ public final class RenderContext {
         st().defaultSheet = null;
         st().capture = null;
         end();
+    }
+
+    /** Whether this thread has the turn of the legacy renderers, which it can have without an open frame ({@link #holdItemLock}). */
+    public static boolean holdsTurn() {
+        return CAPTURE_LOCK.held();
     }
 
     public static boolean active() {
@@ -747,6 +763,11 @@ public final class RenderContext {
         };
         if (part == 0) mcc$beforeGlChange(cap);
         else beforeChange(s, part, cap, true);
+    }
+
+    /** {@code glPolygonOffset}: what is batched keeps the offset it was drawn with. While the offset is off there is nothing to keep. */
+    public static void mcc$beforePolygonOffset() {
+        if (RenderSystem.isOnRenderThread() && com.mojang.blaze3d.platform.GlStateManager.POLY_OFFSET.fill.enabled) mcc$beforeGlChange(32823);
     }
 
     /** glBlendColor: a blend function with the constant adds light only while the constant is zero. */
@@ -1027,21 +1048,25 @@ public final class RenderContext {
     }
 
     /**
-     * Lays the ARGB colour of a living renderer's {@code getColorMultiplier} over what is drawn until {@link #endTint}; false (nothing to end) when the
-     * colour has no alpha. A hurt model keeps its red, which the overlay texture cannot mix with white.
+     * Lays the red of a hurt entity and the ARGB colour of a living renderer's {@code getColorMultiplier} over whatever is drawn until {@link #endTint};
+     * false (nothing to end) when there is neither. The entity is the one the renderer draws, which need not be the one the game asked to draw (a
+     * multipart boss drawn by one of its parts). A hurt model keeps its red, which the overlay texture cannot mix with white.
      */
-    public static boolean beginTint(int argb) {
+    public static boolean beginTint(int argb, boolean hurt) {
         var tint = org.kylebeep.legacyconnector.core.client.LivingTint.of(argb);
-        if (tint == null) return false;
-        int row = overlay() >> 16;
-        st().tintOverlay = OverlayTexture.pack(tint.white(), row);
-        if (tint.coloured()) color(tint.r(), tint.g(), tint.b(), 1.0F);
+        if (tint == null && !hurt) return false;
+        st().tintOverlay = OverlayTexture.pack(tint == null ? 0 : tint.white(), OverlayTexture.v(hurt));
+        if (tint != null && tint.coloured()) color(tint.r(), tint.g(), tint.b(), 1.0F);
         return true;
     }
 
     public static void endTint() {
         st().tintOverlay = -1;
         color(1.0F, 1.0F, 1.0F, 1.0F);
+    }
+
+    static ConstantMix constantMix() {
+        return st().constantMix;
     }
 
     /** This thread's glBegin/glEnd vertices (GL11's immediate mode). */
@@ -1571,6 +1596,12 @@ public final class RenderContext {
         return st().pointSize;
     }
 
+    /** What GL answers for GL_LINE_WIDTH: the width the mod set last, 1 where it set none. */
+    public static float lineWidth() {
+        float width = st().lineWidth;
+        return width <= 0.0F ? 1.0F : width;
+    }
+
     public static void setLineWidth(float width) {
         st().lineWidth = width;
         if (RenderSystem.isOnRenderThread()) RenderSystem.lineWidth(width);
@@ -1672,6 +1703,33 @@ public final class RenderContext {
         s.oldLights = slotLights ? SlotLight.Lights.underGui(m) : SlotLight.Lights.under(m);
     }
 
+    /** GL_RESCALE_NORMAL. */
+    public static void setRescaleNormal(boolean on) {
+        State s = st();
+        s.rescaleNormal = on;
+        s.shortNormal = null;
+    }
+
+    /**
+     * GL's current normal, which lights a draw that brings none. Only one shorter than one under GL_RESCALE_NORMAL is kept: the arrow renderer and
+     * all that copy it (IC2 Classic's laser) scale by 0.05625 and set a normal of that length, which rescaling leaves as short as it is, so the
+     * arrow took the ambient light only, the same on every side. By its faces' own normals one side came out bright, and its two crossed sheets,
+     * each drawn from both sides, flickered between bright and dark (#233).
+     */
+    public static void currentNormal(float x, float y, float z) {
+        State s = st();
+        float length = (float) Math.sqrt(x * x + y * y + z * z);
+        s.shortNormal = s.rescaleNormal && length > 1.0E-4F && length < 0.95F ? new float[] {x / length, y / length, z / length, length} : null;
+    }
+
+    /** The normal, as long as GL had it, of a draw without one of its own; null for the usual way. */
+    static org.joml.Vector3f shortNormal(State s, PoseStack.Pose pose) {
+        float[] n = s.shortNormal;
+        // a baked list is drawn again under another normal
+        if (n == null || !s.noOwnNormal || s.bakeColor != 0) return null;
+        return pose.transformNormal(n[0], n[1], n[2], new org.joml.Vector3f()).normalize(n[3]);
+    }
+
     public static void setLighting(boolean on) {
         State s = st();
         s.lighting = on;
@@ -1695,6 +1753,20 @@ public final class RenderContext {
     /** The legacy GL_LIGHTING state, including screen renderers that deliberately disable item shading. */
     public static boolean isLightingEnabled() {
         return st().lighting;
+    }
+
+    /**
+     * What {@code glIsEnabled} answers for GL_LIGHTING, GL_FOG and GL_ALPHA_TEST: renderers ask, switch it off for an effect and switch it back
+     * on only if it was on. Screens began with lighting and fog off in the old game.
+     */
+    public static boolean fixedFunctionEnabled(int cap) {
+        State s = st();
+        return switch (cap) {
+            case 2896 -> s.lighting && (gui(s) == null || s.guiLighting);
+            case 2912 -> s.fog && gui(s) == null;
+            case 3008 -> s.alphaTest;
+            default -> false;
+        };
     }
 
     /** Light set through OpenGlHelper.setLightmapTextureCoords / Tessellator.setBrightness (-1 = context light). */
@@ -1813,10 +1885,10 @@ public final class RenderContext {
         }
         if (!s.texture2d) {
             if (additive) return buffers.getBuffer(stated(s, RenderType.lightning(), LegacyFixedFunction.Kind.LIGHTNING));
-            return buffers.getBuffer(stated(s, s.blend ? RenderType.debugQuads() : LegacyRenderTypes.untexturedSolid(), LegacyFixedFunction.Kind.COLOR));
+            return buffers.getBuffer(stated(s, s.blend ? LegacyRenderTypes.untextured() : LegacyRenderTypes.untexturedSolid(), LegacyFixedFunction.Kind.COLOR));
         }
         if (additive) return buffers.getBuffer(stated(s, LegacyRenderTypes.additiveCutout(texture), LegacyFixedFunction.Kind.LIT));
-        return buffers.getBuffer(stated(s, s.blend ? RenderType.entityTranslucent(texture) : RenderType.entityCutoutNoCull(texture), LegacyFixedFunction.Kind.LIT));
+        return buffers.getBuffer(stated(s, s.blend ? LegacyRenderTypes.translucent(texture, false) : RenderType.entityCutoutNoCull(texture), LegacyFixedFunction.Kind.LIT));
     }
 
     /**
@@ -1910,13 +1982,34 @@ public final class RenderContext {
     }
 
     /**
-     * A tile entity's or entity's own renderer starts: the old game had GL_CULL_FACE on there. Its geometry is still drawn from both sides until it
-     * sets the state itself, but for model boxes without thickness: their two faces lie in one plane with different parts of the texture, and only
-     * culling decides which one is seen (drawn both, they flicker through each other).
+     * A tile entity's or entity's own renderer starts: the old game had GL_CULL_FACE on there. Raw geometry (Tessellator, glBegin, display lists) is
+     * culled until the renderer sets the state itself: doors made of two cubes showed the inner sides of both through their see-through parts, and the
+     * two faces between the cubes flickered through each other (#667). Model boxes are drawn from both sides, but for those without thickness: their two
+     * faces lie in one plane with different parts of the texture, and only culling decides which one is seen. Blended model boxes are culled too: their
+     * far sides would shine through the near ones (The Betweenlands' fortress turret, a head added to what is behind it, was a white block without a face).
      */
     public static void startCulled() {
         State s = st();
         if (s.frames.size() == 1 && !s.cull) s.startCulled = true;
+    }
+
+    /** Whether raw geometry is drawn from its front only: GL_CULL_FACE as legacy code set it, or as the old game had it where the context started. */
+    private static boolean culled(State s) {
+        return s.cull || s.startCulled && gui(s) == null;
+    }
+
+    /** GL culls filled polygons only: the quads {@code draw} makes for a line or a point are drawn whichever way they are wound. */
+    static void unculled(Runnable draw) {
+        State s = st();
+        boolean cull = s.cull, started = s.startCulled;
+        s.cull = false;
+        s.startCulled = false;
+        try {
+            draw.run();
+        } finally {
+            s.cull = cull;
+            s.startCulled = started;
+        }
     }
 
     /** Whether boxes without thickness are drawn apart from the others, through {@link #flatModelBuffer}. */
@@ -1925,7 +2018,7 @@ public final class RenderContext {
         return s.startCulled && !s.cull && gui(s) == null;
     }
 
-    /** {@link #modelBuffer} for boxes without thickness: only the face turned to the viewer is drawn. Ends the use of a buffer taken before. */
+    /** {@link #modelBuffer} for boxes without thickness and blended ones: only the faces turned to the viewer are drawn. Ends the use of a buffer taken before. */
     public static VertexConsumer flatModelBuffer() {
         State s = st();
         boolean cull = s.cull;
@@ -2059,8 +2152,8 @@ public final class RenderContext {
         RenderType base;
         if (s.blend && s.additiveAlpha) base = LegacyRenderTypes.additiveAlpha(texture, s.depthTest);
         else if (s.blend && s.additive) base = LegacyRenderTypes.additiveCutout(texture);
-        else if (s.blend) base = s.cull ? RenderType.entityTranslucentCull(texture) : RenderType.entityTranslucent(texture);
-        else base = s.cull ? RenderType.entityCutout(texture) : RenderType.entityCutoutNoCull(texture);
+        else if (s.blend) base = LegacyRenderTypes.translucent(texture, culled(s));
+        else base = culled(s) ? RenderType.entityCutout(texture) : RenderType.entityCutoutNoCull(texture);
         return program.apply(statedState(s, base, true));
     }
 
@@ -2088,7 +2181,7 @@ public final class RenderContext {
         // the depth function alone, where the write masks are not carried (the world): GL_GREATER, GL_EQUAL... were drawn as GL_LEQUAL
         int worldDepthFunc = !depthState && s.depthTest && s.depthFunc != 515 ? s.depthFunc : -1;
         // GL_CULL_FACE on: the types draw both sides
-        int cullFace = s.cull && cullable ? s.cullFace : -1;
+        int cullFace = cullable && culled(s) ? s.cullFace : -1;
         if (!depthState && !blendState && worldDepthFunc < 0 && cullFace < 0) return base;
         // -1: the part is not carried, the base type's own state stays
         Stated key = new Stated(base, depthState ? s.depthFunc : -1, !depthState || s.depthWrite, depthState ? s.colorWrite : 0xF,
@@ -2230,7 +2323,7 @@ public final class RenderContext {
             org.joml.Matrix4f m = p.last().pose();
             int q = capture.add();
             capture.textures[q] = s.texture;
-            capture.smooth[q] = s.standardFaces;
+            capture.smooth[q] = LegacyVertices.standard(v0) && LegacyVertices.standard(v1) && LegacyVertices.standard(v2) && LegacyVertices.standard(v3);
             // a quad whose UVs came from an atlas icon is drawn against the atlas whatever sheet is bound by name: mapping its UVs as positions in the
             // sheet lands on a wrong tile (leaves drawn by renderStandardBlock next to a fruit overlay drawn by tile index of the block's sheet)
             boolean atlas = defaultSheets && (atlasUv(v0) || atlasUv(v1) || atlasUv(v2) || atlasUv(v3));
@@ -2250,7 +2343,8 @@ public final class RenderContext {
             capture.normals[q * 3 + 2] = tmp.z;
             return;
         }
-        if (s.sheet != null && net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_BLOCKS.equals(s.texture) && has147Mods()) {
+        if (s.sheet != null && net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_BLOCKS.equals(s.texture) && has147Mods()
+                && !(directAtlasUvs && (atlasUv(v0) || atlasUv(v1) || atlasUv(v2) || atlasUv(v3)))) {
             // 1.4.7 index sheet bound as the block atlas (a renderer that draws part of its model from /terrain.png: RedPower's gates in a slot): the
             // UVs are positions in the 256x256 sheet, which the atlas does not have; they go to the tile the pack cut from it, as IsbrhQuads does for chunks
             double[][] mapped = mapSheetUv(s.sheet, v0, v1, v2, v3);
@@ -2287,8 +2381,9 @@ public final class RenderContext {
     private static boolean has147Mods() {
         Boolean known = any147;
         if (known == null) {
-            known = org.kylebeep.legacyconnector.core.LegacyMods.ordered().stream().anyMatch(m -> "1.4.7".equals(m.version));
-            any147 = known;
+            var mods = org.kylebeep.legacyconnector.core.LegacyMods.ordered();
+            known = mods.stream().anyMatch(m -> "1.4.7".equals(m.version));
+            if (!mods.isEmpty()) any147 = known; // asked before the mods are found: ask again
         }
         return known;
     }
@@ -2342,6 +2437,13 @@ public final class RenderContext {
 
     private static void emitCorner(State s, VertexConsumer buffer, PoseStack.Pose last, boolean entity, int overlay, double[] x, float nx, float ny, float nz) {
         int argb = (int) (s.flat ? s.flatColor : color(s, x));
+        if (entity && s.lighting && LitTint.tinted(argb) && gui(s) == null && s.slotLight == null) {
+            org.joml.Vector3f[] lights = tintLights(s);
+            if (lights != null) {
+                org.joml.Vector3f n = last.transformNormal(nx, ny, nz, new org.joml.Vector3f());
+                argb = LitTint.apply(argb, n.x, n.y, n.z, lights);
+            }
+        }
         var vc = buffer.addVertex(last, (float) x[0], (float) x[1], (float) x[2]).setColor(argb);
         if (s.texture2d && (!depthOnlyMask(s) || texturedDepthMask(s))) vc.setUv((float) x[3], (float) x[4]);
         if (entity) {
@@ -2368,12 +2470,20 @@ public final class RenderContext {
                     vc.setNormal(n[0], n[1], n[2]);
                 }
             }
-            else vc.setNormal(last, nx, ny, nz);
+            else {
+                org.joml.Vector3f n = shortNormal(s, last);
+                if (n != null) vc.setNormal(n.x, n.y, n.z);
+                else vc.setNormal(last, nx, ny, nz);
+            }
         }
     }
 
     public static void resetState() {
         State s = st();
+        if (s.frames.size() <= 1) {   // a draw inside a tinted one leaves its tint
+            s.constantMix.clear();
+            s.tintOverlay = -1;
+        }
         s.lineWidth = 0;
         s.legacyDepthTest = true;
         s.alphaTest = true;
@@ -2392,6 +2502,8 @@ public final class RenderContext {
         s.additive = false;
         s.additiveAlpha = false;
         s.lighting = true;
+        s.rescaleNormal = false;
+        s.shortNormal = null;
         s.guiLighting = false;
         s.oldLights = null;
         s.forcedLight = -1;
@@ -2418,9 +2530,9 @@ public final class RenderContext {
     private record Attribs(int mask, boolean texture2d, boolean blend, int blendSrc, int blendDst, boolean legacyDepthTest,
             boolean depthTest, int depthFunc, boolean depthWrite, int colorWrite, boolean lighting, boolean alphaTest, int alphaFunc, float alphaRef, float r, float g, float b, float a,
             int activeUnit, boolean lightmap, ResourceLocation texture, String sheet, boolean fog, boolean cull, boolean startCulled, int cullFace, int frontFace, boolean flat,
-            boolean scissor, int[] scissorBox, int[] viewport, int clipMask, float[][] clipPlanes) {}
+            boolean scissor, int[] scissorBox, int[] viewport, int clipMask, float[][] clipPlanes, float lineWidth) {}
 
-    private static final int GL_CURRENT_BIT = 0x1, GL_POLYGON_BIT = 0x8, GL_FOG_BIT = 0x80, GL_LIGHTING_BIT = 0x40, GL_DEPTH_BUFFER_BIT = 0x100, GL_ENABLE_BIT = 0x2000,
+    private static final int GL_CURRENT_BIT = 0x1, GL_LINE_BIT = 0x4, GL_POLYGON_BIT = 0x8, GL_FOG_BIT = 0x80, GL_LIGHTING_BIT = 0x40, GL_DEPTH_BUFFER_BIT = 0x100, GL_ENABLE_BIT = 0x2000,
             GL_COLOR_BUFFER_BIT = 0x4000, GL_TEXTURE_BIT = 0x40000, GL_SCISSOR_BIT = 0x80000, GL_VIEWPORT_BIT = 0x800, GL_TRANSFORM_BIT = 0x1000;
 
     public static void pushAttrib(int mask) {
@@ -2436,7 +2548,7 @@ public final class RenderContext {
                 gl && (mask & GL_SCISSOR_BIT) != 0 ? scissorBox() : null,
                 gl && (mask & GL_VIEWPORT_BIT) != 0 ? viewport() : null,
                 // user clip planes: their enables are GL_ENABLE_BIT and GL_TRANSFORM_BIT state, the planes GL_TRANSFORM_BIT state
-                s.clipMask, (mask & GL_TRANSFORM_BIT) != 0 ? copyPlanes(s.clipPlanes) : null));
+                s.clipMask, (mask & GL_TRANSFORM_BIT) != 0 ? copyPlanes(s.clipPlanes) : null, s.lineWidth));
     }
 
     private static float[][] copyPlanes(float[][] planes) {
@@ -2493,6 +2605,7 @@ public final class RenderContext {
             if (s.frontFace() != st.frontFace) legacyconnector.v1_7_10.org.lwjgl.opengl.GL11.glFrontFace(s.frontFace());
         }
         if ((m & GL_LIGHTING_BIT) != 0) st.flat = s.flat(); // glShadeModel
+        if ((m & GL_LINE_BIT) != 0) st.lineWidth = s.lineWidth();
         if ((m & (GL_ENABLE_BIT | GL_TRANSFORM_BIT)) != 0) {
             boolean changed = st.clipMask != s.clipMask();
             if (s.clipPlanes() != null) {
@@ -2553,17 +2666,21 @@ public final class RenderContext {
         }
         VertexConsumer buffer;
         // a mod's shader program bound (docs/wiki/Rendering.md, "Legacy shader programs"): the lines draw through it too
+        final boolean additive = s.blend && s.additive;
         final int lineProgram = org.kylebeep.legacyconnector.core.glsl.LegacyPrograms.currentId();
-        if (s.inDraw && s.lineBuffer != null && s.lineBufferDepth == s.depthTest && s.lineBufferWidth == s.lineWidth && s.lineBufferProgram == lineProgram) {
+        if (s.inDraw && s.lineBuffer != null && s.lineBufferDepth == s.depthTest && s.lineBufferWidth == s.lineWidth && s.lineBufferProgram == lineProgram
+                && s.lineBufferAdditive == additive && s.lineBufferWrites == s.depthWrite) {
             buffer = s.lineBuffer; // the lines of one draw call share their buffer (a lookup per line was the cost of a wireframe)
         } else {
             s.drawBuffer = null; // another render type: the quads' buffer may be ended by this lookup
-            buffer = buffers(s).getBuffer(programmed(s, LegacyRenderTypes.lines(s.depthTest, s.lineWidth)));
+            buffer = buffers(s).getBuffer(programmed(s, LegacyRenderTypes.lines(s.depthTest, s.depthWrite, s.lineWidth, additive, s.additiveAlpha)));
             s.lineBufferProgram = lineProgram;
             if (s.inDraw) {
                 s.lineBuffer = buffer;
                 s.lineBufferDepth = s.depthTest;
                 s.lineBufferWidth = s.lineWidth;
+                s.lineBufferAdditive = additive;
+                s.lineBufferWrites = s.depthWrite;
             }
         }
         PoseStack.Pose last = p.last();
@@ -2582,6 +2699,7 @@ public final class RenderContext {
     /** Entity-style buffer for the bound texture, used by legacy models. */
     public static VertexConsumer modelBuffer() {
         State s = st();
+        if (s.startCulled && !s.cull && s.blend && gui(s) == null) return flatModelBuffer(); // see startCulled
         VertexConsumer buffer = modelBuffer(s);
         if (buffer == DISCARD) return buffer;
         // GL_LIGHTING off in the world: the boxes take the unlit normal raw geometry takes there (vertex emission above), not their face
@@ -2589,6 +2707,10 @@ public final class RenderContext {
         SlotLight slot = shaderLight(s);
         if (slot != null) buffer = new SlotNormalConsumer(buffer, slot, s.lighting, oldLights(s));
         else if (!s.lighting && gui(s) == null) buffer = new UnlitNormalConsumer(buffer, unlitNormal(s));
+        else if (gui(s) == null && (s.r < 0.999F || s.g < 0.999F || s.b < 0.999F)) {
+            org.joml.Vector3f[] lights = tintLights(s);
+            if (lights != null) buffer = new LitTint.Consumer(buffer, lights);
+        }
         // while the square skin itself is bound: 64x32 boxes find their parts in its upper half (a part that binds a texture of its own keeps its UVs)
         if (s.squareSkin != null && s.squareSkin.equals(s.texture)) buffer = new TextureMatrixConsumer(buffer, UPPER_HALF);
         // a legacy texture matrix (a model's 0-1 UVs mapped onto an atlas sprite by translate and scale in GL_TEXTURE mode) moves the UVs of the boxes
@@ -2624,6 +2746,27 @@ public final class RenderContext {
         if (s.bakeColor != 0 || !RenderSystem.isOnRenderThread()) return UnlitNormal.UP;
         org.joml.Vector3f[] lights = BakedLists.lights();
         return lights == null ? UnlitNormal.UP : UnlitNormal.of(lights[0], lights[1]);
+    }
+
+    /** The light directions for {@link LitTint} in the space the normals are written in, or null. */
+    private static org.joml.Vector3f[] tintLights(State s) {
+        if (!RenderSystem.isOnRenderThread()) return null;
+        if (s.bakeColor == 0) return BakedLists.lights();
+        s.bakeLit = true;
+        return s.bakeLights;
+    }
+
+    /** The lights as the caller's pose sees them: a baked list whose colours were made for them is only good under the same ones. */
+    static org.joml.Vector3f[] callerLights() {
+        org.joml.Vector3f[] lights = BakedLists.lights();
+        PoseStack.Pose caller = lights == null ? null : callerPose();
+        if (caller == null) return null;
+        return new org.joml.Vector3f[] {caller.normal().transformTranspose(new org.joml.Vector3f(lights[0])), caller.normal().transformTranspose(new org.joml.Vector3f(lights[1]))};
+    }
+
+    /** The lights the list's colours were made for, null when they do not depend on them. */
+    static org.joml.Vector3f[] bakeLights(BakeRun run) {
+        return run.s.bakeLit ? run.s.bakeLights : null;
     }
 
     private static VertexConsumer modelBuffer(State s) {
@@ -2662,7 +2805,7 @@ public final class RenderContext {
                 RenderType cutout = RenderType.entityCutoutNoCull(texture);
                 return buffers.getBuffer(programmed(s, cullable ? statedState(s, cutout, true) : cutout));
             }
-            return buffers.getBuffer(fixed(s, statedState(s, RenderType.entityTranslucent(texture), cullable), LegacyFixedFunction.Kind.LIT));
+            return buffers.getBuffer(fixed(s, statedState(s, LegacyRenderTypes.translucent(texture, false), cullable), LegacyFixedFunction.Kind.LIT));
         }
         RenderType solid = RenderType.entityCutoutNoCull(texture);
         return buffers.getBuffer(fixed(s, cullable ? statedState(s, solid, true) : solid, LegacyFixedFunction.Kind.LIT));
@@ -2751,6 +2894,11 @@ public final class RenderContext {
                 s.fog, s.cull, s.startCulled, s.cullFace, s.frontFace, s.flat, LegacyFog.worldFog());
     }
 
+    /** Whether a legacy clip plane is on. */
+    static boolean clipped() {
+        return st().clip != null;
+    }
+
     /** The caller's current pose (positions of a baked list are placed with it). */
     static PoseStack.Pose callerPose() {
         PoseStack p = pose(st());
@@ -2763,6 +2911,8 @@ public final class RenderContext {
         PoseStack pose = new PoseStack();
         Frame f = new Frame(null, pose, recorder, top.light, overlay(s, top), pose.last(), false, top.kind, top.exactDepthState);
         BakeRun r = new BakeRun(s, pose, f);
+        s.bakeLights = callerLights();
+        s.bakeLit = false;
         s.frames.push(f);
         s.bakeColor = 1;
         s.bakeColorDep = false;
@@ -2803,6 +2953,7 @@ public final class RenderContext {
         Frame f = s.frames.peek();
         if (f == run.frame) s.frames.pop();
         s.bakeColor = 0;
+        s.bakeLights = null;
         s.texture = before.texture();
         s.sheet = before.sheet();
         s.texture2d = before.texture2d();

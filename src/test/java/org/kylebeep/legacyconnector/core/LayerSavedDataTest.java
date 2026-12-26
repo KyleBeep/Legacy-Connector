@@ -170,6 +170,38 @@ class LayerSavedDataTest {
     }
 
     @Test
+    void savingOneLayerPreservesUnopenedNestedDataOfTheOther() throws Exception {
+        LayerSavedData.installed = v -> true;
+        CompoundTag oldPart = new CompoundTag(), modState = new CompoundTag();
+        oldPart.putInt("day", 7);
+        modState.putString("mode", "legacy");
+        modState.putIntArray("counters", new int[] {2, 4, 8});
+        oldPart.put("modState", modState); // the Old test adapter would not write this field
+
+        CompoundTag newPart = new CompoundTag(), layers = new CompoundTag();
+        newPart.putInt("day", 12);
+        layers.put("1.7.10", oldPart);
+        CompoundTag data = new CompoundTag(), file = new CompoundTag();
+        data.put("data", newPart);
+        data.putString("legacyconnector_layer", "1.12.2");
+        data.put("legacyconnector_layers", layers);
+        file.put("data", data);
+        Path path = dir.resolve("seasons.dat");
+        NbtIo.writeCompressed(file, path);
+
+        var s = storage();
+        New changed = later(s);
+        assertEquals(12, changed.day);
+        changed.day = 13;
+        changed.markDirty();
+        save(s);
+
+        assertEquals(13, later(storage()).day, "the active layer really was rewritten");
+        CompoundTag saved = NbtIo.readCompressed(path, net.minecraft.nbt.NbtAccounter.unlimitedHeap()).getCompound("data");
+        assertEquals(oldPart, saved.getCompound("legacyconnector_layers").getCompound("1.7.10"));
+    }
+
+    @Test
     void saveDataWritesThatFileAtOnceAndLeavesTheDirtyMark() {
         LayerSavedData.installed = v -> true;
         var s = storage();
@@ -194,6 +226,62 @@ class LayerSavedDataTest {
         net.neoforged.neoforge.common.IOUtilities.waitUntilIOWorkerComplete();
         assertEquals(3, ((New) new legacyconnector.v1_12_2.net.minecraft.world.storage.MapStorage(storage()).getOrLoadData(New.class, "unregistered")).day);
         new legacyconnector.v1_12_2.net.minecraft.world.storage.MapStorage((DimensionDataStorage) null).saveData(n);
+    }
+
+    public static class Unreadable extends Old {
+        public Unreadable(String name) {
+            super(name);
+        }
+
+        @Override
+        public void readFromNBT(legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound tag) {
+            throw new IllegalStateException("a mod's reader");
+        }
+    }
+
+    public static class Unwritable extends Old {
+        public Unwritable(String name) {
+            super(name);
+        }
+
+        @Override
+        public void writeToNBT(legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound tag) {
+            throw new NullPointerException("a mod's writer");
+        }
+    }
+
+    @Test
+    void dataAModCannotReadIsCopiedBeforeItIsReplaced() throws Exception {
+        var s = storage();
+        create(s, 7, 0);
+        save(s);
+        byte[] before = java.nio.file.Files.readAllBytes(dir.resolve("seasons.dat"));
+        var again = storage();
+        var maps = new legacyconnector.v1_7_10.net.minecraft.world.storage.MapStorage(again);
+        assertNull(maps.loadData(Unreadable.class, "seasons"));
+        Old fresh = new Old("seasons"); // what a mod does with no answer
+        fresh.markDirty();
+        maps.setData("seasons", fresh);
+        save(again);
+        org.junit.jupiter.api.Assertions.assertArrayEquals(before, java.nio.file.Files.readAllBytes(dir.resolve("seasons.dat.damaged-1")));
+    }
+
+    @Test
+    void aWriterThatThrowsKeepsTheLastDataAndSavesTheRest() {
+        var s = storage();
+        create(s, 7, 0);
+        save(s);
+        var again = storage();
+        var maps = new legacyconnector.v1_7_10.net.minecraft.world.storage.MapStorage(again);
+        Old broken = (Old) maps.loadData(Unwritable.class, "seasons");
+        broken.markDirty();
+        Old other = new Old("other");
+        other.day = 3;
+        other.markDirty();
+        maps.setData("other", other);
+        save(again);
+        assertEquals(7, old(storage()).day);
+        assertEquals(3, ((Old) new legacyconnector.v1_7_10.net.minecraft.world.storage.MapStorage(storage()).loadData(Old.class, "other")).day);
     }
 
     @Test

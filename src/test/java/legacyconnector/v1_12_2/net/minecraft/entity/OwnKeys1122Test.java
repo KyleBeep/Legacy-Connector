@@ -20,6 +20,7 @@ import org.kylebeep.legacyconnector.BlocksLevel;
 import org.kylebeep.legacyconnector.GameForTests;
 
 /** Every entity class writes and reads the keys 1.12.2's had: for a mod's own entity, and when a mod asks one of the game's with a tag of its own. */
+@org.junit.jupiter.api.extension.ExtendWith(org.kylebeep.legacyconnector.NumberTablesReset.class)
 class OwnKeys1122Test {
     @BeforeAll
     static void boot() {
@@ -123,9 +124,6 @@ class OwnKeys1122Test {
     @Test
     void oneOfTheGameGivesThemToAMod() {
         List<String> out = new ArrayList<>();
-        // a cart keeps its block by number, which the game gives out when it starts
-        var shown = net.minecraft.world.level.block.Blocks.DIORITE.defaultBlockState();
-        if (net.minecraft.world.level.block.Block.BLOCK_STATE_REGISTRY.getId(shown) < 0) net.minecraft.world.level.block.Block.BLOCK_STATE_REGISTRY.add(shown);
         game(legacyconnector.v1_12_2.net.minecraft.entity.monster.EntityVex.class, EntityType.VEX, "BoundX:1,BoundY:-2,BoundZ:3,LifeTicks:40", out);
         game(legacyconnector.v1_12_2.net.minecraft.entity.monster.EntityVindicator.class, EntityType.VINDICATOR, "Johnny:1b", out);
         game(legacyconnector.v1_12_2.net.minecraft.entity.monster.EntityShulker.class, EntityType.SHULKER, "AttachFace:2b,Peek:30b,Color:5b", out);
@@ -176,5 +174,28 @@ class OwnKeys1122Test {
         var potion = new legacyconnector.v1_12_2.net.minecraft.entity.projectile.EntityPotion((World) null);
         ((Entity) potion).readEntityFromNBT(new NBTTagCompound());
         assertTrue(Entity.mcc$get$isDead(potion), "a potion without its item does not fly on");
+    }
+
+    /** EntityPotion.getPotion of 1.12.2: only the game's own splash and lingering potion are potions. */
+    @Test
+    void whatIsNoThrownPotionIsAnEmptyOne() {
+        var potion = new legacyconnector.v1_12_2.net.minecraft.entity.projectile.EntityPotion((World) null);
+        var splash = legacyconnector.v1_12_2.net.minecraft.init.Items.SPLASH_POTION;
+        var lingering = legacyconnector.v1_12_2.net.minecraft.init.Items.LINGERING_POTION;
+        potion.setItem(new legacyconnector.v1_12_2.net.minecraft.item.ItemStack(legacyconnector.v1_12_2.net.minecraft.init.Items.STICK));
+        assertSame(splash, potion.getPotion().getItem());
+        potion.setItem(new legacyconnector.v1_12_2.net.minecraft.item.ItemStack(lingering));
+        assertSame(lingering, potion.getPotion().getItem());
+    }
+
+    @Test
+    void waterHurtsEndermenAndBlazes() throws ReflectiveOperationException {
+        assertTrue(waterHurts(legacyconnector.v1_12_2.net.minecraft.entity.monster.EntityEnderman.class));
+        assertTrue(waterHurts(legacyconnector.v1_12_2.net.minecraft.entity.monster.EntityBlaze.class));
+        assertFalse(waterHurts(legacyconnector.v1_12_2.net.minecraft.entity.monster.EntityZombie.class));
+    }
+
+    private static boolean waterHurts(Class<? extends EntityLivingBase> mob) throws ReflectiveOperationException {
+        return legacyconnector.v1_12_2.net.minecraft.entity.projectile.EntityPotion.mcc$waterHurts(org.kylebeep.legacyconnector.Allocated.of(mob));
     }
 }

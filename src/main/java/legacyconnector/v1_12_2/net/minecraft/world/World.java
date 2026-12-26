@@ -33,10 +33,11 @@ import org.kylebeep.legacyconnector.v1_12_2.bridge.StatesBridge1122;
  * while legacy world generators run (blocks are then read and written through the region only, and nothing reaches the live
  * level: no neighbour updates, sounds or entity searches). Coordinates are absolute, so legacy code sees the modern height range.
  */
-public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraftforge.common.capabilities.ICapabilityProvider {
+public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraftforge.common.capabilities.ICapabilityProvider,
+        org.kylebeep.legacyconnector.core.StoppedServerViews.View {
     private static final int LOADED_ENTITY_CAPACITY_LIMIT = 16_384;
     private final org.kylebeep.legacyconnector.core.worldgen.RegionRef mcc$accessRef;
-    private final Level level;
+    private Level level;
 
     public final boolean isRemote;
     /** 1.12's {@code World.advancementManager} (a mod reads it reflectively): the one manager of the server. */
@@ -169,6 +170,31 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
         this.level = acc() instanceof Level l ? l : acc() instanceof WorldGenLevel g ? g.getLevel() : null;
         this.isRemote = acc() != null && acc().isClientSide();
         if (level != null) this.seaLevel = mcc$seaLevelOf(level);
+        org.kylebeep.legacyconnector.core.StoppedServerViews.track(this, access);
+    }
+
+    /** The server has stopped: what a mod still keeps of this world must not keep the server (see StoppedServerViews). */
+    @Override
+    public void mcc$letGo() {
+        if (mcc$accessRef != null) mcc$accessRef.letGo();
+        level = null;
+        mcc$chunkProvider = null;
+        mcc$villages = null;
+        mcc$removals = null;
+        mcc$entityList = null;
+        mcc$tileList = null;
+        mcc$playerList = null;
+        mcc$generated.clear();
+        mcc$generatedByChunk.clear();
+        mcc$generatedAt.clear();
+        mcc$liveByChunk = java.util.Map.of();
+        mcc$removedBlocks.clear();
+        mcc$invalidateLists();
+    }
+
+    @Override
+    public LevelAccessor mcc$standsOn() {
+        return level;
     }
 
     /** A world a mod builds itself (a fake world for rendering or simulation): no level behind it, every query sees empty space. */
@@ -337,16 +363,18 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
         int min = region.getMinBuildHeight();
         int passes = org.kylebeep.legacyconnector.core.worldgen.OreSpread.deepPasses(min);
         int pass = org.kylebeep.legacyconnector.core.worldgen.OreSpread.passIndex(s[0], min, passes);
-        return mcc$refuseOrePartition(region.getBlockState(p), state, pass, s[0] != 0 && s[0] == min, passes, p.getX(), p.getY() - s[0], p.getZ());
+        return mcc$refuseOrePartition(region.getBlockState(p), state, pass, s[0] != 0 && s[0] == min, passes, p.getX(), p.getY() - s[0], p.getZ(),
+                (x, z) -> org.kylebeep.legacyconnector.core.worldgen.RegionChunks.ground(region, x, z));
     }
 
     /** Two passes (the normal one and the one at the bottom), {@code shiftedPass} telling which: for tests of the plain partition. */
     static boolean mcc$refuseOrePartition(BlockState current, BlockState state, boolean shiftedPass) {
-        return mcc$refuseOrePartition(current, state, shiftedPass ? 1 : 0, shiftedPass, 1, 0, Integer.MIN_VALUE, 0);
+        return mcc$refuseOrePartition(current, state, shiftedPass ? 1 : 0, shiftedPass, 1, 0, Integer.MIN_VALUE, 0, null);
     }
 
     /** The write's legacy position (the generator's own coordinates) decides which pass keeps an ore, see {@code OreSpread}. */
-    static boolean mcc$refuseOrePartition(BlockState current, BlockState state, int pass, boolean bottomPass, int deepPasses, int x, int legacyY, int z) {
+    static boolean mcc$refuseOrePartition(BlockState current, BlockState state, int pass, boolean bottomPass, int deepPasses, int x, int legacyY, int z,
+            org.kylebeep.legacyconnector.core.worldgen.OreSpread.Ground ground) {
         // a block with a block entity is never an ore: a dungeon's chest or spawner, a mod's marker block that a later tick reads back where
         // the generator put it (ApocalypseCraft's city grid on the bedrock layer, #339)
         boolean entity = state != null && state.hasBlockEntity();
@@ -355,7 +383,7 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
         // a bedrock ore (bedrock replaced by a solid block) belongs to the floor only the bottom pass reaches (#380)
         boolean bedrockOre = !entity && state != null && !state.isAir() && current.is(net.minecraft.world.level.block.Blocks.BEDROCK)
                 && !state.is(net.minecraft.world.level.block.Blocks.BEDROCK);
-        int vein = ore ? (legacyY == Integer.MIN_VALUE ? deepPasses : org.kylebeep.legacyconnector.core.worldgen.OreSpread.veinPass(x, legacyY, z, deepPasses)) : 0;
+        int vein = ore ? (legacyY == Integer.MIN_VALUE ? deepPasses : org.kylebeep.legacyconnector.core.worldgen.OreSpread.veinPass(x, legacyY, z, deepPasses, ground)) : 0;
         return org.kylebeep.legacyconnector.core.worldgen.OreSpread.refuse(ore, bedrockOre, pass, bottomPass, vein);
     }
 
@@ -525,6 +553,12 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
     private record Pending(World world, Entity legacy, net.minecraft.world.entity.Entity modern, long at) {}
 
     private static final java.util.concurrent.ConcurrentHashMap<java.util.UUID, Pending> PENDING = new java.util.concurrent.ConcurrentHashMap<>();
+
+    static {
+        // chunks that were still being generated when their level closed: their entities are in its save, and an entry holds the level and the region
+        org.kylebeep.legacyconnector.core.LevelReleases.onLevelUnload(level -> PENDING.values().removeIf(p -> p.modern.level() == level));
+        org.kylebeep.legacyconnector.core.WorldStateReset.onServerStopped(PENDING::clear);
+    }
 
     /**
      * Called when an entity joins a level (server thread). The proto chunk stored a COPY of a generator-spawned entity as saved data (so the
@@ -997,6 +1031,14 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
     public static final ThreadLocal<Boolean> mcc$inChunkLoad = new ThreadLocal<>();
 
     public boolean setBlockState(BlockPos pos, IBlockState state, int flags) {
+        if (mcc$aboveOrBelow(pos)) return false;
+        if (org.kylebeep.legacyconnector.api.internal.LegacyPlacements.any1122() && !isOutsideBuildHeight(pos)) {
+            // an addon's replacement of this block's placement (LegacyBlocks.onLegacyPlace); null placed nothing
+            BlockState asked = StatesBridge1122.toModern(state);
+            BlockState placed = org.kylebeep.legacyconnector.api.internal.LegacyPlacements.placed1122(acc(), modern(pos), asked);
+            if (placed == null) return false;
+            if (placed != asked) return mcc$setModernState(pos, placed, mcc$inChunkLoad.get() != null ? (flags & ~1) | 16 : flags);
+        }
         return mcc$writeState(pos, state, flags, false);
     }
 
@@ -1041,7 +1083,7 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
             boolean placed = region.setBlock(p, modernState, flags & ~1);
             if (placed && rock != null && shifted()) WALLS.get().ask(p, new PlacedDeep(rock, modernState));
             if (placed) {
-                region.getChunk(p).markPosForPostprocessing(p);
+                mcc$shapeWhenFinished(region, p, modernState);
                 // 1.12's liquids scheduled their first flow tick in onBlockAdded, which a generation region does not run
                 legacyconnector.v1_7_10.net.minecraft.world.World.mcc$tickGeneratedFluid(region, p, modernState);
                 ensureGeneratedBlockEntity(region, p, modernState);
@@ -1051,13 +1093,16 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
                     mcc$generatedBlockAdded(pos, state);
                 }
             }
+            mcc$lookForWood(p, state, modernState);
             org.kylebeep.legacyconnector.core.worldgen.GenAudit.write(placed ? (modernState.isAir() ? org.kylebeep.legacyconnector.core.worldgen.GenAudit.Outcome.APPLIED_AIR : org.kylebeep.legacyconnector.core.worldgen.GenAudit.Outcome.APPLIED) : org.kylebeep.legacyconnector.core.worldgen.GenAudit.Outcome.DROPPED_UNCHANGED);
             return placed;
         }
         if (org.kylebeep.legacyconnector.core.PlacementBudget.refuses(acc(), p)) return false;
         org.kylebeep.legacyconnector.v1_12_2.adapter.Legacy1122BlockEntity.mcc$placing(state);
         try {
-            return mcc$writeLevel(p, modernState, flags);
+            boolean placed = mcc$writeLevel(p, modernState, flags);
+            mcc$lookForWood(p, state, modernState);
+            return placed;
         } finally {
             org.kylebeep.legacyconnector.v1_12_2.adapter.Legacy1122BlockEntity.mcc$placing(null);
         }
@@ -1094,7 +1139,7 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
     private void mcc$generatedBlockAdded(BlockPos pos, IBlockState state) {
         if (state == null) return;
         Block block = state.getBlock();
-        if (block == null || !mcc$addedInGeneration(block, state)) return;
+        if (block == null || !mcc$addedInGeneration(block, state) || mcc$besideUnknown(block, pos)) return;
         try {
             block.onBlockAdded(this, pos, state);
         } catch (RuntimeException | LinkageError e) {
@@ -1110,7 +1155,21 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
         boolean own = GENERATED_ON_ADDED.computeIfAbsent(block.getClass(), c -> org.kylebeep.legacyconnector.v1_12_2.adapter.Legacy1122BlockCore.overrides(block,
                 "onBlockAdded", World.class, BlockPos.class, IBlockState.class));
         // a mod's rail inherits the method that connects it to its neighbours, a furnace, dispenser or chest the one that turns it
-        return own || block instanceof legacyconnector.v1_12_2.net.minecraft.block.BlockRailBase || mcc$modFrontBlock(block, state);
+        // a mod's falling block the one that schedules its fall; the game's own sand gets that tick from the shape update of the finished chunk
+        return own || block instanceof legacyconnector.v1_12_2.net.minecraft.block.BlockRailBase || mcc$modFrontBlock(block, state)
+                || block instanceof legacyconnector.v1_12_2.net.minecraft.block.BlockFalling && !(block.mcc$modern instanceof net.minecraft.world.level.block.FallingBlock);
+    }
+
+    /**
+     * A torch or fire takes itself away in the game's {@code onBlockAdded} when nothing holds it. Beside a place past the generation region nobody knows
+     * yet what will stand there, so it stays; 1.12 populated eight blocks away from the unknown. A mod's own method is asked everywhere.
+     */
+    private boolean mcc$besideUnknown(Block block, BlockPos pos) {
+        if (!(block instanceof legacyconnector.v1_12_2.net.minecraft.block.BlockTorch || block instanceof legacyconnector.v1_12_2.net.minecraft.block.BlockFire)) return false;
+        if (org.kylebeep.legacyconnector.v1_12_2.adapter.LegacyOverrideLookup1122.overridesBeforeConnectorBase(block.getClass(), "onBlockAdded",
+                World.class, BlockPos.class, IBlockState.class)) return false;
+        for (EnumFacing side : EnumFacing.Plane.HORIZONTAL) if (outsideRegion(modern(pos.offset(side)))) return true;
+        return false;
     }
 
     /** The {@code onBlockAdded} of a mod block whose write waited for its chunk and was placed through that chunk's generation region. */
@@ -1190,6 +1249,42 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
         else org.kylebeep.legacyconnector.v1_7_10.bridge.DeferredGenWrites.block(r.getLevel(), p, modernState);
     }
 
+    /**
+     * A vanilla leaf written with 1.12.2's "check decay" mark (the default state of {@code Blocks.LEAVES} has it, and {@code beginLeavesDecay} sets it) counts its
+     * distance to wood at once and decays without any. One written without the mark stays until something beside it changes. The mark is no part of the modern
+     * state, so setting it on a leaf changes no block: asked after every write, whatever that answered.
+     */
+    private void mcc$lookForWood(net.minecraft.core.BlockPos p, IBlockState written, BlockState placed) {
+        if (isRemote || !org.kylebeep.legacyconnector.core.flatten.OldLeaves.decays(placed)) return;
+        var check = legacyconnector.v1_12_2.net.minecraft.block.BlockLeaves.CHECK_DECAY;
+        if (written.getPropertyKeys().contains(check) && written.getValue(check) && acc().getBlockState(p) == placed) acc().scheduleTick(p, placed.getBlock(), 1);
+    }
+
+    /** A leaf of a template, placed as its modern state: see {@link #mcc$lookForWood}. */
+    public void mcc$templateLeaf(BlockPos pos, IBlockState written, BlockState placed) {
+        if (written != null) mcc$lookForWood(modern(pos), written, placed);
+    }
+
+    /** Has a generated block shaped by its neighbours when its chunk is finished, if {@link #mcc$shapedByNeighbours it needs that}. */
+    private static void mcc$shapeWhenFinished(net.minecraft.server.level.WorldGenRegion region, net.minecraft.core.BlockPos p, BlockState state) {
+        if (mcc$shapedByNeighbours(state)) region.getChunk(p).markPosForPostprocessing(p);
+    }
+
+    /**
+     * What 1.12.2 worked out from the neighbours while drawing, or did by itself after a write, and the modern game does in the shape update of a finished chunk:
+     * connections (fences, panes, walls, stairs, gates in walls, redstone, tripwire, chorus, fire), snow on grass, a note block's sound, sand that falls, water that flows.
+     * Nothing else: the update also takes away what it finds unsupported, which 1.12.2 left alone until something beside it changed, and it goes from the lowest
+     * section up, so it cut long vines at the section borders. Blocks of mods have no such update.
+     */
+    static boolean mcc$shapedByNeighbours(BlockState state) {
+        var b = state.getBlock();
+        return legacyconnector.v1_7_10.net.minecraft.world.World.mcc$connectsToNeighbours(state) || !state.getFluidState().isEmpty()
+                || b instanceof net.minecraft.world.level.block.FenceGateBlock || b instanceof net.minecraft.world.level.block.RedStoneWireBlock
+                || b instanceof net.minecraft.world.level.block.TripWireBlock || b instanceof net.minecraft.world.level.block.ChorusPlantBlock
+                || b instanceof net.minecraft.world.level.block.SnowyDirtBlock || b instanceof net.minecraft.world.level.block.NoteBlock
+                || b instanceof net.minecraft.world.level.block.FireBlock || b instanceof net.minecraft.world.level.block.FallingBlock;
+    }
+
     /** Places a modern state (vanilla template blocks keep their properties this way), with the same rules as {@link #setBlockState}. */
     public boolean mcc$setModernState(BlockPos pos, BlockState modernState, int flags) {
         var p = modern(pos);
@@ -1217,7 +1312,7 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
             boolean placed = region.setBlock(p, modernState, flags & ~1);
             if (placed && rock != null && shifted()) WALLS.get().ask(p, new PlacedDeep(rock, modernState));
             if (placed) {
-                region.getChunk(p).markPosForPostprocessing(p);
+                mcc$shapeWhenFinished(region, p, modernState);
                 ensureGeneratedBlockEntity(region, p, modernState);
             }
             return placed;
@@ -1255,8 +1350,13 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
 
     public boolean destroyBlock(BlockPos pos, boolean dropBlock) {
         var p = modern(pos);
-        if (outsideRegion(p)) return false;
+        if (outsideRegion(p) || mcc$aboveOrBelow(pos)) return false;
         return acc().destroyBlock(p, dropBlock);
+    }
+
+    /** Above or below the running level: 1.12.2 wrote nothing there and did not take the chunk, which Lithium's Level.getBlockState does first. */
+    private boolean mcc$aboveOrBelow(BlockPos pos) {
+        return acc() instanceof net.minecraft.world.level.Level level && level.isOutsideBuildHeight(modern(pos));
     }
 
     @Override
@@ -1271,9 +1371,15 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
     }
 
     public boolean isBlockLoaded(BlockPos pos, boolean allowEmpty) {
-        if (acc() == null || isOutsideBuildHeight(pos)) return false;
-        if (acc() instanceof ServerLevel sl) return sl.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4) != null;
-        return org.kylebeep.legacyconnector.core.worldgen.RegionChunks.hasTerrain(acc(), pos.getX() >> 4, pos.getZ() >> 4);
+        if (acc() != null && isOutsideBuildHeight(pos)) return false;
+        return isChunkLoaded(pos.getX() >> 4, pos.getZ() >> 4, allowEmpty);
+    }
+
+    /** Asked for every chunk by the methods around it. Abstract in 1.12.2: a mod's own world (one behind no level of the game) answers itself. */
+    protected boolean isChunkLoaded(int x, int z, boolean allowEmpty) {
+        if (acc() == null) return false;
+        if (acc() instanceof ServerLevel sl) return sl.getChunkSource().getChunkNow(x, z) != null;
+        return org.kylebeep.legacyconnector.core.worldgen.RegionChunks.hasTerrain(acc(), x, z);
     }
 
     public boolean isAreaLoaded(BlockPos center, int radius) {
@@ -1302,12 +1408,10 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
     }
 
     public boolean isAreaLoaded(int x1, int y1, int z1, int x2, int y2, int z2, boolean allowEmpty) {
-        if (acc() == null || y2 < acc().getMinBuildHeight() || y1 >= acc().getMaxBuildHeight()) return false;
+        if (y2 < (acc() == null ? 0 : acc().getMinBuildHeight()) || y1 >= (acc() == null ? 256 : acc().getMaxBuildHeight())) return false;
         for (int cx = x1 >> 4; cx <= x2 >> 4; cx++) {
             for (int cz = z1 >> 4; cz <= z2 >> 4; cz++) {
-                boolean has = acc() instanceof ServerLevel sl ? sl.getChunkSource().getChunkNow(cx, cz) != null
-                        : org.kylebeep.legacyconnector.core.worldgen.RegionChunks.hasTerrain(acc(), cx, cz);
-                if (!has) return false;
+                if (!isChunkLoaded(cx, cz, allowEmpty)) return false;
             }
         }
         return true;
@@ -1394,10 +1498,13 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
     /**
      * Height of the first block that stops motion or holds fluid, scanning down. In a generation region only the generation
      * heightmaps exist, so the surface is found from the blocks themselves.
+     *
+     * <p>A shifted pass of the deep layer is told the height the normal pass sees, here and wherever the height of a column is asked: generators draw the
+     * height of a vein from it (Thaumcraft's amber and crystals), and with another answer in every pass the passes made different veins, of which none
+     * kept most of those that came out above y=64. The passes keep ores only, so nothing is built on that surface.
      */
     private int surface(int x, int z, Heightmap.Types type) {
-        int y = surfaceModern(x, z, type);
-        return y - SHIFT.get()[0];
+        return surfaceModern(x, z, type);
     }
 
     private int surfaceModern(int x, int z, Heightmap.Types type) {
@@ -1430,11 +1537,11 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
         if (x < -30000000 || z < -30000000 || x >= 30000000 || z >= 30000000) return seaLevel + 1;
         if (acc() instanceof net.minecraft.server.level.WorldGenRegion region && (shifted() || !outsideRegion(new net.minecraft.core.BlockPos(x, 0, z)))
                 && org.kylebeep.legacyconnector.core.worldgen.RegionChunks.readable(region, x >> 4, z >> 4)) {
-            return Chunk.mcc$lightHeight(this, region.getChunk(x >> 4, z >> 4), x, z) - SHIFT.get()[0];
+            return Chunk.mcc$lightHeight(this, region.getChunk(x >> 4, z >> 4), x, z);
         }
         // the chunk's height map of 1.12: above the topmost block that takes light away; grass, flowers, torches, snow layers and glass do not count.
         // The top block of any kind bounds it from above, so mostly one block is read; the modern maps by motion miss cobwebs and count glass and fences
-        return mcc$walkDown(x, z, surfaceModern(x, z, Heightmap.Types.WORLD_SURFACE), (below, p) -> mcc$dimsLight(this, acc(), below, p)) - SHIFT.get()[0];
+        return mcc$walkDown(x, z, surfaceModern(x, z, Heightmap.Types.WORLD_SURFACE), (below, p) -> mcc$dimsLight(this, acc(), below, p));
     }
 
     /**
@@ -1480,7 +1587,7 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
         // the water just above the floor (mods test that for liquid to keep structures off the sea, Techguns among them)
         int x = pos.getX(), z = pos.getZ();
         int y = mcc$walkDown(x, z, surfaceModern(x, z, Heightmap.Types.OCEAN_FLOOR),
-                (below, p) -> below.blocksMotion() && !(below.getBlock() instanceof net.minecraft.world.level.block.LeavesBlock));
+                (below, p) -> org.kylebeep.legacyconnector.v1_7_10.bridge.SurfaceBlocks.blocksMovement(below) && !(below.getBlock() instanceof net.minecraft.world.level.block.LeavesBlock));
         return new BlockPos(x, mcc$topOrNone(y), z);
     }
 
@@ -1490,7 +1597,7 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
 
     /** A modern surface height as legacy code sees it, or 1.12's -1 for a column without such a block (the End's void); getHeight answers 0 there. */
     private int mcc$topOrNone(int modern) {
-        return acc() != null && modern <= acc().getMinBuildHeight() ? org.kylebeep.legacyconnector.core.worldgen.WorldFloor.NO_BLOCK : modern - SHIFT.get()[0];
+        return acc() != null && modern <= acc().getMinBuildHeight() ? org.kylebeep.legacyconnector.core.worldgen.WorldFloor.NO_BLOCK : modern;
     }
 
     public IBlockState getGroundAboveSeaLevel(BlockPos pos) {
@@ -1601,19 +1708,21 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
         }
     }
 
-    /** Whether the block may be placed (replaceable target, no entity in the way unless skipped). */
+    /**
+     * Whether the block may be placed, in 1.12.2's order: Forge's place event unless a player places it, nobody in the way of the block's own box (the placer
+     * counts) unless skipped, an anvil on redstone parts and the like, and else what the block there and the new one say themselves.
+     */
     public boolean mayPlace(Block block, BlockPos pos, boolean skipCollisionCheck, EnumFacing sidePlacedOn, Entity placer) {
         if (acc() == null) return false;
-        var p = modern(pos);
-        BlockState here = mcc$state(p);
-        BlockState placing = modernBlock(block).defaultBlockState();
-        if (!skipCollisionCheck) {
-            var shape = placing.getCollisionShape(acc(), p);
-            if (!shape.isEmpty() && !acc().isUnobstructed(placer == null ? null : placer.mcc$modern(), shape.move(p.getX(), p.getY(), p.getZ()))) return false;
-        }
-        IBlockState legacyHere = StatesBridge1122.toLegacy(here);
-        if (legacyHere != null && legacyHere.getMaterial() != null && legacyHere.getMaterial().isReplaceable()) return true;
-        return here.canBeReplaced();
+        IBlockState here = getBlockState(pos);
+        IBlockState placing = block.getDefaultState();
+        AxisAlignedBB box = skipCollisionCheck ? null : placing.getCollisionBoundingBox(this, pos);
+        if (!(placer instanceof EntityPlayer) && legacyconnector.v1_12_2.net.minecraftforge.event.ForgeEventFactory.onBlockPlace(placer,
+                new legacyconnector.v1_12_2.net.minecraftforge.common.util.BlockSnapshot(this, pos, placing), sidePlacedOn).isCanceled()) return false;
+        if (box != Block.NULL_AABB && !checkNoEntityCollision(box.offset(pos))) return false;
+        if (here.getMaterial() == legacyconnector.v1_12_2.net.minecraft.block.material.Material.CIRCUITS
+                && block == legacyconnector.v1_12_2.net.minecraft.init.Blocks.ANVIL) return true;
+        return here.getBlock().isReplaceable(this, pos) && block.canPlaceBlockOnSide(this, pos, sidePlacedOn);
     }
 
     public boolean extinguishFire(EntityPlayer player, BlockPos pos, EnumFacing side) {
@@ -1688,6 +1797,8 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
             Biome generated = mcc$generatorBiome(pos.getX(), pos.getY(), pos.getZ());
             if (generated != null) return generated;
         }
+        Biome exact = mcc$exactBiome(p);
+        if (exact != null) return exact;
         try {
             if (acc() instanceof net.minecraft.server.level.WorldGenRegion) {
                 return org.kylebeep.legacyconnector.v1_12_2.bridge.BiomeBridge1122.legacy(acc().getNoiseBiome(p.getX() >> 2, p.getY() >> 2, p.getZ() >> 2));
@@ -1696,6 +1807,21 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
         } catch (RuntimeException e) {
             Biome generated = mcc$generatorBiome(pos.getX(), pos.getY(), pos.getZ());
             return generated != null ? generated : legacyconnector.v1_12_2.net.minecraft.init.Biomes.PLAINS;
+        }
+    }
+
+    /** The biome of a column of a chunk that is here ({@code LegacyBiomeSource1122.exact}), or null when the modern chunk says it. */
+    private Biome mcc$exactBiome(net.minecraft.core.BlockPos p) {
+        var level = acc() instanceof net.minecraft.server.level.WorldGenRegion r ? r.getLevel() : acc() instanceof ServerLevel sl ? sl : null;
+        if (level == null || org.kylebeep.legacyconnector.v1_12_2.dimension.LegacyBiomeSource1122.of(level) == null) return null;
+        try {
+            int qx = p.getX() >> 2, qy = p.getY() >> 2, qz = p.getZ() >> 2;
+            var chunk = acc() instanceof ServerLevel sl ? sl.getChunkSource().getChunkNow(p.getX() >> 4, p.getZ() >> 4) : null;
+            if (chunk == null && acc() instanceof ServerLevel) return null; // not here: the caller asked the provider
+            var cell = chunk != null ? chunk.getNoiseBiome(qx, qy, qz) : acc().getNoiseBiome(qx, qy, qz);
+            return org.kylebeep.legacyconnector.v1_12_2.dimension.LegacyBiomeSource1122.exact(level, cell, p.getX(), p.getZ());
+        } catch (RuntimeException e) {
+            return null;
         }
     }
 
@@ -1714,6 +1840,9 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
     public Biome mcc$generatorBiome(int x, int y, int z) {
         try {
             if (level instanceof ServerLevel sl) {
+                var source = org.kylebeep.legacyconnector.v1_12_2.dimension.LegacyBiomeSource1122.of(sl);
+                Biome exact = source == null ? null : source.exactLegacy(x, z);
+                if (exact != null) return exact;
                 // the generator's multi-noise sampler is costly and legacy generators ask per block or per vein point (CustomOreGen was a third
                 // of its generation time here): the answer is per 4x4x4 cell, kept per thread and level
                 var cells = GENERATOR_BIOMES.get();
@@ -1927,6 +2056,7 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
     public void notifyNeighborsOfStateChange(BlockPos pos, Block blockType, boolean updateObservers) {
         Level live = mcc$liveLevel();
         if (live != null) org.kylebeep.legacyconnector.core.NeighbourUpdates.notifying(live, modern(pos), () -> live.updateNeighborsAt(modern(pos), modernBlock(blockType)));
+        if (updateObservers) updateObservingBlocksAt(pos, blockType);
     }
 
     public void notifyNeighborsRespectDebug(BlockPos pos, Block blockType, boolean updateObservers) {
@@ -1943,8 +2073,33 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
         if (live != null) org.kylebeep.legacyconnector.core.NeighbourUpdates.notifying(live, modern(fromPos), () -> live.neighborChanged(modern(pos), modernBlock(blockIn), modern(fromPos)));
     }
 
+    /** The block of the game at {@code pos}, seen as {@code seen}, hears from a mod that {@code neighbor} beside it changed. False when it cannot from here. */
+    public boolean mcc$tellGame(BlockPos pos, Block seen, Block neighbor, BlockPos from) {
+        if (!(mcc$liveLevel() instanceof ServerLevel level) || !level.getServer().isSameThread() || getBlockState(pos).getBlock() != seen) return false;
+        var at = modern(pos);
+        var state = level.getBlockState(at);
+        if (state.isAir()) return false;
+        org.kylebeep.legacyconnector.core.NeighbourUpdates.tell(level, at, state, neighbor == null ? state.getBlock() : modernBlock(neighbor), from == null ? at : modern(from));
+        return true;
+    }
+
+    /**
+     * Tells the block at {@code pos}, if it watches others, that the one at {@code changedBlockPos} changed. The game's own observer listens to
+     * changed states only, so it is started here as 1.12's was (one pulse, however often it is told).
+     */
     public void observedNeighborChanged(BlockPos pos, Block changedBlock, BlockPos changedBlockPos) {
-        neighborChanged(pos, changedBlock, changedBlockPos);
+        Level live = mcc$liveLevel();
+        if (live == null || live.isClientSide()) return;
+        var at = modern(pos);
+        var state = live.getBlockState(at);
+        if (state.getBlock() instanceof net.minecraft.world.level.block.ObserverBlock observer) {
+            if (!state.getValue(net.minecraft.world.level.block.ObserverBlock.POWERED)
+                    && at.relative(state.getValue(net.minecraft.world.level.block.ObserverBlock.FACING)).equals(modern(changedBlockPos))
+                    && !live.getBlockTicks().hasScheduledTick(at, observer)) live.scheduleTick(at, observer, 2);
+            return;
+        }
+        Block block = StatesBridge1122.legacyBlock(state);
+        if (block != null) block.observedNeighborChange(StatesBridge1122.toLegacy(state), this, pos, changedBlock, changedBlockPos);
     }
 
     public void updateObservingBlocksAt(BlockPos pos, Block blockType) {
@@ -1954,8 +2109,8 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
         for (Direction d : Direction.values()) {
             var other = p.relative(d);
             if (live instanceof net.minecraft.server.level.ServerLevel server && !org.kylebeep.legacyconnector.core.ReadyChunks.ready(server, other.getX() >> 4, other.getZ() >> 4)) continue; // never waits for one
-            var state = live.getBlockState(other);
-            if (state.getBlock() instanceof net.minecraft.world.level.block.ObserverBlock) live.neighborChanged(other, modernBlock(blockType), p);
+            if (live.isOutsideBuildHeight(other)) continue;
+            observedNeighborChanged(new BlockPos(other.getX(), other.getY(), other.getZ()), blockType, pos);
         }
     }
 
@@ -2191,6 +2346,8 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
             tileEntity.setPos(pos);
             host.mcc$setLegacy(tileEntity);
             org.kylebeep.legacyconnector.core.worldgen.GenAudit.write(org.kylebeep.legacyconnector.core.worldgen.GenAudit.Outcome.TILE_ATTACHED);
+        } else if (be != null && org.kylebeep.legacyconnector.v1_12_2.bridge.TileViews1122.fill(this, be, tileEntity, acc().registryAccess())) {
+            org.kylebeep.legacyconnector.core.worldgen.GenAudit.write(org.kylebeep.legacyconnector.core.worldgen.GenAudit.Outcome.TILE_ATTACHED);
         } else {
             org.kylebeep.legacyconnector.core.worldgen.GenAudit.write(org.kylebeep.legacyconnector.core.worldgen.GenAudit.Outcome.TILE_LOST);
         }
@@ -2293,10 +2450,10 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
             if (sl.getBlockState(origin).is(fallState.getBlock())) sl.removeBlock(origin, false);
         }
         org.kylebeep.legacyconnector.core.worldgen.GenerationTraders.deferTrades(acc(), modern);
+        if (org.kylebeep.legacyconnector.core.worldgen.RegionChunks.spawnedInPreview(acc(), modern)) return true;
         boolean added = acc().addFreshEntity(modern);
         org.kylebeep.legacyconnector.core.worldgen.GenAudit.write(added ? org.kylebeep.legacyconnector.core.worldgen.GenAudit.Outcome.ENTITY_SPAWNED : org.kylebeep.legacyconnector.core.worldgen.GenAudit.Outcome.ENTITY_REJECTED);
         if (added && acc() instanceof net.minecraft.server.level.WorldGenRegion) {
-            rememberGenerated(modern);
             if (mcc$generated.size() < LOADED_ENTITY_CAPACITY_LIMIT) {
                 mcc$generated.add(entity);
                 if (acc() instanceof net.minecraft.server.level.WorldGenRegion gr) mcc$generatedAt.put(modern, (long) gr.getServer().getTickCount());
@@ -2310,14 +2467,8 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
     }
 
     /**
-     * Entities a legacy generator spawned into its generation region: the region keeps them as saved data of the proto chunk, but 1.12 generators
-     * asked the world for entities in a box afterwards (Twilight Forest's tower wings test a new painting against the ones placed before it).
-     * Per generator thread, the most recent ones.
-     */
-    private static final ThreadLocal<java.util.ArrayDeque<net.minecraft.world.entity.Entity>> GENERATED = ThreadLocal.withInitial(java.util.ArrayDeque::new);
-
-    /**
-     * The entities a generation-region query sees in a box: those the level held at the last server tick and those any generator thread
+     * The entities a generation-region query sees in a box (the region keeps the ones spawned into it as saved data only, but 1.12 generators ask for them
+     * afterwards: Twilight Forest's tower wings test a new painting against the ones placed before it): those the level held at the last server tick and those any generator thread
      * spawned since that the level does not hold yet, by chunk (no walk over every entity).
      */
     private List<net.minecraft.world.entity.Entity> mcc$near(net.minecraft.world.phys.AABB box) {
@@ -2337,12 +2488,6 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
             }
         }
         return out;
-    }
-
-    private static void rememberGenerated(net.minecraft.world.entity.Entity e) {
-        var list = GENERATED.get();
-        list.addLast(e);
-        while (list.size() > 512) list.removeFirst();
     }
 
     public boolean addWeatherEffect(Entity entity) {
@@ -2543,30 +2688,26 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
     }
 
     public int countEntities(Class<?> type) {
+        return mcc$count(mcc$get$loadedEntityList(this), type);
+    }
+
+    /** Those of the class; a mob that never despawns does not count. */
+    public static int mcc$count(Iterable<?> entities, Class<?> type) {
         int n = 0;
-        for (Entity e : mcc$get$loadedEntityList(this)) if (type.isInstance(e)) n++;
+        for (Object o : entities) if (type.isInstance(o) && !(o instanceof legacyconnector.v1_12_2.net.minecraft.entity.EntityLiving l && l.isNoDespawnRequired())) n++;
+        return n;
+    }
+
+    /** Those that say they are of the type, as Forge asked each entity: a mod's may count as something else than its class says. */
+    public static int mcc$count(Iterable<?> entities, legacyconnector.v1_12_2.net.minecraft.entity.EnumCreatureType type, boolean forSpawnCount) {
+        int n = 0;
+        for (Object o : entities) if (o instanceof Entity e && e.isCreatureType(type, forSpawnCount)) n++;
         return n;
     }
 
     public int countEntities(legacyconnector.v1_12_2.net.minecraft.entity.EnumCreatureType type, boolean forSpawnCount) {
         if (!(mcc$liveLevel() instanceof ServerLevel sl) || !sl.getServer().isSameThread()) return 0;
-        // (by name only for the game's own four: a mod's type may be called like one of them)
-        var category = type.ordinal() > legacyconnector.v1_12_2.net.minecraft.entity.EnumCreatureType.WATER_CREATURE.ordinal() ? null : switch (type.name()) {
-            case "MONSTER" -> net.minecraft.world.entity.MobCategory.MONSTER;
-            case "CREATURE" -> net.minecraft.world.entity.MobCategory.CREATURE;
-            case "AMBIENT" -> net.minecraft.world.entity.MobCategory.AMBIENT;
-            case "WATER_CREATURE" -> net.minecraft.world.entity.MobCategory.WATER_CREATURE;
-            default -> null; // a type a mod added with EnumHelper.addCreatureType: Forge counts by its creature class
-        };
-        if (category == null) {
-            Class<?> creatureClass = type.getCreatureClass();
-            int n = 0;
-            if (creatureClass != null) for (Entity e : mcc$get$loadedEntityList(this)) if (creatureClass.isInstance(e)) n++;
-            return n;
-        }
-        int n = 0;
-        for (var e : sl.getAllEntities()) if (e.getType().getCategory() == category) n++;
-        return n;
+        return mcc$count(mcc$get$loadedEntityList(this), type, forSpawnCount);
     }
 
     public boolean checkNoEntityCollision(AxisAlignedBB bb) {
@@ -2975,7 +3116,8 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
         if (level == null) return false;
         var p = modern(pos);
         return org.kylebeep.legacyconnector.v1_12_2.bridge.CoremodSites1122.worldAnswer(
-                org.kylebeep.legacyconnector.v1_12_2.bridge.CoremodSites1122.SNOW_AT, this, pos, acc().getBiome(p).value().shouldSnow(acc(), p));
+                org.kylebeep.legacyconnector.v1_12_2.bridge.CoremodSites1122.SNOW_AT, this, pos,
+                checkLight ? acc().getBiome(p).value().shouldSnow(acc(), p) : acc().getBiome(p).value().coldEnoughToSnow(p)); // without the light: the cold alone
     }
 
     public void updateWeatherBody() {
@@ -3058,9 +3200,11 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
     }
 
     public int getHeight() {
-        // the shifted pass sees the column moved down by its shift (legacy y 0 = modern -64): its top is the modern top minus the shift
+        // While the world generates it is 1.12.2's 256: generators draw heights with nextInt(world.getHeight()), and every pass of one has to draw the same.
+        // A generator that is not spread sees the column moved down by its shift (legacy y 0 = modern -64): its top is the modern top minus the shift
         // (384, not 320: veins stopped at modern 256, CustomOreGen #295)
-        return acc() == null ? 256 : acc().getMaxBuildHeight() - SHIFT.get()[0];
+        if (shifted() && !org.kylebeep.legacyconnector.core.worldgen.OreSpread.enabled()) return acc() == null ? 256 : acc().getMaxBuildHeight() - SHIFT.get()[0];
+        return acc() instanceof Level && !shifted() ? acc().getMaxBuildHeight() : 256;
     }
 
     /** Whether this thread runs a shifted pass (the provider reports the shifted height only then). */
@@ -3068,8 +3212,15 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
         return shifted();
     }
 
+    /**
+     * What the provider says, as in 1.12.2 (256, 128 in the Nether), while the world generates: a mod scales the heights of
+     * its ores by it (Forestry), and with another answer in every pass of the deep layer the passes made different veins. The limit of the column that
+     * is generated is {@link #getHeight()}. Where players act, the modern top.
+     */
     public int getActualHeight() {
-        return mcc$get$provider(this).isNether() ? 128 : getHeight();
+        int provided = mcc$get$provider(this).getActualHeight();
+        if (shifted() || !(acc() instanceof Level)) return provided;
+        return provided >= 256 ? getHeight() : provided;
     }
 
     private boolean mcc$askingSpawn;
@@ -3197,8 +3348,9 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
         return org.kylebeep.legacyconnector.v1_12_2.bridge.Structures1122.nearest(this, structureName, position, findUnexplored);
     }
 
-    private volatile java.util.Map<legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation,
-            legacyconnector.v1_12_2.net.minecraftforge.common.capabilities.ICapabilityProvider> mcc$worldCaps;
+    private volatile legacyconnector.v1_12_2.net.minecraftforge.common.capabilities.CapabilityDispatcher mcc$worldCaps;
+    private volatile boolean mcc$worldCapsAsked;
+    private boolean mcc$worldCapsGathering;
 
     /** The view that owns the capabilities of this world: the level's own view (a generation region's view shares it). */
     private World mcc$capsOwner() {
@@ -3207,51 +3359,51 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
         return w == null ? this : w;
     }
 
-    /** Forge: AttachCapabilitiesEvent for the world (mods keep per-world data in capabilities, e.g. The Midnight's biome layers), posted on first use. */
-    private java.util.Map<legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation,
-            legacyconnector.v1_12_2.net.minecraftforge.common.capabilities.ICapabilityProvider> mcc$worldCaps() {
-        var caps = mcc$worldCaps;
-        if (caps != null) return caps;
+    /** The world's capabilities (mods keep per-world data in them, e.g. The Midnight's biome layers), or null when it has none. */
+    private legacyconnector.v1_12_2.net.minecraftforge.common.capabilities.CapabilityDispatcher mcc$worldCaps() {
+        if (mcc$worldCapsAsked) return mcc$worldCaps;
+        if (Thread.holdsLock(this) && mcc$worldCapsGathering) return mcc$worldCaps; // a handler that asks its own world finds none yet, as in Forge
+        // Another thread that asks meanwhile waits for them. So a handler must not wait for a chunk whose generator asks the same world for a capability
+        // on a worker thread: both would wait for ever. The layer asks before the level's first terrain, when no such thread has the world yet.
         synchronized (this) {
-            caps = mcc$worldCaps;
-            if (caps != null) return caps;
-            caps = new java.util.LinkedHashMap<>();
-            mcc$worldCaps = caps; // set first: a handler asking for a capability of its own world must not recurse
-            var bus = legacyconnector.v1_12_2.net.minecraftforge.common.MinecraftForge.EVENT_BUS;
-            if (!bus.mcc$hasListeners(legacyconnector.v1_12_2.net.minecraftforge.event.AttachCapabilitiesEvent.World.class)) return caps;
+            if (mcc$worldCapsAsked) return mcc$worldCaps;
+            mcc$worldCapsGathering = true;
             try {
-                var event = new legacyconnector.v1_12_2.net.minecraftforge.event.AttachCapabilitiesEvent.World(this);
-                bus.post(event);
-                caps.putAll(event.getCapabilities());
-            } catch (RuntimeException | LinkageError e) {
-                org.slf4j.LoggerFactory.getLogger("LegacyConnector/Worlds1122").warn("Attaching capabilities to the world failed: {}", e.toString());
+                var storage = org.kylebeep.legacyconnector.v1_12_2.bridge.WorldCapabilities1122.storage(level);
+                var caps = org.kylebeep.legacyconnector.v1_12_2.bridge.WorldCapabilities1122.live(storage);
+                if (caps != null) return mcc$worldCaps = caps;
+                caps = org.kylebeep.legacyconnector.v1_12_2.bridge.WorldCapabilities1122.gather(this);
+                mcc$worldCaps = caps; // before the saved data is read, as in Forge
+                org.kylebeep.legacyconnector.v1_12_2.bridge.WorldCapabilities1122.restore(storage, caps);
+                return caps;
+            } finally {
+                mcc$worldCapsGathering = false;
+                mcc$worldCapsAsked = true;
             }
-            return caps;
         }
     }
 
-    /** Forge: gathers the world's capabilities now; without the call the first question for one does it. */
+    /** Forge: gathers the world's capabilities. The layer calls it when a level loads, before {@code WorldEvent.Load}; a question asked earlier does it too. */
     protected void initCapabilities() {
         mcc$capsOwner().mcc$worldCaps();
+    }
+
+    public final void mcc$initCapabilities() {
+        initCapabilities();
     }
 
     public boolean hasCapability(legacyconnector.v1_12_2.net.minecraftforge.common.capabilities.Capability<?> capability, EnumFacing facing) {
         World owner = mcc$capsOwner();
         if (owner != this) return owner.hasCapability(capability, facing);
-        for (var p : mcc$worldCaps().values()) {
-            if (p.hasCapability(capability, facing)) return true;
-        }
-        return false;
+        var caps = mcc$worldCaps();
+        return caps != null && caps.hasCapability(capability, facing);
     }
 
     public <T> T getCapability(legacyconnector.v1_12_2.net.minecraftforge.common.capabilities.Capability<T> capability, EnumFacing facing) {
         World owner = mcc$capsOwner();
         if (owner != this) return owner.getCapability(capability, facing);
-        for (var p : mcc$worldCaps().values()) {
-            T t = p.getCapability(capability, facing);
-            if (t != null) return t;
-        }
-        return null;
+        var caps = mcc$worldCaps();
+        return caps == null ? null : caps.getCapability(capability, facing);
     }
 
     // ------------------------------------------------------------------ the server loop (run by the modern game)
@@ -3371,6 +3523,13 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
         }
     }
 
+    /** The world worked out the light of these blocks anew; the game redraws them itself. */
+    public void mcc$lightSet(Iterable<BlockPos> positions) {
+        mcc$dispatch(l -> {
+            for (BlockPos pos : positions) l.notifyLightSet(pos);
+        });
+    }
+
     /** Whether this thread is telling listeners of an event a world already plays (see {@link #mcc$dispatch}). */
     public static boolean mcc$dispatching() {
         return MCC_DISPATCH.get()[0] > 0;
@@ -3379,6 +3538,7 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
     public void addEventListener(IWorldEventListener listener) {
         if (listener == null) return;
         mcc$anyListener = true;
+        org.kylebeep.legacyconnector.v1_12_2.client.LightSets1122.listening = true;
         synchronized (eventListeners) {
             eventListeners.add(listener);
         }
@@ -3514,8 +3674,29 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
 
     /** The world's villages (the modern villages found through their meeting points). */
     public legacyconnector.v1_12_2.net.minecraft.village.VillageCollection getVillageCollection() {
-        if (mcc$villages == null) mcc$villages = new legacyconnector.v1_12_2.net.minecraft.village.VillageCollection(this);
+        if (mcc$villages == null) mcc$villages = mcc$loadVillages();
         return mcc$villages;
+    }
+
+    /** The world's villages as saved with it, or new ones that will be; clients and generation views keep theirs in memory. */
+    private legacyconnector.v1_12_2.net.minecraft.village.VillageCollection mcc$loadVillages() {
+        if (level instanceof ServerLevel s && s.getServer().isSameThread()) {
+            var storage = getPerWorldStorage();
+            String name = legacyconnector.v1_12_2.net.minecraft.village.VillageCollection.fileNameForProvider(mcc$get$provider(this));
+            if (storage.getOrLoadData(legacyconnector.v1_12_2.net.minecraft.village.VillageCollection.class, name) instanceof legacyconnector.v1_12_2.net.minecraft.village.VillageCollection saved) {
+                saved.setWorldsForAll(this);
+                return saved;
+            }
+            var villages = new legacyconnector.v1_12_2.net.minecraft.village.VillageCollection(this);
+            storage.setData(name, villages);
+            return villages;
+        }
+        return new legacyconnector.v1_12_2.net.minecraft.village.VillageCollection(this);
+    }
+
+    /** One tick of the world's villages, once something asked for them. */
+    public void mcc$tickVillages() {
+        if (mcc$villages != null) mcc$villages.tick();
     }
 
     public static legacyconnector.v1_12_2.net.minecraft.village.VillageCollection mcc$get$villageCollection(World w) {

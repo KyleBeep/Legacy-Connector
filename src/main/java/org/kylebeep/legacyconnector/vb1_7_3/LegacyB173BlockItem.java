@@ -46,6 +46,16 @@ public class LegacyB173BlockItem extends BlockItem {
     }
 
     @Override
+    public boolean hasCraftingRemainingItem(ItemStack stack) {
+        return callbacks != null && !callbacks.remainder().isEmpty();
+    }
+
+    @Override
+    public ItemStack getCraftingRemainingItem(ItemStack stack) {
+        return callbacks == null ? ItemStack.EMPTY : callbacks.remainder();
+    }
+
+    @Override
     public net.minecraft.world.InteractionResult onItemUseFirst(ItemStack stack, net.minecraft.world.item.context.UseOnContext context) {
         return callbacks == null ? net.minecraft.world.InteractionResult.PASS : callbacks.useFirst(context);
     }
@@ -104,6 +114,7 @@ public class LegacyB173BlockItem extends BlockItem {
 
     @Override
     public String getDescriptionId(ItemStack stack) {
+        if (callbacks != null && damage(stack) > 15) return callbacks.getDescriptionId(stack, getDescriptionId());
         String[] n = names;
         if (n != null) {
             String key = n[meta(stack) & 15];

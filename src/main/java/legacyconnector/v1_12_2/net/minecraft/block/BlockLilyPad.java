@@ -1,5 +1,7 @@
 package legacyconnector.v1_12_2.net.minecraft.block;
 
+import legacyconnector.v1_12_2.net.minecraft.entity.item.EntityBoat;
+import legacyconnector.v1_12_2.net.minecraft.entity.Entity;
 import legacyconnector.v1_12_2.net.minecraft.block.material.Material;
 import legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState;
 import legacyconnector.v1_12_2.net.minecraft.creativetab.CreativeTabs;
@@ -43,5 +45,31 @@ public class BlockLilyPad extends BlockBush {
     @Override
     public int getBlockColor() {
         return 7455580;
+    }
+
+    /** A boat is not held up by it... */
+    @Override
+    public void addCollisionBoxToList(IBlockState state, World worldIn, BlockPos pos, AxisAlignedBB entityBox, java.util.List<AxisAlignedBB> collidingBoxes,
+            Entity entityIn, boolean isActualState) {
+        if (!(entityIn instanceof EntityBoat)) addCollisionBoxToList(pos, entityBox, collidingBoxes, LILY_PAD_AABB);
+    }
+
+    /** ... and breaks it. */
+    @Override
+    public void onEntityCollision(World worldIn, BlockPos pos, IBlockState state, Entity entityIn) {
+        super.onEntityCollision(worldIn, pos, state, entityIn);
+        if (entityIn instanceof EntityBoat) worldIn.destroyBlock(new BlockPos(pos), true);
+    }
+
+    // 1.8, client only: the class tinted itself, so a mod's subclass needs no colour of its own (from 1.9 on only the game's own blocks had a handler)
+
+    @Override
+    public int getRenderColor(legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState state) {
+        return 7455580;
+    }
+
+    @Override
+    public int colorMultiplier(legacyconnector.v1_12_2.net.minecraft.world.IBlockAccess world, legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos pos, int renderPass) {
+        return 2129968;
     }
 }

@@ -83,8 +83,26 @@ public class LegacyChunkGenerator1122 extends ChunkGenerator implements org.kyle
         }
     }
 
+    /** The generators that belong to a level: registries that outlive a stopped server hold them, and they must not hold its levels. */
+    private static final java.util.Set<LegacyChunkGenerator1122> ATTACHED =
+            java.util.Collections.newSetFromMap(new com.google.common.collect.MapMaker().weakKeys().makeMap());
+
+    static {
+        org.kylebeep.legacyconnector.core.LevelReleases.onServerStopped(server -> {
+            for (LegacyChunkGenerator1122 g : ATTACHED) {
+                var level = g.attached != null ? g.attached : g.legacyLevel;
+                if (level != null && level.getServer() != server) continue;
+                g.attached = null;
+                g.legacyLevel = null;
+                g.laneCheck = null;
+                ATTACHED.remove(g);
+            }
+        });
+    }
+
     void attachTo(net.minecraft.server.level.ServerLevel level) {
         attached = level;
+        ATTACHED.add(this);
         legacy();
     }
 
@@ -98,6 +116,7 @@ public class LegacyChunkGenerator1122 extends ChunkGenerator implements org.kyle
     synchronized void bind(net.minecraft.server.level.ServerLevel level) {
         if (attached != null) return;
         attached = level;
+        ATTACHED.add(this);
         if (legacy != null && legacyLevel != level) {
             LOG.info("1.12.2 dimension {}: its generator is made again over its own level {} (it was made over {})", dimension,
                     level.dimension().location(), legacyLevel == null ? "another level" : legacyLevel.dimension().location());
@@ -441,6 +460,7 @@ public class LegacyChunkGenerator1122 extends ChunkGenerator implements org.kyle
                     World world = WorldBridge1122.wrap(level);
                     legacy = World.mcc$get$provider(world).createChunkGenerator();
                     legacyLevel = level;
+                    ATTACHED.add(this);
                     if (legacy == null) {
                         LOG.warn("The world provider of 1.12.2 dimension {} has no chunk generator", dimension);
                         failed = true;
@@ -617,7 +637,8 @@ public class LegacyChunkGenerator1122 extends ChunkGenerator implements org.kyle
     private void auditPopulate(int cx, int cz) {
         int n = POPULATE_AUDIT.merge(((long) cx << 32) ^ (cz & 0xFFFFFFFFL), 1, Integer::sum);
         int calls = POPULATE_CALLS.incrementAndGet();
-        LOG.info("populate order: dimension {} number {} chunk {},{}", dimension, calls, cx, cz);
+        LOG.info("populate order: dimension {} number {} chunk {},{} (ahead {}, passed over {})", dimension, calls, cx, cz,
+                org.kylebeep.legacyconnector.core.worldgen.PopulationOrder.AHEAD_COUNT, org.kylebeep.legacyconnector.core.worldgen.PopulationOrder.PASSED_OVER);
         if (n > 1) LOG.info("populate audit: dimension {} chunk {},{} populated {} times", dimension, cx, cz, n);
         if (calls % 250 == 0) {
             int minX = Integer.MAX_VALUE, maxX = Integer.MIN_VALUE, minZ = Integer.MAX_VALUE, maxZ = Integer.MIN_VALUE;
@@ -648,6 +669,27 @@ public class LegacyChunkGenerator1122 extends ChunkGenerator implements org.kyle
 
     @Override
     public void applyBiomeDecoration(WorldGenLevel level, ChunkAccess chunk, StructureManager structures) {
+        if (!org.kylebeep.legacyconnector.core.worldgen.RegionChunks.inPreview() && org.kylebeep.legacyconnector.core.worldgen.RegionChunks.preview(level)) {
+            org.kylebeep.legacyconnector.core.worldgen.RegionChunks.previewing(level, () -> applyBiomeDecoration(level, chunk, structures));
+            return;
+        }
+        // a preview has no neighbours of the level to be populated with
+        if (!(level instanceof WorldGenRegion region) || org.kylebeep.legacyconnector.core.worldgen.RegionChunks.inPreview()) {
+            decorate(level, chunk);
+        } else if (!org.kylebeep.legacyconnector.core.worldgen.PopulationOrder.populate(this,
+                org.kylebeep.legacyconnector.core.worldgen.PopulationOrder.Game.V1_12_2, region, chunk, this::decorate)) {
+            // populated with a neighbour already; what other chunks have put into it since goes in now
+            WorldGenLevel previous = World.mcc$enterRegion(level);
+            try {
+                org.kylebeep.legacyconnector.v1_7_10.bridge.DeferredGenWrites.applyDuringGeneration(level, chunk.getPos().x, chunk.getPos().z);
+            } finally {
+                World.mcc$leaveRegion(previous);
+            }
+        }
+    }
+
+    /** What 1.12 did with one new chunk: its load events, the generator's {@code populate}, the mods' world generators. */
+    private void decorate(WorldGenLevel level, ChunkAccess chunk) {
         IChunkGenerator generator = legacy();
         int cx = chunk.getPos().x, cz = chunk.getPos().z;
         WorldGenLevel previous = World.mcc$enterRegion(level);

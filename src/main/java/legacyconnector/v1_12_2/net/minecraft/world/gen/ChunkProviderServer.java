@@ -91,7 +91,10 @@ public class ChunkProviderServer implements IChunkProvider {
     public Chunk getLoadedChunk(int x, int z) {
         // while a mod's own chunk provider populates, a chunk 1.12 would have made later is not loaded yet
         if (access() instanceof net.minecraft.server.level.WorldGenRegion region
-                && !org.kylebeep.legacyconnector.core.worldgen.RegionChunks.generatedBefore(region, x, z)) return null;
+                && !org.kylebeep.legacyconnector.core.worldgen.RegionChunks.generatedBefore(region, x, z)) {
+            org.kylebeep.legacyconnector.v1_12_2.bridge.WorldEvents1122.refused(region.getLevel(), x, z);
+            return null;
+        }
         return mcc$chunkInView(x, z);
     }
 
@@ -275,14 +278,6 @@ public class ChunkProviderServer implements IChunkProvider {
     @Override
     public boolean isChunkGeneratedAt(int x, int z) {
         if (chunkExists(x, z)) return true;
-        if (access() instanceof net.minecraft.server.level.ServerLevel sl) {
-            try {
-                var tag = sl.getChunkSource().chunkMap.read(new net.minecraft.world.level.ChunkPos(x, z)).getNow(java.util.Optional.empty());
-                return tag.isPresent();
-            } catch (RuntimeException e) {
-                return false;
-            }
-        }
-        return false;
+        return access() instanceof net.minecraft.server.level.ServerLevel sl && org.kylebeep.legacyconnector.core.SavedChunks.has(sl, x, z);
     }
 }

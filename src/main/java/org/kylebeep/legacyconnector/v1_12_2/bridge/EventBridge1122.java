@@ -82,8 +82,13 @@ public final class EventBridge1122 {
         bus.addListener((net.neoforged.neoforge.event.tick.PlayerTickEvent.Post e) -> {
             // EntityPlayerMP.onUpdate told the open container's listeners about changed slots (mods keep client-side counters from it)
             if (e.getEntity() instanceof net.minecraft.server.level.ServerPlayer sp)
-                org.kylebeep.legacyconnector.v1_12_2.gui.ModernContainer1122.mcc$tickListeners(sp.containerMenu);
+                org.kylebeep.legacyconnector.v1_12_2.gui.ModernContainer1122.mcc$tickListeners(sp);
             playerTick(e.getEntity(), TickEvent.Phase.END);
+        });
+
+        bus.addListener(net.neoforged.bus.api.EventPriority.HIGHEST, (net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent e) -> {
+            int strays = org.kylebeep.legacyconnector.v1_12_2.entity.AttributeView1122.removeStrayCopies(e.getEntity());
+            if (strays > 0) LOG.info("Took {} leftover weapon modifier(s) off a player, saved by an older version", strays);
         });
 
         // and before both the channels of the other end, from its handshake
@@ -125,7 +130,8 @@ public final class EventBridge1122 {
         });
         bus.addListener((net.neoforged.neoforge.event.entity.player.PlayerEvent.ItemCraftedEvent e) -> {
             if (wants(PlayerEvent.ItemCraftedEvent.class) && player(e.getEntity()) != null) {
-                post(new PlayerEvent.ItemCraftedEvent(player(e.getEntity()), Stacks1122.fromModern(e.getCrafting()), null));
+                post(new PlayerEvent.ItemCraftedEvent(player(e.getEntity()), Stacks1122.fromModern(e.getCrafting()),
+                        org.kylebeep.legacyconnector.v1_12_2.gui.CraftedGrid1122.of(e.getEntity().containerMenu, e.getInventory())));
             }
         });
         bus.addListener((net.neoforged.neoforge.event.entity.player.PlayerEvent.ItemSmeltedEvent e) -> {
@@ -156,6 +162,13 @@ public final class EventBridge1122 {
                     org.kylebeep.legacyconnector.v1_12_2.dimension.LegacyChunkGenerator1122.attach(sl);
                 } catch (RuntimeException | LinkageError ex) {
                     org.slf4j.LoggerFactory.getLogger("LegacyConnector/WorldTypes").error("The generator of the world type could not be created", ex);
+                }
+            }
+            if (e.getLevel() instanceof net.minecraft.world.level.Level level) {
+                try {
+                    WorldBridge1122.wrap(level).mcc$initCapabilities();
+                } catch (RuntimeException | LinkageError ex) {
+                    org.slf4j.LoggerFactory.getLogger("LegacyConnector/WorldCapabilities").error("The capabilities of {} could not be made", level.dimension().location(), ex);
                 }
             }
             if (e.getLevel() instanceof net.minecraft.world.level.Level level && wants(legacyconnector.v1_12_2.net.minecraftforge.event.world.WorldEvent.Load.class)) {

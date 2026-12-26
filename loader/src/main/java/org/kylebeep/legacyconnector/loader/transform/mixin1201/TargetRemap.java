@@ -573,27 +573,47 @@ public final class TargetRemap {
         int width = args[p].getSize();
         int used = isStatic ? 0 : 1;
         for (Type a : args) used += a.getSize();
-        for (org.objectweb.asm.tree.AbstractInsnNode in = handler.instructions.getFirst(); in != null; in = in.getNext()) {
-            if (in instanceof VarInsnNode v) used = Math.max(used, v.var + (v.getOpcode() == Opcodes.LLOAD || v.getOpcode() == Opcodes.DLOAD
-                    || v.getOpcode() == Opcodes.LSTORE || v.getOpcode() == Opcodes.DSTORE ? 2 : 1));
-            else if (in instanceof org.objectweb.asm.tree.IincInsnNode i) used = Math.max(used, i.var + 1);
-        }
-        // the parameter's slot, freed by the move, goes after the last variable: the body's variables end at max - width after it
-        int fresh = Math.max(handler.maxLocals, used) - width;
+        int dot = helper.lastIndexOf('.');
+        String cls = helper.substring(0, dot);
+        if (!cls.contains("/")) cls = HELPER_PACKAGE + cls;
+        MethodInsnNode call = new MethodInsnNode(Opcodes.INVOKESTATIC, cls, helper.substring(dot + 1), "()" + args[p].getDescriptor(), false);
+        int fresh = -1;
+        java.util.function.IntUnaryOperator move;
         final int s0 = slot;
-        java.util.function.IntUnaryOperator move = v -> v == s0 ? fresh : v > s0 ? v - width : v;
+        if (FrameLocals.hasFrames(handler)) {
+            // a variable set on entry would be missing from the body's frames: the helper is called where the parameter was read instead
+            for (org.objectweb.asm.tree.AbstractInsnNode in : handler.instructions) {
+                if (in instanceof VarInsnNode v && v.var == s0 && v.getOpcode() >= Opcodes.ISTORE
+                        || in instanceof org.objectweb.asm.tree.IincInsnNode i && i.var == s0) return false;
+            }
+            for (org.objectweb.asm.tree.AbstractInsnNode in : handler.instructions.toArray()) {
+                if (in instanceof VarInsnNode v && v.var == s0) handler.instructions.set(v, call.clone(null));
+            }
+            move = v -> v > s0 ? v - width : v;
+            FrameLocals.drop(handler, (isStatic ? 0 : 1) + p, 1);
+            if (handler.localVariables != null) handler.localVariables.removeIf(l -> l.index == s0);
+        } else {
+            for (org.objectweb.asm.tree.AbstractInsnNode in = handler.instructions.getFirst(); in != null; in = in.getNext()) {
+                if (in instanceof VarInsnNode v) used = Math.max(used, v.var + (v.getOpcode() == Opcodes.LLOAD || v.getOpcode() == Opcodes.DLOAD
+                        || v.getOpcode() == Opcodes.LSTORE || v.getOpcode() == Opcodes.DSTORE ? 2 : 1));
+                else if (in instanceof org.objectweb.asm.tree.IincInsnNode i) used = Math.max(used, i.var + 1);
+            }
+            // the parameter's slot, freed by the move, goes after the last variable: the body's variables end at max - width after it
+            fresh = Math.max(handler.maxLocals, used) - width;
+            final int to = fresh;
+            move = v -> v == s0 ? to : v > s0 ? v - width : v;
+        }
         for (org.objectweb.asm.tree.AbstractInsnNode in = handler.instructions.getFirst(); in != null; in = in.getNext()) {
             if (in instanceof VarInsnNode v) v.var = move.applyAsInt(v.var);
             else if (in instanceof org.objectweb.asm.tree.IincInsnNode i) i.var = move.applyAsInt(i.var);
         }
         if (handler.localVariables != null) for (org.objectweb.asm.tree.LocalVariableNode l : handler.localVariables) l.index = move.applyAsInt(l.index);
-        InsnList head = new InsnList();
-        int dot = helper.lastIndexOf('.');
-        String cls = helper.substring(0, dot);
-        if (!cls.contains("/")) cls = HELPER_PACKAGE + cls;
-        head.add(new MethodInsnNode(Opcodes.INVOKESTATIC, cls, helper.substring(dot + 1), "()" + args[p].getDescriptor(), false));
-        head.add(new VarInsnNode(args[p].getOpcode(Opcodes.ISTORE), fresh));
-        handler.instructions.insert(head);
+        if (fresh >= 0) {
+            InsnList head = new InsnList();
+            head.add(call);
+            head.add(new VarInsnNode(args[p].getOpcode(Opcodes.ISTORE), fresh));
+            handler.instructions.insert(head);
+        }
         List<Type> rest = new ArrayList<>(List.of(args));
         rest.remove(p);
         String fewer = Type.getMethodDescriptor(Type.getReturnType(handler.desc), rest.toArray(new Type[0]));
@@ -604,8 +624,12 @@ public final class TargetRemap {
         handler.visibleParameterAnnotations = without(handler.visibleParameterAnnotations, p, args.length);
         handler.invisibleAnnotableParameterCount = 0;
         handler.visibleAnnotableParameterCount = 0;
-        handler.maxStack = Math.max(handler.maxStack, width);
-        if (handler.maxLocals > 0) handler.maxLocals = Math.max(handler.maxLocals, fresh + width);
+        if (fresh >= 0) {
+            handler.maxStack = Math.max(handler.maxStack, width);
+            if (handler.maxLocals > 0) handler.maxLocals = Math.max(handler.maxLocals, fresh + width);
+        } else {
+            handler.maxStack += width; // the calls stand where one slot was loaded
+        }
         return true;
     }
 
@@ -884,8 +908,25 @@ public final class TargetRemap {
                     PINNED.put(f[1] + "." + f[2] + "|" + f[3].trim(), Integer.valueOf(f[4].trim()));
                     continue;
                 }
+                if (f[0].equals("slot") && f.length >= 6) {
+                    SLOTS.computeIfAbsent(f[1].trim() + "." + f[2].trim() + "|" + f[3].trim(), k -> new ArrayList<>())
+                            .add(new String[] {f[4].trim(), f[5].trim(), f.length > 6 ? f[6].trim() : null});
+                    continue;
+                }
+                if (f[0].equals("Q") && f.length >= 4) {
+                    CALLED_OTHERWISE.put(f[1] + "|" + f[2].trim(), f[3].trim());
+                    continue;
+                }
                 if (f[0].equals("P") && f.length >= 6) {
                     COUNTED.put(f[1] + "." + f[2] + "|" + f[3].trim(), new String[] {f[4].trim(), f[5].trim(), f.length > 6 ? f[6].trim() : null});
+                    continue;
+                }
+                if (f[0].equals("constant") && f.length >= 6) {
+                    CONSTANTS.put(f[1].trim() + "." + f[2].trim() + f[3].trim(), new String[] {f[4].trim(), f[5].trim()});
+                    continue;
+                }
+                if (f[0].equals("lambda") && f.length >= 6) {
+                    for (String v : f[5].split(",")) RENUMBERED.put(v.trim() + "|" + f[1].trim() + "." + f[2].trim() + f[3].trim(), f[4].trim());
                     continue;
                 }
                 if (f[0].equals("K") && f.length >= 5) {
@@ -984,14 +1025,21 @@ public final class TargetRemap {
                 // flag at=HEAD: the row is for injections at the head of the old method only (its body moved elsewhere than its other points)
                 if (f[0].equals("M") && f.length > 7 && List.of(f[7].trim().split(",")).contains("at=HEAD")) HEAD_ROWS.computeIfAbsent(f[1] + "." + f[2] + f[3], k -> new ArrayList<>()).add(new Entry(f[4], (f[5].isBlank() ? List.<String>of() : List.of(f[5].split(","))), f.length > 6 ? f[6].trim() : "",
                         List.of(f[7].trim().split(","))));
-                else if (f[0].equals("M")) METHODS.put(f[1] + "." + f[2] + f[3], new Entry(f[4], (f[5].isBlank() ? List.<String>of() : List.of(f[5].split(","))), f.length > 6 ? f[6].trim() : "",
-                        f.length > 7 && !f[7].isBlank() ? List.of(f[7].trim().split(",")) : List.of()));
+                else if (f[0].equals("M")) {
+                    Entry row = new Entry(f[4], (f[5].isBlank() ? List.<String>of() : List.of(f[5].split(","))), f.length > 6 ? f[6].trim() : "",
+                            f.length > 7 && !f[7].isBlank() ? List.of(f[7].trim().split(",")) : List.of());
+                    METHODS.put(f[1] + "." + f[2] + f[3], row);
+                    OLD_DESCS.put(row, f[3]);
+                }
                 else if (f[0].equals("A")) AT.put(f[1] + "." + f[2] + f[3], new String[] {f[4], f[5], f.length > 6 && !f[6].isEmpty() ? f[6] : f[1]});
             }
         } catch (IOException e) {
             throw new IllegalStateException(e);
         }
     }
+
+    /** The old descriptor of an {@code M} row's entry: what a handler that captures none of the old parameters can still read one of. */
+    private static final Map<Entry, String> OLD_DESCS = new java.util.IdentityHashMap<>();
 
     private static final Map<String, List<String[]>> MOVED = new HashMap<>();
     /** {@code H} rows: {the old method that tells the old class, the stand-in}. */
@@ -1005,7 +1053,23 @@ public final class TargetRemap {
         load();
         return WHOLE.get(owner);
     }
+    /** {@code slot} rows: owner, method and old slot to {the new slot, the variable's type, the {@code source=<version>} it holds for or null}. */
+    private static final Map<String, List<String[]>> SLOTS = new HashMap<>();
+
+    /**
+     * A {@code slot} row: where {@code owner.method} of 1.21.1 holds the variable of type {@code type} that a jar built for {@code source} names by the number
+     * {@code slot}; null when there is no row (the variable kept its slot, or nobody looked).
+     */
+    public static synchronized Integer movedSlot(String owner, String method, int slot, String type, String source) {
+        load();
+        for (String[] row : SLOTS.getOrDefault(owner + "." + method + "|" + slot, List.of())) {
+            if (row[1].equals(type) && holds(row[2], source, false)) return Integer.valueOf(row[0]);
+        }
+        return null;
+    }
     private static final Map<String, Integer> PINNED = new HashMap<>();
+    /** {@code Q} rows: {@code host class|@At target} to the {@code @At} target of the call that class makes instead. */
+    private static final Map<String, String> CALLED_OTHERWISE = new HashMap<>();
     /** {@code P} rows: {the call, its ordinal in 1.21.1, the {@code source=<version>} it holds for or null}. */
     private static final Map<String, String[]> COUNTED = new HashMap<>();
 
@@ -1025,11 +1089,41 @@ public final class TargetRemap {
      * of the same target to that method; null when there is no row. An injector without an ordinal matched only the 1.20.1 call; on 1.21.1 it
      * would match the added ones too.
      */
+    public static synchronized String calledOtherwise(String host, String atTarget) {
+        load();
+        return CALLED_OTHERWISE.get(host + "|" + atTarget);
+    }
+
     public static synchronized Integer pinnedOrdinal(String owner, String method, String atTarget) {
         load();
         return PINNED.isEmpty() ? null : PINNED.get(owner + "." + method + "|" + atTarget);
     }
     private static final Map<String, String> CONSTRUCTORS = new HashMap<>();
+    /** {@code constant} rows: owner, method and old descriptor to the layer's method and the constants it holds. */
+    private static final Map<String, String[]> CONSTANTS = new HashMap<>();
+
+    /**
+     * A {@code constant} row: where the constant {@code value} of the old {@code method} (descriptor included) stands now, a method the layer adds to the
+     * class; null when there is no row, or the row's method does not hold that constant.
+     */
+    static synchronized String constantAt(String owner, String method, Object value) {
+        load();
+        String[] row = CONSTANTS.get(owner + "." + method);
+        return row != null && List.of(row[1].split(",")).contains(value instanceof Float ? value + "F" : String.valueOf(value)) ? row[0] : null;
+    }
+
+    /** {@code lambda} rows: version, owner, lambda and descriptor to the lambda's name in 1.21.1. */
+    private static final Map<String, String> RENUMBERED = new HashMap<>();
+
+    /**
+     * A {@code lambda} row: the 1.21.1 name of a lambda of the game that a jar built for {@code source} knows by another number (javac counts the lambdas of a class). It
+     * holds even where 1.21.1 has the old name: that is another lambda then. Null when there is no row.
+     */
+    public static synchronized String renumberedLambda(String owner, String lambda, String desc, String source) {
+        load();
+        if (source != null && source.startsWith("fabric-")) source = source.substring("fabric-".length());
+        return RENUMBERED.get(source + "|" + owner + "." + lambda + desc);
+    }
 
     /** {@code I} rows: a layer stand-in interface to the 1.21.1 class the layer's mixin makes implement it. */
     private static final Map<String, String> IMPLEMENTED = new HashMap<>();
@@ -1062,11 +1156,19 @@ public final class TargetRemap {
     /**
      * Every C row of a mixin target class (one per moved method; a class may have several), or null: {method, new owner, local type, new name, flags}.
      * Flag {@code this=Class.method}: a static {@code (Object) -> old owner} helper of the layer's migrate package that gives the object the handlers
-     * took the mixin for ({@code (OldOwner) this}) from the new target instance ({@link #receiverHelper}).
+     * took the mixin for ({@code (OldOwner) this}) from the new target instance ({@link #receiverHelper}). Flag {@code overwrite}: the new owner's method is the old
+     * one unchanged, so a mixin that overwrites it moves too.
      */
     public static synchronized List<String[]> movedMethods(String owner) {
         load();
         return MOVED.get(owner);
+    }
+
+    /** Whether a C or H row moves mixins into this class: one of the layer's then has what they reach, although 1.21.1 has no such class. */
+    public static synchronized boolean movesInto(String owner) {
+        load();
+        return MOVED.values().stream().flatMap(List::stream).anyMatch(row -> row[1].equals(owner))
+                || WHOLE.values().stream().flatMap(List::stream).anyMatch(row -> row[1].equals(owner));
     }
 
     /** The {@code this=} helper of a C row as {owner, name} (owner an internal name of the layer's migrate package), or null. */
@@ -1440,7 +1542,7 @@ public final class TargetRemap {
     }
 
     /** Whether the method loads, stores into or increments local {@code slot}. */
-    private static boolean readsSlot(MethodNode m, int slot) {
+    static boolean readsSlot(MethodNode m, int slot) {
         for (org.objectweb.asm.tree.AbstractInsnNode insn : m.instructions) {
             if (insn instanceof VarInsnNode v && v.var == slot) return true;
             if (insn instanceof org.objectweb.asm.tree.IincInsnNode i && i.var == slot) return true;
@@ -1703,12 +1805,27 @@ public final class TargetRemap {
 
     private static final String SUGAR = "Lcom/llamalad7/mixinextras/sugar/";
 
+    /** The sugar annotation's simple descriptor ({@code Local;}, {@code Share;}), also of a MixinExtras a mod carries under a package of its own; else null. */
+    static String sugarName(String desc) {
+        if (desc.startsWith(SUGAR)) return desc.substring(SUGAR.length());
+        int at = desc.indexOf("/llamalad7/mixinextras/sugar/");
+        return at < 0 ? null : desc.substring(at + "/llamalad7/mixinextras/sugar/".length());
+    }
+
     /**
      * Per handler parameter after the callback, the old parameter a {@code @Local(argsOnly = true)} there reads (the one old parameter of its type; no
-     * index, ordinal or name), else -1; null when there is none or the handler does not capture every old parameter (the row's argmap covers them all).
+     * index, ordinal or name), else -1; null when there is none or the old parameters are not known (a handler that captures all of them shows them,
+     * else the row's old descriptor).
      */
     static int[] argsOnlyFromOld(MethodNode handler, int cb, Type[] ha, Entry e) {
-        if (cb != e.argMap().size()) return null;
+        Type[] old;
+        if (cb == e.argMap().size()) old = java.util.Arrays.copyOf(ha, cb);
+        else {
+            String desc = OLD_DESCS.get(e);
+            if (desc == null) return null;
+            old = Type.getArgumentTypes(desc);
+            if (old.length != e.argMap().size()) return null;
+        }
         int[] out = new int[ha.length - cb - 1];
         boolean any = false;
         for (int p = cb + 1; p < ha.length; p++) {
@@ -1716,7 +1833,7 @@ public final class TargetRemap {
             for (List<AnnotationNode>[] all : java.util.Arrays.asList(handler.invisibleParameterAnnotations, handler.visibleParameterAnnotations)) {
                 if (all == null || p >= all.length || all[p] == null) continue;
                 for (AnnotationNode a : all[p]) {
-                    if (!a.desc.equals(SUGAR + "Local;") || a.values == null) continue;
+                    if (!"Local;".equals(sugarName(a.desc)) || a.values == null) continue;
                     boolean argsOnly = false, chosen = false;
                     for (int i = 0; i + 1 < a.values.size(); i += 2) {
                         Object key = a.values.get(i);
@@ -1725,8 +1842,8 @@ public final class TargetRemap {
                     }
                     if (!argsOnly || chosen) continue;
                     int found = -1;
-                    for (int j = 0; j < cb; j++) {
-                        if (!ha[j].equals(ha[p])) continue;
+                    for (int j = 0; j < old.length; j++) {
+                        if (!old[j].equals(ha[p])) continue;
                         if (found >= 0) return null;
                         found = j;
                     }
@@ -1756,8 +1873,9 @@ public final class TargetRemap {
             for (List<AnnotationNode>[] all : java.util.Arrays.asList(handler.invisibleParameterAnnotations, handler.visibleParameterAnnotations)) {
                 if (all == null || p >= all.length || all[p] == null) continue;
                 for (AnnotationNode a : all[p]) {
-                    if (!a.desc.startsWith(SUGAR)) continue;
-                    if (a.desc.equals(SUGAR + "Local;") && a.values != null) {
+                    String sugar = sugarName(a.desc);
+                    if (sugar == null) continue;
+                    if (sugar.equals("Local;") && a.values != null) {
                         for (int i = 0; i + 1 < a.values.size(); i += 2) {
                             if ("index".equals(a.values.get(i)) || "argsOnly".equals(a.values.get(i)) && Boolean.TRUE.equals(a.values.get(i + 1))) return false;
                         }

@@ -277,7 +277,7 @@ public class LegacyChunkGenerator extends ChunkGenerator {
                     Block block = blocks[column | y];
                     if (block == null) continue;
                     BlockState state = BlockBridge.toModern(block, meta[column | y] & 15);
-                    if (state.isAir()) continue;
+                    if (state.isAir() && org.kylebeep.legacyconnector.v1_7_10.adapter.AirWithMetadata.metadata(state) == 0) continue;
                     pos.set((cx << 4) + x, y, (cz << 4) + z);
                     if (additive && !chunk.getBlockState(pos).isAir()) continue;
                     chunk.setBlockState(pos, state, false);
@@ -348,7 +348,23 @@ public class LegacyChunkGenerator extends ChunkGenerator {
 
     @Override
     public void applyBiomeDecoration(WorldGenLevel level, ChunkAccess chunk, StructureManager structures) {
-        populate(level, chunk, true);
+        if (!org.kylebeep.legacyconnector.core.worldgen.RegionChunks.inPreview() && org.kylebeep.legacyconnector.core.worldgen.RegionChunks.preview(level)) {
+            org.kylebeep.legacyconnector.core.worldgen.RegionChunks.previewing(level, () -> applyBiomeDecoration(level, chunk, structures));
+            return;
+        }
+        // a preview has no neighbours of the level to be populated with
+        if (!(level instanceof net.minecraft.server.level.WorldGenRegion region) || org.kylebeep.legacyconnector.core.worldgen.RegionChunks.inPreview()) {
+            populate(level, chunk, true);
+        } else if (!org.kylebeep.legacyconnector.core.worldgen.PopulationOrder.populate(this,
+                org.kylebeep.legacyconnector.core.worldgen.PopulationOrder.Game.V1_7_10, region, chunk, (own, c) -> populate(own, c, true))) {
+            // populated with a neighbour already; what other chunks have put into it since goes in now
+            LevelAccessor previous = World.mcc$enterRegion(level);
+            try {
+                org.kylebeep.legacyconnector.v1_7_10.bridge.DeferredGenWrites.applyDuringGeneration(level, chunk.getPos().x, chunk.getPos().z);
+            } finally {
+                World.mcc$leaveRegion(previous);
+            }
+        }
     }
 
     private static final ThreadLocal<Boolean> LOCATING = ThreadLocal.withInitial(() -> Boolean.FALSE);

@@ -4,6 +4,18 @@ package legacyconnector.v1_6_4.facade.net.minecraft.client.renderer;
 public final class RenderGlobal {
     private RenderGlobal() {}
 
+    // the same methods as in 1.7.10, but a particle's name holds this version's numbers
+
+    public static legacyconnector.v1_7_10.net.minecraft.client.particle.EntityFX mcc$legacy$doSpawnParticle(legacyconnector.v1_7_10.net.minecraft.client.renderer.RenderGlobal self,
+            String name, double x, double y, double z, double vx, double vy, double vz) {
+        return self.doSpawnParticle(org.kylebeep.legacyconnector.v1_6_4.bridge.EffectNumbers164.particle(name), x, y, z, vx, vy, vz);
+    }
+
+    public static void mcc$legacy$spawnParticle(legacyconnector.v1_7_10.net.minecraft.client.renderer.RenderGlobal self, String name,
+            double x, double y, double z, double vx, double vy, double vz) {
+        self.spawnParticle(org.kylebeep.legacyconnector.v1_6_4.bridge.EffectNumbers164.particle(name), x, y, z, vx, vy, vz);
+    }
+
     /** {@code drawOutlinedBoundingBox(box)} (static): the 12 edges of the box in the current colour (1.7.10 takes the colour as an argument). */
     public static void drawOutlinedBoundingBox(legacyconnector.v1_7_10.net.minecraft.util.AxisAlignedBB box) {
         legacyconnector.v1_7_10.net.minecraft.client.renderer.RenderGlobal.drawOutlinedBoundingBox(box, -1);
@@ -42,8 +54,7 @@ public final class RenderGlobal {
 
     /** 1.6.4 {@code RenderGlobal.setWorldAndLoadRenderers(world)}: the client world changed, so every chunk renderer is rebuilt. */
     public static void setWorldAndLoadRenderers(legacyconnector.v1_7_10.net.minecraft.client.renderer.RenderGlobal self, legacyconnector.v1_7_10.net.minecraft.client.multiplayer.WorldClient world) {
-        net.minecraft.client.renderer.LevelRenderer renderer = net.minecraft.client.Minecraft.getInstance().levelRenderer;
-        if (renderer != null) renderer.allChanged();
+        org.kylebeep.legacyconnector.client.RendererReload.request();
     }
 
     /** 1.6.4 {@code RenderGlobal.updateClouds()}: the modern cloud layer scrolls on its own, so there is nothing to tick. */

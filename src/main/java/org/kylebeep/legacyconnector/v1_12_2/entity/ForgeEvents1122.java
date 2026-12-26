@@ -64,6 +64,7 @@ public final class ForgeEvents1122 {
 
     public static void register(net.neoforged.bus.api.IEventBus game) {
         org.kylebeep.legacyconnector.core.HostedBeds.install(game);
+        org.kylebeep.legacyconnector.core.HostedBeds.askMobs((mob, sleeper) -> mob instanceof Host1122 host && HostForwards1122.keepsAwake(host.mcc$legacy(), player(sleeper)));
         org.kylebeep.legacyconnector.core.HostedBeds.askTime((player, pos, bed) -> {
             boolean otherVersions = bed.getBlock() instanceof org.kylebeep.legacyconnector.core.HostedBeds.Host
                     && !(bed.getBlock() instanceof org.kylebeep.legacyconnector.v1_12_2.adapter.Legacy1122Block);
@@ -71,6 +72,7 @@ public final class ForgeEvents1122 {
                     ? null : sleepingTime(player(player), BlockPos.mcc$of(pos));
         });
         PotionEvents1122.register(game);
+        org.kylebeep.legacyconnector.v1_12_2.dimension.DimensionBeds1122.register(game);
         EnteringChunk1122.register(game);
         org.kylebeep.legacyconnector.v1_11_2.bridge.Achievements1112.register(game);
         org.kylebeep.legacyconnector.core.GameRuleChanges.add((server, rule) -> legacyconnector.v1_12_2.net.minecraft.command.CommandGameRule.mcc$changed(
@@ -128,6 +130,7 @@ public final class ForgeEvents1122 {
                         net.minecraft.world.entity.LivingEntity.getSlotForHand(context.getHand()));
             }
         });
+        game.addListener(net.neoforged.bus.api.EventPriority.LOWEST, AnimalItems1122::rightClick);
         game.addListener((net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickItem e) -> {
             if (!(e.getItemStack().getItem() instanceof net.minecraft.world.item.BucketItem)) return;
             EntityPlayer p = player(e.getEntity());
@@ -335,7 +338,7 @@ public final class ForgeEvents1122 {
             if (post(event)) e.setCanceled(true);
         });
         game.addListener((net.neoforged.neoforge.event.entity.living.MobDespawnEvent e) -> {
-            if (!wants(legacyconnector.v1_12_2.net.minecraftforge.event.entity.living.LivingSpawnEvent.AllowDespawn.class)) return;
+            if (!org.kylebeep.legacyconnector.core.DespawnAsk.due(e.getEntity()) || !wants(legacyconnector.v1_12_2.net.minecraftforge.event.entity.living.LivingSpawnEvent.AllowDespawn.class)) return;
             if (!(entity(e.getEntity()) instanceof legacyconnector.v1_12_2.net.minecraft.entity.EntityLiving mob)) return;
             var event = new legacyconnector.v1_12_2.net.minecraftforge.event.entity.living.LivingSpawnEvent.AllowDespawn(mob);
             post(event);

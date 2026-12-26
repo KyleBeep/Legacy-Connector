@@ -21,17 +21,51 @@ import org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyItemHolder;
  * Forge 1.7.10's {@code ItemShears.onBlockStartBreak}: a block that is {@link IShearable} gives what it says when shears break it. The block was asked
  * while it still stood (leaves and grass read their kind from the world, which is air once the drops are made), and its ordinary drops came as well.
  */
-final class Shears1710 {
+public final class Shears1710 {
     private record Sheared(Level level, BlockPos pos, BlockState state, List<net.minecraft.world.item.ItemStack> drops) {}
 
     /** What the block being broken on this thread gives; the game makes its drops within the same break. */
     private static final ThreadLocal<Sheared> PENDING = new ThreadLocal<>();
 
+    /** The block a player's break is asking the held item about; {@link #beforeBreak} shears that one. */
+    private static final ThreadLocal<Broken> BREAKING = new ThreadLocal<>();
+
+    private record Broken(Level level, BlockPos pos) {}
+
     private Shears1710() {}
 
+    /** Runs the held item's {@code onBlockStartBreak} for a block a player breaks. */
+    static boolean asking(net.minecraft.world.level.LevelAccessor level, BlockPos pos, java.util.function.BooleanSupplier item) {
+        Broken outer = BREAKING.get();
+        BREAKING.set(level instanceof Level l ? new Broken(l, pos.immutable()) : null);
+        try {
+            return item.getAsBoolean();
+        } finally {
+            if (outer == null) BREAKING.remove();
+            else BREAKING.set(outer);
+        }
+    }
+
+    /** Whether the block is the one a player is breaking, which the layer shears itself. */
+    public static boolean breaking(World world, int x, int y, int z) {
+        Broken b = BREAKING.get();
+        return b != null && b.level == world.mcc$fullLevel() && b.pos.equals(new BlockPos(x, y, z));
+    }
+
+    /** Drops what a block gave to shears where it stands. */
+    public static void drop(World world, int x, int y, int z, List<ItemStack> sheared) {
+        if (sheared == null || !(world.mcc$fullLevel() instanceof Level level)) return;
+        for (ItemStack s : sheared) {
+            var modern = s == null ? net.minecraft.world.item.ItemStack.EMPTY : s.mcc$modern();
+            if (!modern.isEmpty()) level.addFreshEntity(dropped(level, new BlockPos(x, y, z), modern));
+        }
+    }
+
     static void beforeBreak(BlockEvent.BreakEvent e) {
+        // a mod that asks whether a player may break a block (ForgeHooks.onBlockBreakEvent) only had the event posted; the shears were asked by tryHarvestBlock
+        if (legacyconnector.v1_7_10.net.minecraftforge.common.ForgeHooks.mcc$inLegacyBreak()) return;
         PENDING.remove();
-        if (e.isCanceled() || e.getPlayer() == null || e.getPlayer().isCreative() || !(e.getLevel() instanceof Level level) || level.isClientSide()) return;
+        if (e.isCanceled() || e.getPlayer() == null || !(e.getLevel() instanceof Level level) || level.isClientSide()) return;
         var held = e.getPlayer().getMainHandItem();
         if (!asks(held, e.getState()) || !(BlockBridge.legacyBlock(e.getState()) instanceof IShearable shearable)) return;
         BlockPos p = e.getPos().immutable();
@@ -47,7 +81,12 @@ final class Shears1710 {
                     if (!modern.isEmpty()) drops.add(modern);
                 }
             }
-            PENDING.set(new Sheared(level, p, e.getState(), drops));
+            if (!e.getPlayer().isCreative() && e.getState().canHarvestBlock(level, p, e.getPlayer())) {
+                PENDING.set(new Sheared(level, p, e.getState(), drops));
+                return;
+            }
+            // no drops these could join: Forge 1.7.10 asked neither for the game mode (1.12.2 does) nor whether the shears harvest the block
+            for (var stack : drops) level.addFreshEntity(dropped(level, p, stack));
         } catch (RuntimeException | LinkageError ex) {
             org.slf4j.LoggerFactory.getLogger("LegacyConnector/Shears").warn("Shearing {} failed: {}", e.getState(), ex.toString());
         }
@@ -57,7 +96,16 @@ final class Shears1710 {
         Sheared s = PENDING.get();
         if (s == null || s.level != e.getLevel() || !s.pos.equals(e.getPos()) || s.state.getBlock() != e.getState().getBlock()) return;
         PENDING.remove();
-        for (var stack : s.drops) e.getDrops().add(new ItemEntity(s.level, s.pos.getX() + 0.5D, s.pos.getY() + 0.5D, s.pos.getZ() + 0.5D, stack));
+        for (var stack : s.drops) e.getDrops().add(dropped(s.level, s.pos, stack));
+    }
+
+    /** Somewhere in the block, and not to be picked up at once. */
+    private static ItemEntity dropped(Level level, BlockPos p, net.minecraft.world.item.ItemStack stack) {
+        var random = level.random;
+        var item = new ItemEntity(level, p.getX() + random.nextFloat() * 0.7F + 0.15D, p.getY() + random.nextFloat() * 0.7F + 0.15D,
+                p.getZ() + random.nextFloat() * 0.7F + 0.15D, stack);
+        item.setDefaultPickUpDelay();
+        return item;
     }
 
     /** Whether the tool is shears; a block of the game is left to its loot table when that knows the tool as shears. */

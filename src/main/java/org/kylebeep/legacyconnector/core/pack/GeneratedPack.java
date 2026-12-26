@@ -50,6 +50,24 @@ public final class GeneratedPack implements PackResources {
      */
     private final TreeMap<String, Supplier<byte[]>> files = new TagFileMap();
 
+    /** The blockstate files ({@code namespace:blockstates/name.json}) of the resource pack built last. */
+    private static volatile Set<String> blockstates = Set.of();
+
+    private static Set<String> blockstateNames(Set<String> paths) {
+        String dir = PackType.CLIENT_RESOURCES.getDirectory() + "/";
+        Set<String> out = new java.util.HashSet<>();
+        for (String path : paths) {
+            int slash = path.startsWith(dir) ? path.indexOf('/', dir.length()) : -1;
+            if (slash > 0 && path.startsWith("/blockstates/", slash)) out.add(path.substring(dir.length(), slash) + ":" + path.substring(slash + 1));
+        }
+        return Set.copyOf(out);
+    }
+
+    /** Whether the generated resource pack holds this blockstate file, so that an old mod's file of the same name must not be read. */
+    static boolean hasBlockstate(ResourceLocation file) {
+        return blockstates.contains(file.toString());
+    }
+
     private GeneratedPack(PackLocationInfo location, PackType type, boolean recipes) {
         this(location, type, recipes, false);
     }
@@ -65,13 +83,14 @@ public final class GeneratedPack implements PackResources {
         if (recipes) recipesBuilt = true;
         if (type == PackType.CLIENT_RESOURCES) {
             GameResourcesFolderPack.setTranslatedBlockstates(Map.of());
+            if (!recipes) ChosenBlockstates.publish(Map.of());
             GeneratedTranslations.contribute(files);
         }
         List<Contributor> all = new java.util.ArrayList<>(recipes ? RECIPE_CONTRIBUTORS : CONTRIBUTORS);
         if (!recipes) all.addAll(LATE_CONTRIBUTORS);
         // a data pack holds no textures and is built on the server thread while the game draws: it must not put off what is drawn
         boolean resources = type == PackType.CLIENT_RESOURCES;
-        if (resources) BUILDING.incrementAndGet();
+        if (resources && BUILDING.getAndIncrement() == 0) ChosenPacks.reopen();
         StringBuilder slow = new StringBuilder();
         long started = System.nanoTime();
         try {
@@ -91,6 +110,7 @@ public final class GeneratedPack implements PackResources {
         if (type == PackType.CLIENT_RESOURCES && !recipes) {
             addLegacyAtlasFolders(files);
             addLateAtlasSprites(files);
+            blockstates = blockstateNames(files.keySet());
         }
         LoggerFactory.getLogger("LegacyConnector/Pack").info("[LegacyConnector/Perf] {} pack built in {} ms; contributors over 100 ms:{}",
                 type == PackType.SERVER_DATA ? "data" : "asset", (System.nanoTime() - started) / 1_000_000, slow.isEmpty() ? " none" : slow);
@@ -217,6 +237,12 @@ public final class GeneratedPack implements PackResources {
         com.google.gson.JsonArray sources = atlas.has("sources") ? atlas.getAsJsonArray("sources") : new com.google.gson.JsonArray();
         com.google.gson.JsonArray merged = new com.google.gson.JsonArray();
         for (String folder : new String[] {"blocks", "items"}) {
+            if (org.kylebeep.legacyconnector.core.client.SuffixedSprites.registered()) {
+                com.google.gson.JsonObject suffixed = new com.google.gson.JsonObject();
+                suffixed.addProperty("type", org.kylebeep.legacyconnector.core.client.SuffixedSprites.ID.toString());
+                suffixed.addProperty("source", folder);
+                merged.add(suffixed);
+            }
             com.google.gson.JsonObject dir = new com.google.gson.JsonObject();
             dir.addProperty("type", "directory");
             dir.addProperty("source", folder);
@@ -312,6 +338,7 @@ public final class GeneratedPack implements PackResources {
         String id = type == PackType.SERVER_DATA ? "legacyconnector_legacy_data" : GeneratedPackOrder.ASSETS;
         addPack(event, id, "Legacy Connector: legacy mod content", type, false, Pack.Position.TOP);
         if (type == PackType.CLIENT_RESOURCES) LegacyRuntimePacks1122.onAddPackFinders(event);
+        if (type == PackType.CLIENT_RESOURCES) ChosenBlockstates.onAddPackFinders(event);
         if (type == PackType.SERVER_DATA) addPack(event, "legacyconnector_legacy_recipes", "Legacy Connector: legacy mod recipes", type, true, Pack.Position.BOTTOM);
     }
 

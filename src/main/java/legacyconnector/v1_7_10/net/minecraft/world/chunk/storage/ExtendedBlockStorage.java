@@ -35,9 +35,9 @@ public class ExtendedBlockStorage {
                 for (int x = 0; x < 16; x++) {
                     int i = y << 8 | z << 4 | x;
                     Block b = ownBlocks[i];
-                    if (b == null || b == Blocks.air) continue;
+                    if ((b == null || b == Blocks.air) && ownMeta[i] == 0) continue;
                     int at = (x * 16 + z) * (blocks.length / 256) + yBase + y;
-                    blocks[at] = b;
+                    blocks[at] = b == null ? Blocks.air : b; // a section keeps the metadata of its air
                     meta[at] = ownMeta[i];
                 }
             }
@@ -118,8 +118,15 @@ public class ExtendedBlockStorage {
         return chunk == null || chunk.getAreLevelsEmpty(yBase, yBase + 15);
     }
 
+    /** Whether any block of the section wants random ticks. */
     public boolean getNeedsRandomTick() {
-        return false;
+        if (ownBlocks != null) {
+            for (Block b : ownBlocks) if (b != null && b.getTickRandomly()) return true;
+            return false;
+        }
+        var modern = chunk == null ? null : chunk.mcc$modern();
+        if (modern == null || yBase < modern.getMinBuildHeight() || yBase >= modern.getMaxBuildHeight()) return false;
+        return modern.getSection(modern.getSectionIndex(yBase)).isRandomlyTickingBlocks();
     }
 
     /** The stored sky light of a block of a world's section; a section a mod made itself has full light. */

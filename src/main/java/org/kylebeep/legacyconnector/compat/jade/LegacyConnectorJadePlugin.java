@@ -65,15 +65,34 @@ public final class LegacyConnectorJadePlugin implements IWailaPlugin {
             if (!(accessor instanceof BlockAccessor block)
                     || !(block.getBlock() instanceof org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyBlockAdapter)) return;
             net.minecraft.world.item.ItemStack picked = block.getPickedResult();
-            if (picked == null || picked.isEmpty()) return;
-            Component name = picked.getHoverName();
-            if (org.kylebeep.legacyconnector.v1_7_10.bridge.LegacyText.fontKeyText(name) == null) return;
-            box.getTooltip().replace(snownee.jade.api.JadeIds.CORE_OBJECT_NAME, lines -> {
-                List<List<snownee.jade.api.ui.IElement>> out = new ArrayList<>();
-                out.add(new ArrayList<>(List.of(snownee.jade.api.ui.IElementHelper.get().text(snownee.jade.api.theme.IThemeHelper.get().title(name))
-                        .tag(snownee.jade.api.JadeIds.CORE_OBJECT_NAME))));
-                return out;
-            });
+            Component name;
+            if (picked == null || picked.isEmpty()) {
+                // a block that gives no item was named by its plain stack, with its metadata
+                String built = nameWithoutItem(block);
+                if (built == null) return;
+                name = org.kylebeep.legacyconnector.v1_7_10.bridge.LegacyText.literal(built);
+            } else {
+                name = picked.getHoverName();
+                // Waila took the plain stack of a block without a tile entity first; one with a tile entity was named by its pick alone, while Jade
+                // prefers the block's own name wherever a language file has one (an internal name that no item shows). A name given to the block stays.
+                boolean byPick = block.getBlockEntity() != null && box.getTooltip().getMessage(snownee.jade.api.JadeIds.CORE_OBJECT_NAME)
+                        .equals(block.getBlock().getName().getString());
+                if (!byPick && org.kylebeep.legacyconnector.v1_7_10.bridge.LegacyText.fontKeyText(name) == null) return;
+            }
+            setName(box, name);
+        });
+        // Waila of 1.12.2 named every block by the stack it took it for. Beta had no Waila: its blocks of many kinds are named by the kind picked. Jade
+        // asks the block first, which knows one name for all its kinds. A name something else gave the block stays.
+        registration.addTooltipCollectedCallback((box, accessor) -> {
+            if (!(accessor instanceof BlockAccessor block)) return;
+            net.minecraft.world.item.ItemStack picked = block.getPickedResult();
+            boolean pickedOne = picked != null && !picked.isEmpty();
+            Component name = LegacyJade1122.blockName(block);
+            if (name == null && pickedOne && block.getBlock() instanceof org.kylebeep.legacyconnector.vb1_7_3.LegacyB173Block
+                    && picked.is(block.getBlock().asItem())) name = picked.getHoverName();
+            if (name == null) return;
+            String shown = box.getTooltip().getMessage(snownee.jade.api.JadeIds.CORE_OBJECT_NAME);
+            if (shown.equals(block.getBlock().getName().getString()) || pickedOne && shown.equals(picked.getHoverName().getString())) setName(box, name);
         });
         // Waila of 1.7.10/1.12 named what the crosshair hit (objectMouseOver), and that skipped entities whose canBeCollidedWith is false:
         // arrows stuck in the ground, visual effects (iChunUtil's trails). Jade picks entities without asking isPickable, so a stuck arrow
@@ -102,6 +121,15 @@ public final class LegacyConnectorJadePlugin implements IWailaPlugin {
             var parent = org.kylebeep.legacyconnector.v1_7_10.entity.EntityParts1710.parentOf(ea.getEntity());
             if (parent == null) return accessor;
             return registration.entityAccessor().from(ea).entity(parent).hit(new net.minecraft.world.phys.EntityHitResult(parent, hit.getLocation())).build();
+        });
+    }
+
+    private static void setName(snownee.jade.api.ui.IBoxElement box, Component name) {
+        box.getTooltip().replace(snownee.jade.api.JadeIds.CORE_OBJECT_NAME, lines -> {
+            List<List<snownee.jade.api.ui.IElement>> out = new ArrayList<>();
+            out.add(new ArrayList<>(List.of(snownee.jade.api.ui.IElementHelper.get().text(snownee.jade.api.theme.IThemeHelper.get().title(name))
+                    .tag(snownee.jade.api.JadeIds.CORE_OBJECT_NAME))));
+            return out;
         });
     }
 
@@ -194,6 +222,18 @@ public final class LegacyConnectorJadePlugin implements IWailaPlugin {
             if (m.find()) return true;
         }
         return false;
+    }
+
+    /** The name of a block whose pick gives no item, built from its plain stack with the metadata, or null. */
+    private static String nameWithoutItem(BlockAccessor accessor) {
+        try {
+            Block block = BlockBridge.legacyBlock(accessor.getBlockState());
+            String name = block == null ? null : org.kylebeep.legacyconnector.v1_7_10.bridge.ShownNames1710.byCode(block,
+                    org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyBlockAdapter.metaOf(accessor.getBlockState()));
+            return name == null || name.isBlank() || name.endsWith(".name") && name.indexOf(' ') < 0 ? null : name;
+        } catch (RuntimeException | LinkageError e) {
+            return null; // Jade's own name for the block
+        }
     }
 
     /** Appends one line to Jade's tooltip. */
@@ -370,7 +410,9 @@ public final class LegacyConnectorJadePlugin implements IWailaPlugin {
 
         @Override
         public ItemStack getStack() {
-            return ItemStack.mcc$wrap(jade.getPickedResult());
+            ItemStack picked = ItemStack.mcc$wrap(jade.getPickedResult());
+            return picked != null ? picked : org.kylebeep.legacyconnector.v1_7_10.bridge.ShownNames1710.unpicked(BlockBridge.legacyBlock(jade.getBlockState()),
+                    org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyBlockAdapter.metaOf(jade.getBlockState()));
         }
     }
 

@@ -25,11 +25,20 @@ SCENARIO=village tools/dev/run-screenshot-test.sh witchery agricraft   # flies o
 SCENARIO=gui MODS=rftools tools/dev/run-screenshot-test.sh rftools mcjtylib   # right-clicks each block of the mods and
                                 # screenshots the screens that open (custom GUIs); SCENARIO=portal tests a Twilight Forest portal
 SCENARIO=machines WORLD=minecraft:flat tools/dev/quick-shots.sh   # machine audit: every recipe category whose machine is a legacy
-                                # block (or placed by a legacy placer item) is placed, fed its first recipe through the item/fluid
+                                # block (or placed by a legacy placer item) is placed, fed a recipe it accepts through the item/fluid
                                 # capabilities, powered (energy capability, coal, water, shaft power and per-element energy through the
                                 # machine's own receiver methods) and run at tick rate 200, 16 machines side by side per batch
-                                # (-Dlegacyconnector.machineAuditBatch); one MACHINE TEST PASS/MANUAL/FAIL line each, its GUI photographed.
+                                # (-Dlegacyconnector.machineAuditBatch); one MACHINE TEST PASS/MANUAL/OTHER/SUPPLY/FAIL line each, its GUI photographed.
+                                # The recipes come from the viewer's data; the machine's own slots and tanks say which it takes. One that
+                                # makes nothing starts over, up to four times: with what its slots ask for besides the recipe (a capacitor,
+                                # fuel), then with other recipes. OTHER = made something its recipe does not list, SUPPLY = the category
+                                # only names something the machine uses up
                                 # MACHINE_AUDIT_LIST=1 lists the categories only, MACHINE_AUDIT_MODS=ns,... and MACHINE_AUDIT_ONLY=item ids narrow it
+CLIENTS=3 tools/dev/every_content.sh --jars <pack jars> --native <recipe viewer...> --out <results>   # one client per mod with only
+                                # what it needs, several side by side, each through everything the mod adds: every item stack in open
+                                # double chests, armour and tools on armour stands, every block with its screen, every machine, every item
+                                # used once. Finished mods are skipped on a rerun; --plan lists the clients, --only a,b narrows, --report
+                                # prints the table. A block's screen that no recipe category names is listed (screens_without_recipes)
 tools/dev/docker-headless.sh run-screenshot-test.sh ...        # same, inside a Linux container with a virtual display
                                 # (Xvfb + Mesa; needs `colima start`), so no window opens on the desktop;
                                 # also works for run-client-test.sh
@@ -40,6 +49,7 @@ tools/dev/survey.sh <namespace> <name>         # places every block of a mod on 
 ./gradlew checkLegacyMod -PlegacyJar=/path/a.jar,/path/b.jar   # e.g. every jar in test-mods/
                                 # translate offline as one modset, list unlinkable references,
                                 # generate + JVM-verify the synthesized API (no game launch)
+                                # 1.13.2 to 1.20.1 jars: a game member the mod uses that is not open to it is unresolved too (AccessCheck)
 ```
 
 Local builds use `<base>-snapshot.<UTC timestamp>` for the distributable JAR and the NeoForge mod version, for example
@@ -99,6 +109,7 @@ python3 tools/extract_legacy_hierarchy.py 1.7.10
   missing state widens everything again. "The widener's own classes" are the ones `ShimAccessWidener` reaches (class references followed
   through the loader jar and its libraries) plus the MCP tables it reads, hashed by content, so other loader changes (forward tables,
   passes) keep the incremental path.
+  A test that needs the widened game cannot run against the plain merged jar: it fails with `IncompatibleClassChangeError: ... cannot inherit from final class` (run it through Gradle).
   `--rerun` forces a full recompile, needed only if the incremental state is suspect. Then
   `./gradlew generateShimIndex`, which catches "phantom field access" errors: shim code must read legacy fields that exist only as virtual
   fields through the `mcc$get$`/`mcc$set$` accessors.
@@ -350,6 +361,11 @@ gate failed): check the last line, do not chain after a pipe (or use `set -o pip
 
 `python tools/dev/test_tools.py [name ...]` runs the unit tests of the Python tools (`tools/**/test_*.py`), several at a time; `./gradlew check` runs it too.
 
+`python -I tools/dev/shim_answers.py 1.7.10|1.12.2 --vanilla <run dir>/.legacyconnector/vanilla --classes build/classes/java/main --mappings <mappings> --mods <jars>` lists
+the shim methods that return a constant or never read a parameter although the original (the game with Forge's patches, read from the user's own copies) did more,
+ranked by the mod jars that call them. A finding is a question, not a defect: the layer may do the work elsewhere. Those answered that way are in
+`tools/dev/shim-answers-cleared.tsv` (version, `Class.method`, one line of reason) and hidden, so a run shows what is still open; `--all` prints them too.
+
 `python tools/dev/quick_check.py [base]` reads the files changed since `base` (default: where the branch left origin/master; uncommitted and new files
 count) and reports in 10 to 20 seconds, without Gradle, what a javac of the changed files does not show but the gate rejects.
 It is also the first step of the `check` job on GitHub (a pull request fails on a finding, a push only gets a warning):
@@ -397,7 +413,7 @@ empty `.legacyconnector` folder, again with what the first start kept, and with 
 The repository's own 1.7.10 fixture mod (`testmods`) is in `mods`, so a legacy jar is translated by the packaged loader too.
 It fails when the server does not come up or save, on a crash report, when the unpacked runtime is missing, not loaded or unpacked again on
 the second start, when the fixture mod does not load, and on errors of the loader. It prints the start times and the unpacking time. `SMOKE_JAR=<jar>` tests a jar built before.
-TerraBlender, the required dependency, is installed next to it from the jar Gradle resolves for the build (task `syncRequiredMods`).
+TerraBlender, which players are advised to install, is next to it, from the jar Gradle resolves for the build (task `syncOptionalMods`).
 
 ## Dimension tour (would the watchdog have fired?)
 
@@ -421,6 +437,9 @@ committed baseline (no argument runs every suite; about 2 to 5 minutes per suite
   Only for a value the mod itself makes random, never to hide a drop: `prehistoric1122` marks `village_blocks` (Lepidodendron's village houses
   roll `Math.random()` on every call). The village count itself is the blocks of mods each legacy village piece set while it was placed, not a
   scan of its box afterwards, which also holds what neighbouring chunks' features wrote into it (`core/worldgen/VillagePieceCount`).
+- **A suite's own checks.** `# expect: <metric> <op> <number>`, `# expect-log: <regex>`, `# reject-log: <regex>` and `# control-log: <regex>` lines of a suite file are judged by
+  `verify.sh` after the run and count like a regression, also without a baseline. `verify.sh` does not start a suite's
+  `# script:` itself: when the log has no output of the script, only the `# reject-log:` lines are judged and the suite counts as SKIP (exit code 3, not tested; `--update` records nothing); `ci_suite.py` runs the script and judges all.
 - **Expected failures.** `# expected-failure: <mod id> /<regex of the cause>/ - <reason>` names an in-place mod (1.13.2 to 1.20.1) that cannot load on a
   dedicated server on its own loader either (`mc1132`: a main class that links a client class). Only that mod with that cause is taken out of
   `mods_failed_1201`; another failing mod, or that one with another cause, fails the suite. A line whose mod did not fail is reported, so it can be removed.
@@ -437,7 +456,7 @@ committed baseline (no argument runs every suite; about 2 to 5 minutes per suite
   reports SETUP (the suite is not run and counts as a failure) when the pick is ambiguous (differently named unlabelled jars compete, or a `lib` line
   matches several versions). `tools/dev/verify.sh --list [suite ...]` is the dry run that prints the pick per line without starting anything; a name without a suite file makes both fail (exit code 2, also when every other suite passed); a
   real run prints the picks into the suite log (`build/devtools/verify-<suite>-jars.txt`, `run-verify/<suite>/logs/verify-jars.txt`). A suite
-  with a missing jar is reported as SKIP with the missing fragment, not as a failure. A jar whose name starts with the fragment (a leading
+  with a missing jar is reported as SKIP with the missing fragment, not as a failure and not as a pass: the last line counts and names the skipped suites, and the run ends with exit code 3 when nothing failed. A jar whose name starts with the fragment (a leading
   `[1.7.10]` tag or version aside) wins over one that only holds it inside (`Baubles` is not `ActuallyBaubles`), which stays the fallback and is
   named in the NOTE. Fragments take `*` and `[`/`]` as wildcards.
 - **Run:** each suite gets a fresh game directory `run-verify/<suite>` (mods copied into `mods/<version>/`, eula and `server.properties` taken from the
@@ -547,15 +566,23 @@ after a pause (at most 4 tries); a compile error, a missing artifact and everyth
 - **Header lines** only this runner reads: `# script: [lib+]<name> <autostop ticks> <first tick>` (a file of `tools/dev/server-scripts`, run without the sprint),
   `# answers: <note> / <check>` (that check is judged on this run although it names other jars), `# expect:`, `# expect-log:`, `# reject-log:`, `# control-log:` (a
   check of the suite itself).
-- **Two worlds, one seed** (`owed-samegen1122`, `owed-samegen1710`, and `owed-samegen-control` with `# no-mods: yes`, the game with no mod at all): `# launches: 2` with `# fresh-world: yes` gives each launch a new world of the same seed;
+- **Two worlds, one seed** (`owed-samegen1122`, `owed-samegen1710`, the same with a player in the middle as `owed-samegen-player1122` and `owed-samegen-player1710` (`# env: LC_FINGERPRINT_PLAYER=1`), and `owed-samegen-control` with `# no-mods: yes`, the game with no mod at all): `# launches: 2` with `# fresh-world: yes` gives each launch a new world of the same seed;
   the script `world-fingerprint` writes the block counts per chunk and the structure starts of a fixed area, and `tools/dev/verify/world_compare.py` lists what
   differs in the job's summary (also after a local run: `world_compare.py run-verify/<suite>/fingerprint <log 1> <log 2>`). A difference is no failure
   ([World generation](World-Generation.md), "Same seed, same place?"); a chunk that never gets finished or a missing fingerprint is.
   What the control run differs in is recorded with `world_compare.py record <its metrics.json>` in `tools/dev/verify/world-control.json`; reports then say whether more
   chunks differ than without mods (5 % margin) and list only blocks that never differed there. Record again after a NeoForge update. `# env: LC_NAME=value` (here
   `LC_POPULATE_AUDIT=1`) sets a diagnostic variable for the game.
+- **A village, and coming back, on a fixed seed**: `samegen-village1122` and `samegen-village1710` (`# env: LC_FINGERPRINT_VILLAGE=1`) make two worlds of one seed around the village nearest to
+  0,0 and list every building and street with its place; they say whether these agree, not whether the village is the old game's (the hosted overworld has other
+  ground). `samegen-return1122` and `samegen-return1710` (`# env: LC_FINGERPRINT_RETURN=1`, two launches with one world) let the chunks of the mods' dimensions be
+  saved and unloaded, ask for them again and compare every block, state and tile entity place, then once more after the restart: a difference fails the suite. No
+  player goes there, so what a player's arrival does is not covered.
+- **A library of the wrong version**: `library-mismatch1201` runs a 1.20.1 mod with the 1.21.1 build of its library and checks the console message, that each
+  dropped handler is named once (a `# reject-log:` may span lines and refer back, `(...)[\s\S]*\1`), and that mobs jump and tick (`server-scripts/jump-handlers.js`).
 - **Fabric mods**: suite lines `fabric-1.20.1 <jar>`, with Sinytra Connector and Forgified Fabric API as `lib` lines ([Fabric 1.20.1](Fabric-1.20.1.md), "More mods").
-- **Published** per job: `metrics.json`, `report.md`, and `log.txt` (the layer's lines, errors, first frames of each trace; no full log).
+- **Published** per job: `metrics.json`, `report.md`, and `log.txt` (the layer's lines, errors, first frames of each trace). A failed job also uploads the
+  whole `latest.log` and game output, gzipped, as `suite-<name>-full-log` (kept 5 days).
 - **A new or changed suite**: `tools/dev/verify.sh --list <suite> > list.txt`, `python tools/dev/verify/suite_jars.py pin list.txt` (asks Modrinth by file
   hash), then `suite_jars.py check` and `suite_jars.py table`. `check` also runs before every workflow run: a changed suite file needs a new manifest.
 - The baselines were recorded on Windows: a difference seen only on the runners may be the platform's, so compare with a local run before calling it a defect.
@@ -563,7 +590,7 @@ after a pause (at most 4 tries); a compile error, a missing artifact and everyth
 ### Client scenarios on GitHub's runners
 
 `.github/workflows/client-scenario.yml` (Actions > **Client scenarios**, started by hand, input `scenarios`: names, a Minecraft version such as `1.16.5`
-for all pinned scenarios with a jar of it, or the groups `default`, `more`, `new`, `all`; at most 80 clients in one run, so `all` is refused by now) runs scenarios
+for all pinned scenarios with a jar of it, or the groups `default`, `more`, `new`, `all`; at most 120 clients in one run, so `all` is refused by now) runs scenarios
 of `tools/dev/verify/scenarios` under Xvfb with Mesa's software OpenGL, OpenAL's null device and `NOPERF=1`, five clients at a time. Groups are
 `tools/dev/verify/jars/client/<group>.txt`: `new` holds scenarios of fixes nobody has seen in a game; move one to `more` once it passed, or to `default` (about 130 runner minutes, 28 on the clock) when it covers something that list lacks. `attack` mines there too: a hidden test client counts as focused.
 
@@ -572,13 +599,32 @@ of `tools/dev/verify/scenarios` under Xvfb with Mesa's software OpenGL, OpenAL's
 - Scenarios with `server:` or `script:` lines run there too (the server's EULA line is the one of the server smoke job); those with `data:` do not, their archives have
   no public source. A header line `prop: legacyconnector.<name>=<value>` sets a system property for the game (and the server), and such a scenario gets a client of its own.
   Fabric jars go in `mods: fabric-1.20.1 <fragment>` (`client.py` then builds with `-PvanillaClean`, see [Fabric 1.20.1](Fabric-1.20.1.md)), native NeoForge jars in `mods: . <fragment>`.
+- A scenario without a manifest has a mod that is not on Modrinth from its author for that Minecraft version (a re-upload or a fork does not count:
+  CustomOreGen's page is not its authors', "RTG Plus" is a fork of RTG). Where only the bytes differ from a local jar, the author's Modrinth file of the
+  same or a neighbouring version is pinned. Left out of the fork's scenarios as of 2026-12-25, by the mod that is missing:
+  CoFH Core and the Thermal mods of 1.4.7 and 1.7.10: artifice1710-limestone-shading, artifice1710-ores-in-their-rock, names-every-item, te147-furnace-jei, thermal1710-tank-cache, oldart1710-grounds.
+  ChromatiCraft/DragonAPI: chromaticraft1710-* (five), own-names-and-fluids, own-eggs-and-buckets (also LOTRMod, Twilight Forest), old-names-in-a-pack.
+  Thaumcraft, Witchery: thaumcraft1710-* (four), witchery1710-* (three), biomes-opencl (also a `data:` archive without a public source).
+  Twilight Forest (before 1.20): twilight147-portal, twilight152-portal, twilight1710-wide-path, twilight1122-swamp.
+  LLibrary: noai-despawn, gear-drops-reopen, fossils1122-mammoth-trunk. Baubles: botania1122-click-armour-on, botania1710-pink-wither.
+  EnderIO/EnderZoo/Railcraft 1.7.10: enderio1710-anvil, enderzoo1710-splash-and-skull, railcraft1710-anvil. CTM 1.12.2: ntm1122-bomb, ntm1122-cables.
+  One mod each: abyssalcraft1122-structure-files, atg1710-world, avp1122-marine-heard, betweenlands316-* (two), cog1122-command-list,
+  coloredredstone1122-vanilla-items, dh1710-far-land, huajiage1122-chest-loot, ic2125-macerator, manametal1710-biome-map, morph1710-kill-and-change,
+  otg1122-world, portalgun1710-walk-through, projecte1710-katar, riov1710-plants, rivalrebels1710-every-weapon, rtg1122-world,
+  runicdungeons1710-portal, shadowworld1710-structure-files, tconstruct164-smeltery, tconstruct164-tool, vytra1122-ender-staff.
 - `client.py` ends a start about ten seconds after the log says that mod loading failed ("Cowardly refusing to send event ... to a broken mod state", "Failed to wait for future ..., N errors found"), with the cause
   logged before it as the result; a crash report written in that time is used instead.
 - `ci_client.py` passes a scenario only when `client.py` says `PASS` and every `expect` line has its answer in the output; SKIP, a timeout, a crash report or a missing
   result or game log fail.
 - Artifacts per job: `client-<first scenario>` (`result.json`, `report.md`, trimmed `log.txt`, 30 days) and `client-shots-<first scenario>` (the screenshots, PNG only, 3 days; only when the run is started with `-f screenshots=true`, because they show mod textures). A PASS says
   nothing about looks: open the pictures of a scenario that takes them. Better let an `expect` decide: `gc1122-sensor-overlay` and `botania1144-world-last` read the frame's
-  pixels back, and a comment says what only a picture shows. Jars, translated classes and full logs never leave the runner.
+  pixels back, and a comment says what only a picture shows. Jars and translated classes never leave the runner.
+
+Who keeps a closed world in memory: a scenario with the header `heap: <class> ...` (the owner first, then what belongs to it: `world-a-then-b` names the
+integrated server and its levels) that fails a count of the heap (an `expect` with `gcClassHistogram`) writes a heap dump in the job, and
+`tools/dev/HeapPaths.java` turns it into `heap-<scenario>.txt` in the artifact: every way of classes and fields from a static field, a thread or a native handle to
+an instance that is not the live one, and whose classes are on it. The dump itself is deleted in the job. By hand:
+`java -Xmx6g tools/dev/HeapPaths.java <dump.hprof> --live net.minecraft.client.Minecraft.instance.singleplayerServer <class> ...`.
 
 ### Release pre-flight and startup smoke suites
 
@@ -669,7 +715,7 @@ for that version wins over a jar that names no version. A jar is marked by its f
 (`1.4.7/`, also spelt `1_4_7/` or `1-4-7/`): the file name comes first, so a native `jei-1.21.1-...` filed in `1.12.2/` is a 1.21.1 jar. A jar
 marked for another version is never taken (`forestry` in a 1.4.7 line took Forestry 1.12.2 before) and the next root is searched; for `.` a jar
 marked 1.21.1, then one marked nowhere, is taken. The run prints `jar: <version> <fragment> -> <path>` per line (what a PASS ran on), a line when several different jars tie (the sorted
-first is taken), and one when only other versions' jars match (the jar then counts as missing). A missing jar gives SKIP; the first failing step gives `FAIL step line N '<step>': <answer>` and a `failure.png`.
+first is taken), and one when only other versions' jars match (the jar then counts as missing). A missing jar gives SKIP: the last line counts and names what was skipped, and the run ends with exit code 3 when nothing failed (0 only when every scenario ran and passed). The first failing step gives `FAIL step line N '<step>': <answer>` and a `failure.png`.
 
 The runner (`tools/dev/verify/client.py`, unit tests `python -m unittest discover -s tools/dev/verify`) prepares `run-verify-client/<scenario>`
 (gitignored: jars in `mods/<version>/`, the jars of the main checkout's `run-perfmods/` except Iris Veil Compat, which needs the Veil library; `NOPERF=1`
@@ -710,7 +756,7 @@ The window stays hidden (`legacyconnector.testWindow`) and the client is silent:
 null backend (`ALSOFT_DRIVERS=null`) and set `soundCategory_master:0.0`, `narrator:0` and `pauseOnLostFocus:false` in the test game directory's
 `options.txt` (`-PtestSound=true` keeps the sound). To keep jars and game directories off the system drive: `SEARCH_EXTRA` (jar folders searched first, separated by `;` on any system)
 and `VERIFY_CLIENT_DIR` (where the game directories go; no spaces in the path); `VERIFY_WORLD_TIMEOUT` (seconds, default 480, the build
-included) gives a slow first start more time; `VERIFY_KEEP_SAVES=1` keeps the game directory's saves from the previous run (a scenario that reopens a world saved by another build or setting, `id-prefix-world`); `VERIFY_EXTRA` adds Gradle properties to the client (`-PembeddedLibs` for a scenario with
+included) gives a slow first start more time; `VERIFY_KEEP_CACHE=1` keeps the translations of the previous run (a player's second start); `VERIFY_KEEP_SAVES=1` keeps the game directory's saves from the previous run (a scenario that reopens a world saved by another build or setting, `id-prefix-world`); `VERIFY_EXTRA` adds Gradle properties to the client (`-PembeddedLibs` for a scenario with
 a native Scala language provider: without it the layer's own Scala library on the development class path clashes with its module). A crash report written during the run (a crash at mod loading leaves the game open on its error screen) fails the scenario at once with the report's path and failure message, instead of after the world timeout. `JAVA_TOOL_OPTIONS` reaches the game JVM: `-Xlog:exceptions=info` logs every
 exception with each frame it unwinds through, which finds the caller of an exception mod code swallows (with `-Djoml.debug=true`, JOML throws
 on a heap buffer instead of reading its raw address; that found the xycraft147 crash). The 1.16.5 smoke test `botania1165` (Botania, Patchouli and Curios from
@@ -720,6 +766,11 @@ ATM 6) places Botania blocks, checks their block entities, opens the lexicon (Pa
 NOPERF=1 LEGACYCONNECTOR_TMP=H:/legacyconnector-temp/<worktree> SEARCH_EXTRA=H:/legacyconnector-test-mods/<worktree>/test-mods-1165-client \
   VERIFY_CLIENT_DIR=H:/legacyconnector-temp/<worktree>/verify-client tools/dev/verify-client.sh botania1165
 ```
+
+**Missing blocks and items.** A world saved with mods that are gone is asked about before it opens ([Configuration](Configuration.md#worlds-with-missing-mods)), which
+would stop an unattended run. Every Gradle run except `client` and `server` therefore presets the answer (`-Dfml.queryResult=confirm -Dfml.doNotBackup=true`).
+`-PworldQuestion=ask` asks as in a game (scenario `missing-content`), `-PworldQuestion=confirm` or `cancel` presets that answer and keeps the backup.
+A server started without Gradle (a packaged jar) needs the two options itself when its world outlives a change of mods.
 
 ## Silent-failure checks
 
@@ -967,7 +1018,14 @@ install it (status `native`). `--all-builds` probes everything in one set anyway
 `--only <regex>` probes a left out build alone. The 1.13.2 to 1.20.1 probes use the gap report, which this does not change.
 
 - `--mc 1.20.1` (Forge 1.20.1 jars) runs `./gradlew gap1201` instead (no shim to link against: the jar is renamed like the layer does and every reference is resolved against Minecraft 1.21.1 + NeoForge + the other jars) and records the same kinds; corpus: `tools/compat/corpus1201.py test-mods-1201`, ranking: `tools/compat/gap1201_rank.py`, results in [Legacy-1.20.1-Corpus](Legacy-1.20.1-Corpus.md).
-- A 1.16.5 to 1.20.1 probe (and `tools/compat/atm9_run.py`, which calls it) needs `build/moddev/artifacts/neoforge-*-merged.jar` and the layer's classes: in a
+- **Fabric.** `--mc "1.20.1 Fabric"` (also 1.19.2, 1.18.2; 1.16.5 once the lane has it) runs `./gradlew gapFabric`: the folder's Fabric jars go through the lane's own
+  translator as one set (`FabricSurvey`, the rules of `FabricLane`) and what is left is checked like the Forge jars, against Minecraft 1.21.1, NeoForge, the
+  layer's helpers, Sinytra Connector and Forgified Fabric API, Kotlin and Cardinal Components for 1.21.1 (`fabric_probe.py` downloads the builds the
+  regression sets pin, SHA-512 checked, into `build/fabric-probe`). The jars inside a jar count as its code. `<report>.status.tsv` has a line for every jar without a
+  link result (`refused`, `version`, `failed`), for a needed mod nobody provides (`needs`: rated `missing-dependency`, Connector stops the game at it) and for
+  what the translation took out (`lost`: in the mod's note, not in the rating). A failed or missing jar is a layer gap, never "links"; the Forge reports write the
+  same file. `fetch_probe_mods.py "1.20.1 Fabric" <dir>` takes content mods and libraries that no Forge build and no 1.21.1 build covers (`fabric_only_mods.py`).
+- A 1.13.2 to 1.20.1 probe (and `tools/compat/atm9_run.py`, which calls it) needs `build/moddev/artifacts/neoforge-*-merged.jar` and the layer's classes: in a
   checkout without an earlier build (a fresh clone, a remote job's worktree) run `./gradlew -q createMinecraftArtifacts compileJava generateShimIndex` first, or the
   probe stops with "no build/moddev/artifacts/neoforge-*-merged.jar" (wiki [ATM 9 run](Legacy-1.20.1-ATM9-Run.md), "How to re-run").
 - It runs `./gradlew checkLegacyMod -PlegacyJar=... -PcheckJson=<file>` on all jars as ONE mod set (mods that extend each other link), then
@@ -1047,8 +1105,9 @@ install it (status `native`). `--all-builds` probes everything in one set anyway
   public API (SHA-1 checked). The jars are only for the probe: keep them in a gitignored or temporary folder, never commit or redistribute them.
   Mods only on CurseForge: `tools/compat/fetch_curseforge.py <slug>[@fileId] ... --mc <version> --out <dir> [--all] [--list]` takes the
   project's file list from cfwidget and the jar from CurseForge's CDN (no API key; size and zip checked). Same rule for the jars.
-- **CI.** `.github/workflows/probe.yml` runs fetch + probe for every supported version (1.2.5 in a separate, non-failing step: MCArchive jars, mapping download at build time; 1.15.2, 1.14.4, 1.3.2, 1.1 and 1.0 in the second job `probe-new`, which starts after the first because both write the same data files) on every published release, weekly and on demand
-  (`workflow_dispatch`, input `limit`), then commits `docs/data/mods.json` and `docs/data/probe.json`. The jars exist only on the runner.
+- **CI.** `.github/workflows/probe.yml` runs fetch + probe for every supported version (1.2.5 in a separate, non-failing step: MCArchive jars, mapping download at build time; 1.15.2, 1.14.4, 1.13.2, the Fabric versions, 1.3.2, 1.1 and 1.0 in the second job `probe-new`, which starts after the first because both write the same data files) on every published release, weekly and on demand
+  (`workflow_dispatch`, input `limit`; the input `versions`, e.g. `1.20.1 Fabric, 1.19.2 Fabric`, probes only those and skips the first job; one version is
+  `tools/compat/probe_ci.sh <version>`), then commits `docs/data/mods.json` and `docs/data/probe.json`. The jars exist only on the runner.
   Local runs against your own corpus (`test-mods2`) work the same way, only the committed results matter.
 
 ## Copy survey (could the old game's own code fill the stubs?)
@@ -1190,16 +1249,19 @@ levels and anything caching a result computed from them are world-dependent. Do 
 - `core/WorldStateReset`: `onServerStopped(Runnable)`, `onClientLogout(Runnable)`, `onWorldLeft(Runnable)` (both); register from the owner's static
   initializer; actions run on the thread that fires the event, one failing action does not stop the others.
 - A `ThreadLocal` that holds world state (the render thread's copy cannot be cleared from the server thread) carries a generation counter bumped by
-  the reset and ignores older entries (`MigrateContext`).
+  the reset and ignores older entries (`MigrateContext`). A counter only ignores the value, the thread still holds it: what would keep a world in
+  memory on a generation worker is a `core/WorldLocal`, whose values are dropped for every thread when the server stops.
 - Reset on stop/logout, not on server start: the data pack reload of an integrated server runs before `ServerAboutToStartEvent`, so state remembered
   there belongs to the new world and a start-time clear would erase it.
 
 **Scanner.** `python tools/dev/static_state_audit.py [--summary]` reads the sources (no build needed, 6 s) and writes
 `tools/dev/agent-tasks/static-state-audit.tsv` (class, field, type, category, lifecycle, cleared-where) for every static whose type or name suggests
 per-world state (level, server, registry/holder, block entity, entity, player, storage, scoreboard, recipe, scheduler, item stack, dimension map,
-cache). `lifecycle` is `weak` (weak keys/values), `cleared` (some code clears or reassigns it: check it is a lifecycle point), `none` (never cleared) or
+cache). `lifecycle` is `weak` (weak keys/values), `cleared` (some code clears or reassigns it: check it is a lifecycle point), `consumed` (a collection
+whose entries hold a world, level, entity or block entity and which only loses single entries: what never comes for its entry stays), `none` (never cleared) or
 `reviewed-<verdict>` from `tools/dev/agent-tasks/static-state-reviewed.tsv` (hand verdicts: ok, keyed, fixed, left, with the reason). After adding a
-static of these kinds, rerun it: a new `none` row is a decision to take (make it world-independent, key it, or add a reset) and a line in the reviewed file.
+static of these kinds, rerun it: a new `none` or `consumed` row is a decision to take (make it world-independent, key it, or add a reset) and a line in the reviewed file.
+The type of a field includes what the records and nested classes of the same file it names hold (`Map<UUID, Pending>` with `record Pending(World world, ...)`).
 Limits: it sees `static` fields only (not the instance fields of singletons held in a static), matches clears by name, and cannot tell a clear at
 the right moment from one in a method nobody calls on a stop.
 
@@ -1210,6 +1272,12 @@ world), the dimension ids of the 1.12.2 `DimensionManager` (numbered in order of
 from the first world's data packs, an empty answer before any server cached for good), `ArrivalUnstick` and the 1.6.4 `ModLoader` command bookkeeping.
 Left: client statics that keep the old `ClientLevel` or player until the next client tick (Beta presentation classes; memory only, they compare by identity
 and reset on a change).
+
+Audit of 2026-12-25 (697 candidates): no `none` row left. Fixed: recipe managers, registries and biome registries remembered past their world (also
+by script, 1.12.2 recipe and 1.16/1.19 worldgen code), a feature holder of the first world shared with an equal feature of the next, pending
+attribute maps and login timeouts, and the last chunk or region generation workers held. The scanner now counts `field::clear` as clearing.
+`cleared` rows are still only as good as the moment of their clear. The client scenario `world-a-then-b` looks for carried-over blocks and tables
+and counts the levels left after a garbage collection.
 Client check after a change here: scenarios `reload-twice-1710` and `reload-twice-1122` (create a world, quit to title, open another, act with enchanted and modded items), plus a
 `jmap -histo:live` that shows no old `ServerLevel`/`ClientLevel`.
 
@@ -1235,6 +1303,10 @@ the classes of each source version (its docstring says which downloads it needs)
 Across the in-place stages (1.16.5 -> 1.17.1 -> 1.18.2 -> 1.19.2 -> 1.20.1) a row applies to its stage's source and every older one, because each
 chain holds every later stage: put a row in the newest stage whose source still has the shape. A copy of a later stage's row is redundant
 (`Mc1201TablesAuditTest.noForwardStageRepeatsARowOfALaterStage` fails on one; `python3 tools/dev/dedup_forward_tables.py --apply` removes them). A row in a too old stage is a gap for the newer sources:
+`python3 tools/compat/renamed_overrides.py` lists the rows that rename a method a mod can override (`mc-calls.tsv` "=" and `mc-members.tsv`) without the
+`mc-bridges.tsv` row that keeps an override called; `--jars <dir> --mappings <loader.jar>` shows which of them the jars' classes override.
+`check_forward_tables.py` prints the ones not yet in the reviewed list `tools/compat/renamed-overrides.txt` (`--update`), without failing.
+
 `python3 tools/compat/dead_overrides.py <version> <jar dir>` lists methods that the jars' classes override and 1.21.1 no longer has, without a bridge row: they link, load and are
 never called. A loader pass written in Java may still handle one, and a mixin class shows up as a false finding.
 

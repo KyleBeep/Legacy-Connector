@@ -25,8 +25,6 @@ public class BlockEnderChest extends BlockContainer {
         super(Material.ROCK, MapColor.STONE);
         setDefaultState(blockState.getBaseState().withProperty(FACING, EnumFacing.NORTH));
         setCreativeTab(CreativeTabs.DECORATIONS);
-        setHardness(22.5F);
-        setResistance(1000.0F);
     }
 
     @Override
@@ -85,5 +83,29 @@ public class BlockEnderChest extends BlockContainer {
     @Override
     protected BlockStateContainer createBlockState() {
         return new BlockStateContainer(this, FACING);
+    }
+
+    /** Three portal particles drawn into the chest. */
+    @Override
+    public void randomDisplayTick(legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState stateIn, legacyconnector.v1_12_2.net.minecraft.world.World worldIn,
+            legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos pos, java.util.Random rand) {
+        if (org.kylebeep.legacyconnector.v1_12_2.bridge.VanillaSwap1122.superToVanilla(this)) return; // a swapped vanilla block's super call
+        for (int i = 0; i < 3; ++i) {
+            int sx = rand.nextInt(2) * 2 - 1;
+            int sz = rand.nextInt(2) * 2 - 1;
+            double px = pos.getX() + 0.5D + 0.25D * sx;
+            double py = pos.getY() + rand.nextFloat();
+            double pz = pos.getZ() + 0.5D + 0.25D * sz;
+            double vx = rand.nextFloat() * sx;
+            double vy = (rand.nextFloat() - 0.5D) * 0.125D;
+            double vz = rand.nextFloat() * sz;
+            worldIn.spawnParticle(legacyconnector.v1_12_2.net.minecraft.util.EnumParticleTypes.PORTAL, px, py, pz, vx, vy, vz);
+        }
+    }
+
+    /** Nothing holds on to it: fences, walls and panes beside it stay apart. */
+    @Override
+    public legacyconnector.v1_12_2.net.minecraft.block.state.BlockFaceShape getBlockFaceShape(legacyconnector.v1_12_2.net.minecraft.world.IBlockAccess world, legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState state, legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos pos, legacyconnector.v1_12_2.net.minecraft.util.EnumFacing face) {
+        return mcc$vanilla != null ? super.getBlockFaceShape(world, state, pos, face) : legacyconnector.v1_12_2.net.minecraft.block.state.BlockFaceShape.UNDEFINED;
     }
 }

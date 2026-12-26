@@ -19,7 +19,15 @@ public abstract class TileEntitySpecialRenderer<T extends TileEntity> {
             new ResourceLocation("textures/blocks/destroy_stage_9.png")};
     protected TileEntityRendererDispatcher rendererDispatcher;
 
+    /** The name of a named tile entity over its block while the crosshair is on it; renderers call this for their own name plate. */
     public void render(T te, double x, double y, double z, float partialTicks, int destroyStage, float alpha) {
+        var name = te.getDisplayName();
+        if (name == null || rendererDispatcher == null) return;
+        var hit = TileEntityRendererDispatcher.mcc$get$cameraHitResult(rendererDispatcher);
+        if (hit == null || !te.getPos().equals(hit.getBlockPos())) return;
+        setLightmapDisabled(true);
+        drawNameplate(te, name.getFormattedText(), x, y, z, 12);
+        setLightmapDisabled(false);
     }
 
     public void renderTileEntityFast(T te, double x, double y, double z, float partialTicks, int destroyStage, float partial, BufferBuilder buffer) {
@@ -54,11 +62,11 @@ public abstract class TileEntitySpecialRenderer<T extends TileEntity> {
         legacyconnector.v1_12_2.net.minecraft.client.renderer.GlStateManager.setActiveTexture(legacyconnector.v1_12_2.net.minecraft.client.renderer.OpenGlHelper.defaultTexUnit);
     }
 
-    /** A name plate over the tile entity (1.5 blocks up, centred), facing the camera, within maxDistance of it. */
+    /** A name plate over the tile entity (1.5 blocks up, centred), facing the camera, within maxDistance of the view entity. */
     protected void drawNameplate(T te, String str, double x, double y, double z, int maxDistance) {
         var camera = net.minecraft.client.Minecraft.getInstance().gameRenderer.getMainCamera();
-        var cam = camera.getPosition();
-        if (te.getDistanceSq(cam.x, cam.y, cam.z) > (double) (maxDistance * maxDistance)) return;
+        var viewer = camera.getEntity();
+        if (viewer != null && te.getDistanceSq(viewer.getX(), viewer.getY(), viewer.getZ()) > (double) (maxDistance * maxDistance)) return;
         legacyconnector.v1_12_2.net.minecraft.client.renderer.EntityRenderer.drawNameplate(getFontRenderer(), str, (float) x + 0.5F, (float) y + 1.5F, (float) z + 0.5F, 0,
                 camera.getYRot(), camera.getXRot(), false, false);
     }

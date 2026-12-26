@@ -22,6 +22,7 @@ public class BlockRedstoneDiode extends legacyconnector.v1_7_10.net.minecraft.bl
     protected BlockRedstoneDiode(boolean p0) {
         this(legacyconnector.v1_7_10.net.minecraft.block.material.Material.circuits);
         this.isRepeaterPowered = p0;
+        setBlockBounds(0.0F, 0.0F, 0.0F, 1.0F, 0.125F, 1.0F);
     }
 
     /** The strongest redstone signal arriving at the two sides of the diode (1.7.10's getPowerOnSides). */
@@ -52,5 +53,15 @@ public class BlockRedstoneDiode extends legacyconnector.v1_7_10.net.minecraft.bl
         int nz = z - legacyconnector.v1_7_10.net.minecraft.util.Direction.offsetZ[dir];
         world.notifyBlockOfNeighborChange(nx, y, nz, this);
         world.notifyBlocksOfNeighborChange(nx, y, nz, this, 4);
+    }
+
+    /** The diode turns to the one who placed it, and looks for its input at once. */
+    @Override
+    public void onBlockPlacedBy(legacyconnector.v1_7_10.net.minecraft.world.World world, int x, int y, int z, legacyconnector.v1_7_10.net.minecraft.entity.EntityLivingBase placer,
+            legacyconnector.v1_7_10.net.minecraft.item.ItemStack stack) {
+        if (org.kylebeep.legacyconnector.v1_7_10.bridge.VanillaSwap1710.superToVanilla(this, "onBlockPlacedBy") || placer == null) return; // a mod's block running in a vanilla one
+        int facing = ((legacyconnector.v1_7_10.net.minecraft.util.MathHelper.floor_double(legacyconnector.v1_7_10.net.minecraft.entity.Entity.mcc$get$rotationYaw(placer) * 4.0F / 360.0F + 0.5D) & 3) + 2) % 4;
+        world.setBlockMetadataWithNotify(x, y, z, facing, 3);
+        if (mcc$vanilla != null) onNeighborBlockChange(world, x, y, z, this);
     }
 }

@@ -27,7 +27,7 @@ add-on needs others:
 | L_Ender's Cataclysm 1.20.1 (`cataclysm`) | [L_Ender's Cataclysm](https://modrinth.com/mod/l_enders-cataclysm) for NeoForge 1.21.1 | With the 1.21.1 build installed, 1.20.1 add-ons run on it and a 1.20.1 copy of the mod is skipped; its dropped `LazyTagLookup` has a stand-in. Without it the 1.20.1 mod is translated as usual. |
 | CoFH RF API (`cofh.api.energy` 1.6.4/1.7.10, shaded by most tech mods; Redstone Flux `cofh.redstoneflux` 1.12.2, a separate mod) | NeoForge Energy capability (built in) | Always on: RF tiles and items expose `IEnergyStorage` (1 RF = 1 FE), so modern cables and machines connect. The API is re-implemented in the shim of each version, so the Redstone Flux library jar is not loaded either (`bridges.cofhEnergy.enabled=false` loads it). See [Energy per version](#energy-per-version). |
 | MixinBooter 1.12.2 (`zone.rong.mixinbooter`) | NeoForge’s Mixin runtime | The shim exposes early and late loader interfaces, the configuration context and the hijacker API. Legacy Connector selects mixin resources during translation. MixinBooter’s dynamic queue and hijacking callbacks are not executed by that selector. |
-| GTNH Mixins API (`com.gtnewhorizon.gtnhmixins`: `IEarlyMixinLoader`, `ILateMixinLoader`, `LateMixin`, the `IMixins`/`ITransformers` catalogues and their builders; 90+ GTNH mods implement it) | none (the library is an engine mod, never loaded) | Always on (`bridges.gtnhmixins.enabled=false` leaves the references unresolved): the API lives in the 1.7.10 shim so the mods link and load; the layer does not apply their 1.7.10 mixins, so the catalogues only report which classes apply. |
+| GTNH Mixins API (`com.gtnewhorizon.gtnhmixins`: `IEarlyMixinLoader`, `ILateMixinLoader`, `LateMixin`, the `IMixins`/`ITransformers` catalogues and their builders; 90+ GTNH mods implement it) | none (the library is an engine mod, never loaded) | Always on (`bridges.gtnhmixins.enabled=false` leaves the references unresolved): the API lives in the 1.7.10 shim so the mods link and load; the layer does not apply their 1.7.10 mixins, so the catalogues only report which classes apply. Each coremod is still asked for its early mixins before the mods load, as the library did: mods read their config files in that call. |
 | Tinkers' Construct add-ons (1.12.2) | [Modern Foundry](https://www.curseforge.com/minecraft/mc-mods/modern-foundry) or [Neo Tinkers'](https://www.curseforge.com/minecraft/mc-mods/neotinkers) | Add-ons' Tinkers API calls (`TinkerFluids`, materials, the client render API) are bound to the installed mod's equivalents; the original Tinkers API classes come from the 1.12.2 Tinkers' Construct jar in `mods/1.12.2/api/`. If that jar is found anywhere in `mods` while Modern Foundry or Neo Tinkers' is installed, it is not loaded as a mod: Legacy Connector moves it to `mods/1.12.2/api/` (kept if a copy is already there) and maps the `tconstruct` id to `modernfoundry` (`mods.alias.tconstruct` overrides it) ([setup](#original-1122-apis-alongside-a-native-replacement)). What add-ons register in the old Tinkers registries is written as data for the installed mod (`compat/tinkers/FoundryTinkers1122`, toggle `bridges.tconstruct1122.enabled`, one summary line in the log): materials (definition, head/handle/grip/binding stats, bow stats as limb, bowstring materials), their traits as native modifiers of the same name and level, material items (`material` recipes), `material_fluid`/`material_melting` for castable materials, melting, table and basin casting (ingot, nugget, block, ore and dust shapes of every `MaterialIntegration` and `registerOredictMeltingCasting` call, as common tags guarded by `tag_filled`), alloys, smeltery fuels and entity melting. A material, alloy or fluid the installed mod already has keeps the native one. Not mapped: tool types built on the old `ToolCore` (they stay 1.12.2 items without a tool station recipe; a tool whose parts are the old mod's own content is not built at all, PlusTiC's laser gun), the drying rack, part melting and part casting (the native mod handles parts by material), and traits with no native modifier of that name (see the optional stand-in below). |
 | MixinBooter API (1.12.2: `zone.rong.mixinbooter`) | **NeoForge's Mixin** | Coremods that enqueue mixins through MixinBooter run on the mixin engine NeoForge already has; the MixinBooter jar is not loaded |
 | CraftTweaker 1.12 API (`crafttweaker.api`) | **CraftTweaker** (native) | Legacy add-on commands run in the native command tree; legacy ingredients and item stacks convert to native ones, and legacy actions go through native CraftTweaker |
@@ -63,7 +63,7 @@ links with 0 unresolved references and no synthesized classes.
 
 ### 1.12.2 Tinkers' Construct add-ons on Tinkers' Construct 1.7.10
 
-With the original 1.7.10 Tinkers' Construct in the pack, the 1.12.2 Tinkers' Construct and Mantle jars go to `mods/1.12.2/api/` as class libraries, and what 1.12.2 add-ons register in that API reaches the 1.7.10 mod (`compat/tinkers/Tinkers1122On1710`). Nothing here applies when the 1.12.2 Tinkers' Construct runs as a mod of its own, or with Modern Foundry or Neo Tinkers'. With one of those two, add-ons are told that the original's tools, materials, modifiers, smeltery and fluids modules run, because their materials, traits, modifiers and smeltery recipes are written as data for the native mod. Recipes that use the original's ingot, nugget or gem cast take the native casts of the same shape. A material the native mod already has under the same name is not added again. Tool types of an add-on have no equivalent there: they stay registered, but no tool station builds them and they are not listed in the creative tabs. Tested in a client with Modern Foundry; not run with Neo Tinkers'.
+With the original 1.7.10 Tinkers' Construct in the pack, the 1.12.2 Tinkers' Construct and Mantle jars go to `mods/1.12.2/api/` as class libraries, and what 1.12.2 add-ons register in that API reaches the 1.7.10 mod (`compat/tinkers/Tinkers1122On1710`). Nothing here applies when the 1.12.2 Tinkers' Construct runs as a mod of its own, or with Modern Foundry or Neo Tinkers'. With one of those two, add-ons are told that the original's tools, materials, modifiers, smeltery and fluids modules run, because their materials, traits, modifiers and smeltery recipes are written as data for the native mod. Recipes that use the original's ingot, nugget or gem cast take the native casts of the same shape. A material the native mod already has under the same name is not added again. Add-ons that ask `TinkerRegistry.getMelting` what an item melts into (Ender IO makes its casting recipes from the answer) get the original's fluids and amounts: `compat/tinkers/MeltingTable1122` fills that table where the original did, before the postInit of the first mod loaded after Tinkers, from the same metals, stones and game items, every add-on's `MaterialIntegration`, and the items crafted from them. These entries only answer add-ons, the installed Tinkers keeps its own melting recipes. Tool types of an add-on have no equivalent there: they stay registered, but no tool station builds them and they are not listed in the creative tabs. Tested in a client with Modern Foundry; not run with Neo Tinkers'.
 
 - **Materials.** 1.7.10's numbers are the ones that count. One formula (`TinkersStats1710`) maps every 1.12.2 material: durability and harvest level stay, mining speed is multiplied by 100, attack is halved, and the durability a 1.12.2 handle or binding adds becomes a share of the 1.7.10 handle modifier (200 durability = 1.0). A material 1.12.2 only casts is only cast here too. A material both have (PlusTiC's alumite) keeps 1.7.10's numbers, items and castings and gets the add-on's traits on top.
 - **Traits.** A 1.7.10 tool of such a material runs the material's original trait code (`Traits1122On1710`). The trait gets the real tool as a live 1.12.2 stack: its `Stats` are a view of the 1.7.10 `InfiTool` numbers, and changes to durability, damage, `Broken` and the stats go back into `InfiTool`. Each hook has one source, so it runs once: tick, critical hit, knockback and after a block break through Tinkers' own `ActiveToolMod`; damage, before and after a hit and damage to the tool through calls the loader adds to its `AbilityHelper`; mining speed, before a block break, drops, blocking and being hurt through the original `TraitEvents`. The names are in the tooltip. A repair at the station is told to the traits after it is worked out and before the damage is taken off, with the amount. A tool gets its trait list when it is first seen, so tools from chests, commands and old worlds work; tools of 1.7.10's own materials are not touched.
@@ -191,7 +191,7 @@ version's copy. For every version the layer decides, in this order:
    build does not have (`LibraryApiCheck1201`: class gone after the table renames, or method not declared on the native class or its supertypes, no call/member row
    for it, nor a JDK supertype's method such as `ordinal()`; fields and Forge-named descriptors are not judged), the planner runs the 1.20.1 copy as a unit (step 2) instead of leaving the references unresolved,
    and says so in the report line of the library (`side-by-side: ... Cloth Config API is code only (...) and the installed native build lacks references of x.jar (n, e.g. ...)`).
-   A mod whose library copy is not in the pack gets the note `installing the 1.20.1 copy of the library lets this mod load`; judged for it are classes of the
+   A mod whose library copy is not in the pack gets the note `installing the 1.20.1 copy of the library lets this mod load` (in place of the 1.21.1 build unless the library is code only); judged for it are classes of the
    native build's packages to the fourth segment (`net/blay09/mods/balm` does not cover `net/blay09/mods/waystones`) or of a package named after the library
    (`net/darkhax/bookshelf/api`), never classes of a 1.20.1 jar of the pack (the mod's own, an add-on's). Stateful libraries (content, shared
    state) keep the bridge rows; the big ones only (GeckoLib, Architectury, Curios, Patchouli, Caelus, Citadel, Blueprint, Bookshelf, Create, Farmer's Delight, EMI, PlayerAnimator),
@@ -474,6 +474,12 @@ translated in place) meet through that modern object. One copy of a mod serves t
   saved as `data/legacyconnector_weather.dat` in the dimension's folder). The level's own weather cycle runs on it, legacy world info
   writes in that dimension reach it, sleeping there clears it, and `/weather` run there sets it. A new dimension starts with the
   overworld's current weather. Config `dimensions.ownWeather` (on); off = vanilla's shared weather.
+- **What old mods keep in `level.dat` (1.7.10, 1.12.2; `core/WorldNotes`).** Game rules added by mods, 1.12.2's `WorldInfo.setDimensionData` (one table for all
+  worlds; the tag handed over is the one that is saved), and the dimension numbers used so far (`getNextFreeDimId` never gives one twice) are saved in `level.dat`
+  under `legacyconnector_world`; a world last saved by the old version is read from Forge's own places. A coremod whose container is a `WorldAccessContainer` has its
+  compound beside `Data` under its mod id, as in Forge; `readData` runs before the first world is made and not for a new world. If it fails to write, its last data
+  stays. 1.12.2's `WorldProvider.onWorldSave` is asked for every dimension but the overworld before the overworld is saved. 1.7.10's `getChunkSaveLocation` is the dimension's own folder;
+  files a mod wrote through it from another dimension with an earlier build are still in the world's folder, where the mod no longer looks: move them to `DIM-1`, `DIM1` or `dimensions/<mod>/<name>` by hand.
 - **Mods' own game rules (1.7.10).** Rules a mod creates with `addGameRule` are shared by every dimension of the server, as 1.7.10's
   were. The modern `/gamerule` cannot reach them, so a mod's rule named after a vanilla one (`<prefix>_doWeatherCycle`, ...) also
   answers false while that vanilla rule is off: `/gamerule doWeatherCycle false` stops a mod's own weather cycle (seasonal rain
@@ -531,16 +537,17 @@ above); *engine bridges* map a legacy system onto the 1.21 one it corresponds to
 | Recipes and smelting | `GameRegistry` / `CraftingManager` / `OreDictionary`, custom `IRecipe` classes (IC2, AE2, Blood Magic, Witchery ...) | data-pack recipes, tags; a custom recipe is a `legacyconnector:legacy_recipe` that matches and crafts through the legacy object |
 | Entities | `Entity`, spawn/save/load, mob AI | entity types, spawns, saving |
 | Fluids | Forge `Fluid` / containers, fluid blocks, buckets | fluid types; 1.12.2: source/flowing fluids held by the fluid blocks and buckets ([details](#1122-fluids)) |
-| Villagers | `VillagerRegistry` ids, skins, trade handlers, village creation handlers | `minecraft:villager_<id>` professions (a vanilla villager with another job, so Jade names its mod "Minecraft"; named after the mod's skin file, e.g. "Wizard"), trades, clothes layer; some new unemployed villagers take a legacy profession; legacy village buildings are elements of the vanilla village house pools with their 1.7.10 share (see [World generation](World-Generation.md)) |
+| Villagers | `VillagerRegistry` ids, skins, trade handlers, village creation handlers | `<mod>:<name>` professions as a modern mod registers them (`witchery:apothecary`, "Apothecary"): the name is the skin file the mod's code sets for the number, else the field that holds the number, else `villager_<id>` (`core/entity/OldVillagerNames`); the ids of older builds (`minecraft:villager_<id>`) stay aliases, so saved villagers keep their job, trades, clothes layer; some new unemployed villagers take a legacy profession; legacy village buildings are elements of the vanilla village house pools with their 1.7.10 share (see [World generation](World-Generation.md)) |
 | Villagers (1.8.9 to 1.12.2) | `VillagerProfession` registry entries, 1.8's numbered professions, careers, `chooseForgeProfession`/`chooseProfession` of village pieces | modern professions under the same id with the mod's villager and zombie skins (`core/entity/LegacyProfessions`, shared with 1.7.10), named after the first career; the trades of all careers of a profession are one list. Not run in a game yet |
 | GUIs and containers | `GuiHandler`, `Container` | menus and screens |
 | Networking | FML `SimpleNetworkWrapper` / channels, tile update packets | NeoForge payloads; tile updates ride the block entity data packet (a mod's own `S35PacketUpdateTileEntity` subclass with its own wire format, such as a sync of only the changed fields, goes as its class and bytes and is rebuilt for the tile's `onDataPacket`) |
 | Commands | `ICommand`, server command manager | Brigadier; arguments suggest what the command's `addTabCompletionOptions` (1.12.2: `getTabCompletions`) returns |
 | Dimension physics | `WorldProvider` gravity, fall damage and sound attenuation (Galacticraft's `IGalacticraftWorldProvider`) | gravity attribute, fall damage multiplier, client sound volume per dimension |
 | Chest loot | `ChestGenHooks.addItem` for dungeon, mineshaft, pyramid, stronghold, village and bonus chests | an extra pool on the matching vanilla chest loot table; chests that legacy structures fill from one of these categories get the matching modern loot table instead, so the pack's loot (and modern mods' loot modifiers) applies |
+| Blocks and potions of the game a 1.7.10 mod extends | leaves, crops, ores, chests, cakes, doors, tall plants, spawners and `ItemPotion` answer as 1.7.10's classes did for whatever the mod does not say itself (sapling chance, seeds, Fortune, chest window, contents and comparator, two-block plants, drinking and throwing); the game's own blocks keep today's rules |
 | Fishing loot | `FishingHooks` fish, junk and treasure entries (MineFactoryReloaded's junk) | a global loot modifier swaps a catch of the same category for a mod entry with its 1.7.10 weight share |
 | Brewing | `Item.getPotionEffect` ingredients, `PotionHelper` potion values and requirements | one brewing recipe running 1.7.10's potion values: mod ingredients and mod-effect potions brew as in 1.7.10 (redstone, glowstone, gunpowder apply), vanilla potions stay vanilla, water breathing (pufferfish) is back |
-| Biomes, world types, mod dimensions | `BiomeGenBase`, `GenLayer`, `WorldProvider` | data-driven biomes placed by climate (a TerraBlender region), legacy world types as their own biome source, `legacyconnector:dim_<id>` |
+| Biomes, world types, mod dimensions | `BiomeGenBase`, `GenLayer`, `WorldProvider` | data-driven biomes placed by climate (TerraBlender regions, or Legacy Connector's own placement without it), legacy world types as their own biome source, `legacyconnector:dim_<id>` |
 | World generation | `IWorldGenerator`, decorators | one placed feature per legacy generator (`<mod>:legacy_worldgen/<generator>`) and one per generator for the layer below y=0 (`<mod>:legacy_worldgen_deep/<generator>`), added by biome modifiers |
 | Events | Forge/FML event buses | NeoForge event bus |
 | Sounds, potions, creative tabs | `SoundHandler`, `Potion`, `CreativeTabs` | sound events ([details](#sounds)), effects, tabs |
@@ -549,6 +556,11 @@ above); *engine bridges* map a legacy system onto the 1.21 one it corresponds to
 | Coremods that patch mods | `IClassTransformer` plugins | applied to mod classes before translation |
 | Java 8 → 21 | reflection hacks, removed JDK classes | `ReflectionCompat`, `ResourceCompat`, JDK stand-ins |
 | API drift between mods | a library method whose return type changed | relinked to the installed signature |
+
+**Metadata of air (1.7.10 and older).** Every position of a chunk section had four bits of metadata, air included, and mods left marks there (which way the
+plant beside that air grows). Air a legacy mod gives a metadata other than 0 is the block `legacyconnector:air_with_metadata`, which is air to the game and
+`Blocks.air` with that metadata to legacy code. As in 1.7.10 the mark needs another block in the same 16-block section, and a generator's block and
+metadata arrays (`new Chunk(world, blocks, metadata, x, z)`) never carry one.
 
 **In progress / partial**
 
@@ -898,6 +910,13 @@ A mod with three or more crafting tables of its own (The Lord of the Rings' fact
 `<mod>:nei_tables`, titled "<mod name> Crafting", with every table as a workstation; each recipe shows the table it is made at (cycling
 through them when several tables share a list) in a slot under its result.
 
+Later NEI builds: mods read NEI's version to see what it can do, so the stand-in reports `2.7.8-GTNH` and has what that build added and mods use. An overlay
+handler's `transferRecipe` moves the ingredients of a number of crafts (JEI's transfer button calls it through `overlayRecipe`; `canFillCraftingGrid` false only
+shows the recipe as ghost items). `ItemList` has the item filters (`EverythingItemFilter`, `AnyMultiItemFilter`, ...). Machines and tab items sent as messages
+(`registerCatalystInfo`, `registerHandlerInfo`) or put in `GuiRecipeTab.handlerMap` are the category's catalysts and icon. GTNHLib's `RenderTooltipEvent` is posted for every item tooltip
+(`compat/gtnhlib`): moving, colours, font, cancelling and a handler's own drawing work. Not carried over: bookmark pulling (`registerBookmarkContainerHandler`
+is kept, the recipe viewers have no such button), NEI's own recipe page (its tabs, sizes and extra buttons) and `NEIRegisterHandlerInfosEvent`.
+
 Texture names: `getGuiTexture()` is a legacy location string. Domain-qualified names (`witchery:textures/gui/distiller.png`)
 map like any legacy texture. Reika's handlers return class path files (`/Reika/RotaryCraft/Textures/GUI/blastfurngui.png`) and
 bind them through DragonAPI's `ReikaTextureHelper` (raw GL ids, see [Rendering](Rendering.md)); if such a name reaches the texture
@@ -979,7 +998,10 @@ which NEI and the search list read; no tab did. The modern creative screen and J
 could not be found. Rule (`CreativeTabBridge.registerUnlistedTabs`): for mods of source version 1.4.7, 1.5.2 or 1.6.4, an item with
 no tab whose block or item class (the mod's own, below the shim base) declares `addCreativeItems`, `getSubBlocks` or `getSubItems` joins
 a tab `legacyconnector:unlisted_<mod>` named after its mod, with exactly the stacks that listing returns. Items without such a listing
-(multiblock parents, technical blocks) stay hidden, as in the original. The mod's own `addCreativeItems` is called directly when
+(multiblock parents, technical blocks) stay hidden, as in the original, unless a crafting recipe makes them: then the tab shows the stacks the
+recipes make (Decoratives' 16 carpets for 1.3.2, one block with the colour in the metadata). An item whose own `addCreativeItems` adds nothing stays out.
+A metadata value without a modern item of its own is given with `/legacyconnector give <item> <metadata> [count]` or as
+`<item>[legacyconnector:legacy_meta=<metadata>]` in vanilla commands. The mod's own `addCreativeItems` is called directly when
 it declares one (shim `BlockFlower` is 1.7.10's coloured flower and would list nine vanilla subtypes for RedPower's plants block).
 
 ## Block subtypes (flattening)
@@ -1147,7 +1169,7 @@ changed, and taking a key or the tag away brings back what the item has by itsel
 | `pages` (book and quill) | `writable_book_content` |
 | `RepairCost`, `Unbreakable` | `repair_cost`, `unbreakable` |
 | `AttributeModifiers` | `attribute_modifiers`, in every slot, as 1.7.10 knew no slots; a weapon keeps its attack speed, which 1.7.10 has no name for |
-| `CustomPotionEffects` | the custom effects of `potion_contents`; the potion itself is the stack's damage |
+| `CustomPotionEffects` | the custom effects of `potion_contents`. In 1.7.10 they were all the potion did, so the contents name no potion of their own (the game would add its effect); the stack's damage is kept beside them (`legacy_meta`) and gives the liquid's colour, the first effect gives the name (`Brewing1710.customEffects`). Brewing and `setItemDamage` change the damage only, the tag stays (`Brewing1710.withValue`) |
 | `SkullOwner` (a name or a profile) | `profile` |
 | `Fireworks`, `Explosion` | `fireworks`, `firework_explosion` |
 
@@ -1212,6 +1234,18 @@ and its item stay the same, so worlds are unaffected. A replacement of an unrela
 fixed at registration stays (a tile entity on a host without block entities, a rail, the material's properties) and is logged with the swap.
 A replacement that registered a modern block of its own stays a name/id alias. The log line names the block, both classes and the mod that
 swapped (`RegistrySwapRebindTest`; the fixture add-on `LegacyTestSwap` swaps `LegacyTest:machine` in postInit).
+
+**Vanilla blocks replaced in 1.7.10 (and older).** A mod's block written over a vanilla name or id in the registry (an End overhaul's dragon egg), or handed to
+`GameRegistry.addSubstitutionAlias` (with FML's checks and its two exceptions), runs in the world's vanilla block: `VanillaSwap1710` forwards the hooks the mod's
+class declares (placing, breaking, ticks, neighbours, clicks, touching, walking, falling, block events, harvest and drops) from the game's call sites
+(`mixin/VanillaSwap*`), and a call the mod passes on to `super` runs vanilla's part of the same call. Hooks the class does not declare stay vanilla's. Two limits:
+a replacement with a tile entity of its own class does not run (the vanilla block entity could not hold its data; logged), and a mod that only
+writes the `Blocks` constant changes lookups, not the world, as in 1.7.10. A substituted item answers lookups; its code does not run in the vanilla
+item (`VanillaSwap1710Test`). When a second mod replaces the same block, its object takes the first one's place. Placed by a player, a replacement
+hears `onBlockAdded` before `onBlockPlacedBy` (and, without a tile entity, once more after it, as Forge replayed it); in an explosion one that says its own drops is asked with the chance 1 / size, both as in 1.7.10. Two
+small differences stay: `setBlock` with the same block and another metadata does not call the breaking and adding hooks (it looks like
+`setBlockMetadata`; mods' own blocks have the same), and harvesting a replacement without harvest code of its own costs the game's present 0.005
+exhaustion, one with it 1.7.10's 0.025.
 
 **Swaps of the numeric-id versions (1.2.5 to 1.6.4).** These mods replaced a block through `Block.blocksList`: they cleared the id
 (`blocksList[id] = null`) and constructed their own block on it (Timber's logs, ChiselRetro's carvable stone; an offline scan of the 1.2.5 to 1.6.4
@@ -1401,6 +1435,9 @@ layer serves each source:
 - Names: a legacy item that overrides `getItemStackDisplayName` is named by it; otherwise its name is the translatable
   `<unlocalized>.name`. A modern block's `getName()` (Jade without a pick item) is the legacy `getLocalizedName` when the block
   overrides it, else its lang key.
+  A modern mod that reads the translation key instead of the name gets the lang key the mod's code took the name from, or, for a name put
+  together in code, a modern key (`item.<mod>.<path>`) translated by asking that code (`core/CodeNames`). Something the mod never named, which
+  1.7.10 showed as a raw key, reads as words there ("tile.LiquidEnder.name": "Liquid Ender"); the mod's own lookups still find no text.
 
 ## Sounds
 
@@ -1428,6 +1465,8 @@ layer serves each source:
   ChromatiCraft's 147): their hums and pulses played at full volume however far away. Legacy positioned sounds (client sounds, and world
   sounds of a legacy mod's namespace) therefore play without OpenAL attenuation and with the 1.7.10 gain recomputed every tick from the
   camera distance; loops out of range start silent and fade in.
+  Identical one-shots of one client tick are one louder play, as they summed in 1.7.10; a play that was stopped in between is not merged into, so
+  a mod that stops and restarts its sound within a tick is heard (on the click and again on the server's message, #705).
 
 ## Vanilla texture and model renames (1.12.2)
 
@@ -1577,3 +1616,24 @@ An add-on made for 1.12.2 can run on the 1.7.10 build of its mod (and the other 
 1.21.1. `legacy/vanilla-lang-keys.tsv` (written by `tools/gen_vanilla_lang_keys.py`) maps each to the modern key with the same text, so names follow the
 player's language; keys without one have a short text of this project. It is asked last: a mod's own text wins. Usage lines of old vanilla commands and
 the Twitch screens are left out.
+
+## Back-port mods with their copies off (1.7.10)
+
+`mods.disableBackportCopies` (Et Futurum Requiem) switches off what the mod copies from Minecraft 1.21.1 (`compat/backport`, tables in
+`legacyconnector/compat/backport/`). What other mods hand to the copies goes to the game's own content:
+
+- **Ores:** a deepslate form in the mod's `DeepslateOreRegistry` is placed when a legacy generator puts that ore over deepslate or below y=0, before
+  the layer's own deepslate form.
+- **Smoker and blast furnace:** entries of the mod's two lists, and other mods' furnace recipes its rule takes (foods; ores, ingots, nuggets), become
+  `minecraft:smoking` and `minecraft:blasting` recipes. Scripts that change the lists later are followed by a reload.
+- **Composter:** the mod's list becomes the data map `neoforge:compostables`. The game's own chances stand unless a script changed them.
+- **Bees:** flowers of the mod's list and of all 1.7.10 mods are in `minecraft:flowers`; crops and stems of 1.7.10 mods grow under the game's bee.
+- **Server and client** compare the key while connecting; when it differs the player reads which key it is and the server's value.
+
+Limits:
+
+- Ores a mod writes straight into chunk storage (`ExtendedBlockStorage`) keep their stone form, as without the back-port mod.
+- An item list entry with more than 100 percent in the composter counts as 100: the game adds one layer at a time.
+- The mod's blast furnace also took clay balls and netherrack (their results are called ingots); the game's does not.
+- A script that removes an entry from the mod's composter list does not take it from the game's.
+- The recipe viewer still shows the mod's dye recipe for shulker boxes with the mod's own plain box; crafting gives the game's.

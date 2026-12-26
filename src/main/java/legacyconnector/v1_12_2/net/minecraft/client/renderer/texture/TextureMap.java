@@ -103,7 +103,46 @@ public class TextureMap extends AbstractTexture implements ITickableTextureObjec
         return sprite;
     }
 
+    /** The sprites whose class redraws them; the modern atlas animates all others. */
     public void updateAnimations() {
+        for (TextureAtlasSprite sprite : new java.util.ArrayList<>(listAnimatedSprites)) {
+            var atlas = Sprites1122.blockAtlas();
+            if (atlas != null) atlas.bind(); // anew for each: a sprite may have bound something else
+            try {
+                sprite.updateAnimation();
+            } catch (RuntimeException | LinkageError e) {
+                listAnimatedSprites.remove(sprite);
+                org.kylebeep.legacyconnector.v1_12_2.client.RenderErrors1122.report("a sprite redraws itself", e);
+            }
+        }
+    }
+
+    private boolean mcc$needsMipmaps;
+
+    /** Before the first tick after an atlas build: the smaller pictures of the sprites that redraw themselves, which a stitched sprite is not read back with. */
+    public void mcc$ownMipmaps(int level) {
+        if (!mcc$needsMipmaps) return;
+        mcc$needsMipmaps = false;
+        for (TextureAtlasSprite sprite : listAnimatedSprites) {
+            try {
+                sprite.generateMipmaps(level);
+            } catch (RuntimeException | LinkageError e) {
+                org.kylebeep.legacyconnector.v1_12_2.client.RenderErrors1122.report("making the mipmaps of a sprite", e);
+            }
+        }
+    }
+
+    /** Which sprites redraw themselves, asked once the atlas stands as 1.12.2 asked them. */
+    public void mcc$listOwnAnimations() {
+        listAnimatedSprites.clear();
+        for (TextureAtlasSprite sprite : mcc$registeredSprites()) {
+            try {
+                if (org.kylebeep.legacyconnector.v1_12_2.client.OwnSpriteTicks1122.own(sprite) && sprite.hasAnimationMetadata()) listAnimatedSprites.add(sprite);
+            } catch (RuntimeException | LinkageError e) {
+                org.kylebeep.legacyconnector.v1_12_2.client.RenderErrors1122.report("asking a sprite for its animation", e);
+            }
+        }
+        mcc$needsMipmaps = !listAnimatedSprites.isEmpty();
     }
 
     public TextureAtlasSprite registerSprite(ResourceLocation location) {
@@ -143,6 +182,7 @@ public class TextureMap extends AbstractTexture implements ITickableTextureObjec
         synchronized (this) {
             for (TextureAtlasSprite sprite : mapRegisteredSprites.values()) if (!superseded.contains(sprite)) superseded.add(sprite);
             mapRegisteredSprites.clear();
+            org.kylebeep.legacyconnector.v1_12_2.client.OwnSpriteTicks1122.clear();
             registeringSprites = true;
         }
         try {
@@ -202,6 +242,7 @@ public class TextureMap extends AbstractTexture implements ITickableTextureObjec
             mapRegisteredSprites.put(name, entry);
         }
         Sprites1122.register(name);
+        org.kylebeep.legacyconnector.v1_12_2.client.OwnSpriteTicks1122.registered(entry);
         return true;
     }
 
@@ -226,6 +267,43 @@ public class TextureMap extends AbstractTexture implements ITickableTextureObjec
 
     @Override
     public void deleteGlTexture() {
+    }
+
+    /** Whether the block atlas has the game's own filters: no mod's setBlurMipmap is in effect. */
+    private boolean mcc$gameFilters = true;
+    private boolean mcc$modSets;
+
+    /** Whether the game draws the block atlas with its smaller pictures (1.12.2: Minecraft.init and the option set it, setBlurMipmapDirect(false, mipmapLevels > 0)). */
+    private static boolean mcc$gameMipmaps() {
+        var game = net.minecraft.client.Minecraft.getInstance();
+        return game == null || game.options == null || game.options.mipmapLevels().get() > 0;
+    }
+
+    /**
+     * What a mod puts back afterwards is the state remembered here, so for the block atlas it has to be the game's own. It stood at "no smaller pictures":
+     * the first mod that set the filter for its own drawing and restored it took them from every block of the world.
+     */
+    @Override
+    public void setBlurMipmap(boolean blurIn, boolean mipmapIn) {
+        if (this == blocks && mcc$gameFilters) {
+            blur = false;
+            mipmap = mcc$gameMipmaps();
+        }
+        mcc$modSets = true;
+        try {
+            super.setBlurMipmap(blurIn, mipmapIn);
+        } finally {
+            mcc$modSets = false;
+        }
+    }
+
+    @Override
+    public void setBlurMipmapDirect(boolean blurIn, boolean mipmapIn) {
+        super.setBlurMipmapDirect(blurIn, mipmapIn);
+        if (this != blocks) return;
+        mcc$gameFilters = !mcc$modSets && !blurIn && mipmapIn == mcc$gameMipmaps();
+        // back at the game's own: its render types choose the filter again, layer by layer
+        if (mcc$gameFilters) org.kylebeep.legacyconnector.v1_7_10.client.LegacyTextureFilters.forgetBoundAtlas();
     }
 
     /** The legacy sprite of a modern block-atlas sprite (named by the modern id), synchronized with it. */
@@ -262,6 +340,7 @@ public class TextureMap extends AbstractTexture implements ITickableTextureObjec
             }
         }
         initMissingImage();
+        mcc$listOwnAnimations();
     }
 
     // ---- gap batch (kept together at the end)

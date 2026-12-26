@@ -17,6 +17,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
@@ -30,6 +31,9 @@ import net.minecraft.world.level.block.state.BlockState;
  * that became registry lookups, entity and block entity methods that gained a provider or lost a parameter (see {@code mc-calls.tsv}).
  */
 public final class MiddleCompat {
+    /** The max stack size of the air item, so of every empty stack before 1.20.5. */
+    private static final int EMPTY_STACK_SIZE = 64;
+
     private MiddleCompat() {}
 
     // ------------------------------------------------------------------ item stacks
@@ -44,10 +48,6 @@ public final class MiddleCompat {
         stack.set(DataComponents.REPAIR_COST, cost);
     }
 
-    /** {@code ItemStack.hurtEnemy(LivingEntity, Player)} returned nothing in 1.20.1. */
-    public static void hurtEnemy(ItemStack stack, LivingEntity target, Player attacker) {
-        stack.hurtEnemy(target, attacker);
-    }
 
     /** {@code new ItemStack(ItemLike, int, CompoundTag capabilities)}: the capability tag has no meaning any more. */
     public static ItemStack newStack(net.minecraft.world.level.ItemLike item, int count, CompoundTag capNbt) {
@@ -140,6 +140,21 @@ public final class MiddleCompat {
     /** {@code Item.getMaxStackSize()}. */
     public static int itemMaxStackSize(Item item) {
         return item.getDefaultMaxStackSize();
+    }
+
+    /** {@code ItemStack.getMaxStackSize()}: an empty stack answers 64, as before item components (1.21.1 answers 1). */
+    public static int stackMaxStackSize(ItemStack stack) {
+        return stack.isEmpty() ? EMPTY_STACK_SIZE : stack.getMaxStackSize();
+    }
+
+    /** {@code ItemStack.isStackable()}: true for an empty stack, as before item components. */
+    public static boolean stackStackable(ItemStack stack) {
+        return stack.isEmpty() || stack.isStackable();
+    }
+
+    /** {@code Item.getMaxStackSize(ItemStack)}, which mods ask for the stack in a slot: the air item of an empty one stacked to 64. */
+    public static int itemStackMaxStackSize(Item item, ItemStack stack) {
+        return stack.isEmpty() && item == Items.AIR ? EMPTY_STACK_SIZE : item.getMaxStackSize(stack);
     }
 
     /** {@code Item.getRarity(ItemStack)}. */
@@ -306,12 +321,6 @@ public final class MiddleCompat {
         return entity.getInBlockState();
     }
 
-    /** {@code Entity.getMyRidingOffset()}: the vehicle attachment points replaced the offsets; players sat 0.35 lower. */
-    public static double getMyRidingOffset(Entity entity) {
-        return entity instanceof Player ? -0.35D : 0.0D;
-    }
-
-
     /** {@code LivingEntity.removeEffectNoUpdate(MobEffect)}. */
     public static net.minecraft.world.effect.MobEffectInstance removeEffectNoUpdate(LivingEntity entity, net.minecraft.world.effect.MobEffect effect) {
         return entity.removeEffectNoUpdate(HolderCompat.holder(effect));
@@ -329,12 +338,12 @@ public final class MiddleCompat {
 
     /** {@code Player.canReach(BlockPos, double)}. */
     public static boolean canReach(Player player, BlockPos pos, double padding) {
-        return player.canInteractWithBlock(pos, padding);
+        return ForgeReach1201.of(player).canReach(pos, padding);
     }
 
     /** {@code Player.canReach(Entity, double)}. */
     public static boolean canReach(Player player, Entity entity, double padding) {
-        return player.canInteractWithEntity(entity, padding);
+        return ForgeReach1201.of(player).canReach(entity, padding);
     }
 
     // ------------------------------------------------------------------ block entities
@@ -832,11 +841,15 @@ public final class MiddleCompat {
         return level.dimensionTypeRegistration().unwrapKey().orElse(null);
     }
 
-    /** {@code ItemStack.addAttributeModifier(Attribute, AttributeModifier, EquipmentSlot)}: edits the attribute modifiers component. */
+    /**
+     * {@code ItemStack.addAttributeModifier(Attribute, AttributeModifier, EquipmentSlot)}: edits the attribute modifiers component. The first modifier a
+     * stack got replaced the item's own ones (1.20.1 {@code getAttributeModifiers} read either the stack's list or the item's).
+     */
     public static void addAttributeModifier(ItemStack stack, Attribute attribute, AttributeModifier modifier, EquipmentSlot slot) {
         net.minecraft.world.entity.EquipmentSlotGroup group = slot == null ? net.minecraft.world.entity.EquipmentSlotGroup.ANY
                 : net.minecraft.world.entity.EquipmentSlotGroup.bySlot(slot);
-        stack.set(DataComponents.ATTRIBUTE_MODIFIERS, stack.getAttributeModifiers().withModifierAdded(HolderCompat.holder(attribute), modifier, group));
+        var had = ItemTagKeys.ownModifiers(stack) ? stack.getAttributeModifiers() : net.minecraft.world.item.component.ItemAttributeModifiers.EMPTY;
+        stack.set(DataComponents.ATTRIBUTE_MODIFIERS, had.withModifierAdded(HolderCompat.holder(attribute), modifier, group));
     }
 
     /** The 1.21.1 primary-item hook for a bridged {@code canApplyAtEnchantingTable} override. */
@@ -849,9 +862,15 @@ public final class MiddleCompat {
         return net.minecraft.world.level.EmptyBlockGetter.INSTANCE;
     }
 
-    /** {@code Potion.byName(String)}. */
+    /**
+     * {@code Potion.byName(String)}: up to 1.20.1 the potion registry answered an unknown, empty or malformed name with the empty potion, never null (a mod
+     * reads the name from an item's tag, which has none on a plain stack, and asks the answer for its effects).
+     */
     public static net.minecraft.world.item.alchemy.Potion potionByName(String name) {
-        return org.kylebeep.legacyconnector.core.host.HostRegistries.get(net.minecraft.core.registries.BuiltInRegistries.POTION, net.minecraft.resources.ResourceLocation.parse(name));
+        net.minecraft.resources.ResourceLocation id = name == null ? null : net.minecraft.resources.ResourceLocation.tryParse(name);
+        net.minecraft.world.item.alchemy.Potion potion = id == null ? null
+                : org.kylebeep.legacyconnector.core.host.HostRegistries.get(net.minecraft.core.registries.BuiltInRegistries.POTION, id);
+        return potion != null ? potion : RoundCompat.defaultEntry(net.minecraft.core.registries.BuiltInRegistries.POTION);
     }
 
     // ------------------------------------------------------------------ registration codecs, goals, attributes, scores, loot
@@ -899,7 +918,7 @@ public final class MiddleCompat {
     }
 
     @SuppressWarnings("unchecked")
-    private static com.google.common.collect.Multimap<net.minecraft.core.Holder<Attribute>, net.minecraft.world.entity.ai.attributes.AttributeModifier> attributeHolderKeys(
+    public static com.google.common.collect.Multimap<net.minecraft.core.Holder<Attribute>, net.minecraft.world.entity.ai.attributes.AttributeModifier> attributeHolderKeys(
             com.google.common.collect.Multimap<?, ?> modifiers) {
         com.google.common.collect.Multimap<net.minecraft.core.Holder<Attribute>, net.minecraft.world.entity.ai.attributes.AttributeModifier> out =
                 com.google.common.collect.LinkedHashMultimap.create();
@@ -941,7 +960,7 @@ public final class MiddleCompat {
 
     /** {@code scoreboard.getOrCreatePlayerScore(String name, Objective)}. */
     public static LegacyScore playerScore(net.minecraft.world.scores.Scoreboard scoreboard, String name, net.minecraft.world.scores.Objective objective) {
-        return new LegacyScore(scoreboard.getOrCreatePlayerScore(net.minecraft.world.scores.ScoreHolder.forNameOnly(name), objective), name);
+        return new LegacyScore(scoreboard, objective, name);
     }
 
     /** 1.20.1's name-based score check, without creating a score when none exists. */
@@ -956,7 +975,7 @@ public final class MiddleCompat {
         net.minecraft.world.scores.ScoreHolder holder = net.minecraft.world.scores.ScoreHolder.forNameOnly(name);
         java.util.Map<net.minecraft.world.scores.Objective, LegacyScore> result = new java.util.LinkedHashMap<>();
         for (net.minecraft.world.scores.Objective objective : scoreboard.listPlayerScores(holder).keySet()) {
-            result.put(objective, new LegacyScore(scoreboard.getOrCreatePlayerScore(holder, objective), name));
+            result.put(objective, new LegacyScore(scoreboard, objective, name));
         }
         return result;
     }
@@ -971,7 +990,7 @@ public final class MiddleCompat {
         entries.sort((a, b) -> a.value() != b.value() ? Integer.compare(a.value(), b.value()) : b.owner().compareToIgnoreCase(a.owner()));
         java.util.List<LegacyScore> out = new java.util.ArrayList<>(entries.size());
         for (var e : entries) {
-            out.add(new LegacyScore(scoreboard.getOrCreatePlayerScore(net.minecraft.world.scores.ScoreHolder.forNameOnly(e.owner()), objective), e.owner()));
+            out.add(new LegacyScore(scoreboard, objective, e.owner()));
         }
         return out;
     }

@@ -1276,6 +1276,18 @@ public final class MixinTargetCompat {
         return result instanceof net.minecraft.world.item.crafting.Recipe<?> r ? AbstractGaps1201.recipeHolder(r) : result;
     }
 
+    /** A retyped local ({@code V}): the potion of the {@code Holder} 1.21.1 keeps, for a handler of the 1.20.1 {@code Potion} local (none yet stays null). */
+    public static Object localPotion(Object holder) {
+        return holder instanceof net.minecraft.core.Holder<?> h ? h.value() : holder;
+    }
+
+    /** The handler's potion back as a holder: the original one when the handler left it alone. */
+    public static Object localPotionHolder(Object result, Object original) {
+        if (result == null) return null;
+        if (original instanceof net.minecraft.core.Holder<?> h && h.value() == result) return original;
+        return result instanceof net.minecraft.world.item.alchemy.Potion p ? net.minecraft.core.registries.BuiltInRegistries.POTION.wrapAsHolder(p) : result;
+    }
+
     /** A retyped list local: 1.21.1's list of recipe holders as the list of recipes 1.20.1 kept (other elements stay as they are). */
     public static Object localRecipes(Object holders) {
         if (!(holders instanceof java.util.List<?> list)) return holders;
@@ -1322,6 +1334,11 @@ public final class MixinTargetCompat {
 
     /** See {@link #noRealmsClient}. */
     public static net.minecraft.client.main.GameConfig noGameConfig() {
+        return null;
+    }
+
+    /** 1.20.1's lambda of {@code BlockStateBase.getOffset} took the offset function, 1.21.1's {@code getOffset} reads it itself: a hook of the offset gets none. */
+    public static net.minecraft.world.level.block.state.BlockBehaviour.OffsetFunction noOffsetFunction() {
         return null;
     }
 
@@ -1387,6 +1404,16 @@ public final class MixinTargetCompat {
 
     public static boolean hasLivingAttacker(net.minecraft.world.damagesource.DamageSource source) {
         return source.getEntity() instanceof net.minecraft.world.entity.LivingEntity;
+    }
+
+    /** Whether the hit asks the attacker's enchantments: the game's own, and a mod's call of doPostDamageEffects, not one of doPostHurtEffects. */
+    public static boolean asksAttacker(net.minecraft.world.damagesource.DamageSource source) {
+        return hasLivingAttacker(source) && org.kylebeep.legacyconnector.core.HitSide.ATTACKER.asked(source);
+    }
+
+    /** Whether the hit asks the hurt entity's enchantments: the game's own, and a mod's call of doPostHurtEffects. */
+    public static boolean asksHurt(net.minecraft.world.damagesource.DamageSource source) {
+        return hasLivingAttacker(source) && org.kylebeep.legacyconnector.core.HitSide.VICTIM.asked(source);
     }
 
     public static net.minecraft.world.entity.Entity attackerOf(net.minecraft.world.damagesource.DamageSource source) {
@@ -1504,16 +1531,6 @@ public final class MixinTargetCompat {
     /** {@code voidCancel=} of a method that returned nothing and now answers whether it changed something: a handler that cancelled kept it from doing so. */
     public static void unchanged(org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable<Boolean> cir) {
         if (cir.isCancelled()) cir.setReturnValue(false);
-    }
-
-    /**
-     * 1.20.1 {@code EnchantmentHelper.selectEnchantment}/{@code getAvailableEnchantmentResults}'s treasure flag, from the candidates 1.21.1 passes instead:
-     * true when they include a treasure enchantment (loot that may roll one), false for the enchanting table's list. Reads the stream up, so only an
-     * {@code @Overwrite} row uses it ({@code overwriteOnly}).
-     */
-    public static boolean treasureOf(java.util.stream.Stream<net.minecraft.core.Holder<net.minecraft.world.item.enchantment.Enchantment>> candidates) {
-        if (candidates == null) return false;
-        return candidates.anyMatch(h -> h.is(net.minecraft.tags.EnchantmentTags.TREASURE));
     }
 
     /** 1.20.1 {@code EnchantmentHelper.getDamageProtection(armor, source)}'s armor: the entity's armor slots (1.21.1 passes the entity). */

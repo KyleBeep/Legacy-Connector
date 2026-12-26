@@ -437,18 +437,16 @@ public class LegacyEntityHost extends net.minecraft.world.entity.Entity implemen
     @Override
     protected void readAdditionalSaveData(CompoundTag tag) {
         if (legacy != null && !LegacyHosts.bareTag(tag)) {
-            try {
-                legacy.mcc$readEntityFromNBT(new NBTTagCompound(tag));
-                legacy.mcc$loadExtended(new NBTTagCompound(tag));
-            } catch (RuntimeException | LinkageError e) {
-                LegacyHosts.nbtFailure(this, "reading", e);
-            }
+            unread.read(tag, saved -> {
+                legacy.mcc$readEntityFromNBT(new NBTTagCompound(saved));
+                legacy.mcc$loadExtended(new NBTTagCompound(saved));
+            }, e -> LegacyHosts.nbtFailure(this, "reading", e));
         }
     }
 
     @Override
     protected void addAdditionalSaveData(CompoundTag tag) {
-        if (legacy != null) {
+        if (legacy != null && !unread.write(tag)) {
             // a throwing writeEntityToNBT must not fail the chunk save: the last good legacy keys are saved instead
             lastGoodNbt = org.kylebeep.legacyconnector.core.NbtSaveGuard.guardInPlace(tag, lastGoodNbt, () -> {
                 legacy.mcc$writeEntityToNBT(new NBTTagCompound(tag));
@@ -461,6 +459,8 @@ public class LegacyEntityHost extends net.minecraft.world.entity.Entity implemen
     public boolean shouldBeSaved() {
         return super.shouldBeSaved() && LegacyHosts.legacyKeeps(this);
     }
+
+    private final org.kylebeep.legacyconnector.core.UnreadEntityNbt unread = new org.kylebeep.legacyconnector.core.UnreadEntityNbt();
 
     /** The legacy keys of this entity's last successful save (see NbtSaveGuard). */
     private CompoundTag lastGoodNbt;
@@ -542,6 +542,20 @@ public class LegacyEntityHost extends net.minecraft.world.entity.Entity implemen
 
     // ------------------------------------------------------------------ hooks only a mod's own override answers (HostForwards1710)
 
+    @Override
+    public boolean shouldBlockExplode(net.minecraft.world.level.Explosion explosion, net.minecraft.world.level.BlockGetter level, net.minecraft.core.BlockPos pos,
+            net.minecraft.world.level.block.state.BlockState state, float power) {
+        Boolean own = HostForwards1710.explosionDestroys(legacy, explosion, pos, state, power);
+        return own != null ? own : super.shouldBlockExplode(explosion, level, pos, state, power);
+    }
+
+    @Override
+    public float getBlockExplosionResistance(net.minecraft.world.level.Explosion explosion, net.minecraft.world.level.BlockGetter level, net.minecraft.core.BlockPos pos,
+            net.minecraft.world.level.block.state.BlockState state, net.minecraft.world.level.material.FluidState fluid, float resistance) {
+        Float own = HostForwards1710.explosionResistance(legacy, explosion, pos, state);
+        return own != null ? own : super.getBlockExplosionResistance(explosion, level, pos, state, fluid, resistance);
+    }
+
     /** {@code canRenderOnFire}: whether flames are drawn on the entity. */
     @Override
     public boolean displayFireAnimation() {
@@ -553,6 +567,13 @@ public class LegacyEntityHost extends net.minecraft.world.entity.Entity implemen
     @Override
     protected void checkInsideBlocks() {
         if (!HostForwards1710.blockCollisions(legacy)) super.checkInsideBlocks();
+    }
+
+    /** {@code shouldSetPosAfterLoading}: whether the position is set again after the mod's own data was read. */
+    @Override
+    protected boolean repositionEntityAfterLoad() {
+        Boolean again = HostForwards1710.setsPosAfterLoading(legacy);
+        return again != null ? again : super.repositionEntityAfterLoad();
     }
 
     /** Forge's {@code canRiderInteract}: a rider may hit and use things around it. */
@@ -619,5 +640,17 @@ public class LegacyEntityHost extends net.minecraft.world.entity.Entity implemen
     @Override
     protected void doWaterSplashEffect() {
         if (!waterAnswered) super.doWaterSplashEffect();
+    }
+
+    @Override
+    public boolean isInvulnerableTo(net.minecraft.world.damagesource.DamageSource source) {
+        return super.isInvulnerableTo(source)
+                || !source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY) && HostForwards1710.invulnerable(legacy);
+    }
+
+    @Override
+    public boolean shouldRenderAtSqrDistance(double distanceSq) {
+        Boolean own = HostForwards1710.inRenderRange(legacy, distanceSq);
+        return own != null ? own : super.shouldRenderAtSqrDistance(distanceSq);
     }
 }

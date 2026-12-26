@@ -67,14 +67,17 @@ public final class CreativeTabBridge {
             ResourceLocation id = TAB_IDS.get(tab);
             if (id == null) {
                 // every CreativeTabs instance was a tab of its own, also when two have one label (HEE's items and charms tabs)
-                String path = "legacy_" + Ids.normalizePath(tab.getTabLabel()).replace('/', '_').replace('.', '_');
+                String path = "legacy_" + Ids.normalizePath(label(tab)).replace('/', '_').replace('.', '_');
                 id = ResourceLocation.fromNamespaceAndPath("legacyconnector", path);
                 for (int n = 2; new java.util.HashSet<>(TAB_IDS.values()).contains(id); n++) id = ResourceLocation.fromNamespaceAndPath("legacyconnector", path + "_" + n);
                 TAB_IDS.put(tab, id);
             }
             if (BuiltInRegistries.CREATIVE_MODE_TAB.containsKey(id)) continue;
+            // title, search bar and panel are client matters: a mod's methods for them are not called on a dedicated server
+            boolean client = net.neoforged.fml.loading.FMLEnvironment.dist.isClient();
+            Component name = Component.literal(label(tab));
             CreativeModeTab.Builder builder = CreativeModeTab.builder()
-                    .title(new org.kylebeep.legacyconnector.core.LiveTitle(Component.literal(String.valueOf(tab.getTabLabel())), () -> tabTitle(tab)))
+                    .title(client ? new org.kylebeep.legacyconnector.core.LiveTitle(name, () -> tabTitle(tab)) : name)
                     .icon(() -> icon(tab).copy())
                     .displayItems((params, output) -> {
                         List<net.minecraft.world.item.ItemStack> listing = new ArrayList<>();
@@ -83,13 +86,13 @@ public final class CreativeTabBridge {
                     })
                     .withTabsBefore(CreativeModeTabs.SPAWN_EGGS);
             try {
-                if (tab.hasSearchBar()) builder.withSearchBar(tab.getSearchbarWidth());
+                if (client && tab.hasSearchBar()) builder.withSearchBar(tab.getSearchbarWidth());
             } catch (RuntimeException | LinkageError e) {
-                org.slf4j.LoggerFactory.getLogger("LegacyConnector/Tabs").warn("Could not check whether tab {} has a search bar", tab.getTabLabel(), e);
+                org.slf4j.LoggerFactory.getLogger("LegacyConnector/Tabs").warn("Could not check whether tab {} has a search bar", label(tab), e);
             }
             org.kylebeep.legacyconnector.core.LegacyModRecord owner = org.kylebeep.legacyconnector.core.LegacyMods.find(OWNER.get(tab));
             boolean flatImages = owner != null && ("1.5.2".equals(owner.version) || "1.4.7".equals(owner.version));
-            org.kylebeep.legacyconnector.core.CreativeTabLook.apply(builder, tab.getTabLabel(), new org.kylebeep.legacyconnector.core.CreativeTabLook.Look() {
+            if (client) org.kylebeep.legacyconnector.core.CreativeTabLook.apply(builder, label(tab), new org.kylebeep.legacyconnector.core.CreativeTabLook.Look() {
                 @Override
                 public String background() {
                     // 1.5.2 and older kept the panels elsewhere under other names (/gui/creative_inv/list_items.png)
@@ -142,20 +145,84 @@ public final class CreativeTabBridge {
      */
     private static final java.util.Map<String, List<Item>> UNLISTED_GROUPS = new java.util.LinkedHashMap<>();
 
+    /** A name a mod gave, not the placeholder of an item or block without one. */
+    public static boolean isName(String unlocalized) {
+        return unlocalized != null && !unlocalized.isEmpty() && !unlocalized.equals("tile.null") && !unlocalized.equals("item.null");
+    }
+
+    /**
+     * Whether this stack goes by a name its mod gave. An item of many kinds may have none itself and answer for each stack (RedPower's parts, ingots and
+     * machines); for a kind it does not have it gives none, or throws. Another writes the shown name itself and never sets one (an item that shows its frequency).
+     */
+    public static boolean named(ItemStack stack) {
+        if (stack == null || stack.getItem() == null) return false;
+        try {
+            if (isName(stack.getItem().getUnlocalizedName(stack))) return true;
+        } catch (RuntimeException | LinkageError e) {
+            return false;
+        }
+        if (!showsOwnNames(stack.getItem().getClass())) return false;
+        try {
+            String shown = stack.getItem().getItemStackDisplayName(stack);
+            return shown != null && !shown.isBlank();
+        } catch (RuntimeException | LinkageError e) {
+            return stack.getItemDamage() == 0; // it asks its mod's world data, which is not there yet: the plain item has a name all the same
+        }
+    }
+
+    /** Whether the mod's own class (not the shim base) writes the name a stack shows, under its 1.4.7 to 1.6.4 or its 1.7.10 method name. */
+    static boolean showsOwnNames(Class<?> c) {
+        for (; c != null && c != Object.class && !c.getName().startsWith("legacyconnector."); c = c.getSuperclass()) {
+            if (org.kylebeep.legacyconnector.util.OwnMethods.declaresAny(c, m -> !m.isStatic() && (m.name().equals("getItemStackDisplayName") || m.name().equals("getItemDisplayName"))
+                    && m.desc().contains("ItemStack;)"))) return true;
+        }
+        return false;
+    }
+
+    /** Whether the mod's own class (not the shim base) names its stacks one by one. */
+    static boolean namesStacks(Class<?> c) {
+        for (; c != null && c != Object.class && !c.getName().startsWith("legacyconnector."); c = c.getSuperclass()) {
+            if (org.kylebeep.legacyconnector.util.OwnMethods.declaresAny(c, m -> !m.isStatic() && m.name().equals("getUnlocalizedName") && m.desc().contains("ItemStack;)"))) return true;
+        }
+        return false;
+    }
+
     private static void acceptWithTwin(CreativeModeTab.Output output, net.minecraft.world.item.ItemStack stack) {
         output.accept(stack);
         var twin = TwinOreItems1710.twinStack(stack);
         if (twin != null) output.accept(twin);
     }
 
+    /** For an item in no list of its mod: the stacks the mods' recipes make of it. */
+    private static final java.util.Map<Item, List<ItemStack>> CRAFTED = new java.util.IdentityHashMap<>();
+
+    /** The stacks the recipes make, by item: one per metadata value. */
+    static java.util.Map<Item, List<ItemStack>> craftedStacks(List<?> recipes) {
+        java.util.Map<Item, List<ItemStack>> out = new java.util.IdentityHashMap<>();
+        for (Object o : recipes) {
+            try {
+                if (!(o instanceof legacyconnector.v1_7_10.net.minecraft.item.crafting.IRecipe r)) continue;
+                ItemStack made = r.getRecipeOutput();
+                if (made == null || made.getItem() == null) continue;
+                List<ItemStack> of = out.computeIfAbsent(made.getItem(), k -> new ArrayList<>());
+                if (of.stream().noneMatch(s -> s.getItemDamage() == made.getItemDamage())) of.add(made);
+            } catch (RuntimeException | LinkageError e) {
+                // a recipe that cannot say what it makes
+            }
+        }
+        for (List<ItemStack> of : out.values()) of.sort(java.util.Comparator.comparingInt(ItemStack::getItemDamage));
+        return out;
+    }
+
     private static void registerUnlistedTabs() {
         java.util.Map<String, List<Item>> groups = new java.util.LinkedHashMap<>();
+        java.util.Map<Item, List<ItemStack>> crafted = craftedStacks(legacyconnector.v1_7_10.net.minecraft.item.crafting.CraftingManager.getInstance().getRecipeList());
+        CRAFTED.clear();
         for (Item item : ItemBridge.modItems()) {
             try {
                 if (item.getCreativeTab() != null) continue;
                 // a block whose mod never named it (IC2's placed cable block: the real item is ItemCable) is a technical block, not listed
-                String unlocalized = item.getUnlocalizedName();
-                if (unlocalized == null || unlocalized.equals("tile.null") || unlocalized.equals("item.null")) continue;
+                if (!isName(item.getUnlocalizedName()) && !namesStacks(item.getClass()) && !showsOwnNames(item.getClass())) continue;
                 net.minecraft.world.item.Item variant = item.mcc$variants.get(0);
                 if (variant == null) continue;
                 String ns = BuiltInRegistries.ITEM.getKey(variant).getNamespace();
@@ -164,7 +231,14 @@ public final class CreativeTabBridge {
                 if (rec == null || !(numericIdVersion(rec.version) || pre13)) continue;
                 Class<?> listing = item instanceof legacyconnector.v1_7_10.net.minecraft.item.ItemBlock ib && ib.mcc$block() != null ? ib.mcc$block().getClass() : item.getClass();
                 // Minecraft 1.2.5 and older had no creative tabs for mods at all (NEI listed what the mod registered): every item of such a mod is findable
-                if (!pre13 && !modListsSubtypes(listing) && !modListsSubtypes(item.getClass())) continue;
+                if (!modListsSubtypes(listing) && !modListsSubtypes(item.getClass())) {
+                    // in no list of its mod, but a player can make it (Decoratives' 16 carpets): without an entry nothing in the game shows it exists
+                    List<ItemStack> made = crafted.get(item);
+                    // those older mods had every item listed, also one that is only crafted in other kinds
+                    if (made != null && pre13 && made.stream().noneMatch(m -> m.getItemDamage() == 0)) made.add(0, new ItemStack(item, 1, 0));
+                    if (made != null) CRAFTED.put(item, made);
+                    else if (!pre13) continue;
+                }
                 groups.computeIfAbsent(ns, k -> new ArrayList<>()).add(item);
             } catch (RuntimeException | LinkageError e) {
                 // an item whose tab or listing throws stays hidden
@@ -205,9 +279,24 @@ public final class CreativeTabBridge {
         if (LISTING_FAILED.add(item)) org.slf4j.LoggerFactory.getLogger("LegacyConnector/Tabs").warn("{} is not in the creative tabs: its getSubItems failed", item, e);
     }
 
+    /**
+     * The item's own {@code addCreativeItems} adds nothing and it has no {@code getSubItems}: its mod keeps it out of the lists (an id of an older version of the mod
+     * that only turns into the new item). {@code Item.getSubItems} would list the item itself then.
+     */
+    static boolean listsNothing(Item item) {
+        if (!declaresAddCreativeItems(item.getClass()) || declares(item.getClass(), "getSubItems")) return false;
+        java.util.ArrayList<Object> own = new java.util.ArrayList<>();
+        item.addCreativeItems(own);
+        return own.isEmpty();
+    }
+
     private static boolean declaresAddCreativeItems(Class<?> c) {
+        return declares(c, "addCreativeItems");
+    }
+
+    private static boolean declares(Class<?> c, String method) {
         for (; c != null && c != Object.class && !c.getName().startsWith("legacyconnector."); c = c.getSuperclass()) {
-            if (org.kylebeep.legacyconnector.util.OwnMethods.declaresAny(c, m -> m.name().equals("addCreativeItems"))) return true;
+            if (org.kylebeep.legacyconnector.util.OwnMethods.declaresAny(c, m -> m.name().equals(method))) return true;
         }
         return false;
     }
@@ -223,6 +312,10 @@ public final class CreativeTabBridge {
                     java.util.ArrayList<Object> own = new java.util.ArrayList<>();
                     ib.mcc$block().addCreativeItems(own);
                     raw.addAll(own);
+                } else if (listsNothing(item)) {
+                    continue;
+                } else if (CRAFTED.containsKey(item)) {
+                    raw.addAll(CRAFTED.get(item));
                 } else {
                     item.getSubItems(item, null, raw);
                 }
@@ -231,7 +324,7 @@ public final class CreativeTabBridge {
                 continue;
             }
             for (Object o : raw) {
-                if (o instanceof ItemStack s && safeNonEmpty(s)) {
+                if (o instanceof ItemStack s && safeNonEmpty(s) && named(s)) {
                     net.minecraft.world.item.ItemStack m = s.mcc$modern().copy();
                     m.setCount(1);
                     out.add(m);
@@ -248,8 +341,17 @@ public final class CreativeTabBridge {
      * the lang files lack falls back to the label; a tab with no label (Nuclear Control 2) would read "itemGroup.", so it is
      * titled by its mod.
      */
+    /** The tab's label; a mod's override that fails costs the tab its name, not the registration of the tabs. */
+    static String label(CreativeTabs tab) {
+        try {
+            return String.valueOf(tab.getTabLabel());
+        } catch (RuntimeException | LinkageError e) {
+            return "tab" + tab.getTabIndex();
+        }
+    }
+
     private static Component tabTitle(CreativeTabs tab) {
-        String label = tab.getTabLabel();
+        String label = label(tab);
         String key = null;
         try {
             // the creative screen asked this first; a mod may answer the plain key only right after it (as in CreativeTabBridge1122.titleKey)
@@ -415,7 +517,7 @@ public final class CreativeTabBridge {
 
     private static boolean safeNonEmpty(ItemStack s) {
         try {
-            if (s.mcc$count() <= 0 || s.mcc$modern().isEmpty()) return false;
+            if (s.mcc$count() <= 0 || s.mcc$modern().isEmpty() || org.kylebeep.legacyconnector.compat.backport.BackportBoxes.plain(s.mcc$modern())) return false;
             return !org.kylebeep.legacyconnector.core.LegacyLifecycle.isFailed(BuiltInRegistries.ITEM.getKey(s.mcc$modern().getItem()).getNamespace());
         } catch (RuntimeException | LinkageError e) {
             return false;

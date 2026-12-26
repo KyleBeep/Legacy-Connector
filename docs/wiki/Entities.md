@@ -11,7 +11,7 @@ for projectiles, such as a shield, finds them; an `ItemEntity` for a mod's subcl
 interaction, saving and spawn data to it. The legacy base classes (`Entity`, `EntityLivingBase`, `EntityLiving`,
 `EntityCreature`, `EntityMob`, `EntityAgeable`, `EntityAnimal`, `EntityTameable`) are real implementations on top of
 the host, so `super` calls compose as on 1.7.10: the legacy AI scheduler (`EntityAITasks`) runs the mod's tasks, the
-vanilla AI tasks are backed by the equivalent modern goals, navigation and move/look/jump helpers drive the host's
+vanilla AI tasks are backed by the equivalent modern goals or, where a goal acts differently (melee reach, how often a mob wanders or leaps, what it runs from), written out as the old version had them, navigation and move/look/jump helpers drive the host's
 own, tasks a mod adds to a modern mob's view (`tasks.addTask` on a vanilla creeper in a join event or a coremod hook) run as goals
 of that mob (`LegacyTaskGoal`: mutex bits become move/look/jump flags, target tasks the target flag), `DataWatcher` values are synced to clients, legacy attributes map to modern ones (a mod's own reach attribute, any name ending in `reachDistance`, moves the player's 1.21 block interaction range by its difference from 1.7.10's 5 blocks: `ModifiableAttributeInstance`), Forge's
 `EntityConstructing` event and `IExtendedEntityProperties` work (also for players), and `addSpawn` entries become
@@ -137,6 +137,18 @@ to do in. The game's own slimes, seen through these classes, keep the game's beh
 - **Melee damage.** 1.0 to 1.2.5 had the field `EntityMob.attackStrength`, 1.3.2 to 1.5.2 the method `getAttackStrength(Entity)`. The shim's `EntityMob` asks both before a hit
   and puts the answer into the attack damage attribute; a mob that states neither keeps its attribute.
 
+## Size of players and mobs
+
+A size or eye height a legacy mod writes on a player or a mob of the game (`setSize`, `width`, `height`, `eyeHeight`) is applied through NeoForge's
+`EntityEvent.Size` (`LegacyEntitySizes`); no other mod is needed. The server's size is also written to three attributes every living entity has,
+`legacyconnector:hitbox_width`, `legacyconnector:hitbox_height` and `legacyconnector:eye_height` (`SizeAttributes`): factors of the entity's own size, 1 by
+default. The game sends them to every client, so a size that only server code sets is seen by all. They are transient modifiers, so nothing is saved.
+`/attribute @s legacyconnector:hitbox_height base set 2` works too. They change the box and the eye, not the drawn body: old mods draw that themselves.
+
+- A side's own legacy write wins over the attribute there.
+- 1.7.10 sizes are the same in every pose, 1.12.2 sizes follow the pose.
+- While a legacy size holds on an entity, other changes to these three attributes have no effect on it.
+
 ## Pack size of natural spawning
 
 Up to 1.12.2 the smallest and largest group of a biome's spawn entry (`EntityRegistry.addSpawn(class, weight, min, max, ...)`) counted only for the animals a
@@ -145,3 +157,17 @@ game's own classes of 1.6.4, 1.7.10, 1.8.9, 1.9.4 and 1.12.2). 1.13 is the first
 mobs of 1.12.2 and older their tries back (`NaturalSpawnerPackSizeMixin`); vanilla's and modern mods' mobs keep the game's rule, and Beta mobs
 have a spawner of their own. The rest of the order is the old one: position check event, the mob's own check, `SpecialSpawn`, `onInitialSpawn` with the
 pack's data, then the spawn.
+
+## Data mods attach to players and entities
+
+Extended properties (1.7.10), capabilities and extended properties (1.8.9 to 1.12.2) and `ForgeCaps` (1.13.2 to 1.20.1) are saved with the entity.
+What a mod's code cannot read or write is kept as it was (`UnreadData`). The data of a mod that is missing for a session is put aside in the entity's
+persistent data (`LegacyConnectorAbsent`, `AbsentModData`), goes with a player through death and the End, and is given back when the capability or
+property is there again; the old loaders dropped it. A mod is missing when it is not installed, or is installed but failed or was cut short while
+loading. A capability entry counts as a missing mod's when nothing is attached under its name and its namespace is such a mod. Extended properties have
+no namespaced names: the layer notes which keys each id wrote, so data saved before the layer noted them is not put aside. A copy put aside is dropped
+as soon as the property is there and saves (a property registered late, on join or first use, is never read back, as in Forge).
+
+Block entities, chunks and item stacks live on as one object: what they read for a missing mod is written again with the rest. Levels keep every entry.
+Not covered: the player hook data of 1.6.4 and older, and whole blocks, items and entities of a missing mod (NeoForge drops unknown registry entries;
+for 1.7.10 to 1.15.2 mods the player is asked before the world opens, see `WorldQuestion`).

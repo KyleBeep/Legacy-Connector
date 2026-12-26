@@ -110,6 +110,11 @@ public final class JavaCompatRedirects {
         virtualToStatic("java/nio/file/Path", "toRealPath", "([Ljava/nio/file/LinkOption;)Ljava/nio/file/Path;", COMPAT + "FileCompat");
         virtualToStatic("java/io/File", "getCanonicalPath", "()Ljava/lang/String;", COMPAT + "FileCompat");
         virtualToStatic("java/io/File", "getCanonicalFile", "()Ljava/io/File;", COMPAT + "FileCompat");
+        // A mod that deletes a dimension's saved chunks: all of them or none, and never under an open level (DimensionFolders).
+        for (String name : new String[] {"cleanDirectory", "deleteDirectory", "forceDelete"}) {
+            staticToStatic("org/apache/commons/io/FileUtils", name, "(Ljava/io/File;)V", "org/kylebeep/legacyconnector/core/DimensionFolders", name);
+        }
+        staticToStatic("org/apache/commons/io/FileUtils", "deleteQuietly", "(Ljava/io/File;)Z", "org/kylebeep/legacyconnector/core/DimensionFolders", "deleteQuietly");
         virtualToStatic("java/net/URL", "openConnection", "()Ljava/net/URLConnection;", COMPAT + "NetCompat");
         virtualToStatic("java/net/URL", "openStream", "()Ljava/io/InputStream;", COMPAT + "NetCompat");
         // Java 11 removed Unsafe.fieldOffset(Field) (deprecated since 1.7): the object or static field offset it gave (LibrarianLib's field access)
@@ -219,6 +224,11 @@ public final class JavaCompatRedirects {
         // Guava 26: Futures.addCallback needs an executor.
         staticToStatic("com/google/common/util/concurrent/Futures", "addCallback",
                 "(Lcom/google/common/util/concurrent/ListenableFuture;Lcom/google/common/util/concurrent/FutureCallback;)V", COMPAT + "GuavaCompat", "addCallback");
+        // Guava 26: Futures.whenAllComplete(...).call and callAsync need an executor.
+        virtualToStatic("com/google/common/util/concurrent/Futures$FutureCombiner", "call",
+                "(Ljava/util/concurrent/Callable;)Lcom/google/common/util/concurrent/ListenableFuture;", COMPAT + "GuavaCompat");
+        virtualToStatic("com/google/common/util/concurrent/Futures$FutureCombiner", "callAsync",
+                "(Lcom/google/common/util/concurrent/AsyncCallable;)Lcom/google/common/util/concurrent/ListenableFuture;", COMPAT + "GuavaCompat");
         // fastutil 8: no boxed get(Integer) on int-keyed maps.
         virtualToStatic("it/unimi/dsi/fastutil/ints/Int2ObjectOpenHashMap", "get", "(Ljava/lang/Integer;)Ljava/lang/Object;", COMPAT + "LibraryCompat");
         virtualToStatic("it/unimi/dsi/fastutil/bytes/ByteArrayList", "rem", "(Ljava/lang/Object;)Z", COMPAT + "LibraryCompat");

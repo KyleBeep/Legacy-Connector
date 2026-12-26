@@ -1,5 +1,4 @@
 # Call redirects of 1.8.9 jars (see ForwardRedirects; format and {S} as forward/1.11.2/call-redirects.tsv). Class names are the 1.12.2 ones (class-renames.tsv applies first); targets are in Redirects189.
-static	net/minecraft/item/ItemStack	loadItemStackFromNBT	(L{S}net/minecraft/nbt/NBTTagCompound;)L{S}net/minecraft/item/ItemStack;	org/kylebeep/legacyconnector/v1_8_9/bridge/Redirects189	loadItemStackFromNBT
 static	net/minecraft/util/math/AxisAlignedBB	fromBounds	(DDDDDD)L{S}net/minecraft/util/math/AxisAlignedBB;	org/kylebeep/legacyconnector/v1_8_9/bridge/Redirects189	fromBounds
 virtual	*	playSoundAtEntity	(L{S}net/minecraft/entity/Entity;Ljava/lang/String;FF)V	org/kylebeep/legacyconnector/v1_8_9/bridge/Redirects189	playSoundAtEntity
 # 1.9 renumbered the level events (playAuxSFX is playEvent under the 1.12.2 names)
@@ -48,3 +47,6 @@ static	net/minecraftforge/common/ForgeHooks	onLivingAttack	(L{S}net/minecraft/en
 virtual	=net/minecraft/client/renderer/entity/RenderManager	renderEntityStatic	(L{S}net/minecraft/entity/Entity;FZ)Z	org/kylebeep/legacyconnector/v1_8_9/bridge/Client189	renderEntityStatic
 virtual	=net/minecraft/client/renderer/ItemRenderer	resetEquippedProgress	()V	org/kylebeep/legacyconnector/v1_8_9/bridge/Client189	resetEquippedProgress
 virtual	=net/minecraft/client/multiplayer/PlayerControllerMP	onPlayerRightClick	(L{S}net/minecraft/client/entity/EntityPlayerSP;L{S}net/minecraft/client/multiplayer/WorldClient;L{S}net/minecraft/item/ItemStack;L{S}net/minecraft/util/math/BlockPos;L{S}net/minecraft/util/EnumFacing;L{S}net/minecraft/util/math/Vec3d;)Z	org/kylebeep/legacyconnector/v1_8_9/bridge/Client189	onPlayerRightClick
+# leaves grow into everything that is not a full block (Forge for 1.10 and later: only air and leaves)
+virtual	*	canBeReplacedByLeaves	(L{S}net/minecraft/world/IBlockAccess;L{S}net/minecraft/util/math/BlockPos;)Z	org/kylebeep/legacyconnector/v1_8_9/bridge/Redirects189	canBeReplacedByLeaves
+special	*	canBeReplacedByLeaves	(L{S}net/minecraft/world/IBlockAccess;L{S}net/minecraft/util/math/BlockPos;)Z	org/kylebeep/legacyconnector/v1_8_9/bridge/Redirects189	superCanBeReplacedByLeaves

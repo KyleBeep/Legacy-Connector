@@ -33,6 +33,7 @@ public class BlockFalling extends Block {
 
     @Override
     public void neighborChanged(IBlockState state, World world, BlockPos pos, Block block, BlockPos fromPos) {
+        if (mcc$tellGame(world, pos, block, fromPos)) return;
         mcc$scheduleFall(world, pos);
     }
 
@@ -91,5 +92,15 @@ public class BlockFalling extends Block {
     /** 1.8 looked the block up itself. */
     public static boolean canFallInto(World world, BlockPos pos) {
         return canFallThrough(world.getBlockState(pos));
+    }
+
+    /** Dust trickles down from a block that hangs over nothing. */
+    @Override
+    public void randomDisplayTick(legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState stateIn, legacyconnector.v1_12_2.net.minecraft.world.World worldIn,
+            legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos pos, java.util.Random rand) {
+        if (org.kylebeep.legacyconnector.v1_12_2.bridge.VanillaSwap1122.superToVanilla(this)) return; // a swapped vanilla block's super call
+        if (rand.nextInt(16) != 0 || !canFallThrough(worldIn.getBlockState(pos.down()))) return;
+        worldIn.spawnParticle(legacyconnector.v1_12_2.net.minecraft.util.EnumParticleTypes.FALLING_DUST, pos.getX() + rand.nextFloat(), pos.getY() - 0.05D, pos.getZ() + rand.nextFloat(),
+                0.0D, 0.0D, 0.0D, Block.getStateId(stateIn));
     }
 }

@@ -5,6 +5,7 @@ import legacyconnector.v1_12_2.net.minecraft.world.WorldProvider;
 import net.minecraft.world.level.biome.Biome.Precipitation;
 import org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSites;
 import org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSites.Site;
+import org.kylebeep.legacyconnector.v1_12_2.client.WorldFrame1122;
 import org.kylebeep.legacyconnector.v1_7_10.client.RenderContext;
 
 /**
@@ -41,17 +42,19 @@ public final class CoremodSitesWeather1122 {
     public static void rainDrawn(float partialTick) {
         if (!RAIN_DRAWN.active()) return;
         var buffers = net.minecraft.client.Minecraft.getInstance().renderBuffers().bufferSource();
+        var camera = net.minecraft.client.Minecraft.getInstance().gameRenderer.getMainCamera();
+        var origin = WorldFrame1122.origin(camera, partialTick);
+        WorldFrame1122.tell(legacyconnector.v1_12_2.net.minecraft.client.Minecraft.getMinecraft().getRenderManager(), origin);
         var pose = new com.mojang.blaze3d.vertex.PoseStack();
-        org.kylebeep.legacyconnector.v1_12_2.client.ClientEvents1122.drawFromOrigin(pose, partialTick, () -> {
-            RenderContext.beginWorld(pose, buffers, net.minecraft.client.renderer.LightTexture.FULL_BRIGHT,
-                    net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY, RenderContext.KIND_WORLD);
-            try {
-                RAIN_DRAWN.fire(partialTick);
-            } finally {
-                RenderContext.end();
-                buffers.endBatch();
-            }
-        });
+        WorldFrame1122.toOrigin(pose, origin, camera.getPosition());
+        RenderContext.beginWorld(pose, buffers, net.minecraft.client.renderer.LightTexture.FULL_BRIGHT,
+                net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY, RenderContext.KIND_WORLD);
+        try {
+            RAIN_DRAWN.fire(partialTick);
+        } finally {
+            RenderContext.end();
+            buffers.endBatch();
+        }
     }
 
     /** What the rain renderer draws in a column: nothing when the hooks say the biome has neither rain nor snow (1.12.2 asks for both). */

@@ -12,7 +12,7 @@ import legacyconnector.v1_7_10.net.minecraft.world.World;
  * work through the modern blocks; mods' plates run this logic.
  */
 public class BlockBasePressurePlate extends Block {
-    private String field_150067_a;
+    private String name;
 
     public BlockBasePressurePlate(org.kylebeep.legacyconnector.v1_7_10.bridge.VanillaInfo info) {
         super(info);
@@ -20,7 +20,7 @@ public class BlockBasePressurePlate extends Block {
 
     protected BlockBasePressurePlate(String texture, Material material) {
         super(material);
-        this.field_150067_a = texture;
+        this.name = texture;
         setCreativeTab(legacyconnector.v1_7_10.net.minecraft.creativetab.CreativeTabs.tabRedstone);
         setTickRandomly(true);
         setBlockBoundsFromMeta(getMetaFromPower(15));
@@ -70,7 +70,10 @@ public class BlockBasePressurePlate extends Block {
 
     @Override
     public void onNeighborBlockChange(World world, int x, int y, int z, Block neighbor) {
-        if (mcc$vanilla != null) return;
+        if (mcc$vanilla != null) {
+            super.onNeighborBlockChange(world, x, y, z, neighbor);
+            return;
+        }
         if (!World.doesBlockHaveSolidTopSurface(world, x, y - 1, z) && !BlockFence.func_149825_a(world.getBlock(x, y - 1, z))) {
             dropBlockAsItem(world, x, y, z, world.getBlockMetadata(x, y, z), 0);
             world.setBlockToAir(x, y, z);
@@ -90,7 +93,11 @@ public class BlockBasePressurePlate extends Block {
 
     @Override
     public void onEntityCollidedWithBlock(World world, int x, int y, int z, legacyconnector.v1_7_10.net.minecraft.entity.Entity entity) {
-        if (mcc$vanilla != null || world.isRemote) return;
+        if (mcc$vanilla != null) {
+            super.onEntityCollidedWithBlock(world, x, y, z, entity);
+            return;
+        }
+        if (world.isRemote) return;
         int power = getPowerFromMeta(world.getBlockMetadata(x, y, z));
         if (power == 0) setStateIfMobInteractsWithPlate(world, x, y, z, power);
     }
@@ -155,7 +162,7 @@ public class BlockBasePressurePlate extends Block {
 
     @Override
     public void registerBlockIcons(legacyconnector.v1_7_10.net.minecraft.client.renderer.texture.IIconRegister register) {
-        blockIcon = register.registerIcon(field_150067_a != null ? field_150067_a : getTextureName());
+        blockIcon = register.registerIcon(name != null ? name : getTextureName());
     }
 
     /** {@code func_150065_e}: the power (0-15) the entities on the plate give it. */
