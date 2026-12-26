@@ -49,7 +49,7 @@ public final class Clouds1122 {
         @Override
         public EntityArrow createArrowEntity(float distanceFactor) {
             drawn.add(distanceFactor);
-            return super.createArrowEntity(distanceFactor);
+            return new legacyconnector.v1_12_2.net.minecraft.entity.projectile.EntityTippedArrow(getEntityWorld(), this); // enchantments are not in a test level
         }
     }
 
