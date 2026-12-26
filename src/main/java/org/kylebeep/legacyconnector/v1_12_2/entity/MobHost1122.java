@@ -507,7 +507,7 @@ public class MobHost1122 extends PathfinderMob implements LivingHost1122, org.ky
     @Override
     public boolean doHurtTarget(net.minecraft.world.entity.Entity target) {
         EntityLivingBase l = living();
-        if (l != null && Hosts1122.answers(legacy.getClass(), "attackEntityAsMob", Entity.class)) {
+        if (l != null && (!(l instanceof legacyconnector.v1_12_2.net.minecraft.entity.monster.EntityMob) || Hosts1122.answers(legacy.getClass(), "attackEntityAsMob", Entity.class))) {
             Entity t = EntityBridge1122.wrap(target);
             return t != null && l.attackEntityAsMob(t);
         }

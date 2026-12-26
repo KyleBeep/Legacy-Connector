@@ -377,4 +377,15 @@ public class EntityGuardian extends EntityMob {
         if (mcc$entity == null) return true;
         return (rand.nextInt(20) == 0 || !mcc$get$world(this).canBlockSeeSky(new legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos(this))) && super.getCanSpawnHere();
     }
+
+    /** At rest its spikes hurt who hits it by hand; hit, it soon swims off. */
+    @Override
+    public boolean attackEntityFrom(DamageSource source, float amount) {
+        if (mcc$hosted()) {
+            if (!isMoving() && !source.isMagicDamage() && source.getImmediateSource() instanceof legacyconnector.v1_12_2.net.minecraft.entity.EntityLivingBase by
+                    && !source.isExplosion()) by.attackEntityFrom(DamageSource.causeThornsDamage(this), 2.0F);
+            if (wander != null) wander.makeUpdate();
+        }
+        return super.attackEntityFrom(source, amount);
+    }
 }

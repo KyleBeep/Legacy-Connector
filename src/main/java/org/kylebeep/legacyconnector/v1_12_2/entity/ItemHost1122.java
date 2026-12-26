@@ -188,7 +188,7 @@ public class ItemHost1122 extends net.minecraft.world.entity.item.ItemEntity imp
     @Override
     public void push(net.minecraft.world.entity.Entity other) {
         if (legacy != null && (legacy instanceof legacyconnector.v1_12_2.net.minecraft.entity.item.EntityBoat
-                || Hosts1122.overrides(legacy.getClass(), "applyEntityCollision", Entity.class))) {
+                || Hosts1122.answers(legacy.getClass(), "applyEntityCollision", Entity.class))) {
             var wrapped = EntityBridge1122.wrap(other);
             if (wrapped != null) legacy.applyEntityCollision(wrapped);
         } else {

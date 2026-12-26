@@ -274,4 +274,9 @@ public abstract class EntityThrowable extends Entity implements IProjectile {
     public void mcc125$thrown(double x, double y, double z, float speed, float spread) {
         setThrowableHeading(x, y, z, speed, spread);
     }
+
+    @Override
+    public boolean mcc$answers(String method) {
+        return method.equals("isInRangeToRenderDist") || super.mcc$answers(method);
+    }
 }

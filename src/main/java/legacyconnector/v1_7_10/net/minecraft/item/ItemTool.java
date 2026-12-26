@@ -21,7 +21,7 @@ public class ItemTool extends Item {
     /** The blocks this tool mines at full speed (MCP name: mods read and fill it, CoFH's hammers and sickles). */
     public Set<Block> effectiveBlocksTool;
     /** Forge: the tool class ("pickaxe", "axe", "shovel") this tool mines with, if any. */
-    private String toolClass;
+    private final String toolClass;
 
     @SuppressWarnings({"rawtypes", "unchecked"})
     /** Vanilla tool wrapper: the material follows from the vanilla name (wooden_/stone_/iron_/golden_/diamond_). */
@@ -31,6 +31,11 @@ public class ItemTool extends Item {
         this.efficiencyOnProperMaterial = toolMaterial.getEfficiencyOnProperMaterial();
         this.damageVsEntity = damage + toolMaterial.getDamageVsEntity();
         this.effectiveBlocksTool = java.util.Collections.emptySet();
+        this.toolClass = mcc$classOf(this);
+    }
+
+    private static String mcc$classOf(ItemTool tool) {
+        return tool instanceof ItemPickaxe ? "pickaxe" : tool instanceof ItemAxe ? "axe" : tool instanceof ItemSpade ? "shovel" : null;
     }
 
     public static Item.ToolMaterial mcc$materialOf(org.kylebeep.legacyconnector.v1_7_10.bridge.VanillaInfo info) {
@@ -71,9 +76,7 @@ public class ItemTool extends Item {
         this.setMaxDamage(toolMaterial.getMaxUses());
         this.efficiencyOnProperMaterial = toolMaterial.getEfficiencyOnProperMaterial();
         this.damageVsEntity = damage + toolMaterial.getDamageVsEntity();
-        if (this instanceof ItemPickaxe) toolClass = "pickaxe";
-        else if (this instanceof ItemAxe) toolClass = "axe";
-        else if (this instanceof ItemSpade) toolClass = "shovel";
+        this.toolClass = mcc$classOf(this);
     }
 
     static TagKey<net.minecraft.world.level.block.Block> mineable(String toolClass) {
@@ -106,6 +109,14 @@ public class ItemTool extends Item {
         return tag != null && modern != null && modern.defaultBlockState().is(tag);
     }
 
+    /** Which of the stack's tool classes mines the block (ForgeHooks.isToolEffective asks them all), or null. */
+    private String effectiveClass(ItemStack stack, Block block, int meta) {
+        for (String type : getToolClasses(stack)) {
+            if (effectiveFor(type, block, meta)) return type;
+        }
+        return null;
+    }
+
     /** The modern block, vanilla blocks included (their legacy wrappers have no mcc$modern: stone was mineable by no pickaxe). */
     private static net.minecraft.world.level.block.Block modernOf(Block block) {
         if (block == null) return null;
@@ -127,7 +138,7 @@ public class ItemTool extends Item {
                 // the legacy answer
             }
         }
-        return effectiveBlocksTool.contains(block) || effectiveFor(toolClass, block, 0) ? efficiencyOnProperMaterial : 1.0F;
+        return effectiveBlocksTool.contains(block) || effectiveClass(stack, block, 0) != null ? efficiencyOnProperMaterial : 1.0F;
     }
 
     @Override
@@ -147,6 +158,7 @@ public class ItemTool extends Item {
 
     @Override
     public boolean canHarvestBlock(Block block, ItemStack stack) {
+        if (mcc$vanillaShell()) return super.canHarvestBlock(block, stack);
         // Forge asked the tool for its level of the block's own class, also one the mod set beside the tool's own (ForgeHooks.canHarvestBlock)
         String named = block.getHarvestTool(0);
         int own = named == null ? -1 : getHarvestLevel(stack, named);

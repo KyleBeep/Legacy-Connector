@@ -273,7 +273,7 @@ public final class HostForwards1122 {
      */
     public static Boolean explosionDestroys(Entity legacy, net.minecraft.world.level.Explosion explosion, net.minecraft.core.BlockPos pos,
             net.minecraft.world.level.block.state.BlockState state, float power) {
-        if (!declares(legacy, "canExplosionDestroyBlock", legacyconnector.v1_12_2.net.minecraft.world.Explosion.class, legacyconnector.v1_12_2.net.minecraft.world.World.class,
+        if (!answers(legacy, "canExplosionDestroyBlock", legacyconnector.v1_12_2.net.minecraft.world.Explosion.class, legacyconnector.v1_12_2.net.minecraft.world.World.class,
                 legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos.class, legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState.class, float.class)) return null;
         var old = org.kylebeep.legacyconnector.v1_12_2.bridge.StatesBridge1122.toLegacy(state);
         if (old == null) return null;
@@ -285,7 +285,7 @@ public final class HostForwards1122 {
     /** {@code getExplosionResistance}: the exploding entity's resistance of a block (the modern {@code getBlockExplosionResistance}; same units). */
     public static Float explosionResistance(Entity legacy, net.minecraft.world.level.Explosion explosion, net.minecraft.core.BlockPos pos,
             net.minecraft.world.level.block.state.BlockState state) {
-        if (!declares(legacy, "getExplosionResistance", legacyconnector.v1_12_2.net.minecraft.world.Explosion.class, legacyconnector.v1_12_2.net.minecraft.world.World.class,
+        if (!answers(legacy, "getExplosionResistance", legacyconnector.v1_12_2.net.minecraft.world.Explosion.class, legacyconnector.v1_12_2.net.minecraft.world.World.class,
                 legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos.class, legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState.class)) return null;
         var old = org.kylebeep.legacyconnector.v1_12_2.bridge.StatesBridge1122.toLegacy(state);
         if (old == null) return null;
@@ -405,7 +405,7 @@ public final class HostForwards1122 {
 
     /** {@code getMaxFallHeight}: how deep a drop the mob's paths take. */
     public static Integer maxFall(Entity legacy) {
-        return declares(legacy, "getMaxFallHeight") ? (Integer) guarded(legacy, "getMaxFallHeight", legacy::getMaxFallHeight) : null;
+        return answers(legacy, "getMaxFallHeight") ? (Integer) guarded(legacy, "getMaxFallHeight", legacy::getMaxFallHeight) : null;
     }
 
     private static final Class<?>[] LIVING = {legacyconnector.v1_12_2.net.minecraft.entity.EntityLivingBase.class};

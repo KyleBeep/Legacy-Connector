@@ -79,6 +79,12 @@ public class EntityItemFrame extends EntityHanging {
         }
     }
 
+    @Override
+    public boolean isInRangeToRenderDist(double distance) {
+        double range = 16.0D * 64.0D * getRenderDistanceWeight();
+        return distance < range * range;
+    }
+
     private net.minecraft.world.entity.decoration.ItemFrame mcc$frame() {
         return !mcc$hosted() && mcc$entity instanceof net.minecraft.world.entity.decoration.ItemFrame f ? f : null;
     }
