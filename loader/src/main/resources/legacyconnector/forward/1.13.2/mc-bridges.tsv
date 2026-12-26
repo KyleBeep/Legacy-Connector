@@ -48,3 +48,6 @@ net/minecraft/client/resources/model/UnbakedModel	bake	(Ljava/util/function/Func
 net/minecraft/client/model/EntityModel	func_78086_a	(Lnet/minecraft/world/entity/LivingEntity;FFF)V	prepareMobModel	(Lnet/minecraft/world/entity/Entity;FFF)V	-	self:org/kylebeep/legacyconnector/v1_13_2/migrate/Model1132.prepareMobModel:org/kylebeep/legacyconnector/v1_13_2/migrate/Model1132$OldLivingAnimations	-
 # IEntityOwnable.getOwnerId of a mod's own entity
 net/minecraft/world/entity/OwnableEntity	func_184753_b	()Ljava/util/UUID;	getOwnerUUID	()Ljava/util/UUID;	-	-	-
+# a potion's own answers about its icon (mods bind the texture there)
+net/minecraft/world/effect/MobEffect	func_76400_d	()Z	func_76400_d	()Z	-	mark:org/kylebeep/legacyconnector/v1_13_2/migrate/EffectIcon1132$OwnHasIcon	-
+net/minecraft/world/effect/MobEffect	func_76392_e	()I	func_76392_e	()I	-	mark:org/kylebeep/legacyconnector/v1_13_2/migrate/EffectIcon1132$OwnIndex	-

@@ -249,9 +249,11 @@ public final class Client1165 {
                     public boolean renderInventoryIcon(net.minecraft.world.effect.MobEffectInstance instance,
                             net.minecraft.client.gui.screens.inventory.EffectRenderingInventoryScreen<?> screen, net.minecraft.client.gui.GuiGraphics graphics,
                             int x, int y, int blitOffset) {
+                        int panel = effectPanel(x, screen.getGuiLeft() + screen.getXSize() + 2);
+                        if (ownIcon) indexedIcon(effect, graphics, panel + 6, y + 7, 1.0F);
                         if (inventory && ownIcon) {
                             org.kylebeep.legacyconnector.v1_16_5.client.BlockItemClient1165.renderInventoryEffect(instance, screen,
-                                    org.kylebeep.legacyconnector.v1_19_2.migrate.Gui1192.pose(graphics), effectPanel(x, screen.getGuiLeft() + screen.getXSize() + 2), y, blitOffset);
+                                    org.kylebeep.legacyconnector.v1_19_2.migrate.Gui1192.pose(graphics), panel, y, blitOffset);
                         }
                         return ownIcon;
                     }
@@ -259,6 +261,7 @@ public final class Client1165 {
                     @Override
                     public boolean renderGuiIcon(net.minecraft.world.effect.MobEffectInstance instance, net.minecraft.client.gui.Gui gui,
                             net.minecraft.client.gui.GuiGraphics graphics, int x, int y, float z, float alpha) {
+                        if (ownIcon) indexedIcon(effect, graphics, x + 3, y + 3, alpha);
                         if (hud) {
                             if (ownIcon) graphics.setColor(1.0F, 1.0F, 1.0F, alpha); // 1.13 had set it for its own icon, an ending effect blinks
                             org.kylebeep.legacyconnector.v1_16_5.client.BlockItemClient1165.renderHUDEffect(instance, gui,
@@ -271,6 +274,15 @@ public final class Client1165 {
             } catch (RuntimeException ex) {
                 LOG.warn("Could not register the client extensions of {}: {}", effect, ex.toString());
             }
+        }
+    }
+
+    /** 1.13.2 drew the cell of the bound texture that the effect names before it called the effect's own drawing. */
+    private static void indexedIcon(net.minecraft.world.effect.MobEffect effect, net.minecraft.client.gui.GuiGraphics graphics, int x, int y, float alpha) {
+        try {
+            org.kylebeep.legacyconnector.v1_13_2.client.EffectIcons1132.draw(effect, graphics, x, y, alpha);
+        } catch (RuntimeException | LinkageError ex) {
+            LOG.debug("The status icon of {} failed", effect, ex);
         }
     }
 

@@ -52,17 +52,6 @@ public final class Members1132 {
         return Math.sqrt(entity.distanceToSqr(x, y, z));
     }
 
-    /** {@code pos.distanceSq(x, y, z)}: from the block's corner (1.14's forms measure from its centre by default). */
-    public static double distanceSq(BlockPos pos, double x, double y, double z) {
-        double dx = pos.getX() - x, dy = pos.getY() - y, dz = pos.getZ() - z;
-        return dx * dx + dy * dy + dz * dz;
-    }
-
-    /** {@code pos.getDistance(x, y, z)}. */
-    public static double distance(BlockPos pos, int x, int y, int z) {
-        return Math.sqrt(distanceSq(pos, x, y, z));
-    }
-
     /** {@code Camera.projectViewFromEntity(entity, partialTicks)}: the entity's position between the last tick and this one. */
     public static Vec3 position(Entity entity, double partialTicks) {
         return entity.getPosition((float) partialTicks);
@@ -116,26 +105,11 @@ public final class Members1132 {
         return state.canOcclude() && state.isCollisionShapeFullBlock(EmptyBlockGetter.INSTANCE, BlockPos.ZERO);
     }
 
-    /** {@code state.isNormalCube()}: a full cube that conducts redstone. */
-    public static boolean isNormalCube(BlockState state) {
-        return state.isRedstoneConductor(EmptyBlockGetter.INSTANCE, BlockPos.ZERO);
-    }
-
-    /** {@code state.isBlockNormalCube()}: a full cube that blocks movement. */
-    public static boolean isBlockNormalCube(BlockState state) {
-        return state.blocksMotion() && state.isCollisionShapeFullBlock(EmptyBlockGetter.INSTANCE, BlockPos.ZERO);
-    }
-
     public static void neighborChanged(BlockState state, Level level, BlockPos pos, net.minecraft.world.level.block.Block block, BlockPos from) {
         state.handleNeighborChanged(level, pos, block, from, false);
     }
 
     // ------------------------------------------------------------------ entities and containers
-
-    /** {@code effect.isBadEffect()}. */
-    public static boolean isBad(net.minecraft.world.effect.MobEffect effect) {
-        return effect.getCategory() == net.minecraft.world.effect.MobEffectCategory.HARMFUL;
-    }
 
     /** {@code EntityType.getById("mod:name")}: null for an unknown name. */
     public static EntityType<?> typeByName(String name) {
@@ -186,16 +160,6 @@ public final class Members1132 {
     /** {@code recipeManager.getRecipe(id)}: null for an unknown one. */
     public static Recipe<?> byId(RecipeManager manager, ResourceLocation id) {
         return manager.byKey(id).<Recipe<?>>map(net.minecraft.world.item.crafting.RecipeHolder::value).orElse(null);
-    }
-
-    /** {@code navigator.getPathToXYZ(x, y, z)}. */
-    public static net.minecraft.world.level.pathfinder.Path pathTo(net.minecraft.world.entity.ai.navigation.PathNavigation navigation, double x, double y, double z) {
-        return navigation.createPath(x, y, z, 1);
-    }
-
-    /** {@code Camera.getBlockStateAtEntityViewpoint(world, entity, partialTicks)}: the block the entity's eyes are in. */
-    public static BlockState stateAtEyes(net.minecraft.world.level.BlockGetter level, Entity entity, float partialTicks) {
-        return level.getBlockState(BlockPos.containing(entity.getEyePosition(partialTicks)));
     }
 
     /** {@code state.onBlockActivated(world, pos, player, hand, side, x, y, z)}. */
