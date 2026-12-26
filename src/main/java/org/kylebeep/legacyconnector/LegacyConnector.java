@@ -207,7 +207,8 @@ public final class LegacyConnector {
     public LegacyConnector(IEventBus modBus, ModContainer container) {
         // legacy ModLauncher services (1.20.1 service jars): on a client they ran before the options were read (ClientLegacyServicesMixin)
         org.kylebeep.legacyconnector.v1_20_1.LegacyServices1201.runEarly();
-        BETA_ENTITIES.register(modBus);
+        // hosts for the entities of Beta mods: there with a Beta mod only, like the hosts of 1.7.10 and 1.12.2 (LegacyHosts, Hosts1122)
+        if (!org.kylebeep.legacyconnector.core.LegacyMods.presentIdsOnDisk("b1.7.3").isEmpty()) BETA_ENTITIES.register(modBus);
         // what the mixin plugin found during class transforms (it must not load the report classes there)
         org.kylebeep.legacyconnector.mixinplugin.LegacyMixinPlugin.recordDroppedInjections();
         modBus.addListener(net.neoforged.fml.event.lifecycle.FMLLoadCompleteEvent.class,
@@ -265,6 +266,7 @@ public final class LegacyConnector {
         CompatComponents.REGISTER.register(modBus);
         org.kylebeep.legacyconnector.core.data.CompatEnchantments.REGISTER.register(modBus);
         org.kylebeep.legacyconnector.vb1_7_3.SpawnOverrideModifierB173.REGISTER.register(modBus);
+        org.kylebeep.legacyconnector.core.worldgen.LegacySpawnListModifier.init();
         org.kylebeep.legacyconnector.core.worldgen.LegacyClimateModifier.REGISTER.register(modBus);
         org.kylebeep.legacyconnector.vb1_7_3.BetaMetadataIngredient.REGISTER.register(modBus);
         org.kylebeep.legacyconnector.vb1_7_3.CustomRecipeB173.REGISTER.register(modBus);
@@ -316,8 +318,9 @@ public final class LegacyConnector {
         modBus.addListener(org.kylebeep.legacyconnector.core.worldgen.BiomePlacement::onCommonSetup);
         modBus.addListener(org.kylebeep.legacyconnector.v1_19_2.migrate.DataRegistries1192::onNewRegistry);
         modBus.addListener(org.kylebeep.legacyconnector.v1_7_10.entity.LegacyHosts::onAttributeCreation);
-        modBus.addListener(org.kylebeep.legacyconnector.v1_7_10.bridge.ItemBridge::onModifyDefaultComponents);
-        modBus.addListener(org.kylebeep.legacyconnector.v1_12_2.bridge.ItemBridge1122::onModifyDefaultComponents);
+        // before other listeners (pack scripts setting stack sizes): these two bring the defaults up to what the legacy items say
+        modBus.addListener(net.neoforged.bus.api.EventPriority.HIGH, org.kylebeep.legacyconnector.v1_7_10.bridge.ItemBridge::onModifyDefaultComponents);
+        modBus.addListener(net.neoforged.bus.api.EventPriority.HIGH, org.kylebeep.legacyconnector.v1_12_2.bridge.ItemBridge1122::onModifyDefaultComponents);
         modBus.addListener(org.kylebeep.legacyconnector.v1_12_2.entity.Hosts1122::onAttributeCreation);
         modBus.addListener(org.kylebeep.legacyconnector.v1_15_2.migrate.Attributes1152::onAttributeCreation);
         modBus.addListener(net.neoforged.bus.api.EventPriority.LOWEST, org.kylebeep.legacyconnector.v1_15_2.migrate.OwnAttributes1152::onRegister);
@@ -337,6 +340,7 @@ public final class LegacyConnector {
         modBus.addListener(org.kylebeep.legacyconnector.core.LegacyChunkLoading::register);
         org.kylebeep.legacyconnector.core.LegacyChunkLoading.init();
         org.kylebeep.legacyconnector.core.SavedChunks.init();
+        org.kylebeep.legacyconnector.core.worldgen.LateBiomes.register(); // biomes a mod makes while its world loads
         // Optional: Create's contraption movement checks follow the legacy piston rules (also used by Create Aeronautics).
         org.kylebeep.legacyconnector.core.NativeMods.startOptional("create", () -> org.kylebeep.legacyconnector.compat.create.CreateCompat.init());
         // Optional: the chunks of Sable / Create Aeronautics ships join the legacy lists of loaded chunks and tile entities.

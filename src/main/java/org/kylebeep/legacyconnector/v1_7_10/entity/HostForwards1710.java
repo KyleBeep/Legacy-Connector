@@ -139,6 +139,17 @@ public final class HostForwards1710 {
         return legacy instanceof EntityLiving living ? guarded(legacy, "allowLeashing", living::allowLeashing) : null;
     }
 
+    /** {@code isEntityInvulnerable}: what the mod's class refuses all damage with. */
+    public static boolean invulnerable(Entity legacy) {
+        return declares(legacy, "isEntityInvulnerable") && Boolean.TRUE.equals(guarded(legacy, "isEntityInvulnerable", legacy::isEntityInvulnerable));
+    }
+
+    /** {@code isInRangeToRenderDist}: how far off the mod's entity is still drawn; null when its class says nothing of its own. */
+    public static Boolean inRenderRange(Entity legacy, double distanceSq) {
+        if (!declares(legacy, "isInRangeToRenderDist", double.class)) return null;
+        return guarded(legacy, "isInRangeToRenderDist", () -> legacy.isInRangeToRenderDist(distanceSq));
+    }
+
     /** Whether the mod's class has a {@code collideWithNearbyEntities} of its own. */
     public static boolean pushesItself(Entity legacy) {
         return legacy instanceof EntityLivingBase && declares(legacy, "collideWithNearbyEntities");

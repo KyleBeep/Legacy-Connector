@@ -84,8 +84,66 @@ public class BiomeGenBase {
     public static final BiomeGenBase mesaPlateau = new BiomeGenBase(39).setHeight(height_HighPlateaus).setBiomeName("Mesa Plateau").setTemperatureRainfall(2.0F, 0.0F).setDisableRain().setColor(13274213);
 
     static {
+        mcc$vanillaSpawns();
         mcc$addVanillaMutations();
+        for (BiomeGenBase b : biomeList) if (b != null) b.mcc$noteSpawns();
         mcc$vanillaInit = false;
+    }
+
+    /** What the constructors of the game's own biome classes (1.7.10 {@code BiomeGenHell}, {@code BiomeGenSnow}, ...) made of the default spawn lists. */
+    private static void mcc$vanillaSpawns() {
+        for (BiomeGenBase b : new BiomeGenBase[] {ocean, deepOcean, frozenOcean, river, frozenRiver, desert, desertHills, beach, coldBeach, stoneBeach, icePlains,
+                iceMountains, mesa, mesaPlateau_F, mesaPlateau, mushroomIsland, mushroomIslandShore, hell, sky}) b.spawnableCreatureList.clear();
+        for (BiomeGenBase b : new BiomeGenBase[] {mushroomIsland, mushroomIslandShore, hell, sky}) {
+            b.spawnableMonsterList.clear();
+            b.spawnableWaterCreatureList.clear();
+        }
+        hell.spawnableCaveCreatureList.clear();
+        sky.spawnableCaveCreatureList.clear();
+        hell.spawnableMonsterList.add(new SpawnListEntry(legacyconnector.v1_7_10.net.minecraft.entity.monster.EntityGhast.class, 50, 4, 4));
+        hell.spawnableMonsterList.add(new SpawnListEntry(legacyconnector.v1_7_10.net.minecraft.entity.monster.EntityPigZombie.class, 100, 4, 4));
+        hell.spawnableMonsterList.add(new SpawnListEntry(legacyconnector.v1_7_10.net.minecraft.entity.monster.EntityMagmaCube.class, 1, 4, 4));
+        sky.spawnableMonsterList.add(new SpawnListEntry(legacyconnector.v1_7_10.net.minecraft.entity.monster.EntityEnderman.class, 10, 4, 4));
+        for (BiomeGenBase b : new BiomeGenBase[] {mushroomIsland, mushroomIslandShore}) {
+            b.spawnableCreatureList.add(new SpawnListEntry(legacyconnector.v1_7_10.net.minecraft.entity.passive.EntityMooshroom.class, 8, 4, 8));
+        }
+        for (BiomeGenBase b : new BiomeGenBase[] {jungle, jungleHills, jungleEdge}) {
+            b.spawnableMonsterList.add(new SpawnListEntry(legacyconnector.v1_7_10.net.minecraft.entity.passive.EntityOcelot.class, 2, 1, 1));
+            b.spawnableCreatureList.add(new SpawnListEntry(legacyconnector.v1_7_10.net.minecraft.entity.passive.EntityChicken.class, 10, 4, 4));
+        }
+        swampland.spawnableMonsterList.add(new SpawnListEntry(legacyconnector.v1_7_10.net.minecraft.entity.monster.EntitySlime.class, 1, 1, 1));
+        for (BiomeGenBase b : new BiomeGenBase[] {taiga, taigaHills, coldTaiga, coldTaigaHills, megaTaiga, megaTaigaHills}) {
+            b.spawnableCreatureList.add(new SpawnListEntry(legacyconnector.v1_7_10.net.minecraft.entity.passive.EntityWolf.class, 8, 4, 4));
+        }
+        for (BiomeGenBase b : new BiomeGenBase[] {forest, forestHills}) {
+            b.spawnableCreatureList.add(new SpawnListEntry(legacyconnector.v1_7_10.net.minecraft.entity.passive.EntityWolf.class, 5, 4, 4));
+        }
+        plains.spawnableCreatureList.add(new SpawnListEntry(legacyconnector.v1_7_10.net.minecraft.entity.passive.EntityHorse.class, 5, 2, 6));
+        for (BiomeGenBase b : new BiomeGenBase[] {savanna, savannaPlateau}) {
+            b.spawnableCreatureList.add(new SpawnListEntry(legacyconnector.v1_7_10.net.minecraft.entity.passive.EntityHorse.class, 1, 2, 6));
+        }
+    }
+
+    /** A biome of the game: its spawn lists before any mod touched them (monster, creature, water, ambient), else null. */
+    private List<List<SpawnListEntry>> mcc$firstSpawns;
+
+    private void mcc$noteSpawns() {
+        List<List<SpawnListEntry>> lists = new ArrayList<>();
+        for (List<SpawnListEntry> list : List.of(spawnableMonsterList, spawnableCreatureList, spawnableWaterCreatureList, spawnableCaveCreatureList)) {
+            List<SpawnListEntry> copy = new ArrayList<>(); // of the entries too: mods write into them
+            for (SpawnListEntry e : list) copy.add(new SpawnListEntry(e.entityClass, e.itemWeight, e.minGroupCount, e.maxGroupCount));
+            lists.add(copy);
+        }
+        mcc$firstSpawns = lists;
+    }
+
+    /** {@link #getSpawnableList} of a biome of the game as it was before any mod touched it; null for a mod's biome and for a type a mod added. */
+    public List<SpawnListEntry> mcc$firstSpawnableList(legacyconnector.v1_7_10.net.minecraft.entity.EnumCreatureType type) {
+        if (mcc$firstSpawns == null) return null;
+        if (type == legacyconnector.v1_7_10.net.minecraft.entity.EnumCreatureType.monster) return mcc$firstSpawns.get(0);
+        if (type == legacyconnector.v1_7_10.net.minecraft.entity.EnumCreatureType.creature) return mcc$firstSpawns.get(1);
+        if (type == legacyconnector.v1_7_10.net.minecraft.entity.EnumCreatureType.waterCreature) return mcc$firstSpawns.get(2);
+        return type == legacyconnector.v1_7_10.net.minecraft.entity.EnumCreatureType.ambient ? mcc$firstSpawns.get(3) : null;
     }
 
     /** The climate of each vanilla biome as the game made it, to tell what a mod changed later (see {@link #mcc$climateChanges}). */

@@ -23,10 +23,12 @@ The Nether gets what Forge's Nether generators posted, in their order: no `OreGe
 Nether and the End, 1.12.2 in a `ChunkPrimer`): only blocks a handler changed are written back, and `DENY` skips the modern surface. The overworld gets the `Populate` kinds (lake by chance, lava, dungeon, animals, ice) and every `Decorate` kind in the order of
 Forge's decorator (`TerrainEvents1710`/`1122.overworld`): Botania's flowers and Actually Additions' wild plants generate from them. A chunk of a legacy biome
 gets the decoration events from its own decorator, a mod dimension from its own generator. Besides the ore kinds (`VanillaOreGate`)
-only two kinds stop the modern feature when a mod denies them: `Populate` `DUNGEON` (monster rooms) and `ICE` (the top layer freeze), in 1.7.10 and the versions on it and in
-1.8.9 to 1.12.2 (`core/worldgen/DeniedKinds`, switch `worldgen.deniedKinds`). Each goes out once per chunk: when the first feature of the kind is about to be placed, which is
-before `Populate.Pre`, or else with the other population events. A handler that throws has not denied. Every other `Populate` or `Decorate` kind that is denied leaves the
-modern feature in place.
+a denied `Populate` `DUNGEON`, `LAVA` or `ICE` and a denied `Decorate` kind (trees, big mushrooms, flowers, grass, dead bushes, lily pads,
+mushrooms, reeds, pumpkins, cacti, springs, sand, clay and gravel disks, mossy rocks, ice spikes, desert wells, fossils) stop the game's features of that
+kind, in 1.7.10 and the versions on it and in 1.8.9 to 1.12.2 (`core/worldgen/DeniedKinds`, which tells trees and huge mushrooms by what a feature builds, whatever the biome, and the other kinds by the name of the `minecraft:` placed feature; switch
+`worldgen.deniedKinds`). Each event goes out once per chunk: when the first feature of its kind is about to be placed, which is before `Populate.Pre`,
+or else with the other population events. A chunk of a legacy biome is not asked for decoration kinds (its own decorator does). A handler that
+throws has not denied. `ANIMALS` and water lakes (`LAKE`, which the game no longer has) and the Nether's and End's kinds that are denied change nothing.
 Failures of legacy code on these paths are logged through `core/worldgen/GenerationFailures`: mod, place and stack once per failing thing, then at
 powers of two.
 
@@ -369,6 +371,9 @@ structures without that knowledge, and without changing their chance per chunk:
   stands; its on/off fields go back to what they were before the run. The deep-layer pass ends the same way at the first refused block
   with a block entity, unless the generator is known to place ores. Listeners of the populate events are never stopped.
 - Pieces of legacy structures made modern go through the same check against the other structures (undone per chunk).
+- Land another mod generates only to draw it from afar (Distant Horizons, `RegionChunks.preview`) must not reach those lists either. A generator whose
+  class has a list or map of its own does not run for it; any other ends at its first block with a tile entity. So some old buildings appear
+  only when the real chunk is generated.
 
 Limits: a mixed generator (ores, trees and structures in one call) loses its ores in an undone chunk too; a structure spanning
 several chunks is undone only in the chunks where it hits the modern structure; what a mod noted down before its run was stopped,
@@ -392,6 +397,9 @@ does not change: the same generator builds at the same places in the same decora
   A map structure has the name its generator gives it (`getStructureName`: "Dreadlands Mineshaft" is `abyssalcraft:dreadlands_mineshaft`), without
   the mod's own name in front. For generators of mod dimensions it is read from their code, with the pieces they build
   (`core/worldgen/MapStructureNames`). Buildings without one are named after their class (`abyssalcraft:abyruin`).
+  A name that is not only this mod's (a file or folder of another mod, or another old mod's structure, has it too) gets the mod's initials:
+  `shadowworld:sw_tower`, `shadowworld:sw_runes`. Resource viewers list a structure's files by that one word, across all mods. Both forms are
+  understood, so adding or removing a mod does not lose saved structures (`core/worldgen/SharedNames`).
   Up to 0.6.2 the ids were `<mod>:legacy/<name>`; those stay aliases, so chunks of older worlds keep their structures
   (`core/worldgen/LegacyStructureNames`).
 - The game never starts one by itself. Each run of a generator in a chunk is observed (the writes the legacy world makes, the same
@@ -487,12 +495,8 @@ ahead and may be written to disk before it loads, so a legacy tile entity saved 
 object it is (`v1_7_10/adapter/GenerationTiles`, up to 512 per level, oldest dropped) and is the tile entity again when its chunk
 loads, if the saved data names the same tile entity; this applies to every legacy tile entity a generator or village piece set up in
 memory. Limits: a wall post saved and then dropped from that list, or left over a server restart before its chunk loaded, still
-gets no wall. The chunks the wall runs through are loaded once when it is built, as 1.7.10's reads did.
-The mod begins every column of the wall at the height of that one post and goes down from there, so ground above the post got no wall and a
-climb steeper than one block a step left gaps: 1.7.10's villages stood on flat land, modern ones also on hills. Here (a deliberate difference,
-`compat/mods/witchery/TownWallHooks`) a column begins above its own ground, and the tops of the whole ring are planned first: never less than the
-mod's nine blocks and always in steps of one block, so beside a cliff the wall is higher, as the mod's own is where it goes down. On flat land the wall is the mod's.
-The mouth of a cave (ground more than 8 blocks below the height the noise gives the land without caves) is crossed on the height of its rims.
+gets no wall; the wall reads chunks that are not loaded as air. The mod begins the whole wall at the height of that post, so higher ground gets none, as in
+1.7.10; a wall that goes over hills and caves is a feature of Legacy Connector Extras (`witchery_gentle_town_wall`).
 Water in a village that got legacy buildings is bearded: legacy components build anywhere around the village (walls, fences, outer
 paths) and their ground scans stop only at solid ground, so across a modern river (much deeper than 1.7.10's) they built down on the
 river bed, under the water. The village area (streets plus 11 blocks, legacy pieces plus 1; when a component keeps the village's start, as Witchery's town
