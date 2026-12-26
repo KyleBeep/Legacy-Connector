@@ -26,7 +26,10 @@ public class FastTransferManager {
         for (int i = 0; i < count; i++) transferItem(window, fromIndex);
     }
 
-    /** Moves one item of the slot to the other side: picked up, one put down, the rest put back. */
+    /**
+     * Moves one item of the slot to the other side: picked up, one put down, the rest put back. A slot that takes nothing back (a result) gives its
+     * whole stack.
+     */
     public void transferItem(GuiContainer window, int fromIndex) {
         java.util.List<?> slots = window.inventorySlots.inventorySlots;
         Slot from = (Slot) slots.get(fromIndex);
@@ -49,6 +52,10 @@ public class FastTransferManager {
         if (to < 0) return;
         clickSlot(window, fromIndex);
         if (NEIClientUtils.getHeldItem() == null) return;
+        if (!from.isItemValid(stack)) {
+            clickSlot(window, to);
+            return;
+        }
         clickSlot(window, to, 1);
         if (NEIClientUtils.getHeldItem() != null) clickSlot(window, fromIndex);
     }

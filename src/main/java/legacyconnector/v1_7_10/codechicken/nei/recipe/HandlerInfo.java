@@ -18,7 +18,6 @@ public class HandlerInfo {
     private final String modId;
     private int height = DEFAULT_HEIGHT;
     private int width = DEFAULT_WIDTH;
-    private int maxRecipesPerPage = DEFAULT_MAX_PER_PAGE;
     private int yShift;
     private int windowWidth;
     private boolean multipleWidgetsAllowed = false;
@@ -38,12 +37,12 @@ public class HandlerInfo {
     }
 
     public void setHandlerDimensions(int height, int width, int maxRecipesPerPage) {
-        this.height = height;
-        this.width = width;
-        this.maxRecipesPerPage = maxRecipesPerPage;
+        setHandlerDimensions(width, height);
+        multipleWidgetsAllowed = maxRecipesPerPage > 1;
     }
 
-    public void setHandlerDimensions(int height, int width) {
+    /** The width comes first here, unlike in the method with three numbers. */
+    public void setHandlerDimensions(int width, int height) {
         this.height = height;
         this.width = width;
     }
@@ -79,7 +78,7 @@ public class HandlerInfo {
     }
 
     public int getMaxRecipesPerPage() {
-        return maxRecipesPerPage;
+        return multipleWidgetsAllowed ? Integer.MAX_VALUE : 1;
     }
 
     public boolean hasImageOrItem() {
@@ -166,7 +165,7 @@ public class HandlerInfo {
 
         public Builder(String handlerName, String modName, String modId) {
             info = new HandlerInfo(handlerName, modName, modId, true, null);
-            info.maxRecipesPerPage = Integer.MAX_VALUE;
+            info.multipleWidgetsAllowed = true;
         }
 
         public Builder(Class<? extends IRecipeHandler> handlerClass, String modName, String modId) {
@@ -214,7 +213,7 @@ public class HandlerInfo {
         }
 
         public Builder setMaxRecipesPerPage(int value) {
-            info.maxRecipesPerPage = value;
+            info.multipleWidgetsAllowed = value > 1;
             return this;
         }
 

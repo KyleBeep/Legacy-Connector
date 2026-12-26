@@ -46,7 +46,18 @@ class NeiGtnhApiTest {
         assertSame(coal, NeiMessages.icon(List.of("other", "some.Handler")));
         assertNull(NeiMessages.icon(List.of("other")));
 
+        assertEquals(Integer.MAX_VALUE, info.getMaxRecipesPerPage());
+        info.setHandlerDimensions(90, 170, 1);
+        assertEquals(90, info.getHeight());
+        assertEquals(170, info.getWidth());
+        assertEquals(1, info.getMaxRecipesPerPage());
+        info.setHandlerDimensions(180, 100);
+        assertEquals(100, info.getHeight());
+        assertEquals(180, info.getWidth());
+
+        assertTrue(RecipeCatalysts.getRecipeCatalysts("some.Handler").isEmpty());
         RecipeCatalysts.putRecipeCatalysts("some.Handler", List.of(coal, stick));
+        assertEquals(2, RecipeCatalysts.getRecipeCatalysts("some.Handler").size());
         RecipeCatalysts.loadCatalystInfo();
         assertTrue(RecipeCatalysts.containsCatalyst("some.Handler", stick));
         RecipeCatalysts.removeRecipeCatalyst("some.Handler", stick);

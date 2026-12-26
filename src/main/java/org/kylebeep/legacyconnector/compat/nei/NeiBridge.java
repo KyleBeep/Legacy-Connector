@@ -455,6 +455,10 @@ public final class NeiBridge {
         if (handlerId != null && stacks != null) CATALYSTS.put(handlerId, new ArrayList<>(stacks));
     }
 
+    public static synchronized List<ItemStack> catalysts(String handlerId) {
+        return List.copyOf(CATALYSTS.getOrDefault(handlerId, List.of()));
+    }
+
     public static synchronized boolean isCatalyst(String handlerId, ItemStack stack) {
         if (stack != null) {
             for (ItemStack s : CATALYSTS.getOrDefault(handlerId, List.of())) if (s.getItem() == stack.getItem() && s.getItemDamage() == stack.getItemDamage()) return true;
