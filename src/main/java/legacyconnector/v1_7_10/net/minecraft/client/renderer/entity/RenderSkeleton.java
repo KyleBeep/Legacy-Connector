@@ -40,4 +40,10 @@ public class RenderSkeleton extends RenderBiped {
     protected ResourceLocation getEntityTexture(EntityLiving entity) {
         return entity instanceof EntitySkeleton skeleton ? getEntityTexture(skeleton) : SKELETON;
     }
+
+    /** A skeleton's thin arm: the weapon sits one and a half pixels further in. */
+    @Override
+    protected void func_82422_c() {
+        legacyconnector.v1_7_10.org.lwjgl.opengl.GL11.glTranslatef(0.09375F, 0.1875F, 0.0F);
+    }
 }

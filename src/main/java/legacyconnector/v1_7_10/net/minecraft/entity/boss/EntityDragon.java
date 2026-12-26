@@ -95,6 +95,7 @@ public class EntityDragon extends EntityLiving implements IBossDisplayData, IEnt
 
     /** Yaw, height and pitch {@code ticksAgo} ticks back (the body segments trail the head), interpolated by {@code partialTicks}. */
     public double[] getMovementOffsets(int ticksAgo, float partialTicks) {
+        if (mcc$entity instanceof net.minecraft.world.entity.boss.enderdragon.EnderDragon modern) return modern.getLatencyPos(ticksAgo, partialTicks); // the game's own keeps the same record
         if (getHealth() <= 0.0F) partialTicks = 0.0F;
         partialTicks = 1.0F - partialTicks;
         int j = ringBufferIndex - ticksAgo & 63;
