@@ -243,6 +243,11 @@ public final class TileEntityBridge {
             }
             return region.getBlockEntity(pos);
         }
+        // The game answers null for a server's world on another thread. In single player mods draw from the server's tile entity (BuildCraft's tanks).
+        if (otherThread(level)) {
+            var chunk = org.kylebeep.legacyconnector.core.ReadyChunks.now((net.minecraft.server.level.ServerLevel) level, pos.getX() >> 4, pos.getZ() >> 4);
+            return chunk == null ? null : chunk.getBlockEntities().get(pos); // what is there: getBlockEntity also finishes waiting ones
+        }
         // A tile entity invalidated while the server saves and stops (Galacticraft's wire network splitting) asks for its neighbours: the chunk
         // system no longer runs its load tasks then, and a blocking getChunk would never return (the server hung in "Saving worlds").
         if (level instanceof net.minecraft.server.level.ServerLevel server && !server.getServer().isRunning()) {
@@ -252,12 +257,19 @@ public final class TileEntityBridge {
         return level.getBlockEntity(pos);
     }
 
+    /** Whether a running server's world is asked by a thread that is not the server's. */
+    private static boolean otherThread(net.minecraft.world.level.LevelAccessor level) {
+        return level instanceof net.minecraft.server.level.ServerLevel server && server.getServer().isRunning() && !server.getServer().isSameThread();
+    }
+
     public static TileEntity legacyAt(World world, BlockPos pos) {
         // as 1.7.10's World.getTileEntity, before anything takes the chunk: Lithium's Level.getBlockState takes it first and looks at the height
         // afterwards, and a chunk made for a position that has run over (ChromatiCraft's lone pylon block: 2147483647) never gets ready
         if (world.mcc$level() != null && world.mcc$level().isOutsideBuildHeight(pos)) return null;
         var be = blockEntityAt(world.mcc$level(), pos);
         if (be == null && world.mcc$level() instanceof net.minecraft.server.level.ServerLevel stopping && !stopping.getServer().isRunning()) return null;
+        // "none" on another thread does not mean that it was never made: a new one here took the place of the full tank, with every frame drawn (#770)
+        if (be == null && otherThread(world.mcc$level())) return null;
         if (be == null && world.mcc$level() instanceof net.minecraft.world.level.Level live) {
             // 1.7.10's Chunk.func_150806_e creates the tile entity of a block that has one on the first request: a block's onBlockAdded asks for it
             // (ReactorCraft's steam line, many pipes) before the modern chunk has made the block entity
