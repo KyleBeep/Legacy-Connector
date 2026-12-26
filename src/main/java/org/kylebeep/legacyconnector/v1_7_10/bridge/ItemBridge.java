@@ -1730,11 +1730,11 @@ public final class ItemBridge {
     }
 
     private static Object[] vanillaReverse(net.minecraft.world.item.Item modern) {
-        Object[] subtype = SUBTYPE_REVERSE.get(modern);
-        if (subtype != null) return subtype;
         Map<net.minecraft.world.item.Item, Object[]> reverse = vanillaReverse;
         if (reverse == null) reverse = buildVanillaReverse();
-        return reverse.get(modern);
+        // an item 1.7.10 had is that item, also when a stand-in's subtype gives it out
+        Object[] own = reverse.get(modern);
+        return own != null || modern == Items.AIR || modern == Items.BARRIER ? own : SUBTYPE_REVERSE.get(modern);
     }
 
     /**
