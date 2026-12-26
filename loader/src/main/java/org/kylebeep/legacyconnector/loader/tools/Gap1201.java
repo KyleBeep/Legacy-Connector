@@ -1295,21 +1295,23 @@ public final class Gap1201 {
      * -Dgap.translate=true: the jars go through the real Forge1201Transformer first (names, Minecraft migration), so the report shows what is left
      * after the layer. The facade classes of the Forge API (legacyconnector/v1_20_1) are not indexed here and count as present.
      */
-    private static final Map<Path, org.kylebeep.legacyconnector.loader.LegacyVersion> SOURCES = new java.util.concurrent.ConcurrentHashMap<>();
+    private static final Map<Path, java.util.Optional<org.kylebeep.legacyconnector.loader.LegacyJar>> DETECTED = new java.util.concurrent.ConcurrentHashMap<>();
 
     /**
-     * The source version the game would give the jar (the inspector's {@code sourceVersion}: 1.19.2 for a Forge 43 jar), so a mixed set is translated as in
-     * the game; null for a 1.20.1 jar. An explicit {@code -Dgap.source} wins (every jar is then translated from that version).
+     * Gives the jar the source version and stage the game would (the inspector's {@code sourceVersion}: 1.19.2 for a Forge 43 jar), so a mixed set is
+     * translated as in the game; neither for a 1.20.1 jar. An explicit {@code -Dgap.source} wins (every jar is then translated from that version).
      */
-    private static org.kylebeep.legacyconnector.loader.LegacyVersion detectedSource(Path m) {
-        if (System.getProperty(LoaderFlags.GAP_SOURCE.property()) != null) return null;
-        return SOURCES.computeIfAbsent(m, p -> {
+    private static void detectSource(org.kylebeep.legacyconnector.loader.LegacyJar lj, Path m) {
+        if (System.getProperty(LoaderFlags.GAP_SOURCE.property()) != null) return;
+        DETECTED.computeIfAbsent(m, p -> {
             try {
-                var j = org.kylebeep.legacyconnector.loader.LegacyJarInspector.inspect(p);
-                return j != null && j.version == org.kylebeep.legacyconnector.loader.LegacyVersion.V1_20_1 ? j.sourceVersion : null;
+                return java.util.Optional.ofNullable(org.kylebeep.legacyconnector.loader.LegacyJarInspector.inspect(p));
             } catch (IOException | RuntimeException e) {
-                return null;
+                return java.util.Optional.empty();
             }
+        }).filter(j -> j.version == org.kylebeep.legacyconnector.loader.LegacyVersion.V1_20_1).ifPresent(j -> {
+            lj.sourceVersion = j.sourceVersion;
+            lj.stageSource = j.stageSource;
         });
     }
 
@@ -1339,7 +1341,7 @@ public final class Gap1201 {
             try {
                 var lj = new org.kylebeep.legacyconnector.loader.LegacyJar(m);
                 lj.version = org.kylebeep.legacyconnector.loader.LegacyVersion.V1_20_1;
-                lj.sourceVersion = detectedSource(m);
+                detectSource(lj, m);
                 peerSet.add(transformer.scan(lj));
             } catch (RuntimeException | IOException e) {
                 System.out.println("scan failed for " + m.getFileName() + ": " + e);
@@ -1354,7 +1356,7 @@ public final class Gap1201 {
             try {
                 var lj = new org.kylebeep.legacyconnector.loader.LegacyJar(m);
                 lj.version = org.kylebeep.legacyconnector.loader.LegacyVersion.V1_20_1;
-                lj.sourceVersion = detectedSource(m);
+                detectSource(lj, m);
                 runtimeFacts.add(transformer.runtimeProviderFacts(lj));
             } catch (RuntimeException | IOException e) {
                 System.out.println("run-time data generation facts unreadable for " + m.getFileName() + ": " + e);
@@ -1365,9 +1367,10 @@ public final class Gap1201 {
                 org.kylebeep.legacyconnector.loader.transform.RuntimeProviders1201.candidates(runtimeFacts));
         org.kylebeep.legacyconnector.loader.transform.RuntimeProviders1201.setIndex(() -> runtimeIndex);
         if (!runtimeIndex.kept().isEmpty()) System.out.println("data generation classes built at run time (kept): " + runtimeIndex.kept().size());
-        long older = SOURCES.values().stream().filter(java.util.Objects::nonNull).count();
-        if (older > 0) System.out.println("source versions: " + older + " of " + mods.size() + " jar(s) run an older stage chain (" + new TreeSet<>(SOURCES.values().stream()
-                .filter(java.util.Objects::nonNull).map(Object::toString).toList()) + ")");
+        List<String> stages = DETECTED.values().stream().flatMap(java.util.Optional::stream)
+                .filter(j -> j.version == org.kylebeep.legacyconnector.loader.LegacyVersion.V1_20_1 && j.sourceVersion != null)
+                .map(j -> j.stageSource != null ? j.stageSource : j.sourceVersion.id()).toList();
+        if (!stages.isEmpty()) System.out.println("source versions: " + stages.size() + " of " + mods.size() + " jar(s) run an older stage chain (" + new TreeSet<>(stages) + ")");
         // the jars translate in parallel, as in the game, and like the game (LegacyJarTransformer) with a transformer of their own: a transformer holds the
         // jar it translates (its stage chain and SRG table, its classes and mod ids), so one shared by the threads gave a 1.19.2 jar the tables of a 1.18.2
         // or 1.20.1 jar translating beside it, left its SRG names unrenamed and made the report change from run to run; results keep the jars' order
@@ -1406,7 +1409,7 @@ public final class Gap1201 {
             try {
                 var lj = new org.kylebeep.legacyconnector.loader.LegacyJar(m);
                 lj.version = org.kylebeep.legacyconnector.loader.LegacyVersion.V1_20_1;
-                lj.sourceVersion = detectedSource(m);
+                detectSource(lj, m);
                 var res = transformer.transform(lj, t, peers);
                 ACCESS_PENDING.add(new Path[] {m, t});
                 if (each != null) {
