@@ -162,6 +162,10 @@ public class Legacy1122Item extends net.minecraft.world.item.Item implements Cus
         if (itemAbility == net.neoforged.neoforge.common.ItemAbilities.FISHING_ROD_CAST && legacy instanceof legacyconnector.v1_12_2.net.minecraft.item.ItemFishingRod) {
             return true;
         }
+        // the sweep attack: 1.12.2 asked for an ItemSword in the main hand (attackTargetEntityWithCurrentItem), whatever tool class an item declares
+        if (itemAbility == net.neoforged.neoforge.common.ItemAbilities.SWORD_SWEEP) {
+            return legacy instanceof legacyconnector.v1_12_2.net.minecraft.item.ItemSword || super.canPerformAction(stack, itemAbility);
+        }
         // legacy tools as modern tools: the shim's tool classes or a declared Forge tool class answer the matching abilities
         String toolClass = toolClassOf(itemAbility);
         if (toolClass != null && hasToolClass(toolClass, stack)) return true;
