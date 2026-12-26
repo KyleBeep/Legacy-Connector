@@ -27,7 +27,8 @@ public class EntityLightningBolt extends EntityWeatherEffect {
 
     private static void mcc$light(World world, int x, int y, int z) {
         if (world.getBlock(x, y, z).getMaterial() == legacyconnector.v1_7_10.net.minecraft.block.material.Material.air && Blocks.fire.canPlaceBlockAt(world, x, y, z)) {
-            world.setBlock(x, y, z, Blocks.fire);
+            var site = org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesWorld.LIGHTNING_FIRE; // coremods sat in this very code
+            if (!site.active() || !site.stands(world, x, y, z, Blocks.fire)) world.setBlock(x, y, z, Blocks.fire);
         }
     }
 
