@@ -86,8 +86,6 @@ if __name__ == "__main__":
         try:
             d = download(v)
             recognise(v, d, False)
-            if v in ():
-                recognise(v, d, True)
             probe(v, d)
-                    except Exception as x:
+        except Exception as x:
             print(v, "FAILED", x, flush=True)
