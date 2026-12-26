@@ -683,7 +683,10 @@ mods in front of the camera, one after the other, and compares the picture with 
 lane. A finding is a type that changes nothing (`INVISIBLE`), whose translated renderer throws (`THREW`), that cannot be made (`SPAWN-FAILED`), or
 during which an error is logged (`ERRORS`); the step fails and names them, every type is also a `[survey]` line of the log, and
 `survey-entities.png` / `survey-blocks.png` show all of them (uploaded with `screenshots` ticked). "Adds nothing" notes are renderers that draw
-nothing beyond the block's model in its default state, which can be right. A new set is a scenario of `mods:` lines, one `expect` that they loaded,
+nothing beyond the block's model in its default state, which can be right. `WHITE` (nearly all that
+appeared is one flat white colour) and `NO-TEXTURE` (the missing texture's magenta) are findings too; a mob that is white by design is one. For a
+finding, and for one drawn type of each mod, a `draws:` line of the log says what the renderer writes: per render type the vertices, their box, alpha,
+colour and texture coordinates. A new set is a scenario of `mods:` lines, one `expect` that they loaded,
 and the two steps (`tools/dev/verify/scenarios/survey-mobs1152.txt`). Options: `mods=a,b`, `only=ns:id`, `skip=ns:id` (after a type that ends the
 game: the log's last `[survey]` line is the one before it), `max=n`. Open the sheet: a picture can change without looking right.
 

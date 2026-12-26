@@ -85,6 +85,7 @@ final class RemoteControlSurvey {
     private Object renderer;
     private boolean oldHideGui;
     private boolean waitedLonger;
+    private final Set<String> described = new HashSet<>();
 
     RemoteControlSurvey(String[] args, File out) {
         this.out = out;
@@ -226,11 +227,19 @@ final class RemoteControlSurvey {
                 // barely there (a mob that fades in the dark, a faint particle cloud): named in the log, not a finding
                 else if (changed < CHANGED && changed(empty, shot, 6) >= CHANGED) status = "FAINT";
                 else if (changed < CHANGED) status = "INVISIBLE";
+                else if (!blocks || renderer != null) status = untextured(empty, shot);
                 thumbs.add(label(thumb[0], id, status));
-                if (status.equals("INVISIBLE") && !blocks) {
+                boolean suspect = status.equals("INVISIBLE") || status.equals("WHITE") || status.equals("NO-TEXTURE");
+                // one drawn entity of each mod is described too, to compare with
+                if (!blocks && !suspect && status.equals("OK") && described.add(id.getNamespace())) {
+                    Entity seen = mc.level.getEntity(entity.getId());
+                    if (seen != null) LOG.info("[survey] {} draws:{}", id, RemoteControlDrawProbe.describe(mc, seen));
+                }
+                if (suspect && !blocks) {
                     Entity seen = mc.level.getEntity(entity.getId());
                     if (seen != null) LOG.info("[survey] {} on the client: box {} (camera at {}), invisible={}, age={}", id, seen.getBoundingBox(),
                             mc.player.getEyePosition(), seen.isInvisible(), seen.tickCount);
+                    if (seen != null) LOG.info("[survey] {} draws:{}", id, RemoteControlDrawProbe.describe(mc, seen));
                 }
                 record(id, status, changed);
                 if (blocks && status.equals("OK")) {
@@ -398,6 +407,24 @@ final class RemoteControlSurvey {
             }
             return all;
         }
+    }
+
+    /** WHITE: nearly all that appeared is one flat, nearly white colour; NO-TEXTURE: much of it has the missing texture's magenta; else OK. */
+    static String untextured(int[] empty, int[] shot) {
+        int drawn = 0, magenta = 0;
+        java.util.Map<Integer, Integer> colours = new java.util.HashMap<>();
+        for (int i = 0; i < shot.length && i < empty.length; i++) {
+            if (changed(new int[] {empty[i]}, new int[] {shot[i]}) == 0) continue;
+            drawn++;
+            int c = shot[i];
+            int x = c >> 16 & 255, y = c >> 8 & 255, z = c & 255; // red and blue may be swapped: both tests are the same either way
+            if (x > 180 && z > 180 && y < 40) magenta++;
+            if (x > 215 && y > 215 && z > 215) colours.merge(c & 0xF8F8F8, 1, Integer::sum);
+        }
+        if (drawn < CHANGED) return "OK";
+        if (magenta * 4 > drawn) return "NO-TEXTURE";
+        int most = colours.values().stream().mapToInt(Integer::intValue).max().orElse(0);
+        return most * 100 > drawn * 80 ? "WHITE" : "OK";
     }
 
     private static int changed(int[] a, int[] b) {
