@@ -211,7 +211,7 @@ public final class LegacyRendererOverrides {
     public static void target(legacyconnector.v1_7_10.net.minecraft.util.MovingObjectPosition value) {
         picked = true;
         var mc = net.minecraft.client.Minecraft.getInstance();
-        if (mc != null) mc.hitResult = modern(value);
+        if (mc != null) mc.hitResult = org.kylebeep.legacyconnector.core.client.NoTarget.orMiss(modern(value), mc.getCameraEntity());
     }
 
     /** The modern form of a 1.7.10 target; null stays null, as nothing was under the crosshair then. */

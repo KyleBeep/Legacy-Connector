@@ -1,6 +1,7 @@
 package org.kylebeep.legacyconnector.v1_12_2.client;
 
 import net.minecraft.client.Minecraft;
+import org.kylebeep.legacyconnector.core.client.NoTarget;
 
 /**
  * The parts of the 1.12.2 {@code Minecraft} shim that talk to the modern client. Kept out of the shim class: client-only mods call
@@ -15,11 +16,11 @@ public final class Minecraft1122 {
 
     public static legacyconnector.v1_12_2.net.minecraft.util.math.RayTraceResult objectMouseOver() {
         var hit = mc().hitResult;
-        return hit == null ? null : legacyconnector.v1_12_2.net.minecraft.util.math.RayTraceResult.mcc$of(hit);
+        return hit == null || NoTarget.is(hit) ? null : legacyconnector.v1_12_2.net.minecraft.util.math.RayTraceResult.mcc$of(hit);
     }
 
     public static void setObjectMouseOver(legacyconnector.v1_12_2.net.minecraft.util.math.RayTraceResult result) {
-        mc().hitResult = result == null ? null : result.mcc$modern();
+        mc().hitResult = NoTarget.orMiss(result == null ? null : result.mcc$modern(), mc().getCameraEntity());
     }
 
     public static Thread gameThread() {
