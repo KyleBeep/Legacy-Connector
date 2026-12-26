@@ -419,6 +419,10 @@ run's server.properties, so a stall is measured instead of ending the run (`core
 
 ## Regression suites
 
+The suites `b173-mobs-*` (scene `beta-mobs.js`) make one of each living kind the installed Beta 1.7.3 mods register, watch it for 30 seconds and look for the same
+mob after a restart. State on 2026-12-25, server only: The Aether 14 kinds the same after the restart (3 more are shots or helpers that end by themselves), Baby
+Animals, Fossil and Mars 17; Mo' Creatures' second launch did not finish, Clay Soldiers was not run.
+
 `tools/dev/verify.sh [--update] [suite ...]` runs the headless server self test unattended over named jar sets and compares the result with a
 committed baseline (no argument runs every suite; about 2 to 5 minutes per suite, 15 minutes at most).
 
