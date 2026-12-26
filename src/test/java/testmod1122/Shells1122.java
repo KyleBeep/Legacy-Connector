@@ -17,6 +17,12 @@ public final class Shells1122 {
             super(world);
         }
 
+        /** The game asks its server configuration, which a unit test has not. */
+        @Override
+        public boolean isOnLadder() {
+            return false;
+        }
+
         public boolean goElsewhere() {
             return tryTeleportToNewPosition();
         }
