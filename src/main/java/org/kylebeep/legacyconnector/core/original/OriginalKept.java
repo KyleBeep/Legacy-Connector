@@ -92,7 +92,7 @@ final class OriginalKept {
         for (int i = 0; i < blockEntities.size() && at < 0; i++) if (OriginalChunks.pos(blockEntities.getCompound(i)).equals(pos)) at = i;
         if (at >= 0) {
             CompoundTag now = blockEntities.getCompound(at);
-            if (holdsStacks(now) || OriginalChunks.lanes.get().stream().noneMatch(lane -> lane.sameBlockEntity(now, tile))) return null;
+            if (holdsStacks(now) || OriginalChunks.lanes().stream().noneMatch(lane -> lane.sameBlockEntity(now, tile))) return null;
         }
         BlockState state = OriginalChunks.stateAt(chunk, pos);
         CompoundTag hosted = state == null || state.isAir() ? null : OriginalChunks.hostedBlockEntity(state, pos, tile);
