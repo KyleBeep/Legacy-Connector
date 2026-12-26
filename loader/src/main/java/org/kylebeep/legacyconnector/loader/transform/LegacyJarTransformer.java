@@ -200,8 +200,8 @@ public final class LegacyJarTransformer {
         return this;
     }
 
-    /** {@code others}: original class names of the other jars of the set. */
-    private Contents readPatched(LegacyJar jar, java.util.Set<String> others) throws IOException {
+    /** {@code others}: original class names of the other jars of the set; {@code peers}: their classes (empty while the jars are only scanned). */
+    private Contents readPatched(LegacyJar jar, java.util.Set<String> others, Map<String, ClassInfo> peers) throws IOException {
         Contents c = read(jar);
         // Forge gave obfuscated names their SRG names before any coremod or access transformer saw the class
         c.notes.addAll(ObfuscatedNames.apply(jar, c.classes, others, () -> c.foreignLetters[0] = true));
@@ -224,7 +224,7 @@ public final class LegacyJarTransformer {
             // what coremods added to Minecraft's classes (interfaces and their accessors) becomes mixins on the shim classes, translated with the jar
             CoremodAdditionMixins.addTo(jar, c.classes, shim);
             // direct reads and writes of the fields coremods added to Minecraft's classes (hook classes, rewritten bodies) go to the same per-object state
-            int fieldAccesses = CoremodAddedFields.rewrite(jar, c.classes, shim);
+            int fieldAccesses = CoremodAddedFields.rewrite(jar, c.classes, shim, peers);
             if (fieldAccesses > 0) c.notes.add(fieldAccesses + " access(es) of fields legacy coremods added to Minecraft's classes read and write the per-object coremod state");
         }
         c.notes.addAll(org.kylebeep.legacyconnector.loader.transform.compat.TinkersLoaded1122.apply(jar, c.classes));
@@ -626,7 +626,7 @@ public final class LegacyJarTransformer {
 
     public List<ClassInfo> scan(LegacyJar jar, java.util.Set<String> ownedClasses) throws IOException {
         if (jar.version == LegacyVersion.V1_20_1) return new Forge1201Transformer(shim).scan(jar);
-        Contents c = readPatched(jar, ownedClasses);
+        Contents c = readPatched(jar, ownedClasses, Map.of());
         LegacyRemapper remapper = remapperFor(jar.version, jar.sourceVersion, null);
         if (c.foreignLetters[0]) remapper.foreignLetters();
         notchLocals(c.classes, remapper);
@@ -804,7 +804,7 @@ public final class LegacyJarTransformer {
 
         java.util.Set<String> others = new java.util.HashSet<>();
         for (ClassInfo peer : peers.values()) others.add(peer.originalName != null ? peer.originalName : peer.name);
-        Contents contents = readPatched(jar, others);
+        Contents contents = readPatched(jar, others, peers);
         if (contents.foreignLetters[0]) remapper.foreignLetters();
         Map<String, byte[]> classes = contents.classes;
         Map<String, byte[]> other = contents.other;
