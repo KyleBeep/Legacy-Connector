@@ -1158,8 +1158,9 @@ public final class LegacyCoreModTransformers {
      *
      * @param afterDeobf which transformers: those sorted after FML's deobfuscation, or those before it
      * @param mc the Minecraft version the class is from: only the transformers of that version's jars see it
-     * @param notchBytes the class is in obfuscated names: a source version's coremod that names its targets by SRG id does not see it (its own version's
-     *         obfuscated names would match other members of {@code mc}'s class)
+     * @param notchBytes the class is in obfuscated names: a source version's coremod does not see it (its own version's obfuscated names would match other
+     *         members of {@code mc}'s class; one told that it runs in a development environment finds none of its targets there and only adds members, and
+     *         that change was kept instead of the one under its own names, issue 704)
      */
     public void applyToVanilla(String name, String transformedName, byte[] bytes, boolean afterDeobf, String mc, boolean notchBytes, VanillaResult out) {
         applyToVanilla(name, transformedName, bytes, afterDeobf, mc, notchBytes, java.util.Set.of(), out);
@@ -1173,7 +1174,7 @@ public final class LegacyCoreModTransformers {
             VanillaResult out) {
         for (Transformer t : transformers) {
             if (done.contains(t.name)) continue;
-            if (t.afterDeobf != afterDeobf || !t.mc.equals(mc) || notchBytes && t.srgSource != null) continue;
+            if (t.afterDeobf != afterDeobf || !t.mc.equals(mc) || notchBytes && (t.srgSource != null || t.mcpSource != null)) continue;
             if (t.from132 && (!notchBytes || view132() == null)) continue; // FML 1.3.2 had one name per class, the obfuscated one
             try {
                 if (t.from132) {
