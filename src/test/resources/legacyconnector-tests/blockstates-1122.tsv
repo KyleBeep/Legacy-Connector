@@ -1,0 +1,254 @@
+air	
+stone	variant=stone|granite|smooth_granite|diorite|smooth_diorite|andesite|smooth_andesite
+grass	snowy=true|false
+dirt	snowy=true|false variant=dirt|coarse_dirt|podzol
+cobblestone	
+planks	variant=oak|spruce|birch|jungle|acacia|dark_oak
+sapling	stage=0|1 type=oak|spruce|birch|jungle|acacia|dark_oak
+bedrock	
+flowing_water	level=0|1|2|3|4|5|6|7|8|9|10|11|12|13|14|15
+water	level=0|1|2|3|4|5|6|7|8|9|10|11|12|13|14|15
+flowing_lava	level=0|1|2|3|4|5|6|7|8|9|10|11|12|13|14|15
+lava	level=0|1|2|3|4|5|6|7|8|9|10|11|12|13|14|15
+sand	variant=sand|red_sand
+gravel	
+gold_ore	
+iron_ore	
+coal_ore	
+log	axis=x|y|z|none variant=oak|spruce|birch|jungle
+leaves	check_decay=true|false decayable=true|false variant=oak|spruce|birch|jungle
+sponge	wet=true|false
+glass	
+lapis_ore	
+lapis_block	
+dispenser	facing=down|up|north|south|west|east triggered=true|false
+sandstone	type=sandstone|chiseled_sandstone|smooth_sandstone
+noteblock	
+bed	facing=north|south|west|east occupied=true|false part=head|foot
+golden_rail	powered=true|false shape=north_south|east_west|ascending_east|ascending_west|ascending_north|ascending_south
+detector_rail	powered=true|false shape=north_south|east_west|ascending_east|ascending_west|ascending_north|ascending_south
+sticky_piston	extended=true|false facing=down|up|north|south|west|east
+web	
+tallgrass	type=dead_bush|tall_grass|fern
+deadbush	
+piston	extended=true|false facing=down|up|north|south|west|east
+piston_head	facing=down|up|north|south|west|east short=true|false type=normal|sticky
+wool	color=white|orange|magenta|light_blue|yellow|lime|pink|gray|silver|cyan|purple|blue|brown|green|red|black
+piston_extension	facing=down|up|north|south|west|east type=normal|sticky
+yellow_flower	type=dandelion
+red_flower	type=poppy|blue_orchid|allium|houstonia|red_tulip|orange_tulip|white_tulip|pink_tulip|oxeye_daisy
+brown_mushroom	
+red_mushroom	
+gold_block	
+iron_block	
+double_stone_slab	seamless=true|false variant=stone|sandstone|wood_old|cobblestone|brick|stone_brick|nether_brick|quartz
+stone_slab	half=top|bottom variant=stone|sandstone|wood_old|cobblestone|brick|stone_brick|nether_brick|quartz
+brick_block	
+tnt	explode=true|false
+bookshelf	
+mossy_cobblestone	
+obsidian	
+torch	facing=north|south|west|east|up
+fire	age=0|1|2|3|4|5|6|7|8|9|10|11|12|13|14|15 east=true|false north=true|false south=true|false up=true|false west=true|false
+mob_spawner	
+oak_stairs	facing=north|south|west|east half=top|bottom shape=straight|inner_left|inner_right|outer_left|outer_right
+chest	facing=north|south|west|east
+redstone_wire	east=up|side|none north=up|side|none power=0|1|2|3|4|5|6|7|8|9|10|11|12|13|14|15 south=up|side|none west=up|side|none
+diamond_ore	
+diamond_block	
+crafting_table	
+wheat	age=0|1|2|3|4|5|6|7
+farmland	moisture=0|1|2|3|4|5|6|7
+furnace	facing=north|south|west|east
+lit_furnace	facing=north|south|west|east
+standing_sign	rotation=0|1|2|3|4|5|6|7|8|9|10|11|12|13|14|15
+wooden_door	facing=north|south|west|east half=upper|lower hinge=left|right open=true|false powered=true|false
+ladder	facing=north|south|west|east
+rail	shape=north_south|east_west|ascending_east|ascending_west|ascending_north|ascending_south|south_east|south_west|north_west|north_east
+stone_stairs	facing=north|south|west|east half=top|bottom shape=straight|inner_left|inner_right|outer_left|outer_right
+wall_sign	facing=north|south|west|east
+lever	facing=down_x|east|west|south|north|up_z|up_x|down_z powered=true|false
+stone_pressure_plate	powered=true|false
+iron_door	facing=north|south|west|east half=upper|lower hinge=left|right open=true|false powered=true|false
+wooden_pressure_plate	powered=true|false
+redstone_ore	
+lit_redstone_ore	
+unlit_redstone_torch	facing=north|south|west|east|up
+redstone_torch	facing=north|south|west|east|up
+stone_button	facing=down|up|north|south|west|east powered=true|false
+snow_layer	layers=1|2|3|4|5|6|7|8
+ice	
+snow	
+cactus	age=0|1|2|3|4|5|6|7|8|9|10|11|12|13|14|15
+clay	
+reeds	age=0|1|2|3|4|5|6|7|8|9|10|11|12|13|14|15
+jukebox	has_record=true|false
+fence	east=true|false north=true|false south=true|false west=true|false
+pumpkin	facing=north|south|west|east
+netherrack	
+soul_sand	
+glowstone	
+portal	axis=x|z
+lit_pumpkin	facing=north|south|west|east
+cake	bites=0|1|2|3|4|5|6
+unpowered_repeater	delay=1|2|3|4 facing=north|south|west|east locked=true|false
+powered_repeater	delay=1|2|3|4 facing=north|south|west|east locked=true|false
+stained_glass	color=white|orange|magenta|light_blue|yellow|lime|pink|gray|silver|cyan|purple|blue|brown|green|red|black
+trapdoor	facing=north|south|west|east half=top|bottom open=true|false
+monster_egg	variant=stone|cobblestone|stone_brick|mossy_brick|cracked_brick|chiseled_brick
+stonebrick	variant=stonebrick|mossy_stonebrick|cracked_stonebrick|chiseled_stonebrick
+brown_mushroom_block	variant=north_west|north|north_east|west|center|east|south_west|south|south_east|stem|all_inside|all_outside|all_stem
+red_mushroom_block	variant=north_west|north|north_east|west|center|east|south_west|south|south_east|stem|all_inside|all_outside|all_stem
+iron_bars	east=true|false north=true|false south=true|false west=true|false
+glass_pane	east=true|false north=true|false south=true|false west=true|false
+melon_block	
+pumpkin_stem	age=0|1|2|3|4|5|6|7 facing=north|south|west|east|up
+melon_stem	age=0|1|2|3|4|5|6|7 facing=north|south|west|east|up
+vine	east=true|false north=true|false south=true|false up=true|false west=true|false
+fence_gate	facing=north|south|west|east in_wall=true|false open=true|false powered=true|false
+brick_stairs	facing=north|south|west|east half=top|bottom shape=straight|inner_left|inner_right|outer_left|outer_right
+stone_brick_stairs	facing=north|south|west|east half=top|bottom shape=straight|inner_left|inner_right|outer_left|outer_right
+mycelium	snowy=true|false
+waterlily	
+nether_brick	
+nether_brick_fence	east=true|false north=true|false south=true|false west=true|false
+nether_brick_stairs	facing=north|south|west|east half=top|bottom shape=straight|inner_left|inner_right|outer_left|outer_right
+nether_wart	age=0|1|2|3
+enchanting_table	
+brewing_stand	has_bottle_0=true|false has_bottle_1=true|false has_bottle_2=true|false
+cauldron	level=0|1|2|3
+end_portal	
+end_portal_frame	eye=true|false facing=north|south|west|east
+end_stone	
+dragon_egg	
+redstone_lamp	
+lit_redstone_lamp	
+double_wooden_slab	variant=oak|spruce|birch|jungle|acacia|dark_oak
+wooden_slab	half=top|bottom variant=oak|spruce|birch|jungle|acacia|dark_oak
+cocoa	age=0|1|2 facing=north|south|west|east
+sandstone_stairs	facing=north|south|west|east half=top|bottom shape=straight|inner_left|inner_right|outer_left|outer_right
+emerald_ore	
+ender_chest	facing=north|south|west|east
+tripwire_hook	attached=true|false facing=north|south|west|east powered=true|false
+tripwire	attached=true|false disarmed=true|false east=true|false north=true|false powered=true|false south=true|false west=true|false
+emerald_block	
+spruce_stairs	facing=north|south|west|east half=top|bottom shape=straight|inner_left|inner_right|outer_left|outer_right
+birch_stairs	facing=north|south|west|east half=top|bottom shape=straight|inner_left|inner_right|outer_left|outer_right
+jungle_stairs	facing=north|south|west|east half=top|bottom shape=straight|inner_left|inner_right|outer_left|outer_right
+command_block	conditional=true|false facing=down|up|north|south|west|east
+beacon	
+cobblestone_wall	east=true|false north=true|false south=true|false up=true|false variant=cobblestone|mossy_cobblestone west=true|false
+flower_pot	contents=empty|rose|blue_orchid|allium|houstonia|red_tulip|orange_tulip|white_tulip|pink_tulip|oxeye_daisy|dandelion|oak_sapling|spruce_sapling|birch_sapling|jungle_sapling|acacia_sapling|dark_oak_sapling|mushroom_red|mushroom_brown|dead_bush|fern|cactus legacy_data=0|1|2|3|4|5|6|7|8|9|10|11|12|13|14|15
+carrots	age=0|1|2|3|4|5|6|7
+potatoes	age=0|1|2|3|4|5|6|7
+wooden_button	facing=down|up|north|south|west|east powered=true|false
+skull	facing=down|up|north|south|west|east nodrop=true|false
+anvil	damage=0|1|2 facing=north|south|west|east
+trapped_chest	facing=north|south|west|east
+light_weighted_pressure_plate	power=0|1|2|3|4|5|6|7|8|9|10|11|12|13|14|15
+heavy_weighted_pressure_plate	power=0|1|2|3|4|5|6|7|8|9|10|11|12|13|14|15
+unpowered_comparator	facing=north|south|west|east mode=compare|subtract powered=true|false
+powered_comparator	facing=north|south|west|east mode=compare|subtract powered=true|false
+daylight_detector	power=0|1|2|3|4|5|6|7|8|9|10|11|12|13|14|15
+redstone_block	
+quartz_ore	
+hopper	enabled=true|false facing=down|north|south|west|east
+quartz_block	variant=default|chiseled|lines_y|lines_x|lines_z
+quartz_stairs	facing=north|south|west|east half=top|bottom shape=straight|inner_left|inner_right|outer_left|outer_right
+activator_rail	powered=true|false shape=north_south|east_west|ascending_east|ascending_west|ascending_north|ascending_south
+dropper	facing=down|up|north|south|west|east triggered=true|false
+stained_hardened_clay	color=white|orange|magenta|light_blue|yellow|lime|pink|gray|silver|cyan|purple|blue|brown|green|red|black
+stained_glass_pane	color=white|orange|magenta|light_blue|yellow|lime|pink|gray|silver|cyan|purple|blue|brown|green|red|black east=true|false north=true|false south=true|false west=true|false
+leaves2	check_decay=true|false decayable=true|false variant=acacia|dark_oak
+log2	axis=x|y|z|none variant=acacia|dark_oak
+acacia_stairs	facing=north|south|west|east half=top|bottom shape=straight|inner_left|inner_right|outer_left|outer_right
+dark_oak_stairs	facing=north|south|west|east half=top|bottom shape=straight|inner_left|inner_right|outer_left|outer_right
+slime	
+barrier	
+iron_trapdoor	facing=north|south|west|east half=top|bottom open=true|false
+prismarine	variant=prismarine|prismarine_bricks|dark_prismarine
+sea_lantern	
+hay_block	axis=x|y|z
+carpet	color=white|orange|magenta|light_blue|yellow|lime|pink|gray|silver|cyan|purple|blue|brown|green|red|black
+hardened_clay	
+coal_block	
+packed_ice	
+double_plant	facing=north|south|west|east half=upper|lower variant=sunflower|syringa|double_grass|double_fern|double_rose|paeonia
+standing_banner	rotation=0|1|2|3|4|5|6|7|8|9|10|11|12|13|14|15
+wall_banner	facing=north|south|west|east
+daylight_detector_inverted	power=0|1|2|3|4|5|6|7|8|9|10|11|12|13|14|15
+red_sandstone	type=red_sandstone|chiseled_red_sandstone|smooth_red_sandstone
+red_sandstone_stairs	facing=north|south|west|east half=top|bottom shape=straight|inner_left|inner_right|outer_left|outer_right
+double_stone_slab2	seamless=true|false variant=red_sandstone
+stone_slab2	half=top|bottom variant=red_sandstone
+spruce_fence_gate	facing=north|south|west|east in_wall=true|false open=true|false powered=true|false
+birch_fence_gate	facing=north|south|west|east in_wall=true|false open=true|false powered=true|false
+jungle_fence_gate	facing=north|south|west|east in_wall=true|false open=true|false powered=true|false
+dark_oak_fence_gate	facing=north|south|west|east in_wall=true|false open=true|false powered=true|false
+acacia_fence_gate	facing=north|south|west|east in_wall=true|false open=true|false powered=true|false
+spruce_fence	east=true|false north=true|false south=true|false west=true|false
+birch_fence	east=true|false north=true|false south=true|false west=true|false
+jungle_fence	east=true|false north=true|false south=true|false west=true|false
+dark_oak_fence	east=true|false north=true|false south=true|false west=true|false
+acacia_fence	east=true|false north=true|false south=true|false west=true|false
+spruce_door	facing=north|south|west|east half=upper|lower hinge=left|right open=true|false powered=true|false
+birch_door	facing=north|south|west|east half=upper|lower hinge=left|right open=true|false powered=true|false
+jungle_door	facing=north|south|west|east half=upper|lower hinge=left|right open=true|false powered=true|false
+acacia_door	facing=north|south|west|east half=upper|lower hinge=left|right open=true|false powered=true|false
+dark_oak_door	facing=north|south|west|east half=upper|lower hinge=left|right open=true|false powered=true|false
+end_rod	facing=down|up|north|south|west|east
+chorus_plant	down=true|false east=true|false north=true|false south=true|false up=true|false west=true|false
+chorus_flower	age=0|1|2|3|4|5
+purpur_block	
+purpur_pillar	axis=x|y|z
+purpur_stairs	facing=north|south|west|east half=top|bottom shape=straight|inner_left|inner_right|outer_left|outer_right
+purpur_double_slab	variant=default
+purpur_slab	half=top|bottom variant=default
+end_bricks	
+beetroots	age=0|1|2|3
+grass_path	
+end_gateway	
+repeating_command_block	conditional=true|false facing=down|up|north|south|west|east
+chain_command_block	conditional=true|false facing=down|up|north|south|west|east
+frosted_ice	age=0|1|2|3
+magma	
+nether_wart_block	
+red_nether_brick	
+bone_block	axis=x|y|z
+structure_void	
+observer	facing=down|up|north|south|west|east powered=true|false
+white_shulker_box	facing=down|up|north|south|west|east
+orange_shulker_box	facing=down|up|north|south|west|east
+magenta_shulker_box	facing=down|up|north|south|west|east
+light_blue_shulker_box	facing=down|up|north|south|west|east
+yellow_shulker_box	facing=down|up|north|south|west|east
+lime_shulker_box	facing=down|up|north|south|west|east
+pink_shulker_box	facing=down|up|north|south|west|east
+gray_shulker_box	facing=down|up|north|south|west|east
+silver_shulker_box	facing=down|up|north|south|west|east
+cyan_shulker_box	facing=down|up|north|south|west|east
+purple_shulker_box	facing=down|up|north|south|west|east
+blue_shulker_box	facing=down|up|north|south|west|east
+brown_shulker_box	facing=down|up|north|south|west|east
+green_shulker_box	facing=down|up|north|south|west|east
+red_shulker_box	facing=down|up|north|south|west|east
+black_shulker_box	facing=down|up|north|south|west|east
+white_glazed_terracotta	facing=north|south|west|east
+orange_glazed_terracotta	facing=north|south|west|east
+magenta_glazed_terracotta	facing=north|south|west|east
+light_blue_glazed_terracotta	facing=north|south|west|east
+yellow_glazed_terracotta	facing=north|south|west|east
+lime_glazed_terracotta	facing=north|south|west|east
+pink_glazed_terracotta	facing=north|south|west|east
+gray_glazed_terracotta	facing=north|south|west|east
+silver_glazed_terracotta	facing=north|south|west|east
+cyan_glazed_terracotta	facing=north|south|west|east
+purple_glazed_terracotta	facing=north|south|west|east
+blue_glazed_terracotta	facing=north|south|west|east
+brown_glazed_terracotta	facing=north|south|west|east
+green_glazed_terracotta	facing=north|south|west|east
+red_glazed_terracotta	facing=north|south|west|east
+black_glazed_terracotta	facing=north|south|west|east
+concrete	color=white|orange|magenta|light_blue|yellow|lime|pink|gray|silver|cyan|purple|blue|brown|green|red|black
+concrete_powder	color=white|orange|magenta|light_blue|yellow|lime|pink|gray|silver|cyan|purple|blue|brown|green|red|black
+structure_block	mode=save|load|corner|data
