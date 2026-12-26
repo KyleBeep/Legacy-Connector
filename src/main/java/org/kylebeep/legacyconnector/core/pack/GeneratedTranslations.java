@@ -42,6 +42,12 @@ public final class GeneratedTranslations {
         return b == null ? null : b.get(key);
     }
 
+    /** How many translations {@link #get} knows in a language: tells whether more were registered since the last look. */
+    public static int size(String lang) {
+        Map<String, String> m = BY_LANG.get(lang(lang)), b = BUNDLED.get(lang(lang));
+        return (m == null ? 0 : m.size()) + (b == null ? 0 : b.size());
+    }
+
     /** A translation from a legacy jar's own lang file (see {@link #BUNDLED}). */
     public static void putBundled(String lang, String key, String value) {
         BUNDLED.computeIfAbsent(lang(lang), k -> new ConcurrentHashMap<>()).put(key, value);
