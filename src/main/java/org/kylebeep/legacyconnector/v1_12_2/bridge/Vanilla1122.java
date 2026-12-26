@@ -97,7 +97,17 @@ public final class Vanilla1122 {
     }
 
     public static Block block(String field) {
-        return block(field, field.endsWith("_STAIRS") ? new VanillaStairs() : new VanillaBlock(Material.ROCK));
+        return block(field, field.endsWith("_STAIRS") ? new VanillaStairs() : standIn(legacyPath(field)));
+    }
+
+    /** The stand-in of a block the shim has no class for: without any property where 1.12.2's block kept no metadata (cobblestone, the ore blocks). */
+    private static VanillaBlock standIn(String legacy) {
+        VanillaTable1122.Row values = VanillaTable1122.block(legacy);
+        if (values == null) return new VanillaBlock(Material.ROCK);
+        for (int m = 1; m < 16; m++) {
+            if (values.canonical(m) != 0) return new VanillaBlock(Material.ROCK);
+        }
+        return new PlainVanillaBlock();
     }
 
     /** A vanilla block as the instance {@code Blocks} made of its 1.12.2 class (a mod asks {@code getBlock() instanceof BlockFence}). */
@@ -1167,7 +1177,23 @@ public final class Vanilla1122 {
     }
 
     /** A vanilla block as a legacy object. */
-    public static final class VanillaBlock extends Block {
+    public static final class PlainVanillaBlock extends VanillaBlock {
+        PlainVanillaBlock() {
+            super(Material.ROCK);
+        }
+
+        @Override
+        protected legacyconnector.v1_12_2.net.minecraft.block.state.BlockStateContainer createBlockState() {
+            return new legacyconnector.v1_12_2.net.minecraft.block.state.BlockStateContainer(this);
+        }
+
+        @Override
+        public legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState getStateFromMeta(int meta) {
+            return getDefaultState();
+        }
+    }
+
+    public static class VanillaBlock extends Block {
         /**
          * The block's 1.12 metadata (facing, open, colour, age...), kept as is: this stand-in has none of the vanilla class's properties, so
          * without it getStateFromMeta answered the default state and a generator's open trapdoor, wall torch or east-facing ladder came out
