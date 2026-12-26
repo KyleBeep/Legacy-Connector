@@ -1,6 +1,7 @@
 # #336 Galacticraft on the space station, in survival with the keys pressed, starting at rest: standing on its floor and floating beside it; then floating in creative.
 # The mod's player class replaces the whole living update there and reads the keys through movementInput.updatePlayerMoveState(). What its code gives: floating, each
 # tick of the key adds 1/200 block per tick and nothing brakes (0.2 after 40 ticks); in creative half of the flying push (about 1 after 40 ticks, 1.2 at most).
+# Without oxygen gear the mod hurts the player every few seconds, and each hit makes the server send its own velocity (0), which ends the coasting: the keys are measured with the player unhurt, then the hit by itself.
 # judge: gc1122-keys-floor: inside or on the station, its grey blocks; gc1122-keys-float: stars, the station below or behind.
 mods: 1.12.2 Galacticraft-1.12.2-4.0
 world: minecraft:flat
@@ -26,6 +27,7 @@ js lcM()
 jump 10
 wait 10
 expect ^FLOORJUMP \S+ up [0-9]*[1-9] :: lcT("FLOORJUMP")
+js (function(){server.executeBlocking(function(){server.getPlayerList().getPlayers().get(0).setInvulnerable(true);});return 'invulnerable true';})()
 cmd /tp @s 40.5 120 40.5 0 20
 wait 20
 js lcM()
@@ -34,9 +36,11 @@ expect ^FLOATSTILL 0\.0 :: lcT("FLOATSTILL")
 js lcM()
 walk forward 40
 expect ^FLOATKEY [3-5]\.\d+ up \S+ speed 0\.(1[5-9]|2) :: lcT("FLOATKEY")
-wait 45
-expect ^FLOATCOAST 1[1-5]\. :: lcT("FLOATCOAST")
+wait 120
+expect ^FLOATCOAST (2[6-9]|3[0-3])\. up \S+ speed 0\.(1[5-9]|2) :: lcT("FLOATCOAST")
 shot gc1122-keys-float
+js (function(){server.executeBlocking(function(){server.getPlayerList().getPlayers().get(0).setInvulnerable(false);});return 'invulnerable false';})()
+expect ^SUFFOCATED \S*[sS]uffocation\S* speed 0\.0000 :: (function(){var n='none';server.executeBlocking(function(){var d=server.getPlayerList().getPlayers().get(0).getLastDamageSource();if(d!=null)n=''+d.getMsgId();});var v=mc.player.getDeltaMovement();var r='SUFFOCATED '+n+' speed '+lcF(Math.sqrt(v.x*v.x+v.z*v.z));log.info('GCKEYS '+r);return r;})()
 cmd /gamemode creative @s
 cmd /tp @s 40.5 120 40.5 0 20
 wait 20
