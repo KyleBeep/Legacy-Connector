@@ -2070,6 +2070,8 @@ public final class LegacyBlockCore {
                 return new ModernPlant(plant, legacyconnector.v1_7_10.net.minecraftforge.common.EnumPlantType.Desert);
             }
             if (block instanceof net.minecraft.world.level.block.SugarCaneBlock) return new ModernPlant(plant, legacyconnector.v1_7_10.net.minecraftforge.common.EnumPlantType.Beach);
+            if (block instanceof net.minecraft.world.level.block.WaterlilyBlock) return new ModernPlant(plant, legacyconnector.v1_7_10.net.minecraftforge.common.EnumPlantType.Water);
+            if (block instanceof net.minecraft.world.level.block.MushroomBlock) return new ModernPlant(plant, legacyconnector.v1_7_10.net.minecraftforge.common.EnumPlantType.Cave);
             if (block instanceof net.minecraft.world.level.block.BushBlock) return new ModernPlant(plant, legacyconnector.v1_7_10.net.minecraftforge.common.EnumPlantType.Plains);
             return null;
         }
@@ -2290,9 +2292,32 @@ public final class LegacyBlockCore {
         return out;
     }
 
-    /** The Fortune a broken block's {@code getDrops} is asked with: none for a mod's crops, whose {@code dropBlockAsItemWithChance} left it out in 1.7.10. */
-    public static int dropFortune(Block legacy, int fortune) {
-        return legacy instanceof legacyconnector.v1_7_10.net.minecraft.block.BlockCrops && legacy.mcc$vanilla == null ? 0 : fortune;
+    /**
+     * The classes below {@code Block} that have a {@code dropBlockAsItemWithChance} of their own, the game's included: crops leave Fortune out, a bed drops
+     * at its foot only, leaves do not mind an explosion, and mods drop a second kind of item there.
+     */
+    private static final ClassValue<Boolean> DROPS_ITS_OWN_WAY = new ClassValue<>() {
+        @Override
+        protected Boolean computeValue(Class<?> type) {
+            for (Class<?> c = type; c != null && c != Block.class && c != Object.class; c = c.getSuperclass()) {
+                if (org.kylebeep.legacyconnector.util.OwnMethods.declares(c, "dropBlockAsItemWithChance", World.class, int.class, int.class, int.class, int.class,
+                        float.class, int.class)) return true;
+            }
+            return false;
+        }
+    };
+
+    /**
+     * What a block gives that is broken without Silk Touch: 1.7.10 went through {@code dropBlockAsItemWithChance}, an explosion with the chance
+     * 1 / size for each stack.
+     */
+    public static List<ItemStack> brokenDrops(Block legacy, World world, int x, int y, int z, int meta, float chance, int fortune) {
+        if (legacy.mcc$vanilla == null && DROPS_ITS_OWN_WAY.get(legacy.getClass())) return legacy.mcc$listDrops(world, x, y, z, meta, chance, fortune);
+        List<ItemStack> all = legacy.getDrops(world, x, y, z, meta, fortune);
+        if (all == null || chance >= 1.0F) return all;
+        List<ItemStack> left = new ArrayList<>();
+        for (ItemStack stack : all) if (world.rand.nextFloat() <= chance) left.add(stack);
+        return left;
     }
 
     /** What the legacy block drops for the loot call: itself under silk touch where it says so, else its {@code getDrops} with the tool's fortune. */
@@ -2320,7 +2345,8 @@ public final class LegacyBlockCore {
             // 1.7.10's harvestBlock named the player to getDrops through the block's harvesters
             try {
                 legacy.mcc$harvester(breaker instanceof Player p ? player(p) : null);
-                legacyDrops = legacy.getDrops(w, pos.getX(), pos.getY(), pos.getZ(), meta, dropFortune(legacy, fortune));
+                Float blast = params.getOptionalParameter(LootContextParams.EXPLOSION_RADIUS); // only where the game's own blocks lose drops too
+                legacyDrops = brokenDrops(legacy, w, pos.getX(), pos.getY(), pos.getZ(), meta, blast == null || blast <= 1.0F ? 1.0F : 1.0F / blast, fortune);
             } catch (RuntimeException | LinkageError e) {
                 LegacyCall.failed("getDrops", legacy, e, null);
                 // drops asked for a block whose position holds something else (a Create contraption putting a RotaryCraft engine

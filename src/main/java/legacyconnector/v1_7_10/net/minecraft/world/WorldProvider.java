@@ -234,6 +234,11 @@ public class WorldProvider {
         return f2 + (f1 - f2) / 3.0F;
     }
 
+    /** Forge: how full the moon is over this dimension. */
+    public float getCurrentMoonPhaseFactor() {
+        return worldObj.getCurrentMoonPhaseFactorBody();
+    }
+
     public int getMoonPhase(long worldTime) {
         return (int) (worldTime / 24000L % 8L + 8L) % 8;
     }

@@ -2169,10 +2169,11 @@ public final class RenderContext {
     /** {@code cullable}: legacy culling applies. */
     private static RenderType statedState(State s, RenderType base, boolean cullable) {
         Frame frame=s.frames.peek();boolean exactDepthState=frame!=null&&frame.exactDepthState;
-        // Blended geometry drawn with glDepthMask(false) must not hide what is drawn behind it later: the game's own blended entity types write depth
-        // (armour behind the see-through body of an invisible teammate, AM2's lectern rays).
+        // Geometry drawn with glDepthMask(false) must not hide what is drawn behind it later: the game's own entity types write depth
+        // (armour behind the see-through body of an invisible teammate, AM2's lectern rays). Opaque geometry too: a screen's black board
+        // is drawn so and the text a hundredth of a block behind its face, which the board hid.
         boolean depthState = (gui(s) != null || exactDepthState || itemMask(s, s.depthFunc)) && !(s.depthFunc == 515 && s.depthWrite && s.colorWrite == 0xF)
-                || s.blend && !s.depthWrite
+                || !s.depthWrite
                 // a colour mask is carried wherever it is set: a type that carries one puts the host's mask back to all channels after
                 // it draws, so the next draw of a type that carried none wrote the masked channels (glPopAttrib(GL_ENABLE_BIT) between)
                 || s.colorWrite != 0xF;

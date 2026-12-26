@@ -295,4 +295,14 @@ public class EntityFishHook extends Entity {
     @Override
     protected void writeEntityToNBT(legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound tag) {
     }
+
+    @Override
+    public boolean isInRangeToRenderDist(double distanceSq) {
+        return distanceSq < 4096.0D;
+    }
+
+    @Override
+    protected boolean canTriggerWalking() {
+        return false;
+    }
 }

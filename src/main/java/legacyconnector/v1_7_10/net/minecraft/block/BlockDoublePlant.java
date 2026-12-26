@@ -249,4 +249,12 @@ public class BlockDoublePlant extends legacyconnector.v1_7_10.net.minecraft.bloc
         if (mcc$vanilla != null || doublePlantBottomIcons == null) super.getSubBlocks(item, tab, list);
         else for (int i = 0; i < doublePlantBottomIcons.length; ++i) list.add(new legacyconnector.v1_7_10.net.minecraft.item.ItemStack(item, 1, i));
     }
+
+    /** Only tall grass and large ferns take the biome's colour. */
+    @Override
+    public int colorMultiplier(legacyconnector.v1_7_10.net.minecraft.world.IBlockAccess world, int x, int y, int z) {
+        if (mcc$vanilla != null) return super.colorMultiplier(world, x, y, z);
+        int type = func_149885_e(world, x, y, z);
+        return type != 2 && type != 3 ? 16777215 : world.getBiomeGenForCoords(x, z).getBiomeGrassColor(x, y, z);
+    }
 }

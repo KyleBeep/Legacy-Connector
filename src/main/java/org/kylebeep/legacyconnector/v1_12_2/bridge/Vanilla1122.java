@@ -97,8 +97,12 @@ public final class Vanilla1122 {
     }
 
     public static Block block(String field) {
+        return block(field, field.endsWith("_STAIRS") ? new VanillaStairs() : new VanillaBlock(Material.ROCK));
+    }
+
+    /** A vanilla block as the instance {@code Blocks} made of its 1.12.2 class (a mod asks {@code getBlock() instanceof BlockFence}). */
+    public static Block block(String field, Block b) {
         String legacy = legacyPath(field);
-        Block b = field.endsWith("_STAIRS") ? new VanillaStairs() : new VanillaBlock(field.equals("AIR") ? Material.AIR : Material.ROCK);
         b.setRegistryName("minecraft", legacy);
         ResourceLocation id = find(BuiltInRegistries.BLOCK, BLOCK_NAMES.getOrDefault(field, legacy));
         if (id != null) {

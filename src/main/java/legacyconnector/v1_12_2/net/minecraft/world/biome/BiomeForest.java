@@ -146,4 +146,5 @@ public class BiomeForest extends Biome {
     public enum Type {
         NORMAL, FLOWER, BIRCH, ROOFED
     }
+
 }

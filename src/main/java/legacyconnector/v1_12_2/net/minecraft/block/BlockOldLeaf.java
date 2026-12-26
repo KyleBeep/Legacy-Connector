@@ -5,7 +5,9 @@ import legacyconnector.v1_12_2.net.minecraft.block.properties.PropertyEnum;
 import legacyconnector.v1_12_2.net.minecraft.block.state.BlockStateContainer;
 import legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState;
 import legacyconnector.v1_12_2.net.minecraft.creativetab.CreativeTabs;
+import legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer;
 import legacyconnector.v1_12_2.net.minecraft.item.ItemStack;
+import legacyconnector.v1_12_2.net.minecraft.tileentity.TileEntity;
 import legacyconnector.v1_12_2.net.minecraft.util.NonNullList;
 import legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos;
 import legacyconnector.v1_12_2.net.minecraft.world.IBlockAccess;
@@ -95,5 +97,16 @@ public class BlockOldLeaf extends BlockLeaves {
     public int colorMultiplier(legacyconnector.v1_12_2.net.minecraft.world.IBlockAccess world, legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos pos, int renderPass) {
         int own = mcc$ownColour(world.getBlockState(pos));
         return own != 0 ? own : super.colorMultiplier(world, pos, renderPass);
+    }
+
+    /** Shears took what onSheared gives before the block broke: nothing falls here. */
+    @Override
+    public void harvestBlock(World world, EntityPlayer player, BlockPos pos,
+            IBlockState state, TileEntity te, ItemStack stack) {
+        if (mcc$vanilla == null && !world.isRemote && stack.getItem() == legacyconnector.v1_12_2.net.minecraft.init.Items.SHEARS) {
+            player.addStat(legacyconnector.v1_12_2.net.minecraft.stats.StatList.getBlockStats(this));
+        } else {
+            super.harvestBlock(world, player, pos, state, te, stack);
+        }
     }
 }

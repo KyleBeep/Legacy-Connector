@@ -154,4 +154,9 @@ public class EntityItemFrame extends EntityHanging {
         }
         super.writeEntityToNBT(tag);
     }
+
+    @Override
+    public boolean mcc$answers(String method) {
+        return method.equals("isInRangeToRenderDist") || super.mcc$answers(method);
+    }
 }

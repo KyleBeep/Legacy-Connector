@@ -140,7 +140,8 @@ public final class LegacySprites {
             if (held != null) {
                 byte[] stored = Files.readAllBytes(held.path());
                 if (ns.equals("minecraft") && isGameFile(held.file())) stored = org.kylebeep.legacyconnector.core.pack.GreyPng.coloured(stored);
-                byte[] bytes = legacyFontPixels(ns, path, stored);
+                // the game is one of these files, and its horse skins are for another model than the old one
+                byte[] bytes = org.kylebeep.legacyconnector.core.client.LegacyHorseSheets.oldSheet(ns, path, legacyFontPixels(ns, path, stored));
                 String name = held.file();
                 byte[] meta = held.meta() != null ? Files.readAllBytes(held.meta()) : null;
                 return new IResource() {
@@ -174,7 +175,8 @@ public final class LegacySprites {
             // "textures/items/"): 1.7.10 returned the registered name without it. Retry with the folder once.
             String once = rawPath.replaceFirst("^textures/(items|blocks)/\\1/", "textures/$1/");
             if (!once.equals(rawPath)) return getResource(new ResourceLocation(location.getResourceDomain(), once));
-            byte[] fallback = modernResource(ns, path);
+            byte[] fallback = ns.equals("minecraft") ? org.kylebeep.legacyconnector.core.client.LegacyHorseSheets.png(path) : null;
+            if (fallback == null) fallback = modernResource(ns, path);
             if (fallback != null) {
                 byte[] bytes = legacyFontPixels(ns, path, org.kylebeep.legacyconnector.core.pack.GreyPng.coloured(fallback));
                 return new IResource() {

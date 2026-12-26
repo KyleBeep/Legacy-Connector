@@ -658,6 +658,12 @@ public class Item {
         legacyconnector.v1_7_10.net.minecraftforge.common.ForgeHooks.mcc$toolClass(this, toolClass, level);
     }
 
+    /** Before 1.7 an item had one tool class, the one set last: it replaces those set so far. */
+    public void mcc$setToolClass(String toolClass, int level) {
+        for (String set : java.util.List.copyOf(mcc$toolClasses.keySet())) setHarvestLevel(set, -1);
+        setHarvestLevel(toolClass, level);
+    }
+
     public int getHarvestLevel(ItemStack stack, String toolClass) {
         Integer level = mcc$toolClasses.get(toolClass);
         return level == null ? -1 : level;
@@ -1004,10 +1010,15 @@ public class Item {
         }
     }
 
-    /** Forge: lets an item change the chest content that picks it when a structure chest is filled (default: unchanged). */
+    /** Forge: lets an item change the chest content that picks it when a structure chest is filled (default: unchanged, an enchanted book is enchanted anew). */
     public legacyconnector.v1_7_10.net.minecraft.util.WeightedRandomChestContent getChestGenBase(
             legacyconnector.v1_7_10.net.minecraftforge.common.ChestGenHooks chest, Random rnd,
             legacyconnector.v1_7_10.net.minecraft.util.WeightedRandomChestContent original) {
+        if (this instanceof ItemEnchantedBook book) {
+            var rolled = book.func_92112_a(rnd, original.theMinimumChanceToGenerateItem, original.theMaximumChanceToGenerateItem, original.itemWeight);
+            // without a running server there are no enchantments to choose from and the roll is still a plain book
+            return rolled.theItemId.getItem() instanceof ItemEnchantedBook ? rolled : original;
+        }
         return original;
     }
 

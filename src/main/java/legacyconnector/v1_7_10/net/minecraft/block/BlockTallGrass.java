@@ -108,4 +108,9 @@ public class BlockTallGrass extends legacyconnector.v1_7_10.net.minecraft.block.
         if (mcc$vanilla != null) super.getSubBlocks(item, tab, list);
         else for (int meta = 1; meta < 3; ++meta) list.add(new legacyconnector.v1_7_10.net.minecraft.item.ItemStack(item, 1, meta));
     }
+
+    @Override
+    public int getBlockColor() {
+        return legacyconnector.v1_7_10.net.minecraft.world.ColorizerGrass.getGrassColor(0.5D, 1.0D);
+    }
 }

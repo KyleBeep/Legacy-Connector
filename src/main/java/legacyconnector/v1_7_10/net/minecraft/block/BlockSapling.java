@@ -127,4 +127,10 @@ public class BlockSapling extends legacyconnector.v1_7_10.net.minecraft.block.Bl
     public void fertilize(World world, Random random, int x, int y, int z) {
         markOrGrowMarked(world, x, y, z, random);
     }
+
+    @Override
+    public void getSubBlocks(legacyconnector.v1_7_10.net.minecraft.item.Item item, legacyconnector.v1_7_10.net.minecraft.creativetab.CreativeTabs tab, java.util.List list) {
+        if (mcc$vanilla != null) super.getSubBlocks(item, tab, list);
+        else for (int meta = 0; meta < 6; ++meta) list.add(new legacyconnector.v1_7_10.net.minecraft.item.ItemStack(item, 1, meta));
+    }
 }

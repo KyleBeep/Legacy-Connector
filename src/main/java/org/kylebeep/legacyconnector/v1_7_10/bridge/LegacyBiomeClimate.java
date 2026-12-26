@@ -42,6 +42,7 @@ public final class LegacyBiomeClimate {
         var special = special(CoremodSitesGen::specialBiome);
         Set<String> added = new HashSet<>();
         for (BiomeGenBase b : LegacyBiomes.modBiomes()) {
+            if (org.kylebeep.legacyconnector.core.worldgen.LateBiomes.isLate(b.mcc$modernId())) continue; // in its own world only
             try {
                 Set<BiomeManager.BiomeType> lists = EnumSet.noneOf(BiomeManager.BiomeType.class);
                 int weight = 0;

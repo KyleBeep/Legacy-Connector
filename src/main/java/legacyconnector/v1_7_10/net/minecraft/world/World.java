@@ -2160,13 +2160,13 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
     }
 
     public int getBlockLightValue(int x, int y, int z) {
-        if (lvl() instanceof net.minecraft.server.level.WorldGenRegion region) return org.kylebeep.legacyconnector.core.worldgen.GenerationLight.sky(region, pos(x, y, z));
+        if (lvl() instanceof net.minecraft.server.level.WorldGenRegion) return getFullBlockLightValue(x, y, z);
         mcc$awaitInTick(x, z);
         return lvl().getMaxLocalRawBrightness(pos(x, y, z));
     }
 
     public int getSavedLightValue(EnumSkyBlock type, int x, int y, int z) {
-        if (type == EnumSkyBlock.Sky && lvl() instanceof net.minecraft.server.level.WorldGenRegion region) return org.kylebeep.legacyconnector.core.worldgen.GenerationLight.sky(region, pos(x, y, z));
+        if (type == EnumSkyBlock.Sky && lvl() instanceof net.minecraft.server.level.WorldGenRegion) return mcc$unlitSky(x, y, z);
         return lvl().getBrightness(type == EnumSkyBlock.Sky ? net.minecraft.world.level.LightLayer.SKY : net.minecraft.world.level.LightLayer.BLOCK, pos(x, y, z));
     }
 
@@ -2211,14 +2211,18 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
     /**
      * The light at a block without the night's darkening (legacy {@code Chunk.getBlockLightValue(x, y, z, 0)}): 1.6.4 plants test it
      * ({@code >= 8}), so the darkened value made them drop under any roof at night (#326). In a chunk being generated, which has no light
-     * yet, it is what the old chunk held at that moment ({@code GenerationLight}).
+     * yet, it is what the legacy sky map had ({@link org.kylebeep.legacyconnector.core.worldgen.GenerationLight}).
      */
     public int getFullBlockLightValue(int x, int y, int z) {
         if (org.kylebeep.legacyconnector.core.worldgen.RegionChunks.outOfReach(lvl(), x, z)) return 0; // as 1.7.10's EmptyChunk
         mcc$awaitInTick(x, z);
         BlockPos p = pos(x, y, z);
-        if (lvl() instanceof net.minecraft.server.level.WorldGenRegion region) return org.kylebeep.legacyconnector.core.worldgen.GenerationLight.sky(region, p);
-        return lvl().getRawBrightness(p, 0);
+        return lvl() instanceof net.minecraft.server.level.WorldGenRegion ? org.kylebeep.legacyconnector.core.worldgen.GenerationLight.at(lvl(), p) : lvl().getRawBrightness(p, 0);
+    }
+
+    /** The sky light in a chunk being generated; full where no chunk is (1.7.10's EmptyChunk and its missing sections answered the default). */
+    private int mcc$unlitSky(int x, int y, int z) {
+        return org.kylebeep.legacyconnector.core.worldgen.RegionChunks.outOfReach(lvl(), x, z) ? 15 : org.kylebeep.legacyconnector.core.worldgen.GenerationLight.sky(lvl(), pos(x, y, z));
     }
 
     @Override
@@ -2376,8 +2380,14 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
     }
 
     public void scheduleBlockUpdate(int x, int y, int z, Block block, int delay) {
+        scheduleBlockUpdateWithPriority(x, y, z, block, delay, 0);
+    }
+
+    /** Of the ticks due at one time the lower priority goes first (a repeater feeding another one, -3). */
+    public void scheduleBlockUpdateWithPriority(int x, int y, int z, Block block, int delay, int priority) {
         var modern = BlockBridge.modernBlock(block);
-        lvl().scheduleTick(pos(x, y, z), modern, delay);
+        if (priority == 0) lvl().scheduleTick(pos(x, y, z), modern, delay);
+        else lvl().scheduleTick(pos(x, y, z), modern, delay, net.minecraft.world.ticks.TickPriority.byValue(priority));
         // A vanilla plant's growth is its random tick now, which a scheduled tick does not run: legacy code scheduling one to
         // grow it (Thaumcraft's Lamp of Growth) gets the 1.7.10 updateTick when the delay is up.
         if (block != null && block.mcc$vanilla != null && modern.defaultBlockState().isRandomlyTicking()
@@ -2386,12 +2396,8 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
         }
     }
 
-    public void scheduleBlockUpdateWithPriority(int x, int y, int z, Block block, int delay, int priority) {
-        scheduleBlockUpdate(x, y, z, block, delay);
-    }
-
     public void func_147454_a(int x, int y, int z, Block block, int delay, int priority) {
-        scheduleBlockUpdate(x, y, z, block, delay);
+        scheduleBlockUpdateWithPriority(x, y, z, block, delay, priority);
     }
 
     public boolean isBlockTickScheduledThisTick(int x, int y, int z, Block block) {
@@ -3507,7 +3513,7 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
     }
 
     public int getMoonPhase() {
-        return lvl().getMoonPhase();
+        return mcc$get$provider(this).getMoonPhase(getWorldInfo().getWorldTime());
     }
 
     public float getCelestialAngle(float partial) {
@@ -4474,6 +4480,12 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
     }
 
     public int getSkyBlockTypeBrightness(EnumSkyBlock type, int x, int y, int z) {
+        if (type == EnumSkyBlock.Sky && lvl() instanceof net.minecraft.server.level.WorldGenRegion) {
+            if (y < 0 || y >= 256 || !getBlock(x, y, z).getUseNeighborBrightness()) return mcc$unlitSky(x, y, z);
+            // a slab, stairs or farmland: the brightest of the places above and beside it, not its own
+            int beside = Math.max(Math.max(mcc$unlitSky(x + 1, y, z), mcc$unlitSky(x - 1, y, z)), Math.max(mcc$unlitSky(x, y, z + 1), mcc$unlitSky(x, y, z - 1)));
+            return Math.max(mcc$unlitSky(x, y + 1, z), beside);
+        }
         return lvl().getBrightness(type == EnumSkyBlock.Sky ? net.minecraft.world.level.LightLayer.SKY : net.minecraft.world.level.LightLayer.BLOCK, pos(x, y, z));
     }
 
@@ -4502,14 +4514,14 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
         }
     }
 
-    /** How full the moon is (1 full .. 0 new), vanilla's per-phase table. */
+    /** How full the moon is (1 full .. 0 new), as the dimension's provider says (Forge). */
     public float getCurrentMoonPhaseFactor() {
-        return net.minecraft.world.level.dimension.DimensionType.MOON_BRIGHTNESS_PER_PHASE[Math.floorMod(getMoonPhase(), 8)];
+        return mcc$get$provider(this).getCurrentMoonPhaseFactor();
     }
 
-    /** Forge's overridable body of {@link #getCurrentMoonPhaseFactor} (dimensions' providers can change the moon). */
+    /** Forge: what the provider answers unless it has its own, vanilla's per-phase table. */
     public float getCurrentMoonPhaseFactorBody() {
-        return getCurrentMoonPhaseFactor();
+        return net.minecraft.world.level.dimension.DimensionType.MOON_BRIGHTNESS_PER_PHASE[Math.floorMod(getMoonPhase(), 8)];
     }
 
     /**

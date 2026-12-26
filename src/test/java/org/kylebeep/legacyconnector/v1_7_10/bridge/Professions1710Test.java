@@ -28,17 +28,24 @@ import org.kylebeep.legacyconnector.core.pack.GeneratedTranslations;
 
 /** Professions by number of 1.7.10 (and older) mods: the modern profession, its trades, its skin; also of an id whose skin never came. */
 class Professions1710Test {
-    private static final int WIZARD = 190, PLAIN = 191, LATE = 192;
+    private static final int WIZARD = 190, PLAIN = 191, LATE = 192, MERCHANT = 193;
+    private static ItemStack stock;
     private static final List<Integer> asked = new ArrayList<>();
 
     @BeforeAll
     static void register() throws Exception {
         EnchantmentRules1710Test.bootstrap();
+        org.kylebeep.legacyconnector.core.data.TestComponents.bindTradeRule();
         ((MappedRegistry<?>) BuiltInRegistries.VILLAGER_PROFESSION).unfreeze();
         VillagerRegistry registry = VillagerRegistry.instance();
         registry.registerVillagerSkin(WIZARD, new ResourceLocation("magic", "textures/models/villager_wizard.png"));
         registry.registerVillagerId(WIZARD);
         registry.registerVillagerId(PLAIN);
+        registry.registerVillagerId(MERCHANT);
+        registry.registerVillageTradeHandler(MERCHANT, (villager, list, random) -> {
+            list.add(new MerchantRecipe(new ItemStack(Items.emerald, 1), new ItemStack(Items.bread, 1)));
+            list.add(new MerchantRecipe(new ItemStack(Items.emerald, 5), stock.copy())); // set up when a world is loaded
+        });
         registry.registerVillagerId(LATE);
         registry.registerVillagerSkin(LATE, new ResourceLocation("magic", "textures/models/moon_golem.png"));
         registry.registerVillageTradeHandler(WIZARD, (villager, list, random) -> {
@@ -70,7 +77,7 @@ class Professions1710Test {
         assertEquals("minecraft:villager_190", BuiltInRegistries.VILLAGER_PROFESSION.getKey(wizard).toString());
         assertEquals(WIZARD, VillagerBridge.idOf(wizard));
         assertTrue(LegacyProfessions.contains(wizard));
-        assertTrue(VillagerRegistry.getRegisteredVillagers().containsAll(List.of(0, 1, 2, 3, 4, WIZARD, PLAIN, LATE)));
+        assertTrue(VillagerRegistry.getRegisteredVillagers().containsAll(List.of(0, 1, 2, 3, 4, WIZARD, PLAIN, LATE, MERCHANT)));
         assertFalse(LegacyProfessions.contains(VillagerProfession.FARMER));
     }
 
@@ -88,6 +95,47 @@ class Professions1710Test {
         assertEquals(2, offer.getResult().getCount());
         for (var other : List.of(VillagerBridge.professionOf(PLAIN), VillagerProfession.FARMER, VillagerProfession.NONE, VillagerProfession.CARTOGRAPHER)) {
             assertTrue(trades(other).values().stream().allMatch(List::isEmpty), other.name());
+        }
+    }
+
+    /** RFTools' handler reads lists its mod fills when a world is loaded: it has no trades when the professions' are made. */
+    @Test
+    void aHandlerThatNeedsAWorldIsAskedForEachVillager() throws Exception {
+        stock = null;
+        assertTrue(trades(VillagerBridge.professionOf(MERCHANT)).values().stream().allMatch(List::isEmpty));
+        stock = new ItemStack(Items.diamond, 1);
+        var sold = new java.util.HashSet<Object>();
+        var random = new java.util.Random(1); // one for all: the first throw of small seeds beside each other is the same
+        for (int i = 0; i < 40; i++) sold.add(VillagerBridge.pickPerVillager(MERCHANT, null, random).getItemToSell().getItem());
+        assertEquals(java.util.Set.of(Items.bread, Items.diamond), sold);
+        // with a world the list is there: its trades are the profession's, and no villager gets another one
+        assertEquals(2, trades(VillagerBridge.professionOf(MERCHANT)).get(1).size());
+        assertEquals(null, VillagerBridge.pickPerVillager(MERCHANT, null, new java.util.Random(1)));
+        stock = null;
+    }
+
+    /** A villager without a world (never constructed). */
+    static final class Loose extends net.minecraft.world.entity.npc.Villager {
+        net.minecraft.world.entity.npc.VillagerData data;
+
+        private Loose() {
+            super(net.minecraft.world.entity.EntityType.VILLAGER, null);
+        }
+
+        @Override
+        public net.minecraft.world.entity.npc.VillagerData getVillagerData() {
+            return data;
+        }
+    }
+
+    /** Saving asks this before it makes offers: a villager with a mod's trades makes them when a player trades, as in 1.7.10. */
+    @Test
+    void onlyAVillagerWithAModsTradesWaitsForATrade() throws Exception {
+        Loose villager = org.kylebeep.legacyconnector.Allocated.of(Loose.class);
+        for (var e : Map.of(VillagerBridge.professionOf(WIZARD), true, VillagerBridge.professionOf(PLAIN), false, VillagerProfession.NONE, false, VillagerProfession.FARMER, false,
+                VillagerProfession.CARTOGRAPHER, false).entrySet()) {
+            villager.data = new net.minecraft.world.entity.npc.VillagerData(net.minecraft.world.entity.npc.VillagerType.PLAINS, e.getKey(), 1);
+            assertEquals(e.getValue(), VillagerBridge.tradesOfMods(villager), e.getKey().name());
         }
     }
 

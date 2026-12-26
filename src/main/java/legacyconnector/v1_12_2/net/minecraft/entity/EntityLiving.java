@@ -364,12 +364,20 @@ public abstract class EntityLiving extends EntityLivingBase {
         if (region != null) {
             var pos = m.blockPosition().below();
             var ground = region.getBlockState(pos);
-            return ground.isValidSpawn(region, pos, m.getType()) && !org.kylebeep.legacyconnector.v1_12_2.entity.ForgeEvents1122.refusesSpawn(ground, m);
+            return mcc$bears(ground, m) && !org.kylebeep.legacyconnector.v1_12_2.entity.ForgeEvents1122.refusesSpawn(ground, m);
         }
         var level = m.level();
         var below = m.blockPosition().below();
         var ground = level.getBlockState(below);
-        return ground.isValidSpawn(level, below, m.getType()) && !org.kylebeep.legacyconnector.v1_12_2.entity.ForgeEvents1122.refusesSpawn(ground, m);
+        return mcc$bears(ground, m) && !org.kylebeep.legacyconnector.v1_12_2.entity.ForgeEvents1122.refusesSpawn(ground, m);
+    }
+
+    /**
+     * 1.12.2's {@code Block.canEntitySpawn} of the game's blocks: yes for every block, air, glass and water too, but magma, which only bears what fire
+     * does not hurt. (Whether a natural spawn may take the place is the spawner's question, not the mob's.)
+     */
+    private static boolean mcc$bears(net.minecraft.world.level.block.state.BlockState ground, Mob m) {
+        return !ground.is(net.minecraft.world.level.block.Blocks.MAGMA_BLOCK) || m.fireImmune();
     }
 
     /** Whether the spawn spot is free of blocks, liquids and other entities. */

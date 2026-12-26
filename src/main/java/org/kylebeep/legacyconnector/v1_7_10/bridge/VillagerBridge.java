@@ -292,6 +292,14 @@ public final class VillagerBridge {
         if (!list.isEmpty()) LOG.info("Villager profession {}: {} legacy trade(s)", id, list.size());
     }
 
+    /** Whether handlers of mods have a say in this villager's trades. */
+    public static boolean tradesOfMods(Villager villager) {
+        if (HANDLERS.isEmpty()) return false;
+        VillagerProfession profession = villager.getVillagerData().getProfession();
+        int id = idOf(profession);
+        return profession != VillagerProfession.NONE && (id != 0 || profession == VillagerProfession.FARMER) && HANDLERS.containsKey(id);
+    }
+
     /** Handlers that could not be asked while the trade pools were made; {@link #offersMade} takes their trades per villager. */
     private static final java.util.Set<VillagerRegistry.IVillageTradeHandler> PER_VILLAGER = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
@@ -316,6 +324,10 @@ public final class VillagerBridge {
         return out;
     }
 
+    static MerchantRecipe pickPerVillager(int id, EntityVillager villager, Random random) {
+        return pickPerVillager(HANDLERS.getOrDefault(id, List.of()), villager, random);
+    }
+
     /** 1.7.10 picked one recipe of the handlers' list for each set of offers: the pick for the handlers the pool does not hold, or null. */
     static MerchantRecipe pickPerVillager(List<VillagerRegistry.IVillageTradeHandler> handlers, EntityVillager villager, Random random) {
         MerchantRecipeList list = new MerchantRecipeList();
@@ -336,10 +348,8 @@ public final class VillagerBridge {
      * profession and level ({@link #onTrades}).
      */
     public static void offersMade(Villager villager) {
-        if (HANDLERS.isEmpty() || villager.level().isClientSide()) return;
-        VillagerProfession profession = villager.getVillagerData().getProfession();
-        int id = idOf(profession);
-        if (profession == VillagerProfession.NONE || id == 0 && profession != VillagerProfession.FARMER || !HANDLERS.containsKey(id)) return;
+        if (HANDLERS.isEmpty() || villager.level().isClientSide() || !tradesOfMods(villager)) return;
+        int id = idOf(villager.getVillagerData().getProfession());
         if (!(EntityBridge.wrap(villager) instanceof EntityVillager view)) return;
         List<VillagerRegistry.IVillageTradeHandler> handlers = HANDLERS.get(id);
         Random random = new Random(villager.getRandom().nextLong());
@@ -384,9 +394,9 @@ public final class VillagerBridge {
             Optional<ItemCost> second = Optional.empty();
             if (recipe.hasSecondItemToBuy()) {
                 var s = ItemStack.mcc$toModern(recipe.getSecondItemToBuy());
-                if (s != null && !s.isEmpty()) second = Optional.of(new ItemCost(s.getItem(), s.getCount()));
+                if (s != null && !s.isEmpty()) second = Optional.of(org.kylebeep.legacyconnector.core.OldTradeCosts.anyKind(s));
             }
-            return new MerchantOffer(new ItemCost(buy.getItem(), buy.getCount()), second, sell, 0, Math.max(1, recipe.getMaxTradeUses()), 5, 0.05F);
+            return new MerchantOffer(org.kylebeep.legacyconnector.core.OldTradeCosts.anyKind(buy), second, sell, 0, Math.max(1, recipe.getMaxTradeUses()), 5, 0.05F);
         };
     }
 }

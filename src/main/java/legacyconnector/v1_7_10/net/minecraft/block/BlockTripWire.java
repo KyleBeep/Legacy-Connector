@@ -57,10 +57,16 @@ public class BlockTripWire extends Block {
         return false;
     }
 
-    /** One walks through it. */
+    // ------------------------------------------------------------------ what a mod's trip wire inherits; the game's is asked in its modern block
+
+    @Override
+    public int tickRate(legacyconnector.v1_7_10.net.minecraft.world.World world) {
+        return mcc$vanilla != null ? super.tickRate(world) : 10;
+    }
+
     @Override
     public legacyconnector.v1_7_10.net.minecraft.util.AxisAlignedBB getCollisionBoundingBoxFromPool(legacyconnector.v1_7_10.net.minecraft.world.World world, int x, int y, int z) {
-        return null;
+        return mcc$vanilla != null ? super.getCollisionBoundingBoxFromPool(world, x, y, z) : null;
     }
 
     @Override
@@ -73,7 +79,7 @@ public class BlockTripWire extends Block {
         return mcc$vanilla != null ? super.getItem(world, x, y, z) : legacyconnector.v1_7_10.net.minecraft.init.Items.string;
     }
 
-    /** A wire whose ground came or went (bit 2 no longer agrees) falls off. */
+    /** A wire that was laid on the ground falls when it hangs, and the other way round. */
     @Override
     public void onNeighborBlockChange(legacyconnector.v1_7_10.net.minecraft.world.World world, int x, int y, int z, Block neighbor) {
         if (mcc$vanilla != null) {
@@ -81,13 +87,12 @@ public class BlockTripWire extends Block {
             return;
         }
         int meta = world.getBlockMetadata(x, y, z);
-        if (((meta & 2) == 2) == legacyconnector.v1_7_10.net.minecraft.world.World.doesBlockHaveSolidTopSurface(world, x, y - 1, z)) {
+        if ((meta & 2) == 2 != !legacyconnector.v1_7_10.net.minecraft.world.World.doesBlockHaveSolidTopSurface(world, x, y - 1, z)) {
             dropBlockAsItem(world, x, y, z, meta, 0);
             world.setBlockToAir(x, y, z);
         }
     }
 
-    /** 1.7.10: bit 2 of the metadata says that nothing solid is under the wire; then the hooks at the ends of the line look at it. */
     @Override
     public void onBlockAdded(legacyconnector.v1_7_10.net.minecraft.world.World world, int x, int y, int z) {
         if (mcc$vanilla != null) {
@@ -96,72 +101,70 @@ public class BlockTripWire extends Block {
         }
         int meta = legacyconnector.v1_7_10.net.minecraft.world.World.doesBlockHaveSolidTopSurface(world, x, y - 1, z) ? 0 : 2;
         world.setBlockMetadataWithNotify(x, y, z, meta, 3);
-        mcc$tellHooks(world, x, y, z, meta);
+        func_150138_a(world, x, y, z, meta);
     }
 
-    /** A wire that goes away pulls the hooks once more, as if stepped on. */
     @Override
     public void breakBlock(legacyconnector.v1_7_10.net.minecraft.world.World world, int x, int y, int z, Block block, int meta) {
         if (mcc$vanilla != null) super.breakBlock(world, x, y, z, block, meta);
-        else mcc$tellHooks(world, x, y, z, meta | 1);
+        else func_150138_a(world, x, y, z, meta | 1);
     }
 
-    /** Cut with shears it is disarmed first (bit 8), so that the hooks do not give a signal. */
+    /** Shears cut it without setting it off. */
     @Override
     public void onBlockHarvested(legacyconnector.v1_7_10.net.minecraft.world.World world, int x, int y, int z, int meta, legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayer player) {
         if (mcc$vanilla != null) {
             super.onBlockHarvested(world, x, y, z, meta, player);
             return;
         }
-        var held = world.isRemote ? null : player.getCurrentEquippedItem();
+        if (world.isRemote) return;
+        legacyconnector.v1_7_10.net.minecraft.item.ItemStack held = player.getCurrentEquippedItem();
         if (held != null && held.getItem() == legacyconnector.v1_7_10.net.minecraft.init.Items.shears) world.setBlockMetadataWithNotify(x, y, z, meta | 8, 4);
     }
 
-    @Override
-    public void onEntityCollidedWithBlock(legacyconnector.v1_7_10.net.minecraft.world.World world, int x, int y, int z, legacyconnector.v1_7_10.net.minecraft.entity.Entity entity) {
-        if (mcc$vanilla != null) super.onEntityCollidedWithBlock(world, x, y, z, entity);
-        else if (!world.isRemote && (world.getBlockMetadata(x, y, z) & 1) != 1) mcc$look(world, x, y, z);
-    }
-
-    @Override
-    public void updateTick(legacyconnector.v1_7_10.net.minecraft.world.World world, int x, int y, int z, java.util.Random random) {
-        if (mcc$vanilla != null) super.updateTick(world, x, y, z, random);
-        else if (!world.isRemote && (world.getBlockMetadata(x, y, z) & 1) == 1) mcc$look(world, x, y, z);
-    }
-
-    /** {@code func_150140_e}: whether something stands in the wire now (bit 1); a change goes to the hooks, and it looks again after a while. */
-    private void mcc$look(legacyconnector.v1_7_10.net.minecraft.world.World world, int x, int y, int z) {
-        int meta = world.getBlockMetadata(x, y, z);
-        boolean was = (meta & 1) == 1, pulled = false;
-        for (Object found : world.getEntitiesWithinAABBExcludingEntity(null, legacyconnector.v1_7_10.net.minecraft.util.AxisAlignedBB.getBoundingBox(
-                x + minX, y + minY, z + minZ, x + maxX, y + maxY, z + maxZ))) {
-            if (((legacyconnector.v1_7_10.net.minecraft.entity.Entity) found).doesEntityNotTriggerPressurePlate()) continue;
-            pulled = true;
-            break;
-        }
-        if (pulled != was) {
-            meta = pulled ? meta | 1 : meta & ~1;
-            world.setBlockMetadataWithNotify(x, y, z, meta, 3);
-            mcc$tellHooks(world, x, y, z, meta);
-        }
-        if (pulled) world.scheduleBlockUpdate(x, y, z, this, tickRate(world));
-    }
-
-    /** {@code func_150138_a}: south and west along the game's own wire to a hook that faces this way; that hook looks at the whole line. */
-    private void mcc$tellHooks(legacyconnector.v1_7_10.net.minecraft.world.World world, int x, int y, int z, int meta) {
-        for (int direction = 0; direction < 2; direction++) {
-            for (int i = 1; i < 42; i++) {
-                int nx = x + legacyconnector.v1_7_10.net.minecraft.util.Direction.offsetX[direction] * i;
-                int nz = z + legacyconnector.v1_7_10.net.minecraft.util.Direction.offsetZ[direction] * i;
-                Block block = world.getBlock(nx, y, nz);
+    /** Tells the hooks at both ends of the line. */
+    private void func_150138_a(legacyconnector.v1_7_10.net.minecraft.world.World world, int x, int y, int z, int meta) {
+        for (int direction = 0; direction < 2; ++direction) {
+            for (int i = 1; i < 42; ++i) {
+                int hx = x + legacyconnector.v1_7_10.net.minecraft.util.Direction.offsetX[direction] * i, hz = z + legacyconnector.v1_7_10.net.minecraft.util.Direction.offsetZ[direction] * i;
+                Block block = world.getBlock(hx, y, hz);
                 if (block == legacyconnector.v1_7_10.net.minecraft.init.Blocks.tripwire_hook) {
-                    if ((world.getBlockMetadata(nx, y, nz) & 3) == legacyconnector.v1_7_10.net.minecraft.util.Direction.rotateOpposite[direction]) {
-                        BlockTripWireHook.mcc$wireChanged(world, nx, y, nz, i, meta);
-                    }
+                    int hook = world.getBlockMetadata(hx, y, hz);
+                    if ((hook & 3) == legacyconnector.v1_7_10.net.minecraft.util.Direction.rotateOpposite[direction]) legacyconnector.v1_7_10.net.minecraft.init.Blocks.tripwire_hook.func_150136_a(world, hx, y, hz, false, hook, true, i, meta);
                     break;
                 }
                 if (block != legacyconnector.v1_7_10.net.minecraft.init.Blocks.tripwire) break;
             }
         }
+    }
+
+    @Override
+    public void onEntityCollidedWithBlock(legacyconnector.v1_7_10.net.minecraft.world.World world, int x, int y, int z, legacyconnector.v1_7_10.net.minecraft.entity.Entity entity) {
+        if (mcc$vanilla != null) super.onEntityCollidedWithBlock(world, x, y, z, entity);
+        else if (!world.isRemote && (world.getBlockMetadata(x, y, z) & 1) != 1) func_150140_e(world, x, y, z);
+    }
+
+    @Override
+    public void updateTick(legacyconnector.v1_7_10.net.minecraft.world.World world, int x, int y, int z, java.util.Random random) {
+        if (mcc$vanilla != null) super.updateTick(world, x, y, z, random);
+        else if (!world.isRemote && (world.getBlockMetadata(x, y, z) & 1) == 1) func_150140_e(world, x, y, z);
+    }
+
+    /** Pressed while something that sets off pressure plates is in it. */
+    private void func_150140_e(legacyconnector.v1_7_10.net.minecraft.world.World world, int x, int y, int z) {
+        int meta = world.getBlockMetadata(x, y, z);
+        boolean was = (meta & 1) == 1, pressed = false;
+        for (Object o : world.getEntitiesWithinAABBExcludingEntity(null, legacyconnector.v1_7_10.net.minecraft.util.AxisAlignedBB.getBoundingBox(x + minX, y + minY, z + minZ, x + maxX, y + maxY, z + maxZ))) {
+            if (!((legacyconnector.v1_7_10.net.minecraft.entity.Entity) o).doesEntityNotTriggerPressurePlate()) {
+                pressed = true;
+                break;
+            }
+        }
+        if (pressed != was) {
+            meta = pressed ? meta | 1 : meta & -2;
+            world.setBlockMetadataWithNotify(x, y, z, meta, 3);
+            func_150138_a(world, x, y, z, meta);
+        }
+        if (pressed) world.scheduleBlockUpdate(x, y, z, this, tickRate(world));
     }
 }

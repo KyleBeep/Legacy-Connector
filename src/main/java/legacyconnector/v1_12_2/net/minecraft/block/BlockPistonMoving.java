@@ -100,4 +100,58 @@ public class BlockPistonMoving extends BlockContainer {
     public BlockFaceShape getBlockFaceShape(IBlockAccess worldIn, IBlockState state, BlockPos pos, EnumFacing face) {
         return BlockFaceShape.UNDEFINED;
     }
+
+    private static TileEntityPiston getTilePistonAt(IBlockAccess world, BlockPos pos) {
+        return world.getTileEntity(pos) instanceof TileEntityPiston piston ? piston : null;
+    }
+
+    /** Broken while it moves, the block is put in place first. */
+    @Override
+    public void breakBlock(World worldIn, BlockPos pos, IBlockState state) {
+        TileEntityPiston piston = getTilePistonAt(worldIn, pos);
+        if (piston != null) piston.clearPistonTileEntity();
+        else super.breakBlock(worldIn, pos, state);
+    }
+
+    /** The extended piston behind it goes with it. */
+    @Override
+    public void onPlayerDestroy(World worldIn, BlockPos pos, IBlockState state) {
+        BlockPos behind = pos.offset(state.getValue(FACING).getOpposite());
+        IBlockState base = worldIn.getBlockState(behind);
+        if (base.getBlock() instanceof BlockPistonBase && base.getValue(BlockPistonBase.EXTENDED)) worldIn.setBlockToAir(behind);
+    }
+
+    /** One left without its tile entity goes when it is clicked. */
+    @Override
+    public boolean onBlockActivated(World worldIn, BlockPos pos, IBlockState state, legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer playerIn,
+            legacyconnector.v1_12_2.net.minecraft.util.EnumHand hand, EnumFacing facing, float hitX, float hitY, float hitZ) {
+        if (worldIn.isRemote || worldIn.getTileEntity(pos) != null) return false;
+        worldIn.setBlockToAir(pos);
+        return true;
+    }
+
+    @Override
+    public legacyconnector.v1_12_2.net.minecraft.item.Item getItemDropped(IBlockState state, Random rand, int fortune) {
+        return legacyconnector.v1_12_2.net.minecraft.init.Items.AIR;
+    }
+
+    @Override
+    public void dropBlockAsItemWithChance(World worldIn, BlockPos pos, IBlockState state, float chance, int fortune) {
+        super.dropBlockAsItemWithChance(worldIn, pos, state, 1.0F, fortune);
+    }
+
+    @Override
+    public legacyconnector.v1_12_2.net.minecraft.util.math.RayTraceResult collisionRayTrace(IBlockState state, World worldIn, BlockPos pos,
+            legacyconnector.v1_12_2.net.minecraft.util.math.Vec3d start, legacyconnector.v1_12_2.net.minecraft.util.math.Vec3d end) {
+        return null;
+    }
+
+    /** It drops what the block in motion drops. */
+    @Override
+    public void getDrops(legacyconnector.v1_12_2.net.minecraft.util.NonNullList<ItemStack> drops, IBlockAccess world, BlockPos pos, IBlockState state, int fortune) {
+        TileEntityPiston piston = getTilePistonAt(world, pos);
+        if (piston == null) return;
+        IBlockState moved = piston.getPistonState();
+        drops.addAll(moved.getBlock().getDrops(world, pos, moved, fortune));
+    }
 }

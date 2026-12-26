@@ -71,6 +71,11 @@ public final class NetworkBridge1122 {
             (side == Side.SERVER ? serverByType : clientByType).put(type, (IMessageHandler<IMessage, IMessage>) handler);
         }
 
+        /** The message as it travels. */
+        public LegacyPayload payload(IMessage message) {
+            return encode(message);
+        }
+
         private LegacyPayload encode(IMessage message) {
             Integer d = discriminators.get(message.getClass());
             if (d == null) throw new IllegalArgumentException("Message " + message.getClass().getName() + " is not registered on channel " + name);

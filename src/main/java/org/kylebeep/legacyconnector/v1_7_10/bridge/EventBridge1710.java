@@ -377,7 +377,11 @@ public final class EventBridge1710 {
             BlockEvent.BreakEvent legacy = new BlockEvent.BreakEvent(p.getX(), p.getY(), p.getZ(), World.mcc$wrap(e.getLevel()),
                     BlockBridge.legacyBlock(e.getState()), BlockBridge.legacyMeta(e.getState()), player(e.getPlayer()));
             if (forge().post(legacy)) e.setCanceled(true);
+            else if (legacy.mcc$expSet() && e.getLevel() instanceof net.minecraft.world.level.Level level) {
+                org.kylebeep.legacyconnector.core.BreakExperience.set(level, p, legacy.getExpToDrop(), e.getPlayer());
+            }
         });
+        gameBus.addListener(net.neoforged.neoforge.event.level.BlockDropsEvent.class, org.kylebeep.legacyconnector.core.BreakExperience::onDrops);
         // Forge's Item.onBlockStartBreak (NeoForge dropped the hook): after the break event, true cancels the break. Thaumcraft's elemental
         // axe fells the tree, the shovel and the crusher dig areas, Tinkers' hammers... Blocks legacy code breaks itself are no new start.
         gameBus.addListener(net.neoforged.bus.api.EventPriority.LOWEST, (net.neoforged.neoforge.event.level.BlockEvent.BreakEvent e) -> {
@@ -913,14 +917,30 @@ public final class EventBridge1710 {
     }
 
     /**
+     * How far a render tick handler moved the own player's eye for this frame ({@code eyeHeight}). 1.7.10's camera stood at posY and never read that field
+     * (EntityRenderer.orientCamera); the modern camera follows the eye of the last ticks. A mod that lowers the player's posY for the frame and gives the eye its
+     * normal height back meanwhile (Morph) had its camera lowered twice, into the ground. Taken from the mod's field: the modern eye stays below the body's height.
+     */
+    private static float frameEye;
+
+    public static float frameEye() {
+        return frameEye;
+    }
+
+    /**
      * FML's RenderTickEvent.Phase.START: posted at {@code RenderFrameEvent.Pre}, before world &amp; camera rendering, so
      * mods that steer entities or update camera/render-view state here take effect in the same frame.
      */
     public static void renderTickStart(float partial) {
         frameShiftY = 0;
+        frameEye = 0;
         if (!wants(fml(), TickEvent.RenderTickEvent.class) || org.kylebeep.legacyconnector.core.client.LegacyRenderTicks.transitionFrame()) return; // not in a world change's frames (LegacyRenderTicks)
+        net.minecraft.world.entity.Entity local = org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.localPlayer();
+        var own = local == null ? null : EntityBridge.wrap(local);
+        float eye = own instanceof EntityPlayer p ? EntityPlayer.mcc$get$eyeHeight(p) : 0;
         try {
             fml().post(new TickEvent.RenderTickEvent(TickEvent.Phase.START, partial));
+            if (own instanceof EntityPlayer p) frameEye = EntityPlayer.mcc$get$eyeHeight(p) - eye;
         } catch (RuntimeException | LinkageError e) {
             org.slf4j.LoggerFactory.getLogger("LegacyConnector/Hud").warn("A render tick handler failed: {}", e.toString());
         }

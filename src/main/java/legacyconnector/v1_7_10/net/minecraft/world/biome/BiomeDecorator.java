@@ -299,16 +299,25 @@ public class BiomeDecorator {
         return ownsDecoration(world) || vanilla != null && vanilla.made;
     }
 
-    /** Whether the world is a mod dimension (its terrain is the mod's chunk provider; no modern biome features run there). */
+    /**
+     * Whether the legacy decorator is all the decoration a chunk gets: in a mod dimension, and in the overworld of a mod's world type (Alternate Terrain
+     * Generation), whose id is 0 but whose terrain is the mod's chunk provider too. No modern biome features run there.
+     */
     private static boolean ownsDecoration(World world) {
         try {
             var provider = World.mcc$get$provider(world);
             if (provider == null) return false;
             int id = provider.dimensionId;
-            return id != -1 && id != 0 && id != 1;
+            return id != -1 && id != 0 && id != 1
+                    || world.mcc$levelObject() instanceof net.minecraft.server.level.ServerLevel level && mcc$isAll(level.getChunkSource().getGenerator());
         } catch (RuntimeException | LinkageError e) {
             return false;
         }
+    }
+
+    /** {@code LegacyChunkGenerator} runs the mod's populate and nothing else; the End's runs the modern features as well. */
+    public static boolean mcc$isAll(net.minecraft.world.level.chunk.ChunkGenerator generator) {
+        return generator instanceof org.kylebeep.legacyconnector.v1_7_10.dimension.LegacyChunkGenerator;
     }
 
     private void decorations(World w, Random r, int cx, int cz, String... types) {

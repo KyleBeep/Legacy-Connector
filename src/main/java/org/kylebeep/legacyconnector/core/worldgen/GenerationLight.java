@@ -27,6 +27,12 @@ public final class GenerationLight {
         return column(pos.getY(), top, y -> opacity(level.getBlockState(at.setY(y)), level, at));
     }
 
+    /** The brighter of sky and block light, without the night's darkening. */
+    public static int at(LevelReader level, BlockPos pos) {
+        int sky = sky(level, pos);
+        return sky == FULL ? FULL : Math.max(sky, level.getBrightness(net.minecraft.world.level.LightLayer.BLOCK, pos));
+    }
+
     /** The light at {@code y} of a column whose highest block is at {@code top - 1} ({@code Chunk.generateSkylightMap}). */
     static int column(int y, int top, IntUnaryOperator opacity) {
         int light = FULL;
@@ -39,7 +45,7 @@ public final class GenerationLight {
 
     /** The old opacity of a block: water and ice took three, the modern ones take one. */
     static int opacity(BlockState state, LevelReader level, BlockPos pos) {
-        if (state.is(Blocks.ICE) || state.getFluidState().is(net.minecraft.world.level.material.Fluids.WATER)
+        if (state.is(Blocks.ICE) || state.is(Blocks.FROSTED_ICE) || state.getFluidState().is(net.minecraft.world.level.material.Fluids.WATER)
                 || state.getFluidState().is(net.minecraft.world.level.material.Fluids.FLOWING_WATER)) return Math.max(3, state.getLightBlock(level, pos));
         return state.getLightBlock(level, pos);
     }
