@@ -7,6 +7,7 @@ import java.util.Set;
 import legacyconnector.v1_7_10.net.minecraft.world.WorldType;
 import legacyconnector.v1_7_10.net.minecraft.world.biome.BiomeGenBase;
 import legacyconnector.v1_7_10.net.minecraft.world.gen.layer.GenLayer;
+import legacyconnector.v1_7_10.net.minecraft.world.gen.layer.GenLayerShore;
 import legacyconnector.v1_7_10.net.minecraft.world.gen.layer.IntCache;
 import legacyconnector.v1_7_10.net.minecraftforge.common.BiomeDictionary;
 import legacyconnector.v1_7_10.net.minecraftforge.common.BiomeManager;
@@ -43,7 +44,7 @@ final class OldBiomeMap1710 implements OldBiomeMap.Source {
             if (variant != null && (id < 40 || placed.contains(BiomeGenBase.getBiomeGenArray()[id]))) placed.add(variant);
         }
         List<OldBiomeMap.Drawn> out = new ArrayList<>();
-        for (BiomeGenBase b : placed) if (b.mcc$isModBiome()) out.add(new OldBiomeMap.Drawn(b.biomeID, key(b), relief(b), river(b)));
+        for (BiomeGenBase b : placed) if (b.mcc$isModBiome()) out.add(new OldBiomeMap.Drawn(b.biomeID, key(b), relief(b), river(b), shore(b)));
         return out;
     }
 
@@ -73,6 +74,12 @@ final class OldBiomeMap1710 implements OldBiomeMap.Source {
         if (!CoremodSitesGen.riverMix(new int[] {b.biomeID}, new int[] {BiomeGenBase.river.biomeID}, out, 0)) return null;
         BiomeGenBase river = BiomeGenBase.mcc$biomeOrOcean(out[0]);
         return river != b && river.mcc$isModBiome() ? key(river) : null;
+    }
+
+    /** What the shore layer, with a library mod's hook, puts between this biome and the sea. */
+    private static ResourceKey<Biome> shore(BiomeGenBase b) {
+        BiomeGenBase shore = BiomeGenBase.mcc$biomeOrOcean(GenLayerShore.mcc$at(b.biomeID));
+        return shore.mcc$isModBiome() ? key(shore) : null;
     }
 
     @Override
