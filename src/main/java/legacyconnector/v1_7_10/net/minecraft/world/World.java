@@ -4089,7 +4089,7 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
     public ChunkPosition findClosestStructure(String name, int x, int y, int z) {
         // 1.7.10: World.func_147440_a asked the chunk provider; a mod dimension's provider answers for the structures it generates itself
         var legacy = org.kylebeep.legacyconnector.v1_7_10.dimension.LegacyChunkGenerator.legacyProviderOf(this);
-        if (legacy != null && org.kylebeep.legacyconnector.v1_7_10.dimension.LegacyChunkGenerator.providerOverridesLocate(legacy)) {
+        if (legacy != null && org.kylebeep.legacyconnector.v1_7_10.dimension.LegacyChunkGenerator.answersLocate(legacy, name)) {
             try {
                 return name == null ? null : org.kylebeep.legacyconnector.core.worldgen.LegacySearches.run(legacy, name, x, z, true, () -> legacy.findClosestStructure(this, name, x, y, z));
             } catch (RuntimeException | LinkageError failure) {

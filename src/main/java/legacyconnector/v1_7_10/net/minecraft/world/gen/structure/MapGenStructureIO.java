@@ -17,6 +17,8 @@ public class MapGenStructureIO {
         // vanilla registered its own starts and pieces here; these are the ones a mod's structure can hold and save
         StructureStrongholdPieces.registerStrongholdPieces();
         ComponentScatteredFeaturePieces.registerScatteredFeaturePieces();
+        StructureMineshaftPieces.registerStructurePieces();
+        registerStructure(StructureMineshaftStart.class, "Mineshaft");
         registerStructure(MapGenVillage.Start.class, "Village");
         registerStructure(MapGenStronghold.Start.class, "Stronghold");
         registerStructure(MapGenScatteredFeature.Start.class, "Temple");

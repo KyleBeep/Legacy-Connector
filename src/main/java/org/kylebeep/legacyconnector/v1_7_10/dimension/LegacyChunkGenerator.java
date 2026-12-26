@@ -382,12 +382,12 @@ public class LegacyChunkGenerator extends ChunkGenerator {
             net.minecraft.server.level.ServerLevel level,
             net.minecraft.core.HolderSet<net.minecraft.world.level.levelgen.structure.Structure> structures, BlockPos pos, int radius, boolean skipKnown) {
         IChunkProvider provider = skipKnown || LOCATING.get() ? null : legacy();
-        if (provider == null || !providerOverridesLocate(provider)) return super.findNearestMapStructure(level, structures, pos, radius, skipKnown);
+        if (provider == null) return super.findNearestMapStructure(level, structures, pos, radius, skipKnown);
         java.util.Map<String, net.minecraft.core.Holder<net.minecraft.world.level.levelgen.structure.Structure>> byName = new java.util.LinkedHashMap<>();
         List<net.minecraft.core.Holder<net.minecraft.world.level.levelgen.structure.Structure>> modern = new java.util.ArrayList<>();
         for (var holder : structures) {
             String name = holder.unwrapKey().map(k -> legacyStructureName(k.location())).orElse(null);
-            if (name == null) modern.add(holder);
+            if (name == null || !answersLocate(provider, name)) modern.add(holder);
             else byName.putIfAbsent(name, holder);
         }
         if (byName.isEmpty()) return super.findNearestMapStructure(level, structures, pos, radius, skipKnown);
@@ -465,6 +465,12 @@ public class LegacyChunkGenerator extends ChunkGenerator {
     /** Whether a mod's chunk provider answers {@code findClosestStructure} itself (the shim's and the layer's providers defer to the modern locator). */
     public static boolean providerOverridesLocate(IChunkProvider provider) {
         return OVERRIDES_LOCATE.get(provider.getClass());
+    }
+
+    /** Whether the provider answers for the structure of a 1.7.10 name: a mod's own answer, or the strongholds the overworld's old generator places in a mod's dimension. */
+    public static boolean answersLocate(IChunkProvider provider, String name) {
+        return providerOverridesLocate(provider)
+                || "Stronghold".equals(name) && provider instanceof legacyconnector.v1_7_10.net.minecraft.world.gen.ChunkProviderGenerate own && own.mcc$ownStrongholds();
     }
 
     private static final ClassValue<Boolean> OVERRIDES_SEED = new ClassValue<>() {
