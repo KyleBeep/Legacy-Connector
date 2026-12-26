@@ -713,6 +713,7 @@ public final class EventBridge1122 {
                 if (wants(FMLNetworkEvent.ClientDisconnectionFromServerEvent.class))
                     post(new FMLNetworkEvent.ClientDisconnectionFromServerEvent(legacyconnector.v1_12_2.net.minecraft.network.NetworkManager.mcc$of(e.getConnection())));
             });
+            bus.addListener((net.neoforged.neoforge.event.entity.player.ItemTooltipEvent e) -> org.kylebeep.legacyconnector.v1_7_10.bridge.ItemBridge.hideNoCooldownLine(e));
             bus.addListener((net.neoforged.neoforge.event.entity.player.ItemTooltipEvent e) -> itemTooltip(e));
             bus.addListener((net.neoforged.neoforge.client.event.ClientTickEvent.Pre e) -> {
                 if (wants(TickEvent.ClientTickEvent.class)) post(new TickEvent.ClientTickEvent(TickEvent.Phase.START));

@@ -90,7 +90,7 @@ versions asked the main hand a second time when a player attacked. Entities a sw
 
 Swords of 1.8.9 to 1.12.2 mods sweep: the game asks an item for NeoForge's `SWORD_SWEEP`, and the layer answers it with 1.12.2's own test, an `ItemSword`
 in the main hand (a declared "sword" tool class is not enough, as there). Box (1, 0.25, 1), damage and sound are the current game's. Swords of 1.7.10 and older mods
-sweep with `items.modernCombat` (their game had no sweep).
+sweep with `items.modernCombat` (their game had no sweep), and with it off 1.8.9 mods' swords do not sweep either (`OldCombat189`).
 
 ### Mobs an old mod knows by an older name
 
