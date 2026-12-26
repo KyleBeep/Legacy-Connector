@@ -2057,7 +2057,7 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
         Level live = mcc$liveLevel();
         if (live == null) return;
         if (live instanceof ServerLevel sl && !sl.getServer().isSameThread()) return;
-        live.sendBlockUpdated(modern(pos), StatesBridge1122.toModern(oldState), StatesBridge1122.toModern(newState), flags);
+        org.kylebeep.legacyconnector.core.BlockChangeTells.told(() -> live.sendBlockUpdated(modern(pos), StatesBridge1122.toModern(oldState), StatesBridge1122.toModern(newState), flags));
         mcc$saveTileChunk(live, pos);
     }
 
@@ -3632,9 +3632,30 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
         if (listener == null) return;
         mcc$anyListener = true;
         org.kylebeep.legacyconnector.v1_12_2.client.LightSets1122.listening = true;
+        org.kylebeep.legacyconnector.core.BlockChangeTells.listen(MCC_BLOCK_CHANGES);
         synchronized (eventListeners) {
             eventListeners.add(listener);
         }
+    }
+
+    /** 1.12.2's {@code markAndNotifyBlock}: a change with flag 2 is told to every listener. */
+    private static final org.kylebeep.legacyconnector.core.BlockChangeTells.Teller MCC_BLOCK_CHANGES = (level, pos, before, after, flags) -> {
+        World world = org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122.wrap((net.minecraft.world.level.LevelAccessor) level);
+        if (world == null || world.eventListeners.isEmpty()) return;
+        BlockPos at = BlockPos.mcc$of(pos).toImmutable();
+        IBlockState old = mcc$stateOf(before), now = mcc$stateOf(after);
+        world.mcc$dispatch(l -> {
+            try {
+                l.notifyBlockUpdate(world, at, old, now, flags);
+            } catch (RuntimeException | LinkageError e) {
+                org.kylebeep.legacyconnector.core.degraded.Ledgers.swallowed("1.12.2 IWorldEventListener", l, e);
+            }
+        });
+    };
+
+    private static IBlockState mcc$stateOf(BlockState state) {
+        IBlockState legacy = StatesBridge1122.toLegacy(state);
+        return legacy != null ? legacy : org.kylebeep.legacyconnector.v1_12_2.bridge.Vanilla1122.airState();
     }
 
     public void removeEventListener(IWorldEventListener listener) {
