@@ -72,10 +72,11 @@ public final class NetworkBridge1122 {
             (side == Side.SERVER ? serverByType : clientByType).put(type, (IMessageHandler<IMessage, IMessage>) handler);
         }
 
-        private LegacyPayload encode(IMessage message) {
+        LegacyPayload encode(IMessage message) {
             Integer d = discriminators.get(message.getClass());
             if (d == null) throw new IllegalArgumentException("Message " + message.getClass().getName() + " is not registered on channel " + name);
-            ByteBuf buf = org.kylebeep.legacyconnector.core.network.LegacyBuffers.buffer();
+            // Forge's codec writes into a PacketBuffer since 1.8, and mods cast the buffer to it
+            ByteBuf buf = new legacyconnector.v1_12_2.net.minecraft.network.PacketBuffer(org.kylebeep.legacyconnector.core.network.LegacyBuffers.buffer());
             try {
                 message.toBytes(buf);
             } catch (RuntimeException | Error e) {
