@@ -1,0 +1,480 @@
+{
+ "version": "1.14.3",
+ "lineRelease": "1.14.4",
+ "projects": 602,
+ "only": 1,
+ "only121": 1,
+ "sample": [
+  {
+   "slug": "mutant-creeper-spider",
+   "kind": "only",
+   "file": "creeper_spider-1.0.1.jar",
+   "url": "https://cdn.modrinth.com/data/z4VjZIVl/versions/SEowNhqi/creeper_spider-1.0.1.jar",
+   "sha1": "0791ca41551660be13a5180022ef9cd4b3b2ac17",
+   "sha512": "55d7ac9978aa5561f9ea1079ddb08c37db11e05267b91ddd2b3857529a523dbf7df2b7d191bac5856fe31c5d1484067760d14453ca6a3d277669d7da8f4c5fcb",
+   "size": 33955,
+   "version": "SEowNhqi",
+   "game": [
+    "1.14.3"
+   ]
+  },
+  {
+   "slug": "jei",
+   "kind": "own-build",
+   "file": "jei-1.14.3-6.0.0.8.jar",
+   "url": "https://cdn.modrinth.com/data/u6dRKJwZ/versions/SK3idyUW/jei-1.14.3-6.0.0.8.jar",
+   "sha1": "135375d59f565d7ac376a790873f16166cff2e64",
+   "sha512": "db45297f49d5b12db9dac820a9a31d14d01ef84988cfe97be51fb81b13de293a1b1bc89c908eb6da7fc5b1058a6259af2f330b58a8c6b9fb800e71397febcbf3",
+   "size": 695584,
+   "version": "SK3idyUW",
+   "game": [
+    "1.14.3"
+   ]
+  },
+  {
+   "slug": "bookshelf-lib",
+   "kind": "own-build",
+   "file": "Bookshelf-1.14.3-4.1.32.jar",
+   "url": "https://cdn.modrinth.com/data/uy4Cnpcm/versions/rLgumCw6/Bookshelf-1.14.3-4.1.32.jar",
+   "sha1": "cedfa0c4dea89ad810a8f8a7dab11169fd7739af",
+   "sha512": "04f8b86b1309fc63a0f86273dd292b4848e8dc47533667e269463d54b08ab12f8145898bf000592448bb41c4fde4b287726ef05285b82de296995fd61c4fac4a",
+   "size": 85395,
+   "version": "rLgumCw6",
+   "game": [
+    "1.14.3"
+   ]
+  },
+  {
+   "slug": "enchantment-descriptions",
+   "kind": "own-build",
+   "file": "EnchantmentDescriptions-1.14.3-1.3.2.jar",
+   "url": "https://cdn.modrinth.com/data/UVtY3ZAC/versions/esOPZ9HX/EnchantmentDescriptions-1.14.3-1.3.2.jar",
+   "sha1": "7d9776d4a42eb0defdcc9c4ab289e2b129ccb908",
+   "sha512": "ff79afdbb8aa73bb056fc71729f43d17810b4fa19f306f520c6b3b8c18594e7fe6c8911ba700048630b00208a1cb71180bf0ec6f95864d40094b6122b320f6ac",
+   "size": 13259,
+   "version": "esOPZ9HX",
+   "game": [
+    "1.14.3"
+   ]
+  },
+  {
+   "slug": "biomes-o-plenty",
+   "kind": "own-build",
+   "file": "BiomesOPlenty-1.14.3-9.0.0.174-universal.jar",
+   "url": "https://cdn.modrinth.com/data/HXF82T3G/versions/cy18FyBz/BiomesOPlenty-1.14.3-9.0.0.174-universal.jar",
+   "sha1": "83022c2f32ba9155fde46648b7324cd57760167b",
+   "sha512": "96b5cf94eaf71259092ca6ebd90d9e8b7e24af360f9f75b0387aae55c1f34b8d2e04d4b04a7eab9de0ac5edf70dc2d0ea53a015b88e937e022af513402bceb37",
+   "size": 3075783,
+   "version": "cy18FyBz",
+   "game": [
+    "1.14.3"
+   ]
+  },
+  {
+   "slug": "game-stages",
+   "kind": "own-build",
+   "file": "GameStages-1.14.3-4.1.10.jar",
+   "url": "https://cdn.modrinth.com/data/iAlZk5aS/versions/xIaez0jT/GameStages-1.14.3-4.1.10.jar",
+   "sha1": "50623134afc27abd243777f976a3deef2c168fc0",
+   "sha512": "2b5c5fb4451e01305ba9e281390d8dcff8ece439bd91ef71f9025cf033b75791bf5b28ec8e34b21cda32492a61497013622c58f705e0b25f9d399590d72813cc",
+   "size": 34501,
+   "version": "xIaez0jT",
+   "game": [
+    "1.14.3"
+   ]
+  },
+  {
+   "slug": "mcjtylib",
+   "kind": "own-build",
+   "file": "mcjtylib-1.14-3.5.4-alpha.jar",
+   "url": "https://cdn.modrinth.com/data/1Zu0uTEE/versions/GslNeCc0/mcjtylib-1.14-3.5.4-alpha.jar",
+   "sha1": "6dfdc976a4699786403af72a9678c7310fb05f62",
+   "sha512": "1430633ccb39b9bc0777c5ddc1c3ed0378b43d20196fb426b48eb8021dca76447d201821a45caa2672d1b8ff89b5f8849e46cdac6bd289ba8a44adb3e3f06e5d",
+   "size": 478434,
+   "version": "GslNeCc0",
+   "game": [
+    "1.14.3"
+   ]
+  },
+  {
+   "slug": "rftools-base",
+   "kind": "own-build",
+   "file": "rftoolsbase-1.14-0.0.1-alpha.jar",
+   "url": "https://cdn.modrinth.com/data/hIO8IsD8/versions/gDzgkIrj/rftoolsbase-1.14-0.0.1-alpha.jar",
+   "sha1": "f81888e34811a06742b98c0891e1aea85cf95b38",
+   "sha512": "32b5816b4ec5023b286f0352f2710e69fa1bd30df8079004e4f1746c5e7c340c78c3358339f5e7f9a9a07579d7ff5d28c6ea45b615225be1c2df3470551f8a02",
+   "size": 69881,
+   "version": "gDzgkIrj",
+   "game": [
+    "1.14.3"
+   ]
+  },
+  {
+   "slug": "the-one-probe",
+   "kind": "own-build",
+   "file": "theoneprobe-1.14-1.4.31-alpha.jar",
+   "url": "https://cdn.modrinth.com/data/Eyw0UxEx/versions/oBp4fjCR/theoneprobe-1.14-1.4.31-alpha.jar",
+   "sha1": "2e17f646aa75a47ab2814446d26943b3d041718c",
+   "sha512": "d18931d91a3b68355522df366316e1b7d31ca84bf6d0695a3d99ae0c35863a0281317c0731a899d85745b79516cf44e11755413d8d2b0bacdc3c64cd1f525e66",
+   "size": 296375,
+   "version": "oBp4fjCR",
+   "game": [
+    "1.14.3"
+   ]
+  },
+  {
+   "slug": "rftools-power",
+   "kind": "own-build",
+   "file": "rftoolspower-1.14-1.2.1-alpha.jar",
+   "url": "https://cdn.modrinth.com/data/YWbLuPa1/versions/Y54upJk3/rftoolspower-1.14-1.2.1-alpha.jar",
+   "sha1": "c740cd7189116f55cd89bd463908876a6687339a",
+   "sha512": "42cb28944a49100f584cd2b775e5365965c0896474715476a25aa6aec721e32e3d150e09015926b43818cfa685a436f6d7fbc8464d07c65b508ef03f1c3fcac9",
+   "size": 170750,
+   "version": "Y54upJk3",
+   "game": [
+    "1.14.3"
+   ]
+  },
+  {
+   "slug": "waddles",
+   "kind": "own-build",
+   "file": "Waddles-1.14.3-0.8.1.jar",
+   "url": "https://cdn.modrinth.com/data/LlRoNRWC/versions/uPIXOExX/Waddles-1.14.3-0.8.1.jar",
+   "sha1": "4facf96096a49ce5ee92d2fe46a83aea196a3335",
+   "sha512": "4bf63befe4fb906e536723602a2b3bc92923fece132b858ade30b0d14cf1362c654c7ee949e1496fb5aa3b8a711b2531975fdff725a2602ed1ae38c03ba16aef",
+   "size": 241271,
+   "version": "uPIXOExX",
+   "game": [
+    "1.14.3"
+   ]
+  },
+  {
+   "slug": "embellishcraft",
+   "kind": "own-build",
+   "file": "embellishcraft-1.14.3-0.0.2.1.jar",
+   "url": "https://cdn.modrinth.com/data/OYTC1n5i/versions/ofLE8tTi/embellishcraft-1.14.3-0.0.2.1.jar",
+   "sha1": "9cbc6af96a7f82219171f2ff32ddc880cf334575",
+   "sha512": "8972b09b10477e53686430457e4c7a5da6f13b00986342a3f8713e446f58b4533f8af2e0aecb3fc6d5941c9852eb156fc62fca32abdae9f73a6fdff58ee8ac9a",
+   "size": 921589,
+   "version": "ofLE8tTi",
+   "game": [
+    "1.14.3"
+   ]
+  },
+  {
+   "slug": "tool-kit",
+   "kind": "own-build",
+   "file": "TOOLKIT-1.1.0.jar",
+   "url": "https://cdn.modrinth.com/data/fWj0tJp5/versions/A6VVlyO5/TOOLKIT-1.1.0.jar",
+   "sha1": "b69bddd1a7704d5aad4edf189679a6ba120788ba",
+   "sha512": "3af2a780a06aa48c55314c9743a9b87caed0183abd06c29446249ed123a43d8660b62b8b410627deb50c60c5e58c7fd418960add8775c4861db99b7103d6fde6",
+   "size": 28378,
+   "version": "A6VVlyO5",
+   "game": [
+    "1.14.3"
+   ]
+  },
+  {
+   "slug": "mine-menu",
+   "kind": "own-build",
+   "file": "MineMenu-1.14.3-1.8.1.jar",
+   "url": "https://cdn.modrinth.com/data/6HtC1GYa/versions/iPprJFRl/MineMenu-1.14.3-1.8.1.jar",
+   "sha1": "bde7b94cdc64dfe2ffc9c20560fe07ff749836cf",
+   "sha512": "22895ac2b7a7875b8a6e162cd5c2b39ee1dd9edcf7d7e1dcc8632b172be2cb43347a5306f23c07aae57cf14b8ad1cacb6203793ff7610158a07bb73497a965f1",
+   "size": 219714,
+   "version": "iPprJFRl",
+   "game": [
+    "1.14.3"
+   ]
+  },
+  {
+   "slug": "better-sprinting",
+   "kind": "own-build",
+   "file": "BetterSprinting-1.14.3-v3.0.1.jar",
+   "url": "https://cdn.modrinth.com/data/fyBGPUFt/versions/Gr8eJKEU/BetterSprinting-1.14.3-v3.0.1.jar",
+   "sha1": "111434d2905d65f70a557463f9e059180c8b6377",
+   "sha512": "0f5cea69bb1b2c758b1ec86d0537b8893ac98c454500dcd3186d6d749133e96c4bdfb9b6bf67e065cec0943838934a2aafefb31887563920b5d9316537b2eff9",
+   "size": 97775,
+   "version": "Gr8eJKEU",
+   "game": [
+    "1.14.3"
+   ]
+  },
+  {
+   "slug": "stat-tinkerer",
+   "kind": "own-build",
+   "file": "statskeeper-forge-1.14.3-4.2.3.jar",
+   "url": "https://cdn.modrinth.com/data/UAfajCcY/versions/Yl2pjU6V/statskeeper-forge-1.14.3-4.2.3.jar",
+   "sha1": "0109f9f914125ced6476534e8020fa73a90a3128",
+   "sha512": "e63da46f2fee1e5c129cbf3bd92b277dd3438b06bb5dbef8118d1c260f6f2c5c90cb1b37beeb6477b9f343df952e122d20f31904799406063f415f372e5992bc",
+   "size": 38451,
+   "version": "Yl2pjU6V",
+   "game": [
+    "1.14.3"
+   ]
+  },
+  {
+   "slug": "healingbed",
+   "kind": "own-build",
+   "file": "HealingBed 1.14.3.jar",
+   "url": "https://cdn.modrinth.com/data/2kPukywy/versions/t1IbxKSJ/HealingBed%201.14.3.jar",
+   "sha1": "078e7896160e4f7c6866f73752a262f74bad7a68",
+   "sha512": "a8e22e5d432aab60d8f54df338c763dcc9c560bf4503ba3cce44890961ce7698625bfa0bda5709a0dfc2fa419ea9f08cb4c94efaabd44acce1ef918a0b57fc8c",
+   "size": 183999,
+   "version": "t1IbxKSJ",
+   "game": [
+    "1.14.3"
+   ]
+  },
+  {
+   "slug": "road-stuff",
+   "kind": "own-build",
+   "file": "roadstuff-1.14.3-2.0.0.2.jar",
+   "url": "https://cdn.modrinth.com/data/wdHMjzyQ/versions/XlGJnnar/roadstuff-1.14.3-2.0.0.2.jar",
+   "sha1": "282e093847d202474f994c8ce1db29c82104bf2c",
+   "sha512": "8a87b3e1bca9ac50a6911069681fc6cfd92c5997f06994eddcfe196721a05739a2e01892d97b37085ac3aa0d4108f66633f4bcf2b5ba0e6e36cceb4b50b1ae7c",
+   "size": 872857,
+   "version": "XlGJnnar",
+   "game": [
+    "1.14.3"
+   ]
+  },
+  {
+   "slug": "lycanites-mobs",
+   "kind": "own-build",
+   "file": "lycanitesmobs-1.14.3-2.1.0.0-beta12.jar",
+   "url": "https://cdn.modrinth.com/data/kESMTJSz/versions/FKuoCUrg/lycanitesmobs-1.14.3-2.1.0.0-beta12.jar",
+   "sha1": "1cd1551416bc2aa75a131058f0a1e232e11cbeaf",
+   "sha512": "e3c494371bb2ffcc6e9a9b9e58231afabb17981f30ed623e0d2c3a0cefb2a9741b17a603a2d6987f8082170933d77769f132ac4af454777e0391568c28fc479f",
+   "size": 63953564,
+   "version": "FKuoCUrg",
+   "game": [
+    "1.14.3"
+   ]
+  },
+  {
+   "slug": "passthrough-signs",
+   "kind": "own-build",
+   "file": "PassthroughSigns-1.14.3-2.3.1.jar",
+   "url": "https://cdn.modrinth.com/data/LJacrKXW/versions/NRUCjft6/PassthroughSigns-1.14.3-2.3.1.jar",
+   "sha1": "ba55faa86eda560a065c0d2a5cbe7174581a8f3f",
+   "sha512": "a29be1cd248854562049834b2d99f6d7c26f9720a866b5fe04e3206cd77ab7fcbb91708e19265c1d401b2d93be91a19208da74e72da6d61080168c2da88baaff",
+   "size": 10556,
+   "version": "NRUCjft6",
+   "game": [
+    "1.14.3"
+   ]
+  },
+  {
+   "slug": "ping-original",
+   "kind": "own-build",
+   "file": "Ping-1.14.3-1.6.2.jar",
+   "url": "https://cdn.modrinth.com/data/Qaq8E11f/versions/lekAa2Es/Ping-1.14.3-1.6.2.jar",
+   "sha1": "3105daf01a807d0ba7656f9cd5b81d09e7c5f7ef",
+   "sha512": "6c495bad7f2a95cf84f65f0a8cf7a6ea8d65c7769919dc612a68d9e5e1f8ca48a1b70194f208f75a24bc0b0d7ca6499caff4b8ea5e03e85878d62aa05126f03f",
+   "size": 58185,
+   "version": "lekAa2Es",
+   "game": [
+    "1.14.3"
+   ]
+  },
+  {
+   "slug": "transformableitems",
+   "kind": "own-build",
+   "file": "transformableitems-mc1.14.2-1.14.3-forge-v1.2.jar",
+   "url": "https://cdn.modrinth.com/data/o1Irj1z4/versions/pOPHFjXL/transformableitems-mc1.14.2-1.14.3-forge-v1.2.jar",
+   "sha1": "c8ebabe5bd942de54ec0ffaf2531e68979fa6b11",
+   "sha512": "bb6a4f71908c07010f9c37cd64f90f463a763b0862fdcd7d4e30b39a0a71b2c04cb9c0798acaf32103a012cf37f37845b529f50122485625dc1272ea5df0277e",
+   "size": 71108,
+   "version": "pOPHFjXL",
+   "game": [
+    "1.14.2",
+    "1.14.3"
+   ]
+  },
+  {
+   "slug": "ruby-mod",
+   "kind": "own-build",
+   "file": "ruby-1.14.3.2.jar",
+   "url": "https://cdn.modrinth.com/data/eYNun4zG/versions/g7dwSqzL/ruby-1.14.3.2.jar",
+   "sha1": "30407932f6b419d6fc7ddb6aae86ef3d3e7c819b",
+   "sha512": "91f6872181cd0298760a037e9c4cdd408395fa7a60b17ae905dbb8bf8d1538163415a366f27413d7b119db36449451282e5b543d18212ce5c46a9f33217ea2bd",
+   "size": 126800,
+   "version": "g7dwSqzL",
+   "game": [
+    "1.14.3"
+   ]
+  },
+  {
+   "slug": "minelights",
+   "kind": "own-build",
+   "file": "minelights-2.4.2+1.14.3-forge-srg.jar",
+   "url": "https://cdn.modrinth.com/data/5cN5qhbm/versions/64PMc1j3/minelights-2.4.2%2B1.14.3-forge-srg.jar",
+   "sha1": "88a58bbdf2aea8a7cf4fe28a31156d9229d38d4b",
+   "sha512": "8133031759ce50e4d4fd32a580fd39afc084836c6812ecffa5f6cdd2bc2f18f581f8b21d606cdf18526510abe0165e023adad5d189b40a1c37ca645dcb1d7f15",
+   "size": 506145,
+   "version": "64PMc1j3",
+   "game": [
+    "1.14.3"
+   ]
+  },
+  {
+   "slug": "mobhealthbar",
+   "kind": "own-build",
+   "file": "mobhealthbar-forge-1.14.3-1.1.0.jar",
+   "url": "https://cdn.modrinth.com/data/vkF3wHJJ/versions/4FDbJozM/mobhealthbar-forge-1.14.3-1.1.0.jar",
+   "sha1": "6ae1eef3d5e15449521f88617d0ab3e8a2d889c6",
+   "sha512": "b4ae7acce7aea4165d3f08d37d4c11e10b605a0e8b0f744292173e7adec91997f42e0b8a8e6f94eafc19a447a9f0900f2eced928102454377f6a49e4bc352d5f",
+   "size": 75887,
+   "version": "4FDbJozM",
+   "game": [
+    "1.14.3"
+   ]
+  },
+  {
+   "slug": "portality",
+   "kind": "own-build",
+   "file": "Portality-1.14.3-2.0.11.jar",
+   "url": "https://cdn.modrinth.com/data/EXgHWI1S/versions/sSJtsWi5/Portality-1.14.3-2.0.11.jar",
+   "sha1": "ea176c1dd856c291bd3c8d43e15de76a00bc73b2",
+   "sha512": "7ffe667fe5be5142aa6a64151422cb99ed5cc64437fb9d45493003cc13ec9b177a323427aafc01d902e5bc9663294c74c0757b34608cd5680515a9a9085f77fe",
+   "size": 353659,
+   "version": "sSJtsWi5",
+   "game": [
+    "1.14.3"
+   ]
+  },
+  {
+   "slug": "restrictions",
+   "kind": "own-build",
+   "file": "restrictions-1.14-1.3.1-alpha.jar",
+   "url": "https://cdn.modrinth.com/data/oevBqQRC/versions/EnYRyTT3/restrictions-1.14-1.3.1-alpha.jar",
+   "sha1": "adc7c0bf71fe1c0d1f36aa66bff04f336f997cbe",
+   "sha512": "50752318b72aa3e28c9caf596e12d655689f4931a852963f214c9b3d5dd03b0fc26aafe3da40e62a5d29a3ec0929b0333f2fd9ad0670bb9c647a23f5773e667a",
+   "size": 37567,
+   "version": "EnYRyTT3",
+   "game": [
+    "1.14.3"
+   ]
+  },
+  {
+   "slug": "jrw",
+   "kind": "own-build",
+   "file": "just-redstone-waterlog-forge-1.14.3-1.1.0.jar",
+   "url": "https://cdn.modrinth.com/data/aznwOQTM/versions/6513QnNF/just-redstone-waterlog-forge-1.14.3-1.1.0.jar",
+   "sha1": "b25c9982c48bdbd5358e7bc41937fb8c288d786a",
+   "sha512": "c2cf3c06558a6cbb5bf2a84df77e448c9ce23ecfb75eb00f7c17afe8d932faa5239dffbe473c1ddad1a566ba6f7004933ed8f1cc0a0308f1aeda8d360e81bcc2",
+   "size": 17480,
+   "version": "6513QnNF",
+   "game": [
+    "1.14.3"
+   ]
+  },
+  {
+   "slug": "xcraft_real",
+   "kind": "own-build",
+   "file": "xcraft-2.2.0-forge+1.14.3.jar",
+   "url": "https://cdn.modrinth.com/data/v8gHddm5/versions/QgyVGKKE/xcraft-2.2.0-forge%2B1.14.3.jar",
+   "sha1": "081ed59936e16ccc4a75812e8553f005f59ec247",
+   "sha512": "4f1a14327bab5af0031ead696a9126ceb44fc488ec7e5a56f5415000dd83228b8c735e82e30662bf04bbe7f2b2e6aa9053491f4f00b82b876f10140546f11eac",
+   "size": 27741,
+   "version": "QgyVGKKE",
+   "game": [
+    "1.14.3"
+   ]
+  },
+  {
+   "slug": "hotbar-auto-fill",
+   "kind": "own-build",
+   "file": "HotbarAutoFill-forge-1.14.3-1.1.0.jar",
+   "url": "https://cdn.modrinth.com/data/7NQ0RJV6/versions/zgsy3Wb0/HotbarAutoFill-forge-1.14.3-1.1.0.jar",
+   "sha1": "adbd7e01983f10e5387637b703503eeba090940e",
+   "sha512": "b036f3b13c27276bf2e642f8ede3d3397f6d7cff0b3fcaf074e1c88491b7a74c06b4562a15daaeb8f482b4daa0ef403e53650174ebdbaccd666b436295367908",
+   "size": 13393,
+   "version": "zgsy3Wb0",
+   "game": [
+    "1.14.3"
+   ]
+  },
+  {
+   "slug": "night-vision-hotkey",
+   "kind": "own-build",
+   "file": "nightvision-forge+1.14.3.jar",
+   "url": "https://cdn.modrinth.com/data/HjrBSPqN/versions/VXjEnNrf/nightvision-forge%2B1.14.3.jar",
+   "sha1": "da9c796497fa712dda85b133e37542cb251a38a6",
+   "sha512": "789ea6b0d765c582cacfebac010cce85ae1c32e10aff82805ce6394ecec10d2007c41c27c71878d64285f4f2a59e76c5f1ed88482044d4a8046adbce739d5a80",
+   "size": 39169,
+   "version": "VXjEnNrf",
+   "game": [
+    "1.14.3"
+   ]
+  },
+  {
+   "slug": "chronos-backups",
+   "kind": "own-build",
+   "file": "chronosbackups-1.14.2-1.14.3-1.2.1-forge.jar",
+   "url": "https://cdn.modrinth.com/data/KgODwySf/versions/fvVix1bv/chronosbackups-1.14.2-1.14.3-1.2.1-forge.jar",
+   "sha1": "3ef71dc6c033d1e1a2266e0aad2e838a5ac3fa66",
+   "sha512": "1b402a83134c4a1c254448b343fe7583724f33b7cb4037f09aedd8f4f107a0857ac33ec8a5843d930e748e0964115e72b1aa9c3dc3f8eb946e9113b6fa4f620a",
+   "size": 18731669,
+   "version": "fvVix1bv",
+   "game": [
+    "1.14.2",
+    "1.14.3"
+   ]
+  },
+  {
+   "slug": "koalas-and-eucalyptus",
+   "kind": "own-build",
+   "file": "koalas_and_eucalyptus-forge-1.14.2-1.14.3-1.0.0.jar",
+   "url": "https://cdn.modrinth.com/data/5LUcr0JL/versions/NtpkTgA7/koalas_and_eucalyptus-forge-1.14.2-1.14.3-1.0.0.jar",
+   "sha1": "4d504910795354636a190ec779807add8c9a9b39",
+   "sha512": "9fd9260aef00f94ba9c5612c5c014462e1add4864f565954402e1778354d7ce4a149aa73ed0069db205a03fc0f2569e327ee04b578c0d739b15f1b6b2fe69ce9",
+   "size": 394529,
+   "version": "NtpkTgA7",
+   "game": [
+    "1.14.3",
+    "1.14.2"
+   ]
+  },
+  {
+   "slug": "mcl-skin",
+   "kind": "own-build",
+   "file": "mclskin-1.6-forge-1.14.3.jar",
+   "url": "https://cdn.modrinth.com/data/Y67Egvkh/versions/EV8WQtNy/mclskin-1.6-forge-1.14.3.jar",
+   "sha1": "0d2b570f3558293f9be5267326527561bee3e582",
+   "sha512": "b3143f84a887d4b50009302a10a50b25639fc3baee387e7354f0ab008dd0bd74955b448827ef465c9185b897a31da1dfd24f798e116e16fdd9258f72744f37b2",
+   "size": 98557,
+   "version": "EV8WQtNy",
+   "game": [
+    "1.14.3"
+   ]
+  },
+  {
+   "slug": "nocoraldecay",
+   "kind": "own-build",
+   "file": "NCD-forge-1.14.3-1.0.0.jar",
+   "url": "https://cdn.modrinth.com/data/3Vz1d9zO/versions/pzp4rvjT/NCD-forge-1.14.3-1.0.0.jar",
+   "sha1": "aa0b742353cb8299a0e31ea0e2fb436a8d791d73",
+   "sha512": "351254209176b3ecb472ac5b60a6a9fef6d0cbcac10bf9c5500228615516908b2d380e2e179ed8b2a0de4f60c0df109c4586eecfa8f0c41df08ec613b2166f04",
+   "size": 88563,
+   "version": "pzp4rvjT",
+   "game": [
+    "1.14.3"
+   ]
+  },
+  {
+   "slug": "mcapibridge",
+   "kind": "own-build",
+   "file": "mcapibridge-forge-1.14.3-Beta-1.0.2.jar",
+   "url": "https://cdn.modrinth.com/data/uCGmZLgy/versions/Ra5Rsx8E/mcapibridge-forge-1.14.3-Beta-1.0.2.jar",
+   "sha1": "410a0499c9468564967e931b504bc24b23996c8b",
+   "sha512": "c0e75c9012710d1eb96719f91cac9c840aa7faf2ad1ba964603d334c7bd6e0b04186242d42691951c5a8ebae131ebd53967d8a0f3a4f8421462477e9aaa4a690",
+   "size": 147444,
+   "version": "Ra5Rsx8E",
+   "game": [
+    "1.14.3"
+   ]
+  }
+ ]
+}
