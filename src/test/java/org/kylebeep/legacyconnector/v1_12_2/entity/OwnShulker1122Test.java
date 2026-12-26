@@ -64,6 +64,7 @@ class OwnShulker1122Test {
         assertEquals(java.util.List.of("sound 1.0", "sound 1.0"), shulker.told);
         assertEquals(100, shulker.getPeekTick());
 
+        legacyconnector.v1_12_2.net.minecraft.entity.ai.EntityAITasks.mcc$get$taskEntries(shulker.tasks).clear(); // AIPeek opens it to 30 when it likes, one tick in 40
         // the stone is above it: it turns there, and the shell opens downwards, a twentieth a tick
         Entity.mcc$set$ticksExisted(shulker, 1);
         shulker.onUpdate();

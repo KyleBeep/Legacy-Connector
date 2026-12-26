@@ -41,7 +41,26 @@ public final class NumberTablesReset implements BeforeAllCallback, AfterAllCallb
             }
         }
         org.kylebeep.legacyconnector.v1_7_10.bridge.ItemBridge.standInAdded();
+        forgetItemsOfStandIns();
         reset();
+    }
+
+    /** An item of today first asked for while a mod's block stood for its block is that block's item for good: made again when it is asked for next. */
+    private static void forgetItemsOfStandIns() throws ReflectiveOperationException {
+        String items = BRIDGE + "ItemBridge";
+        var blockOf = (Map<?, ?>) field(items, "ITEM_BLOCKS").get(null);
+        var gone = new java.util.HashSet<Object>();
+        for (var e : blockOf.entrySet()) {
+            var item = (legacyconnector.v1_7_10.net.minecraft.item.Item) e.getKey();
+            if (item.mcc$vanilla == null || item.mcc$vanilla.legacyId() >= 0) continue;
+            if (!(item.mcc$vanilla.modern() instanceof net.minecraft.world.item.BlockItem modern)) continue;
+            if (!net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(modern).toString().equals(item.mcc$vanilla.legacyName())) continue;
+            if (org.kylebeep.legacyconnector.v1_7_10.bridge.BlockBridge.legacyBlock(modern.getBlock().defaultBlockState()) != e.getValue()) gone.add(item);
+        }
+        blockOf.keySet().removeAll(gone);
+        for (String map : new String[] {"BLOCK_ITEMS", "BY_NAME"}) ((Map<?, ?>) field(items, map).get(null)).values().removeAll(gone);
+        ((Map<?, ?>) field(items, "LEGACY_OF_MODERN").get(null)).clear();
+        org.kylebeep.legacyconnector.v1_7_10.bridge.ItemBridge.standInAdded();
     }
 
     private void keep(Field field, boolean copy) throws ReflectiveOperationException {
