@@ -1,6 +1,6 @@
 package org.kylebeep.legacyconnector.client;
 
-import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Consumer;
 
 /**
@@ -9,28 +9,29 @@ import java.util.function.Consumer;
  * the game would stand still. So such a request, and one from another thread, waits for the render thread's next task; any other runs at once.
  */
 public final class RendererReload {
-    private static final AtomicBoolean WAITING = new AtomicBoolean();
+    /** Number of the newest request that waits. */
+    private static final AtomicInteger NEWEST = new AtomicInteger();
 
     private RendererReload() {}
 
     public static void request() {
         var mc = net.minecraft.client.Minecraft.getInstance();
-        boolean now = mc.isSameThread() && !org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.active();
+        boolean now = mc.isSameThread() && !org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.active()
+                && !org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.holdsTurn();
         request(now, mc::tell, () -> {
             if (mc.levelRenderer != null) mc.levelRenderer.allChanged();
         });
     }
 
-    /** Several requests that wait are one reload. */
+    /** Several requests that wait are one reload: the newest one's. The game drops waiting tasks when a world is left; the next request still runs. */
     static void request(boolean now, Consumer<Runnable> later, Runnable reload) {
         if (now) {
             reload.run();
             return;
         }
-        if (!WAITING.compareAndSet(false, true)) return;
+        int number = NEWEST.incrementAndGet();
         later.accept(() -> {
-            WAITING.set(false);
-            reload.run();
+            if (NEWEST.get() == number) reload.run();
         });
     }
 }

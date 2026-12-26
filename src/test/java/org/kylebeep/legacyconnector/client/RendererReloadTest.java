@@ -21,12 +21,25 @@ class RendererReloadTest {
     void insideADrawItWaitsAndRunsOnce() {
         for (int i = 0; i < 3; i++) RendererReload.request(false, tasks::add, () -> reloads++);
         assertEquals(0, reloads);
-        assertEquals(1, tasks.size());
-        tasks.remove(0).run();
+        runTasks();
         assertEquals(1, reloads);
         RendererReload.request(false, tasks::add, () -> reloads++);
-        assertEquals(1, tasks.size(), "a later request waits for a reload of its own");
-        tasks.remove(0).run();
-        assertEquals(2, reloads);
+        runTasks();
+        assertEquals(2, reloads, "a later request is a reload of its own");
+    }
+
+    @Test
+    void aDroppedRequestDoesNotStopTheNext() {
+        RendererReload.request(false, tasks::add, () -> reloads++);
+        tasks.clear(); // Minecraft.disconnect drops the waiting tasks
+        RendererReload.request(false, tasks::add, () -> reloads++);
+        runTasks();
+        assertEquals(1, reloads);
+    }
+
+    private void runTasks() {
+        List<Runnable> now = new ArrayList<>(tasks);
+        tasks.clear();
+        now.forEach(Runnable::run);
     }
 }
