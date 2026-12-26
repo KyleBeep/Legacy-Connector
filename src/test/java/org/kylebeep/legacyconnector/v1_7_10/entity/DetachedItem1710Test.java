@@ -3,13 +3,13 @@ package org.kylebeep.legacyconnector.v1_7_10.entity;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import legacyconnector.v1_7_10.net.minecraft.entity.item.EntityItem;
-import legacyconnector.v1_7_10.net.minecraft.item.Item;
 import legacyconnector.v1_7_10.net.minecraft.item.ItemStack;
+import net.minecraft.world.item.Items;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.kylebeep.legacyconnector.GameForTests;
 
-/** A mod keeps an item without a world for its renderer; another mod's hook that asks the entity's level must not stop it (#770). */
+/** An item entity a mod makes without a world, for its renderer: another mod's hook on the modern one may not cost it its stack or stop the mod (#770). */
 class DetachedItem1710Test {
     @BeforeAll
     static void boot() {
@@ -17,20 +17,27 @@ class DetachedItem1710Test {
         org.kylebeep.legacyconnector.core.data.TestComponents.bindLegacyMeta();
     }
 
+    private static ItemStack stack(int count) {
+        return ItemStack.mcc$wrap(new net.minecraft.world.item.ItemStack(Items.DIAMOND, count));
+    }
+
+    private static String shown(EntityItem entity) {
+        var stack = ItemStack.mcc$toModern(entity.getEntityItem());
+        return stack.getCount() + " " + stack.getItem();
+    }
+
     @Test
     void itSurvivesAHookThatAsksForTheLevel() {
-        Item item = legacyconnector.v1_7_10.net.minecraft.init.Items.diamond;
         var before = EntityItem.mcc$levelless;
         try {
             EntityItem.mcc$levelless = () -> { throw new NullPointerException("the entity's level"); };
-            EntityItem shown = new EntityItem(null, 0, 0, 0, new ItemStack(item, 3));
-            assertEquals(3, shown.getEntityItem().stackSize);
-            shown.setEntityItemStack(new ItemStack(item, 2));
-            assertEquals(item, shown.getEntityItem().getItem());
-            assertEquals(2, shown.getEntityItem().stackSize);
+            EntityItem entity = new EntityItem(null, 0, 0, 0, stack(3));
+            assertEquals("3 minecraft:diamond", shown(entity));
+            entity.setEntityItemStack(stack(2));
+            assertEquals("2 minecraft:diamond", shown(entity));
         } finally {
             EntityItem.mcc$levelless = before;
         }
-        assertEquals(4, new EntityItem(null, 0, 0, 0, new ItemStack(item, 4)).getEntityItem().stackSize);
+        assertEquals("4 minecraft:diamond", shown(new EntityItem(null, 0, 0, 0, stack(4))));
     }
 }
