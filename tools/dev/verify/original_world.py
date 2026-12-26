@@ -415,6 +415,17 @@ def fresh(folder, jars, level_type, seed):
                 "view-distance=4\nenable-command-block=true\nnetwork-compression-threshold=-1\n" % (level_type, seed, PORT))
 
 
+def write_config(spec, folder):
+    """The spec's settings of the mods (`config`: file name to its lines), in the original server's game folder and in the client's."""
+    with open(os.path.join(SPECS, spec + ".json"), encoding="utf-8") as f:
+        files = json.load(f).get("config", {})
+    for name, lines in files.items():
+        path = os.path.join(folder, "config", name)
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "w", encoding="utf-8", newline="\n") as f:
+            f.write("\n".join(lines) + "\n")
+
+
 def build(spec, destination, jars):
     if os.environ.get("MINECRAFT_EULA") != "true":
         raise SystemExit("original_world: the original server needs MINECRAFT_EULA=true (https://aka.ms/MinecraftEULA)")
@@ -425,6 +436,7 @@ def build(spec, destination, jars):
         return original_biomes.build(plan, destination)
     folder, jar = install(plan["mc"], plan["forge"])
     fresh(folder, jars, plan["level-type"], plan["seed"])
+    write_config(spec, folder)
     world = os.path.join(folder, "world")
     server = start(folder, jar, None)
     try:

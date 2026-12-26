@@ -19,7 +19,7 @@ class DetachedItem1710Test {
 
     @Test
     void itSurvivesAHookThatAsksForTheLevel() {
-        Item item = new Item();
+        Item item = legacyconnector.v1_7_10.net.minecraft.init.Items.diamond;
         var before = EntityItem.mcc$levelless;
         try {
             EntityItem.mcc$levelless = () -> { throw new NullPointerException("the entity's level"); };

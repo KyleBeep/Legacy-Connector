@@ -1,6 +1,6 @@
 # #666 Galacticraft: on the space station the player's update is the mod's own copy, which asks movementInput to read the keys. Nothing else reads them then, and
 # with an answer that did nothing the player stood still in every game mode.
-# judge (gc1710-station-spectator): stars, and the station's grey blocks from outside.
+# judge (gc1710-station-*): stars on black; the steps measure the way the player made.
 mods: 1.7.10 Galacticraft-1.7-3.0.12
 world: minecraft:flat
 cmd /gamemode creative @s

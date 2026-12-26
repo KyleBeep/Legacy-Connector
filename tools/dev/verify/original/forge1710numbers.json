@@ -8,6 +8,13 @@
   4,
   8
  ],
+ "config": {
+  "hbm.cfg": [
+   "16_biomes {",
+   "    I:16.23_orbitBiome=150",
+   "}"
+  ]
+ },
  "commands": [
   "setblock 1 4 3 BuildCraft|Factory:tankBlock 0 replace {tank:{FluidName:\"lava\",Amount:9000}}",
   "setblock 3 4 3 BuildCraft|Factory:pumpBlock 0 replace {tank:{FluidName:\"water\",Amount:3000}}",
