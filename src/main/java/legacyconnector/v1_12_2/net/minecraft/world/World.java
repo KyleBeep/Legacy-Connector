@@ -33,10 +33,11 @@ import org.kylebeep.legacyconnector.v1_12_2.bridge.StatesBridge1122;
  * while legacy world generators run (blocks are then read and written through the region only, and nothing reaches the live
  * level: no neighbour updates, sounds or entity searches). Coordinates are absolute, so legacy code sees the modern height range.
  */
-public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraftforge.common.capabilities.ICapabilityProvider {
+public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraftforge.common.capabilities.ICapabilityProvider,
+        org.kylebeep.legacyconnector.core.StoppedServerViews.View {
     private static final int LOADED_ENTITY_CAPACITY_LIMIT = 16_384;
     private final org.kylebeep.legacyconnector.core.worldgen.RegionRef mcc$accessRef;
-    private final Level level;
+    private Level level;
 
     public final boolean isRemote;
     /** 1.12's {@code World.advancementManager} (a mod reads it reflectively): the one manager of the server. */
@@ -169,6 +170,31 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
         this.level = acc() instanceof Level l ? l : acc() instanceof WorldGenLevel g ? g.getLevel() : null;
         this.isRemote = acc() != null && acc().isClientSide();
         if (level != null) this.seaLevel = mcc$seaLevelOf(level);
+        org.kylebeep.legacyconnector.core.StoppedServerViews.track(this, access);
+    }
+
+    /** The server has stopped: what a mod still keeps of this world must not keep the server (see StoppedServerViews). */
+    @Override
+    public void mcc$letGo() {
+        if (mcc$accessRef != null) mcc$accessRef.letGo();
+        level = null;
+        mcc$chunkProvider = null;
+        mcc$villages = null;
+        mcc$removals = null;
+        mcc$entityList = null;
+        mcc$tileList = null;
+        mcc$playerList = null;
+        mcc$generated.clear();
+        mcc$generatedByChunk.clear();
+        mcc$generatedAt.clear();
+        mcc$liveByChunk = java.util.Map.of();
+        mcc$removedBlocks.clear();
+        mcc$invalidateLists();
+    }
+
+    @Override
+    public LevelAccessor mcc$standsOn() {
+        return level;
     }
 
     /** A world a mod builds itself (a fake world for rendering or simulation): no level behind it, every query sees empty space. */
@@ -527,6 +553,10 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
     private record Pending(World world, Entity legacy, net.minecraft.world.entity.Entity modern, long at) {}
 
     private static final java.util.concurrent.ConcurrentHashMap<java.util.UUID, Pending> PENDING = new java.util.concurrent.ConcurrentHashMap<>();
+
+    static {
+        org.kylebeep.legacyconnector.core.WorldStateReset.onServerStopped(PENDING::clear);
+    }
 
     /**
      * Called when an entity joins a level (server thread). The proto chunk stored a COPY of a generator-spawned entity as saved data (so the
