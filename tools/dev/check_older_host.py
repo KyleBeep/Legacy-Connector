@@ -185,8 +185,8 @@ def properties():
     with open(os.path.join(ROOT, "gradle.properties"), encoding="utf-8") as f: return dict(line.strip().split("=", 1) for line in f if "=" in line and not line.startswith("#"))
 
 
-def gradle(*args):
-    code = subprocess.run(["bash", "./gradlew", "--console=plain", *args], cwd=ROOT).returncode
+def gradle(*args):  # GRADLE_ARGS: more of them, e.g. --offline
+    code = subprocess.run(["bash", "./gradlew", "--console=plain", *os.environ.get("GRADLE_ARGS", "").split(), *args], cwd=ROOT).returncode
     if code: sys.exit("gradlew %s ended with %d" % (" ".join(args), code))
 
 
