@@ -178,6 +178,28 @@ class EntityUpgradeTest {
         assertEquals(6, mark(out.getCompound("RootVehicle").getCompound("Entity").getList("Items", 10).getCompound(0)));
     }
 
+    @Test
+    void aHiveItemKeepsAModsBee() {
+        String hive = "{id:\"minecraft:beehive\",Count:1b,tag:{BlockEntityTag:{Bees:[{EntityData:{id:\"some:bee\"},TicksInHive:1,MinOccupationTicks:1}]}}}";
+        CompoundTag out = apart(EntityUpgrade.Kind.CHUNK, References.CHUNK, tag("{DataVersion:3465,xPos:0,zPos:0,Status:\"minecraft:full\",sections:[],"
+                + "block_entities:[{id:\"minecraft:chest\",x:1,y:2,z:3,Items:[" + hive + "]}]}"), 3465);
+        CompoundTag item = out.getList("block_entities", 10).getCompound(0).getList("Items", 10).getCompound(0);
+        assertEquals("some:bee", item.getCompound("components").getList("minecraft:bees", 10).getCompound(0).getCompound("entity_data").getString("id"),
+                out.toString());
+    }
+
+    @Test
+    void stacksInABlockEntityAreUpgradedForAModThatReadsTheNewForm() {
+        String stack = "Items:[{Slot:4b,id:\"minecraft:diamond\",Count:3b,tag:{mark:8}}]";
+        CompoundTag out = apart(EntityUpgrade.Kind.CHUNK, References.CHUNK, tag("{DataVersion:3465,xPos:0,zPos:0,Status:\"minecraft:full\",sections:[],"
+                + "block_entities:[{id:\"native:chest\",x:1,y:2,z:3," + stack + "},{id:\"some:chest\",x:2,y:2,z:3," + stack + "}]}"), 3465);
+        CompoundTag modern = out.getList("block_entities", 10).getCompound(0).getList("Items", 10).getCompound(0);
+        assertEquals(8, mark(modern));
+        assertEquals(3, modern.getInt("count"));
+        assertEquals(4, modern.getByte("Slot"));
+        assertEquals(3, out.getList("block_entities", 10).getCompound(1).getList("Items", 10).getCompound(0).getByte("Count"));
+    }
+
     private static int mark(CompoundTag stack) {
         return stack.getCompound("components").getCompound("minecraft:custom_data").getInt("mark");
     }

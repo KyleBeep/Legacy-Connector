@@ -1,5 +1,7 @@
 package org.kylebeep.legacyconnector.core;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Set;
 import java.util.function.Predicate;
 import java.util.function.UnaryOperator;
@@ -14,17 +16,15 @@ import org.slf4j.LoggerFactory;
  * stacks lose their data. Here such entities are taken out, the rest is upgraded by the game, and each entity is upgraded on its own, a mod's under
  * the names of the game's entities that save the same things.
  *
- * <p>The game also drops a mod's creature out of a beehive and leaves a spawner's old {@code SpawnData} of one as it was: those are upgraded under a
- * zombie's name and named again afterwards. A player's vehicle of a mod is upgraded like any entity of one.
+ * <p>The game also drops a mod's creature out of a beehive (block or item) and leaves a spawner's old {@code SpawnData} of one as it was: those are
+ * upgraded under a zombie's name and named again afterwards. A player's vehicle of a mod is upgraded like any entity of one. Item stacks in block
+ * entities of mods that read the new form only are upgraded where they have the shape of one.
  */
 public final class EntityUpgrade {
     /** What of the game's data holds entities. */
     public enum Kind {
         CHUNK, ENTITY_CHUNK, STRUCTURE, PLAYER
     }
-
-    /** Where a compound keeps the real id of an entity the game upgrades as a zombie. */
-    private static final String REAL_ID = "legacyconnector_id";
 
     /**
      * The game's upgrades and what is installed here.
@@ -33,13 +33,16 @@ public final class EntityUpgrade {
      * @param entity     the upgrade of one entity without passengers
      * @param stack      the upgrade of one item stack
      * @param present    whether an entity id has its type here
-     * @param readsOld   whether the mod of an entity id reads saved stacks in their old form too (a translated mod)
+     * @param readsOld   whether the mod of an id reads saved stacks in their old form too (a translated mod)
      */
     public record Game(UnaryOperator<CompoundTag> whole, UnaryOperator<CompoundTag> entity, UnaryOperator<CompoundTag> stack, Predicate<String> present,
             Predicate<String> readsOld) {}
 
     /** On a marker: an entity whose upgrade failed, as it was saved. Never read back by itself. */
     public static final String FAILED_KEY = "legacyconnector_unupgraded_entity";
+
+    /** Where a compound keeps the real id of an entity the game upgrades as a zombie. */
+    private static final String REAL_ID = "legacyconnector_id";
 
     /** Fields a mod's creature takes over from vanilla classes, with the vanilla entity whose upgrade knows them. */
     private static final String[][] FIELDS = {
@@ -51,22 +54,36 @@ public final class EntityUpgrade {
     private EntityUpgrade() {}
 
     /**
-     * {@code root} upgraded, or null when it holds no mod's entity and the game can do it alone. An entity whose type is missing is saved as a marker
+     * {@code root} upgraded, or null when it holds nothing of a mod the game cannot upgrade alone. An entity whose type is missing is saved as a marker
      * that keeps it ({@link UnreadHosted}), for the game would drop it; a vehicle of a missing mod puts its riders down.
      */
-    public static CompoundTag apart(Kind kind, CompoundTag root, Game game) {
-        if (kind == Kind.PLAYER) return vehicle(root, game);
+    public static CompoundTag apart(Kind kind, CompoundTag root, Game plain) {
+        // looked at first: nearly all data holds nothing of this
         CompoundTag holder = holder(kind, root);
         String key = holder.contains("Entities", Tag.TAG_LIST) ? "Entities" : "entities";
-        ListTag list = holder.getList(key, Tag.TAG_COMPOUND);
+        ListTag list = kind == Kind.PLAYER ? new ListTag() : holder.getList(key, Tag.TAG_COMPOUND);
         boolean any = false;
         for (int i = 0; i < list.size() && !any; i++) any = modded(tree(kind, list.getCompound(i)));
+        CompoundTag vehicle = kind == Kind.PLAYER ? root.getCompound("RootVehicle").getCompound("Entity") : new CompoundTag();
+        boolean rides = kind == Kind.PLAYER && modded(vehicle);
+        boolean tiles = !foreignTiles(kind, holder, plain).isEmpty();
+        if (!any && !rides && !tiles && !creatures(root, new ArrayList<>())) return null;
+
+        Game game = new Game(tag -> named(tag, plain.whole()), tag -> named(tag, plain.entity()), tag -> named(tag, plain.stack()), plain.present(),
+                plain.readsOld());
         CompoundTag rest = root.copy();
-        boolean inside = kind != Kind.ENTITY_CHUNK && rename(holder(kind, rest), kind);
-        if (!any && !inside) return null;
         if (any) holder(kind, rest).remove(key);
+        if (rides) rest.remove("RootVehicle");
         CompoundTag upgraded = game.whole().apply(rest);
-        if (inside) restore(holder(kind, upgraded));
+        if (tiles) for (CompoundTag tile : foreignTiles(kind, holder(kind, upgraded), game)) {
+            for (String field : List.copyOf(tile.getAllKeys())) stacks(tile, field, game);
+        }
+        if (rides) {
+            CompoundTag seat = root.getCompound("RootVehicle").copy();
+            // the player sits in it: no marker, a missing mod's is left to the game
+            seat.put("Entity", upgrade(vehicle, game, true, new ListTag()));
+            upgraded.put("RootVehicle", seat);
+        }
         if (!any) return upgraded;
         ListTag out = new ListTag();
         for (int i = 0; i < list.size(); i++) {
@@ -89,61 +106,6 @@ public final class EntityUpgrade {
         return upgraded;
     }
 
-    private static CompoundTag vehicle(CompoundTag player, Game game) {
-        CompoundTag entity = player.getCompound("RootVehicle").getCompound("Entity");
-        if (!modded(entity)) return null;
-        CompoundTag rest = player.copy();
-        rest.remove("RootVehicle");
-        CompoundTag upgraded = game.whole().apply(rest);
-        CompoundTag vehicle = player.getCompound("RootVehicle").copy();
-        // the player sits in it: no marker, a missing mod's is left to the game
-        vehicle.put("Entity", upgrade(entity, game, true, new ListTag()));
-        upgraded.put("RootVehicle", vehicle);
-        return upgraded;
-    }
-
-    /** Names the mods' creatures in spawners and beehives zombies; true when there was one. */
-    private static boolean rename(CompoundTag holder, Kind kind) {
-        boolean found = false;
-        for (String list : new String[] {"TileEntities", "block_entities", "blocks"}) {
-            for (Tag entry : holder.getList(list, Tag.TAG_COMPOUND)) {
-                CompoundTag tile = list.equals("blocks") ? ((CompoundTag) entry).getCompound("nbt") : (CompoundTag) entry;
-                String id = tile.getString("id");
-                if (id.equals("minecraft:mob_spawner")) {
-                    found |= asZombie(tile.getCompound("SpawnData"));
-                    found |= asZombie(tile.getCompound("SpawnData").getCompound("entity"));
-                    for (Tag potential : tile.getList("SpawnPotentials", Tag.TAG_COMPOUND)) {
-                        found |= asZombie(((CompoundTag) potential).getCompound("Entity"));
-                        found |= asZombie(((CompoundTag) potential).getCompound("data").getCompound("entity"));
-                    }
-                } else if (id.equals("minecraft:beehive")) {
-                    for (Tag bee : tile.getList("Bees", Tag.TAG_COMPOUND)) found |= asZombie(((CompoundTag) bee).getCompound("EntityData"));
-                }
-            }
-        }
-        return found;
-    }
-
-    private static boolean asZombie(CompoundTag entity) {
-        String id = entity.getString("id");
-        if (!ofMod(id)) return false;
-        entity.putString(REAL_ID, id);
-        entity.putString("id", "minecraft:zombie");
-        return true;
-    }
-
-    private static void restore(Tag tag) {
-        if (tag instanceof ListTag list) {
-            for (Tag entry : list) restore(entry);
-        } else if (tag instanceof CompoundTag c) {
-            if (c.contains(REAL_ID, Tag.TAG_STRING)) {
-                c.putString("id", c.getString(REAL_ID));
-                c.remove(REAL_ID);
-            }
-            for (String key : c.getAllKeys()) restore(c.get(key));
-        }
-    }
-
     private static CompoundTag holder(Kind kind, CompoundTag root) {
         return kind == Kind.CHUNK && root.contains("Level", Tag.TAG_COMPOUND) ? root.getCompound("Level") : root;
     }
@@ -161,6 +123,80 @@ public final class EntityUpgrade {
 
     private static boolean ofMod(String id) {
         return id.indexOf(':') > 0 && !id.startsWith("minecraft:");
+    }
+
+    /** The block entities of mods that read only the new form and hold something shaped like an old stack. */
+    private static List<CompoundTag> foreignTiles(Kind kind, CompoundTag holder, Game game) {
+        List<CompoundTag> found = new ArrayList<>();
+        if (kind != Kind.CHUNK && kind != Kind.STRUCTURE) return found;
+        for (String list : new String[] {"TileEntities", "block_entities", "blocks"}) {
+            for (Tag entry : holder.getList(list, Tag.TAG_COMPOUND)) {
+                CompoundTag tile = list.equals("blocks") ? ((CompoundTag) entry).getCompound("nbt") : (CompoundTag) entry;
+                String id = tile.getString("id");
+                if (ofMod(id) && !game.readsOld().test(id) && holdsStack(tile)) found.add(tile);
+            }
+        }
+        return found;
+    }
+
+    private static boolean holdsStack(Tag tag) {
+        if (tag instanceof ListTag list) {
+            for (Tag entry : list) if (holdsStack(entry)) return true;
+        } else if (tag instanceof CompoundTag c) {
+            if (isStack(c)) return true;
+            for (String key : c.getAllKeys()) if (holdsStack(c.get(key))) return true;
+        }
+        return false;
+    }
+
+    /** Adds the saved mods' creatures that beehives and spawners below {@code tag} hold, blocks and items alike; true when there is one. */
+    private static boolean creatures(Tag tag, List<CompoundTag> into) {
+        if (tag instanceof ListTag list) {
+            for (Tag entry : list) creatures(entry, into);
+        } else if (tag instanceof CompoundTag c) {
+            for (Tag bee : c.getList("Bees", Tag.TAG_COMPOUND)) creature(((CompoundTag) bee).getCompound("EntityData"), into);
+            if (c.contains("SpawnData", Tag.TAG_COMPOUND)) {
+                creature(c.getCompound("SpawnData"), into);
+                creature(c.getCompound("SpawnData").getCompound("entity"), into);
+            }
+            for (Tag potential : c.getList("SpawnPotentials", Tag.TAG_COMPOUND)) {
+                creature(((CompoundTag) potential).getCompound("Entity"), into);
+                creature(((CompoundTag) potential).getCompound("data").getCompound("entity"), into);
+            }
+            for (String key : c.getAllKeys()) creatures(c.get(key), into);
+        }
+        return !into.isEmpty();
+    }
+
+    private static void creature(CompoundTag entity, List<CompoundTag> into) {
+        if (ofMod(entity.getString("id"))) into.add(entity);
+    }
+
+    /** {@code upgrade} of {@code tag} with the mods' creatures in hives and spawners named zombies for the time of it. */
+    private static CompoundTag named(CompoundTag tag, UnaryOperator<CompoundTag> upgrade) {
+        if (!creatures(tag, new ArrayList<>())) return upgrade.apply(tag);
+        CompoundTag copy = tag.copy();
+        List<CompoundTag> found = new ArrayList<>();
+        creatures(copy, found);
+        for (CompoundTag entity : found) {
+            entity.putString(REAL_ID, entity.getString("id"));
+            entity.putString("id", "minecraft:zombie");
+        }
+        CompoundTag upgraded = upgrade.apply(copy);
+        restore(upgraded);
+        return upgraded;
+    }
+
+    private static void restore(Tag tag) {
+        if (tag instanceof ListTag list) {
+            for (Tag entry : list) restore(entry);
+        } else if (tag instanceof CompoundTag c) {
+            if (c.contains(REAL_ID, Tag.TAG_STRING)) {
+                c.putString("id", c.getString(REAL_ID));
+                c.remove(REAL_ID);
+            }
+            for (String key : c.getAllKeys()) restore(c.get(key));
+        }
     }
 
     /** The upgraded entity; null when it became a marker, which went with its riders to {@code down} (a marker carries and rides nothing). */
@@ -240,11 +276,11 @@ public final class EntityUpgrade {
             for (int i = 0; i < list.size(); i++) {
                 if (!(list.get(i) instanceof CompoundTag entry)) continue;
                 if (isStack(entry)) list.set(i, stack(entry, game));
-                else for (String inner : java.util.List.copyOf(entry.getAllKeys())) stacks(entry, inner, game);
+                else for (String inner : List.copyOf(entry.getAllKeys())) stacks(entry, inner, game);
             }
         } else if (value instanceof CompoundTag c) {
             if (isStack(c)) parent.put(key, stack(c, game));
-            else for (String inner : java.util.List.copyOf(c.getAllKeys())) stacks(c, inner, game);
+            else for (String inner : List.copyOf(c.getAllKeys())) stacks(c, inner, game);
         }
     }
 
