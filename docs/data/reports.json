@@ -3957,6 +3957,20 @@
    "link": "https://minecraftjapan.miraheze.org/wiki/MOD%E8%A7%A3%E8%AA%AC/JointBlock",
    "date": "2026-12-26",
    "open": true
+  },
+  {
+   "issue": 788,
+   "mod": "exploration expansion",
+   "reported_as": "exploration expansion V2.1 (1.12.2)",
+   "mc": "1.12.2",
+   "status": "partial",
+   "basis": "label",
+   "details": "the mod generate well but: -the boss structures in the overworlds are missing or the boss itself is missing - the boss doesn t appear in any structure even if his block spawner is here - some structure in the jungle and mushroom dimension (with their bosses) doesn t seems to spawn - some strucures seems to spawned beyond the bedrock roof of the new dimension - the cave generation of the mod may c…",
+   "lc": "",
+   "neoforge": "21.1.268",
+   "link": "https://www.curseforge.com/minecraft/mc-mods/exploration-expansion/files/all?page=1&pageSize=20&showAlphaFiles=show",
+   "date": "2026-12-26",
+   "open": true
   }
  ]
 }
