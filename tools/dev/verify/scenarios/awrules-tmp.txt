@@ -1,0 +1,7 @@
+# temporary: why two templates' rules fail
+mods: 1.12.2 CodeChickenLib
+mods: 1.12.2 ancientwarfare-1.12.2-2.10
+world: minecraft:flat
+failures: all
+wait 60
+expect ^RULES :: (function(){var out=[];try{var SPM=Java.type('net.shadowmage.ancientwarfare.structure.template.StructurePluginManager'),V=Java.type('net.shadowmage.ancientwarfare.structure.template.StructureTemplate$Version'),L=Java.type('java.util.ArrayList'),S=Java.type('java.util.Scanner');['AWNationWitchbane/WitchbaneLargeDesertCastle','AWPowersGuardian/GuardiansMansionBase'].forEach(function(t){var path='assets/ancientwarfare/template/MohawkyPackTweaked1.12.2V75/normal/'+t+'.aws';var is=SPM.class.getClassLoader().getResourceAsStream(path);if(is==null){out.push('no resource');return;}var lines=String(new S(is,'UTF-8').useDelimiter('\\A').next()).split(/\r?\n/),acc=null,type=null,n=0;for(var i=0;i<lines.length;i++){var l=lines[i];if(acc==null){if(l.indexOf('rule:')==0){type='rule';acc=new L();}else if(l.indexOf('entity:')==0){type='entity';acc=new L();}else continue;}acc.add(l);if(l.indexOf(':end'+type)==0){try{SPM.getRule(new V('2.10'),acc,type);}catch(e){n++;if(n<3){var m=String(e),c=e.getCause?e.getCause():null;while(c!=null){m+=' <- '+c+' at '+c.getStackTrace()[0]+' | '+c.getStackTrace()[1];c=c.getCause();}out.push(t+' '+m.slice(0,900));}}acc=null;}}out.push(t+' failed='+n);});}catch(e){out.push('ERR '+e);}return 'RULES '+out.join(' ;; ');})()
