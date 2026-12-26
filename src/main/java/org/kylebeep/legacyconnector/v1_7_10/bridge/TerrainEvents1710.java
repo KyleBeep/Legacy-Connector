@@ -227,6 +227,7 @@ public final class TerrainEvents1710 {
      * 1.7.10's did. Returns whether a handler denied the surface.
      */
     public static boolean surface(net.minecraft.server.level.WorldGenRegion region, net.minecraft.world.level.chunk.ChunkAccess chunk) {
+        if (chunk.isUpgrading()) return false; // land of the old game: its surface was made there, and what is built on it is no terrain
         var dimension = region.getLevel().dimension();
         boolean overworld = dimension == net.minecraft.world.level.Level.OVERWORLD;
         if (!overworld && dimension != net.minecraft.world.level.Level.NETHER && dimension != net.minecraft.world.level.Level.END
@@ -242,6 +243,26 @@ public final class TerrainEvents1710 {
         }
         return denied[0];
     }
+
+    /** The surface event over a chunk that is in no level yet (OldLand); the old code reads biomes and the seed, there are no blocks to read. */
+    public static final org.kylebeep.legacyconnector.core.worldgen.OldLand.Shaper LAND = new org.kylebeep.legacyconnector.core.worldgen.OldLand.Shaper() {
+        @Override
+        public boolean wanted(net.minecraft.server.level.ServerLevel level) {
+            var dimension = level.dimension();
+            return (dimension == net.minecraft.world.level.Level.OVERWORLD || dimension == net.minecraft.world.level.Level.NETHER
+                    || dimension == net.minecraft.world.level.Level.END)
+                    && (MinecraftForge.EVENT_BUS.mcc$hasListeners(ReplaceBiomeBlocks.class) || MinecraftForge.EVENT_BUS.mcc$hasListeners(ChunkProviderEvent.class));
+        }
+
+        @Override
+        public void shape(net.minecraft.server.level.ServerLevel level, net.minecraft.world.level.chunk.ChunkAccess chunk) {
+            int cx = chunk.getPos().x, cz = chunk.getPos().z;
+            try (var turn = org.kylebeep.legacyconnector.core.worldgen.GenerationTurns.turn(LOCK, level, cx, cz)) {
+                World world = World.mcc$wrap(level);
+                exclusive(() -> world.mcc$reading(() -> postSurface(world, chunk, cx, cz, level.dimension() == net.minecraft.world.level.Level.OVERWORLD ? 256 : 128)));
+            }
+        }
+    };
 
     /** The turn at the terrain events for a chunk (the thread may hold it already). */
     static org.kylebeep.legacyconnector.core.worldgen.GenerationTurns.Turn turn(net.minecraft.server.level.WorldGenRegion region, int cx, int cz) {

@@ -28,6 +28,15 @@ public class LegacyBiomeFeature extends Feature<NoneFeatureConfiguration> {
         public boolean made;
     }
 
+    /** Parts of the names of vanilla plant features that stand for what the old biome decorator grows by itself. */
+    private static final List<String> DECORATOR_PLANTS = List.of("tree", "grass", "bamboo", "vines", "flower", "mushroom", "sugar_cane", "pumpkin", "cactus",
+            "dead_bush", "waterlily");
+
+    /** Whether the legacy decorator makes what this vanilla feature stands for, so a mod's biome must not list it too. */
+    public static boolean decoratorMakes(String feature) {
+        return DECORATOR_PLANTS.stream().anyMatch(feature::contains);
+    }
+
     private final boolean vanilla;
 
     public LegacyBiomeFeature(Codec<NoneFeatureConfiguration> codec) {
@@ -86,6 +95,7 @@ public class LegacyBiomeFeature extends Feature<NoneFeatureConfiguration> {
 
     @Override
     public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> ctx) {
+        if (RegionChunks.populatedBefore(ctx.level())) return false; // the old game's biome decorated it
         org.kylebeep.legacyconnector.core.ServerWork.enter(); // server work on a generation worker (see ServerWork)
         try {
             org.kylebeep.legacyconnector.core.SafeLog.repair(); // a thread whose log4j state broke (see SafeLog)
