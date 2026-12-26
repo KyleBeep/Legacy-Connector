@@ -3803,6 +3803,21 @@
    "link": "https://www.google.com/url?sa=t&source=web&rct=j&opi=89978449&url=https://modrinth.com/mod/apertureprops&ved=2ahUKEwiC4qC00fCYAxX6hP0HHQjiJA8QFnoECCsQAQ&usg=AOvVaw3xzlXVAfr0Ry2CVIWhL7jr",
    "date": "2026-12-26",
    "open": true
+  },
+  {
+   "issue": 773,
+   "mod": "from the ground up ftgu",
+   "reported_as": "from the ground up (ftgu) 1.4 (l1.20.1)",
+   "mc": "1.20.1",
+   "status": "crashes",
+   "basis": "label",
+   "details": "-crashes when a charged creeper attacks",
+   "lc": "",
+   "neoforge": "21.1.268",
+   "link": "https://www.curseforge.com/minecraft/mc-mods/ftgu-from-the-ground-up",
+   "date": "2026-12-26",
+   "open": true,
+   "crash": "gameplay"
   }
  ]
 }
