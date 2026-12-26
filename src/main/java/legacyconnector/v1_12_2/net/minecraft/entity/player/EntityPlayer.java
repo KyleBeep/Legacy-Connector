@@ -850,6 +850,11 @@ public abstract class EntityPlayer extends EntityLivingBase {
     private static final java.util.Map<Player, legacyconnector.v1_12_2.net.minecraft.inventory.Container> INVENTORY_CONTAINERS =
             new com.google.common.collect.MapMaker().weakKeys().makeMap(); // by identity: both sides' objects of a player are equal (same id)
 
+    static {
+        // a container holds its player
+        org.kylebeep.legacyconnector.core.ViewSweeper.register("1.12.2 inventory container", INVENTORY_CONTAINERS, org.kylebeep.legacyconnector.core.ViewLiveness::entityGone);
+    }
+
     public static legacyconnector.v1_12_2.net.minecraft.inventory.Container mcc$get$inventoryContainer(EntityPlayer p) {
         Player m = p.mcc$player();
         if (m == null) return null;

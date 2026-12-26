@@ -57,8 +57,12 @@ none duplicates FerriteCore or ModernFix (they work on modern block states, mode
   call), so the old player of every death and respawn stayed. A player removed for another reason than a dimension change at two
   sweeps in a row (20 to 40 s) is swept.
 - `perf.sweepDeadViews` (on): the 1.7.10 `NetworkManager` of a connection (holding its packet listener, player and on the client the
-  level) is swept two sweeps after its channel closed; the modern container view of a legacy inventory once its block entity is
-  removed or unloaded; the 1.12.2 view of a game block entity likewise.
+  level) is swept two sweeps after its channel closed; the 1.12.2 view of a game block entity once that is removed or unloaded.
+- Views whose value holds its own key (no switch, 2026-12-26): a map with weak keys never lets such an entry go. The views without state of their own (the
+  container view of a legacy inventory of both versions, the 1.12.2 world border, the player handler and the targeting task coremod hooks are given) are held
+  weakly themselves and live as long as somebody uses them; the ones with state (a mod's own inventory container, a 1.6.4 player handler, 1.12.2 views with
+  mixins, the crafting table a hook sees, Beta worlds) go when the game is done with the player, entity, table or level. Found by reading every such map
+  (`ViewsLetGoTest`); not measured in a game yet.
 - Item stack views of 1.12.2 (no switch; the former `perf.weakStackViews1122` is gone): the live view of a modern item stack and the capability
   providers made for it are fields of that stack (`core/LegacyViewHolder`), as 1.20.1's providers are. They were map entries whose value
   held the key, so every stack ever viewed stayed in memory with its tag until the game ended (computed from the fields: about 250 bytes without a

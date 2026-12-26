@@ -327,7 +327,7 @@ public final class LegacyConfig {
             perf.releaseUnloadedLevels = true
             # Release the legacy views of players that died or left (after two sweeps, so a respawn in progress keeps its view).
             perf.sweepRemovedPlayers = true
-            # Release cached legacy views of closed connections and of inventories whose block was removed or unloaded.
+            # Release cached legacy views of closed connections and 1.12.2 views of the game's block entities that were removed or unloaded.
             perf.sweepDeadViews = true
             # 1.12.2 mods can read and change blocks below y=0 (down to the modern world bottom): a quarry mines the deepslate layers. Off: 1.12's world floor at y=0
             # (a mod that indexes chunk sections with y>>4 then never sees a negative y).
@@ -969,7 +969,7 @@ public final class LegacyConfig {
         return bool("perf.sweepRemovedPlayers", true);
     }
 
-    /** {@code perf.sweepDeadViews}: views of closed connections and of removed or unloaded inventories are swept. */
+    /** {@code perf.sweepDeadViews}: views of closed connections and 1.12.2 views of removed block entities are swept. */
     public static boolean perfSweepDeadViews() {
         return bool("perf.sweepDeadViews", true);
     }

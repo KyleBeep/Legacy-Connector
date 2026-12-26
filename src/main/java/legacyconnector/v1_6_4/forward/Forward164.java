@@ -49,6 +49,11 @@ public final class Forward164 {
             java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
 
     /** 1.6.4 {@code server.getNetworkThread()}: the server's connection handler list (one per server, a live view over its players' handlers). */
+    static {
+        // the thread holds its server
+        org.kylebeep.legacyconnector.core.WorldStateReset.onServerStopped(LISTEN_THREADS::clear);
+    }
+
     public static legacyconnector.v1_6_4.net.minecraft.network.NetworkListenThread getNetworkThread(Object server) {
         var s = (legacyconnector.v1_7_10.net.minecraft.server.MinecraftServer) server;
         return LISTEN_THREADS.computeIfAbsent(s, k -> new legacyconnector.v1_6_4.net.minecraft.network.NetworkListenThread(s));

@@ -1462,7 +1462,7 @@ public final class CoremodSites {
     }
 
     private static final Map<net.minecraft.world.entity.player.Player, legacyconnector.v1_7_10.net.minecraft.network.NetHandlerPlayServer> HANDLERS =
-            new com.google.common.collect.MapMaker().weakKeys().makeMap(); // identity: a respawned ServerPlayer keeps the old one's id
+            new com.google.common.collect.MapMaker().weakKeys().weakValues().makeMap(); // identity: a respawned ServerPlayer keeps the old one's id; the handler holds its player
 
     /** {@link #USE_ENTITY_REACH}: the entity interaction range (blocks) after the hook, which answered for 1.7.10's 6 blocks (36 squared). */
     public static double useEntityReach(net.minecraft.world.entity.player.Player player, double range) {
