@@ -43,3 +43,5 @@ cmd /tick freeze
 wait 20
 shot goals1132-scarecrow-away
 logabsent mod scarecrows threw
+# drawn, so not named as an entity without a renderer
+logabsent Legacy entities without a renderer.*scarecrows:scarecrow

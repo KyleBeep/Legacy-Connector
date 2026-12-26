@@ -5,18 +5,17 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import org.objectweb.asm.Opcodes;
-import org.objectweb.asm.tree.AnnotationNode;
 import org.objectweb.asm.tree.ClassNode;
 import org.objectweb.asm.tree.MethodNode;
 
 /**
- * A method that an old mod's access transformer widened and another mod's mixin replaces with the access the game gave it ({@code private @Overwrite}). Mixin
+ * A method that an old mod's access transformer widened and another mod's mixin replaces with the access the game gave it (a {@code private @Overwrite}, or a private
+ * method of the same name and shape without the annotation, which Mixin merges over it and checks alike). Mixin
  * refuses a replacement narrower than its target ({@code MixinPreProcessorStandard.conformVisibility}: "cannot reduce visibility"), and the game stops: Mantle
  * makes {@code FlowingFluid.canPassThrough} protected, Lithium overwrites it as private. The method has the narrower access while the mixins apply and its
  * wider one again afterwards, so the replacement stands and the old mod still reaches the method.
  */
 final class NarrowOverwrites {
-    private static final String OVERWRITE = "Lorg/spongepowered/asm/mixin/Overwrite;";
     private static final int VISIBILITY = Opcodes.ACC_PUBLIC | Opcodes.ACC_PROTECTED | Opcodes.ACC_PRIVATE;
 
     /** Class to method ({@code name + desc}) to the access it had; classes are transformed on several threads. */
@@ -27,7 +26,7 @@ final class NarrowOverwrites {
         Map<String, Integer> before = new HashMap<>();
         for (ClassNode mixin : mixins) {
             for (MethodNode own : mixin.methods) {
-                if (!overwrites(own)) continue;
+                if (!ReplacedTargets.merged(own)) continue;
                 for (MethodNode m : target.methods) {
                     if (!m.name.equals(own.name) || !m.desc.equals(own.desc) || rank(own.access) >= rank(m.access)) continue;
                     before.putIfAbsent(m.name + m.desc, m.access & VISIBILITY);
@@ -47,11 +46,6 @@ final class NarrowOverwrites {
             Integer access = before.get(m.name + m.desc);
             if (access != null && rank(access) > rank(m.access)) m.access = m.access & ~VISIBILITY | access;
         }
-    }
-
-    private static boolean overwrites(MethodNode m) {
-        if (m.visibleAnnotations != null) for (AnnotationNode a : m.visibleAnnotations) if (OVERWRITE.equals(a.desc)) return true;
-        return false;
     }
 
     /** Mixin's order: private, protected, package, public ({@code Bytecode.Visibility}). */

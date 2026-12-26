@@ -13,12 +13,24 @@ import net.minecraft.core.Holder;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.effect.MobEffectInstance;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.kylebeep.legacyconnector.v1_13_2.migrate.Entity1132;
 
 /** A mod effect's own drawing in the forms Forge 25 (a Gui for both, no matrix), 28 and 31 (the screen, no matrix) and 36 (a matrix) had, as translated. */
 class EffectDrawing1165Test {
     static final List<Object> SEEN = new ArrayList<>();
+
+    /** An effect needs the game's registries, whichever test ran before. */
+    @BeforeAll
+    static void game() throws Exception {
+        var dist = net.neoforged.fml.loading.FMLLoader.class.getDeclaredField("dist");
+        dist.setAccessible(true);
+        dist.set(null, net.neoforged.api.distmarker.Dist.CLIENT);
+        net.neoforged.fml.loading.LoadingModList.of(List.of(), List.of(), List.of(), List.of(), java.util.Map.of());
+        net.minecraft.SharedConstants.tryDetectVersion();
+        net.minecraft.server.Bootstrap.bootStrap();
+    }
 
     static class Plain extends MobEffect {
         Plain() {

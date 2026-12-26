@@ -37,13 +37,26 @@ class NarrowOverwritesTest {
 
     @Test
     void anythingElseKeepsItsAccess() {
-        ClassNode fluid = type(method(PROTECTED, "added"), method(PRIVATE, "same"), method(PROTECTED, "wider"));
+        ClassNode fluid = type(method(PROTECTED, "shadow"), method(PRIVATE, "same"), method(PROTECTED, "wider"));
         NarrowOverwrites narrow = new NarrowOverwrites();
-        narrow.prepare(fluid, List.of(type(method(PRIVATE, "added"), overwrite(PRIVATE, "same"), overwrite(PUBLIC, "wider"))));
+        MethodNode shadow = method(PRIVATE, "shadow");
+        shadow.visibleAnnotations = new ArrayList<>(List.of(new AnnotationNode("Lorg/spongepowered/asm/mixin/Shadow;")));
+        narrow.prepare(fluid, List.of(type(shadow, overwrite(PRIVATE, "same"), overwrite(PUBLIC, "wider"))));
         assertEquals(List.of(PROTECTED, PRIVATE, PROTECTED), fluid.methods.stream().map(m -> m.access).toList());
         fluid.methods.set(2, method(PUBLIC, "wider"));
         narrow.restore(fluid);
         assertEquals(List.of(PROTECTED, PRIVATE, PUBLIC), fluid.methods.stream().map(m -> m.access).toList());
+    }
+
+    /** Mixin merges a method of the same name and shape over the target without {@code @Overwrite}, and refuses a narrower one just the same. */
+    @Test
+    void aMergedMethodCountsToo() {
+        ClassNode fluid = type(method(PROTECTED, "pass"));
+        NarrowOverwrites narrow = new NarrowOverwrites();
+        narrow.prepare(fluid, List.of(type(method(PRIVATE, "pass"))));
+        assertEquals(PRIVATE, fluid.methods.get(0).access);
+        narrow.restore(fluid);
+        assertEquals(PROTECTED, fluid.methods.get(0).access);
     }
 
     /** Two overwrites of different width: the narrowest counts while they apply, the access from before is the one put back. */
