@@ -3773,7 +3773,8 @@
    "neoforge": "21.1.265",
    "link": "https://www.curseforge.com/minecraft/mc-mods/srpmixins/files/10526585",
    "date": "2026-12-26",
-   "open": true
+   "open": true,
+   "awaiting_retest": true
   }
  ]
 }
