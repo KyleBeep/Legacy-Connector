@@ -3926,6 +3926,20 @@
    "link": "https://forum.civa.jp/viewtopic.php?f=3&t=35",
    "date": "2026-12-26",
    "open": true
+  },
+  {
+   "issue": 786,
+   "mod": "Underworld",
+   "reported_as": "Underworld Mod (1.2.5)",
+   "mc": "1.2.5",
+   "status": "partial",
+   "basis": "form",
+   "details": "all blocks and items register fine,armor does not load its custom texture and the mod is ment to retexture some mobs 1.2.5 <img width=\"854\" height=\"480\" alt=\"image\" src=\"https://github.com/user-attachments/assets/f7abf03e-05ae-4a4f-bbd7-dd035d2fa5aa\" /> <img width=\"854\" height=\"480\" alt=\"image\" src=\"https://github.com/user-attachments/assets/066f49b3-d57b-45e4-9bb9-b841c7d9c3bc\" /> 1.21.1 <img wi…",
+   "lc": "0.6.3-nightly.778.bb85d96",
+   "neoforge": "21.1.268",
+   "link": "https://www.planetminecraft.com/mod/underworld-mod/\n\n[Underworld-v13.zip](https://github.com/user-attachments/files/36871162/Underworld-v13.zip)",
+   "date": "2026-12-26",
+   "open": true
   }
  ]
 }
