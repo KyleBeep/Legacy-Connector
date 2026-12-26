@@ -90,9 +90,14 @@ public class ComponentScatteredFeaturePieces {
             return null;
         }
 
+        /** Jungle temple and hut stand on the average height of the ground, not below the world's own ground level; false while none of the piece is in the box. */
+        boolean mcc$settled(World world, StructureBoundingBox box) {
+            return this.func_74935_a(world, box, 0);
+        }
+
         @Override
         public boolean addComponentParts(World world, Random rand, StructureBoundingBox box) {
-            if (this.boundingBox == null) return false;
+            if (this.boundingBox == null || !mcc$settled(world, box)) return false;
             NBTTagCompound own = new NBTTagCompound();
             this.writeStructureToNBT(own);
             CompoundTag tag = own.mcc$modern().copy();
@@ -143,8 +148,15 @@ public class ComponentScatteredFeaturePieces {
             for (int i = 0; i < chests.length; i++) chests[i] = tag.getBoolean("hasPlacedChest" + i);
         }
 
+        /** 1.7.10's desert temple never looked for the ground: it stays at 64. */
+        @Override
+        boolean mcc$settled(World world, StructureBoundingBox box) {
+            return true;
+        }
+
         @Override
         ScatteredFeaturePiece mcc$modern(CompoundTag tag) {
+            tag.putInt("HPos", 0); // settled: the modern temple sinks to the lowest ground under it otherwise
             return new DesertPyramidPiece(tag);
         }
     }

@@ -81,4 +81,17 @@ class OwnGenerators1710Test {
             assertEquals(alongZ ? 9 : 7, box.getZSize());
         }
     }
+
+    /** The original's desert temple stands at 64 whatever the ground is; only the other two look for it. */
+    @Test
+    void theDesertTempleDoesNotLookForTheGround() {
+        var temple = new ComponentScatteredFeaturePieces.DesertPyramid(new Random(9), 160, -32);
+        assertTrue(temple.mcc$settled(null, null));
+        var saved = new NBTTagCompound();
+        temple.writeStructureToNBT(saved);
+        var tag = saved.mcc$modern().copy();
+        tag.putIntArray("BB", new int[] {160, 64, -32, 180, 78, -12});
+        temple.mcc$modern(tag);
+        assertEquals(0, tag.getInt("HPos"));
+    }
 }
