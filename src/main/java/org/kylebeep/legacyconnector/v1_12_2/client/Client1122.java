@@ -40,6 +40,7 @@ public final class Client1122 {
                     // Forge loaded the models (and so ran the custom loaders) before it posted the event: Pre handlers ask the registry for models
                     // that must already be cached (Tinkers' Construct walks the textures its loaders registered)
                     try {
+                        CustomModels1122.forgetLoaded(); // a new load, after the listeners as in 1.12.2 (mods' were registered before the model manager's)
                         CustomModels1122.registerTextures();
                     } catch (RuntimeException | LinkageError e) {
                         RenderErrors1122.report("loading the custom-loader models", e);
