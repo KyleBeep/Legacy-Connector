@@ -22,6 +22,7 @@
   "setblock <x+3> 150 <z+4> tconstruct:tooltables 3 replace {Items:[{Slot:0b,id:\"tconstruct:pickaxe\",Count:1b,Damage:0s,tag:{TinkerData:{Materials:[\"wood\"]}}}]}",
   "setblock <x+5> 150 <z+4> minecraft:mob_spawner 0 replace {SpawnData:{id:\"minecraft:pig\"},Delay:100s}",
   "setblock <x+7> 150 <z+4> ic2:te 0 replace {id:\"ic2:batbox\"}",
+  "setblock <x+9> 150 <z+4> minecraft:chest 0 replace {Items:[{Slot:0b,id:\"xreliquary:void_tear\",Count:1b,Damage:0s,ForgeCaps:{Parent:{Size:3,Items:[{Slot:0,id:\"minecraft:wheat_seeds\",Count:7b,Damage:0s},{Slot:1,id:\"minecraft:cobblestone\",Count:5b,Damage:0s}]}}},{Slot:1b,id:\"xreliquary:harvest_rod\",Count:1b,Damage:0s,ForgeCaps:{Parent:{Size:3,Items:[{Slot:0,id:\"minecraft:wheat_seeds\",Count:7b,Damage:0s},{Slot:1,id:\"minecraft:cobblestone\",Count:5b,Damage:0s}]}}}]}",
   "wait 10"
  ],
  "nbt": [
@@ -82,6 +83,11 @@
   ],
   [
    7,
+   150,
+   4
+  ],
+  [
+   9,
    150,
    4
   ]

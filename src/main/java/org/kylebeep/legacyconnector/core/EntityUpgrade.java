@@ -1,10 +1,12 @@
 package org.kylebeep.legacyconnector.core;
 
+import java.util.Set;
 import java.util.function.Predicate;
 import java.util.function.UnaryOperator;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
+import org.slf4j.LoggerFactory;
 
 /**
  * The game cannot upgrade saved data that holds an entity it has no schema for, a mod's: the whole list the entity stands in stays as it was. In a chunk
@@ -18,18 +20,35 @@ public final class EntityUpgrade {
         CHUNK, ENTITY_CHUNK, STRUCTURE
     }
 
+    /**
+     * The game's upgrades and what is installed here.
+     *
+     * @param whole      the upgrade of the data around the entities
+     * @param entity     the upgrade of one entity without passengers
+     * @param stack      the upgrade of one item stack
+     * @param present    whether an entity id has its type here
+     * @param readsOld   whether the mod of an entity id reads saved stacks in their old form too (a translated mod)
+     */
+    public record Game(UnaryOperator<CompoundTag> whole, UnaryOperator<CompoundTag> entity, UnaryOperator<CompoundTag> stack, Predicate<String> present,
+            Predicate<String> readsOld) {}
+
+    /** On a marker: an entity whose upgrade failed, as it was saved. Never read back by itself. */
+    public static final String FAILED_KEY = "legacyconnector_unupgraded_entity";
+
+    /** Fields a mod's creature takes over from vanilla classes, with the vanilla entity whose upgrade knows them. */
+    private static final String[][] FIELDS = {
+        {"Items", "minecraft:chest_minecart"}, {"Item", "minecraft:item"}, {"SaddleItem", "minecraft:horse"}, {"ArmorItem", "minecraft:horse"},
+        {"DecorItem", "minecraft:llama"}, {"Offers", "minecraft:villager"}, {"Inventory", "minecraft:villager"}, {"Trident", "minecraft:trident"},
+        {"carriedBlockState", "minecraft:enderman"}, {"OwnerUUID", "minecraft:wolf"}, {"OwnerUUIDMost", "minecraft:wolf"}};
+    private static final Set<String> STACK_KEYS = Set.of("id", "Count", "tag", "Slot", "ForgeCaps");
+
     private EntityUpgrade() {}
 
     /**
-     * {@code root} upgraded, or null when it holds no mod's entity and the game can do it alone.
-     *
-     * @param whole   the game's upgrade of the data around the entities
-     * @param entity  the game's upgrade of one entity without passengers
-     * @param present whether an entity id has its type here. One that has none is saved as a marker that keeps it ({@link UnreadHosted}), for the game
-     *                would drop it; a vehicle of a missing mod puts its riders down.
+     * {@code root} upgraded, or null when it holds no mod's entity and the game can do it alone. An entity whose type is missing is saved as a marker
+     * that keeps it ({@link UnreadHosted}), for the game would drop it; a vehicle of a missing mod puts its riders down.
      */
-    public static CompoundTag apart(Kind kind, CompoundTag root, UnaryOperator<CompoundTag> whole, UnaryOperator<CompoundTag> entity,
-            Predicate<String> present) {
+    public static CompoundTag apart(Kind kind, CompoundTag root, Game game) {
         CompoundTag holder = holder(kind, root);
         String key = holder.contains("Entities", Tag.TAG_LIST) ? "Entities" : "entities";
         ListTag list = holder.getList(key, Tag.TAG_COMPOUND);
@@ -38,17 +57,18 @@ public final class EntityUpgrade {
         if (!any) return null;
         CompoundTag rest = root.copy();
         holder(kind, rest).remove(key);
-        CompoundTag upgraded = whole.apply(rest);
+        CompoundTag upgraded = game.whole().apply(rest);
         ListTag out = new ListTag();
         for (int i = 0; i < list.size(); i++) {
             CompoundTag saved = list.getCompound(i);
+            ListTag down = new ListTag();
+            // a structure places what it holds: no markers there
+            CompoundTag result = upgrade(tree(kind, saved), game, kind == Kind.STRUCTURE, down);
             if (kind == Kind.STRUCTURE) {
                 CompoundTag entry = saved.copy();
-                entry.put("nbt", upgrade(saved.getCompound("nbt"), entity, id -> true, null));
+                entry.put("nbt", result);
                 out.add(entry);
             } else {
-                ListTag down = new ListTag();
-                CompoundTag result = upgrade(saved, entity, present, down);
                 if (result != null) out.add(result);
                 out.addAll(down);
             }
@@ -78,55 +98,98 @@ public final class EntityUpgrade {
         return id.indexOf(':') > 0 && !id.startsWith("minecraft:");
     }
 
-    /** The upgraded entity; null when it is missing and, with its riders, went to {@code down} (a marker carries and rides nothing). */
-    private static CompoundTag upgrade(CompoundTag saved, UnaryOperator<CompoundTag> entity, Predicate<String> present, ListTag down) {
+    /** The upgraded entity; null when it became a marker, which went with its riders to {@code down} (a marker carries and rides nothing). */
+    private static CompoundTag upgrade(CompoundTag saved, Game game, boolean structure, ListTag down) {
         CompoundTag alone = saved.copy();
         alone.remove("Passengers");
         String id = saved.getString("id");
-        CompoundTag result = ofMod(id) ? upgradeModded(alone, entity) : entity.apply(alone);
-        boolean missing = ofMod(id) && !present.test(id);
+        CompoundTag result;
+        String kept = null;
+        try {
+            result = ofMod(id) ? upgradeModded(alone, game) : game.entity().apply(alone);
+            if (!structure && ofMod(id) && !game.present().test(id)) kept = UnreadHosted.ENTITY_KEY;
+        } catch (RuntimeException | StackOverflowError e) {
+            LoggerFactory.getLogger("LegacyConnector/SavedData").warn("The entity {} at {} of an old world cannot be upgraded; it is kept as it was saved",
+                    id, saved.get("Pos"), e);
+            result = alone;
+            if (!structure) kept = FAILED_KEY;
+        }
         ListTag passengers = new ListTag();
         for (Tag passenger : saved.getList("Passengers", Tag.TAG_COMPOUND)) {
-            CompoundTag rider = upgrade((CompoundTag) passenger, entity, present, down);
+            CompoundTag rider = upgrade((CompoundTag) passenger, game, structure, down);
             if (rider == null) continue;
-            if (missing) down.add(rider);
+            if (kept != null) down.add(rider);
             else passengers.add(rider);
         }
-        if (missing) {
-            down.add(marker(result));
+        if (kept != null) {
+            down.add(marker(result, kept));
             return null;
         }
         if (!passengers.isEmpty()) result.put("Passengers", passengers);
         return result;
     }
 
-    private static CompoundTag marker(CompoundTag kept) {
+    private static CompoundTag marker(CompoundTag entity, String key) {
         CompoundTag marker = new CompoundTag();
         marker.putString("id", "minecraft:marker");
-        for (String key : new String[] {"Pos", "UUID"}) if (kept.contains(key)) marker.put(key, kept.get(key).copy());
+        for (String at : new String[] {"Pos", "UUID"}) if (entity.contains(at)) marker.put(at, entity.get(at).copy());
         CompoundTag persistent = new CompoundTag();
-        persistent.put(UnreadHosted.ENTITY_KEY, kept);
-        persistent.putBoolean(UnreadHosted.MISSING_KEY, true);
+        persistent.put(key, entity);
+        if (key.equals(UnreadHosted.ENTITY_KEY)) persistent.putBoolean(UnreadHosted.MISSING_KEY, true);
         marker.put("NeoForgeData", persistent);
         return marker;
     }
 
-    /** As a zombie, for what every entity and living creature saves; its {@code Items} as a chest cart's, its {@code Item} as a dropped stack's. */
-    private static CompoundTag upgradeModded(CompoundTag saved, UnaryOperator<CompoundTag> entity) {
+    /** As a zombie, for what every entity and living creature saves; the fields of other vanilla classes each as one of theirs. */
+    private static CompoundTag upgradeModded(CompoundTag saved, Game game) {
         CompoundTag zombie = saved.copy();
         zombie.putString("id", "minecraft:zombie");
-        CompoundTag result = entity.apply(zombie);
+        CompoundTag result = game.entity().apply(zombie);
         result.putString("id", saved.getString("id"));
-        if (saved.contains("Items", Tag.TAG_LIST)) takeField(result, saved, "Items", "minecraft:chest_minecart", entity);
-        if (saved.contains("Item", Tag.TAG_COMPOUND)) takeField(result, saved, "Item", "minecraft:item", entity);
+        for (String[] field : FIELDS) {
+            if (!saved.contains(field[0])) continue;
+            CompoundTag only = new CompoundTag();
+            only.putString("id", field[1]);
+            only.put(field[0], saved.get(field[0]).copy());
+            // an owner saved in two halves
+            String least = field[0].replace("Most", "Least");
+            if (!least.equals(field[0]) && saved.contains(least)) only.put(least, saved.get(least).copy());
+            CompoundTag upgraded = game.entity().apply(only);
+            // what it is called now can differ (a horse's armor, an owner); the old entry stays for the mod's own reading
+            for (String key : upgraded.getAllKeys()) if (!key.equals("id")) result.put(key, upgraded.get(key));
+        }
+        if (!game.readsOld().test(saved.getString("id"))) for (String key : saved.getAllKeys()) if (!isKnown(key)) stacks(result, key, game);
         return result;
     }
 
-    private static void takeField(CompoundTag result, CompoundTag saved, String field, String standIn, UnaryOperator<CompoundTag> entity) {
-        CompoundTag only = new CompoundTag();
-        only.putString("id", standIn);
-        only.put(field, saved.get(field).copy());
-        Tag upgraded = entity.apply(only).get(field);
-        if (upgraded != null) result.put(field, upgraded);
+    private static boolean isKnown(String key) {
+        if (key.equals("HandItems") || key.equals("ArmorItems")) return true;
+        for (String[] field : FIELDS) if (field[0].equals(key)) return true;
+        return false;
+    }
+
+    /** Upgrades what has the shape of a saved stack in a mod's own field. */
+    private static void stacks(CompoundTag parent, String key, Game game) {
+        Tag value = parent.get(key);
+        if (value instanceof ListTag list) {
+            for (int i = 0; i < list.size(); i++) {
+                if (!(list.get(i) instanceof CompoundTag entry)) continue;
+                if (isStack(entry)) list.set(i, stack(entry, game));
+                else for (String inner : java.util.List.copyOf(entry.getAllKeys())) stacks(entry, inner, game);
+            }
+        } else if (value instanceof CompoundTag c) {
+            if (isStack(c)) parent.put(key, stack(c, game));
+            else for (String inner : java.util.List.copyOf(c.getAllKeys())) stacks(c, inner, game);
+        }
+    }
+
+    private static boolean isStack(CompoundTag c) {
+        return c.getString("id").indexOf(':') > 0 && c.contains("Count", Tag.TAG_ANY_NUMERIC) && STACK_KEYS.containsAll(c.getAllKeys());
+    }
+
+    private static CompoundTag stack(CompoundTag old, Game game) {
+        CompoundTag upgraded = game.stack().apply(old.copy());
+        if (old.contains("Slot")) upgraded.put("Slot", old.get("Slot"));
+        return upgraded;
     }
 }

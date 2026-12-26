@@ -18,7 +18,7 @@
                 return Java.type('legacyconnector.v1_7_10.net.minecraft.item.ItemStack').mcc$wrap(s).writeToNBT(new N()).mcc$modern();
             }
             // differences that are not a loss, each with its reason; they are counted apart
-            var allowed = 0, rules = [
+            var allowed = 0, caps = 0, rules = [
                 [/\]\.mcc:(item|legacy): null ->/, 'the layer\'s own note of which present item stands for the stack'],
                 [/\]\.tag\.mcc:components: null ->/, 'the present game\'s own data carried with the stack'],
                 [/\]\.tag\.SkullOwner: /, 'the game resolves the player\'s name to the profile'],
@@ -73,6 +73,7 @@
                 for (var j = 0; j < items.size(); j++) {
                     var item = items.getCompound(j), slot = item.getByte('Slot') & 255;
                     stacks++;
+                    if (item.contains('ForgeCaps')) caps++;
                     var s = be.getItem(slot);
                     var wanted = String(item.get('id').getId() == 8 ? item.getString('id') : expected.ids[String(item.getShort('id'))] || item.getShort('id'));
                     var path = label + '[' + slot + ' ' + wanted + ']';
@@ -90,7 +91,7 @@
                 if (fine) allowed++;
                 return !fine;
             });
-            out = 'NBT tiles=' + tiles + ' stacks=' + stacks + ' differences=' + diffs.length + ' allowed=' + allowed + ' | ' + diffs.join(' | ').substring(0, 6000);
+            out = 'NBT tiles=' + tiles + ' stacks=' + stacks + ' differences=' + diffs.length + ' allowed=' + allowed + ' caps=' + caps + ' | ' + diffs.join(' | ').substring(0, 6000);
         } catch (e) {
             out = 'err ' + e + ' ' + (e.stack || '');
         }
