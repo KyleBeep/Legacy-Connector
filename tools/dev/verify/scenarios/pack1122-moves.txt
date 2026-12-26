@@ -1,0 +1,59 @@
+# The maintainer's 1.12.2 pack as far as its authors have it on Modrinth (LucraftCore family, CodeChickenLib) with a test mod of our own
+# (gen_pack1122_mod.py): an entity with an off-centre box that moves every tick must not creep, its own copy-on-travel method is asked, a walking
+# speed written through reflection moves the player, the OBJ item is the file under models/block, the LucraftCore tab has its narrow search bar.
+# It also logs the audit of this game and, for members an audit of jars with no public source named, what the layer's liveness index says now.
+#   SEARCH_EXTRA=<test jars dir> tools/dev/verify-client.sh pack1122-moves
+mods: 1.12.2 CodeChickenLib-1.12.2-3.2.3.358
+mods: 1.12.2 HeroesExpansion-1.12.2-1.3.5
+mods: 1.12.2 IronMan-1.12.2-Beta-1.12.2-1.2.6
+mods: 1.12.2 LucraftCore-1.12.2-2.4.17
+mods: 1.12.2 PymTech-1.12.2-1.0.2
+mods: 1.12.2 SpeedsterHeroes-1.12.2-2.2.1
+mods: 1.12.2 lctestpack1122-1.0
+world: minecraft:flat
+wait 60
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /time set noon
+cmd /weather clear
+cmd /tp @s 0.5 -60 0.5 0 0
+wait 20
+# the off-centre box
+cmd /summon lctestpack1122:boxed 4 -50 8 {Tags:["lcb"]}
+wait 20
+expect ^start true$ :: (function(){var r='';server.executeBlocking(function(){var e=null;var it=server.overworld().getAllEntities().iterator();while(it.hasNext()){var x=it.next();if(x.getTags().contains('lcb'))e=x;}java.lang.System.setProperty('lcy',String(e.getY()));r='start '+(e!=null&&e.getY()>-50.5&&e.getY()<-40);log.info('boxed y '+e.getY());});return r;})()
+wait 200
+expect ^creep false moved true$ :: (function(){var r='';server.executeBlocking(function(){var e=null;var it=server.overworld().getAllEntities().iterator();while(it.hasNext()){var x=it.next();if(x.getTags().contains('lcb'))e=x;}var E=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122').wrap(e);log.info('boxed y '+e.getY()+' after '+E.moves+' moves');r='creep '+(Math.abs(e.getY()-java.lang.Double.parseDouble(java.lang.System.getProperty('lcy')))>0.01)+' moved '+(E.moves>150);});return r;})()
+# to the Nether and back with a value that is not saved
+expect ^carried 7 the_nether$ :: (function(){var r='';server.executeBlocking(function(){var e=null;var it=server.overworld().getAllEntities().iterator();while(it.hasNext()){var x=it.next();if(x.getTags().contains('lcb'))e=x;}var B=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122');var E=B.wrap(e);E.carried=7;var n=E.changeDimension(-1);r=n==null?'no copy':'carried '+n.carried+' '+n.mcc$modern().level().dimension().location().getPath();});return r;})()
+# walking speed: the same walk before and after the mod wrote it
+cmd /tp @s 0.5 -60 0.5 0 0
+wait 30
+walk forward 20
+wait 40
+expect ^walked$ :: (function(){java.lang.System.setProperty('lcslow',String(mc.player.getZ()-0.5));log.info('walked lcslow '+(mc.player.getZ()-0.5));return 'walked';})()
+cmd /tp @s 0.5 -60 0.5 0 0
+cmd /tag @s add lcfast
+wait 30
+walk forward 20
+wait 40
+expect ^walked$ :: (function(){java.lang.System.setProperty('lcfast',String(mc.player.getZ()-0.5));log.info('walked lcfast '+(mc.player.getZ()-0.5));return 'walked';})()
+expect ^faster true$ :: (function(){var a=java.lang.Double.parseDouble(java.lang.System.getProperty('lcslow')),b=java.lang.Double.parseDouble(java.lang.System.getProperty('lcfast'));return 'faster '+(a>1&&b>a*1.7);})()
+cmd /tag @s remove lcfast
+# the OBJ item: red is the file under models/block
+cmd /tp @s 0.5 -60 0.5 0 20
+cmd /give @s lctestpack1122:motor
+wait 30
+shot obj-item-hand
+inv
+wait 20
+expect ^inventory shown$ :: (function(){var S=Java.type('net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen'),B=Java.type('net.minecraft.core.registries.BuiltInRegistries').CREATIVE_MODE_TAB,m=S.class.getDeclaredMethod('selectTab',Java.type('net.minecraft.world.item.CreativeModeTab').class);m.setAccessible(true);m.invoke(mc.screen,B.get(Java.type('net.minecraft.resources.ResourceLocation').withDefaultNamespace('inventory')));return 'inventory shown';})()
+wait 10
+shot obj-item-inventory
+# the LucraftCore tab whose search bar is 40 wide
+expect ^width 40$ :: (function(){var S=Java.type('net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen'),B=Java.type('net.minecraft.core.registries.BuiltInRegistries').CREATIVE_MODE_TAB,m=S.class.getDeclaredMethod('selectTab',Java.type('net.minecraft.world.item.CreativeModeTab').class);m.setAccessible(true);var it=B.keySet().iterator();var r='none';while(it.hasNext()){var k=it.next();var t=B.get(k);if(String(k).indexOf('lucraftcore')>=0&&t.hasSearchBar()){m.invoke(mc.screen,t);r='width '+t.getSearchBarWidth();log.info('tab '+k);}}return r;})()
+wait 20
+shot lucraft-search-tab
+closescreen
+expect ^audit logged$ :: (function(){var f=new java.io.File(mc.gameDirectory,'logs/legacyconnector-audit.json');var a=JSON.parse(new java.lang.String(java.nio.file.Files.readAllBytes(f.toPath()),'UTF-8'));a.forEach(function(j){var kinds=j.audit.kinds;Object.keys(kinds).forEach(function(k){kinds[k].forEach(function(row){log.info('AUDITROW '+j.jar+' | '+k+' | '+row.member);});});});return 'audit logged';})()
+expect ^liveness logged$ :: (function(){var s=Java.type('org.kylebeep.legacyconnector.core.LegacyTravel').class.getResourceAsStream('/legacyconnector/shim-liveness.txt');var R=new java.io.BufferedReader(new java.io.InputStreamReader(s,'UTF-8'));var M={},l;while((l=R.readLine())!=null){var p=String(l).split(' ');if(p.length<3)continue;(M[p[2]]=M[p[2]]||[]).push(p[0]+'='+p[1]);}['v1_12_2:mezz/jei/api/gui/IDrawable.draw(Lnet/minecraft/client/Minecraft;)V', 'v1_12_2:net/minecraft/entity/Entity.copyDataFromOld(Lnet/minecraft/entity/Entity;)V', 'v1_12_2:net/minecraft/entity/Entity.forceSpawn:Z', 'v1_12_2:net/minecraft/entity/Entity.resetPositionToBB()V', 'v1_12_2:net/minecraft/util/math/AxisAlignedBB.calculateYOffset(Lnet/minecraft/util/math/AxisAlignedBB;D)D', 'v1_12_2:net/minecraft/world/World.MAX_ENTITY_RADIUS:D', 'v1_12_2:net/minecraft/world/World.chunkProvider:Lnet/minecraft/world/chunk/IChunkProvider;', 'v1_12_2:net/minecraft/world/World.getLight(Lnet/minecraft/util/math/BlockPos;Z)I', 'v1_12_2:net/minecraft/world/World.getLightFromNeighborsFor(Lnet/minecraft/world/EnumSkyBlock;Lnet/minecraft/util/math/BlockPos;)I', 'v1_12_2:net/minecraft/world/World.getSunBrightness(F)F', 'v1_12_2:net/minecraft/world/World.init()Lnet/minecraft/world/World;', 'v1_12_2:net/minecraft/world/World.mapStorage:Lnet/minecraft/world/storage/MapStorage;', 'v1_12_2:net/minecraft/world/World.tick()V', 'v1_12_2:net/minecraft/world/World.tickUpdates(Z)Z', 'v1_12_2:net/minecraft/world/World.updateEntities()V', 'v1_12_2:net/minecraft/world/WorldProvider.calculateInitialWeather()V', 'v1_12_2:net/minecraft/world/biome/Biome$SpawnListEntry.newInstance(Lnet/minecraft/world/World;)Lnet/minecraft/entity/EntityLiving;', 'v1_12_2:net/minecraft/world/chunk/Chunk.isEmpty()Z', 'v1_12_2:net/minecraft/world/chunk/Chunk.setLightPopulated(Z)V', 'v1_12_2:net/minecraft/world/chunk/IChunkProvider.isChunkGeneratedAt(II)Z', 'v1_12_2:net/minecraft/world/storage/MapStorage.saveAllData()V', 'v1_12_2:net/minecraftforge/common/ForgeVersion.getVersion()Ljava/lang/String;'].forEach(function(d){var k='legacyconnector/v1_12_2/'+d.substring(d.indexOf(':')+1);k=k.split('Lnet/minecraft').join('Llegacyconnector/v1_12_2/net/minecraft').split('Lmezz/').join('Llegacyconnector/v1_12_2/mezz/');log.info('LIVENESS '+d+' -> '+(M[k]||['none']).join(' '));});return 'liveness logged';})()
