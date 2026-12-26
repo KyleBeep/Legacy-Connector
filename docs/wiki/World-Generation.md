@@ -513,6 +513,8 @@ completes. The largest of the first eight builds of a session is kept; a file th
   (`StructurePreviews`; the ground of the mod's own biomes first, then grass, sand, stone, netherrack, end stone), of which nothing reaches the world. So
   one that stands only in the mod's own dimension has a file before anyone goes there. One that stands on none of these grounds has its file once it was
   built in that world (`/place structure <id>` is the quick way); one of more than 400,000 blocks gets none. The log says how many there were of each.
+  This starts half a minute after the world opened, waits while more than 75% of the heap is in use after a collection or the ticks take over 40 ms, and rests
+  three times as long as it works. Land a structure left alone is used for the next one (`PreviewGround`).
 - The game reads the pack from the next start of the world on (`/reload` does it at once), then `/place template <mod>:<name>` works.
 - Not in the file: natural blocks the builder set in place of others (stone, ores), and entities. A generator that builds several things in one run
   gets them in one file.

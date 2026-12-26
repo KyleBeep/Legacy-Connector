@@ -68,4 +68,14 @@ class HeapWatchTest {
     void aRealGameCanBeRead() {
         assertTrue(HeapWatch.forFile().startsWith("Memory: at most "));
     }
+
+    /** What waits for memory looks at what a collection left, not at garbage, and does not wait for a number from long ago. */
+    @Test
+    void whatIsHeldIsWhatTheLastCollectionLeft() {
+        assertEquals(500, HeapWatch.live(500, 900));
+        assertEquals(400, HeapWatch.live(500, 400));
+        assertEquals(900, HeapWatch.live(0, 900));
+        int percent = HeapWatch.livePercent();
+        assertTrue(percent >= 0 && percent <= 100, percent + "%");
+    }
 }

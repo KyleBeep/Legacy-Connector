@@ -67,6 +67,26 @@ public final class HeapWatch {
         return GAME.text(read(), false);
     }
 
+    /**
+     * How much of the heap the last collections left in use, in percent: what the game holds, without the garbage of the moment. For work that can wait until
+     * there is memory. Unlike the full collections it also tells with collectors that never stop the game for one (ZGC, Shenandoah).
+     */
+    public static int livePercent() {
+        long live = 0;
+        for (var pool : ManagementFactory.getMemoryPoolMXBeans()) {
+            if (pool.getType() != MemoryType.HEAP || pool.getName().matches(".*(Eden|Survivor|Young).*")) continue;
+            var after = pool.getCollectionUsage();
+            var now = pool.getUsage();
+            if (now != null) live += live(after == null ? 0 : after.getUsed(), now.getUsed());
+        }
+        return (int) (live * 100 / Math.max(1, Runtime.getRuntime().maxMemory()));
+    }
+
+    /** Of a pool of old data: what its last collection left, or less when something of it is gone since; before the first one all of it. */
+    static long live(long afterCollection, long now) {
+        return afterCollection > 0 ? Math.min(afterCollection, now) : now;
+    }
+
     synchronized String add(Reading now) {
         if (told == null) told = now;
         window.addLast(now);
