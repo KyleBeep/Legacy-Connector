@@ -1,0 +1,14 @@
+# 1.7.10 creature mods, surveyed: every living entity type and every block with a renderer is put in front of the camera; the ones that change nothing,
+# throw or log errors are listed (RemoteControlSurvey), with a contact sheet. docs/wiki/Development.md, "Drawing survey".
+# Run: SEARCH_EXTRA=<test jars> tools/dev/verify-client.sh survey-mobs1710
+mods: 1.7.10 LycanitesMobsComplete-1.13.0.5-1.7.10
+mods: 1.7.10 fossilsarcheology-7.3.2
+mods: 1.7.10 AM2.5-LTS-1.6.7
+failures: all
+wait 100
+expect ^TYPES [1-9][0-9] :: 'TYPES '+Java.type('net.minecraft.core.registries.BuiltInRegistries').ENTITY_TYPE.keySet().stream().filter(function(k){return k.getNamespace()!='minecraft';}).count()
+logabsent has errored during
+survey entities
+shot survey-mobs1710-end
+survey blocks
+logabsent (Reported exception thrown|Rendering entity in world|Rendering Block Entity)
