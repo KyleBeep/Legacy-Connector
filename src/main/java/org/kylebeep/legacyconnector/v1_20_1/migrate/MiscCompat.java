@@ -202,6 +202,69 @@ public final class MiscCompat {
         return props.attributes(net.minecraft.world.item.SwordItem.createAttributes(tier, damage, speed));
     }
 
+    /** {@code slot.index} of an item handler slot: the menu's slot number, which NeoForge's protected field of the same name (the handler's) hides now. */
+    public static int slotIndex(net.minecraft.world.inventory.Slot slot) {
+        return slot.index;
+    }
+
+    // calls whose dropped value the game still takes in another form (a reconnection never leaves a value out by itself)
+
+    /** {@code renderModel(.., modelData)}: the overload with the model data also takes the render type; null asks for every quad. */
+    public static net.minecraft.client.renderer.RenderType anyRenderType() {
+        return null;
+    }
+
+    /** {@code new MappedRegistry(key, lifecycle, intrusiveHolderSource)}: a flag in 1.21.1. */
+    public static boolean intrusive(java.util.function.Function<?, ?> holderSource) {
+        return holderSource != null;
+    }
+
+    /** {@code new AnimalMakeLove(type, speed)}: 1.21.1's own distance, given with the speed. */
+    public static int closeEnough() {
+        return 2;
+    }
+
+    /** {@code new HurtByTargetGoal(mob, callsForHelp, ignored)}. */
+    public static net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal hurtByTarget(net.minecraft.world.entity.PathfinderMob mob,
+            boolean callsForHelp, Class<?>[] ignored) {
+        var goal = new net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal(mob, ignored);
+        return callsForHelp ? goal.setAlertOthers() : goal;
+    }
+
+    /** {@code GameType.byId(id, fallback)}. */
+    public static net.minecraft.world.level.GameType gameType(int id, net.minecraft.world.level.GameType fallback) {
+        var type = net.minecraft.world.level.GameType.byNullableId(id);
+        return type == null ? fallback : type;
+    }
+
+    /** {@code template.filterBlocks(pos, settings, block, relative)}: NeoForge's four-argument form answers its own list type. */
+    public static java.util.List<net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate.StructureBlockInfo> filterBlocks(
+            net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate template, net.minecraft.core.BlockPos pos,
+            net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings settings, net.minecraft.world.level.block.Block block,
+            boolean relative) {
+        return template.filterBlocks(pos, settings, block, relative);
+    }
+
+    /** {@code new RegistryOps(ops, access)}. */
+    public static <T> net.minecraft.resources.RegistryOps<T> registryOps(com.mojang.serialization.DynamicOps<T> ops, net.minecraft.core.RegistryAccess access) {
+        return net.minecraft.resources.RegistryOps.create(ops, access);
+    }
+
+    /** 1.13 to 1.15 {@code HoeItem(tier, attackSpeed, props)}: a hoe added no attack damage then, so the tier's bonus is taken off again. */
+    public static Item.Properties oldHoeProps(net.minecraft.world.item.Tier tier, float speed, Item.Properties props) {
+        return props.attributes(net.minecraft.world.item.DiggerItem.createAttributes(tier, -tier.getAttackDamageBonus(), speed));
+    }
+
+    /** The position test of a processor rule written before 1.16, which had none: every position. */
+    public static net.minecraft.world.level.levelgen.structure.templatesystem.PosRuleTest anyPosition() {
+        return net.minecraft.world.level.levelgen.structure.templatesystem.PosAlwaysTrueTest.INSTANCE;
+    }
+
+    /** The block entity tag of a processor rule before 1.20, as the change that adds it. */
+    public static net.minecraft.world.level.levelgen.structure.templatesystem.rule.blockentity.RuleBlockEntityModifier tagModifier(net.minecraft.nbt.CompoundTag tag) {
+        return org.kylebeep.legacyconnector.v1_16_5.world.Processors1165.tagModifier(java.util.Optional.ofNullable(tag));
+    }
+
     public static Item.Properties diggerProps(net.minecraft.world.item.Tier tier, float damage, float speed, Item.Properties props) {
         return props.attributes(net.minecraft.world.item.DiggerItem.createAttributes(tier, damage, speed));
     }
@@ -444,7 +507,7 @@ public final class MiscCompat {
      * string: 1"). They passed over what a style could not use, where the codec refuses the whole component: a colour nobody knows ("none"), a click or
      * hover event without a known action or without its value. The rest is left as it is, a hover event's item and entity too.
      */
-    static JsonElement legacyText(JsonElement j) {
+    public static JsonElement legacyText(JsonElement j) {
         if (j.isJsonPrimitive() && !j.getAsJsonPrimitive().isString()) return new com.google.gson.JsonPrimitive(j.getAsString());
         if (j.isJsonArray()) {
             com.google.gson.JsonArray out = new com.google.gson.JsonArray();
@@ -938,9 +1001,11 @@ public final class MiscCompat {
         synchronized (LATE_REGISTRATION) {
             if (legacyconnector.v1_20_1.ForgeApi1201.copyDuplicate(registry, id)) return value;
             // up to 1.20.4 a second registration of an id was logged ("Adding duplicate key") and loading went on; 1.21.1 throws. The first entry stays
-            // registered, the caller gets its own value back
+            // registered, the caller gets its own value back. A block or item built for the refused entry is left out at the freeze, as 1.20.1 allowed (a mod
+            // with its own minecraft:crafter)
             if (registry != null && id != null && registry.containsKey(id)) {
                 logDuplicate(registry, id);
+                org.kylebeep.legacyconnector.core.ReplacedRegistrations.note(value, registry.get(id));
                 return value;
             }
             if (registry instanceof net.minecraft.core.MappedRegistry<V> mapped && mapped.frozen) {
@@ -1900,5 +1965,31 @@ public final class MiscCompat {
         } catch (ReflectiveOperationException | RuntimeException e) {
             return false;
         }
+    }
+
+    /** 1.20.1's {@code AnimalPanic(float, Predicate)}: the predicate decides when panic starts, where 1.21.1 only takes a damage tag. */
+    public static <E extends net.minecraft.world.entity.PathfinderMob> net.minecraft.world.entity.ai.behavior.AnimalPanic<E> animalPanic(float speed,
+            java.util.function.Predicate<E> shouldPanic) {
+        return new net.minecraft.world.entity.ai.behavior.AnimalPanic<E>(speed) {
+            @Override
+            protected boolean checkExtraStartConditions(ServerLevel level, E owner) {
+                return shouldPanic.test(owner) || owner.getBrain().hasMemoryValue(net.minecraft.world.entity.ai.memory.MemoryModuleType.IS_PANICKING);
+            }
+        };
+    }
+
+    /** 1.15's {@code noCollision(entity, box, ignored)}: blocks, the world border and every entity in the box that is not in {@code ignored}. */
+    public static boolean noCollision(net.minecraft.world.level.LevelAccessor level, Entity entity, net.minecraft.world.phys.AABB box,
+            java.util.Set<Entity> ignored) {
+        if (!level.noBlockCollision(entity, box)) return false;
+        java.util.function.Predicate<Entity> solid = entity == null ? net.minecraft.world.entity.EntitySelector.CAN_BE_COLLIDED_WITH
+                : net.minecraft.world.entity.EntitySelector.NO_SPECTATORS.and(entity::canCollideWith);
+        for (Entity other : level.getEntities(entity, box.inflate(1.0E-7), solid)) {
+            if (!ignored.contains(other)) return false;
+        }
+        if (entity == null) return true;
+        net.minecraft.world.level.border.WorldBorder border = level.getWorldBorder();
+        return !border.isInsideCloseToBorder(entity, box) || !net.minecraft.world.phys.shapes.Shapes.joinIsNotEmpty(border.getCollisionShape(),
+                net.minecraft.world.phys.shapes.Shapes.create(box), net.minecraft.world.phys.shapes.BooleanOp.AND);
     }
 }

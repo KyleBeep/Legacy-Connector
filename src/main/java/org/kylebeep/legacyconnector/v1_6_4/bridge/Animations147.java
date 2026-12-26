@@ -222,7 +222,7 @@ public final class Animations147 {
     }
 
     /** The sheet the tile is on: whatever {@code bindImage} binds or asks the engine for ({@code /terrain.png} when it does neither). */
-    private static String sheetOf(TextureFX fx) {
+    static String sheetOf(TextureFX fx) {
         TextureManager.mcc$lastPath = null;
         try {
             fx.bindImage(TextureManager.INSTANCE);
@@ -233,7 +233,7 @@ public final class Animations147 {
         return path == null ? SpriteSheets147.TERRAIN : path;
     }
 
-    private static void upload(TextureAtlas atlas, TextureAtlasSprite sprite, byte[] rgba, int mipLevels) {
+    static void upload(TextureAtlas atlas, TextureAtlasSprite sprite, byte[] rgba, int mipLevels) {
         int size = (int) Math.round(Math.sqrt(rgba.length / 4.0));
         if (size <= 0 || size * size * 4 != rgba.length) return;
         int w = sprite.contents().width();

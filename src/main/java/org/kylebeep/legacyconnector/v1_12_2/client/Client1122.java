@@ -66,6 +66,11 @@ public final class Client1122 {
             for (String texture : org.kylebeep.legacyconnector.v1_12_2.ObjAssets1122.TEXTURES) Sprites1122.register(texture);
             for (String texture : org.kylebeep.legacyconnector.v1_12_2.Assets1122.MODEL_TEXTURES) Sprites1122.register(texture);
             try {
+                org.kylebeep.legacyconnector.compat.Compat1122.assets(out);
+            } catch (RuntimeException | LinkageError e) {
+                RenderErrors1122.report("adding the models of the native-mod adapters", e);
+            }
+            try {
                 // textures the models name in folders the atlas does not scan (textures/living/x.png)
                 org.kylebeep.legacyconnector.v1_12_2.Assets1122.registerModelTextures(out);
             } catch (RuntimeException | LinkageError e) {
@@ -147,9 +152,11 @@ public final class Client1122 {
             if (present()) Fluids1122.setRenderLayers();
         }));
         modBus.addListener(Client1122::onModifyBaking);
-        // the models of states beyond the metadata are blockstate variants baked on their own (rotation with uvlock)
-        modBus.addListener((net.neoforged.neoforge.client.event.ModelEvent.RegisterGeometryLoaders e) ->
-                e.register(VariantModel1122.ID, VariantModel1122.Loader.INSTANCE));
+        // the models of states beyond the metadata are blockstate variants baked on their own (rotation with uvlock, weighted alternatives)
+        modBus.addListener((net.neoforged.neoforge.client.event.ModelEvent.RegisterGeometryLoaders e) -> {
+            e.register(VariantModel1122.ID, VariantModel1122.Loader.INSTANCE);
+            e.register(WeightedVariants1122.ID, WeightedVariants1122.Loader.INSTANCE);
+        });
         // model predicates of mod items (Item.addPropertyOverride)
         modBus.addListener((net.neoforged.fml.event.lifecycle.FMLClientSetupEvent e) -> e.enqueueWork(() -> {
             if (present()) ItemProperties1122.register();
@@ -169,7 +176,8 @@ public final class Client1122 {
                 e.register(net.minecraft.client.resources.model.ModelResourceLocation.standalone(location.mcc$modern()));
             }
             // models an item registered beside its own (ModelBakery.registerItemVariants: Botania's gun and its clip)
-            for (var model : legacyconnector.v1_12_2.net.minecraftforge.client.model.ModelLoader.mcc$allItemVariantModels().values()) {
+            for (var model : legacyconnector.v1_12_2.net.minecraftforge.client.model.ModelLoader.mcc$itemVariantFiles(
+                    net.minecraft.client.Minecraft.getInstance().getResourceManager())) {
                 e.register(net.minecraft.client.resources.model.ModelResourceLocation.standalone(model));
             }
             // the models of block states beyond their metadata (their variants have no place in the modern blockstate file)
@@ -194,6 +202,7 @@ public final class Client1122 {
         // 1.12 told its resource reload listeners again after every resource reload
         modBus.addListener((net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent e) -> e.registerReloadListener(
                 (net.minecraft.server.packs.resources.ResourceManagerReloadListener) manager -> {
+                    PostShaders1122.clear();
                     // 1.12's startGame registered the game's font renderer: its width tables are read again with the resources
                     legacyconnector.v1_12_2.net.minecraft.client.gui.FontRenderer.mcc$INSTANCE.onResourceManagerReload(null);
                     if (legacyconnector.v1_12_2.net.minecraft.client.Minecraft.getMinecraft().getResourceManager()
@@ -213,7 +222,9 @@ public final class Client1122 {
     /** ModelBakeEvent: mods look up and replace baked models by legacy location. */
     private static void onModifyBaking(net.neoforged.neoforge.client.event.ModelEvent.ModifyBakingResult event) {
         if (!present()) return;
+        Models1122.reloaded();
         Models1122.invalidate();
+        OrphanVariants1122.clear(); // their quads point into the atlas before this reload
         CustomModels1122.setBaking(event.getModels());
         var textureGetter = event.getTextureGetter();
         Sprites1122.setBaking(id -> textureGetter.apply(new net.minecraft.client.resources.model.Material(TextureAtlas.LOCATION_BLOCKS, id)));
@@ -228,20 +239,24 @@ public final class Client1122 {
             var baked = event.getModels().get(source);
             if (baked != null) event.getModels().put(destination, baked);
         }
+        TwinOreModels1122 twinOres = null;
+        try {
+            twinOres = new TwinOreModels1122(event.getModels());
+        } catch (RuntimeException | LinkageError e) {
+            RenderErrors1122.report("the models of deepslate ores", e);
+        }
         BakedRegistry1122 registry = new BakedRegistry1122(event.getModels());
         var meshesBefore = DynamicItemMeshes1122.registered();
         try {
-            MinecraftForge.EVENT_BUS.post(new legacyconnector.v1_12_2.net.minecraftforge.client.event.ModelBakeEvent(
-                    legacyconnector.v1_12_2.net.minecraft.client.renderer.block.model.ModelManager.mcc$instance(), registry,
-                    new legacyconnector.v1_12_2.net.minecraftforge.client.model.ModelLoader(
-                            legacyconnector.v1_12_2.net.minecraft.client.Minecraft.getMinecraft().getResourceManager(),
-                            legacyconnector.v1_12_2.net.minecraft.client.renderer.texture.TextureMap.mcc$blocks(),
-                            legacyconnector.v1_12_2.net.minecraft.client.renderer.block.model.ModelManager.mcc$instance().getBlockModelShapes())));
+            // Forge 1.12.2 posted it from the resource reload on the game's thread; handlers make GL objects there (HBM's Nuclear Tech Mod its models')
+            org.kylebeep.legacyconnector.client.GameThreadCalls.run("ModelBakeEvent", () -> MinecraftForge.EVENT_BUS.post(new legacyconnector.v1_12_2.net.minecraftforge.client.event.ModelBakeEvent(
+                            legacyconnector.v1_12_2.net.minecraft.client.renderer.block.model.ModelManager.mcc$instance(), registry,
+                            legacyconnector.v1_12_2.net.minecraftforge.client.model.ModelLoader.VanillaLoader.INSTANCE.getLoader())));
         } catch (RuntimeException | LinkageError e) {
             RenderErrors1122.report("posting ModelBakeEvent", e);
         }
+        if (twinOres != null) twinOres.shareBlocks();
         CustomModels1122.setBaking(null);
-        Sprites1122.setBaking(null);
         try {
             ActualStateModels1122.wrap(event.getModels(), registry.stateModels);
         } catch (RuntimeException | LinkageError e) {
@@ -272,6 +287,9 @@ public final class Client1122 {
         } catch (RuntimeException | LinkageError e) {
             RenderErrors1122.report("installing the held models of items", e);
         }
+        if (twinOres != null) twinOres.shareItems();
+        // not before: the steps above ask the mods' models for quads, which may be built only then, and keep them; the atlas shows these sprites later
+        Sprites1122.setBaking(null);
         if (registry.replaced > 0) org.slf4j.LoggerFactory.getLogger("LegacyConnector/Models").info("1.12.2 mods replaced {} baked model(s)", registry.replaced);
     }
 
@@ -312,6 +330,7 @@ public final class Client1122 {
     }
 
     private static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
+        org.kylebeep.legacyconnector.core.client.ReplacedSignRenderer.add(new SignRenderer1122());
         if (TileEntityBridge1122.type() != null) event.registerBlockEntityRenderer(TileEntityBridge1122.type(), ctx -> new LegacyBlockEntityRenderer1122());
         // 1.12.2 mod entities: drawn by the legacy renderer their mod registered (RenderingRegistry)
         for (var type : org.kylebeep.legacyconnector.v1_12_2.entity.Hosts1122.allTypes()) {

@@ -414,6 +414,12 @@ public final class ClientCompat {
         return player.getSkin().texture();
     }
 
+    /** {@code ItemProperties.register} with a clamped function, closed in 1.21.1: the open form takes it as it is. */
+    public static void registerItemProperty(net.minecraft.world.item.Item item, net.minecraft.resources.ResourceLocation id,
+            net.minecraft.client.renderer.item.ClampedItemPropertyFunction function) {
+        net.minecraft.client.renderer.item.ItemProperties.register(item, id, (net.minecraft.client.renderer.item.ItemPropertyFunction) function);
+    }
+
     public static net.minecraft.client.renderer.item.ItemPropertyFunction itemProperty(net.minecraft.world.item.Item item, net.minecraft.resources.ResourceLocation name) {
         return net.minecraft.client.renderer.item.ItemProperties.getProperty(item.getDefaultInstance(), name);
     }
@@ -532,13 +538,11 @@ public final class ClientCompat {
 
     /** {@code Options.renderDebug} (F3 overlay shown): the debug overlay keeps the flag now. */
     public static boolean getRenderDebug(net.minecraft.client.Options options) {
-        Minecraft mc = Minecraft.getInstance();
-        return mc != null && mc.getDebugOverlay() != null && mc.getDebugOverlay().showDebugScreen();
+        return org.kylebeep.legacyconnector.core.client.DebugScreen.shown();
     }
 
     public static void setRenderDebug(net.minecraft.client.Options options, boolean show) {
-        Minecraft mc = Minecraft.getInstance();
-        if (mc != null && mc.getDebugOverlay() != null && mc.getDebugOverlay().showDebugScreen() != show) mc.getDebugOverlay().toggleOverlay();
+        org.kylebeep.legacyconnector.core.client.DebugScreen.show(show);
     }
 
     // ---- AbstractSelectionList: the x0/x1/y0/y1 bounds are the widget's position and size now

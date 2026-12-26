@@ -39,6 +39,17 @@ public final class BlockBridge1122 {
         return ResourceLocation.fromNamespaceAndPath(Ids.modernModId(name.getNamespace()), Ids.normalizePath(name.getPath()).replace('/', '_'));
     }
 
+    static net.minecraft.world.phys.Vec3 ownOffset(Block block, net.minecraft.world.level.block.state.BlockState state, net.minecraft.world.level.BlockGetter getter,
+            net.minecraft.core.BlockPos pos) {
+        try {
+            var ls = StatesBridge1122.toLegacy(state);
+            var at = ls == null ? null : block.getOffset(ls, WorldBridge1122.access(getter), legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos.mcc$of(pos));
+            return at == null ? net.minecraft.world.phys.Vec3.ZERO : new net.minecraft.world.phys.Vec3(at.x, at.y, at.z);
+        } catch (RuntimeException | LinkageError e) {
+            return net.minecraft.world.phys.Vec3.ZERO; // drawn in the middle of its place
+        }
+    }
+
     static boolean fullBright(Block block, net.minecraft.world.level.block.state.BlockState state, net.minecraft.world.level.BlockGetter getter,
             net.minecraft.core.BlockPos pos) {
         try {
@@ -47,6 +58,35 @@ public final class BlockBridge1122 {
         } catch (RuntimeException | LinkageError e) {
             return false; // drawn in the light around it
         }
+    }
+
+    /**
+     * The material said what 1.12.2 asked a material for (water flows in, no suffocation, not solid ground); what stops an entity was the block's
+     * collision box alone, the whole bounding box unless its class answered another one. Hosts ask a class that does.
+     */
+    static void solidity(BlockBehaviour.Properties p, Block block, Material m) {
+        if (m == null || m.blocksMovement()) return;
+        p.forceSolidOff();
+        Class<?> state = legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState.class;
+        Class<?> pos = legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos.class;
+        boolean answers = Block.MCC_COLLISION18.get(block.getClass()) || Block.MCC_BOUNDS_BY_STATE.get(block.getClass())
+                || Legacy1122Block.overrides(block, "getCollisionBoundingBox", state, legacyconnector.v1_12_2.net.minecraft.world.IBlockAccess.class, pos)
+                || Legacy1122Block.overrides(block, "addCollisionBoxToList", state, legacyconnector.v1_12_2.net.minecraft.world.World.class, pos,
+                        legacyconnector.v1_12_2.net.minecraft.util.math.AxisAlignedBB.class, java.util.List.class,
+                        legacyconnector.v1_12_2.net.minecraft.entity.Entity.class, boolean.class);
+        if (answers) p.noCollission();
+    }
+
+    /** The colour of the block's default state on maps; the host asks the block for each state in the world. */
+    static net.minecraft.world.level.material.MapColor mapColor(Block block, Material m) {
+        legacyconnector.v1_12_2.net.minecraft.block.material.MapColor color = null;
+        try {
+            color = block.getMapColor(block.getDefaultState(), null, legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos.ORIGIN);
+        } catch (RuntimeException | LinkageError e) {
+            // a block that reads the world for it
+        }
+        if (color == null && m != null) color = m.getMaterialMapColor();
+        return color == null ? net.minecraft.world.level.material.MapColor.STONE : color.mcc$modern();
     }
 
     static void register(Block block) {
@@ -80,7 +120,8 @@ public final class BlockBridge1122 {
             }
         }
         if (!opaque) p.noOcclusion();
-        if (m != null && !m.blocksMovement()) p.noCollission();
+        solidity(p, block, m);
+        p.mapColor(mapColor(block, m));
         // suffocation and the client's push out of blocks: 1.12 asked causesSuffocation (a full cube of a solid material); the modern rule (a full
         // collision box) is cached from the block's empty-world bounds, a full cube for stairs, so players standing on Techguns' stairs were
         // pushed off them
@@ -105,6 +146,17 @@ public final class BlockBridge1122 {
             p.pushReaction(m.mcc$pushReaction());
             if (m.getCanBurn()) p.ignitedByLava();
             if (m.isReplaceable()) p.replaceable();
+        }
+        // plants a little off the middle of their place: the modern offset is 1.12's to the digit
+        var offset = block.getOffsetType();
+        if (offset != null && offset != Block.EnumOffsetType.NONE) {
+            p.offsetType(offset == Block.EnumOffsetType.XYZ ? BlockBehaviour.OffsetType.XYZ : BlockBehaviour.OffsetType.XZ).dynamicShape();
+        }
+        if (Legacy1122Block.overrides(block, "getOffset", legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState.class,
+                legacyconnector.v1_12_2.net.minecraft.world.IBlockAccess.class, legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos.class)) {
+            // a place of its own: the renderer asked the block for it at every position
+            p.offsetFunction = (state, getter, pos) -> ownOffset(block, state, getter, pos);
+            p.dynamicShape();
         }
         var spawn = creatureSpawnHook(block);
         if (spawn != null) p.isValidSpawn((state, level, pos, type) -> canCreatureSpawn(block, spawn, state, level, pos, type));

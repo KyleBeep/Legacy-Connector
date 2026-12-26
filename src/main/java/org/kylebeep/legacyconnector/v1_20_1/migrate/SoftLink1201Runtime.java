@@ -90,6 +90,12 @@ public final class SoftLink1201Runtime {
         if (SEEN.add("hook " + hook)) LOG.warn("The hook {} cannot run here and is left out: {}", hook.replace('/', '.'), failure.toString());
     }
 
+    /** A mod's hook in one of 1.16's biome layers threw (the loader's {@code LibraryHookGuard1201}): said once per hook and cause, the other mods' hooks go on. */
+    public static void layerHookFailed(Throwable failure, String hook) {
+        if (failure instanceof VirtualMachineError fatal && !(failure instanceof StackOverflowError)) throw fatal;
+        if (SEEN.add("layer " + hook + " " + failure)) LOG.warn("The hook {} of a biome layer failed; the layer goes on without it", hook.replace('/', '.'), failure);
+    }
+
     /**
      * A mod's own object in place of one the game makes could not be made (the loader's {@code RedirectedNew1201}): said once per handler and cause, and the
      * game's object is made instead.
@@ -168,6 +174,11 @@ public final class SoftLink1201Runtime {
             int n = LOGGED.incrementAndGet();
             if (n <= MAX_LOGGED) LOG.warn("Soft-linked symbol executed (first time): {} in mod {}{}", symbol.replace('/', '.'), mod,
                     n == MAX_LOGGED ? " (further symbols are no longer logged)" : "");
+        }
+        try {
+            Degraded.note(Degraded.Category.SOFT_LINK, mod, symbol.replace('/', '.'), () -> "member missing in 1.21.1, thrown (the mod was built for 1.20.1)");
+        } catch (RuntimeException ignored) {
+            // counting must never hide the exception itself
         }
         return new SoftLinkException(mod, symbol.replace('/', '.'), message(mod, symbol));
     }

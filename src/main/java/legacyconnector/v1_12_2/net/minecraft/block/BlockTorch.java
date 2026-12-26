@@ -43,6 +43,11 @@ public class BlockTorch extends Block {
     }
 
     @Override
+    public AxisAlignedBB getCollisionBoundingBox(IBlockState blockState, IBlockAccess worldIn, BlockPos pos) {
+        return NULL_AABB;
+    }
+
+    @Override
     public boolean isOpaqueCube(IBlockState state) {
         return false;
     }
@@ -88,6 +93,7 @@ public class BlockTorch extends Block {
 
     @Override
     public void neighborChanged(IBlockState state, World world, BlockPos pos, Block block, BlockPos fromPos) {
+        if (mcc$tellGame(world, pos, block, fromPos)) return;
         onNeighborChangeInternal(world, pos, state);
     }
 

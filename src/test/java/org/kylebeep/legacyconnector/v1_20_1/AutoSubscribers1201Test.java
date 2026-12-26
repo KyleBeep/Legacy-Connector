@@ -124,16 +124,18 @@ class AutoSubscribers1201Test {
         Object before = ids.get(null);
         ids.set(null, java.util.Set.of("pt"));
         try {
-            List<Object> listeners = new ArrayList<>();
+            List<Object> listeners = new ArrayList<>(), census = new ArrayList<>();
             IEventBus modBus = (IEventBus) Proxy.newProxyInstance(IEventBus.class.getClassLoader(), new Class<?>[] {IEventBus.class}, (p, m, a) -> {
-                if (m.getName().equals("addListener")) listeners.add(a[a.length - 1]);
+                // the event stands for one of the layer's own (its package), which EventCensus1201 watches with a HIGHEST listener; the mod's is NORMAL
+                if (m.getName().equals("addListener")) (a[0] == net.neoforged.bus.api.EventPriority.HIGHEST ? census : listeners).add(a[a.length - 1]);
                 return null;
             });
             Map<String, Throwable> contained = new HashMap<>();
             AutoSubscribers1201.register("pt", List.of(subscriber(ThrowingModSub.class, Map.of("modid", "pt"))), Map.of(), getClass().getClassLoader(), Dist.CLIENT,
                     modBus, recording(new ArrayList<>()), contained::put);
             assertTrue(contained.isEmpty());
-            assertEquals(1, listeners.size());
+            assertEquals(1, listeners.size(), "the mod's handler");
+            assertEquals(1, census.size(), "the layer's note that the event came");
             long before2 = org.kylebeep.legacyconnector.core.problems.LegacyProblems.count("pt", org.kylebeep.legacyconnector.core.problems.LegacyProblems.Kind.RUNTIME_ERROR);
             @SuppressWarnings("unchecked")
             java.util.function.Consumer<Object> listener = (java.util.function.Consumer<Object>) listeners.get(0);
@@ -330,5 +332,29 @@ class AutoSubscribers1201Test {
 
         legacyconnector.v1_20_1.ForgeApi1201.busUnregister(modBus, HandRegistered.class);
         assertFalse(Subscriptions1201.registered(modBus, HandRegistered.class));
+    }
+
+    public static final class Ping extends net.neoforged.bus.api.Event {}
+
+    public static final class Unregistered {
+        static int runs;
+
+        @SubscribeEvent
+        public static void ping(Ping e) {
+            runs++;
+        }
+    }
+
+    /** Forge's bus knew an {@code @EventBusSubscriber} class by the class, so a mod that unregisters it ends its handlers. */
+    @Test
+    void aSubscriberClassTheModUnregistersIsGone() {
+        IEventBus gameBus = net.neoforged.bus.api.BusBuilder.builder().build();
+        AutoSubscribers1201.register("off", List.of(subscriber(Unregistered.class, Map.of("modid", "off"))), Map.of(), getClass().getClassLoader(), Dist.CLIENT,
+                recording(new ArrayList<>()), gameBus, (c, t) -> {});
+        gameBus.post(new Ping());
+        assertEquals(1, Unregistered.runs);
+        legacyconnector.v1_20_1.ForgeApi1201.busUnregister(gameBus, Unregistered.class);
+        gameBus.post(new Ping());
+        assertEquals(1, Unregistered.runs);
     }
 }

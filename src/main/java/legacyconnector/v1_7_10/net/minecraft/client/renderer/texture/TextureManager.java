@@ -13,6 +13,8 @@ public class TextureManager implements ITickable, legacyconnector.v1_7_10.net.mi
     public void bindTexture(ResourceLocation location) {
         if (org.kylebeep.legacyconnector.client.renderoracle.RenderTrace.on) org.kylebeep.legacyconnector.client.renderoracle.RenderTrace.op("TM.bindTexture", location);
         if (location == null) return; // legacy renderers with an unset texture keep the previous one
+        // a texture a mod made earlier on this loader thread is no longer the bound one
+        if (org.kylebeep.legacyconnector.v1_7_10.client.PendingTextures.bound() != 0) org.kylebeep.legacyconnector.v1_7_10.client.PendingTextures.noteBind(0);
         mcc$flush();
         var modern = TextureLocations.modern(location);
         // a mod's own atlas: its sprites are in the modern block atlas
@@ -43,6 +45,7 @@ public class TextureManager implements ITickable, legacyconnector.v1_7_10.net.mi
 
     /** Forge 1.5.2 (RenderEngine): textures are string paths, resolved by Textures152. */
     public void bindTexture(String path) {
+        path = org.kylebeep.legacyconnector.v1_6_4.bridge.Textures152.file(path);
         if (org.kylebeep.legacyconnector.client.renderoracle.RenderTrace.on) org.kylebeep.legacyconnector.client.renderoracle.RenderTrace.op("TM.bindTexture", path);
         mcc$lastPath = path;
         // Forge 1.4.7 drew the vertices collected so far with the old texture before the new one was bound (a block renderer binds a
@@ -89,8 +92,10 @@ public class TextureManager implements ITickable, legacyconnector.v1_7_10.net.mi
     }
 
     /** 1.5.2 RenderEngine.getTexture(path): the OpenGL id of a texture, 0 until it is loaded. */
-    public int getTexture(String path) {
+    public int getTexture(String name) {
+        String path = org.kylebeep.legacyconnector.v1_6_4.bridge.Textures152.file(name);
         mcc$lastPath = path;
+        org.kylebeep.legacyconnector.v1_6_4.bridge.SheetWrites147.seen(path);
         var modern = TextureLocations.modern(org.kylebeep.legacyconnector.v1_6_4.bridge.Textures152.location(path));
         var mc = net.minecraft.client.Minecraft.getInstance();
         // a mod asking during its own initialization (Railcraft's animated tiles keep the id in their constructor) has no texture manager yet: it gets a handle.
@@ -167,7 +172,7 @@ public class TextureManager implements ITickable, legacyconnector.v1_7_10.net.mi
     }
 
     private int mcc$upload(java.awt.image.BufferedImage image) {
-        return mcc$uploadInto(com.mojang.blaze3d.platform.TextureUtil.generateTextureId(), image);
+        return mcc$uploadInto(org.kylebeep.legacyconnector.v1_7_10.client.TextureNames.next(), image);
     }
 
     /**
@@ -225,6 +230,32 @@ public class TextureManager implements ITickable, legacyconnector.v1_7_10.net.mi
     public void mcc$noteBinding(int glId) {
         String path = mcc$handlePaths.get(glId);
         if (path != null) mcc$lastPath = path;
+    }
+
+    /**
+     * Raw {@code glBindTexture(GL_TEXTURE_2D, renderEngine.getTexture("/terrain.png"))}, 1.4.7's usual way of binding: one of the two vanilla sheets is the
+     * stitched atlas here, drawn from by tile position, as after {@link #bindTexture(int)}. Whether this id was one.
+     */
+    public boolean mcc$bindSheet(int glId) {
+        String path = mcc$handlePaths.get(glId);
+        if (path == null || !org.kylebeep.legacyconnector.v1_6_4.bridge.Textures152.isVanillaSheet(path)) return false;
+        var location = mcc$handles.get(glId);
+        if (location == null) return false;
+        bindTexture(location);
+        if (!org.kylebeep.legacyconnector.v1_6_4.bridge.Textures152.boundAsAtlas(path)) RenderContext.setSheet(path);
+        return true;
+    }
+
+    /** Raw GL calls that follow the bind of a handle (a tile written into the sheet, a size query) mean its texture too: bound for real, once it is loaded. */
+    public void mcc$bindReal(ResourceLocation location) {
+        var manager = net.minecraft.client.Minecraft.getInstance().getTextureManager();
+        var texture = manager == null ? null : manager.getTexture(TextureLocations.modern(location), null);
+        if (texture != null) com.mojang.blaze3d.platform.GlStateManager._bindTexture(texture.getId());
+    }
+
+    /** Binds a handle {@link #getTexture(String)} gave out for a texture the game had not loaded; any other id is left alone. */
+    public void mcc$bindHandle(int glId) {
+        if (mcc$handles.containsKey(glId)) bindTexture(glId);
     }
 
     private final java.util.Map<Integer, String> mcc$handlePaths =new java.util.concurrent.ConcurrentHashMap<>();

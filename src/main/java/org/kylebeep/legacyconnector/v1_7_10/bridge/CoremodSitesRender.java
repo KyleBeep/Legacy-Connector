@@ -115,9 +115,11 @@ public final class CoremodSitesRender {
                 || !TILE_RENDER.active()) return false;
         TileEntity te = tileView(be);
         if (te == null) return false;
-        // the pose is at the block, relative to the camera (as 1.7.10's x, y, z); undone so a hook's own translate(x, y, z) lands on it
+        // the pose is at the block, relative to the camera; 1.7.10's x, y, z are relative to its origin. The pose is moved there so a hook's own translate(x, y, z) lands on the block
         var m = pose.last().pose();
-        double x = m.m30(), y = m.m31(), z = m.m32();
+        var shift = org.kylebeep.legacyconnector.v1_7_10.client.RenderEvents1710.worldShift(new net.minecraft.world.phys.Vec3(m.m30(), m.m31(), m.m32()),
+                net.minecraft.world.phys.Vec3.atLowerCornerOf(be.getBlockPos()), partialTicks);
+        double x = m.m30() - shift.x, y = m.m31() - shift.y, z = m.m32() - shift.z;
         TileView view = TILE_VIEW;
         Object[] saved = view.save();
         view.set(renderer, be, buffers, light, overlay, original);
@@ -254,6 +256,10 @@ public final class CoremodSitesRender {
         var m = pose.last().pose();
         // the pose's translation is (x, y, z) plus the renderer's offset: the offset is kept for the view's draw
         double ox = m.m30() - x, oy = m.m31() - y, oz = m.m32() - z;
+        // the place handed out and the pose start at 1.7.10's origin, the dispatcher's at the camera
+        var shift = org.kylebeep.legacyconnector.v1_7_10.client.RenderEvents1710.worldShift(new net.minecraft.world.phys.Vec3(x, y, z),
+                new net.minecraft.world.phys.Vec3(net.minecraft.util.Mth.lerp(partialTicks, entity.xOld, entity.getX()), net.minecraft.util.Mth.lerp(partialTicks, entity.yOld, entity.getY()),
+                        net.minecraft.util.Mth.lerp(partialTicks, entity.zOld, entity.getZ())), partialTicks);
         EntityView view = ENTITY_VIEW;
         Object[] saved = view.save();
         view.set(renderer, entity, buffers, light, ox, oy, oz, original);
@@ -261,8 +267,8 @@ public final class CoremodSitesRender {
         pose.pushPose();
         depth++;
         try {
-            pose.translate(-m.m30(), -m.m31(), -m.m32());
-            return ENTITY_RENDER.stands(view, legacy, x, y, z, yaw, partialTicks);
+            pose.translate(shift.x - m.m30(), shift.y - m.m31(), shift.z - m.m32());
+            return ENTITY_RENDER.stands(view, legacy, x - shift.x, y - shift.y, z - shift.z, yaw, partialTicks);
         } finally {
             depth--;
             pose.popPose();

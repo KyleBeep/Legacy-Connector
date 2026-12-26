@@ -12,6 +12,7 @@ public class BlockLiquid extends legacyconnector.v1_7_10.net.minecraft.block.Blo
 
     protected BlockLiquid(legacyconnector.v1_7_10.net.minecraft.block.material.Material material) {
         super(material);
+        setTickRandomly(true);
     }
 
     public static float getLiquidHeightPercent(int meta) {
@@ -210,6 +211,10 @@ public class BlockLiquid extends legacyconnector.v1_7_10.net.minecraft.block.Blo
 
     @Override
     public void onNeighborBlockChange(legacyconnector.v1_7_10.net.minecraft.world.World world, int x, int y, int z, Block neighbor) {
+        if (mcc$vanilla != null) {
+            super.onNeighborBlockChange(world, x, y, z, neighbor);
+            return;
+        }
         func_149805_n(world, x, y, z);
     }
 

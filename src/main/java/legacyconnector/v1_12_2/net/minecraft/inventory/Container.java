@@ -87,8 +87,11 @@ public abstract class Container {
             ItemStack previous = inventoryItemStacks.get(i);
             boolean changed = !ItemStack.areItemStacksEqual(previous, current);
             if (changed) {
+                ItemStack before = previous;
                 previous = current.isEmpty() ? ItemStack.EMPTY : current.copy();
                 inventoryItemStacks.set(i, previous);
+                var site = org.kylebeep.legacyconnector.v1_12_2.bridge.CoremodSitesGame1122b.CONTAINER_CHANGE; // coremod hook site (no-op unless listed)
+                if (site.listed() && site.active()) site.fire(this, i, before, previous);
             }
             int slotIndex = i;
             ItemStack sent = previous;
@@ -228,7 +231,8 @@ public abstract class Container {
                 if (reverseDirection ? i < startIndex : i >= endIndex) break;
                 Slot slot = inventorySlots.get(i);
                 ItemStack target = slot.getStack();
-                if (target.isEmpty() && slot.isItemValid(stack)) {
+                // a slot that takes 0 items is passed over: "merged" with nothing moved lets the shift-click start over for ever
+                if (target.isEmpty() && slot.getSlotStackLimit() > 0 && slot.isItemValid(stack)) {
                     slot.putStack(stack.splitStack(Math.min(stack.getCount(), slot.getSlotStackLimit())));
                     slot.onSlotChanged();
                     flag = true;

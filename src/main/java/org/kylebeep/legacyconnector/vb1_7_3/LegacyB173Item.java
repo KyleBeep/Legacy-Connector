@@ -14,8 +14,11 @@ public final class LegacyB173Item extends net.minecraft.world.item.Item {
     static final java.util.concurrent.atomic.AtomicInteger CALLBACK_FAILURES=new java.util.concurrent.atomic.AtomicInteger();
     public LegacyB173Item(legacyconnector.vb1_7_3.net.minecraft.item.Item legacy,Properties properties){super(properties);callbacks=new ItemCallbacksB173(legacy);}
     static float attackDamageBonus(legacyconnector.vb1_7_3.net.minecraft.item.Item item,legacyconnector.vb1_7_3.net.minecraft.entity.Entity target,float strength){return ItemCallbacksB173.attackDamageBonus(item,target,strength);}
+    @Override public boolean hasCraftingRemainingItem(ItemStack stack){return !callbacks.remainder().isEmpty();}
+    @Override public ItemStack getCraftingRemainingItem(ItemStack stack){return callbacks.remainder();}
     @Override public net.minecraft.world.entity.EquipmentSlot getEquipmentSlot(ItemStack stack){return callbacks.getEquipmentSlot(stack);}
     @Override public net.minecraft.network.chat.Component getName(ItemStack stack){var name=callbacks.getName(stack);return name==null?super.getName(stack):name;}
+    @Override public String getDescriptionId(ItemStack stack){return callbacks.getDescriptionId(stack,getDescriptionId());}
     @Override public float getDestroySpeed(ItemStack stack,net.minecraft.world.level.block.state.BlockState state){return callbacks.getDestroySpeed(stack,state);}
     @Override public boolean isCorrectToolForDrops(ItemStack stack,net.minecraft.world.level.block.state.BlockState state){return callbacks.isCorrectToolForDrops(stack,state);}
     @Override public boolean canPerformAction(ItemStack stack,net.neoforged.neoforge.common.ItemAbility ability){return callbacks.canPerformAction(ability)||super.canPerformAction(stack,ability);}

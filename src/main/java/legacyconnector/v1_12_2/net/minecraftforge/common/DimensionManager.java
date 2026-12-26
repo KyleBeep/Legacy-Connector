@@ -12,6 +12,20 @@ public class DimensionManager {
     private static final Map<Integer, DimensionType> DIMENSIONS = new TreeMap<>();
     private static final java.util.Set<Integer> KEEP_LOADED = new java.util.HashSet<>();
 
+    /** Every number used in this world, of dimensions that are gone too: {@link #getNextFreeDimId} never gives one twice. */
+    private static final java.util.Set<Integer> USED = new java.util.TreeSet<>();
+
+    /** The numbers this world used so far (null: only the registered ones); Forge read them from {@code level.dat} before it made the worlds. */
+    public static synchronized void mcc$used(int[] ids) {
+        USED.clear();
+        for (int id : DIMENSIONS.keySet()) if (id >= 0) USED.add(id);
+        if (ids != null) for (int id : ids) USED.add(id);
+    }
+
+    public static synchronized int[] mcc$used() {
+        return USED.stream().mapToInt(Integer::intValue).toArray();
+    }
+
     static {
         DIMENSIONS.put(0, DimensionType.OVERWORLD);
         DIMENSIONS.put(-1, DimensionType.NETHER);
@@ -29,6 +43,7 @@ public class DimensionManager {
             return;
         }
         DIMENSIONS.put(id, type);
+        if (id >= 0) USED.add(id);
         // a modern dimension that was numbered with this id gets another number the next time it is asked for
         MODERN_IDS.values().remove(id);
         org.kylebeep.legacyconnector.v1_12_2.dimension.Dimensions1122.registered(id, type.getId());
@@ -43,9 +58,22 @@ public class DimensionManager {
         return DIMENSIONS.containsKey(dim);
     }
 
-    public static synchronized DimensionType getProviderType(int dim) {
-        if (!DIMENSIONS.containsKey(dim)) throw new IllegalArgumentException("Could not get provider type for dimension " + dim + ", does not exist");
-        return DIMENSIONS.get(dim);
+    /**
+     * Every world a mod sees had a type in Forge, so one of a modern dimension, which no legacy mod registered, answers as well: the type its provider
+     * names ({@code WorldProvider.getDimensionType}). Generators and world tick handlers ask this for whatever world they are handed.
+     */
+    public static DimensionType getProviderType(int dim) {
+        DimensionType type;
+        synchronized (DimensionManager.class) {
+            type = DIMENSIONS.get(dim);
+        }
+        return mcc$providerType(type, type == null && mcc$loadedLevel(dim) != null, dim);
+    }
+
+    static DimensionType mcc$providerType(DimensionType registered, boolean loaded, int dim) {
+        if (registered != null) return registered;
+        if (loaded) return DimensionType.OVERWORLD;
+        throw new IllegalArgumentException("Could not get provider type for dimension " + dim + ", does not exist");
     }
 
     public static synchronized Integer[] getIDs() {
@@ -83,7 +111,7 @@ public class DimensionManager {
             if (org.kylebeep.legacyconnector.v1_12_2.dimension.Dimensions1122.idOf(key.location()) == null) modern.add(number);
         });
         int next = 0;
-        while (DIMENSIONS.containsKey(next) || modern.contains(next)) next++;
+        while (DIMENSIONS.containsKey(next) || USED.contains(next) || modern.contains(next)) next++;
         return next;
     }
 

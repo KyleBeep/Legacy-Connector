@@ -34,6 +34,16 @@ public final class Entity1132 {
         return new net.minecraft.world.InteractionResultHolder<>(result, value);
     }
 
+    /** 1.13 {@code enchantment.getEntityEquipment(entity)}: what the entity has in the enchantment's slots, in their order, without the empty ones. */
+    public static java.util.List<ItemStack> enchantedGear(org.kylebeep.legacyconnector.v1_20_1.migrate.LegacyEnchantment enchantment, LivingEntity entity) {
+        java.util.List<ItemStack> out = new java.util.ArrayList<>();
+        for (EquipmentSlot slot : enchantment.mcc$slots()) {
+            ItemStack stack = entity.getItemBySlot(slot);
+            if (!stack.isEmpty()) out.add(stack);
+        }
+        return out;
+    }
+
     // ------------------------------------------------------------------ motionX/Y/Z (one vector since 1.14)
 
     public static double motionX(Entity entity) {
@@ -94,7 +104,48 @@ public final class Entity1132 {
 
     /** {@code EntityType.Builder.create(class, factory)}: 1.13 sorted entities into spawn categories by their class. */
     public static <T extends Entity> EntityType.Builder<T> entityType(Class<? extends T> type, Function<? super Level, ? extends T> factory) {
-        return EntityType.Builder.of((made, level) -> factory.apply(level), category(type));
+        return EntityType.Builder.of(new ClassFactory<T>(type, factory), category(type));
+    }
+
+    /** A mod type's factory, which keeps the class it was built with: 1.21.1 types have none. */
+    record ClassFactory<T extends Entity>(Class<? extends T> type, Function<? super Level, ? extends T> factory) implements EntityType.EntityFactory<T> {
+        @Override
+        public T create(EntityType<T> made, Level level) {
+            return factory.apply(level);
+        }
+    }
+
+    private static java.util.Map<EntityType<?>, Class<?>> gameClasses;
+
+    /**
+     * {@code entityType.getEntityClass()}: a mod's type keeps its class; the game's types say theirs in the type of their {@code EntityType} constant. Another
+     * type answers {@code Entity}.
+     */
+    public static Class<?> entityClass(EntityType<?> type) {
+        try {
+            for (var field : EntityType.class.getDeclaredFields()) {
+                if (field.getType() != EntityType.EntityFactory.class) continue;
+                field.setAccessible(true);
+                if (field.get(type) instanceof ClassFactory<?> own) return own.type();
+            }
+            if (gameClasses == null) gameClasses = constantClasses(EntityType.class);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
+        return gameClasses.getOrDefault(type, Entity.class);
+    }
+
+    /** The class each {@code static EntityType<X>} constant of the holder names in its type. */
+    static java.util.Map<EntityType<?>, Class<?>> constantClasses(Class<?> holder) throws ReflectiveOperationException {
+        var classes = new java.util.HashMap<EntityType<?>, Class<?>>();
+        for (var field : holder.getDeclaredFields()) {
+            if (field.getType() == EntityType.class && java.lang.reflect.Modifier.isStatic(field.getModifiers())
+                    && field.getGenericType() instanceof java.lang.reflect.ParameterizedType generic
+                    && generic.getActualTypeArguments()[0] instanceof Class<?> entity) {
+                classes.put((EntityType<?>) field.get(null), entity);
+            }
+        }
+        return classes;
     }
 
     private static MobCategory category(Class<?> type) {
@@ -128,9 +179,26 @@ public final class Entity1132 {
         return entity -> entity instanceof Enemy && !entity.isInvisible();
     }
 
-    /** {@code new Potion(isBadEffect, color)}. */
+    /** {@code new Potion(isBadEffect, color)}: one that is not bad counted as beneficial (the upper row of the HUD) only after {@link #beneficial}. */
     public static MobEffectCategory effectCategory(boolean bad) {
-        return bad ? MobEffectCategory.HARMFUL : MobEffectCategory.BENEFICIAL;
+        return bad ? MobEffectCategory.HARMFUL : MobEffectCategory.NEUTRAL;
+    }
+
+    /** {@code potion.setBeneficial()}. A bad effect stays bad: 1.13 kept two flags, and the red text goes by that one. */
+    public static net.minecraft.world.effect.MobEffect beneficial(net.minecraft.world.effect.MobEffect effect) {
+        if (effect.category == MobEffectCategory.NEUTRAL) effect.category = MobEffectCategory.BENEFICIAL;
+        return effect;
+    }
+
+    /** {@code potion.isBadEffect()}. */
+    public static boolean isBadEffect(net.minecraft.world.effect.MobEffect effect) {
+        return effect.getCategory() == MobEffectCategory.HARMFUL;
+    }
+
+    /** {@code potion.registerPotionAttributeModifier(attribute, uuid, amount, operation)}: the operation was a number. */
+    public static net.minecraft.world.effect.MobEffect effectModifier(net.minecraft.world.effect.MobEffect effect,
+            net.minecraft.world.entity.ai.attributes.Attribute attribute, String id, double amount, int operation) {
+        return HolderCompat.addEffectModifier(effect, attribute, id, amount, AttributeModifier.Operation.values()[operation]);
     }
 
     /** {@code stack.damageItem(amount, entity)}: 1.13 played the break effect itself. */

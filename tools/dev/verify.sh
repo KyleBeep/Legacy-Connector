@@ -183,7 +183,7 @@ run_suite() {
     mapfile -t cmd < <(tr -d '\r' < "$LAUNCH")
     cmd[0]="$(cygpath -u "${cmd[0]}")"
     # the lane of Fabric mods is off by default
-    case " ${jars[*]}" in *" fabric-"*) cmd=("${cmd[0]}" -Dlegacyconnector.fabric1201=true -Dlegacyconnector.fabric1192=true -Dlegacyconnector.fabric1182=true "${cmd[@]:1}");; esac
+    case " ${jars[*]}" in *" fabric-"*) cmd=("${cmd[0]}" -Dlegacyconnector.fabric1201=true -Dlegacyconnector.fabric1192=true -Dlegacyconnector.fabric1182=true -Dlegacyconnector.fabric1165=true "${cmd[@]:1}");; esac
     ( cd "$D" && while IFS= read -r kv; do [ -n "$kv" ] && export "$kv"; done < <(tr -d '\r' < "$ROOT/build/moddev/serverSubTestLaunchEnv.txt" 2>/dev/null; printf '%s\n' "$envs")
       MSYS2_ARG_CONV_EXCL='*' exec "${cmd[@]}" ) > "$glog" 2>&1 < /dev/null &
   else
@@ -201,11 +201,11 @@ run_suite() {
   drop_slot
 
   # one Fabric mod that cannot be loaded ends the start for all: take out the jars the failure names (they count as failed) and start again (fabric_drop.py)
-  fabric=""; for f in 1.20.1 1.19.2 1.18.2; do [ -n "$fabric" ] || { [ -d "$D/mods/fabric-$f" ] && fabric="$D/mods/fabric-$f"; }; done
+  fabric=""; for f in 1.20.1 1.19.2 1.18.2 1.16.5; do [ -n "$fabric" ] || { [ -d "$D/mods/fabric-$f" ] && fabric="$D/mods/fabric-$f"; }; done
   if [ -n "$fabric" ] && [ "$launches" = 1 ] && [ -z "$timedout" ] && [ "$starts" -lt 8 ] && [ $((SECONDS-suite_start)) -lt "${VERIFY_DROP_BUDGET:-2100}" ] \
       && { ! grep -q 'Fabric 1.20.1 mods: ' "$glog" || [ -n "$(ls "$D/crash-reports" 2>/dev/null)" ]; } \
       && "$PY" tools/dev/verify/fabric_drop.py "$fabric" "$D/taken-out" "$D/logs/fabric-taken-out.json" "$glog" "$D"/crash-reports/*.txt > "build/devtools/verify-$s-taken-out-$starts.txt"; then
-    grep '^Fabric mod taken out' "build/devtools/verify-$s-taken-out-$starts.txt" >&2
+    head -n 120 "build/devtools/verify-$s-taken-out-$starts.txt" >&2  # with the trace: the start's own log is not kept by CI
     mv -f "$glog" "build/devtools/verify-$s-early-$starts.log"
     rm -rf "$D/crash-reports" "$D/world"; rm -f "build/devtools/verify-$s-exit.txt"
     starts=$((starts+1)); k=$((k-1)); continue
@@ -226,7 +226,7 @@ run_suite() {
   if [ ${#logs[@]} -gt 0 ]; then
     "$PY" tools/dev/verify/verify.py launches "$D/logs/verify-jars.txt" "$D/mods" "$place" "${logs[@]}" > "build/devtools/verify-$s-metrics.json"
   fi
-  # the suite file's own checks (# expect:, # expect-log:, ...) count like a regression; ci_suite.py judges them itself and turns this off
+  # the suite file's own checks (# expect:, # expect-log:, ...) count like a regression (without its `# script:` only # reject-log:); ci_suite.py judges them itself and turns this off
   [ "${VERIFY_OWN_CHECKS:-1}" = 1 ] && "$PY" tools/dev/verify/verify.py own-checks "$SUITES_DIR/$s.txt" "build/devtools/verify-$s-metrics.json" ${glogs[@]+"${glogs[@]}"} "$D/logs/legacyconnector-report.txt"
   note=""; [ -n "$timedout" ] && note="$timedout"
   "$PY" - "$s" "build/devtools/verify-$s-metrics.json" "$note" > "$RESULTS.$s.tmp" <<'PYEOF'
@@ -250,6 +250,7 @@ for s in "${names[@]}"; do
     D="run-verify/$s"; mkdir -p "$D/logs" "$D/crash-reports"
     if [ -f "$VERIFY_FAKE/$s.log" ]; then cp -f "$VERIFY_FAKE/$s.log" "$D/logs/latest.log"; else : > "$D/logs/latest.log"; fi
     "$PY" tools/dev/verify/verify.py parse "$D/logs/latest.log" "$D/crash-reports" > "build/devtools/verify-$s-metrics.json"
+    [ "${VERIFY_OWN_CHECKS:-1}" = 1 ] && "$PY" tools/dev/verify/verify.py own-checks "$file" "build/devtools/verify-$s-metrics.json" "$D/logs/latest.log"
     emit "$s" "$("$PY" -c 'import json,sys; print(json.dumps({"suite": sys.argv[1], "metrics": json.load(open(sys.argv[2]))}))' "$s" "build/devtools/verify-$s-metrics.json")"
     continue
   fi
@@ -292,5 +293,5 @@ echo "verify run $RUN_ID done (rebuild this table later: python tools/dev/verify
 rc=${PIPESTATUS[0]}
 mkdir -p build/devtools
 # a suite nobody could find tested nothing: the run fails, whatever the others say
-if [ -n "$unknown" ]; then echo "FAILED: no suite file in $SUITES_DIR for:$unknown" | tee -a build/devtools/verify-report.txt; [ "$rc" != 0 ] || rc=2; fi
+if [ -n "$unknown" ]; then echo "FAILED: no suite file in $SUITES_DIR for:$unknown" | tee -a build/devtools/verify-report.txt; [ "$rc" = 1 ] || rc=2; fi
 exit $rc

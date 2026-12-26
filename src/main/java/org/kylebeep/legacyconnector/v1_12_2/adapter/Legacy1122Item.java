@@ -5,7 +5,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 
 /** The modern item for one metadata variant of a 1.12.2 item. */
-public class Legacy1122Item extends net.minecraft.world.item.Item implements CustomUseAction1122, org.kylebeep.legacyconnector.util.HeldStackSwap.Hosted {
+public class Legacy1122Item extends net.minecraft.world.item.Item implements CustomUseAction1122, org.kylebeep.legacyconnector.util.HeldStackSwap.Hosted, org.kylebeep.legacyconnector.core.CodeNames.Named {
     /** Volatile: a registry override rebinds it ({@link #mcc$rebind}). */
     private volatile Item legacy;
     private final int meta;
@@ -30,9 +30,10 @@ public class Legacy1122Item extends net.minecraft.world.item.Item implements Cus
         return meta;
     }
 
+    /** The item's own key; a subtype has an item of its own here, so it is the subtype's (modern lists ask the item, without a stack). */
     @Override
     public String getDescriptionId() {
-        return legacy.getUnlocalizedName() + ".name";
+        return getDescriptionId(new ItemStack(this));
     }
 
     /**
@@ -40,9 +41,15 @@ public class Legacy1122Item extends net.minecraft.world.item.Item implements Cus
      * ItemBlock that names itself after its block's namespaced key), so vanilla and native code translating the stack find the mod's text.
      */
     @Override
+    public net.minecraft.network.chat.Component mcc$codeName(ItemStack stack) {
+        return ItemNames1122.byCode(legacy, stack, meta);
+    }
+
+    @Override
     public String getDescriptionId(ItemStack stack) {
         String key = stackKey(legacy, stack);
-        return key != null ? key : getDescriptionId();
+        if (key != null) return org.kylebeep.legacyconnector.core.CodeNames.itemKey(this, stack, key);
+        return legacy.getUnlocalizedName() + ".name";
     }
 
     /** The key 1.12 named a stack of {@code legacy} by ({@code getUnlocalizedNameInefficiently} + ".name"), or null when it gives none. */

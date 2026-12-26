@@ -60,7 +60,11 @@ public class BlockBed extends BlockHorizontal implements ITileEntityProvider {
             state = worldIn.getBlockState(pos);
             if (state.getBlock() != this) return true;
         }
-        if (World.mcc$get$provider(worldIn) != null && !World.mcc$get$provider(worldIn).canRespawnHere()) {
+        // Forge: the dimension says whether the bed is slept in, does nothing, or explodes
+        var provider = World.mcc$get$provider(worldIn);
+        var sleep = provider == null ? null : provider.canSleepAt(playerIn, pos);
+        if (sleep == legacyconnector.v1_12_2.net.minecraft.world.WorldProvider.WorldSleepResult.DENY) return true;
+        if (sleep == legacyconnector.v1_12_2.net.minecraft.world.WorldProvider.WorldSleepResult.BED_EXPLODES) {
             worldIn.setBlockToAir(pos);
             BlockPos foot = pos.offset(state.getValue(FACING).getOpposite());
             if (worldIn.getBlockState(foot).getBlock() == this) worldIn.setBlockToAir(foot);
@@ -85,6 +89,7 @@ public class BlockBed extends BlockHorizontal implements ITileEntityProvider {
     /** Half a bed alone breaks. */
     @Override
     public void neighborChanged(IBlockState state, World worldIn, BlockPos pos, Block blockIn, BlockPos fromPos) {
+        if (mcc$tellGame(worldIn, pos, blockIn, fromPos)) return;
         EnumFacing facing = state.getValue(FACING);
         if (state.getValue(PART) == EnumPartType.FOOT) {
             if (worldIn.getBlockState(pos.offset(facing)).getBlock() != this) worldIn.setBlockToAir(pos);
@@ -293,5 +298,10 @@ public class BlockBed extends BlockHorizontal implements ITileEntityProvider {
         motion = -motion * 0.6600000262260437D;
         if (!(entityIn instanceof EntityLivingBase)) motion *= 0.8D;
         Entity.mcc$set$motionY(entityIn, motion);
+    }
+
+    @Override
+    public legacyconnector.v1_12_2.net.minecraft.util.BlockRenderLayer getRenderLayer() {
+        return legacyconnector.v1_12_2.net.minecraft.util.BlockRenderLayer.CUTOUT;
     }
 }

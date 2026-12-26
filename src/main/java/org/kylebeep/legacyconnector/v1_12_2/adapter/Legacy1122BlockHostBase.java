@@ -120,6 +120,8 @@ public interface Legacy1122BlockHostBase {
 
     boolean mcc$super$isLadder(BlockState state, LevelReader level, BlockPos pos, LivingEntity entity);
 
+    boolean mcc$super$isStickyBlock(BlockState state);
+
     net.minecraft.world.phys.shapes.VoxelShape mcc$super$getShape(BlockState state, net.minecraft.world.level.BlockGetter getter, BlockPos pos, net.minecraft.world.phys.shapes.CollisionContext context);
 
     net.minecraft.world.phys.shapes.VoxelShape mcc$super$getCollisionShape(BlockState state, net.minecraft.world.level.BlockGetter getter, BlockPos pos, net.minecraft.world.phys.shapes.CollisionContext context);
@@ -157,6 +159,8 @@ public interface Legacy1122BlockHostBase {
     void mcc$super$handlePrecipitation(BlockState state, Level level, BlockPos pos, net.minecraft.world.level.biome.Biome.Precipitation precipitation);
 
     float mcc$super$getEnchantPowerBonus(BlockState state, LevelReader level, BlockPos pos);
+
+    net.minecraft.world.level.material.MapColor mcc$super$getMapColor(BlockState state, net.minecraft.world.level.BlockGetter level, BlockPos pos, net.minecraft.world.level.material.MapColor defaultColor);
 
     boolean mcc$super$canEntityDestroy(BlockState state, net.minecraft.world.level.BlockGetter level, BlockPos pos, Entity entity);
 

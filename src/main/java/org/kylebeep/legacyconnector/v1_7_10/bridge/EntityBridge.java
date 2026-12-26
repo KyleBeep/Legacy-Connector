@@ -191,8 +191,13 @@ public final class EntityBridge {
 
     /** Gives a view the extended properties kept in the persistent data; asked also when they saved nothing (mods set their defaults there). */
     private static void readSaved(Entity view, net.minecraft.world.entity.Entity modern) {
-        if (!view.mcc$hasExtended() || !modern.getPersistentData().contains(EXTENDED_KEY, 10)) return;
-        view.mcc$loadExtended(new legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound(modern.getPersistentData().getCompound(EXTENDED_KEY)));
+        var persistent = modern.getPersistentData();
+        boolean stored = persistent.contains(EXTENDED_KEY, 10);
+        if (!stored && !org.kylebeep.legacyconnector.core.AbsentModData.any(persistent)) return;
+        // also without any property: what a missing mod saved is put aside before the player dies or it is written over
+        var saved = org.kylebeep.legacyconnector.core.AbsentModData.extended(persistent, persistent.getCompound(EXTENDED_KEY), view.mcc$extendedIds());
+        if (!saved.isEmpty()) persistent.put(EXTENDED_KEY, saved); // what came back stays, should the data be read again
+        if (view.mcc$hasExtended() && (stored || !saved.isEmpty())) view.mcc$loadExtended(new legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound(saved));
     }
 
     /** The view already made for a modern entity, or null (no view is created). */
@@ -306,12 +311,14 @@ public final class EntityBridge {
             return true;
         }
         var target = world.mcc$level();
+        if (org.kylebeep.legacyconnector.core.worldgen.RegionChunks.spawnedInPreview(target, entity.mcc$entity)) return true;
         // A generator that spawns outside the chunks of its generation region (CandyCraft's underground village places its villagers
         // across a chunk border): 1.7.10 loaded that chunk; the region throws "Requested chunk unavailable". The entity joins the real
         // level on the server thread instead, where its chunk loads as any other entity's would.
         if (target instanceof net.minecraft.world.level.WorldGenLevel region && !(target instanceof ServerLevel) && level instanceof ServerLevel sl
                 && !org.kylebeep.legacyconnector.core.worldgen.RegionChunks.readable(region, net.minecraft.core.SectionPos.blockToSectionCoord(entity.mcc$entity.getBlockX()),
                         net.minecraft.core.SectionPos.blockToSectionCoord(entity.mcc$entity.getBlockZ()))) {
+            if (GeneratedEntities1710.spawnedFar(sl, entity)) return true; // the generator looked for one there first
             var e = entity.mcc$entity;
             sl.getServer().execute(() -> {
                 if (!e.isRemoved() && sl.getEntity(e.getUUID()) == null) sl.addFreshEntity(e);
@@ -332,6 +339,7 @@ public final class EntityBridge {
         }
         if (added && target instanceof net.minecraft.world.level.WorldGenLevel region && !(target instanceof ServerLevel)) {
             DeferredGenWrites.entityAdded(region, entity.mcc$entity);
+            GeneratedEntities1710.spawned(region.getLevel(), entity);
         }
         return added;
     }

@@ -68,6 +68,9 @@ public final class WorldGenBridge1122 {
         LegacyWorldGenFeature.addDecorator((level, chunkX, chunkZ, seed) -> decorate(level, chunkX, chunkZ, seed, false));
         org.kylebeep.legacyconnector.core.worldgen.DeniedKinds.addSource(TerrainEvents1122.KINDS);
         org.kylebeep.legacyconnector.core.worldgen.LegacyGenerators.addObservableSource(WorldGenBridge1122::features);
+        // the structure classes inside those generators are structures of their own (/locate tells them apart, /place builds them)
+        org.kylebeep.legacyconnector.core.worldgen.LegacyStructureClasses.addFamily(StructureClasses1122.INSTANCE);
+        org.kylebeep.legacyconnector.core.worldgen.LegacyGeneratorStructures.addNaturalBlocks(StructureClasses1122::natural);
     }
 
     /** The generators in GameRegistry order (weight, then registration), each run as a feature of its own. */
@@ -182,7 +185,7 @@ public final class WorldGenBridge1122 {
             org.kylebeep.legacyconnector.core.LegacyModLocks.generation(lock, () -> {
                 boolean previousScope = org.kylebeep.legacyconnector.compat.WorldGenerationScope.enter(g);
                 try {
-                    world.mcc$building(g.getClass().getName(), () -> g.generate(fmlRandom, chunkX, chunkZ, world, GeneratorProviders1122.forWorld(world, DUMMY), provider));
+                    org.kylebeep.legacyconnector.core.worldgen.InPlaceStructureGuard.generating(g, () -> world.mcc$building(g.getClass().getName(), () -> g.generate(fmlRandom, chunkX, chunkZ, world, GeneratorProviders1122.forWorld(world, DUMMY), provider)));
                 } finally {
                     org.kylebeep.legacyconnector.compat.WorldGenerationScope.leave(previousScope);
                 }
