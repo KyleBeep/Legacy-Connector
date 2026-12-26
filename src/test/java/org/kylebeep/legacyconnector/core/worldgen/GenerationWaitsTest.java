@@ -33,6 +33,8 @@ class GenerationWaitsTest {
             }
         });
         assertTrue(GenerationWaits.gaveUp);
+        org.kylebeep.legacyconnector.core.WorldStateReset.serverStopped();
+        org.junit.jupiter.api.Assertions.assertFalse(GenerationWaits.gaveUp, "the next world waits the full time again");
     }
 
     @Test
