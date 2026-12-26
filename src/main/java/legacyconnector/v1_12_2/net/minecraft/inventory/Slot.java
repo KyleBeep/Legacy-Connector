@@ -38,6 +38,11 @@ public class Slot {
     protected void onSwapCraft(int amount) {
     }
 
+    /** A number key over the slot took what was in it into the hotbar: the hosting menu's slot passes that on. */
+    public final void mcc$swapCraft(int amount) {
+        onSwapCraft(amount);
+    }
+
     protected void onCrafting(ItemStack stack) {
     }
 

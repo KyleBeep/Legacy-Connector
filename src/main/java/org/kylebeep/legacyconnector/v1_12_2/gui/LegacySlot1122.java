@@ -130,6 +130,11 @@ public final class LegacySlot1122 extends Slot {
         legacy.onSlotChange(Stacks1122.fromModern(moved), Stacks1122.fromModern(original));
     }
 
+    @Override
+    protected void onSwapCraft(int amount) {
+        legacy.mcc$swapCraft(amount);
+    }
+
     /** Writes a stack the modern code changed in place back into the legacy inventory before telling the legacy slot. */
     @Override
     public void setChanged() {
