@@ -129,11 +129,12 @@ public class MapGenVillage extends MapGenStructure {
         @Override
         public void func_143017_b(legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound tag) {
             super.func_143017_b(tag);
-            // villages saved before the layer wrote the flag are counted
+            // villages saved before the layer wrote the flag are counted; one without pieces stands for a modern village
             if (tag.hasKey("Valid")) {
                 this.hasMoreThanTwoComponents = tag.getBoolean("Valid");
                 return;
             }
+            if (this.components.isEmpty()) return;
             int n = 0;
             for (Object o : this.components) if (!(o instanceof StructureVillagePieces.Road)) n++;
             this.hasMoreThanTwoComponents = n > 2;

@@ -10,7 +10,7 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.kylebeep.legacyconnector.GameForTests;
 
-/** A saved 1.7.10 village knows after loading that it is one, so its unbuilt chunks still get their houses. */
+/** A 1.7.10 village too small to be built is still none after loading: every start read back counted as a village. */
 class VillageStartSaved1710Test {
     @BeforeAll
     static void boot() {
@@ -20,15 +20,17 @@ class VillageStartSaved1710Test {
     @Test
     void theFlagIsReadAndWritten() {
         var saved = new NBTTagCompound();
-        saved.setBoolean("Valid", true);
+        saved.setBoolean("Valid", false);
         var start = new MapGenVillage.Start();
-        assertFalse(start.isSizeableStructure());
+        assertTrue(start.isSizeableStructure(), "made without a world it stands for a modern village");
         start.func_143017_b(saved);
-        assertTrue(start.isSizeableStructure());
+        assertFalse(start.isSizeableStructure());
         var again = new NBTTagCompound();
         start.func_143022_a(again);
-        assertEquals(true, again.getBoolean("Valid"));
-        start.func_143017_b(new NBTTagCompound()); // saved before the flag was written: counted
-        assertFalse(start.isSizeableStructure());
+        assertTrue(again.hasKey("Valid"));
+        assertEquals(false, again.getBoolean("Valid"));
+        saved.setBoolean("Valid", true);
+        start.func_143017_b(saved);
+        assertTrue(start.isSizeableStructure());
     }
 }

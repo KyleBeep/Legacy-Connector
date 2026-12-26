@@ -379,6 +379,12 @@ public final class BlocksLevel extends ServerLevel implements org.kylebeep.legac
         return true;
     }
 
+    /** Nothing keeps the light out. */
+    @Override
+    public boolean canSeeSky(BlockPos pos) {
+        return true;
+    }
+
     /** Nobody listens. */
     @Override
     public void gameEvent(net.minecraft.core.Holder<net.minecraft.world.level.gameevent.GameEvent> event, net.minecraft.world.phys.Vec3 at,

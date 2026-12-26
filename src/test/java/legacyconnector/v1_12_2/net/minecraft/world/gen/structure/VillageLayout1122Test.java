@@ -302,11 +302,9 @@ class VillageLayout1122Test {
     }
 
     private static final class Sheds implements VillagerRegistry.IVillageCreationHandler {
-        boolean on = true;
-
         @Override
         public StructureVillagePieces.PieceWeight getVillagePieceWeight(Random random, int size) {
-            return on ? new StructureVillagePieces.PieceWeight(Shed.class, 1000, 2) : null;
+            return new StructureVillagePieces.PieceWeight(Shed.class, 1000, 2);
         }
 
         @Override
@@ -327,14 +325,19 @@ class VillageLayout1122Test {
     }
 
     @Test
-    void aModsHouseStandsInTheVillage() {
+    @SuppressWarnings("unchecked")
+    void aModsHouseStandsInTheVillage() throws ReflectiveOperationException {
         var sheds = new Sheds();
-        VillagerRegistry.instance().registerVillageCreationHandler(sheds);
+        // registering is only possible while mods load
+        var field = VillagerRegistry.class.getDeclaredField("villageCreationHandlers");
+        field.setAccessible(true);
+        var handlers = (List<VillagerRegistry.IVillageCreationHandler>) field.get(VillagerRegistry.instance());
+        handlers.add(sheds);
         try {
             var village = new MapGenVillage.Start(new Land(Biomes.PLAINS), new Random(3), 0, 0, 0);
             assertEquals(2, village.getComponents().stream().filter(p -> p instanceof Shed).count(), boxes(village).toString());
         } finally {
-            sheds.on = false;
+            handlers.remove(sheds);
         }
         assertNull(VillagerRegistry.getVillageComponent(new StructureVillagePieces.PieceWeight(StructureVillagePieces.Torch.class, 1, 1), null, List.of(), new Random(), 0, 0, 0, EnumFacing.NORTH, 0));
     }
