@@ -17,6 +17,13 @@
                 var N = Java.type('legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound');
                 return Java.type('legacyconnector.v1_7_10.net.minecraft.item.ItemStack').mcc$wrap(s).writeToNBT(new N()).mcc$modern();
             }
+            // differences that are not a loss, each with its reason; they are counted apart
+            var allowed = 0, rules = [
+                [/\]\.mcc:(item|legacy): null ->/, 'the layer\'s own note of which present item stands for the stack'],
+                [/\]\.tag\.mcc:components: null ->/, 'the present game\'s own data carried with the stack'],
+                [/\]\.tag\.SkullOwner: /, 'the game resolves the player\'s name to the profile'],
+                [/minecraft:written_book\]\.tag\.(generation|resolved): null -> 0/, 'defaults the present game writes into a book'],
+                [/\.TicksElapsed: /, 'a counter that runs while the world is open']];
             function diff(a, b, path, skip) {
                 if (a == null || b == null) {
                     diffs.push(path + ': ' + String(a).substring(0, 80) + ' -> ' + String(b).substring(0, 80));
@@ -76,7 +83,12 @@
                     diff(item, legacyStack(s), path, ['id', 'Slot']);
                 }
             });
-            out = 'NBT tiles=' + tiles + ' stacks=' + stacks + ' differences=' + diffs.length + ' | ' + diffs.join(' | ').substring(0, 6000);
+            diffs = diffs.filter(function (d) {
+                var fine = rules.some(function (r) { return r[0].test(d); });
+                if (fine) allowed++;
+                return !fine;
+            });
+            out = 'NBT tiles=' + tiles + ' stacks=' + stacks + ' differences=' + diffs.length + ' allowed=' + allowed + ' | ' + diffs.join(' | ').substring(0, 6000);
         } catch (e) {
             out = 'err ' + e + ' ' + (e.stack || '');
         }

@@ -18,4 +18,8 @@ wait 100
 expect ^LOADED :: (function(){var Files=Java.type('java.nio.file.Files');var save=mc.gameDirectory.toPath().resolve('saves').resolve('original-forge1710nbt');var c=JSON.parse(String(Files.readString(save.resolve('expected.json'))));var BP=Java.type('net.minecraft.core.BlockPos');var out=[];server.executeBlocking(function(){var O=server.overworld();c.nbt.forEach(function(p){var at=new BP(p[0],p[1],p[2]);out.push(String(O.getBlockState(at)).replace('Block',''));});});return 'LOADED '+out.join(' ');})()
 wait 300
 expect ^NBT tiles=[1-9] :: (function(){var Files=Java.type('java.nio.file.Files');var save=mc.gameDirectory.toPath().resolve('saves').resolve('original-forge1710nbt');return String(eval(String(Files.readString(save.resolve('nbtdiff.js'))))(server,mc,save,'1710'));})()
+# once more after the world was saved and read again: what the first save wrote must read back
+reload
+wait 400
+expect ^NBT tiles=[1-9] :: (function(){var Files=Java.type('java.nio.file.Files');var save=mc.gameDirectory.toPath().resolve('saves').resolve('original-forge1710nbt');return String(eval(String(Files.readString(save.resolve('nbtdiff.js'))))(server,mc,save,'1710'));})()
 shot original-nbt-forge1710
