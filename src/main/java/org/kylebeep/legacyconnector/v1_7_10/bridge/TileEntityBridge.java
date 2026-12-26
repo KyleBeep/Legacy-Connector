@@ -297,7 +297,7 @@ public final class TileEntityBridge {
         LegacyBlockEntity foreign = org.kylebeep.legacyconnector.v1_7_10.adapter.ForeignHost1710.hostIn(be);
         if (foreign != null) be = foreign;
         if (be instanceof LegacyBlockEntity l) {
-            TileEntity te = l.legacy(world);
+            TileEntity te = otherThread(world.mcc$level()) ? l.mcc$legacyIfPresent() : l.legacy(world);
             // A tile entity placed while a chunk is generated has no level yet: it lives in the world it was asked through.
             if (te != null && te.worldObj == null) {
                 te.worldObj = world;
