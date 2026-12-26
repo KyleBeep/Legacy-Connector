@@ -43,6 +43,7 @@ class LoadedTiles1710Test {
             assertTrue(TileEntityBridge.create(id) instanceof OldNamed, id);
         }
         assertEquals("Chest", TileEntityBridge.asWritten("Chest"));
+        assertEquals("cpw.mods.lctest.Tile", TileEntityBridge.asWritten("legacyconnector.v1_7_10.cpw.mods.lctest.Tile"));
     }
 
     private static final class World implements LoadedTiles1710.Source {

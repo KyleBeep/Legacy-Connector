@@ -122,7 +122,7 @@ public final class TileEntityBridge {
         BY_ID.putIfAbsent(asWritten(alias), cls);
     }
 
-    private static final java.util.regex.Pattern RELOCATED = java.util.regex.Pattern.compile("legacyconnector(?:_synth)?\\.v\\w+\\.(net\\.minecraft\\..+)");
+    private static final java.util.regex.Pattern RELOCATED = java.util.regex.Pattern.compile("legacyconnector(?:_synth)?[./]v\\w+[./]((?:net[./]minecraft|net[./]minecraftforge|cpw[./]mods)[./].+)");
 
     /**
      * The id as the mod wrote it. Mods from before 1.6 named their tiles like a class in the game's package ({@code net.minecraft.src.buildcraft.factory

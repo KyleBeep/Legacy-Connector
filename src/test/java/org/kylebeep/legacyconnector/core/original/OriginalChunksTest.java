@@ -793,7 +793,7 @@ class OriginalChunksTest {
         Path kept = world.resolve("kept"), file = kept.resolve("c.2.-1.nbt");
         OriginalChunks.lanes = () -> List.of((OriginalLane) java.lang.reflect.Proxy.newProxyInstance(OriginalLane.class.getClassLoader(), new Class<?>[] {OriginalLane.class},
                 (proxy, method, args) -> method.getName().equals("block") ? LANE.block((String) args[0], (int) args[1])
-                        : method.getName().equals("currentName") ? args[1] : method.getReturnType() == boolean.class ? false : null));
+                        : method.getName().equals("currentName") ? args[1] : method.getName().equals("reads") ? (Object) true : method.getReturnType() == boolean.class ? false : null));
         CompoundTag old = chunk(), machine = new CompoundTag();
         machine.putString("id", "SomeMachine");
         machine.putInt("x", 2 * 16 + 1);
