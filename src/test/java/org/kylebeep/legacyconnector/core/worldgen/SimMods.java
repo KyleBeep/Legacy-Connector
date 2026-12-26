@@ -85,7 +85,10 @@ public final class SimMods {
             }
             try {
                 Object on = value(words[0]);
-                on.getClass().getMethod(words[1], argument.getClass()).invoke(on, argument);
+                java.lang.reflect.Method bare = null;
+                for (var m : on.getClass().getMethods()) if (m.getName().equals(words[1]) && m.getParameterCount() == 0) bare = m;
+                if (bare != null) bare.invoke(on);
+                else on.getClass().getMethod(words[1], argument.getClass()).invoke(on, argument);
                 System.out.println("SIM   setup " + line);
             } catch (ReflectiveOperationException | LinkageError | RuntimeException e) {
                 System.out.println("SIM   setup " + line + " failed: " + root(e));
@@ -114,6 +117,35 @@ public final class SimMods {
         }
         out.sort(null);
         return out;
+    }
+
+    /** The one object of each class of the jars that implements {@code root} (internal name) and whose name contains {@code which}. */
+    public Map<String, Object> implementing(String root, String which) {
+        var out = new java.util.TreeMap<String, Object>();
+        for (var node : classes.values()) {
+            if ((node.access & (Opcodes.ACC_ABSTRACT | Opcodes.ACC_INTERFACE)) != 0 || !node.name.contains(which) || !is(node, root)) continue;
+            String name = node.name.replace('/', '.');
+            try {
+                var type = Class.forName(name, true, loader);
+                Object one = null;
+                for (var f : type.getDeclaredFields()) {
+                    if (f.getType() != type || !java.lang.reflect.Modifier.isStatic(f.getModifiers())) continue;
+                    f.setAccessible(true);
+                    one = f.get(null);
+                }
+                out.put(name, one != null ? one : make(type, 0));
+            } catch (Throwable e) {
+                System.out.println("SIM   " + name + " cannot be made: " + root(e));
+            }
+        }
+        return out;
+    }
+
+    private boolean is(ClassNode node, String root) {
+        for (; node != null; node = classes.get(node.superName)) for (String i : node.interfaces) {
+            if (i.equals(root) || classes.get(i) != null && is(classes.get(i), root)) return true;
+        }
+        return false;
     }
 
     /** Methods that take exactly the event {@code desc} and are marked as handlers. */
@@ -173,7 +205,7 @@ public final class SimMods {
         return ((sun.misc.Unsafe) unsafe.get(null)).allocateInstance(type);
     }
 
-    public static String root(Throwable e) {
+    public static String root(Throwable e) { if (Boolean.getBoolean("sim.trace")) e.printStackTrace(System.out);
         while (e != null && e.getCause() != null && e.getCause() != e) e = e.getCause();
         return e + (e == null || e.getStackTrace().length == 0 ? "" : " at " + e.getStackTrace()[0]);
     }

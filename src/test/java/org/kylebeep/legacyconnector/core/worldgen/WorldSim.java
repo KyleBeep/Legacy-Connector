@@ -19,6 +19,7 @@ import net.minecraft.core.RegistrationInfo;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.registries.VanillaRegistries;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.biome.Biome;
@@ -63,6 +64,43 @@ public final class WorldSim {
 
         /** The biome's own surface pass, after the game's. */
         void after(ProtoChunk chunk, Area area);
+
+        /** The mods' registered generators whose class name contains {@code which}, for one chunk of the finished land; their names. */
+        default List<String> generate(LevelAccessor land, int chunkX, int chunkZ, Area area, String which) {
+            return List.of();
+        }
+    }
+
+    /** The finished land as a level: reads and writes its chunks, air past them. */
+    static LevelAccessor level(ProtoChunk[] land, int chunks, int x0, int z0, java.util.function.BiConsumer<BlockPos, net.minecraft.world.level.block.state.BlockState> wrote) {
+        var random = net.minecraft.util.RandomSource.create(0);
+        return (LevelAccessor) java.lang.reflect.Proxy.newProxyInstance(LevelAccessor.class.getClassLoader(), new Class<?>[] {LevelAccessor.class}, (proxy, method, args) -> {
+            String name = method.getName();
+            if (args != null && args.length > 0 && args[0] instanceof BlockPos p && (name.equals("getBlockState") || name.equals("getFluidState") || name.equals("setBlock"))) {
+                int cx = p.getX() - x0 >> 4, cz = p.getZ() - z0 >> 4;
+                var chunk = cx < 0 || cz < 0 || cx >= chunks || cz >= chunks || HEIGHT.isOutsideBuildHeight(p) ? null : land[cz * chunks + cx];
+                if (!name.equals("setBlock")) {
+                    var state = chunk == null ? Blocks.AIR.defaultBlockState() : chunk.getBlockState(p);
+                    return name.equals("getBlockState") ? state : state.getFluidState();
+                }
+                if (chunk == null) return false;
+                chunk.setBlockState(p, (net.minecraft.world.level.block.state.BlockState) args[1], false);
+                wrote.accept(p, (net.minecraft.world.level.block.state.BlockState) args[1]);
+                return true;
+            }
+            if (name.equals("getHeight") && args != null && args.length == 3) {
+                int x = (int) args[1], z = (int) args[2], cx = x - x0 >> 4, cz = z - z0 >> 4;
+                return cx < 0 || cz < 0 || cx >= chunks || cz >= chunks ? HEIGHT.getMinBuildHeight()
+                        : land[cz * chunks + cx].getHeight((Heightmap.Types) args[0], x & 15, z & 15) + 1;
+            }
+            if (name.equals("getHeight") && (args == null || args.length == 0)) return HEIGHT.getHeight();
+            if (name.equals("getMinBuildHeight")) return HEIGHT.getMinBuildHeight();
+            if (name.equals("getRandom")) return random;
+            if (name.equals("hasChunk") || name.equals("hasChunkAt") || name.equals("isAreaLoaded")) return true;
+            if (method.isDefault()) return java.lang.reflect.InvocationHandler.invokeDefault(proxy, method, args);
+            return method.getReturnType() == boolean.class ? (Object) false : method.getReturnType() == int.class ? (Object) 0
+                    : method.getReturnType() == long.class ? (Object) 0L : null;
+        });
     }
 
     /** The land under simulation: which columns are in the patch of the old biome. */
@@ -261,9 +299,56 @@ public final class WorldSim {
         if (out != null) {
             Files.createDirectories(out);
             map(tops, n, x0, z0, area, out.resolve(name + "-map.png").toFile());
-            cut(land, chunks, n, x0, area, out.resolve(name + "-cut.png").toFile());
+            cut(land, chunks, n, x0, z0, area.cz, area, out.resolve(name + "-cut.png").toFile());
         }
+        String which = System.getProperty("sim.generators", "");
+        if (!which.isEmpty()) populate(old, area, land, chunks, x0, z0, which, tops, out, name);
         return new Result(columns, mine, event, outside, pass, change, wrong, maxWrong, wrongAhead, maxWrongAhead, noiseMs, oldNanos / 1e6 / land.length);
+    }
+
+    /** The registered generators over the finished land, chunk by chunk as a world makes them; pictures of the land with what they built. */
+    private void populate(Old old, Area area, ProtoChunk[] land, int chunks, int x0, int z0, String which, int[] tops, Path out, String name) throws Exception {
+        int n = chunks * 16;
+        var rows = new int[n];
+        var floating = new java.util.HashSet<BlockPos>();
+        int[] written = {0};
+        var level = level(land, chunks, x0, z0, (p, state) -> {
+            written[0]++;
+            if (state.isAir() || p.getY() <= tops[(p.getZ() - z0) * n + p.getX() - x0] + 3) return;
+            rows[p.getZ() - z0]++;
+            floating.add(p.immutable());
+        });
+        long t = System.nanoTime();
+        List<String> ran = List.of();
+        for (int cz = 1; cz < chunks - 1; cz++) for (int cx = 1; cx < chunks - 1; cx++) ran = old.generate(level, (x0 >> 4) + cx, (z0 >> 4) + cz, area, which);
+        int best = 0;
+        for (int i = 0; i < n; i++) if (rows[i] > rows[best]) best = i;
+        var after = new int[n * n];
+        for (int i = 0; i < after.length; i++) after[i] = top(land[(i / n >> 4) * chunks + (i % n >> 4)], i % n & 15, i / n & 15);
+        int high = floating.stream().mapToInt(BlockPos::getY).max().orElse(0);
+        System.out.printf("SIM   generators %s: %d blocks written, %d over the land in %d groups, up to y %d, %.1f ms a chunk%n", ran, written[0], floating.size(), groups(floating), high,
+                (System.nanoTime() - t) / 1e6 / ((chunks - 2) * (chunks - 2)));
+        if (out == null) return;
+        map(after, n, x0, z0, area, out.resolve(name + "-built-map.png").toFile());
+        cut(land, chunks, n, x0, z0, z0 + best, area, out.resolve(name + "-built-cut.png").toFile());
+    }
+
+    /** How many separate things the blocks make. */
+    private static int groups(java.util.Set<BlockPos> blocks) {
+        var left = new java.util.HashSet<>(blocks);
+        int groups = 0;
+        while (!left.isEmpty()) {
+            var open = new java.util.ArrayDeque<BlockPos>();
+            var first = left.iterator().next();
+            left.remove(first);
+            open.add(first);
+            groups++;
+            while (!open.isEmpty()) {
+                var p = open.poll();
+                for (BlockPos q : BlockPos.betweenClosed(p.offset(-1, -1, -1), p.offset(1, 1, 1))) if (left.remove(q)) open.add(q.immutable());
+            }
+        }
+        return groups;
     }
 
     /** The land from above: brighter is higher, shaded from the north west, water blue, the patch's edge red. */
@@ -283,17 +368,16 @@ public final class WorldSim {
         javax.imageio.ImageIO.write(img, "png", file);
     }
 
-    /** The land cut open from west to east through the middle, y 20 to 200. */
-    private static void cut(ProtoChunk[] land, int chunks, int n, int x0, Area area, File file) throws Exception {
-        var img = new BufferedImage(n * 3, 180 * 3, BufferedImage.TYPE_INT_RGB);
+    /** The land cut open from west to east at {@code z}, y 20 to 256. */
+    private static void cut(ProtoChunk[] land, int chunks, int n, int x0, int z0, int z, Area area, File file) throws Exception {
+        var img = new BufferedImage(n * 3, 236 * 3, BufferedImage.TYPE_INT_RGB);
         var pos = new BlockPos.MutableBlockPos();
-        int z = area.cz;
-        for (int x = 0; x < n; x++) for (int y = 20; y < 200; y++) {
-            var s = land[chunks / 2 * chunks + (x >> 4)].getBlockState(pos.set(x0 + x, y, z));
+        for (int x = 0; x < n; x++) for (int y = 20; y < 256; y++) {
+            var s = land[(z - z0 >> 4) * chunks + (x >> 4)].getBlockState(pos.set(x0 + x, y, z));
             int rgb = s.isAir() ? 0xBFD9F2 : s.is(Blocks.WATER) ? 0x2B55C4 : s.is(Blocks.GRASS_BLOCK) ? 0x4CA33A : s.is(Blocks.DIRT) ? 0x80562F
                     : s.is(Blocks.STONE) || s.is(Blocks.DEEPSLATE) ? 0x7D7D7D : s.is(Blocks.SAND) ? 0xE0D59A : s.is(Blocks.LAVA) ? 0xE8641B : 0xB060C0;
             if (area.mine(x0 + x, z) != area.mine(x0 + x + 1, z) && s.isAir()) rgb = 0xE02828;
-            for (int a = 0; a < 3; a++) for (int b = 0; b < 3; b++) img.setRGB(x * 3 + a, (199 - y) * 3 + b, rgb);
+            for (int a = 0; a < 3; a++) for (int b = 0; b < 3; b++) img.setRGB(x * 3 + a, (255 - y) * 3 + b, rgb);
         }
         javax.imageio.ImageIO.write(img, "png", file);
     }

@@ -33,6 +33,8 @@ public final class SimOld1710 implements WorldSim.Old {
 
     public SimOld1710(List<Path> jars) throws Exception {
         mods = new SimMods(jars);
+        // a mod asks how far the game has loaded: a world is only made when it has
+        legacyconnector.v1_7_10.cpw.mods.fml.common.Loader.mcc$setState(legacyconnector.v1_7_10.cpw.mods.fml.common.LoaderState.AVAILABLE);
         mods.setup(jars.get(0).toAbsolutePath().getParent(), new legacyconnector.v1_7_10.cpw.mods.fml.common.event.FMLPreInitializationEvent(
                 (legacyconnector.v1_7_10.cpw.mods.fml.common.ModContainer) null));
         biomes = mods.below("legacyconnector/v1_7_10/net/minecraft/world/biome/BiomeGenBase");
@@ -98,6 +100,10 @@ public final class SimOld1710 implements WorldSim.Old {
         var level = (LevelAccessor) Proxy.newProxyInstance(LevelAccessor.class.getClassLoader(), new Class<?>[] {LevelAccessor.class},
                 (proxy, method, args) -> method.getReturnType() == boolean.class ? (Object) false : method.getReturnType() == int.class ? (Object) 0
                         : method.getReturnType() == long.class ? (Object) 0L : null);
+        return world(area, level);
+    }
+
+    private World world(WorldSim.Area area, LevelAccessor level) {
         return new World(level) {
             private final WorldChunkManager manager = new WorldChunkManager.WorldView(this);
 
@@ -123,6 +129,29 @@ public final class SimOld1710 implements WorldSim.Old {
                 return there != null ? there : BiomeGenBase.plains;
             }
         };
+    }
+
+    private java.util.Map<String, Object> generators;
+    private Method seeding;
+
+    @Override
+    public List<String> generate(LevelAccessor land, int chunkX, int chunkZ, WorldSim.Area area, String which) {
+        if (generators == null) generators = mods.implementing("legacyconnector/v1_7_10/cpw/mods/fml/common/IWorldGenerator", which);
+        for (var g : new ArrayList<>(generators.entrySet())) {
+            try {
+                if (seeding == null) {
+                    seeding = WorldGenBridge.class.getDeclaredMethod("chunkSeed", long.class, int.class, int.class);
+                    seeding.setAccessible(true);
+                }
+                var random = new java.util.Random((long) seeding.invoke(null, area.seed, chunkX, chunkZ));
+                ((legacyconnector.v1_7_10.cpw.mods.fml.common.IWorldGenerator) g.getValue()).generate(random, chunkX, chunkZ, world(area, land), null, null);
+            } catch (Throwable e) {
+                System.out.println("SIM   " + g.getKey() + " failed at " + chunkX + " " + chunkZ + ": " + SimMods.root(e));
+                e.printStackTrace(System.out);
+                generators.remove(g.getKey());
+            }
+        }
+        return List.copyOf(generators.keySet());
     }
 
     @Override
