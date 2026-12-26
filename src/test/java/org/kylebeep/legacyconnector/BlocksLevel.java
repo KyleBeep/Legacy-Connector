@@ -51,6 +51,15 @@ public final class BlocksLevel extends ServerLevel implements org.kylebeep.legac
     }
 
     @Override
+    public boolean setBlock(BlockPos pos, BlockState state, int flags, int limit) {
+        if (writes) return writeAsAChunk(pos, state);
+        if (!writable) return super.setBlock(pos, state, flags, limit);
+        boolean changed = getBlockState(pos) != state;
+        put(pos, state);
+        return changed;
+    }
+
+    @Override
     public boolean isLoaded(BlockPos pos) {
         return true;
     }
@@ -338,14 +347,7 @@ public final class BlocksLevel extends ServerLevel implements org.kylebeep.legac
     /** Whether {@link #setBlock} writes, and asks the old and the new block in the order {@code LevelChunk.setBlockState} does; there are no block entities then. */
     public boolean writes;
 
-    @Override
-    public boolean setBlock(BlockPos pos, BlockState state, int flags, int depth) {
-        if (!writes) {
-            if (!writable) return super.setBlock(pos, state, flags, depth);
-            boolean changed = getBlockState(pos) != state;
-            put(pos, state);
-            return changed;
-        }
+    private boolean writeAsAChunk(BlockPos pos, BlockState state) {
         BlockState old = getBlockState(pos);
         if (old == state) return false;
         org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyBlockCore.beforeWrite(this, pos, old, state, false);
