@@ -1145,7 +1145,7 @@
    "lc": "",
    "neoforge": "21.1.265",
    "link": "https://www.feed-the-beast.com/modpacks/70-direwolf20-147/mods",
-   "date": "2026-12-11",
+   "date": "2026-12-26",
    "open": true,
    "awaiting_retest": true
   },
@@ -3569,15 +3569,14 @@
    "mod": "The depth of madness",
    "reported_as": "The depth of madness 0.2 (1.12.2)",
    "mc": "1.12.2",
-   "status": "partial",
+   "status": "works",
    "basis": "label",
    "details": "one the three mobs, the thraw (the human like one) doesn t to swim well and get cannot go down",
    "lc": "",
    "neoforge": "21.1.268",
    "link": "https://www.curseforge.com/minecraft/mc-mods/depths-of-madness/files/all?page=1&pageSize=20&showAlphaFiles=show",
-   "date": "2026-12-24",
-   "open": true,
-   "awaiting_retest": true
+   "date": "2026-12-26",
+   "open": false
   },
   {
    "issue": 743,
@@ -3802,16 +3801,14 @@
    "mod": "Ancient Aether",
    "reported_as": "Ancient Aether 0.9.10 (1.20.1)",
    "mc": "1.20.1",
-   "status": "crashes",
+   "status": "works",
    "basis": "label",
    "details": "Hi, me again. Ancient Aether crashes when you go into the menu to create a world. This has the logs from two different tests. One with only Ancient Aether/dependencies and one with other addons. The result is the same with both",
    "lc": "",
    "neoforge": "21.1.268",
    "link": "https://www.curseforge.com/minecraft/mc-mods/ancient-aether/files/all?page=1&pageSize=20&showAlphaFiles=hide",
    "date": "2026-12-26",
-   "open": false,
-   "crash": "gameplay",
-   "awaiting_retest": true
+   "open": false
   },
   {
    "issue": 776,
@@ -3862,30 +3859,28 @@
    "mod": "HoonPad",
    "reported_as": "HoonPad Mod (1.6.2)",
    "mc": "1.6.4",
-   "status": "partial",
+   "status": "works",
    "basis": "label",
    "details": "https://www.minecraftforum.net/forums/mapping-and-modding-java-edition/minecraft-mods/1290396-1-6-2-forge-hoonpad-mod-a-portable-tablet-device this is a 1.6.2 mod and there does seem to be differences between 1.6.2 and 1.6.4 as on real 1.6.4 is also crashes on 16.4 and fails at init on 1.21.1 with [15:11:08,modloading-sync-worker/ERROR,Legacy Connector/]: Legacy mod hoonPad (1.6.4, from HoonPad_M…",
    "lc": "",
    "neoforge": "21.1.268",
    "link": "https://www.mediafire.com/file/m78dk9058rvo2cg/HoonPad_Mod_1.6.2.zip/file\n\n[HoonPad Mod 1.6.2.zip](https://github.com/user-attachments/files/36869790/HoonPad.Mod.1.6.2.zip)",
    "date": "2026-12-26",
-   "open": true,
-   "awaiting_retest": true
+   "open": false
   },
   {
    "issue": 781,
    "mod": "More Explosives adds more tnt",
    "reported_as": "More Explosives Mod 3.7 (1.6.2) adds more tnt",
    "mc": "1.6.4",
-   "status": "partial",
+   "status": "works",
    "basis": "label",
    "details": "this is a 1.6.2 mod and there does seem to be differences between 1.6.2 and 1.6.4 as on real 1.6.4 is also crashes on 16.4 and fails at init on 1.21.1 with [15:21:07,modloading-sync-worker/ERROR,Legacy Connector/]: Legacy mod MoreExplosives (1.6.4, from MoreExplosivesModRelease3.7forMC1.6.2-bceab3bacbf7fe90.jar) failed during construction: java.lang.VerifyError: Bad type on operand stack Exceptio…",
    "lc": "",
    "neoforge": "21.1.268",
    "link": "https://eu2.contabostorage.com/f9f5ea7cee6e4089be6fd576f7af4a70:mcmodarchive/Mods/M/more%20explosives%20mod/1.6.2/MoreExplosivesModRelease3.7forMC1.6.2.zip\n\n[MoreExplosivesModRelease3.7forMC1.6.2.zip](https://github.com/user-attachments/files/36869802/MoreExplosivesModRelease3.7forMC1.6.2.zip)",
    "date": "2026-12-26",
-   "open": true,
-   "awaiting_retest": true
+   "open": false
   },
   {
    "issue": 782,
@@ -3906,15 +3901,14 @@
    "mod": "The Sugar Rush",
    "reported_as": "The Sugar Rush Mod (1.5.1)",
    "mc": "1.5.2",
-   "status": "partial",
+   "status": "works",
    "basis": "label",
    "details": "1.5.1 mod tested under 1.5.2 and yep like 1.6.2 to 1.6.4 it seems mojang made enough changes to change the mappings becuase mod devs compiled aginest the obfuscated names and not srg at this point [15:57:38,Worker-Main-5/ERROR,Legacy Connector/]: === 1 legacy mod(s) partly loaded (their content is in the game, loading stopped in the phase shown): mod_SugarRush (init). === [15:57:38,Worker-Main-5/…",
    "lc": "",
    "neoforge": "21.1.268",
    "link": "https://www.planetminecraft.com/mod/147modloaderthe-sugar-rush-mod/?googsrc=ai-uk\n\n[151The-Sugar-Rush-Mod_5236996.zip](https://github.com/user-attachments/files/36870649/151The-Sugar-Rush-Mod_5236996.zip)",
    "date": "2026-12-26",
-   "open": true,
-   "awaiting_retest": true
+   "open": false
   },
   {
    "issue": 785,
