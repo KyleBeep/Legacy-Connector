@@ -258,7 +258,7 @@ public final class CreativeTabBridge {
             }
         }
         // every one named: a mod's technical items (placeholders, fluid pictures) would show here
-        if (!byName.isEmpty()) org.slf4j.LoggerFactory.getLogger("LegacyConnector/Tabs").info("Listed by their name alone (no tab, listing or recipe): {}", byName);
+        byName.forEach((mod, names) -> org.slf4j.LoggerFactory.getLogger("LegacyConnector/Tabs").info("Listed by name alone: {} in {} {}", names.size(), mod, names));
         UNLISTED_GROUPS.clear();
         UNLISTED_GROUPS.putAll(groups);
         if (!groups.isEmpty()) {
