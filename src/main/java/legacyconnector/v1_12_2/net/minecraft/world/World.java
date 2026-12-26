@@ -924,8 +924,7 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
     /** Legacy generators spill past the chunk being decorated; a generation region only accepts writes within one chunk of its centre. */
     private boolean outsideRegion(net.minecraft.core.BlockPos p) {
         if (acc() instanceof net.minecraft.server.level.WorldGenRegion r) {
-            var c = r.getCenter();
-            return Math.abs((p.getX() >> 4) - c.x) > 1 || Math.abs((p.getZ() >> 4) - c.z) > 1;
+            return !org.kylebeep.legacyconnector.core.worldgen.RegionChunks.writable(r, p.getX() >> 4, p.getZ() >> 4);
         }
         return acc() == null;
     }

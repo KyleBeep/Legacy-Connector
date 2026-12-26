@@ -46,11 +46,13 @@ public final class DeniedKinds {
     }
 
     /** The answers for the chunk a thread is decorating. */
-    private static final class Answers {
+    static final class Answers {
         final WorldGenLevel level;
         final int chunkX, chunkZ;
         /** Per source, the events that went out and whether they were denied. */
         final Map<Source, Map<Object, Boolean>> asked = new java.util.IdentityHashMap<>();
+        /** The kinds that were asked for. */
+        final Set<Kind> kinds = java.util.EnumSet.noneOf(Kind.class);
 
         Answers(WorldGenLevel level, int chunkX, int chunkZ) {
             this.level = level;
@@ -97,6 +99,35 @@ public final class DeniedKinds {
         CURRENT.set(new Answers(level, chunkX, chunkZ));
         try {
             decoration.run();
+        } finally {
+            if (outer == null) CURRENT.remove(); else CURRENT.set(outer);
+        }
+    }
+
+    /** The answers of the decoration this thread runs, for a population of the chunk that comes later ({@link #answered}); null when there are none. */
+    static Answers answers(WorldGenLevel level, int chunkX, int chunkZ) {
+        Answers a = CURRENT.get();
+        return a != null && a.of(level, chunkX, chunkZ) ? a : null;
+    }
+
+    /**
+     * Runs a chunk's population after its decoration ended, with the answers given during it. {@code answers} is null when the game was closed in between:
+     * the events of the kinds in {@code asked} went out all the same and do not go out again.
+     */
+    static void answered(WorldGenLevel level, int chunkX, int chunkZ, Answers answers, Set<Kind> asked, Runnable population) {
+        if (answers == null && !asked.isEmpty() && wanted()) {
+            answers = new Answers(level, chunkX, chunkZ);
+            for (Kind kind : asked) {
+                for (Source s : SOURCES) {
+                    Object event = s.listens() ? s.event(level, chunkX, chunkZ, kind) : null;
+                    if (event != null) answers.asked.computeIfAbsent(s, k -> new java.util.HashMap<>()).put(event, false);
+                }
+            }
+        }
+        Answers outer = CURRENT.get();
+        if (answers == null) CURRENT.remove(); else CURRENT.set(answers);
+        try {
+            population.run();
         } finally {
             if (outer == null) CURRENT.remove(); else CURRENT.set(outer);
         }
@@ -171,6 +202,7 @@ public final class DeniedKinds {
             try {
                 Object event = s.event(level, chunkX, chunkZ, kind);
                 if (event == null) continue;
+                answers.kinds.add(kind);
                 Map<Object, Boolean> asked = answers.asked.computeIfAbsent(s, k -> new java.util.HashMap<>());
                 Boolean denied = asked.get(event);
                 if (denied == null) {

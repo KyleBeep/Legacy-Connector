@@ -172,6 +172,14 @@ modern feature:
   `GameRegistry.generateWorld`, so generation does not depend on the other generators), the generator's mod lock, and a view
   of the generation region; a failure is logged (throttled) and the chunk goes on. The deep-layer pass of 1.7.10 generators
   (below y=0) is a placed feature of its own, see the next section.
+- **When they run** (`core/worldgen/LatePopulation`). Up to 1.12 a chunk was populated over the 16x16 blocks that begin in its middle, with the game's trees and
+  plants first and the mods' generators after them in the same square. The game's features now fill the chunk itself, so at the end of a chunk's own features
+  three quarters of the square lie in chunks that may still be bare: bee hives on trunks, ivy and nests were too rare, and buildings on open ground got trees planted into
+  them. So the features above are only noted when the game places them; they run, in the same order, in the features step that decorates the last of the four chunks
+  (the chunk and those in +x, +z and both). No chunk gets its light before that, so none is seen without them. What waits is saved with the chunk
+  (`legacyconnector:late_population`). Such a run writes into the chunks the running step holds; a block for the one or two columns of chunks on the far side
+  waits for its chunk, like one past the region. The deep passes, `/place`, previews other mods draw (Distant Horizons) and dimensions a legacy mod generates
+  itself are not affected. Switch: `worldgen.latePopulation`.
 - **Structure files of 1.12.2 mods** (`assets/<mod>/structures/**.nbt`) also lie where the game looks for them today, `data/<mod>/structure/`, with their
   subfolders, so `/place template`, the structure block and tools that list a pack's structures find them. The game reads them with the mod's blocks in
   the state the old file gives them; pots, note blocks, skulls, beds and banners, which 1.12.2 told apart by their tile entity, become the matching modern block.

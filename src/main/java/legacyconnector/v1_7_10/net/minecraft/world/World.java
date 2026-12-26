@@ -250,7 +250,8 @@ public class World implements IBlockAccess {
         GenerationReads reads = new GenerationReads(region, READS.get(), new GenerationReads.Source() {
             @Override
             public net.minecraft.world.level.chunk.ChunkAccess chunk(int cx, int cz) {
-                return org.kylebeep.legacyconnector.core.worldgen.RegionChunks.readable(region, cx, cz) ? region.getChunk(cx, cz) : null;
+                return org.kylebeep.legacyconnector.core.worldgen.RegionChunks.writable(region, cx, cz) && org.kylebeep.legacyconnector.core.worldgen.RegionChunks.readable(region, cx, cz)
+                        ? region.getChunk(cx, cz) : null;
             }
 
             @Override
@@ -1119,8 +1120,7 @@ public class World implements IBlockAccess {
      */
     public BlockState mcc$pendingFarWrite(int x, int y, int z) {
         if (!(lvl() instanceof net.minecraft.server.level.WorldGenRegion region)) return null;
-        var center = region.getCenter();
-        if (Math.abs((x >> 4) - center.x) <= 1 && Math.abs((z >> 4) - center.z) <= 1) return mcc$waitingInReach(region, x, y, z);
+        if (org.kylebeep.legacyconnector.core.worldgen.RegionChunks.writable(region, x >> 4, z >> 4)) return mcc$waitingInReach(region, x, y, z);
         return org.kylebeep.legacyconnector.v1_7_10.bridge.DeferredGenWrites.pendingState(region.getLevel(), new BlockPos(x, y, z));
     }
 
@@ -1144,8 +1144,7 @@ public class World implements IBlockAccess {
 
     private BlockState mcc$farGenState(int x, int y, int z) {
         if (!(lvl() instanceof net.minecraft.server.level.WorldGenRegion region)) return null;
-        var center = region.getCenter();
-        if (Math.abs((x >> 4) - center.x) <= 1 && Math.abs((z >> 4) - center.z) <= 1) return mcc$waitingInReach(region, x, y, z);
+        if (org.kylebeep.legacyconnector.core.worldgen.RegionChunks.writable(region, x >> 4, z >> 4)) return mcc$waitingInReach(region, x, y, z);
         return org.kylebeep.legacyconnector.v1_7_10.bridge.GenerationFarReads.state(region, mcc$readPos(x, y, z));
     }
 
@@ -1275,8 +1274,7 @@ public class World implements IBlockAccess {
     private boolean outsideRegion(BlockPos p) {
         if (inDeepPass() && p.getY() >= deepCross()) return true;
         if (lvl() instanceof net.minecraft.server.level.WorldGenRegion r) {
-            var c = r.getCenter();
-            return Math.abs((p.getX() >> 4) - c.x) > 1 || Math.abs((p.getZ() >> 4) - c.z) > 1;
+            return !org.kylebeep.legacyconnector.core.worldgen.RegionChunks.writable(r, p.getX() >> 4, p.getZ() >> 4);
         }
         return false;
     }
