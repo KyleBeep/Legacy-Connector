@@ -261,7 +261,7 @@ public final class SetAnswers1201 implements TranslationDeps.Answers {
 
     /** A jar as a scan sees it. */
     private String stamp(LegacyJar jar) throws IOException {
-        return HexFormat.of().formatHex(digest.of(jar.existing()), 0, 12) + (jar.sourceVersion == null ? "" : "/" + jar.sourceVersion.id())
+        return HexFormat.of().formatHex(digest.of(jar.existing()), 0, 12) + (jar.sourceVersion == null ? "" : "/" + jar.sourceVersion.id()) + (jar.stageSource == null ? "" : "/" + jar.stageSource)
                 + (jar.droppedClasses.isEmpty() ? "" : "/" + TranslationDeps.digest(jar.droppedClasses.toString()));
     }
 

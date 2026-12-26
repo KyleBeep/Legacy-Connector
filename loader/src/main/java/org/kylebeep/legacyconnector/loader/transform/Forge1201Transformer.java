@@ -208,6 +208,7 @@ public final class Forge1201Transformer {
 
     /** The stage chain of a jar: its {@link LegacyJar#sourceVersion} when that is a version with a forward stage of its own, else {@code gap.source}. */
     static String sourceOf(LegacyJar jar) {
+        if (jar.stageSource != null) return jar.stageSource;
         LegacyVersion v = jar.sourceVersion;
         return v != null && v.forward() == LegacyVersion.V1_20_1 && ForwardStage.chainFrom(v.id()).size() > 1 ? v.id() : ForwardStage.sourceVersion();
     }

@@ -28,6 +28,8 @@ public final class LegacyJar {
     public String neighbour;
     /** Declared minimum source release for versions sharing one shim generation (e.g. 1.18.0/1.18.1/1.18.2). */
     public String sourceVersionDetail;
+    /** A forward stage in front of {@link #sourceVersion}'s chain that has no version of its own ("1.18.1": a jar built before 1.18.2), or null. */
+    public String stageSource;
     public char notchSide = 'c';
     public final List<LegacyModDecl> mods = new ArrayList<>();
     /** ModLauncher transformation service classes of a 1.20.1 service jar without mod metadata ({@code transform.LegacyServices1201}); run by the runtime. */
