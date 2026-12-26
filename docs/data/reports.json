@@ -3719,6 +3719,20 @@
    "link": "https://www.curseforge.com/minecraft/mc-mods/xplosives-mod/files/3921524",
    "date": "2026-12-26",
    "open": true
+  },
+  {
+   "issue": 765,
+   "mod": "Verdure",
+   "reported_as": "Verdure 1.1.3a (1.18.2)",
+   "mc": "1.18.2",
+   "status": "works",
+   "basis": "label",
+   "details": "Mod seems to work in its entirety, rocks and pebbles appear, as well as 3D mushrooms, and can be picked from the ground.",
+   "lc": "",
+   "neoforge": "21.1.268",
+   "link": "https://www.curseforge.com/minecraft/mc-mods/verdure/download/4365968",
+   "date": "2026-12-26",
+   "open": true
   }
  ]
 }
