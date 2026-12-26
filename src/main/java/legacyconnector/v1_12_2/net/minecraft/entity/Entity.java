@@ -1865,7 +1865,26 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
     }
 
     public void setEntityBoundingBox(AxisAlignedBB box) {
-        if (mcc$entity != null && box != null) mcc$entity.setBoundingBox(box.mcc$modern());
+        if (mcc$entity == null || box == null) return;
+        mcc$entity.setBoundingBox(box.mcc$modern());
+        mcc$boxSet = true;
+    }
+
+    /** Whether legacy code gave the entity a box since it was moved last. */
+    private boolean mcc$boxSet;
+
+    /**
+     * 1.12.2's {@code move} moved the box and then took the position from it ({@link #resetPositionToBB}). The modern move makes a new box from the
+     * position, so a box that legacy code set gives the position first.
+     */
+    private void mcc$positionFromBox() {
+        if (!mcc$boxSet) return;
+        mcc$boxSet = false;
+        var m = mcc$entity;
+        var box = m.getBoundingBox();
+        double x = (box.minX + box.maxX) / 2.0D, z = (box.minZ + box.maxZ) / 2.0D;
+        if (Math.abs(x - m.getX()) < 1.0E-7 && Math.abs(box.minY - m.getY()) < 1.0E-7 && Math.abs(z - m.getZ()) < 1.0E-7) return;
+        m.setPosRaw(x, box.minY, z);
     }
 
     /** Moves the position to the bottom centre of the box (after setEntityBoundingBox). */
@@ -1924,6 +1943,7 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
     public void move(MoverType type, double x, double y, double z) {
         var m = mcc$entity;
         if (m != null) {
+            mcc$positionFromBox();
             try (var scope = org.kylebeep.legacyconnector.core.swap.SwapGuard.forward(m, org.kylebeep.legacyconnector.core.swap.SwapSlot.MOVE)) {
                 m.move(type == null ? net.minecraft.world.entity.MoverType.SELF : type.mcc$modern(), new net.minecraft.world.phys.Vec3(x, y, z));
             }
