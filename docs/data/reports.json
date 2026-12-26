@@ -3971,6 +3971,20 @@
    "link": "https://www.curseforge.com/minecraft/mc-mods/exploration-expansion/files/all?page=1&pageSize=20&showAlphaFiles=show",
    "date": "2026-12-26",
    "open": true
+  },
+  {
+   "issue": 790,
+   "mod": "Ancient Realms",
+   "reported_as": "Ancient Realms V1.2.1 (1.16.5)",
+   "mc": "1.16.5",
+   "status": "partial",
+   "basis": "label",
+   "details": "The dimension's generation is a total mess, especially aerium and sugarland, the dirt in those dimension also seems to not appear. The structures also doesn t seems to spawn in most case with some exeption in abadon. The main problem is still the generation",
+   "lc": "",
+   "neoforge": "21.1.268",
+   "link": "https://www.curseforge.com/minecraft/mc-mods/ancient-realms/files/all?page=1&pageSize=20&showAlphaFiles=show",
+   "date": "2026-12-26",
+   "open": true
   }
  ]
 }
