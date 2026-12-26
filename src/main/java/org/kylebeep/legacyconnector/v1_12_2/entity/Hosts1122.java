@@ -198,7 +198,7 @@ public final class Hosts1122 {
         }
         if ("minecraft".equals(replacement.getRegistryName().getNamespace())) {
             // two mods that name their mobs without their id: the later one has the name, the first keeps its type and goes on working
-            LOG.info("Entity {} is registered by two mods: the name is {} now, {} stays {}", replacement.getRegistryName(), rc == null ? "?" : rc.getName(), oc.getName(), info.id());
+            LOG.info("Entity {} is registered twice: the name is {} now, {} stays {}", replacement.getRegistryName(), rc == null ? "?" : rc.getName(), oc.getName(), info.id());
             register(replacement);
             return;
         }

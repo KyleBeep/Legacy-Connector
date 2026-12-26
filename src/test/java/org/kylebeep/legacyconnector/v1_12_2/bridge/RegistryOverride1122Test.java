@@ -384,6 +384,7 @@ class RegistryOverride1122Test {
     /** A mod's own version of one of the game's mobs does not become a mob beside it. */
     @Test
     void aModsZombieUnderTheGamesNameIsNoNewMob() {
+        Registries1122.ENTITIES.getValues(); // the game's are there first, so the entry other tests see stays
         int before = BuiltInRegistries.ENTITY_TYPE.size();
         bare(OwnZombie.class, "minecraft:zombie");
         assertNull(org.kylebeep.legacyconnector.v1_12_2.entity.Hosts1122.info(OwnZombie.class));
