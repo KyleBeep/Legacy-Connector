@@ -36,14 +36,10 @@ net/minecraft/world/entity/Entity	positionRider$1192	(Lnet/minecraft/world/entit
 # ====================================================================================================
 # --- BEGIN stage 3 hand rows
 # 1.21.1 calls render(GuiGraphics, ...): a 1.19.2 override with a PoseStack is called from it with the graphics' pose stack (Gui1192.pose also makes
-# that graphics the one GuiComponent helpers draw through). Not for AbstractWidget: its render(GuiGraphics, ...) is final; mc-overrides.tsv turns a
-# widget's render(PoseStack, ...) into its renderButton hook, bridged below. The AbstractWidget row of render(PoseStack, ...) keeps the Renderable row
-# away from widgets (a nearer owner's row wins; it adds nothing itself: the class always declares its own old method).
+# that graphics the one GuiComponent helpers draw through). Also for AbstractWidget, whose render(GuiGraphics, ...) is final: the jar's access transformer
+# opens it (ClassShape1201.openFinalOverrides).
 net/minecraft/client/gui/components/Renderable	render	(Lcom/mojang/blaze3d/vertex/PoseStack;IIF)V	render	(Lnet/minecraft/client/gui/GuiGraphics;IIF)V	org/kylebeep/legacyconnector/v1_19_2/migrate/Gui1192.pose@0,1,2,3	-	-
-net/minecraft/client/gui/components/AbstractWidget	render	(Lcom/mojang/blaze3d/vertex/PoseStack;IIF)V	render	(Lcom/mojang/blaze3d/vertex/PoseStack;IIF)V	-	-	-
 net/minecraft/client/gui/components/AbstractWidget	renderButton	(Lcom/mojang/blaze3d/vertex/PoseStack;IIF)V	renderWidget	(Lnet/minecraft/client/gui/GuiGraphics;IIF)V	org/kylebeep/legacyconnector/v1_19_2/migrate/Gui1192.pose@0,1,2,3	-	-
-# a widget whose render(PoseStack, ...) became its renderButton keeps answering render(PoseStack, ...) for other classes of its jar that call it
-net/minecraft/client/gui/components/AbstractWidget	renderButton	(Lcom/mojang/blaze3d/vertex/PoseStack;IIF)V	render	(Lcom/mojang/blaze3d/vertex/PoseStack;IIF)V	-	-	-
 net/minecraft/client/gui/screens/inventory/AbstractContainerScreen	renderBg	(Lcom/mojang/blaze3d/vertex/PoseStack;FII)V	renderBg	(Lnet/minecraft/client/gui/GuiGraphics;FII)V	org/kylebeep/legacyconnector/v1_19_2/migrate/Gui1192.pose@0,1,2,3	-	-
 net/minecraft/client/gui/screens/inventory/AbstractContainerScreen	renderLabels	(Lcom/mojang/blaze3d/vertex/PoseStack;II)V	renderLabels	(Lnet/minecraft/client/gui/GuiGraphics;II)V	org/kylebeep/legacyconnector/v1_19_2/migrate/Gui1192.pose@0,1,2	-	-
 net/minecraft/client/gui/screens/inventory/AbstractContainerScreen	renderTooltip	(Lcom/mojang/blaze3d/vertex/PoseStack;II)V	renderTooltip	(Lnet/minecraft/client/gui/GuiGraphics;II)V	org/kylebeep/legacyconnector/v1_19_2/migrate/Gui1192.pose@0,1,2	-	-

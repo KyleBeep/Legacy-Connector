@@ -1154,17 +1154,9 @@ public final class Mc1201Migration {
             if (decl == null || (decl.access & Opcodes.ACC_STATIC) != 0 || !h.isSubclassOf(node.name, row[0])) continue;
             boolean disable = row[3].equals("-");
             String newName = disable ? "mcc$disabled$" + row[1] : row[3];
-            MethodNode hook = declared(node, newName, row[2]);
-            if (hook != null) {
-                if (row[0].equals(ABSTRACT_WIDGET) && row[1].equals("render")) {
-                    migrateWidgetRenderPair(node, h, decl, hook);
-                    c.bridges++;
-                }
-                continue;
-            }
-            // The class's own calls of the inherited override point (a 1.16-1.19.2 widget overriding only render and calling this.renderButton(...),
-            // the inherited drawing, as 1.16 widgets copying Widget.render did) reached the superclass's method. Once the override takes that name they would reach
-            // the override itself and recurse, so they become super calls (the call rows then carry them on, renderButton -> renderWidget).
+            if (declared(node, newName, row[2]) != null) continue;
+            // The class's own calls of the inherited override point reached the superclass's method. Once the override takes that name they would reach the
+            // override itself and recurse, so they become super calls.
             if (!disable) {
                 for (MethodNode m : node.methods) {
                     if (m.instructions == null || (m.access & Opcodes.ACC_STATIC) != 0) continue;
@@ -1204,32 +1196,6 @@ public final class Mc1201Migration {
             if (h.isSubclassOf(owner, row[0]) && h.nearestDeclares(owner, name + desc, row[3] + desc)) return row[3];
         }
         return null;
-    }
-
-    private static void migrateWidgetRenderPair(ClassNode node, Mc1201Hierarchy h, MethodNode render, MethodNode hook) {
-        String originalRender = render.name;
-        String originalHook = hook.name;
-        String draw = "mcc$legacy$renderWidget";
-        while (declared(node, draw, hook.desc) != null) draw += "$";
-        render.name = originalHook;
-        hook.name = draw;
-        // The old render() was final (Patchouli's GuiButtonBook); it is the renderWidget hook now and its subclasses override that (GuiButtonBookEye).
-        render.access &= ~Opcodes.ACC_FINAL;
-        for (MethodNode method : node.methods) {
-            if (method.instructions == null) continue;
-            for (AbstractInsnNode in : method.instructions) {
-                if (!(in instanceof MethodInsnNode call) || !call.desc.equals(render.desc)) continue;
-                if (call.getOpcode() == Opcodes.INVOKESPECIAL && call.name.equals(originalRender)
-                        && !call.owner.equals(node.name) && h.isSubclassOf(call.owner, ABSTRACT_WIDGET)) {
-                    // Vanilla render now wraps this hook. Calling it here would enter the same hook again.
-                    call.setOpcode(Opcodes.INVOKEVIRTUAL);
-                    call.owner = node.name;
-                    call.name = draw;
-                } else if (call.owner.equals(node.name) && call.name.equals(originalHook)) {
-                    call.name = draw;
-                }
-            }
-        }
     }
 
     // ------------------------------------------------------------------ calls and fields

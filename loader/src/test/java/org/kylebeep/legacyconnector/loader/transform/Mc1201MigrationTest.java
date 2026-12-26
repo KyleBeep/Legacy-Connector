@@ -2570,111 +2570,54 @@ class Mc1201MigrationTest implements Opcodes {
         assertEquals(POP, call.getNext().getOpcode());
     }
 
+    /**
+     * AbstractWidget.render is final in 1.21.1 but calls renderWidget as 1.20.1's did: a widget's own render stays one, and the jar opens the game's.
+     * Mekanism's GuiElement moves the pose in render and its slots draw in renderWidget only; with render turned into renderWidget the slot frames
+     * replaced it and were drawn at the corner of the screen.
+     */
     @Test
-    void widgetWithBothRenderOverridesKeepsThePreludeAndItsOwnDrawingWithoutRecursion() {
-        String button = "net/minecraft/client/gui/components/Button";
+    void aWidgetsOwnRenderStaysBesideTheRenderWidgetOfItsSubclass() {
+        String widget = "net/minecraft/client/gui/components/AbstractWidget";
         String desc = "(Lnet/minecraft/client/gui/GuiGraphics;IIF)V";
-        ClassNode node = cls("test/InventoryTab", button);
-        MethodNode render = method(node, ACC_PUBLIC | ACC_FINAL, "render", desc);
-        render.instructions.add(new VarInsnNode(ALOAD, 0));
-        render.instructions.add(new VarInsnNode(ALOAD, 1));
-        render.instructions.add(new VarInsnNode(ILOAD, 2));
-        render.instructions.add(new VarInsnNode(ILOAD, 3));
-        render.instructions.add(new VarInsnNode(FLOAD, 4));
-        render.instructions.add(new MethodInsnNode(INVOKESPECIAL, button, "render", desc, false));
+        ClassNode base = cls("test/Element", widget);
+        MethodNode render = method(base, ACC_PUBLIC, "render", desc);
+        for (int i = 0; i < 5; i++) render.instructions.add(new VarInsnNode(i == 2 || i == 3 ? ILOAD : i == 4 ? FLOAD : ALOAD, i));
+        render.instructions.add(new MethodInsnNode(INVOKESPECIAL, widget, "render", desc, false));
         render.instructions.add(new InsnNode(RETURN));
         render.maxStack = render.maxLocals = 5;
-        MethodNode draw = method(node, ACC_PUBLIC, "renderWidget", desc);
+        MethodNode none = method(base, ACC_PUBLIC, "renderWidget", desc);
+        none.instructions.add(new InsnNode(RETURN));
+        none.maxLocals = 5;
+        ClassNode slot = cls("test/Slot", base.name);
+        MethodNode draw = method(slot, ACC_PUBLIC, "renderWidget", desc);
         draw.instructions.add(new InsnNode(RETURN));
         draw.maxLocals = 5;
+        Mc1201Hierarchy h = new Mc1201Hierarchy().add(base).add(slot);
+        Mc1201Migration.apply(base, h);
+        Mc1201Migration.apply(slot, h);
 
-        apply(node);
-
-        assertNull(findDeclared(node, "render", desc));
-        assertSame(render, findDeclared(node, "renderWidget", desc));
-        assertEquals(0, render.access & ACC_FINAL, "subclasses (Patchouli GuiButtonBookEye) override the hook");
-        assertSame(draw, findDeclared(node, "mcc$legacy$renderWidget", desc));
-        assertEquals(INVOKEVIRTUAL, find(render, node.name, draw.name).getOpcode());
-        assertNull(find(render, button, "render"));
+        assertSame(render, findDeclared(base, "render", desc));
+        assertNotNull(find(render, widget, "render"), "the super call draws through the game's render, which calls renderWidget");
+        assertSame(none, findDeclared(base, "renderWidget", desc));
+        assertSame(draw, findDeclared(slot, "renderWidget", desc));
+        ClassShape1201 shape = new ClassShape1201();
+        shape.openFinalOverrides(base, h);
+        shape.openFinalOverrides(slot, h);
+        assertEquals(java.util.Set.of("public-f net.minecraft.client.gui.components.AbstractWidget render" + desc), shape.openedMethods);
     }
 
     @Test
-    void widgetOverridingOnlyRenderKeepsCallingTheInheritedDrawingWithoutRecursion() {
-        // a 1.16 button overriding render(...) and drawn by this.renderButton(...) inherited from Button
-        String button = "net/minecraft/client/gui/components/Button";
+    void anOverrideOfRenderThroughTheImageButtonStandInOpensIt() {
         String desc = "(Lnet/minecraft/client/gui/GuiGraphics;IIF)V";
-        ClassNode node = cls("test/SortButton", button);
-        MethodNode render = method(node, ACC_PUBLIC, "render", desc);
-        render.instructions.add(new VarInsnNode(ALOAD, 0));
-        render.instructions.add(new VarInsnNode(ALOAD, 1));
-        render.instructions.add(new VarInsnNode(ILOAD, 2));
-        render.instructions.add(new VarInsnNode(ILOAD, 3));
-        render.instructions.add(new VarInsnNode(FLOAD, 4));
-        render.instructions.add(new MethodInsnNode(INVOKEVIRTUAL, node.name, "renderWidget", desc, false));
-        render.instructions.add(new InsnNode(RETURN));
-        render.maxStack = render.maxLocals = 5;
-
-        apply(node);
-
-        assertSame(render, findDeclared(node, "renderWidget", desc));
-        MethodInsnNode drawing = find(render, button, "renderWidget");
-        assertNotNull(drawing, "the inherited drawing is called on the superclass");
-        assertEquals(INVOKESPECIAL, drawing.getOpcode());
-        assertNull(find(render, node.name, "renderWidget"), "no call of the renamed override itself (it recursed)");
-    }
-
-    @Test
-    void overrideOfFinalRenderThroughImageButtonMovesToRenderWidget() {
-        String graphics = "net/minecraft/client/gui/GuiGraphics";
-        String desc = "(L" + graphics + ";IIF)V";
         ClassNode c = cls("test/ShopButton", "org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyImageButton");
         MethodNode render = method(c, ACC_PUBLIC, "render", desc);
-        for (int i = 0; i < 5; i++) render.instructions.add(new VarInsnNode(i == 2 || i == 3 ? ILOAD : i == 4 ? FLOAD : ALOAD, i));
-        render.instructions.add(new MethodInsnNode(INVOKESPECIAL, "org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyImageButton", "render", desc, false));
         render.instructions.add(new InsnNode(RETURN));
-        render.maxStack = 5;
         render.maxLocals = 5;
         apply(c);
-        boolean renamed = false;
-        for (MethodNode m : c.methods) if (m.name.equals("renderWidget") && m.desc.equals(desc)) renamed = true;
-        assertTrue(renamed, "an override through the ImageButton stand-in must still move to renderWidget");
-        assertNotNull(find(render, "org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyImageButton", "renderWidget"), "the super call follows");
-    }
-
-    @Test
-    void overrideOfFinalAbstractWidgetRenderMovesToRenderWidget() {
-        String widget = "net/minecraft/client/gui/components/AbstractWidget";
-        String graphics = "net/minecraft/client/gui/GuiGraphics";
-        String desc = "(L" + graphics + ";IIF)V";
-        ClassNode c = cls("test/RotatingIconButton", widget);
-
-        MethodNode render = method(c, ACC_PUBLIC, "render", desc);
-        render.instructions.add(new InsnNode(RETURN));
-        render.maxStack = 0;
-        render.maxLocals = 5;
-
-        // A same-class virtual call must follow the renamed override too.
-        MethodNode invoke = method(c, ACC_PUBLIC, "renderFromCallback", desc);
-        invoke.instructions.add(new VarInsnNode(ALOAD, 0));
-        invoke.instructions.add(new VarInsnNode(ALOAD, 1));
-        invoke.instructions.add(new VarInsnNode(ILOAD, 2));
-        invoke.instructions.add(new VarInsnNode(ILOAD, 3));
-        invoke.instructions.add(new VarInsnNode(FLOAD, 4));
-        invoke.instructions.add(new MethodInsnNode(INVOKEVIRTUAL, c.name, "render", desc, false));
-        invoke.instructions.add(new InsnNode(RETURN));
-        invoke.maxStack = 5;
-        invoke.maxLocals = 5;
-
-        assertEquals(1, apply(c).bridges);
-
-        MethodNode renamed = null;
-        for (MethodNode m : c.methods) {
-            if (m.name.equals("renderWidget") && m.desc.equals(desc)) renamed = m;
-        }
-        assertNotNull(renamed, "the old override must use AbstractWidget's 1.21.1 renderWidget hook");
-        assertNotNull(find(invoke, c.name, "renderWidget"), "calls to the renamed override must follow it");
-        assertNull(find(invoke, c.name, "render"), "the obsolete final render method must not be called");
-        verify(c);
+        assertSame(render, findDeclared(c, "render", desc));
+        ClassShape1201 shape = new ClassShape1201();
+        shape.openFinalOverrides(c, new Mc1201Hierarchy().add(c));
+        assertEquals(java.util.Set.of("public-f net.minecraft.client.gui.components.AbstractWidget render" + desc), shape.openedMethods);
     }
 
     @Test

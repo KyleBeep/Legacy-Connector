@@ -200,7 +200,7 @@ class Client1192RowsTest implements Opcodes {
         assertNotNull(bridge);
         assertNotNull(find(bridge, GUI, "pose"));
         assertEquals("(" + P + "IIF)V", find(bridge, "test/MyButton", "renderButton").desc);
-        // no render(GuiGraphics, ...): final in AbstractWidget
+        // no render(GuiGraphics, ...): the game's calls renderWidget
         assertNull(declared(w, "render", "(" + G + "IIF)V"));
         // super.renderButton(ps, ...) -> super.renderWidget(Gui1192.graphics(ps), ...)
         MethodInsnNode sup = find(rb, BUTTON, "renderWidget");
@@ -208,42 +208,39 @@ class Client1192RowsTest implements Opcodes {
         assertEquals(INVOKESPECIAL, sup.getOpcode());
         assertEquals("(" + G + "IIF)V", sup.desc);
         assertNotNull(find(rb, GUI, "graphics"));
-        // render(PoseStack, ...) stays answerable for other classes of the jar
-        MethodNode render = declared(w, "render", "(" + P + "IIF)V");
-        assertNotNull(render);
-        assertEquals("renderButton", calls(render).get(calls(render).size() - 1).name);
+        // a generated render(PoseStack, ...) would replace the one of a mod superclass
+        assertNull(declared(w, "render", "(" + P + "IIF)V"));
     }
 
     @Test
-    void widgetRenderOverrideBecomesItsRenderButtonHook() {
+    void widgetRenderOverrideIsCalledFromRender() {
         ClassNode w = cls("test/MyWidget", "net/minecraft/client/gui/components/AbstractWidget");
         MethodNode render = renderCallingSuper(w, "net/minecraft/client/gui/components/AbstractWidget");
         apply(w);
-        assertEquals("renderButton", render.name);
-        assertNull(declared(w, "render", "(" + G + "IIF)V"), "no override of the final render(GuiGraphics, ...)");
+        assertEquals("render", render.name);
+        MethodNode bridge = declared(w, "render", "(" + G + "IIF)V");
+        assertNotNull(bridge);
+        assertEquals("(" + P + "IIF)V", find(bridge, "test/MyWidget", "render").desc);
+        // its super.render(ps, ...) is the game's render, which calls renderWidget: abstract in 1.21.1, so the class gets 1.19.2's default drawing
+        assertEquals("(" + G + "IIF)V", find(render, "net/minecraft/client/gui/components/AbstractWidget", "render").desc);
         assertNotNull(declared(w, "renderWidget", "(" + G + "IIF)V"));
-        // its super.render(ps, ...) went to AbstractWidget.renderButton, the default drawing; 1.21.1's renderWidget is abstract, so the helper draws it
-        // (drawDefault, not renderWidget: that one looks for the class's own renderButton first, which is the caller)
-        assertNull(find(render, "net/minecraft/client/gui/components/AbstractWidget", "renderWidget"));
-        MethodInsnNode sup = find(render, "org/kylebeep/legacyconnector/v1_19_2/migrate/ClientGaps1192", "drawDefault");
-        assertNotNull(sup);
-        assertEquals("(Ljava/lang/Object;" + G + "IIF)V", sup.desc);
     }
 
+    /** The base's render moves or tints what its subclass draws in renderButton: both stay in use. */
     @Test
-    void widgetDeclaringRenderAndRenderButtonKeepsBothBodies() {
-        ClassNode w = cls("test/PairWidget", BUTTON);
-        MethodNode render = renderCallingSuper(w, BUTTON);
-        MethodNode hook = method(w, ACC_PUBLIC, "renderButton", "(" + P + "IIF)V");
-        hook.instructions.add(new InsnNode(RETURN));
-        apply(w);
-        assertEquals("renderButton", render.name);
-        assertTrue(hook.name.startsWith("mcc$legacy$renderWidget"));
-        // the old render's super.render is now a call of the old renderButton body
-        MethodInsnNode inner = find(render, "test/PairWidget", hook.name);
-        assertNotNull(inner);
-        assertEquals(INVOKEVIRTUAL, inner.getOpcode());
-        assertNotNull(declared(w, "renderWidget", "(" + G + "IIF)V"));
+    void widgetDeclaringRenderKeepsItForASubclassWithItsOwnRenderButton() {
+        ClassNode base = cls("test/PairWidget", BUTTON);
+        MethodNode render = renderCallingSuper(base, BUTTON);
+        method(base, ACC_PUBLIC, "renderButton", "(" + P + "IIF)V").instructions.add(new InsnNode(RETURN));
+        ClassNode sub = cls("test/PairSlot", "test/PairWidget");
+        method(sub, ACC_PUBLIC, "renderButton", "(" + P + "IIF)V").instructions.add(new InsnNode(RETURN));
+        apply(base, sub);
+        assertEquals("render", render.name);
+        assertEquals("(" + P + "IIF)V", find(declared(base, "render", "(" + G + "IIF)V"), "test/PairWidget", "render").desc);
+        assertEquals("(" + P + "IIF)V", find(declared(base, "renderWidget", "(" + G + "IIF)V"), "test/PairWidget", "renderButton").desc);
+        assertNull(declared(sub, "render", "(" + G + "IIF)V"));
+        assertNull(declared(sub, "render", "(" + P + "IIF)V"));
+        assertNotNull(declared(sub, "renderButton", "(" + P + "IIF)V"));
     }
 
     @Test

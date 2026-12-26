@@ -4,7 +4,8 @@ net/minecraft/world/entity/LivingEntity	getDimensions	(Lnet/minecraft/world/enti
 net/minecraft/world/entity/LivingEntity	getScale	()F	getAgeScale
 net/minecraft/world/entity/LivingEntity	canBreatheUnderwater	()Z	-
 net/minecraft/world/entity/decoration/HangingEntity	recalculateBoundingBox	()V	-
-net/minecraft/client/gui/components/AbstractWidget	render	(Lnet/minecraft/client/gui/GuiGraphics;IIF)V	renderWidget
+# AbstractWidget.render is no row here: it is final in 1.21.1 but calls renderWidget as 1.20.1's did, so a widget's own render stays one and the jar's access
+# transformer opens the method (ClassShape1201.openFinalOverrides). As a renderWidget it was lost for subclasses with a renderWidget of their own.
 net/minecraft/world/entity/Entity	getGravity	()D	getDefaultGravity
 net/minecraft/network/codec/StreamEncoder	accept	(Ljava/lang/Object;Ljava/lang/Object;)V	encode
 net/minecraft/network/FriendlyByteBuf$Writer	accept	(Ljava/lang/Object;Ljava/lang/Object;)V	encode
