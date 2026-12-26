@@ -36,6 +36,7 @@ import org.objectweb.asm.tree.JumpInsnNode;
 import org.objectweb.asm.tree.LdcInsnNode;
 import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
+import org.objectweb.asm.tree.TypeInsnNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
 /**
@@ -122,7 +123,7 @@ public final class VanillaMixinHooks {
                 if (a == null) continue;
                 try {
                     if (!e.getValue().isEmpty()) throw new Unsupported(e.getValue());
-                    handler(mixin, m, a, targets, refs, hooks, rows);
+                    handler(mixin, m, a, targets, refs, hooks, rows, classes);
                 } catch (Unsupported u) {
                     rows.add(new Row(mixin.name, "", mixin.name, m.name, m.desc, u.getMessage()));
                 }
@@ -260,8 +261,8 @@ public final class VanillaMixinHooks {
         return null;
     }
 
-    private static void handler(ClassNode mixin, MethodNode m, AnnotationNode a, List<String> targets, Map<String, String> refs, ClassNode hooks, List<Row> rows)
-            throws Unsupported {
+    private static void handler(ClassNode mixin, MethodNode m, AnnotationNode a, List<String> targets, Map<String, String> refs, ClassNode hooks, List<Row> rows,
+            Map<String, byte[]> classes) throws Unsupported {
         boolean inject = a.desc.equals(INJECT);
         if (!inject && !a.desc.equals(REDIRECT)) throw new Unsupported("@" + a.desc.substring(a.desc.lastIndexOf('/') + 1, a.desc.length() - 1));
         if (value(a, "slice") != null) throw new Unsupported("a slice");
@@ -288,7 +289,7 @@ public final class VanillaMixinHooks {
             if (!head && !point.equals("TAIL") && !point.equals("RETURN")) throw new Unsupported("a place at " + point);
             if (returnable && loads(m, slot(m, args, info))) throw new Unsupported("the method's result");
             place = head ? "head-cancel" : "tail";
-            copied = copy(mixin, m, hooks);
+            copied = copy(mixin, m, hooks, classes);
             desc = Type.getMethodDescriptor(head ? Type.BOOLEAN_TYPE : Type.VOID_TYPE, java.util.Arrays.copyOf(args, info));
             wrapper(hooks, copied, m.desc, args, info, returnable, head, desc, m.name);
             copied = "at$" + copied;
@@ -298,7 +299,7 @@ public final class VanillaMixinHooks {
             target = strip(refs.getOrDefault(target, target));
             if (target.indexOf('(') <= 0) throw new Unsupported("a call without its descriptor");
             place = "replace:" + target;
-            copied = copy(mixin, m, hooks);
+            copied = copy(mixin, m, hooks, classes);
             desc = m.desc;
         }
         for (String t : targets) for (String method : methods) rows.add(new Row(mixin.name, t + "." + method + "#" + place, hooks.name, copied, desc, null));
@@ -343,7 +344,7 @@ public final class VanillaMixinHooks {
     }
 
     /** Copies a method that does not use its object, with the static methods of the mixin it calls, into {@code hooks}; its name there. */
-    private static String copy(ClassNode mixin, MethodNode start, ClassNode hooks) throws Unsupported {
+    private static String copy(ClassNode mixin, MethodNode start, ClassNode hooks, Map<String, byte[]> classes) throws Unsupported {
         List<MethodNode> copies = new ArrayList<>();
         Set<String> seen = new HashSet<>();
         for (MethodNode m : hooks.methods) seen.add(m.name + m.desc);
@@ -363,6 +364,7 @@ public final class VanillaMixinHooks {
             boolean instance = (from.access & Opcodes.ACC_STATIC) == 0;
             for (AbstractInsnNode i : m.instructions) {
                 if (instance) dropThis(i);
+                reachable(mixin, i, classes);
                 if (i instanceof FieldInsnNode f && f.owner.equals(mixin.name)) throw new Unsupported("a field of the mixin");
                 if (i instanceof MethodInsnNode c && c.owner.equals(mixin.name)) {
                     follow(mixin, c.name, c.desc, c.getOpcode() == Opcodes.INVOKESTATIC, seen, todo);
@@ -380,6 +382,50 @@ public final class VanillaMixinHooks {
         }
         hooks.methods.addAll(copies);
         return start.name;
+    }
+
+    /**
+     * Refuses what the copy could not reach: it lives in another package than the mixin. (A class inside the mixin is one Mixin itself makes anew beside
+     * the patched class; it cannot be loaded from the mixin package.)
+     */
+    private static void reachable(ClassNode mixin, AbstractInsnNode i, Map<String, byte[]> classes) throws Unsupported {
+        if (i instanceof MethodInsnNode c) {
+            reachable(mixin, c.owner, c.name, c.desc, classes);
+        } else if (i instanceof FieldInsnNode f) {
+            reachable(mixin, f.owner, f.name, f.desc, classes);
+        } else if (i instanceof TypeInsnNode t) {
+            reachable(mixin, t.desc, null, null, classes);
+        } else if (i instanceof LdcInsnNode l && l.cst instanceof Type t && t.getSort() != Type.METHOD) {
+            reachable(mixin, t.getInternalName(), null, null, classes);
+        } else if (i instanceof InvokeDynamicInsnNode d) {
+            for (Object arg : d.bsmArgs) if (arg instanceof Handle h) reachable(mixin, h.getOwner(), h.getName(), h.getDesc(), classes);
+        }
+    }
+
+    private static void reachable(ClassNode mixin, String owner, String name, String desc, Map<String, byte[]> classes) throws Unsupported {
+        if (owner.startsWith("[")) {
+            owner = owner.substring(owner.lastIndexOf('[') + 1);
+            if (!owner.startsWith("L")) return;
+            owner = owner.substring(1, owner.length() - 1);
+            name = null; // an array's own clone()
+        }
+        if (owner.equals(mixin.name)) return; // copied along, or refused by the caller
+        if (owner.startsWith(mixin.name + "$")) throw new Unsupported("a class inside the mixin");
+        String pkg = mixin.name.substring(0, mixin.name.lastIndexOf('/') + 1);
+        for (String at = owner; at != null && at.startsWith(pkg) && at.indexOf('/', pkg.length()) < 0 && classes.containsKey(at);) {
+            ClassNode n = new ClassNode();
+            new ClassReader(classes.get(at)).accept(n, ClassReader.SKIP_CODE | ClassReader.SKIP_DEBUG | ClassReader.SKIP_FRAMES);
+            if (at.equals(owner) && (n.access & Opcodes.ACC_PUBLIC) == 0) throw new Unsupported("a class only its package sees");
+            if (name == null) return;
+            int access = -1;
+            for (MethodNode m : n.methods) if (m.name.equals(name) && m.desc.equals(desc)) access = m.access;
+            for (var f : n.fields) if (f.name.equals(name) && f.desc.equals(desc)) access = f.access;
+            if (access >= 0) {
+                if ((access & Opcodes.ACC_PUBLIC) == 0) throw new Unsupported("a member only its package sees");
+                return;
+            }
+            at = n.superName;
+        }
     }
 
     private static void follow(ClassNode mixin, String name, String desc, boolean isStatic, Set<String> seen, Deque<MethodNode> todo) throws Unsupported {

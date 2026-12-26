@@ -196,6 +196,53 @@ class VanillaMixinHooksTest implements Opcodes {
         assertFalse(classes.keySet().stream().anyMatch(c -> c.startsWith(VanillaMixinHooks.PACKAGE)));
     }
 
+    /** A handler that calls {@code owner.open()}; the class and the method have the given access. */
+    private List<VanillaMixinHooks.Row> calling(String owner, int classAccess, int methodAccess) {
+        ClassNode n = new ClassNode();
+        n.version = V1_8;
+        n.access = classAccess;
+        n.name = owner;
+        n.superName = "java/lang/Object";
+        MethodNode open = new MethodNode(ACC_STATIC | methodAccess, "open", "()V", null, null);
+        open.visitInsn(RETURN);
+        open.visitMaxs(0, 0);
+        n.methods.add(open);
+        classes.put(owner, bytes(n));
+        MethodNode h = handler("storm$open", "(FL" + CI + ";)V", inject("TAIL"));
+        h.visitMethodInsn(INVOKESTATIC, owner, "open", "()V", false);
+        h.visitInsn(RETURN);
+        h.visitMaxs(0, 3);
+        return extract();
+    }
+
+    private void refused(List<VanillaMixinHooks.Row> rows, String why) {
+        assertEquals(1, rows.size());
+        assertEquals(why, rows.get(0).reason());
+        assertFalse(classes.keySet().stream().anyMatch(c -> c.startsWith(VanillaMixinHooks.PACKAGE)));
+    }
+
+    /** The copy is in another package: it would end in an IllegalAccessError in the middle of a frame. */
+    @Test
+    void aMemberOnlyThePackageSeesIsReported() {
+        refused(calling("mod/mixins/Helper", ACC_PUBLIC, 0), "a member only its package sees");
+    }
+
+    @Test
+    void aClassOnlyThePackageSeesIsReported() {
+        refused(calling("mod/mixins/Helper", 0, ACC_PUBLIC), "a class only its package sees");
+    }
+
+    @Test
+    void aClassInsideTheMixinIsReported() {
+        refused(calling(MIXIN + "$1", ACC_PUBLIC, ACC_PUBLIC), "a class inside the mixin");
+    }
+
+    @Test
+    void aPublicMemberIsCarriedOver() throws Exception {
+        assertEquals(null, calling("mod/mixins/Helper", ACC_PUBLIC, ACC_PUBLIC).get(0).reason());
+        copied();
+    }
+
     @Test
     void whatThePlayerMaySwitchOffIsNeverRun() {
         drawing("RETURN");
