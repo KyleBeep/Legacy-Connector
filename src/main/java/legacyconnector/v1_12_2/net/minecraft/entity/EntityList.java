@@ -281,14 +281,6 @@ public class EntityList {
         return name != null && ForgeRegistries.ENTITIES.containsKey(name);
     }
 
-    /** The modern type of an entity by its 1.12.2 id, or null. */
-    public static net.minecraft.world.entity.EntityType<?> mcc$modernType(ResourceLocation name) {
-        if (name == null) return null;
-        String path = "minecraft".equals(name.getNamespace()) ? RENAMES.getOrDefault(name.getPath(), name.getPath()) : name.getPath();
-        var id = net.minecraft.resources.ResourceLocation.tryBuild(name.getNamespace(), path);
-        return id == null ? null : net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getOptional(id).orElse(null);
-    }
-
     public static String getTranslationName(ResourceLocation name) {
         EntityEntry e = name == null ? null : ForgeRegistries.ENTITIES.getValue(name);
         return e == null ? null : e.getName();
