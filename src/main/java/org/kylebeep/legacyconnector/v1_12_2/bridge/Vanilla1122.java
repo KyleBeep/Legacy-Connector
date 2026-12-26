@@ -1054,12 +1054,17 @@ public final class Vanilla1122 {
         }
     }
 
-    /** A vanilla biome as a legacy object (named by its field, with its 1.12.2 climate). */
+    private static final java.util.Map<String, legacyconnector.v1_12_2.net.minecraft.world.biome.Biome> GAME_BIOMES = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /** A vanilla biome as a legacy object: its class and heights by its field, with its 1.12.2 climate. {@code DEFAULT} is the ocean itself. */
     public static legacyconnector.v1_12_2.net.minecraft.world.biome.Biome biome(String field) {
-        var b = new legacyconnector.v1_12_2.net.minecraft.world.biome.Biome(new legacyconnector.v1_12_2.net.minecraft.world.biome.Biome.BiomeProperties(VanillaBiomeNames1122.display(field)));
+        if (field.equals("DEFAULT")) return biome("OCEAN");
+        var known = GAME_BIOMES.get(field);
+        if (known != null) return known;
+        var b = legacyconnector.v1_12_2.net.minecraft.world.biome.Biome.mcc$game(field);
         b.setRegistryName("minecraft", VanillaBiomeNames1122.registryPath(field));
         b.mcc$vanillaClimate(VanillaClimates1122.of(field));
-        b.mcc$ownColours(field);
+        GAME_BIOMES.put(field, b);
         Registries1122.BIOMES.registerVanilla(b);
         return b;
     }

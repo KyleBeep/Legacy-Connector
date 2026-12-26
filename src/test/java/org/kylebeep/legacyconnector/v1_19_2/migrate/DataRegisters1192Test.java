@@ -59,6 +59,23 @@ class DataRegisters1192Test {
         assertEquals(1, calls[0], "made once");
     }
 
+    /** A mod walks its own register: the entries are listed in the order they were registered, each made when it is read. */
+    @Test
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    void theRegisterListsItsEntries() {
+        DeferredRegister<PlacedFeature> register = DeferredRegister.create(Registries.PLACED_FEATURE, "dr1192list");
+        PlacedFeature[] made = new PlacedFeature[2];
+        Holder[] given = new Holder[2];
+        for (int i = 0; i < 2; i++) {
+            PlacedFeature feature = made[i] = new PlacedFeature(Holder.direct(new ConfiguredFeature<>(Feature.NO_OP, NoneFeatureConfiguration.INSTANCE)), List.of());
+            given[i] = DataRegisters1192.register(register, "entry_" + (1 - i), () -> feature);
+        }
+        assertEquals(List.of(given), List.copyOf(register.getEntries()));
+        int i = 0;
+        for (DeferredHolder<PlacedFeature, ? extends PlacedFeature> entry : register.getEntries()) assertSame(made[i++], entry.get());
+        assertEquals(2, i);
+    }
+
     /** A supplier that reads its own entry by key through the stand-in (directly or through another lookup) does not recurse. */
     @Test
     @SuppressWarnings({"unchecked"})

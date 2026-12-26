@@ -81,6 +81,7 @@ public final class PopulationOrder {
             () -> AttachmentType.builder(() -> Boolean.FALSE).serialize(com.mojang.serialization.Codec.BOOL).build());
 
     public static void register(IEventBus bus) {
+        LatePopulation.register(TYPES);
         TYPES.register(bus);
     }
 
@@ -220,10 +221,13 @@ public final class PopulationOrder {
 
     /** The region the chunk's own features step would get, as far as the chunks this step holds reach. */
     private static WorldGenRegion regionAround(WorldGenRegion region, ChunkAccess chunk) {
+        return new WorldGenRegion(region.getLevel(), region.cache, stepAround(region, chunk), chunk);
+    }
+
+    static ChunkStep stepAround(WorldGenRegion region, ChunkAccess chunk) {
         ChunkStep step = region.generatingStep;
         ImmutableList<ChunkStatus> all = step.directDependencies().asList();
         int held = all.size() - region.getCenter().getChessboardDistance(chunk.getPos().x, chunk.getPos().z);
-        ChunkStep near = new ChunkStep(step.targetStatus(), new ChunkDependencies(all.subList(0, held)), step.accumulatedDependencies(), step.blockStateWriteRadius(), step.task());
-        return new WorldGenRegion(region.getLevel(), region.cache, near, chunk);
+        return new ChunkStep(step.targetStatus(), new ChunkDependencies(all.subList(0, held)), step.accumulatedDependencies(), step.blockStateWriteRadius(), step.task());
     }
 }
