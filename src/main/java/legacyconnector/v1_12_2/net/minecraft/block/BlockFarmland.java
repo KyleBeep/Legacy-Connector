@@ -137,4 +137,14 @@ public class BlockFarmland extends Block {
     public BlockFaceShape getBlockFaceShape(IBlockAccess worldIn, IBlockState state, BlockPos pos, EnumFacing face) {
         return face == EnumFacing.DOWN ? BlockFaceShape.SOLID : BlockFaceShape.UNDEFINED;
     }
+
+    /** The top always shows; a side is hidden by a full block and by the blocks as low as this one. */
+    @Override
+    public boolean shouldSideBeRendered(IBlockState state, IBlockAccess world, BlockPos pos,
+            EnumFacing side) {
+        if (side == EnumFacing.UP) return true;
+        if (side == EnumFacing.DOWN) return super.shouldSideBeRendered(state, world, pos, side);
+        var other = world.getBlockState(pos.offset(side));
+        return !other.isOpaqueCube() && other.getBlock() != legacyconnector.v1_12_2.net.minecraft.init.Blocks.FARMLAND && other.getBlock() != legacyconnector.v1_12_2.net.minecraft.init.Blocks.GRASS_PATH;
+    }
 }

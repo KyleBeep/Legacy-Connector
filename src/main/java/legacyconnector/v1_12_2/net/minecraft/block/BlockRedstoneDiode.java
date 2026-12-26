@@ -220,4 +220,15 @@ public abstract class BlockRedstoneDiode extends BlockHorizontal {
     public BlockFaceShape getBlockFaceShape(IBlockAccess worldIn, IBlockState state, BlockPos pos, EnumFacing face) {
         return face == EnumFacing.DOWN ? BlockFaceShape.SOLID : BlockFaceShape.UNDEFINED;
     }
+
+    /** Forge: turned, it starts without power and looks for it again. */
+    @Override
+    public boolean rotateBlock(World world, BlockPos pos, EnumFacing axis) {
+        if (!super.rotateBlock(world, pos, axis)) return false;
+        if (mcc$vanilla != null) return true;
+        var state = getUnpoweredState(world.getBlockState(pos));
+        world.setBlockState(pos, state);
+        if (shouldBePowered(world, pos, state)) world.scheduleUpdate(pos, this, 1);
+        return true;
+    }
 }

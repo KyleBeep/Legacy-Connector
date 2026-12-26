@@ -300,4 +300,10 @@ public class BlockChest extends BlockContainer {
         BASIC,
         TRAP;
     }
+
+    /** Forge: not while it is one half of a double chest. */
+    @Override
+    public boolean rotateBlock(World world, BlockPos pos, EnumFacing axis) {
+        return !isDoubleChest(world, pos) && super.rotateBlock(world, pos, axis);
+    }
 }

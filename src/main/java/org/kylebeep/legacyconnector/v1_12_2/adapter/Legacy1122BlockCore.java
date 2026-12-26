@@ -190,7 +190,11 @@ public final class Legacy1122BlockCore {
                 && !(legacy instanceof legacyconnector.v1_12_2.net.minecraftforge.fluids.IFluidBlock)
                 && !(legacy instanceof legacyconnector.v1_12_2.net.minecraft.block.BlockLiquid);
         this.soundType = overrides(legacy, "getSoundType", S, W, P, legacyconnector.v1_12_2.net.minecraft.entity.Entity.class);
-        this.sideRendered = overrides(legacy, "shouldSideBeRendered", S, legacyconnector.v1_12_2.net.minecraft.world.IBlockAccess.class, P, EnumFacing.class);
+        // BlockBreakable's own rule is answered in skipRendering without the legacy view
+        this.sideRendered = legacy instanceof legacyconnector.v1_12_2.net.minecraft.block.BlockBreakable
+                ? LegacyOverrideLookup1122.declaredBelow(legacy.getClass(), java.util.Set.of(legacyconnector.v1_12_2.net.minecraft.block.BlockBreakable.class),
+                        "shouldSideBeRendered", S, legacyconnector.v1_12_2.net.minecraft.world.IBlockAccess.class, P, EnumFacing.class)
+                : overrides(legacy, "shouldSideBeRendered", S, legacyconnector.v1_12_2.net.minecraft.world.IBlockAccess.class, P, EnumFacing.class);
         this.event = overrides(legacy, "eventReceived", S, W, P, int.class, int.class);
         this.harvest = overrides(legacy, "harvestBlock", W, EntityPlayer.class, P, S, legacyconnector.v1_12_2.net.minecraft.tileentity.TileEntity.class,
                 legacyconnector.v1_12_2.net.minecraft.item.ItemStack.class);
@@ -1017,11 +1021,10 @@ public final class Legacy1122BlockCore {
 
     // ------------------------------------------------------------------ vanilla base class rules: glass, ladders, bone meal
 
-    /** BlockBreakable (glass, ice): the faces between two of the same block in the same state are not drawn. */
+    /** BlockBreakable (glass, ice): the faces between two of the same block are not drawn (only the game's own glass asked for the same colour). */
     @HostOverride
     protected boolean skipRendering(BlockState state, BlockState adjacent, net.minecraft.core.Direction direction) {
-        if (legacy instanceof legacyconnector.v1_12_2.net.minecraft.block.BlockBreakable b && b.mcc$hidesSimilarNeighbours() && adjacent.is(block)
-                && adjacent.getValue(META).equals(state.getValue(META))) {
+        if (legacy instanceof legacyconnector.v1_12_2.net.minecraft.block.BlockBreakable b && b.mcc$hidesSimilarNeighbours() && adjacent.is(block)) {
             return true;
         }
         if (sideRendered && !legacySideRendered(state, adjacent, direction)) return true;

@@ -121,4 +121,10 @@ public class BlockRedstoneRepeater extends BlockRedstoneDiode {
         off /= 16.0F;
         worldIn.spawnParticle(legacyconnector.v1_12_2.net.minecraft.util.EnumParticleTypes.REDSTONE, px + off * facing.getXOffset(), py, pz + off * facing.getZOffset(), 0.0D, 0.0D, 0.0D);
     }
+
+    @Override
+    public void breakBlock(World worldIn, BlockPos pos, IBlockState state) {
+        super.breakBlock(worldIn, pos, state);
+        if (mcc$vanilla == null) notifyNeighbors(worldIn, pos, state);
+    }
 }

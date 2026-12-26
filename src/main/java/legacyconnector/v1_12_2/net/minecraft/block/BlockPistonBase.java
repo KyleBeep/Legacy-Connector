@@ -232,4 +232,10 @@ public class BlockPistonBase extends BlockDirectional {
             legacyconnector.v1_12_2.net.minecraft.entity.EntityLivingBase entity) {
         return EnumFacing.getDirectionFromEntityLiving(pos, entity);
     }
+
+    /** Forge: not while it is extended. */
+    @Override
+    public boolean rotateBlock(World world, BlockPos pos, EnumFacing axis) {
+        return !world.getBlockState(pos).getValue(EXTENDED) && super.rotateBlock(world, pos, axis);
+    }
 }

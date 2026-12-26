@@ -1025,6 +1025,25 @@ public class Block extends IForgeRegistryEntry.Impl<Block> {
         return true;
     }
 
+    /** Forge's rotateBlock of pillars and rails: the next value of the property of this name; a block without it cannot be turned. */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    final boolean mcc$cycles(legacyconnector.v1_12_2.net.minecraft.world.World world, legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos pos, legacyconnector.v1_12_2.net.minecraft.util.EnumFacing axis, String property) {
+        var state = world.getBlockState(pos);
+        for (var prop : state.getPropertyKeys()) {
+            if (!prop.getName().equals(property)) continue;
+            world.setBlockState(pos, state.cycleProperty((legacyconnector.v1_12_2.net.minecraft.block.properties.IProperty) prop));
+            return true;
+        }
+        // a block of the modern game or of a modern mod that is only seen as this class turns by its own rule
+        var level = world.mcc$access();
+        if (level == null) return false;
+        var mp = pos.mcc$modern();
+        var there = level.getBlockState(mp);
+        if (there.getBlock() instanceof org.kylebeep.legacyconnector.v1_12_2.adapter.Legacy1122BlockHostBase) return false;
+        var rotated = there.rotate(level, mp, net.minecraft.world.level.block.Rotation.CLOCKWISE_90);
+        return rotated != there && level.setBlock(mp, rotated, 3);
+    }
+
     @SuppressWarnings({"unchecked", "rawtypes"})
     private boolean mcc$forgeRotate(legacyconnector.v1_12_2.net.minecraft.world.World world, legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos pos, legacyconnector.v1_12_2.net.minecraft.util.EnumFacing axis) {
         var state = world.getBlockState(pos);
