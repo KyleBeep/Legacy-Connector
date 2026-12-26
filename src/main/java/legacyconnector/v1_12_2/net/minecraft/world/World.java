@@ -3804,7 +3804,6 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
         }
     }
 
-    /** Sends a packet to the server: only a client world does ({@code WorldClient}); a server world has nowhere to send it. */
     /** The client's world sends it; the server's refuses, as in 1.12.2. */
     public void sendPacketToServer(legacyconnector.v1_12_2.net.minecraft.network.Packet<?> packet) {
         var live = mcc$liveLevel();

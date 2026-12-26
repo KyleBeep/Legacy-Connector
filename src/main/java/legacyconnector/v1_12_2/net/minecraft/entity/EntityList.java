@@ -427,4 +427,20 @@ public class EntityList {
     public static Entity createEntityByIDFromName(String name, legacyconnector.v1_12_2.net.minecraft.world.World world) {
         return org.kylebeep.legacyconnector.v1_9_4.bridge.Redirects194.createEntityByName(name, world);
     }
+
+    /** Every entity's name and the player's, for a command's error message. */
+    public static String getValidTypeNames() {
+        StringBuilder names = new StringBuilder();
+        for (ResourceLocation name : getEntityNameList()) names.append(name).append(", ");
+        return names.append("minecraft:player").toString();
+    }
+
+    /** Gives an entity a spawn egg; what the name had before. */
+    protected static EntityEggInfo addSpawnInfo(String id, int primary, int secondary) {
+        ResourceLocation name = new ResourceLocation(id);
+        EntityEggInfo info = new EntityEggInfo(name, primary, secondary);
+        EntityEntry entry = ForgeRegistries.ENTITIES.getValue(name);
+        if (entry != null) entry.setEgg(info);
+        return ENTITY_EGGS.put(name, info);
+    }
 }
