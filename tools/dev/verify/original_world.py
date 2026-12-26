@@ -514,6 +514,11 @@ def build(spec, destination, jars):
     shutil.copytree(world, destination, ignore=shutil.ignore_patterns("session.lock"))
     # the chunks as the original server wrote them, for the scenario that compares them with what is made of them
     counted_chunks = {tuple(c) for key in ("with_entities", "loose_chunks") for c in extra.get("census", {}).get(key, [])}
+    if "nbt" in plan:
+        # places counted from the spawn chunk's corner, as <x+n> in the commands, whose whole tile entity the scenario compares (original/nbtdiff.js)
+        extra["nbt"] = [[base[0] + x, y, base[1] + z] for x, y, z in plan["nbt"]]
+        counted_chunks |= {(x >> 4, z >> 4) for x, _, z in extra["nbt"]}
+        shutil.copy2(os.path.join(SPECS, "nbtdiff.js"), destination)
     for x, z in [] if "dimension" in plan else sorted(counted_chunks):
         with gzip.open(os.path.join(destination, "original-chunk-%d.%d.nbt" % (x, z)), "wb") as f:
             f.write(chunk_bytes(world, x, z))
