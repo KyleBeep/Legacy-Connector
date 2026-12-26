@@ -231,6 +231,11 @@ public final class SlotLight {
     private static Vector3f seen0, seen1;
     private static SlotLight seen;
 
+    /** Whether every normal gets the same from both. */
+    static boolean same(SlotLight a, SlotLight b) {
+        return a == b || a != null && b != null && a.cos == b.cos && a.bright.equals(b.bright) && a.side.equals(b.side);
+    }
+
     /** The lights of the slot being drawn; read from the shader when the item did not come through the game's item renderer. */
     static SlotLight current() {
         if (slot != null) return slot;
