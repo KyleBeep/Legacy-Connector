@@ -32,6 +32,19 @@ class RegistryIdMapTest {
         assertEquals(8, r.getIDForObject(d));
     }
 
+    /** A mod of 1.9.4 registers its sounds with the id -1: Forge's registries gave such an entry the next free id. */
+    @Test
+    void aNegativeIdAsksForTheNextFreeOne() {
+        Registry r = new Registry();
+        Object a = new Object(), b = new Object(), c = new Object();
+        r.register(4, "a", a);
+        r.register(-1, "b", b);
+        r.register(-1, "c", c);
+        assertEquals(5, r.getIDForObject(b));
+        assertEquals(6, r.getIDForObject(c));
+        assertSame(b, r.getObject("b"));
+    }
+
     @Test
     void oneObjectUnderTwoIds() {
         Registry r = new Registry();

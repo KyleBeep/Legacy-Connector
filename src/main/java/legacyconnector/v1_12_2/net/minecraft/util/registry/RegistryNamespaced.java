@@ -20,8 +20,9 @@ public class RegistryNamespaced<K, V> extends RegistrySimple<K, V> {
         return RegistryNamespacedDefaultedByKey.mcc$synthDefault(key);
     }
 
-    /** Registers the object under the key with that numeric id. */
+    /** Registers the object under the key with that numeric id; a negative one asks for the next free id, as in Forge's registries (ForgeRegistry.add). */
     public synchronized void register(int id, K key, V value) {
+        if (id < 0) id = mcc$freeId();
         underlyingIntegerMap.put(value, id);
         mcc$nextId = Math.max(mcc$nextId, id + 1);
         mcc$put(key, value);
@@ -37,12 +38,16 @@ public class RegistryNamespaced<K, V> extends RegistrySimple<K, V> {
     @Override
     public synchronized void putObject(K key, V value) {
         if (!registryObjects.containsKey(key)) {
-            while (underlyingIntegerMap.get(mcc$nextId) != null) mcc$nextId++; // an id a mod put into the map itself
-            register(mcc$nextId, key, value);
+            register(mcc$freeId(), key, value);
             return;
         }
         mcc$put(key, value);
         inverseObjectRegistry.put(value, key);
+    }
+
+    private int mcc$freeId() {
+        while (underlyingIntegerMap.get(mcc$nextId) != null) mcc$nextId++; // an id a mod put into the map itself
+        return mcc$nextId;
     }
 
     public synchronized K getNameForObject(V value) {

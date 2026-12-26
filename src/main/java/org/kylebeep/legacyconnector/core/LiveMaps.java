@@ -19,12 +19,51 @@ public final class LiveMaps {
 
     /** A map view: {@code read} answers the current contents, {@code put} and {@code remove} change the store. */
     public static <K, V> Map<K, V> map(Supplier<Map<K, V>> read, BiConsumer<K, V> put, Consumer<K> remove) {
-        return new LiveMap<>(read, put, remove);
+        return new LiveHashMap<>(new LiveMap<>(read, put, remove));
     }
 
     /** A bimap view; its inverse is live and writable too. */
     public static <K, V> BiMap<K, V> biMap(Supplier<BiMap<K, V>> read, BiConsumer<K, V> put, Consumer<K> remove) {
         return new LiveBiMap<>(read, put, remove);
+    }
+
+    /**
+     * The view as the {@code HashMap} these tables were: a mod that casts the map (to {@code clone()} a chunk's tile entities before it walks them) may. Nothing
+     * is kept in the superclass; the copy is a plain map of its own.
+     */
+    private static final class LiveHashMap<K, V> extends java.util.HashMap<K, V> {
+        private final transient LiveMap<K, V> view;
+
+        LiveHashMap(LiveMap<K, V> view) {
+            this.view = view;
+        }
+
+        @Override public Object clone() { return new java.util.HashMap<>(view); }
+        @Override public int size() { return view.size(); }
+        @Override public boolean isEmpty() { return view.isEmpty(); }
+        @Override public V get(Object key) { return view.get(key); }
+        @Override public V getOrDefault(Object key, V other) { return view.getOrDefault(key, other); }
+        @Override public boolean containsKey(Object key) { return view.containsKey(key); }
+        @Override public boolean containsValue(Object value) { return view.containsValue(value); }
+        @Override public V put(K key, V value) { return view.put(key, value); }
+        @Override public V putIfAbsent(K key, V value) { return view.putIfAbsent(key, value); }
+        @Override public void putAll(Map<? extends K, ? extends V> map) { view.putAll(map); }
+        @Override public V remove(Object key) { return view.remove(key); }
+        @Override public boolean remove(Object key, Object value) { return view.remove(key, value); }
+        @Override public void clear() { view.clear(); }
+        @Override public V replace(K key, V value) { return view.replace(key, value); }
+        @Override public boolean replace(K key, V old, V value) { return view.replace(key, old, value); }
+        @Override public V computeIfAbsent(K key, java.util.function.Function<? super K, ? extends V> make) { return view.computeIfAbsent(key, make); }
+        @Override public V computeIfPresent(K key, java.util.function.BiFunction<? super K, ? super V, ? extends V> next) { return view.computeIfPresent(key, next); }
+        @Override public V compute(K key, java.util.function.BiFunction<? super K, ? super V, ? extends V> next) { return view.compute(key, next); }
+        @Override public V merge(K key, V value, java.util.function.BiFunction<? super V, ? super V, ? extends V> join) { return view.merge(key, value, join); }
+        @Override public void forEach(BiConsumer<? super K, ? super V> each) { view.forEach(each); }
+        @Override public void replaceAll(java.util.function.BiFunction<? super K, ? super V, ? extends V> next) {
+            for (var e : new java.util.HashMap<>(view).entrySet()) view.put(e.getKey(), next.apply(e.getKey(), e.getValue()));
+        }
+        @Override public Set<K> keySet() { return view.keySet(); }
+        @Override public java.util.Collection<V> values() { return view.values(); }
+        @Override public Set<Map.Entry<K, V>> entrySet() { return view.entrySet(); }
     }
 
     private static final class LiveMap<K, V> extends ForwardingMap<K, V> {
