@@ -1365,7 +1365,7 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
     public boolean destroyBlock(BlockPos pos, boolean dropBlock) {
         var p = modern(pos);
         if (outsideRegion(p) || mcc$aboveOrBelow(pos)) return false;
-        return acc().destroyBlock(p, dropBlock);
+        return org.kylebeep.legacyconnector.core.BreakExperience.destroyWithout(acc(), p, dropBlock);
     }
 
     /** Above or below the running level: 1.12.2 wrote nothing there and did not take the chunk, which Lithium's Level.getBlockState does first. */
