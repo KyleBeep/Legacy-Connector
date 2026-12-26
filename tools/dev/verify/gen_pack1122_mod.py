@@ -49,7 +49,7 @@ STUBS = dict([
          " protected void func_70105_a(float w, float h) {} public void func_70107_b(double x, double y, double z) {}"
          " public void func_174826_a(" + BOX + " b) {} public " + BOX + " func_174813_aQ() { return null; } public void func_174829_m() {}"
          " public void func_180432_n(Entity old) {} public void func_70091_d(MoverType t, double x, double y, double z) {}"
-         " public void func_70071_h_() {} public java.util.Set<String> func_184216_O() { return null; }", "abstract class"),
+         " public void func_70071_h_() {} public java.util.Set<String> func_184216_O() { return null; } public boolean func_184211_a(String s) { return false; }", "abstract class"),
     stub("net/minecraft/entity/EntityLivingBase", "public EntityLivingBase(net.minecraft.world.World w) { super(w); }", "abstract class", ENTITY),
     stub("net/minecraft/entity/player/PlayerCapabilities"),
     stub("net/minecraft/entity/player/EntityPlayer",
@@ -134,9 +134,9 @@ public class PackMod {
             java.lang.reflect.Field speed = PlayerCapabilities.class.getDeclaredField("field_75097_g");
             speed.setAccessible(true);
             speed.setFloat(player.field_71075_bZ, wanted ? 0.3F : 0.1F);
-            System.out.println("lctestpack walk speed written " + wanted);
+            if (wanted) player.func_184211_a("lcwrote");
         } catch (ReflectiveOperationException e) {
-            System.out.println("lctestpack walk speed failed " + e);
+            player.func_184211_a("lcfailed:" + e.getClass().getSimpleName());
         }
     }
 }

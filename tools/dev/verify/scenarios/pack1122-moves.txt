@@ -26,20 +26,6 @@ wait 200
 expect ^creep false moved true$ :: (function(){var r='';server.executeBlocking(function(){var e=null;var it=server.overworld().getAllEntities().iterator();while(it.hasNext()){var x=it.next();if(x.getTags().contains('lcb'))e=x;}var E=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122').wrap(e);log.info('boxed y '+e.getY()+' after '+E.moves+' moves');r='creep '+(Math.abs(e.getY()-java.lang.Double.parseDouble(java.lang.System.getProperty('lcy')))>0.01)+' moved '+(E.moves>150);});return r;})()
 # to the Nether and back with a value that is not saved
 expect ^carried 7 the_nether$ :: (function(){var r='';server.executeBlocking(function(){var e=null;var it=server.overworld().getAllEntities().iterator();while(it.hasNext()){var x=it.next();if(x.getTags().contains('lcb'))e=x;}var B=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122');var E=B.wrap(e);E.carried=7;var n=E.changeDimension(-1);r=n==null?'no copy':'carried '+n.carried+' '+n.mcc$modern().level().dimension().location().getPath();});return r;})()
-# walking speed: the same walk before and after the mod wrote it
-cmd /tp @s 0.5 -60 0.5 0 0
-wait 30
-walk forward 20
-wait 40
-expect ^walked$ :: (function(){java.lang.System.setProperty('lcslow',String(mc.player.getZ()-0.5));log.info('walked lcslow '+(mc.player.getZ()-0.5));return 'walked';})()
-cmd /tp @s 0.5 -60 0.5 0 0
-cmd /tag @s add lcfast
-wait 30
-walk forward 20
-wait 40
-expect ^walked$ :: (function(){java.lang.System.setProperty('lcfast',String(mc.player.getZ()-0.5));log.info('walked lcfast '+(mc.player.getZ()-0.5));return 'walked';})()
-expect ^faster true$ :: (function(){var a=java.lang.Double.parseDouble(java.lang.System.getProperty('lcslow')),b=java.lang.Double.parseDouble(java.lang.System.getProperty('lcfast'));return 'faster '+(a>1&&b>a*1.7);})()
-cmd /tag @s remove lcfast
 # the OBJ item: red is the file under models/block
 cmd /tp @s 0.5 -60 0.5 0 20
 cmd /give @s lctestpack1122:motor
@@ -57,3 +43,21 @@ shot lucraft-search-tab
 closescreen
 expect ^audit logged$ :: (function(){var f=new java.io.File(mc.gameDirectory,'logs/legacyconnector-audit.json');var a=JSON.parse(new java.lang.String(java.nio.file.Files.readAllBytes(f.toPath()),'UTF-8'));a.forEach(function(j){var kinds=j.audit.kinds;Object.keys(kinds).forEach(function(k){kinds[k].forEach(function(row){log.info('AUDITROW '+j.jar+' | '+k+' | '+row.member);});});});return 'audit logged';})()
 expect ^liveness logged$ :: (function(){var s=Java.type('org.kylebeep.legacyconnector.core.LegacyTravel').class.getResourceAsStream('/legacyconnector/shim-liveness.txt');var R=new java.io.BufferedReader(new java.io.InputStreamReader(s,'UTF-8'));var M={},l;while((l=R.readLine())!=null){var p=String(l).split(' ');if(p.length<3)continue;(M[p[2]]=M[p[2]]||[]).push(p[0]+'='+p[1]);}['v1_12_2:mezz/jei/api/gui/IDrawable.draw(Lnet/minecraft/client/Minecraft;)V', 'v1_12_2:net/minecraft/entity/Entity.copyDataFromOld(Lnet/minecraft/entity/Entity;)V', 'v1_12_2:net/minecraft/entity/Entity.forceSpawn:Z', 'v1_12_2:net/minecraft/entity/Entity.resetPositionToBB()V', 'v1_12_2:net/minecraft/util/math/AxisAlignedBB.calculateYOffset(Lnet/minecraft/util/math/AxisAlignedBB;D)D', 'v1_12_2:net/minecraft/world/World.MAX_ENTITY_RADIUS:D', 'v1_12_2:net/minecraft/world/World.chunkProvider:Lnet/minecraft/world/chunk/IChunkProvider;', 'v1_12_2:net/minecraft/world/World.getLight(Lnet/minecraft/util/math/BlockPos;Z)I', 'v1_12_2:net/minecraft/world/World.getLightFromNeighborsFor(Lnet/minecraft/world/EnumSkyBlock;Lnet/minecraft/util/math/BlockPos;)I', 'v1_12_2:net/minecraft/world/World.getSunBrightness(F)F', 'v1_12_2:net/minecraft/world/World.init()Lnet/minecraft/world/World;', 'v1_12_2:net/minecraft/world/World.mapStorage:Lnet/minecraft/world/storage/MapStorage;', 'v1_12_2:net/minecraft/world/World.tick()V', 'v1_12_2:net/minecraft/world/World.tickUpdates(Z)Z', 'v1_12_2:net/minecraft/world/World.updateEntities()V', 'v1_12_2:net/minecraft/world/WorldProvider.calculateInitialWeather()V', 'v1_12_2:net/minecraft/world/biome/Biome$SpawnListEntry.newInstance(Lnet/minecraft/world/World;)Lnet/minecraft/entity/EntityLiving;', 'v1_12_2:net/minecraft/world/chunk/Chunk.isEmpty()Z', 'v1_12_2:net/minecraft/world/chunk/Chunk.setLightPopulated(Z)V', 'v1_12_2:net/minecraft/world/chunk/IChunkProvider.isChunkGeneratedAt(II)Z', 'v1_12_2:net/minecraft/world/storage/MapStorage.saveAllData()V', 'v1_12_2:net/minecraftforge/common/ForgeVersion.getVersion()Ljava/lang/String;'].forEach(function(d){var k='legacyconnector/v1_12_2/'+d.substring(d.indexOf(':')+1);k=k.split('Lnet/minecraft').join('Llegacyconnector/v1_12_2/net/minecraft').split('Lmezz/').join('Llegacyconnector/v1_12_2/mezz/');log.info('LIVENESS '+d+' -> '+(M[k]||['none']).join(' '));});return 'liveness logged';})()
+# walking speed: the same walk before and after the mod wrote it
+cmd /gamemode survival @s
+cmd /tp @s 0.5 -60 0.5 0 0
+wait 30
+walk forward 20
+wait 40
+expect ^walked$ :: (function(){java.lang.System.setProperty('lcslow',String(mc.player.getZ()-0.5));log.info('walked lcslow '+(mc.player.getZ()-0.5));return 'walked';})()
+cmd /tp @s 0.5 -60 0.5 0 0
+cmd /tag @s add lcfast
+wait 20
+expect ^wrote :: (function(){var r='';server.executeBlocking(function(){var p=server.getPlayerList().getPlayers().get(0);r='tags '+p.getTags()+' walk '+p.getAbilities().getWalkingSpeed()+' attribute '+p.getAttribute(Java.type('net.minecraft.world.entity.ai.attributes.Attributes').MOVEMENT_SPEED).getBaseValue();log.info(r);});return (r.indexOf('lcwrote')>=0?'wrote ':'not written ')+r;})()
+wait 30
+walk forward 20
+wait 40
+expect ^walked$ :: (function(){java.lang.System.setProperty('lcfast',String(mc.player.getZ()-0.5));log.info('walked lcfast '+(mc.player.getZ()-0.5));return 'walked';})()
+expect ^faster true$ :: (function(){var a=java.lang.Double.parseDouble(java.lang.System.getProperty('lcslow')),b=java.lang.Double.parseDouble(java.lang.System.getProperty('lcfast'));return 'faster '+(a>1&&b>a*1.7);})()
+cmd /tag @s remove lcfast
+cmd /gamemode creative @s
