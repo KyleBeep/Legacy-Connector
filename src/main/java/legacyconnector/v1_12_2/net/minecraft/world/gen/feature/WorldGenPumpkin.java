@@ -18,8 +18,9 @@ public class WorldGenPumpkin extends WorldGenerator {
         var pumpkin = net.minecraft.world.level.block.Blocks.PUMPKIN.defaultBlockState();
         for (int i = 0; i < 64; ++i) {
             var p = center.offset(rand.nextInt(8) - rand.nextInt(8), rand.nextInt(4) - rand.nextInt(4), rand.nextInt(8) - rand.nextInt(8));
-            if (org.kylebeep.legacyconnector.core.worldgen.RegionChunks.outOfReach(access, p.getX(), p.getZ())) continue;
-            if (access.isEmptyBlock(p) && access.getBlockState(p.below()).is(net.minecraft.world.level.block.Blocks.GRASS_BLOCK)) access.setBlock(p, pumpkin, 2);
+            if (!worldIn.mcc$state(p).isAir() || !worldIn.mcc$state(p.below()).is(net.minecraft.world.level.block.Blocks.GRASS_BLOCK)) continue;
+            rand.nextInt(4); // the way its face looked: the random numbers after it stay the original's
+            worldIn.mcc$setModernState(new BlockPos(p.getX(), p.getY(), p.getZ()), pumpkin, 2);
         }
         return true;
     }
