@@ -2945,15 +2945,14 @@
    "mod": "MoreFireworks",
    "reported_as": "MoreFireworks v2 (1.4.7)",
    "mc": "1.4.7",
-   "status": "partial",
+   "status": "works",
    "basis": "label",
    "details": "all items are registered and are visable in game but the firework Chalk does not render correctly when placed, and firework paper is gltchy creates dupes of it stuff and when i open the firework recipe gui after making one with the firework paper the gui exits its self <img width=\"1920\" height=\"1080\" alt=\"2026-12-18_15 06 15\" src=\"https://github.com/user-attachments/assets/a0d0cd30-5c3c-4da0-b468…",
    "lc": "",
    "neoforge": "21.1.268",
    "link": "https://web.archive.org/web/20190716021153/https://forum.minecraftuser.jp/download/file.php?id=23348\n\nif wayback machine is down use [morefireworks_1.4.7.2.zip](https://github.com/user-attachments/files/36557440/morefireworks_1.4.7.2.zip)",
-   "date": "2026-12-18",
-   "open": true,
-   "awaiting_retest": true
+   "date": "2026-12-26",
+   "open": true
   },
   {
    "issue": 666,
@@ -3709,15 +3708,14 @@
    "mod": "Xplosives",
    "reported_as": "Xplosives 1.2.0 (1.18.2)",
    "mc": "1.18.2",
-   "status": "partial",
+   "status": "works",
    "basis": "label",
    "details": "All TNT blocks immediately destroy the world, that is to say it causes an instant connection error and boots you back to the server selector, even if playing on single player. Attempting to reload the world throws you through an infinite softlock. All other functions are broken to an extent. Throwing a grenade causes the game to momentarily freeze before a largely invisible explosion (the grenade…",
    "lc": "",
    "neoforge": "21.1.268",
    "link": "https://www.curseforge.com/minecraft/mc-mods/xplosives-mod/files/3921524",
    "date": "2026-12-26",
-   "open": true,
-   "awaiting_retest": true
+   "open": true
   },
   {
    "issue": 765,
