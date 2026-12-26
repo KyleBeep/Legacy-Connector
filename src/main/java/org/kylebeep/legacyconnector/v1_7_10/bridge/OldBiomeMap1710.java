@@ -68,12 +68,12 @@ final class OldBiomeMap1710 implements OldBiomeMap.Source {
         return high ? OldBiomeMap.Relief.HIGH : OldBiomeMap.Relief.ROLLING;
     }
 
-    /** What a coremod's hook in the river layer makes of a river through this biome. */
-    private static ResourceKey<Biome> river(BiomeGenBase b) {
+    /** What a coremod's hook in the river layer makes of a river through this biome: the biome itself where the hook lets no river in. */
+    static ResourceKey<Biome> river(BiomeGenBase b) {
         int[] out = {b.biomeID};
         if (!CoremodSitesGen.riverMix(new int[] {b.biomeID}, new int[] {BiomeGenBase.river.biomeID}, out, 0)) return null;
         BiomeGenBase river = BiomeGenBase.mcc$biomeOrOcean(out[0]);
-        return river != b && river.mcc$isModBiome() ? key(river) : null;
+        return river.mcc$isModBiome() ? key(river) : null;
     }
 
     /** What the shore layer, with a library mod's hook, puts between this biome and the sea. */

@@ -71,6 +71,24 @@ public final class SimMods {
                 }
                 continue;
             }
+            // class.* = class.staticField: every empty static field of the class that can hold the object
+            if (words.length == 3 && words[1].equals("=") && words[0].endsWith(".*")) {
+                try {
+                    Object with = value(words[2]);
+                    int filled = 0;
+                    for (var f : Class.forName(words[0].substring(0, words[0].length() - 2), true, loader).getDeclaredFields()) {
+                        if (!java.lang.reflect.Modifier.isStatic(f.getModifiers()) || java.lang.reflect.Modifier.isFinal(f.getModifiers()) || !f.getType().isInstance(with)) continue;
+                        f.setAccessible(true);
+                        if (f.get(null) != null) continue;
+                        f.set(null, with);
+                        filled++;
+                    }
+                    System.out.println("SIM   setup " + line + ": " + filled);
+                } catch (ReflectiveOperationException | LinkageError | RuntimeException e) {
+                    System.out.println("SIM   setup " + line + " failed: " + root(e));
+                }
+                continue;
+            }
             if (words.length == 3 && words[1].equals("=")) {
                 try {
                     Object array = value(words[0]), with = value(words[2]);
@@ -185,7 +203,8 @@ public final class SimMods {
             var values = new Object[c.getParameterCount()];
             for (int i = 0; i < values.length; i++) {
                 var p = c.getParameterTypes()[i];
-                values[i] = p == int.class ? (Object) id : p == boolean.class ? (Object) false : p == float.class ? (Object) 0.5F : p == String.class ? "sim" : null;
+                values[i] = p == int.class ? (Object) id : p == boolean.class ? (Object) false : p == float.class ? (Object) 0.5F : p == String.class ? "sim"
+                        : p.getSimpleName().equals("BiomeProperties") ? p.getConstructor(String.class).newInstance(type.getSimpleName()) : null;
             }
             try {
                 c.setAccessible(true);

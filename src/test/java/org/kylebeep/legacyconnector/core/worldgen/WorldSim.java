@@ -272,6 +272,7 @@ public final class WorldSim {
             }
         }
         int columns = n * n;
+        System.out.println("SIM   steps of 8 blocks or more, 4 blocks on: " + steep(tops, n, x0, z0, area) + ", the same land without the old code " + steep(plain, n, x0, z0, area));
         // the height a structure, a map or distant terrain is told before the land exists
         var ahead = new OldLand.Land(new OldLand.Maker() {
             @Override
@@ -331,6 +332,20 @@ public final class WorldSim {
         if (out == null) return;
         map(after, n, x0, z0, area, out.resolve(name + "-built-map.png").toFile());
         cut(land, chunks, n, x0, z0, z0 + best, area, out.resolve(name + "-built-cut.png").toFile());
+    }
+
+    /** Of the patch's places in a grid of 4 blocks, those with a neighbour east or south 8 blocks or more higher or lower; and the lowest and highest top. */
+    private static String steep(int[] tops, int n, int x0, int z0, Area area) {
+        int places = 0, steep = 0, low = Integer.MAX_VALUE, high = Integer.MIN_VALUE;
+        for (int z = 0; z + 4 < n; z += 4) for (int x = 0; x + 4 < n; x += 4) {
+            if (!area.mine(x0 + x, z0 + z)) continue;
+            int h = tops[z * n + x];
+            places++;
+            if (Math.abs(tops[z * n + x + 4] - h) >= 8 || Math.abs(tops[(z + 4) * n + x] - h) >= 8) steep++;
+            low = Math.min(low, h);
+            high = Math.max(high, h);
+        }
+        return String.format(java.util.Locale.ROOT, "%d of %d places (%.1f %%), tops %d to %d", steep, places, 100.0 * steep / Math.max(1, places), low, high);
     }
 
     /** How many separate things the blocks make. */
@@ -395,6 +410,21 @@ public final class WorldSim {
         return new int[] {0, 0};
     }
 
+    /** A place in the middle of a river with land on both sides ({@code -Dsim.river=true}). */
+    int[] river(Area any) {
+        for (int ring = 1; ring < 200; ring++) for (int i = 0; i < 16; i++) {
+            int x = (int) (Math.cos(i * Math.PI / 8) * ring * 100), z = (int) (Math.sin(i * Math.PI / 8) * ring * 100), river = 0, sea = 0;
+            if (!any.vanilla(x, z).unwrapKey().orElseThrow().location().getPath().equals("river")) continue;
+            for (int dx = -160; dx <= 160; dx += 20) for (int dz = -160; dz <= 160; dz += 20) {
+                String there = any.vanilla(x + dx, z + dz).unwrapKey().orElseThrow().location().getPath();
+                if (there.contains("ocean")) sea++;
+                else if (there.equals("river")) river++;
+            }
+            if (sea == 0 && river >= 25 && river < 80) return new int[] {x, z};
+        }
+        return new int[] {0, 0};
+    }
+
     /** {@code <version> <out folder> <seed> <chunks> <radius> <biome class part or "all"> <jar>...} */
     public static void main(String[] args) throws Exception {
         long t = System.nanoTime();
@@ -414,7 +444,7 @@ public final class WorldSim {
         var old = (Old) Class.forName(side).getConstructor(List.class).newInstance(jars);
         System.out.printf("SIM ready in %.1f s; biomes with terrain code: %s%n", (System.nanoTime() - t) / 1e9, old.biomes());
         var any = new Area(sim.seed, 0, 0, 0, sim.source, sim.random.sampler());
-        int[] at = sim.place(any, true);
+        int[] at = Boolean.getBoolean("sim.river") ? sim.river(any) : sim.place(any, true);
         for (String biome : old.biomes()) {
             if (!args[5].equals("all") && !biome.contains(args[5])) continue;
             var area = new Area(sim.seed, at[0], at[1], radius, sim.source, sim.random.sampler());
