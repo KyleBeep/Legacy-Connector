@@ -1,6 +1,9 @@
 package legacyconnector.v1_7_10.net.minecraft.world.gen.structure;
 
-/** Desert temples, jungle temples and witch huts. The modern overworld has them already; mod dimensions that use this generator get none. */
+/**
+ * Desert temples, jungle temples and witch huts. The modern overworld has them already; mod dimensions that use this generator get none, a mod's own
+ * generator that extends it gets its temples.
+ */
 public class MapGenScatteredFeature extends MapGenStructure {
     public MapGenScatteredFeature() {
     }
@@ -39,6 +42,25 @@ public class MapGenScatteredFeature extends MapGenStructure {
 
     @Override
     protected StructureStart getStructureStart(int x, int z) {
-        return null;
+        return getClass() == MapGenScatteredFeature.class ? null : new Start(this.worldObj, this.rand, x, z);
+    }
+
+    /** One temple by the biome of the chunk's middle, for a mod's own generator: a jungle temple, a witch hut in the swamp, else a desert temple. */
+    public static class Start extends StructureStart {
+        public Start() {
+        }
+
+        public Start(legacyconnector.v1_7_10.net.minecraft.world.World world, java.util.Random rand, int chunkX, int chunkZ) {
+            super(chunkX, chunkZ);
+            var biome = world.getBiomeGenForCoords(chunkX * 16 + 8, chunkZ * 16 + 8);
+            if (biome == legacyconnector.v1_7_10.net.minecraft.world.biome.BiomeGenBase.jungle || biome == legacyconnector.v1_7_10.net.minecraft.world.biome.BiomeGenBase.jungleHills) {
+                this.components.add(new ComponentScatteredFeaturePieces.JunglePyramid(rand, chunkX * 16, chunkZ * 16));
+            } else if (biome == legacyconnector.v1_7_10.net.minecraft.world.biome.BiomeGenBase.swampland) {
+                this.components.add(new ComponentScatteredFeaturePieces.SwampHut(rand, chunkX * 16, chunkZ * 16));
+            } else {
+                this.components.add(new ComponentScatteredFeaturePieces.DesertPyramid(rand, chunkX * 16, chunkZ * 16));
+            }
+            this.updateBoundingBox();
+        }
     }
 }

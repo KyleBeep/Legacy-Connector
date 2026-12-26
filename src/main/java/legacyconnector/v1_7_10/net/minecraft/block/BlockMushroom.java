@@ -58,6 +58,15 @@ public class BlockMushroom extends legacyconnector.v1_7_10.net.minecraft.block.B
 
     /** {@code func_149884_c}: turns the mushroom into a huge mushroom; false (and the mushroom stays) when there is no room. */
     public boolean fertilizeMushroom(World world, int x, int y, int z, Random random) {
+        if (VanillaOps.live(world) == null) {
+            // a chunk being generated: 1.7.10's own way (the modern mushroom takes a level only)
+            int meta = world.getBlockMetadata(x, y, z);
+            world.setBlockToAir(x, y, z);
+            int kind = this == legacyconnector.v1_7_10.net.minecraft.init.Blocks.brown_mushroom ? 0 : this == legacyconnector.v1_7_10.net.minecraft.init.Blocks.red_mushroom ? 1 : -1;
+            if (kind >= 0 && new legacyconnector.v1_7_10.net.minecraft.world.gen.feature.WorldGenBigMushroom(kind).generate(world, random, x, y, z)) return true;
+            world.setBlock(x, y, z, this, meta, 3);
+            return false;
+        }
         var level = VanillaOps.server(world);
         if (level == null) return false;
         var pos = VanillaOps.pos(x, y, z);
