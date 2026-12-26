@@ -2,7 +2,8 @@
 # 1.16.5, 1.18.2 and 1.20.1: every standing sign of theirs is placed (up to 8 a mod, a row each), one of each mod is opened for writing.
 # Judge the shots: wooden signs with their own textures, none pink and black, and the board in the edit screen.
 failures: all
-mods: 1.16.5 BiomesOPlenty-1.16.5-13.1.0.488-universal
+mods: 1.16.5 TConstruct-1.16.5-3.3.4.335
+mods: 1.16.5 Mantle-1.16.5-1.6.157
 mods: 1.18.2 twigs-1.1.4-patch4+1.18.2-forge
 mods: 1.20.1 BlazingBamboo-Forge-1.20.1-1.0.1
 wait 60
@@ -10,14 +11,14 @@ cmd /time set noon
 cmd /gamerule doMobSpawning false
 cmd /fill -8 148 -8 8 148 6 minecraft:stone
 cmd /fill -8 149 -8 8 156 6 minecraft:air
-cmd /tp @s 0.5 150 0.5 180 25
+cmd /tp @s -5 151 2.5 180 25
 wait 20
-expect ^signs biomesoplenty [1-9][0-9]* twigs [1-9][0-9]* blazingbamboo [1-9][0-9]*$ :: (function(){var r='none';server.executeBlocking(function(){try{var SB=Java.type('net.minecraft.world.level.block.StandingSignBlock').class,BP=Java.type('net.minecraft.core.BlockPos'),R=Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK;var mods=['biomesoplenty','twigs','blazingbamboo'];r='signs';for(var m=0;m<3;m++){var n=0,it=R.iterator();while(it.hasNext()){var b=it.next();if(n>=8||!R.getKey(b).getNamespace().equals(mods[m])||!SB.isInstance(b))continue;var at=new BP(-7+n*2,149,-2-m*2);server.overworld().setBlockAndUpdate(at,b.defaultBlockState());if(server.overworld().getBlockEntity(at)!=null)n++;}r+=' '+mods[m]+' '+n;}}catch(e){r='err '+e;}});return r;})()
+expect ^signs tconstruct [1-9][0-9]* twigs [1-9][0-9]* blazingbamboo [1-9][0-9]*$ :: (function(){var r='none';server.executeBlocking(function(){try{var SB=Java.type('net.minecraft.world.level.block.StandingSignBlock').class,BP=Java.type('net.minecraft.core.BlockPos'),R=Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK;var mods=['tconstruct','twigs','blazingbamboo'];r='signs';for(var m=0;m<3;m++){var n=0,it=R.iterator();while(it.hasNext()){var b=it.next();if(n>=8||!R.getKey(b).getNamespace().equals(mods[m])||!SB.isInstance(b))continue;var at=new BP(-7+n*2,149,-2-m*2);server.overworld().setBlockAndUpdate(at,b.defaultBlockState());if(server.overworld().getBlockEntity(at)!=null)n++;}r+=' '+mods[m]+' '+n;}}catch(e){r='err '+e;}});return r;})()
 wait 40
 shot signs-world
 expect ^editing true$ :: (function(){var r='none';mc.executeBlocking(function(){try{var be=mc.level.getBlockEntity(new (Java.type('net.minecraft.core.BlockPos'))(-7,149,-2));mc.player.openTextEdit(be,true);r='editing '+(mc.screen instanceof Java.type('net.minecraft.client.gui.screens.inventory.AbstractSignEditScreen'));}catch(e){r='err '+e;}});return r;})()
 wait 10
-shot signs-edit-biomesoplenty
+shot signs-edit-tconstruct
 expect ^closed$ :: (function(){mc.executeBlocking(function(){mc.setScreen(null);});return 'closed';})()
 expect ^editing true$ :: (function(){var r='none';mc.executeBlocking(function(){try{var be=mc.level.getBlockEntity(new (Java.type('net.minecraft.core.BlockPos'))(-7,149,-4));mc.player.openTextEdit(be,true);r='editing '+(mc.screen instanceof Java.type('net.minecraft.client.gui.screens.inventory.AbstractSignEditScreen'));}catch(e){r='err '+e;}});return r;})()
 wait 10

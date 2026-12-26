@@ -4,8 +4,8 @@
 # - The force field blends with GL_SRC_ALPHA, GL_ONE_MINUS_CONSTANT_COLOR. The constant was 0 in 1.7.10; Ripples of the Past (1.16.5) leaves it white after it
 #   drew the blocks one of its abilities restores, and the sphere blackened what is behind it. Its own drawing code runs here ("constant" is what GL holds
 #   before and after it). MalisisCore 1.7.10 leaves white after a faded part of a screen; that one is BlendConstantTest's.
-# Judge the shots: blue-white flames under the boots, no pink and black; the sphere is a faint pale glow through which the world is seen, never dark. Both also on
-# the figure in the inventory (the field is drawn in the world only).
+# Judge the shots: blue-white flames under the boots of the hovering player and of the figure in the inventory, no pink and black; the sphere is a faint pale glow
+# through which the world is seen, never dark.
 failures: all
 mods: 1.7.10 FiskHeroes-1.7.10-2.4.0
 mods: 1.16.5 JJBA-RipplesOfThePast-1.16.5-0.2.2.3b
@@ -23,19 +23,37 @@ expect ^reloading$ :: (function(){mc.reloadResourcePacks();return 'reloading';})
 expect within 25 ^icons lctest:icons/lc_flame_0 lctest:icons/lc_flame_1 animated true$ :: (function(){try{var IM=Java.type('net.minecraft.world.inventory.InventoryMenu');var m=mc.getModelManager().getAtlas(IM.BLOCK_ATLAS).getTextures();var out=[];var it=m.keySet().iterator();while(it.hasNext()){var k=String(it.next());if(k.indexOf('lctest:icons/')==0)out.push(k);}var t=m.get(Java.type('net.minecraft.resources.ResourceLocation').parse('lctest:icons/lc_flame_0')).contents().createTicker();var anim=t!=null;if(t!=null)t.close();out.sort();return 'icons '+out.join(' ')+' animated '+anim;}catch(x){return 'icons err '+x;}})()
 expect ^equipped 4$ :: (function(){var r='none';server.executeBlocking(function(){try{var cl=Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').class.getClassLoader();var E=cl.loadClass('com.fiskmods.heroes.pack.HeroPackEngine');var eng=E.getField('INSTANCE').get(null);var H=cl.loadClass('com.fiskmods.heroes.common.hero.Hero');var Str=Java.type('java.lang.String');var IA=cl.loadClass('com.fiskmods.heroes.common.hero.ItemHeroArmor');var It=cl.loadClass('legacyconnector.v1_7_10.net.minecraft.item.Item');var h=H.getMethod('getHeroFromName',Str.class).invoke(null,'lctest:lc_flames');var create=IA.getMethod('create',It,H,Java.type('boolean').class);var p=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge').wrap(server.getPlayerList().getPlayers().get(0));var k=0;for(var i=0;i<4;i++){var it=h.getItem(i);if(it==null)continue;p.setCurrentItemOrArmor(4-i,create.invoke(null,it,h,false));k++;}r='equipped '+k;}catch(e){r='err '+e;}});return r;})()
 expect ^camera$ :: (function(){mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').THIRD_PERSON_FRONT);return 'camera';})()
+cmd /tp @s 0.5 151 0.5 180 10
+expect ^hovering$ :: (function(){mc.player.getAbilities().flying=true;mc.player.onUpdateAbilities();return 'hovering';})()
 wait 40
 shot fisk-flames-world
+expect ^camera$ :: (function(){mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').FIRST_PERSON);return 'camera';})()
+wait 10
+shot fisk-flames-hand
+cmd /gamemode survival
+wait 10
 inv
 wait 20
 shot fisk-flames-inventory
 expect ^closed$ :: (function(){mc.setScreen(null);return 'closed';})()
+cmd /gamemode creative
+expect ^camera$ :: (function(){mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').THIRD_PERSON_FRONT);return 'camera';})()
+wait 10
 expect ^equipped 4$ :: (function(){var r='none';server.executeBlocking(function(){try{var cl=Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').class.getClassLoader();var E=cl.loadClass('com.fiskmods.heroes.pack.HeroPackEngine');var eng=E.getField('INSTANCE').get(null);var H=cl.loadClass('com.fiskmods.heroes.common.hero.Hero');var Str=Java.type('java.lang.String');var IA=cl.loadClass('com.fiskmods.heroes.common.hero.ItemHeroArmor');var It=cl.loadClass('legacyconnector.v1_7_10.net.minecraft.item.Item');var h=H.getMethod('getHeroFromName',Str.class).invoke(null,'lctest:lc_field');var create=IA.getMethod('create',It,H,Java.type('boolean').class);var p=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge').wrap(server.getPlayerList().getPlayers().get(0));var k=0;for(var i=0;i<4;i++){var it=h.getItem(i);if(it==null)continue;p.setCurrentItemOrArmor(4-i,create.invoke(null,it,h,false));k++;}r='equipped '+k;}catch(e){r='err '+e;}});return r;})()
 wait 40
 shot fisk-field-world-clean
 expect ^constant .* then 1 1 1 1$ :: (function(){var r='none';mc.executeBlocking(function(){try{var GL=Java.type('org.lwjgl.opengl.GL11');var F=Java.type('float[]');var rd=function(){var b=new F(4);GL.glGetFloatv(0x8005,b);return b[0]+' '+b[1]+' '+b[2]+' '+b[3];};var was=rd();var cl=Java.type('net.minecraft.client.Minecraft').class.getClassLoader();var H=Java.type('com.github.standobyte.jojo.client.render.block.overlay.TranslucentBlockRenderHelper'),I=Java.type('com.github.standobyte.jojo.capability.chunk.ChunkCap$PrevBlockInfo');var info=I.clientInstance(new (Java.type('net.minecraft.core.BlockPos'))(0,100,0),Java.type('net.minecraft.world.level.block.Blocks').STONE.defaultBlockState());H.renderCDRestorationTranslucentBlocks(new (Java.type('com.mojang.blaze3d.vertex.PoseStack'))(),mc,Java.type('java.util.stream.Stream').of(info),function(x){return true;});r='constant '+was+' then '+rd();}catch(e){r='err '+e;}});return r;})()
 wait 10
 shot fisk-field-world
+expect ^camera$ :: (function(){mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').FIRST_PERSON);return 'camera';})()
+wait 10
+shot fisk-field-hand
+cmd /gamemode survival
+wait 10
 inv
 wait 20
 shot fisk-field-inventory
 expect ^closed$ :: (function(){mc.setScreen(null);return 'closed';})()
+cmd /gamemode creative
+expect ^camera$ :: (function(){mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').THIRD_PERSON_FRONT);return 'camera';})()
+wait 10
