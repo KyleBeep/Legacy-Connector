@@ -126,6 +126,19 @@ public final class LegacyStructureFiles {
 
     /** Whether structure {@code id} has a file in this world, or one its mod brings. */
     static boolean present(MinecraftServer server, ResourceLocation id) {
+        Path own = file(server.getWorldPath(LevelResource.DATAPACK_DIR), id);
+        if (!Files.isRegularFile(own)) for (ResourceLocation before : LegacyStructureNames.former(id)) {
+            // the file made under the name an older build gave
+            Path old = file(server.getWorldPath(LevelResource.DATAPACK_DIR), before);
+            if (!Files.isRegularFile(old)) continue;
+            try {
+                Files.createDirectories(own.getParent());
+                Files.move(old, own);
+                break;
+            } catch (java.io.IOException e) {
+                break; // made again
+            }
+        }
         return BEST.containsKey(id) || Files.isRegularFile(file(server.getWorldPath(LevelResource.DATAPACK_DIR), id)) || ofTheMod(server, id);
     }
 
