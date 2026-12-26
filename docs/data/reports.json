@@ -72,7 +72,8 @@
    "neoforge": "21.1.265",
    "link": "https://www.curseforge.com/minecraft/mc-mods/the-legends-mod/files/4361818",
    "date": "2026-12-11",
-   "open": true
+   "open": true,
+   "awaiting_retest": true
   },
   {
    "issue": 105,
@@ -3411,7 +3412,8 @@
    "neoforge": "21.1.265",
    "link": "https://www.feed-the-beast.com/modpacks/70-direwolf20-147/mods",
    "date": "2026-12-22",
-   "open": true
+   "open": true,
+   "awaiting_retest": true
   },
   {
    "issue": 722,
