@@ -41,6 +41,8 @@ public class GuiScreenHorseInventory extends GuiContainer {
         int left = (width - xSize) / 2;
         int top = (height - ySize) / 2;
         drawTexturedModalRect(left, top, 0, 0, xSize, ySize);
+        // 1.7.10's sheet had the saddle's frame painted into the window; the sheet both versions share has it where 1.12.2 keeps it
+        drawTexturedModalRect(left + 7, top + 17, 18, ySize + 54, 18, 18);
         if (field_147034_x.isChested()) drawTexturedModalRect(left + 79, top + 17, 0, ySize, 90, 54);
         if (field_147034_x.canWearArmor()) drawTexturedModalRect(left + 7, top + 35, 0, ySize + 54, 18, 18);
         GuiInventory.drawEntityOnScreen(left + 51, top + 60, 17, left + 51 - field_147033_y, top + 75 - 50 - field_147032_z, field_147034_x);

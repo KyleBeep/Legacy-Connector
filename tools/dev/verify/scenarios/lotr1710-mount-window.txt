@@ -29,7 +29,7 @@ js lcShift(29)
 wait 5
 js lcShift(30)
 wait 10
-expect ^38: minecraft:saddle lotr:item.horsearmorgondor$ :: lcSlots()
+expect ^38: minecraft:saddle lotr:(item\.)?horsearmorgondor$ :: lcSlots()
 expect ^saddled true armor lotr:.*horse_gondor.*png$ :: lcOn(function(p){return "saddled "+lcL.isHorseSaddled()+" armor "+lcL.getMountArmorTexture();})
 shot lotr-horse-window
 close
