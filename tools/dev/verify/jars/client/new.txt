@@ -80,3 +80,10 @@ craft-wear-1710
 aether1122-bed
 aether1122-tree-soil
 bcsilicon1122
+tubestuff147-block-breaker
+goety1192-blockstate-data
+verdure1182-wallplants
+sapling1201-vanilla
+biomemakeover1201-dark-oak
+creative-slots
+unidict1122-villager-trades

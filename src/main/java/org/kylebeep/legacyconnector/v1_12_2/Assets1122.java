@@ -182,7 +182,10 @@ public final class Assets1122 implements GeneratedPack.Contributor {
         }
     }
 
-    /** Modern state locations ("ns:block#meta=N") drawn by a stand-in cube because the legacy block had no usable model json (1.12 drew the missing model there). */
+    /**
+     * Modern state locations ("ns:block#meta=N") drawn by a stand-in cube because the legacy block had no usable model json (1.12 drew the missing model there),
+     * and the locations ("ns:item#inventory") of items without a model file that got the empty built-in model or their block's stand-in cube.
+     */
     private static final java.util.Set<String> FALLBACK_STATES = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
     /** Whether a state location has only a stand-in model (see {@link #FALLBACK_STATES}). */
@@ -386,6 +389,7 @@ public final class Assets1122 implements GeneratedPack.Contributor {
         long itemsMs = (System.nanoTime() - t0) / 1_000_000;
         Stats stats = new Stats();
         java.util.Map<net.minecraft.resources.ResourceLocation, org.kylebeep.legacyconnector.core.pack.GameResourcesFolderPack.ConvertedBlockstate> translatedExternal = new java.util.HashMap<>();
+        java.util.Set<net.minecraft.resources.ResourceLocation> chosen = new java.util.HashSet<>();
         for (Block block : Registries1122.BLOCKS.getValues()) {
             if (block instanceof org.kylebeep.legacyconnector.v1_12_2.bridge.HybridBlock1122 && block.mcc$modern != null) {
                 hybrid(block, out, stats);
@@ -433,6 +437,9 @@ public final class Assets1122 implements GeneratedPack.Contributor {
                     // nothing more to do for this block
                 }
             }
+            // whatever came of the translation (also a fallback, or another file a state mapper named): the pack's own file is nothing today's game can read
+            if (clientPack && externalId != null && sourceId.equals(id) && !"minecraft".equals(id.getNamespace())
+                    && org.kylebeep.legacyconnector.core.pack.ChosenBlockstates.decides(externalId)) chosen.add(externalId);
             if (translated && !collision && !jarState && selected != null && USED_EXTERNAL_BLOCKSTATES.get().contains(selected) && !"minecraft".equals(id.getNamespace()) && sourceId.equals(id)) {
                 var contents = out.get("assets/" + id.getNamespace() + "/blockstates/" + id.getPath() + ".json");
                 if (contents != null) {
@@ -452,6 +459,7 @@ public final class Assets1122 implements GeneratedPack.Contributor {
         // Publish only after all translation succeeded. The folder serves these states at its own priority;
         // keep their generated models, but avoid a duplicate blockstate at this pack's priority.
         if (clientPack) {
+            org.kylebeep.legacyconnector.core.pack.ChosenBlockstates.publish(org.kylebeep.legacyconnector.core.pack.ChosenBlockstates.withHidden(chosen, out));
             org.kylebeep.legacyconnector.core.pack.GameResourcesFolderPack.setTranslatedBlockstates(translatedExternal);
             for (var id : translatedExternal.keySet()) out.remove("assets/" + id.getNamespace() + "/" + id.getPath());
         }
@@ -1308,6 +1316,39 @@ public final class Assets1122 implements GeneratedPack.Contributor {
         }
     }
 
+    /**
+     * An item drawn from a variant with submodels, or with a turn about x or y (AE2's wireless access point: the block's default state): Forge baked
+     * the item from the whole variant ({@code ModelLoader.WeightedRandomModel}: {@code Variant.process} adds the submodels, {@code getState} turns), so
+     * the item is every part of it, turned, in the poses of the variant's own model. Null for a variant that is its model alone.
+     */
+    private static JsonObject turnedItemModel(Acc acc, JsonObject alt, ResourceLocation id, String variant, Map<String, Supplier<byte[]>> out) {
+        boolean parts = !acc.subs.isEmpty() || alt.has(ALT_SUBS) && !alt.getAsJsonArray(ALT_SUBS).isEmpty();
+        if (!parts && rotationOf(alt) == null) return null;
+        Acc one = new Acc(); // an item shows the first of several alternatives
+        one.alts.add(alt);
+        one.subs = acc.subs;
+        Res res = finish(one, id, "item_" + variant, null, out);
+        if (res.fallback != null || res.model == null) return null;
+        List<JsonElement> pieces = new ArrayList<>();
+        pieces.add(res.model.isJsonArray() ? res.model.getAsJsonArray().get(0) : res.model);
+        pieces.addAll(res.parts);
+        JsonObject children = new JsonObject();
+        for (JsonElement piece : pieces) children.add("part" + children.size(), rotated(piece.getAsJsonObject()));
+        JsonObject model = new JsonObject();
+        model.add("parent", pieces.get(0).getAsJsonObject().get("model")); // the particle texture and the poses
+        model.addProperty("transform", "identity");
+        model.addProperty("loader", "neoforge:composite");
+        model.add("children", children);
+        applyItemTransform(model, alt, out);
+        return model;
+    }
+
+    /** Whether a legacy block model location is one of a vanilla {@code multipart} file, whose model has no quads without a block state. */
+    public static boolean isMultipart(legacyconnector.v1_12_2.net.minecraft.client.renderer.block.model.ModelResourceLocation location) {
+        JsonObject file = readOriginal(ResourceLocation.fromNamespaceAndPath(Ids.namespace(location.getNamespace()), Ids.normalizePath(location.getPath())));
+        return file != null && file.has("multipart");
+    }
+
     private static JsonObject blockstateItemModel(legacyconnector.v1_12_2.net.minecraft.client.renderer.block.model.ModelResourceLocation mrl,
             Map<String, Supplier<byte[]>> out, JsonObject source, boolean ignoreItemFile) {
         String ns = Ids.namespace(mrl.getNamespace());
@@ -1401,6 +1442,8 @@ public final class Assets1122 implements GeneratedPack.Contributor {
             // a model with no file comes from the mod's own model loader (The Betweenlands' "internal/" models): without textures of its own the variant
             // has nothing to draw here, and naming the file anyway drew the missing model over the loader's (#316)
             if (!ownTextures && !mNs.equals("minecraft") && !modelPresent(parent, out)) return null;
+            JsonObject whole = turnedItemModel(acc, alt, ResourceLocation.fromNamespaceAndPath(ns, path), variant, out);
+            if (whole != null) return whole;
         }
         JsonObject model = new JsonObject();
         model.addProperty("parent", parent);
@@ -3455,6 +3498,11 @@ public final class Assets1122 implements GeneratedPack.Contributor {
                 if (pc < 0 && !modelExists(ns, ppath)) pns = "minecraft";
                 queue.add(pns + ":" + ppath);
             }
+            if (json.has("children") && json.get("children").isJsonObject()) { // an item of several parts (turnedItemModel)
+                for (var child : json.getAsJsonObject("children").entrySet()) {
+                    if (child.getValue() instanceof JsonObject c && c.has("model") && c.get("model").isJsonPrimitive()) queue.add(c.get("model").getAsString());
+                }
+            }
             if (json.has("overrides") && json.get("overrides").isJsonArray()) {
                 for (JsonElement o : json.getAsJsonArray("overrides")) {
                     if (o.isJsonObject() && o.getAsJsonObject().has("model") && o.getAsJsonObject().get("model").isJsonPrimitive()) {
@@ -4179,6 +4227,7 @@ public final class Assets1122 implements GeneratedPack.Contributor {
                     // registerTESRItemStack); a built-in model keeps the game from logging "Unable to load model" per item, and draws nothing
                     // by itself (LegacyItemStackRenderer1122 draws it when the item has a renderer)
                     model.addProperty("parent", "minecraft:builtin/entity");
+                    FALLBACK_STATES.add(id + "#inventory");
                     codeDrawn++;
                 }
                 String json = GSON.toJson(model);
@@ -4207,6 +4256,7 @@ public final class Assets1122 implements GeneratedPack.Contributor {
                     || out.containsKey("assets/" + itemId.getNamespace() + "/models/item/" + itemId.getPath() + ".json")) continue;
             String m = models.get(meta);
             if (m == null) continue;
+            if (FALLBACK_STATES.contains(blockId + "#meta=" + meta)) FALLBACK_STATES.add(itemId + "#inventory");
             JsonObject model = new JsonObject();
             String flat = crossTexture(m, out);
             if (flat != null) {
@@ -4303,7 +4353,7 @@ public final class Assets1122 implements GeneratedPack.Contributor {
     private static JsonObject readJson(String path) {
         var cached = JSON_FILES.get(path);
         if (cached == null) {
-            JsonObject parsed = parseJson(path);
+            JsonObject parsed = withChosenPacks(path, parseJson(path));
             cached = java.util.Optional.ofNullable(parsed);
             if (parsed != null || !path.contains("/blockstates/")) JSON_FILES.put(path, cached);
         }
@@ -4343,6 +4393,14 @@ public final class Assets1122 implements GeneratedPack.Contributor {
         } catch (RuntimeException | LinkageError e) {
             return null;
         }
+    }
+
+    /** A blockstate file with those of the resource packs the player chose over it, as 1.12.2 read them. */
+    private static JsonObject withChosenPacks(String path, JsonObject own) {
+        int slash = path.startsWith("assets/") ? path.indexOf('/', 7) : -1;
+        if (slash < 0 || !path.startsWith("/blockstates/", slash) || !path.endsWith(".json")) return own;
+        var file = net.minecraft.resources.ResourceLocation.tryBuild(path.substring(7, slash), path.substring(slash + 1));
+        return file == null ? own : org.kylebeep.legacyconnector.core.pack.ChosenBlockstates.over(file, own);
     }
 
     private static JsonObject parseJson(String path) {

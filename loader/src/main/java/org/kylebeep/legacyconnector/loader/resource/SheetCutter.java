@@ -35,7 +35,7 @@ public final class SheetCutter {
 
     private final Set<String> sheets = new TreeSet<>();
     private final Set<String> singles = new TreeSet<>();
-    /** Whether the jar has animated tiles (a TextureFX subclass): they draw into tiles that are blank in the sheet, which are then cut too. */
+    /** Whether the jar has animated tiles (a TextureFX subclass, or tiles written with OpenGL): they draw into tiles that are blank in the sheet, which are then cut too. */
     private boolean animated;
 
     /** Looks for sheet and override paths in the (already remapped) classes. */
@@ -52,6 +52,7 @@ public final class SheetCutter {
                 // the paths of the last png-holding static field read, when that read is more recent than the last png literal
                 Set<String> lastField = null;
                 for (AbstractInsnNode insn = method.instructions.getFirst(); insn != null; insn = insn.getNext()) {
+                    if (insn instanceof MethodInsnNode gl && gl.name.equals("glTexSubImage2D")) animated = true; // paints tiles into its sheet itself
                     if (insn instanceof LdcInsnNode ldc && ldc.cst instanceof String s) {
                         if (s.toLowerCase(Locale.ROOT).endsWith(".png")) {
                             // a literal stored into an array element (TE's Proxy fills String[] with its renderers' textures, then preloads and passes them on)
@@ -123,6 +124,7 @@ public final class SheetCutter {
      * Static String fields that are assigned a png literal anywhere in the jar ({@code Props.blockSheet = "/mod/gfx/blocks.png"},
      * switched to a colour-blind sheet by a config option): owner.name to every path assigned. Mods keep their sheet path in such a field and
      * pass the field to {@code setTextureFile}/{@code preloadTexture}, so the call sites have no literal (#248: none of the mod's blocks had tiles).
+     * A static object built with the path counts too: an enum of the mod's sheets, {@code setTextureFile(Sheet.ITEMS.getTexture())} (#766).
      */
     private static Map<String, Set<String>> pngStaticFields(Iterable<ClassNode> nodes) {
         Map<String, Set<String>> out = new java.util.HashMap<>();
@@ -130,9 +132,13 @@ public final class SheetCutter {
             for (MethodNode method : node.methods) {
                 if (method.instructions == null) continue;
                 for (AbstractInsnNode insn = method.instructions.getFirst(); insn != null; insn = insn.getNext()) {
-                    if (!(insn instanceof FieldInsnNode put) || put.getOpcode() != Opcodes.PUTSTATIC || !put.desc.equals("Ljava/lang/String;")) continue;
+                    if (!(insn instanceof FieldInsnNode put) || put.getOpcode() != Opcodes.PUTSTATIC) continue;
                     AbstractInsnNode prev = put.getPrevious();
                     while (prev != null && prev.getOpcode() < 0) prev = prev.getPrevious();
+                    if (!put.desc.equals("Ljava/lang/String;")) {
+                        for (String s : pngArguments(put, prev)) out.computeIfAbsent(put.owner + "." + put.name, k -> new TreeSet<>()).add(s);
+                        continue;
+                    }
                     if (prev instanceof LdcInsnNode ldc && ldc.cst instanceof String s && s.toLowerCase(Locale.ROOT).endsWith(".png")) {
                         out.computeIfAbsent(put.owner + "." + put.name, k -> new TreeSet<>()).add(s);
                     }
@@ -140,6 +146,18 @@ public final class SheetCutter {
             }
         }
         return out;
+    }
+
+    /** The png literals given to the constructor call {@code built} whose object goes into the static field {@code put}. */
+    private static Set<String> pngArguments(FieldInsnNode put, AbstractInsnNode built) {
+        if (!(built instanceof MethodInsnNode init) || !init.name.equals("<init>") || !put.desc.equals("L" + init.owner + ";")
+                || !init.desc.contains("Ljava/lang/String;")) return Set.of();
+        Set<String> found = new TreeSet<>();
+        for (AbstractInsnNode insn = init.getPrevious(); insn != null; insn = insn.getPrevious()) {
+            if (insn instanceof org.objectweb.asm.tree.TypeInsnNode made && made.getOpcode() == Opcodes.NEW && made.desc.equals(init.owner)) return found;
+            if (insn instanceof LdcInsnNode ldc && ldc.cst instanceof String s && s.toLowerCase(Locale.ROOT).endsWith(".png")) found.add(s);
+        }
+        return Set.of();
     }
 
     public boolean found() {

@@ -66,6 +66,11 @@ public final class Client1122 {
             for (String texture : org.kylebeep.legacyconnector.v1_12_2.ObjAssets1122.TEXTURES) Sprites1122.register(texture);
             for (String texture : org.kylebeep.legacyconnector.v1_12_2.Assets1122.MODEL_TEXTURES) Sprites1122.register(texture);
             try {
+                org.kylebeep.legacyconnector.compat.Compat1122.assets(out);
+            } catch (RuntimeException | LinkageError e) {
+                RenderErrors1122.report("adding the models of the native-mod adapters", e);
+            }
+            try {
                 // textures the models name in folders the atlas does not scan (textures/living/x.png)
                 org.kylebeep.legacyconnector.v1_12_2.Assets1122.registerModelTextures(out);
             } catch (RuntimeException | LinkageError e) {
@@ -246,10 +251,7 @@ public final class Client1122 {
             // Forge 1.12.2 posted it from the resource reload on the game's thread; handlers make GL objects there (HBM's Nuclear Tech Mod its models')
             org.kylebeep.legacyconnector.client.GameThreadCalls.run("ModelBakeEvent", () -> MinecraftForge.EVENT_BUS.post(new legacyconnector.v1_12_2.net.minecraftforge.client.event.ModelBakeEvent(
                             legacyconnector.v1_12_2.net.minecraft.client.renderer.block.model.ModelManager.mcc$instance(), registry,
-                            new legacyconnector.v1_12_2.net.minecraftforge.client.model.ModelLoader(
-                                    legacyconnector.v1_12_2.net.minecraft.client.Minecraft.getMinecraft().getResourceManager(),
-                                    legacyconnector.v1_12_2.net.minecraft.client.renderer.texture.TextureMap.mcc$blocks(),
-                                    legacyconnector.v1_12_2.net.minecraft.client.renderer.block.model.ModelManager.mcc$instance().getBlockModelShapes()))));
+                            legacyconnector.v1_12_2.net.minecraftforge.client.model.ModelLoader.VanillaLoader.INSTANCE.getLoader())));
         } catch (RuntimeException | LinkageError e) {
             RenderErrors1122.report("posting ModelBakeEvent", e);
         }

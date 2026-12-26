@@ -6,14 +6,19 @@ import net.minecraft.core.QuartPos;
 import net.minecraft.server.level.GenerationChunkHolder;
 import net.minecraft.server.level.WorldGenRegion;
 import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
+import org.kylebeep.legacyconnector.v1_7_10.bridge.DeferredGenWrites;
 
 /**
  * The generation region a chunk's late population gets when the features step of another chunk runs it ({@link LatePopulation}). Its centre is the
  * populated chunk, so legacy code finds everything where the chunk's own step would have it. Only the chunks the running step holds take blocks:
- * those beside its own chunk. The ones further off may be finished, or be worked on by another thread; a write there waits for its chunk
- * like any write past a region ({@link RegionChunks#writable}).
+ * those beside its own chunk. The ones further off may be finished, or be worked on by another thread; a block set there waits for its chunk
+ * like any write past a region ({@link RegionChunks#writable}), one of a modern feature that a legacy generator runs too. {@link #ensureCanWrite}
+ * says no for them all the same: the game's ores ask it and then write into the chunk itself.
+ *
+ * <p>Limit: so a modern feature that asks first (an ore vein, or any feature that starts in such a chunk) places nothing there.
  */
 final class LateRegion extends WorldGenRegion {
     private final WorldGenRegion held;
@@ -33,6 +38,15 @@ final class LateRegion extends WorldGenRegion {
         int cx = pos.getX() >> 4, cz = pos.getZ() >> 4;
         if (getCenter().getChessboardDistance(cx, cz) <= 1 && !holds(cx, cz)) return false;
         return super.ensureCanWrite(pos);
+    }
+
+    @Override
+    public boolean setBlock(BlockPos pos, BlockState state, int flags, int limit) {
+        int cx = pos.getX() >> 4, cz = pos.getZ() >> 4;
+        if (getCenter().getChessboardDistance(cx, cz) > 1 || holds(cx, cz)) return super.setBlock(pos, state, flags, limit);
+        if (isOutsideBuildHeight(pos)) return false;
+        DeferredGenWrites.block(getLevel(), pos.immutable(), state);
+        return true;
     }
 
     /** A chunk beside the centre that the running step does not hold can be at any stage: it is handed out as it is, where the region would throw. */

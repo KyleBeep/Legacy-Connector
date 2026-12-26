@@ -51,7 +51,7 @@ class VanillaBiomeClasses1710Test {
         "14 15|MushroomIsland|mycelium 0 dirt|-100 -100 -100 0 1 0 0|1 3 1 0 1|0 1 0 1|2",
         "16 26|Beach|sand 0 sand|-999 2 1 0 0 0 0|1 3 1 0 0|7 0 1 1|2",
         "21 22|Jungle|grass 0 dirt|50 4 25 0 0 0 0|1 3 1 0 0|8 5 1 1|2",
-        "23|Jungle|grass 0 dirt|2 4 25 0 0 0 0|1 3 1 0 0|7 4 1 1|2",
+        "23|Jungle|grass 0 dirt|2 4 25 0 0 0 0|1 3 1 0 0|7 5 1 1|2",
         "25|StoneBeach|stone 0 stone|-999 2 1 0 0 0 0|1 3 1 0 0|7 0 1 1|2",
         "35 36|Savanna|grass 0 dirt|1 4 20 0 0 0 0|1 3 1 0 0|7 5 1 1|2",
         "163 164|Savanna$Mutated|grass 0 dirt|2 2 5 0 0 0 0|1 3 1 0 0|7 5 1 1|2",
@@ -61,7 +61,7 @@ class VanillaBiomeClasses1710Test {
         "133 158|Mutated|grass 0 dirt|0 2 1 0 0 0 0|1 3 1 0 0|7 5 1 1|2",
         "134|Mutated|grass 0 dirt|0 2 1 0 0 0 0|1 3 1 0 0|8 4 1 1|2",
         "149|Mutated|grass 0 dirt|0 2 1 0 0 0 0|1 3 1 0 0|8 5 1 1|2",
-        "151|Mutated|grass 0 dirt|0 2 1 0 0 0 0|1 3 1 0 0|7 4 1 1|2",
+        "151|Mutated|grass 0 dirt|0 2 1 0 0 0 0|1 3 1 0 0|7 5 1 1|2",
     };
 
     @Test
@@ -113,6 +113,25 @@ class VanillaBiomeClasses1710Test {
         assertEquals(BiomeGenBase.TempCategory.OCEAN, BiomeGenBase.frozenOcean.getTempCategory());
         assertSame(BiomeGenBase.getBiome(160), BiomeGenBase.getBiome(161));
         assertEquals(36, BiomeGenBase.explorationBiomesList.size());
+    }
+
+    /** The edge of the jungle, also a mod's own one, goes without the ocelot only: chickens came twice in every jungle. */
+    @Test
+    void theJungleEdgeHasTheJunglesChickens() {
+        for (boolean edge : new boolean[] {false, true}) {
+            var jungle = new legacyconnector.v1_7_10.net.minecraft.world.biome.BiomeGenJungle(238, edge);
+            BiomeGenBase.getBiomeGenArray()[jungle.biomeID] = null; // the list is every test's
+            assertEquals(2, entries(jungle, "creature", "EntityChicken"), "edge " + edge);
+            assertEquals(edge ? 0 : 1, entries(jungle, "monster", "EntityOcelot"), "edge " + edge);
+        }
+    }
+
+    private static long entries(BiomeGenBase biome, String type, String animal) {
+        long n = 0;
+        for (Object entry : biome.getSpawnableList(legacyconnector.v1_7_10.net.minecraft.entity.EnumCreatureType.valueOf(type))) {
+            if (((BiomeGenBase.SpawnListEntry) entry).entityClass.getSimpleName().equals(animal)) n++;
+        }
+        return n;
     }
 
     @Test

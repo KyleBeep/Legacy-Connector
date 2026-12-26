@@ -310,7 +310,7 @@ public class RenderGlobal implements legacyconnector.v1_12_2.net.minecraft.clien
     /** Rebuilds every chunk (the modern renderer's allChanged). */
     public void loadRenderers() {
         var mc = net.minecraft.client.Minecraft.getInstance();
-        if (mc.levelRenderer != null && mc.level != null) mc.levelRenderer.allChanged();
+        if (mc.level != null) org.kylebeep.legacyconnector.client.RendererReload.request();
     }
 
     public void setDisplayListEntitiesDirty() {

@@ -81,17 +81,27 @@ public final class BakedRegistry1122 extends legacyconnector.v1_12_2.net.minecra
                 // 1.12 gave every location whose json failed to load the missing model itself; the modern bake draws a copy of it per location, and a
                 // mod that asks "is this the missing model" (Extra Utilities 2 decides whether a json overrides its built-in models) must see it
                 BakedModel missing = models.get(net.minecraft.client.resources.model.ModelBakery.MISSING_MODEL_VARIANT);
-                if (missing != null && model != missing
-                        && (org.kylebeep.legacyconnector.v1_12_2.Assets1122.isStandIn(modern) || Models1122.looksMissing(model, missing))) model = missing;
+                if (missing != null && model != missing && (standsIn(modern, model, org.kylebeep.legacyconnector.v1_12_2.Assets1122.isStandIn(modern))
+                        || Models1122.looksMissing(model, missing))) model = missing;
                 if (model == missing && !known(name, modern)) continue;
                 if (model != missing && "inventory".equals(name.getVariant())
                         && model.getOverrides() != net.minecraft.client.renderer.block.model.ItemOverrides.EMPTY) {
                     return Models1122.legacyListing(model, jsonOverrides(name));
                 }
-                return Models1122.legacy(model);
+                return Models1122.legacyVariant(name, modern, model);
             }
         }
         return null;
+    }
+
+    /**
+     * Whether a model is only the layer's stand-in for one the mod has no file for. An item's stand-in is the empty built-in model or the plain cube
+     * of its block, and only as long as nothing was put in its place: Extra Utilities 2 puts the models of its items where it finds the missing
+     * model, and left its tools empty and its blocks grey cubes.
+     */
+    static boolean standsIn(net.minecraft.client.resources.model.ModelResourceLocation location, BakedModel model, boolean marked) {
+        return marked && (!"inventory".equals(location.getVariant()) || model instanceof net.minecraft.client.resources.model.BuiltInModel
+                || model instanceof net.minecraft.client.resources.model.SimpleBakedModel);
     }
 
     /**
@@ -156,6 +166,7 @@ public final class BakedRegistry1122 extends legacyconnector.v1_12_2.net.minecra
         }
         for (var location : Models1122.modernLocations(key)) {
             if (beyondMeta && !"inventory".equals(location.getVariant())) continue;
+            if (Models1122.isVariantView(value) && "inventory".equals(location.getVariant())) continue; // put back unchanged: the item keeps its own model
             models.put(location, modern);
             replaced++;
         }

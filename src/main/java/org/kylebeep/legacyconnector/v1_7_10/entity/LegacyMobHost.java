@@ -337,7 +337,7 @@ public class LegacyMobHost extends PathfinderMob implements LegacyLivingHost, or
         }
     }
 
-    /** The mob's own AI ran this helper in the AI step just over (1.7.10: 2 look, 4 jump). */
+    /** The mob's own AI ran this helper in the AI step just over (1.7.10: 1 move, 2 look, 4 jump). */
     private boolean helperDone(int which) {
         return legacy instanceof legacyconnector.v1_7_10.net.minecraft.entity.EntityLiving l && l.mcc$helperDone(which);
     }
@@ -359,6 +359,7 @@ public class LegacyMobHost extends PathfinderMob implements LegacyLivingHost, or
 
         @Override
         public void tick() {
+            if (host.helperDone(1)) return;
             if (operation != Operation.WAIT) host.legacyDrivesForward = false;
             boolean keep = host.legacyDrivesForward;
             float zza = host.zza;
@@ -515,6 +516,18 @@ public class LegacyMobHost extends PathfinderMob implements LegacyLivingHost, or
     @Override
     public void mcc$superDie(DamageSource source) {
         super.die(source);
+    }
+
+    /** The modern rule lets no child drop anything; 1.7.10 asked the entity, and a monster's child does. */
+    @Override
+    protected boolean shouldDropLoot() {
+        EntityLivingBase l = living();
+        if (l == null) return super.shouldDropLoot();
+        try {
+            return l.mcc$canDropLoot();
+        } catch (RuntimeException | LinkageError e) {
+            return super.shouldDropLoot();
+        }
     }
 
     @Override
@@ -939,7 +952,7 @@ public class LegacyMobHost extends PathfinderMob implements LegacyLivingHost, or
 
     @Override
     protected SoundEvent getSwimSound() {
-        SoundEvent own = legacy != null && LegacyHosts.overrides(legacy.getClass(), "getSwimSound") ? SoundBridge.sound(legacy.mcc$swimSound()) : null;
+        SoundEvent own = legacy != null && LegacyHosts.overrides(legacy.getClass(), "getSwimSound") ? SoundBridge.soundOrSilence(legacy.mcc$swimSound()) : null;
         return own != null ? own : super.getSwimSound();
     }
 
@@ -957,7 +970,7 @@ public class LegacyMobHost extends PathfinderMob implements LegacyLivingHost, or
     }
 
     private SoundEvent splashSound() {
-        return legacy != null && LegacyHosts.overrides(legacy.getClass(), "getSplashSound") ? SoundBridge.sound(legacy.mcc$splashSound()) : null;
+        return legacy != null && LegacyHosts.overrides(legacy.getClass(), "getSplashSound") ? SoundBridge.soundOrSilence(legacy.mcc$splashSound()) : null;
     }
 
     /**

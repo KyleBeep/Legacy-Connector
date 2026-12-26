@@ -257,7 +257,7 @@ public class BiomeDecorator {
         if (modern) decorations(world, rand, cx, cz, "TREE");
         int trees = modern ? 0 : treesPerChunk;
         if (!modern && rand.nextInt(10) == 0) trees++;
-        if (trees > 0 && legacyconnector.v1_7_10.net.minecraftforge.event.terraingen.TerrainGen.decorate(world, rand, cx, cz,
+        if (!modern && legacyconnector.v1_7_10.net.minecraftforge.event.terraingen.TerrainGen.decorate(world, rand, cx, cz,
                 legacyconnector.v1_7_10.net.minecraftforge.event.terraingen.DecorateBiomeEvent.Decorate.EventType.TREE)) {
             for (int i = 0; i < trees; i++) {
                 int x = cx + rand.nextInt(16) + 8;
@@ -276,7 +276,7 @@ public class BiomeDecorator {
         if (plants) flowers(world, rand, cx, cz, biome);
         else decorations(world, rand, cx, cz, "BIG_SHROOM", "FLOWERS");
         if (modern) decorations(world, rand, cx, cz, "GRASS");
-        if (!modern && grassPerChunk > 0 && legacyconnector.v1_7_10.net.minecraftforge.event.terraingen.TerrainGen.decorate(world, rand, cx, cz,
+        if (!modern && legacyconnector.v1_7_10.net.minecraftforge.event.terraingen.TerrainGen.decorate(world, rand, cx, cz,
                 legacyconnector.v1_7_10.net.minecraftforge.event.terraingen.DecorateBiomeEvent.Decorate.EventType.GRASS)) {
             for (int i = 0; i < grassPerChunk; i++) {
                 int x = cx + rand.nextInt(16) + 8;

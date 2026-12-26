@@ -47,7 +47,8 @@ public final class DeniedKinds {
 
     /** The answers for the chunk a thread is decorating. */
     static final class Answers {
-        final WorldGenLevel level;
+        /** The world, not the region the chunk is generated in: a chunk whose population waits keeps its answers, and a region holds all the chunks around. */
+        private final Object world;
         final int chunkX, chunkZ;
         /** Per source, the events that went out and whether they were denied. */
         final Map<Source, Map<Object, Boolean>> asked = new java.util.IdentityHashMap<>();
@@ -55,13 +56,18 @@ public final class DeniedKinds {
         final Set<Kind> kinds = java.util.EnumSet.noneOf(Kind.class);
 
         Answers(WorldGenLevel level, int chunkX, int chunkZ) {
-            this.level = level;
+            this.world = world(level);
             this.chunkX = chunkX;
             this.chunkZ = chunkZ;
         }
 
         boolean of(WorldGenLevel other, int x, int z) {
-            return x == chunkX && z == chunkZ && (other == level || other.getLevel() == level.getLevel());
+            return x == chunkX && z == chunkZ && world(other) == world;
+        }
+
+        private static Object world(WorldGenLevel level) {
+            Object full = level.getLevel();
+            return full == null ? level : full;
         }
     }
 

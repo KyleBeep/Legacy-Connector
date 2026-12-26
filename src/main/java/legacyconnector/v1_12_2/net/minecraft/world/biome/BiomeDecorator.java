@@ -353,7 +353,7 @@ public class BiomeDecorator {
         if (mcc$decorate(worldIn, random, cp, "REED")) {
             for (int i = 0; i < reedsPerChunk + 10; ++i) mcc$plant(worldIn, random, pos, reedGen, 2);
         }
-        if (random.nextInt(32) == 0 && mcc$decorate(worldIn, random, cp, "PUMPKIN")) {
+        if (mcc$decorate(worldIn, random, cp, "PUMPKIN") && random.nextInt(32) == 0) {
             mcc$plant(worldIn, random, pos, new legacyconnector.v1_12_2.net.minecraft.world.gen.feature.WorldGenPumpkin(), 2);
         }
         if (mcc$decorate(worldIn, random, cp, "CACTUS")) {
@@ -405,7 +405,7 @@ public class BiomeDecorator {
 
     private void mcc$patches(legacyconnector.v1_12_2.net.minecraft.world.World world, java.util.Random random, legacyconnector.v1_12_2.net.minecraft.util.math.ChunkPos cp,
             legacyconnector.v1_12_2.net.minecraft.world.gen.feature.WorldGenerator gen, int count, String type) {
-        if (gen == null || count <= 0 || !mcc$decorate(world, random, cp, type)) return;
+        if (!mcc$decorate(world, random, cp, type) || gen == null) return;
         for (int i = 0; i < count; ++i) {
             int x = random.nextInt(16) + 8;
             int z = random.nextInt(16) + 8;
@@ -426,7 +426,7 @@ public class BiomeDecorator {
     private static final java.util.concurrent.atomic.AtomicInteger MCC_FAILURES = new java.util.concurrent.atomic.AtomicInteger();
 
     /** One generator call; generation must never throw (a failure is logged a few times and skipped). */
-    private static void mcc$step(String what, Runnable step) {
+    static void mcc$step(String what, Runnable step) {
         try {
             step.run();
         } catch (RuntimeException | LinkageError e) {

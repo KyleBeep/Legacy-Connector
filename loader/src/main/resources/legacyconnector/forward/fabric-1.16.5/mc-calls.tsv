@@ -3,6 +3,7 @@
 # --- the tool a block is mined with
 net/fabricmc/fabric/api/object/builder/v1/block/FabricBlockSettings	breakByTool	(Lorg/kylebeep/legacyconnector/v1_17_1/migrate/Tag1171;)Lnet/fabricmc/fabric/api/object/builder/v1/block/FabricBlockSettings;	FabricObjects1165	breakByTool
 net/fabricmc/fabric/api/object/builder/v1/block/FabricBlockSettings	breakByTool	(Lorg/kylebeep/legacyconnector/v1_17_1/migrate/Tag1171;I)Lnet/fabricmc/fabric/api/object/builder/v1/block/FabricBlockSettings;	FabricObjects1165	breakByTool
+net/fabricmc/fabric/api/object/builder/v1/block/FabricBlockSettings	breakByHand	(Z)Lnet/fabricmc/fabric/api/object/builder/v1/block/FabricBlockSettings;	FabricObjects1165	breakByHand
 # --- players by place
 net/fabricmc/fabric/api/server/PlayerStream	all	(Lnet/minecraft/server/MinecraftServer;)Ljava/util/stream/Stream;	FabricObjects1165	all
 net/fabricmc/fabric/api/server/PlayerStream	world	(Lnet/minecraft/world/level/Level;)Ljava/util/stream/Stream;	FabricObjects1165	world
@@ -24,3 +25,7 @@ net/fabricmc/fabric/api/biome/v1/BiomeModificationContext$GenerationSettingsCont
 # --- item model predicates: 1.21.1 wants the clamped kind of function
 net/fabricmc/fabric/api/object/builder/v1/client/model/FabricModelPredicateProviderRegistry	register	(Lnet/minecraft/world/item/Item;Lnet/minecraft/resources/ResourceLocation;Lnet/minecraft/client/renderer/item/ItemPropertyFunction;)V	FabricModelPredicates1165	register
 net/fabricmc/fabric/api/object/builder/v1/client/model/FabricModelPredicateProviderRegistry	register	(Lnet/minecraft/resources/ResourceLocation;Lnet/minecraft/client/renderer/item/ItemPropertyFunction;)V	FabricModelPredicates1165	register
+# build() of the first block settings gave the settings of the game, which the builder is
+net/fabricmc/fabric/api/object/builder/v1/block/FabricBlockSettings	build	()Lnet/minecraft/world/level/block/state/BlockBehaviour$Properties;	FabricObjects1165	build
+# the accessor of SpawnRestriction.register
+net/minecraft/world/entity/SpawnPlacements	callRegister	(Lnet/minecraft/world/entity/EntityType;Lnet/minecraft/world/entity/SpawnPlacementType;Lnet/minecraft/world/level/levelgen/Heightmap$Types;Lnet/minecraft/world/entity/SpawnPlacements$SpawnPredicate;)V	org/kylebeep/legacyconnector/v1_20_1/migrate/EntityCompat	registerSpawnPlacement

@@ -418,7 +418,7 @@ public class Item {
     }
 
     public ItemStack getContainerItem(ItemStack stack) {
-        return hasContainerItem() ? new ItemStack(getContainerItem()) : null;
+        return hasContainerItem(stack) ? new ItemStack(getContainerItem()) : null; // the stack's own answer: a mod may keep the item by its data
     }
 
     public boolean hasContainerItem(ItemStack stack) {
@@ -434,7 +434,7 @@ public class Item {
     }
 
     public boolean isPotionIngredient(ItemStack stack) {
-        return potionEffect != null;
+        return getPotionEffect(stack) != null; // an item may answer by its stack alone
     }
 
     public boolean isFull3D() {
@@ -550,7 +550,7 @@ public class Item {
     }
 
     public boolean isItemTool(ItemStack stack) {
-        return getItemStackLimit() == 1 && isDamageable();
+        return getItemStackLimit(stack) == 1 && isDamageable();
     }
 
     public boolean isMap() {

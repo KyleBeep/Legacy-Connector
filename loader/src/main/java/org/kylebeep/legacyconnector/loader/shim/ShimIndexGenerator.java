@@ -19,7 +19,9 @@ import org.objectweb.asm.Opcodes;
 
 /**
  * Build-time tool: {@code ShimIndexGenerator <output file> <classes dir>...}.
- * Indexes every class below {@code legacyconnector/} (the relocated legacy API surface).
+ * Indexes every class below {@code legacyconnector/} (the relocated legacy API surface), and the interfaces the 1.13.2 to 1.20.1 translation adds to a
+ * mod's classes (bridge rows {@code mark:} and {@code self:}): the soft link must know their members and parents, or every inherited method that is
+ * missing from a class carrying one counts as "perhaps the interface's" and is neither replaced nor reported.
  */
 public final class ShimIndexGenerator {
     public static final String SHIM_ROOT = "legacyconnector/";
@@ -48,6 +50,7 @@ public final class ShimIndexGenerator {
             violations.forEach(v -> System.err.println("phantom field access: " + v));
             throw new IllegalStateException(violations.size() + " shim method(s) access phantom legacy fields directly; use the mcc$ accessors");
         }
+        addMarkers(classes, org.kylebeep.legacyconnector.loader.transform.Mc1201Tables.markerInterfaces(), args);
         Files.createDirectories(output.getParent());
         try (Writer w = Files.newBufferedWriter(output, StandardCharsets.UTF_8)) {
             new ShimIndex(classes).write(w);
@@ -67,6 +70,31 @@ public final class ShimIndexGenerator {
             live.write(w);
         }
         System.out.println("Liveness: " + live.methodTier.size() + " methods reached, " + live.stubs.size() + " stubs, " + live.fieldWrite.size() + " fields written");
+    }
+
+    /** The marker interfaces and the layer's own interfaces above them; one that is in no classes folder is a wrong table row. */
+    private static void addMarkers(Map<String, ClassInfo> classes, java.util.Set<String> markers, String[] args) throws IOException {
+        java.util.ArrayDeque<String> todo = new java.util.ArrayDeque<>(markers);
+        List<String> absent = new ArrayList<>();
+        while (!todo.isEmpty()) {
+            String name = todo.poll();
+            if (!name.startsWith("org/kylebeep/legacyconnector/") || classes.containsKey(name)) continue;
+            Path file = null;
+            for (int i = 1; i < args.length && file == null; i++) {
+                Path p = Path.of(args[i]).resolve(name + ".class");
+                if (Files.isRegularFile(p)) file = p;
+            }
+            if (file == null) {
+                absent.add(name);
+                continue;
+            }
+            try (InputStream in = Files.newInputStream(file)) {
+                ClassInfo info = read(new ClassReader(in));
+                classes.put(info.name, info);
+                todo.addAll(info.interfaces);
+            }
+        }
+        if (!absent.isEmpty()) throw new IllegalStateException("marker interface(s) named by a bridge row but not compiled: " + absent);
     }
 
     /**

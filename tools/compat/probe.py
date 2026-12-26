@@ -460,6 +460,20 @@ def run_gap_fabric(jar_dir, out, keep_detail=None, mc="1.20.1 Fabric"):
         shutil.copyfile(detail, keep_detail)
         shutil.copyfile(status_file(detail), status_file(keep_detail))
     records_1201(jars, detail, out, keep_detail, translated, mc=mc)
+    if os.environ.get("FABRIC_PROBE_CONNECTOR_CHECK", "0") != "0":
+        connector_summary(translated, mc)
+
+
+def connector_summary(translated, mc):
+    """Connector's own transformer and Mixin over the translated jars (tools/dev/connector_check.py): printed only, no rating depends on it yet."""
+    sys.path.insert(0, str(ROOT / "tools/dev"))
+    import connector_check
+    try:
+        findings, summary, _ = connector_check.check([translated], heap=os.environ.get("FABRIC_CHECK_HEAP", "4g"), timeout=1800)
+    except (SystemExit, Exception) as e:   # an optional step: the probe's results stand without it
+        print(f"Connector check of {mc} did not run: {e}", flush=True)
+        return
+    print(f"Connector check of {mc} (does not change the ratings)\n{summary}\n{connector_check.table(findings)}", flush=True)
 
 
 def status_file(detail):
@@ -513,6 +527,11 @@ def records_1201(jars, detail, out, keep_detail=None, translated=None, mc="1.20.
         with zipfile.ZipFile(j) as z:
             classes = sum(1 for n in z.namelist() if n.endswith(".class"))
         miss = sorted(set(missing.get(j.name, [])))
+        if not fabric:   # a jar that carries its Fabric build too: Forge loads none of it, and never had Fabric's names
+            found = len(miss)
+            miss = [m for m in miss if not fabric_side(m)]
+            if found > len(miss):
+                symbols[j.name] = [(k, s) for k, s in symbols.get(j.name, []) if not fabric_side(s)]
         # the telling ones first: Forge and Minecraft symbols before the other mods' (cause() looks at all of them)
         miss.sort(key=lambda m: (not m.startswith(("net.minecraftforge.", "net.neoforged.", "net.minecraft.", "com.mojang.")), m))
         info = fabric_probe.info(j) if fabric else mod_info(j)
@@ -595,6 +614,12 @@ SHIM_PREFIXES = ("legacyconnector.v1_", "net.minecraft.", "net.minecraftforge.",
 
 
 INTERMEDIARY = re.compile(r"net\.minecraft\.(.*\.)?class_\d+")
+
+
+def fabric_side(symbol):
+    """A reference only Fabric code can hold: an intermediary class name or Fabric's own API (dotted or internal form)."""
+    dotted_name = symbol.replace("/", ".")
+    return bool(INTERMEDIARY.match(dotted_name)) or dotted_name.startswith("net.fabricmc.")
 
 
 def cause(missing, fabric=False):

@@ -674,13 +674,14 @@ public class Biome extends IForgeRegistryEntry.Impl<Biome> {
         return b == null ? fallback : b;
     }
 
-    /** The variant of a biome that names it as its base ("Sunflower Plains" of the plains), null for none. */
+    /** The mutated biome made of this one ({@code setBaseBiome}), the last registered when there are several, else null. */
     public static Biome getMutationForBiome(Biome biome) {
         if (biome == null || biome.getRegistryName() == null) return null;
-        for (Biome b : org.kylebeep.legacyconnector.v1_12_2.bridge.Registries1122.BIOMES.getValues()) {
-            if (b.baseBiomeRegName != null && new legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation(b.baseBiomeRegName).equals(biome.getRegistryName())) return b;
+        Biome found = null;
+        for (Biome b : REGISTRY) {
+            if (b.baseBiomeRegName != null && biome.getRegistryName().equals(new legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation(b.baseBiomeRegName))) found = b;
         }
-        return null;
+        return found;
     }
 
     /** Tall plants (the generator's current kind) at this many places of the chunk. */

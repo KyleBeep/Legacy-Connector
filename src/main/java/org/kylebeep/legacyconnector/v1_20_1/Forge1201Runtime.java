@@ -67,6 +67,8 @@ public final class Forge1201Runtime {
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(org.kylebeep.legacyconnector.v1_20_1.migrate.MissingMappings1201::onServerStopped);
         // Forge posted the id mapping event before its own server stopped event (IdMappings1201)
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.HIGHEST, org.kylebeep.legacyconnector.v1_20_1.migrate.IdMappings1201::onServerStopped);
+        // up to 1.15.2 a server was about to start before its world's data were read (OldServerStart1152)
+        org.kylebeep.legacyconnector.v1_15_2.migrate.OldServerStart1152.install(modIds);
         // server configs read while the first data packs load (trade events): NeoForge fires those before the world's configs load
         org.kylebeep.legacyconnector.v1_20_1.migrate.EarlyServerConfigs1201.install(modBus, modIds);
         modBus.addListener(net.neoforged.bus.api.EventPriority.LOWEST, (net.neoforged.fml.event.lifecycle.FMLLoadCompleteEvent e) -> LoadGuard1201.loadingDone());
@@ -110,6 +112,8 @@ public final class Forge1201Runtime {
         modBus.addListener(org.kylebeep.legacyconnector.v1_20_1.migrate.LegacyEnchantments::onNewRegistry);
         modBus.addListener(net.neoforged.bus.api.EventPriority.HIGH, (net.neoforged.neoforge.registries.RegisterEvent e) ->
                 org.kylebeep.legacyconnector.v1_20_1.migrate.LegacyEnchantments.onRegister(e, modIds()));
+        // the entity data serializers of plain cat and frog variants
+        modBus.addListener(org.kylebeep.legacyconnector.v1_20_1.migrate.PlainVariantSerializers1201::register);
         org.kylebeep.legacyconnector.v1_20_1.migrate.LegacyComponents.COMPONENTS.register(modBus);
         // map decorations of legacy subclasses (1.20.1's MapDecoration was open, 1.21.1's is a record): one type per class and legacy type
         modBus.addListener(org.kylebeep.legacyconnector.v1_20_1.migrate.MapDecorations1201::register);
@@ -147,6 +151,9 @@ public final class Forge1201Runtime {
             NeoForge.EVENT_BUS.addListener(org.kylebeep.legacyconnector.v1_13_2.migrate.LegacyHarvestDrops1132::onDrops);
             // and the last with an event of its own for a dead player's drops
             NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST, org.kylebeep.legacyconnector.v1_13_2.migrate.PlayerDrops1132::onDrops);
+            // and the last whose worlds had listeners, told of entities after every mod had its say
+            NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST, org.kylebeep.legacyconnector.v1_13_2.migrate.WorldListeners1132::onJoin);
+            NeoForge.EVENT_BUS.addListener(org.kylebeep.legacyconnector.v1_13_2.migrate.WorldListeners1132::onLeave);
         }
         // custom stats legacy mods make in common setup: their constant ids into the stat registry while it is open
         modBus.addListener(org.kylebeep.legacyconnector.v1_20_1.migrate.CustomStats1201::onRegister);

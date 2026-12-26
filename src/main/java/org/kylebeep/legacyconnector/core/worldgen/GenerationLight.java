@@ -9,8 +9,8 @@ import net.minecraft.world.level.levelgen.Heightmap;
 
 /**
  * The light a legacy generator reads in a chunk that is being generated. The modern game lights a chunk after its features, so there is none to
- * read yet. Up to 1.12.2 a chunk had its sky light from the moment its terrain stood, column by column: full above the first block that takes
- * light, and below it every block took its opacity and at least one. The light that comes in from the side was added later, where all the chunks
+ * read yet. Up to 1.12.2 a chunk had its sky light from the moment its terrain stood, column by column: full down to the first block that takes
+ * light (glass and fences do not), and from there on every block took its opacity and at least one. The light that comes in from the side was added later, where all the chunks
  * around were loaded. Mushrooms depend on it: they grow below 13, so in the shade of trees and not in the open.
  */
 public final class GenerationLight {
@@ -27,10 +27,13 @@ public final class GenerationLight {
         return column(pos.getY(), top, y -> opacity(level.getBlockState(at.setY(y)), level, at));
     }
 
-    /** The light at {@code y} of a column whose highest block that takes light is at {@code top - 1}. */
+    /** The light at {@code y} of a column whose highest block is at {@code top - 1} ({@code Chunk.generateSkylightMap}). */
     static int column(int y, int top, IntUnaryOperator opacity) {
         int light = FULL;
-        for (int at = top - 1; at >= y && light > 0; at--) light -= Math.max(1, opacity.applyAsInt(at));
+        for (int at = top - 1; at >= y && light > 0; at--) {
+            int taken = opacity.applyAsInt(at);
+            light -= taken == 0 && light != FULL ? 1 : taken;
+        }
         return Math.max(0, light);
     }
 

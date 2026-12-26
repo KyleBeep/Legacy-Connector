@@ -11,6 +11,14 @@ public final class ReloadRecipes {
     private static volatile RecipeManager manager;
     private static volatile HolderLookup.Provider registries;
 
+    static {
+        // the registries lead to the dimensions' generators and from there to the levels
+        WorldStateReset.onServerStopped(() -> {
+            manager = null;
+            registries = null;
+        });
+    }
+
     private ReloadRecipes() {}
 
     /** The recipe manager has applied its recipes. */

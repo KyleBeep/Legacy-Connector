@@ -14,6 +14,14 @@ class GenerationLightTest {
         assertEquals(10, GenerationLight.column(70, 75, y -> y >= 73 ? 1 : 0));
     }
 
+    /** A fence or glass over open ground takes nothing; under the first block that does, they take one like air. */
+    @Test
+    void whatLetsLightThroughTakesNoneInFullLight() {
+        assertEquals(15, GenerationLight.column(70, 75, y -> 0));
+        assertEquals(15, GenerationLight.column(73, 75, y -> y == 72 ? 1 : 0));
+        assertEquals(12, GenerationLight.column(70, 75, y -> y == 72 ? 1 : 0));
+    }
+
     @Test
     void waterTakesThreeAndStoneAll() {
         assertEquals(9, GenerationLight.column(61, 63, y -> 3));
