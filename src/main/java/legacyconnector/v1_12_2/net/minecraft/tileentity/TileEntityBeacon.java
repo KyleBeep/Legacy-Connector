@@ -166,4 +166,14 @@ public class TileEntityBeacon extends TileEntity implements org.kylebeep.legacyc
             return height;
         }
     }
+
+    @Override
+    public legacyconnector.v1_12_2.net.minecraft.network.play.server.SPacketUpdateTileEntity getUpdatePacket() {
+        return new legacyconnector.v1_12_2.net.minecraft.network.play.server.SPacketUpdateTileEntity(pos, 3, getUpdateTag());
+    }
+
+    @Override
+    public boolean mcc$loadsPacket(int type) {
+        return type == 3;
+    }
 }

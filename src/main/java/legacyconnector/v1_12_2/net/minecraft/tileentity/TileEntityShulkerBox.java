@@ -212,4 +212,14 @@ public class TileEntityShulkerBox extends TileEntityLockableLoot implements org.
         OPENED,
         CLOSING
     }
+
+    @Override
+    public legacyconnector.v1_12_2.net.minecraft.network.play.server.SPacketUpdateTileEntity getUpdatePacket() {
+        return new legacyconnector.v1_12_2.net.minecraft.network.play.server.SPacketUpdateTileEntity(pos, 10, getUpdateTag());
+    }
+
+    @Override
+    public boolean mcc$loadsPacket(int type) {
+        return type == 10;
+    }
 }

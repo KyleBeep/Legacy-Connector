@@ -43,4 +43,14 @@ public class TileEntityEndGateway extends TileEntityEndPortal {
         var e = entityIn.mcc$entity;
         e.teleportTo(target.getX() + 0.5D, target.getY(), target.getZ() + 0.5D);
     }
+
+    @Override
+    public legacyconnector.v1_12_2.net.minecraft.network.play.server.SPacketUpdateTileEntity getUpdatePacket() {
+        return new legacyconnector.v1_12_2.net.minecraft.network.play.server.SPacketUpdateTileEntity(pos, 8, getUpdateTag());
+    }
+
+    @Override
+    public boolean mcc$loadsPacket(int type) {
+        return type == 8;
+    }
 }
