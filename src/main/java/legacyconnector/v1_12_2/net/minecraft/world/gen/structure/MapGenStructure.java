@@ -61,7 +61,7 @@ public abstract class MapGenStructure extends MapGenBase {
         boolean flag = false;
         for (StructureStart start : new java.util.ArrayList<>(this.structureMap.values())) {
             if (start.isSizeableStructure() && start.isValidForPostProcess(chunkCoord) && start.getBoundingBox() != null && start.getBoundingBox().intersectsWith(i, j, i + 15, j + 15)) {
-                start.generateStructure(worldIn, randomIn, new StructureBoundingBox(i, j, i + 15, j + 15));
+                start.mcc$whole(() -> start.generateStructure(worldIn, randomIn, new StructureBoundingBox(i, j, i + 15, j + 15))); // a mod's start may build its pieces itself
                 start.notifyPostProcessAt(chunkCoord);
                 flag = true;
                 this.setStructureStart(start.getChunkPosX(), start.getChunkPosZ(), start);
