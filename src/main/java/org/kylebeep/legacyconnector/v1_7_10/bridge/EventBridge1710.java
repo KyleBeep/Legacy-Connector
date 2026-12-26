@@ -695,6 +695,8 @@ public final class EventBridge1710 {
 
         // ---- Forge bus: entities
         EnteringChunk1710.register(gameBus);
+        // Chunk.onChunkLoad told every entity it had read before it added them to the world
+        gameBus.addListener(net.neoforged.bus.api.EventPriority.HIGHEST, org.kylebeep.legacyconnector.v1_7_10.entity.LegacyHosts::readWithItsChunk);
         gameBus.addListener((EntityJoinLevelEvent e) -> {
             if (!wants(forge(), EntityJoinWorldEvent.class)) return;
             if (forge().post(new EntityJoinWorldEvent(EntityBridge.wrap(e.getEntity()), World.mcc$wrap(e.getLevel())))) e.setCanceled(true);
