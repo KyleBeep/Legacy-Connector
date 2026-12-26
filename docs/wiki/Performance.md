@@ -243,7 +243,8 @@ three seconds behind, at most once a minute and eight times a game:
 
 - the memory (`core/HeapWatch`): the most the game may use, how much of it is in use, and how many full collections there were since the last report
   and how long they took. In a full collection the whole game stands still. When they took more than 5% of the time (over the last two minutes, or since the last report)
-  the line ends in "The game has too little memory"; that sentence is also logged by itself, without a server that lags, at most every
+  the line ends in "The game has too little memory"; so it does when 90% of the heap stay in use after collections for a minute (ZGC and Shenandoah have no
+  full collections: there they run without end and threads wait for memory). That sentence is also logged by itself, without a server that lags, at most every
   15 minutes. No busy method names this case: the ticks are cheap and the server falls behind all the same. The last line of
   `logs/legacyconnector-degraded.txt` and the summary of a bug report bundle have the same numbers for the whole game.
 
