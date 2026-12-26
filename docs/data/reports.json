@@ -3857,6 +3857,20 @@
    "link": "https://www.minecraftforum.net/forums/mapping-and-modding-java-edition/minecraft-mods/1272333-risugamis-mods-updated\nhttps://eu2.contabostorage.com/f9f5ea7cee6e4089be6fd576f7af4a70:mcmodarchive/Mods/S/shelf/1.2.5/Client/Shelf%201.2.5.zip\n[Shelf 1.2.5.zip](https://github.com/user-attachments/files/36868986/Shelf.1.2.5.zip)",
    "date": "2026-12-26",
    "open": true
+  },
+  {
+   "issue": 780,
+   "mod": "HoonPad",
+   "reported_as": "HoonPad Mod (1.6.2)",
+   "mc": "1.6.4",
+   "status": "fails",
+   "basis": "label",
+   "details": "https://www.minecraftforum.net/forums/mapping-and-modding-java-edition/minecraft-mods/1290396-1-6-2-forge-hoonpad-mod-a-portable-tablet-device this is a 1.6.2 mod and there does seem to be differences between 1.6.2 and 1.6.4 as on real 1.6.4 is also crashes on 16.4 and fails at init on 1.21.1 with [15:11:08,modloading-sync-worker/ERROR,Legacy Connector/]: Legacy mod hoonPad (1.6.4, from HoonPad_M…",
+   "lc": "",
+   "neoforge": "21.1.268",
+   "link": "https://www.mediafire.com/file/m78dk9058rvo2cg/HoonPad_Mod_1.6.2.zip/file",
+   "date": "2026-12-26",
+   "open": true
   }
  ]
 }
