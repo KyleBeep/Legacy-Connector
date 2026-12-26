@@ -14,4 +14,10 @@ public class ItemSpade extends ItemTool {
     protected ItemSpade(Item.ToolMaterial material) {
         super(1.0F, material, field_150916_c);
     }
+
+    @Override
+    public boolean canItemHarvestBlock(legacyconnector.v1_7_10.net.minecraft.block.Block block) {
+        if (mcc$vanillaShell()) return super.canItemHarvestBlock(block);
+        return block == legacyconnector.v1_7_10.net.minecraft.init.Blocks.snow_layer || block == legacyconnector.v1_7_10.net.minecraft.init.Blocks.snow;
+    }
 }

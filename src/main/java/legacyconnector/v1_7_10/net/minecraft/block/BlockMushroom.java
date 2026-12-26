@@ -82,4 +82,34 @@ public class BlockMushroom extends legacyconnector.v1_7_10.net.minecraft.block.B
     public void fertilize(World world, Random random, int x, int y, int z) {
         fertilizeMushroom(world, x, y, z, random);
     }
+
+    /** Now and then a new one grows near by, unless five stand around already. */
+    @Override
+    public void updateTick(World world, int x, int y, int z, Random random) {
+        if (mcc$vanilla != null) {
+            super.updateTick(world, x, y, z, random);
+            return;
+        }
+        if (random.nextInt(25) != 0) return;
+        int left = 5;
+        for (int bx = x - 4; bx <= x + 4; ++bx) {
+            for (int bz = z - 4; bz <= z + 4; ++bz) {
+                for (int by = y - 1; by <= y + 1; ++by) {
+                    if (world.getBlock(bx, by, bz) == this && --left <= 0) return;
+                }
+            }
+        }
+        int nx = x + random.nextInt(3) - 1, ny = y + random.nextInt(2) - random.nextInt(2), nz = z + random.nextInt(3) - 1;
+        for (int step = 0; step < 4; ++step) {
+            if (world.isAirBlock(nx, ny, nz) && canBlockStay(world, nx, ny, nz)) {
+                x = nx;
+                y = ny;
+                z = nz;
+            }
+            nx = x + random.nextInt(3) - 1;
+            ny = y + random.nextInt(2) - random.nextInt(2);
+            nz = z + random.nextInt(3) - 1;
+        }
+        if (world.isAirBlock(nx, ny, nz) && canBlockStay(world, nx, ny, nz)) world.setBlock(nx, ny, nz, this, 0, 2);
+    }
 }

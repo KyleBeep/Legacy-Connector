@@ -22,7 +22,28 @@ public class ItemPickaxe extends ItemTool {
         if (!mcc$vanillaShell()) {
             Float hooked = org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesWorld.pickaxeSpeed(this, stack, block);
             if (hooked != null) return hooked;
+            if (block != null && mcc$ofStone(block)) return efficiencyOnProperMaterial;
         }
         return super.getStrVsBlock(stack, block);
+    }
+
+    /** What it harvests of the blocks that name no tool: the ores and metal blocks by its material, everything of rock, iron and anvils. */
+    @Override
+    public boolean canItemHarvestBlock(legacyconnector.v1_7_10.net.minecraft.block.Block block) {
+        if (mcc$vanillaShell() || block == null) return super.canItemHarvestBlock(block);
+        int level = toolMaterial.getHarvestLevel();
+        if (block == legacyconnector.v1_7_10.net.minecraft.init.Blocks.obsidian) return level == 3;
+        if (block == legacyconnector.v1_7_10.net.minecraft.init.Blocks.diamond_block || block == legacyconnector.v1_7_10.net.minecraft.init.Blocks.diamond_ore
+                || block == legacyconnector.v1_7_10.net.minecraft.init.Blocks.emerald_ore || block == legacyconnector.v1_7_10.net.minecraft.init.Blocks.emerald_block
+                || block == legacyconnector.v1_7_10.net.minecraft.init.Blocks.gold_block || block == legacyconnector.v1_7_10.net.minecraft.init.Blocks.gold_ore
+                || block == legacyconnector.v1_7_10.net.minecraft.init.Blocks.redstone_ore || block == legacyconnector.v1_7_10.net.minecraft.init.Blocks.lit_redstone_ore) return level >= 2;
+        if (block == legacyconnector.v1_7_10.net.minecraft.init.Blocks.iron_block || block == legacyconnector.v1_7_10.net.minecraft.init.Blocks.iron_ore
+                || block == legacyconnector.v1_7_10.net.minecraft.init.Blocks.lapis_block || block == legacyconnector.v1_7_10.net.minecraft.init.Blocks.lapis_ore) return level >= 1;
+        return mcc$ofStone(block);
+    }
+
+    private static boolean mcc$ofStone(legacyconnector.v1_7_10.net.minecraft.block.Block block) {
+        var material = block.getMaterial();
+        return material == legacyconnector.v1_7_10.net.minecraft.block.material.Material.rock || material == legacyconnector.v1_7_10.net.minecraft.block.material.Material.iron || material == legacyconnector.v1_7_10.net.minecraft.block.material.Material.anvil;
     }
 }

@@ -285,4 +285,9 @@ public class BlockLeaves extends legacyconnector.v1_7_10.net.minecraft.block.Blo
             world.spawnParticle("dripWater", x + random.nextFloat(), y - 0.05D, z + random.nextFloat(), 0.0D, 0.0D, 0.0D);
         }
     }
+
+    @Override
+    public int getBlockColor() {
+        return legacyconnector.v1_7_10.net.minecraft.world.ColorizerFoliage.getFoliageColor(0.5D, 1.0D);
+    }
 }
