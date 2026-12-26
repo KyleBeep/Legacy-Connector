@@ -47,17 +47,8 @@ public class MovementInput {
         return new MovementInput(modern);
     }
 
-    /**
-     * Reads the keys: the game's input does, at once. The game calls it from its own update of the player; a mod whose player class runs a copy of
-     * {@code onLivingUpdate} instead calls it here. Sneaking slows by the 0.3 of 1.12.
-     */
+    /** Reads the keys (the game's input reads them itself). */
     public void updatePlayerMoveState() {
-        if (modern == null) return;
-        modern.tick(false, 0.3F);
-        if (modern.shiftKeyDown) {
-            modern.leftImpulse *= 0.3F;
-            modern.forwardImpulse *= 0.3F;
-        }
     }
 
     public legacyconnector.v1_12_2.net.minecraft.util.math.Vec2f getMoveVector() {
