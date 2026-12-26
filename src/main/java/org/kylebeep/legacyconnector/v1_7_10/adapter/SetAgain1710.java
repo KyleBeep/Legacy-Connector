@@ -15,6 +15,9 @@ import org.kylebeep.legacyconnector.util.LegacyCallers;
  * looks the same to the block, so the write says here which of the two it is.
  * <p>
  * Only for mods written for 1.7.10. The older versions hosted on the same classes are left as they were: their whole method was not read.
+ * <p>
+ * Not while a chunk is generated, although 1.7.10 made no difference there: a generator writes into a region, not into the level, so {@link #begin} sees no
+ * {@link ServerLevel}, and the block is neither broken nor added. On purpose: what a block does then reaches past the region.
  */
 public final class SetAgain1710 {
     private static final ThreadLocal<SetAgain1710> NOW = new ThreadLocal<>();
@@ -61,6 +64,12 @@ public final class SetAgain1710 {
     private static SetAgain1710 at(Level level, BlockPos pos) {
         SetAgain1710 mark = NOW.get();
         return mark != null && mark.level == level && mark.pos.equals(pos) ? mark : null;
+    }
+
+    /** Whether the write about to happen is the block set again (not a metadata change made inside {@code breakBlock}). */
+    static boolean due(Level level, BlockPos pos, BlockState next) {
+        SetAgain1710 mark = at(level, pos);
+        return mark != null && !mark.broken && next == mark.next;
     }
 
     /** From {@code onRemove}: runs {@code breaks} when this is the write's own change, not a metadata change made inside {@code breakBlock}. */

@@ -1116,7 +1116,6 @@ public final class LegacyBlockCore {
         // another flattened block of the same legacy block: a metadata change; the tile entity stays (the host type accepts the whole family)
         if (newState.getBlock() != block && sameFamily(newState)) return;
         try {
-            // Chunk.func_150807_a asked it on the server just before the block went; its tile entity is still there now, as then
             if (!newState.is(block) && !(moving && movesTileEntity(state))) preDestroy(level, pos, state);
             if (!newState.is(block) && !(moving && movesTileEntity(state))) legacy.breakBlock(world(level), pos.getX(), pos.getY(), pos.getZ(), legacy, meta(state));
             if (!newState.is(block) && movesTileEntity(state)) notifyTileNeighbours(level, pos);
@@ -1154,8 +1153,34 @@ public final class LegacyBlockCore {
         });
     }
 
-    /** A failing {@code onBlockPreDestroy} must not keep {@code breakBlock} from running. */
+    /** The place whose block was told by {@link #beforeWrite} that it goes; {@code onRemove} follows right after the write. */
+    private static final ThreadLocal<BlockPos> TOLD = new ThreadLocal<>();
+
+    /**
+     * The chunk is about to write {@code next} over {@code state}. {@code Chunk.func_150807_a} called {@code onBlockPreDestroy} on the server at that moment:
+     * the block still stood there with its tile entity, and a block of several parts that looked whether it is complete found that it was.
+     */
+    public static void beforeWrite(Level level, BlockPos pos, BlockState state, BlockState next, boolean moving) {
+        if (level.isClientSide || state == next || !(state.getBlock() instanceof LegacyBlockAdapter host) || host.mcc$core() == null) return;
+        LegacyBlockCore core = host.mcc$core();
+        if (core.sameFamily(next) ? !SetAgain1710.due(level, pos, next) : moving && core.movesTileEntity(state)) return;
+        core.preDestroy(level, pos, state);
+        TOLD.set(pos.immutable());
+    }
+
+    /** The write changed nothing after all (the block put {@code next} there itself), so no {@code onRemove} follows. */
+    public static void notWritten() {
+        TOLD.remove();
+    }
+
+    /** Once per block that goes; from {@code onRemove} only when something other than a chunk's write removed it. */
     private void preDestroy(Level level, BlockPos pos, BlockState state) {
+        BlockPos told = TOLD.get();
+        if (told != null) {
+            TOLD.remove();
+            if (told.equals(pos)) return;
+        }
+        // a failing one must not keep breakBlock from running
         try {
             legacy.onBlockPreDestroy(world(level), pos.getX(), pos.getY(), pos.getZ(), meta(state));
         } catch (RuntimeException | LinkageError e) {

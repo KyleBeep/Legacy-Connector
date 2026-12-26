@@ -33,6 +33,13 @@ class SetAgain1710Test {
             super(Material.rock);
         }
 
+        List<String> before;
+
+        @Override
+        public void onBlockPreDestroy(World world, int x, int y, int z, int meta) {
+            if (before != null) before.add("goes " + meta + " still " + (world.getBlock(x, y, z) == this) + " " + world.getBlockMetadata(x, y, z));
+        }
+
         @Override
         public void breakBlock(World world, int x, int y, int z, Block block, int meta) {
             told.add("broken " + meta + " now " + world.getBlockMetadata(x, y, z));
@@ -59,6 +66,7 @@ class SetAgain1710Test {
         level.writes = true;
         world = World.mcc$wrap(level);
         block.whenBroken = () -> {};
+        block.before = null;
         world.setBlock(3, 70, 5, block, 6, 2);
         block.told.clear();
     }
@@ -103,5 +111,18 @@ class SetAgain1710Test {
         level.captureBlockSnapshots = true;
         world.setBlock(3, 70, 5, block, 2, 2);
         assertEquals(List.of("broken 6 now 2", "added 2"), block.told);
+    }
+
+    /** The block is told that it goes while it still stands there: a block of several parts that looks whether it is complete finds that it is. Once. */
+    @Test
+    void aBlockThatGoesIsToldWhileItStillStands() {
+        block.before = block.told;
+        world.setBlock(3, 70, 5, block, 2, 2);
+        assertEquals(List.of("goes 6 still true 6", "broken 6 now 2", "added 2"), block.told);
+        block.told.clear();
+        world.setBlockMetadataWithNotify(3, 70, 5, 4, 2);
+        assertEquals(List.of(), block.told);
+        world.setBlock(3, 70, 5, Blocks.air, 0, 2);
+        assertEquals(List.of("goes 4 still true 4", "broken 4 now 0"), block.told);
     }
 }

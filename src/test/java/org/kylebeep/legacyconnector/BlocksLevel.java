@@ -289,6 +289,7 @@ public final class BlocksLevel extends ServerLevel implements org.kylebeep.legac
         if (!writes) return super.setBlock(pos, state, flags, depth);
         BlockState old = getBlockState(pos);
         if (old == state) return false;
+        org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyBlockCore.beforeWrite(this, pos, old, state, false);
         put(pos, state);
         old.onRemove(this, pos, state, false);
         if (!getBlockState(pos).is(state.getBlock())) return false;
