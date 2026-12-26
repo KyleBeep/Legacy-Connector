@@ -426,7 +426,7 @@ public class Item {
     }
 
     public boolean isPotionIngredient(ItemStack stack) {
-        return potionEffect != null;
+        return getPotionEffect(stack) != null; // mods override that one
     }
 
     public boolean isFull3D() {
@@ -648,6 +648,11 @@ public class Item {
         if (level < 0) mcc$toolClasses.remove(toolClass);
         else mcc$toolClasses.put(toolClass, level);
         legacyconnector.v1_7_10.net.minecraftforge.common.ForgeHooks.mcc$toolClass(this, toolClass, level);
+    }
+
+    /** Forgets the classes set so far: before 1.7 an item had one, the one set last. */
+    public void mcc$clearToolClasses() {
+        for (String set : java.util.List.copyOf(mcc$toolClasses.keySet())) setHarvestLevel(set, -1);
     }
 
     public int getHarvestLevel(ItemStack stack, String toolClass) {
@@ -996,10 +1001,15 @@ public class Item {
         }
     }
 
-    /** Forge: lets an item change the chest content that picks it when a structure chest is filled (default: unchanged). */
+    /** Forge: lets an item change the chest content that picks it when a structure chest is filled (default: unchanged, an enchanted book is enchanted anew). */
     public legacyconnector.v1_7_10.net.minecraft.util.WeightedRandomChestContent getChestGenBase(
             legacyconnector.v1_7_10.net.minecraftforge.common.ChestGenHooks chest, Random rnd,
             legacyconnector.v1_7_10.net.minecraft.util.WeightedRandomChestContent original) {
+        if (this instanceof ItemEnchantedBook book) {
+            var rolled = book.func_92112_a(rnd, original.theMinimumChanceToGenerateItem, original.theMaximumChanceToGenerateItem, original.itemWeight);
+            // without a running server there are no enchantments to choose from and the roll is still a plain book
+            return rolled.theItemId.getItem() instanceof ItemEnchantedBook ? rolled : original;
+        }
         return original;
     }
 

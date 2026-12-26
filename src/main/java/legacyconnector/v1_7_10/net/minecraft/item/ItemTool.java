@@ -139,14 +139,19 @@ public class ItemTool extends Item {
                 // the legacy answer
             }
         }
-        return effectiveFor(toolClass, block, meta) || effectiveBlocksTool.contains(block) ? efficiencyOnProperMaterial : super.getDigSpeed(stack, block, meta);
+        for (String type : getToolClasses(stack)) {
+            if (effectiveFor(type, block, meta)) return efficiencyOnProperMaterial;
+        }
+        return effectiveBlocksTool.contains(block) ? efficiencyOnProperMaterial : super.getDigSpeed(stack, block, meta);
     }
 
     @Override
     public boolean canHarvestBlock(Block block, ItemStack stack) {
-        if (toolClass == null || !effectiveFor(toolClass, block, 0)) return super.canHarvestBlock(block, stack);
-        int needed = block.getHarvestTool(0) != null ? block.getHarvestLevel(0) : requiredLevel(block);
-        return toolMaterial.getHarvestLevel() >= needed;
+        for (String type : getToolClasses(stack)) {
+            if (!effectiveFor(type, block, 0)) continue;
+            return getHarvestLevel(stack, type) >= (block.getHarvestTool(0) != null ? block.getHarvestLevel(0) : requiredLevel(block));
+        }
+        return super.canHarvestBlock(block, stack);
     }
 
     @Override
@@ -187,18 +192,13 @@ public class ItemTool extends Item {
 
     @Override
     public int getHarvestLevel(ItemStack stack, String toolClass) {
-        return toolClass != null && toolClass.equals(this.toolClass) ? toolMaterial.getHarvestLevel() : super.getHarvestLevel(stack, toolClass);
+        int set = super.getHarvestLevel(stack, toolClass); // what the mod set counts before the material's
+        return set == -1 && toolClass != null && toolClass.equals(this.toolClass) ? toolMaterial.getHarvestLevel() : set;
     }
 
     @Override
     public Set<String> getToolClasses(ItemStack stack) {
         return toolClass != null ? Set.of(toolClass) : super.getToolClasses(stack);
-    }
-
-    @Override
-    public void setHarvestLevel(String toolClass, int level) {
-        super.setHarvestLevel(toolClass, level);
-        this.toolClass = toolClass;
     }
 
     @Override

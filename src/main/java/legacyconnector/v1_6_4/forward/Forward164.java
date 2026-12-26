@@ -283,8 +283,13 @@ public final class Forward164 {
         return legacyconnector.v1_7_10.net.minecraftforge.common.util.FakePlayerFactory.get(worldServer(world), profile(name));
     }
 
-    /** 1.6.4 {@code MinecraftForge.setToolClass(item, toolClass, level)}: 1.7.10 sets it on the item. */
+    /**
+     * 1.6.4 {@code MinecraftForge.setToolClass(item, toolClass, level)}: 1.7.10 sets it on the item. It was a put into a map by item: an item has the class set last,
+     * and an item the mod never made (null: DartCraft's drill without IC2) did no harm.
+     */
     public static void setToolClass(legacyconnector.v1_7_10.net.minecraft.item.Item item, String toolClass, int level) {
+        if (item == null) return;
+        item.mcc$clearToolClasses();
         item.setHarvestLevel(toolClass, level);
     }
 
