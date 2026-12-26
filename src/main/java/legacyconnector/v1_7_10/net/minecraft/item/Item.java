@@ -658,9 +658,10 @@ public class Item {
         legacyconnector.v1_7_10.net.minecraftforge.common.ForgeHooks.mcc$toolClass(this, toolClass, level);
     }
 
-    /** Forgets the classes set so far: before 1.7 an item had one, the one set last. */
-    public void mcc$clearToolClasses() {
+    /** Before 1.7 an item had one tool class, the one set last: it replaces those set so far. */
+    public void mcc$setToolClass(String toolClass, int level) {
         for (String set : java.util.List.copyOf(mcc$toolClasses.keySet())) setHarvestLevel(set, -1);
+        setHarvestLevel(toolClass, level);
     }
 
     public int getHarvestLevel(ItemStack stack, String toolClass) {

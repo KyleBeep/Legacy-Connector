@@ -147,6 +147,10 @@ public class ItemTool extends Item {
 
     @Override
     public boolean canHarvestBlock(Block block, ItemStack stack) {
+        // Forge asked the tool for its level of the block's own class, also one the mod set beside the tool's own (ForgeHooks.canHarvestBlock)
+        String named = block.getHarvestTool(0);
+        int own = named == null ? -1 : getHarvestLevel(stack, named);
+        if (own >= 0) return own >= block.getHarvestLevel(0);
         for (String type : getToolClasses(stack)) {
             if (!effectiveFor(type, block, 0)) continue;
             return getHarvestLevel(stack, type) >= (block.getHarvestTool(0) != null ? block.getHarvestLevel(0) : requiredLevel(block));
@@ -188,6 +192,13 @@ public class ItemTool extends Item {
     public boolean getIsRepairable(ItemStack toRepair, ItemStack material) {
         Item repair = toolMaterial.getBaseItemForRepair();
         return repair != null && material != null && material.getItem() == repair || super.getIsRepairable(toRepair, material);
+    }
+
+    /** Also in place of the class the kind of tool gives it. */
+    @Override
+    public void mcc$setToolClass(String toolClass, int level) {
+        super.mcc$setToolClass(toolClass, level);
+        this.toolClass = toolClass;
     }
 
     @Override

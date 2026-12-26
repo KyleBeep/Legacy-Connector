@@ -82,4 +82,27 @@ class OwnTools1710Test {
         assertTrue(spade.canItemHarvestBlock(Blocks.snow));
         assertFalse(spade.canItemHarvestBlock(Blocks.dirt));
     }
+
+    /** Also for a pickaxe: it is what the class set last says, and no pickaxe any more. */
+    @Test
+    void theOldToolClassReplacesTheKindOfTool() {
+        var pickaxe = new Tools1710.Pickaxe(Item.ToolMaterial.STONE);
+        legacyconnector.v1_6_4.forward.Forward164.setToolClass(pickaxe, "shovel", 2);
+        assertEquals(java.util.Set.of("shovel"), pickaxe.getToolClasses(null));
+        assertEquals(2, pickaxe.getHarvestLevel(null, "shovel"));
+        assertEquals(-1, pickaxe.getHarvestLevel(null, "pickaxe"));
+    }
+
+    /** ForgeHooks.canHarvestBlock asks for the block's class, not for the classes the tool names. */
+    @Test
+    void aClassSetBesideTheToolsOwnHarvests() {
+        var pickaxe = new Tools1710.Pickaxe(Item.ToolMaterial.STONE);
+        var block = new Tools1710.Lump(Material.wood);
+        block.setHarvestLevel("axe", 2);
+        assertFalse(pickaxe.canHarvestBlock(block, null));
+        pickaxe.setHarvestLevel("axe", 1);
+        assertFalse(pickaxe.canHarvestBlock(block, null));
+        pickaxe.setHarvestLevel("axe", 2);
+        assertTrue(pickaxe.canHarvestBlock(block, null));
+    }
 }
