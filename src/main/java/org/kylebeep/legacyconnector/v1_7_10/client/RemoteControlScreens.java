@@ -412,6 +412,7 @@ final class RemoteControlScreens {
             BufferedImage thumb = new BufferedImage(THUMB_W, THUMB_H, BufferedImage.TYPE_INT_RGB);
             thumb.setRGB(0, 0, THUMB_W, THUMB_H, RemoteControlScreenChecks.scaled(shot.pixels, shot.width, shot.height, THUMB_W, THUMB_H), 0, THUMB_W);
             thumbs.add(RemoteControlSurvey.label(thumb, s.id, status));
+            if (thumbs.size() % 24 == 0) RemoteControlSurvey.writeSheet(thumbs, COLUMNS, new File(out, "survey-screens.png")); // a run that ends the game leaves this much
             if (!wrong.isEmpty() && pictures < PICTURES) {
                 picture = " picture=screen-" + ++pictures + ".png";
                 BufferedImage full = new BufferedImage(shot.width, shot.height, BufferedImage.TYPE_INT_RGB);
