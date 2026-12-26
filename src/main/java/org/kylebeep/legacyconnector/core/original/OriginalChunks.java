@@ -159,7 +159,7 @@ public final class OriginalChunks {
             for (int i = 0; i < 4096; i++) {
                 String name = ids.blocks().get(read.numbers[i]);
                 // a number the world's own list lacks was air in the old game; the upgrade would make a block of it that came after 1.7.10 (188: a fence)
-                if (name == null && ids.numbered() && noneOf1710(read.numbers[i])) name = UNLISTED + read.numbers[i];
+                if (name == null && !ids.on1122() && noneOf1710(read.numbers[i])) name = UNLISTED + read.numbers[i];
                 if (!OriginalIds.ofMod(name)) continue;
                 parts.blocks.add(new Taken(y, i, name, read.meta[i]));
                 read.numbers[i] = 0;

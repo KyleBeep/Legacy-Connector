@@ -819,6 +819,11 @@ class OriginalChunksTest {
         stack.putByte("Count", (byte) 1);
         used.getList("block_entities", Tag.TAG_COMPOUND).getCompound(0).getCompound("legacy").put("Slot", stack);
         assertEquals(used, OriginalChunks.upgrade(used, GAME, kept, registries()), "somebody put a stack into it");
+        CompoundTag filled = saved.copy(), tank = new CompoundTag();
+        tank.putString("FluidName", "water");
+        tank.putInt("Amount", 1000);
+        filled.getList("block_entities", Tag.TAG_COMPOUND).getCompound(0).getCompound("legacy").put("tank", tank);
+        assertEquals(filled, OriginalChunks.upgrade(filled, GAME, kept, registries()), "somebody filled it");
 
         ListTag now = OriginalChunks.upgrade(saved, GAME, kept, registries()).getList("block_entities", Tag.TAG_COMPOUND);
         assertEquals(1, now.size());
@@ -1080,6 +1085,10 @@ class OriginalChunksTest {
         CompoundTag written = new CompoundTag();
         written.put("Data", new CompoundTag());
         OriginalIds.onLevelWrite(written, world.resolve("level.dat"));
+        OriginalIds.onLevelRead(written, world.resolve("level.dat"));
+        assertEquals(tables, OriginalNumbers.saved().getCompound("1.12.2"));
+        // 1.8 still wrote the one list of 1.7.10, and its mods run on 1.12.2's platform
+        written.getCompound("legacyconnector_original").putBoolean("numbered", true);
         OriginalIds.onLevelRead(written, world.resolve("level.dat"));
         assertEquals(tables, OriginalNumbers.saved().getCompound("1.12.2"));
     }

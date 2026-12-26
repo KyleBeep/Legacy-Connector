@@ -92,7 +92,7 @@ final class OriginalKept {
         for (int i = 0; i < blockEntities.size() && at < 0; i++) if (OriginalChunks.pos(blockEntities.getCompound(i)).equals(pos)) at = i;
         if (at >= 0) {
             CompoundTag now = blockEntities.getCompound(at);
-            if (holdsStacks(now) || OriginalChunks.lanes().stream().noneMatch(lane -> lane.sameBlockEntity(now, tile))) return null;
+            if (inUse(now) || OriginalChunks.lanes().stream().noneMatch(lane -> lane.sameBlockEntity(now, tile))) return null;
         }
         BlockState state = OriginalChunks.stateAt(chunk, pos);
         CompoundTag hosted = state == null || state.isAir() ? null : OriginalChunks.hostedBlockEntity(state, pos, tile);
@@ -100,13 +100,17 @@ final class OriginalKept {
         return hosted;
     }
 
-    /** Whether something in it looks like a saved stack of any version. */
-    private static boolean holdsStacks(Tag tag) {
+    private static final java.util.regex.Pattern STORE = java.util.regex.Pattern.compile("(?i).*(energy|battery|stored|charge|fluid|liquid|mana|essentia|amount).*");
+
+    /** Whether the player may have put something into it since: something that looks like a saved stack of any version, or a filled tank or energy store. */
+    private static boolean inUse(Tag tag) {
         if (tag instanceof CompoundTag c) {
             if (c.contains("id") && (c.contains("Count") || c.contains("count"))) return true;
-            for (String key : c.getAllKeys()) if (holdsStacks(c.get(key))) return true;
+            for (String key : c.getAllKeys()) {
+                if (c.get(key) instanceof net.minecraft.nbt.NumericTag n ? n.getAsDouble() > 0 && STORE.matcher(key).matches() : inUse(c.get(key))) return true;
+            }
         } else if (tag instanceof ListTag list) {
-            for (Tag entry : list) if (holdsStacks(entry)) return true;
+            for (Tag entry : list) if (inUse(entry)) return true;
         }
         return false;
     }

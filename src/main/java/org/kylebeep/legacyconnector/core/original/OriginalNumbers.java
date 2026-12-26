@@ -19,11 +19,11 @@ public final class OriginalNumbers {
         CompoundTag version = new CompoundTag();
         version.put("block", table(ids.blocks(), true));
         version.put("item", table(ids.items(), false));
-        if (!ids.numbered()) {
+        if (ids.on1122()) {
             version.put("potion", table(ids.potions(), false));
             version.put("enchantment", table(ids.enchantments(), false));
         }
-        out.put(ids.numbered() ? "1.7.10" : "1.12.2", version);
+        out.put(ids.on1122() ? "1.12.2" : "1.7.10", version);
         return out;
     }
 
