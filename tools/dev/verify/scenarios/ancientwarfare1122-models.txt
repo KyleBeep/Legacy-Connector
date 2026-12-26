@@ -1,0 +1,60 @@
+# Ancient Warfare 2 blocks that draw with a model of their own (the state mapper names no blockstate file: the mod puts its own baked model or a tile
+# renderer there). Each is placed in a row and held, so the pictures show whether they are drawn.
+#   SEARCH_EXTRA=<test jars> tools/dev/verify-client.sh ancientwarfare1122-models
+mods: 1.12.2 ancientwarfare-1.12.2-2.10
+world: minecraft:flat
+failures: all
+wait 100
+cmd /gamemode creative @s
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doMobSpawning false
+cmd /time set 6000
+cmd /weather clear
+cmd /setblock 0 100 0 ancientwarfareautomation:flywheel_controller
+cmd /setblock 3 100 0 ancientwarfareautomation:flywheel_storage
+cmd /setblock 6 100 0 ancientwarfareautomation:torque_junction
+cmd /setblock 9 100 0 ancientwarfareautomation:torque_shaft
+cmd /setblock 12 100 0 ancientwarfareautomation:torque_distributor
+cmd /setblock 15 100 0 ancientwarfareautomation:stirling_generator
+cmd /setblock 0 100 4 ancientwarfareautomation:waterwheel_generator
+cmd /setblock 3 100 4 ancientwarfareautomation:hand_cranked_generator
+cmd /setblock 6 100 4 ancientwarfareautomation:windmill_blade
+cmd /setblock 9 100 4 ancientwarfareautomation:windmill_generator
+cmd /setblock 12 100 4 ancientwarfarestructure:gate_proxy
+cmd /setblock 15 100 4 ancientwarfarestructure:sound_block
+cmd /setblock 0 100 8 ancientwarfarestructure:advanced_loot_chest
+cmd /setblock 3 100 8 ancientwarfarestructure:protection_flag
+cmd /setblock 6 100 8 ancientwarfarestructure:decorative_flag
+cmd /setblock 9 100 8 ancientwarfarestructure:wooden_coffin
+cmd /setblock 12 100 8 ancientwarfarestructure:stone_coffin
+cmd /setblock 15 100 8 ancientwarfarestructure:statue
+wait 40
+expect ^PLACED 18 :: (function(){var n=0,miss=[];var ids=['ancientwarfareautomation:flywheel_controller','ancientwarfareautomation:flywheel_storage','ancientwarfareautomation:torque_junction','ancientwarfareautomation:torque_shaft','ancientwarfareautomation:torque_distributor','ancientwarfareautomation:stirling_generator','ancientwarfareautomation:waterwheel_generator','ancientwarfareautomation:hand_cranked_generator','ancientwarfareautomation:windmill_blade','ancientwarfareautomation:windmill_generator','ancientwarfarestructure:gate_proxy','ancientwarfarestructure:sound_block','ancientwarfarestructure:advanced_loot_chest','ancientwarfarestructure:protection_flag','ancientwarfarestructure:decorative_flag','ancientwarfarestructure:wooden_coffin','ancientwarfarestructure:stone_coffin','ancientwarfarestructure:statue'];server.executeBlocking(function(){var l=server.overworld(),P=Java.type('net.minecraft.core.BlockPos');for(var i=0;i<ids.length;i++){var s=l.getBlockState(new P((i%6)*3,100,Math.floor(i/6)*4));if(!s.isAir())n++;else miss.push(ids[i]);}});return 'PLACED '+n+' '+miss;})()
+cmd /tp @s 7 105 -7 0 30
+js mc.player.getAbilities().flying=true; mc.player.onUpdateAbilities(); 'flying'
+wait 100
+shot aw-models-row
+cmd /clear @s
+cmd /item replace entity @s hotbar.0 with ancientwarfareautomation:flywheel_controller
+cmd /item replace entity @s hotbar.1 with ancientwarfareautomation:flywheel_storage
+cmd /item replace entity @s hotbar.2 with ancientwarfareautomation:torque_junction
+cmd /item replace entity @s hotbar.3 with ancientwarfareautomation:torque_shaft
+cmd /item replace entity @s hotbar.4 with ancientwarfareautomation:torque_distributor
+cmd /item replace entity @s hotbar.5 with ancientwarfareautomation:stirling_generator
+cmd /item replace entity @s hotbar.6 with ancientwarfareautomation:waterwheel_generator
+cmd /item replace entity @s hotbar.7 with ancientwarfareautomation:hand_cranked_generator
+cmd /item replace entity @s hotbar.8 with ancientwarfareautomation:windmill_blade
+wait 20
+shot aw-models-hotbar-0
+cmd /clear @s
+cmd /item replace entity @s hotbar.0 with ancientwarfareautomation:windmill_generator
+cmd /item replace entity @s hotbar.1 with ancientwarfarestructure:gate_proxy
+cmd /item replace entity @s hotbar.2 with ancientwarfarestructure:sound_block
+cmd /item replace entity @s hotbar.3 with ancientwarfarestructure:advanced_loot_chest
+cmd /item replace entity @s hotbar.4 with ancientwarfarestructure:protection_flag
+cmd /item replace entity @s hotbar.5 with ancientwarfarestructure:decorative_flag
+cmd /item replace entity @s hotbar.6 with ancientwarfarestructure:wooden_coffin
+cmd /item replace entity @s hotbar.7 with ancientwarfarestructure:stone_coffin
+cmd /item replace entity @s hotbar.8 with ancientwarfarestructure:statue
+wait 20
+shot aw-models-hotbar-1
