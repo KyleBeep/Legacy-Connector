@@ -3,7 +3,8 @@
 note every event their subscribers get in the system property ``lcev`` (``S:Name;`` from the server thread, ``C:Name;`` from any other).
 
 The property ``lcexp``, when set, is the experience a BreakEvent subscriber leaves on the event; with ``lcallow`` set the bone meal subscriber answers
-ALLOW. Ticks, and the living tick of a rider, are noted once until the property is cleared.
+ALLOW. ``lcspeed``, ``lcharvest``, ``lccancel`` (a placed block) and ``lcfuel`` steer the
+other subscribers; ``lcloot`` says whether the dungeon chest table had a pool "main" when it loaded. Ticks, and the living tick of a rider, are noted once until the property is cleared.
 
 The class files are compiled against stand-ins of the game's and Forge's classes written here (names and descriptors only; they stay out of the jar).
 
@@ -23,10 +24,12 @@ LE = F + "event/entity/living/"
 ERAS = {
     "1165": dict(entity="net/minecraft/entity/Entity", living="net/minecraft/entity/LivingEntity", player="net/minecraft/entity/player/PlayerEntity",
                  passenger="func_184218_aH", living_of="getEntityLiving", tick="LivingUpdateEvent", world="world", join="EntityJoinWorldEvent",
+                 location="net/minecraft/util/ResourceLocation", loot="net/minecraft/loot",
                  level_tick="WorldTickEvent", release="8", loader="[36,)", minecraft="[1.16.5,1.17)", pack=6),
     "1201": dict(entity="net/minecraft/world/entity/Entity", living="net/minecraft/world/entity/LivingEntity",
                  player="net/minecraft/world/entity/player/Player", passenger="m_20159_", living_of="getEntity", tick="LivingTickEvent", world="level",
-                 join="EntityJoinLevelEvent", level_tick="LevelTickEvent", release="17", loader="[47,)", minecraft="[1.20.1,1.21)", pack=15),
+                 join="EntityJoinLevelEvent", location="net/minecraft/resources/ResourceLocation",
+                 loot="net/minecraft/world/level/storage/loot", level_tick="LevelTickEvent", release="17", loader="[47,)", minecraft="[1.20.1,1.21)", pack=15),
 }
 
 
@@ -42,7 +45,7 @@ def stubs(e):
         source(e["entity"], "public class %(name)s { public boolean " + e["passenger"] + "() { return false; } }"),
         source(e["living"], "public class %(name)s extends " + d(e["entity"]) + " {}"),
         source(e["player"], "public class %(name)s extends " + d(e["living"]) + " {}"),
-        source(F + "eventbus/api/Event", "public class %(name)s { public enum Result { DENY, DEFAULT, ALLOW } public void setResult(Result r) {} }"),
+        source(F + "eventbus/api/Event", "public class %(name)s { public enum Result { DENY, DEFAULT, ALLOW } public void setResult(Result r) {} public void setCanceled(boolean c) {} }"),
         source(F + "eventbus/api/SubscribeEvent", "@java.lang.annotation.Retention(java.lang.annotation.RetentionPolicy.RUNTIME)\npublic @interface %(name)s {}"),
         source(F + "eventbus/api/IEventBus", "public interface %(name)s { void register(Object o); }"),
         source(F + "common/MinecraftForge", "public class %%(name)s { public static final %s EVENT_BUS = null; }" % d(F + "eventbus/api/IEventBus")),
@@ -61,10 +64,16 @@ def stubs(e):
     for n in ("LivingAttackEvent", "LivingDeathEvent", "LivingDropsEvent"):
         one(LE + n)
     one(LE + "LivingHurtEvent", "public float getAmount() { return 0; }")
-    events(F + "event/%s/BlockEvent" % e["world"], ["BreakEvent"], "public int getExpToDrop() { return 0; } public void setExpToDrop(int x) {}")
+    events(F + "event/%s/BlockEvent" % e["world"], ["BreakEvent", "EntityPlaceEvent"], "public int getExpToDrop() { return 0; } public void setExpToDrop(int x) {}")
     one(F + "event/entity/" + e["join"], "public %s getEntity() { return null; }" % d(e["entity"]))
     events(PE + "PlayerInteractEvent", ["LeftClickBlock", "RightClickBlock", "RightClickItem", "RightClickEmpty"])
-    events(PE + "PlayerEvent", ["ItemPickupEvent", "ItemCraftedEvent", "ItemSmeltedEvent", "PlayerRespawnEvent", "PlayerChangedDimensionEvent", "Clone"])
+    events(PE + "PlayerEvent", ["ItemPickupEvent", "ItemCraftedEvent", "ItemSmeltedEvent", "PlayerRespawnEvent", "PlayerChangedDimensionEvent", "Clone", "BreakSpeed", "HarvestCheck"],
+           "public void setNewSpeed(float f) {} public void setCanHarvest(boolean b) {}")
+    out.append(source(e["location"], "public class %(name)s {}"))
+    out.append(source(e["loot"] + "/LootPool", "public class %(name)s {}"))
+    out.append(source(e["loot"] + "/LootTable", "public class %%(name)s { public %s getPool(String n) { return null; } }" % d(e["loot"] + "/LootPool")))
+    one(F + "event/LootTableLoadEvent", "public %s getName() { return null; } public %s getTable() { return null; }" % (d(e["location"]), d(e["loot"] + "/LootTable")))
+    one(F + "event/furnace/FurnaceFuelBurnTimeEvent", "public void setBurnTime(int t) {}")
     for n in ("EntityItemPickupEvent", "BonemealEvent", "FillBucketEvent"):
         one(PE + n)
     tick = F + "event/TickEvent"
@@ -105,6 +114,12 @@ def mod(e, version):
     for kind, name in (("PlayerTickEvent", "PlayerTick"), (e["level_tick"], "LevelTick"), ("ServerTickEvent", "ServerTick"),
                        ("ClientTickEvent", "ClientTick"), ("RenderTickEvent", "RenderTick")):
         on(F + "event/TickEvent." + kind, 'once("%s." + e.phase);' % name)
+    on(PE + "PlayerEvent.BreakSpeed", 'once("BreakSpeed"); String x = System.getProperty("lcspeed"); if (x != null) e.setNewSpeed(Float.parseFloat(x));')
+    on(PE + "PlayerEvent.HarvestCheck", 'once("Harvest"); if (System.getProperty("lcharvest") != null) e.setCanHarvest(true);')
+    on(F + "event/%s/BlockEvent.EntityPlaceEvent" % e["world"], 'add("Place"); if (System.getProperty("lccancel") != null) e.setCanceled(true);')
+    on(F + "event/furnace/FurnaceFuelBurnTimeEvent", 'String x = System.getProperty("lcfuel"); if (x != null) e.setBurnTime(Integer.parseInt(x));')
+    on(F + "event/LootTableLoadEvent", 'if (String.valueOf(e.getName()).equals("minecraft:chests/simple_dungeon")) '
+       'System.setProperty("lcloot", e.getTable().getPool("main") != null ? "main" : "none");')
     text = """package lctest.events%s;
 
 import net.minecraftforge.eventbus.api.SubscribeEvent;
