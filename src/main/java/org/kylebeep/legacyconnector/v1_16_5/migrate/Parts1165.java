@@ -95,8 +95,49 @@ public final class Parts1165 {
     private static final Map<Model, List<java.lang.ref.WeakReference<ModelPart>>> MADE = Collections.synchronizedMap(new WeakHashMap<>());
 
     private static ModelPart listed(Model model, ModelPart part) {
-        if (model != null) MADE.computeIfAbsent(model, m -> new ArrayList<>()).add(new java.lang.ref.WeakReference<>(part));
+        if (model != null) {
+            MADE.computeIfAbsent(model, m -> new ArrayList<>()).add(new java.lang.ref.WeakReference<>(part));
+            tell(model, part);
+        }
         return part;
+    }
+
+    /** The model class's own {@code accept(ModelRenderer)}, or null. */
+    private static final ClassValue<java.lang.reflect.Method> ACCEPT = new ClassValue<>() {
+        @Override
+        protected java.lang.reflect.Method computeValue(Class<?> type) {
+            for (Class<?> c = type; c != null && !c.getName().startsWith("net.minecraft."); c = c.getSuperclass()) {
+                try {
+                    java.lang.reflect.Method m = c.getDeclaredMethod("accept", ModelPart.class);
+                    if (java.lang.reflect.Modifier.isStatic(m.getModifiers()) || java.lang.reflect.Modifier.isAbstract(m.getModifiers())) continue;
+                    m.setAccessible(true);
+                    return m;
+                } catch (NoSuchMethodException e) {
+                    // the superclass may have it
+                } catch (LinkageError | RuntimeException e) {
+                    return null;
+                }
+            }
+            return null;
+        }
+    };
+
+    /**
+     * A 1.15 or 1.16 {@code ModelRenderer(model)} gave itself to {@code model.accept}. A mod's model that overrides it keeps its parts there, and resets
+     * their positions from that list before each frame: without it they moved further every frame, out of sight.
+     */
+    private static void tell(Model model, ModelPart part) {
+        java.lang.reflect.Method accept = ACCEPT.get(model.getClass());
+        if (accept == null) return;
+        try {
+            accept.invoke(model, part);
+        } catch (java.lang.reflect.InvocationTargetException e) {
+            if (e.getCause() instanceof RuntimeException r) throw r;
+            if (e.getCause() instanceof Error r) throw r;
+            throw new IllegalStateException(e.getCause());
+        } catch (IllegalAccessException e) {
+            throw new IllegalStateException(e);
+        }
     }
 
     /** 1.14's {@code model.cubes}: the parts made for the model; for one of the game's own the parts in its fields. */
