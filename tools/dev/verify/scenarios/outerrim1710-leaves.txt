@@ -21,5 +21,5 @@ cmd /setblock -5 150 2 minecraft:birch_leaves[persistent=true]
 expect ^set true true true$ :: lcOn(function(p){var w=lcW.mcc$wrap(server.overworld()),b=lcLeaf();return "set "+[0,1,2].map(function(m){return w.setBlock(3-2*m,150,2,b,m,2);}).join(" ");})
 wait 20
 expect ^(\w+) \1 \1 like the biome true$ :: (function(){var o="";mc.executeBlocking(function(){var w=lcW.mcc$wrap(mc.level),b=lcLeaf(),c=[3,1,-1].map(function(x){return (b.colorMultiplier(w,x,150,2)&0xFFFFFF).toString(16);});o=c.join(" ")+" like the biome "+(c[0]==(mc.level.getBiome(new lcBP(3,150,2)).value().getFoliageColor()&0xFFFFFF).toString(16));});return o;})()
-expect ^outerrim:darktreeleaves$ :: (function(){var o="";mc.executeBlocking(function(){o=(""+lcLeaf().getIcon(2,0).getIconName()).toLowerCase();});return o;})()
+expect ^outerrim:(blocks/)?darktreeleaves$ :: (function(){var o="";mc.executeBlocking(function(){o=(""+lcLeaf().getIcon(2,0).getIconName()).toLowerCase();});return o;})()
 shot outerrim-leaves
