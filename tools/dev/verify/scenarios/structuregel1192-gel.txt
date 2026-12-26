@@ -17,9 +17,10 @@ cmd /give @s structure_gel:red_gel 1
 wait 10
 expect ^HAS structure_gel:red_gel :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var s=mc.player.getInventory(),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries');for(var i=0;i<s.getContainerSize();i++)if(''+BR.ITEM.getKey(s.getItem(i).getItem())=='structure_gel:red_gel')return 'HAS structure_gel:red_gel '+i;return 'MISSING';}catch(e){return 'ERR '+e;}}})).get()
 slot 0
-sneak 40
+js mc.options.keyShift.setDown(true); "sneaking"
 wait 5
 useat 0 148 1
+js mc.options.keyShift.setDown(false); "up"
 wait 80
 expect ^GEL [3-7][0-9]$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var n=0,L=server.overworld(),BP=Java.type('net.minecraft.core.BlockPos'),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries');for(var x=-3;x<=3;x++)for(var y=149;y<=152;y++)for(var z=-3;z<=3;z++)if((''+BR.BLOCK.getKey(L.getBlockState(new BP(x,y,z)).getBlock()))=='structure_gel:red_gel')n++;return 'GEL '+n;}catch(e){return 'ERR '+e;}}})).get()
 cmd /tp @s 0.5 149 -6.5 0 0
