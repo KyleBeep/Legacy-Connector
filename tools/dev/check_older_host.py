@@ -82,8 +82,8 @@ def check_either(result, groups):
 
 # --- the links
 
-def compare_links(now, old, known):
-    """now and old: {audit file: lines} of LinkAudit. The last column of a row is the jar, always the layer's."""
+def compare_links(now, old, known, using=None):
+    """now and old: {audit file: lines} of LinkAudit. The last column of a row is the jar, always the layer's. using(class): the layer's classes that use it."""
     out = []
     for name in AUDITS:
         for line in sorted(set(old.get(name, ())) - set(now.get(name, ()))):
@@ -94,25 +94,32 @@ def compare_links(now, old, known):
     before = users(now.get("E-missing-classes", ()))
     for missing, by in sorted(users(old.get("E-missing-classes", ())).items()):
         if missing in before: continue
-        for user in by:
+        for user in (using(missing) if using else None) or by:
             if not known.has("LINK", missing, user): out.append("LINK\t%s\t%s" % (missing, user))
     return out
 
 
 # --- the names in tables and strings
 
-def parse_class(b):
-    """(name, superclass, interfaces, {(member, descriptor)}) of a class file."""
+def pool(b):
+    """(constants, [(index, tag)], end) of a class file."""
     u = lambda o: struct.unpack_from(">H", b, o)[0]
-    n = u(8); cp = [None] * n; p = 10; i = 1
+    n = u(8); cp = [None] * n; tags = []; p = 10; i = 1
     while i < n:
-        t = b[p]
+        t = b[p]; tags.append((i, t))
         if t == 1: length = u(p + 1); cp[i] = b[p + 3:p + 3 + length].decode("utf-8", "replace"); p += 3 + length
         elif t in (5, 6): p += 9; i += 1
         elif t == 15: p += 4
         elif t in (7, 8, 16, 19, 20): cp[i] = u(p + 1); p += 3
         else: p += 5
         i += 1
+    return cp, tags, p
+
+
+def parse_class(b):
+    """(name, superclass, interfaces, {(member, descriptor)}) of a class file."""
+    u = lambda o: struct.unpack_from(">H", b, o)[0]
+    cp, _, p = pool(b)
     count = u(p + 6)
     name, parent, interfaces = cp[cp[u(p + 2)]], cp[cp[u(p + 4)]] if u(p + 4) else None, [cp[cp[u(p + 8 + 2 * j)]] for j in range(count)]
     p += 8 + 2 * count
@@ -123,6 +130,18 @@ def parse_class(b):
             members.add((cp[u(p + 2)], cp[u(p + 4)])); attributes = u(p + 6); p += 8
             for _ in range(attributes): p += 6 + struct.unpack_from(">I", b, p + 2)[0]
     return name, parent, interfaces, members
+
+
+def users(jar):
+    """{class: [the jar's classes that name it as a class]}."""
+    out = {}
+    with zipfile.ZipFile(jar) as z:
+        for e in sorted(z.namelist()):
+            if not e.endswith(".class"): continue
+            cp, own = pool(z.read(e)), e[:-len(".class")]
+            for i, tag in cp[1]:
+                if tag == 7 and cp[0][cp[0][i]].startswith(HOST): out.setdefault(cp[0][cp[0][i]], set()).add(own)
+    return {c: sorted(by) for c, by in out.items()}
 
 
 def classes(jar):
@@ -252,6 +271,7 @@ def main():
     layer = layer_jar(folders + [os.path.join(ROOT, "build", "resources", "main")], os.path.join(out, "layer"))
     print("== %s (neo_version)" % settings["neo_version"], flush=True)
     now_mixins, now_links, now_classes = mixins(current, os.path.join(out, "now", "mixins")), audit(current, layer, os.path.join(out, "now", "links")), classes(game_jar(current))
+    using = users(os.path.join(layer, "layer.jar"))
     failed = {settings["neo_version"]: ["FAIL\t%s\t%s" % (c, " | ".join(causes)) for c, causes in sorted(now_mixins[1].items())] + check_either(now_mixins, known.either())}
 
     for version in versions:
@@ -261,7 +281,7 @@ def main():
         # the layer's own folders first, then only what an installation of that version has
         platform = folders + [e for e in lines(ready.get(version, os.path.join(work, "gradle", "host-platform.txt"))) if not os.path.isdir(e)]
         found = compare_mixins(now_mixins, mixins(platform, os.path.join(work, "mixins")), known)
-        found += compare_links(now_links, audit(platform, layer, os.path.join(work, "links")), known)
+        found += compare_links(now_links, audit(platform, layer, os.path.join(work, "links")), known, using.get)
         failed[version] = found + compare_names(now_classes, classes(game_jar(platform)), known)
 
     print()

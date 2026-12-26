@@ -1,4 +1,4 @@
-import io, os, struct, sys, unittest
+import io, os, struct, sys, tempfile, unittest, zipfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import check_older_host as oh
@@ -63,6 +63,18 @@ class LinksTest(unittest.TestCase):
     def test_a_missing_class_is_reported_for_each_user(self):
         found = oh.compare_links({"E-missing-classes": ["lib/A\t1\tlayer/X"]}, {"E-missing-classes": ["lib/A\t1\tlayer/X", "net/New\t2\tlayer/P,layer/Q"]}, known(("LINK", "net/New", "layer/P", "why")))
         self.assertEqual(["LINK\tnet/New\tlayer/Q"], found)
+
+    def test_the_audit_names_a_jar_and_the_classes_in_it_are_found(self):
+        folder = tempfile.TemporaryDirectory(); self.addCleanup(folder.cleanup)
+        path = os.path.join(folder.name, "layer.jar")
+        with zipfile.ZipFile(path, "w") as z:
+            z.writestr("layer/P.class", class_file("layer/P", "net/neoforged/New", []))
+            z.writestr("layer/Q.class", class_file("layer/Q", "java/lang/Object", []))
+        using = oh.users(path)
+        self.assertEqual({"net/neoforged/New": ["layer/P"]}, using)
+        row = {"E-missing-classes": ["net/neoforged/New\t1\tlayer.jar"]}
+        self.assertEqual(["LINK\tnet/neoforged/New\tlayer/P"], oh.compare_links({}, row, known(), using.get))
+        self.assertEqual([], oh.compare_links({}, row, known(("LINK", "net/neoforged/New", "layer/P", "why")), using.get))
 
 
 class NamesTest(unittest.TestCase):
