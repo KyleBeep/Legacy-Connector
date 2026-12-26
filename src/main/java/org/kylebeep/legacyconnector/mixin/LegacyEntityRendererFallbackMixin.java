@@ -13,6 +13,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.world.entity.EntityType;
 import org.kylebeep.legacyconnector.core.problems.LegacyProblems;
+import org.kylebeep.legacyconnector.v1_14_4.migrate.ClassRenderers1144;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -50,11 +51,14 @@ public abstract class LegacyEntityRendererFallbackMixin {
         EntityRendererProvider.Context context = new EntityRendererProvider.Context((EntityRenderDispatcher) (Object) this, itemRenderer,
                 blockRenderDispatcher, itemInHandRenderer, resources, entityModels, font);
         Map<EntityType<?>, EntityRenderer<?>> all = new HashMap<>(renderers);
+        List<String> names = new ArrayList<>();
         for (EntityType<?> type : missing) {
             all.put(type, new NoopRenderer<>(context));
+            // a mod of 1.13.2 or 1.14.4 names its renderers by entity class: known when the first entity comes, and named there if there is none
+            if (!ClassRenderers1144.byClass(type)) names.add(EntityType.getKey(type).toString());
         }
         renderers = all;
-        org.kylebeep.legacyconnector.v1_14_4.migrate.ClassRenderers1144.missing(missing);
-        org.kylebeep.legacyconnector.client.MissingRenderers.noted(missing);
+        ClassRenderers1144.missing(missing);
+        if (!names.isEmpty()) ClassRenderers1144.nothingDrawn(names);
     }
 }

@@ -2,7 +2,7 @@
 # per effect, so none may show the missing texture. Corail Tombstone draws the pictures of its textures/potion folder.
 #   effect1132-icons-hud        five of the mod's icons and vanilla's speed at the top right, beneficial ones in the upper row
 #   effect1132-icons-inventory  the same with their names beside the inventory
-#   effect1132-icons-narrow     GUI scale 2 leaves 70 pixels beside the inventory: the narrow list, the mod's icons in line with speed's
+#   effect1132-icons-narrow     the narrow list (NeoForge's event asks for it), the mod's icons in line with speed's
 # Run: SEARCH_EXTRA=<test jars> tools/dev/verify-client.sh effect1132-icons
 mods: 1.13.2 tombstone-1.13.2-3.5.2
 failures: all
@@ -27,8 +27,6 @@ shot effect1132-icons-hud
 inv
 wait 20
 shot effect1132-icons-inventory
-js (function(){ mc.options.guiScale().set(2); mc.resizeDisplay(); return 'gui scale ' + mc.getWindow().getGuiScale(); })()
+js (function(){var E=Java.type('net.neoforged.neoforge.client.event.ScreenEvent.RenderInventoryMobEffects');Java.type('net.neoforged.neoforge.common.NeoForge').EVENT_BUS.addListener(Java.type('net.neoforged.bus.api.EventPriority').NORMAL,false,E.class,new (Java.type('java.util.function.Consumer'))(function(e){e.setCompact(true);}));return 'narrow';})()
 wait 20
-expect ^BESIDE 70$ :: 'BESIDE '+(mc.screen.width-mc.screen.getGuiLeft()-mc.screen.getXSize()-2)
 shot effect1132-icons-narrow
-js (function(){ mc.options.guiScale().set(1); mc.resizeDisplay(); return 'gui scale ' + mc.getWindow().getGuiScale(); })()
