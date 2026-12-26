@@ -2,6 +2,7 @@ package org.kylebeep.legacyconnector.client;
 
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
+import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -19,8 +20,11 @@ import org.lwjgl.opengl.GL30;
  * layer and stands in for the real one while legacy handlers draw. The layer itself and everything modern keep their depth. Frames in which no
  * handler draws copy nothing ({@link DepthStandIn}).
  *
- * <p>Not under a shader pack (it draws the world into its own buffers), nor with "Fabulous!" graphics (the translucent layer has its own
- * target there). {@code -Dlegacyconnector.worldLastDepth=false} turns it off.
+ * <p>With "Fabulous!" graphics the layer has a target of its own, but putting the targets together clears the main depth and fills it with that of a
+ * screen-wide quad, so that at the end of the world everything a mod draws was hidden by nothing visible; the copy is the depth it needs there too. A
+ * shader pack (Iris) draws the world into colour buffers of its own over the main target's depth texture, takes its own copy of it at the same place
+ * and puts its picture on the main target before the handlers draw, so there it is the same again. Its hand is drawn with the world and is in the copy
+ * (a see-through held item is not). {@code -Dlegacyconnector.worldLastDepth=false} turns all of it off.
  */
 public final class WorldLastDepth {
     private WorldLastDepth() {}
@@ -37,11 +41,15 @@ public final class WorldLastDepth {
         }
 
         @Override
+        public boolean onScreen() {
+            return bound(Minecraft.getInstance().getMainRenderTarget());
+        }
+
+        @Override
         public boolean putIn() {
             RenderTarget main = Minecraft.getInstance().getMainRenderTarget();
-            if (SecondWorldView.drawingWholeView() || !fits(before, main) || !bound(main)) return false;
+            if (SecondWorldView.drawingWholeView() || !fits(before, main) || !fits(real, main)) return false;
             // the copy stays valid until the next frame: 1.7.10 and 1.12.2 mods in one pack each draw their own event
-            real = fitting(real, main);
             copy(main, real, main);
             copy(before, main, main);
             return true;
@@ -59,17 +67,30 @@ public final class WorldLastDepth {
         LISTENERS.add(any);
     }
 
-    /** Right before the translucent block layer of the main view. */
+    /** Right before the translucent block layer of the main view (and after a shader pack's hand). */
     public static void beforeTranslucent() {
         if (!ON || failed || SecondWorldView.drawingWholeView()) return;
-        STAND_IN.frame(RenderSystem.isOnRenderThread() && wanted() && !Minecraft.useShaderTransparency() && !Boolean.TRUE.equals(IrisState.shaderPackInUse()));
+        STAND_IN.frame(RenderSystem.isOnRenderThread() && wanted());
     }
 
     private static boolean copyBefore() {
         RenderTarget main = Minecraft.getInstance().getMainRenderTarget();
-        if (!bound(main)) return false;
+        // these two leave another target bound, or none; the world's depth is the main target's all the same
+        boolean elsewhere = Minecraft.useShaderTransparency() || Boolean.TRUE.equals(IrisState.shaderPackInUse());
+        if (!elsewhere) return bound(main) && copyBefore(main);
+        int draw = GL11.glGetInteger(GL30.GL_DRAW_FRAMEBUFFER_BINDING), read = GL11.glGetInteger(GL30.GL_READ_FRAMEBUFFER_BINDING);
+        try {
+            return copyBefore(main);
+        } finally {
+            GlStateManager._glBindFramebuffer(GL30.GL_DRAW_FRAMEBUFFER, draw);
+            GlStateManager._glBindFramebuffer(GL30.GL_READ_FRAMEBUFFER, read);
+        }
+    }
+
+    private static boolean copyBefore(RenderTarget main) {
         RenderTarget last = before;
         before = fitting(before, main);
+        real = fitting(real, main); // here, not at a handler's draw: making a target changes the bound texture
         // asked for a new target only: the answer makes some drivers wait for everything drawn so far
         boolean check = before != last;
         if (check) for (int i = 0; i < 16 && GL11.glGetError() != GL11.GL_NO_ERROR; i++) { /* errors made by others */ }
@@ -78,15 +99,20 @@ public final class WorldLastDepth {
         return !failed;
     }
 
-    /** Runs legacy handlers against the depth before this frame's translucent layer, when there is one. */
-    public static void draw(Runnable handlers) {
-        STAND_IN.draw(() -> {
-            STAND_IN.drawing(); // these draw without the emulated GL state, so nothing says when one of them begins
-            handlers.run();
-        }, () -> {});
+    /**
+     * Something is about to be drawn or cleared on the render thread: every way a mod has to draw comes here (the game's vertex buffers, the raw GL and
+     * the client arrays the layer draws for old mods). Outside the handlers it does nothing.
+     */
+    public static void using() {
+        STAND_IN.drawing();
     }
 
-    /** {@link #draw(Runnable)} for handlers that draw through the emulated GL state: the depth is only exchanged once one of them uses it. */
+    /** Runs legacy handlers against the depth before this frame's translucent layer, when there is one; it is exchanged once one of them draws ({@link #using}). */
+    public static void draw(Runnable handlers) {
+        STAND_IN.draw(handlers, () -> {});
+    }
+
+    /** {@link #draw(Runnable)} for handlers that draw through the emulated GL state: also exchanged when one of them uses that (it draws in batches, later). */
     public static void draw(Runnable handlers, Runnable finish) {
         STAND_IN.draw(() -> {
             RenderContext.onFirstUse(STAND_IN::drawing);
@@ -104,6 +130,7 @@ public final class WorldLastDepth {
     }
 
     private static void copy(RenderTarget from, RenderTarget to, RenderTarget main) {
+        WorldLastCount.copied();
         to.copyDepthFrom(from);
         main.bindWrite(false); // copyDepthFrom leaves no target bound
     }

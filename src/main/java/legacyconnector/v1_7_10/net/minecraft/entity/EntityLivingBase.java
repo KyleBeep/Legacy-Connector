@@ -578,7 +578,7 @@ public abstract class EntityLivingBase extends Entity {
 
     public ItemStack getEquipmentInSlot(int slot) {
         if (mcc$entity == null) return null;
-        return ItemStack.mcc$wrap(mcc$living().getItemBySlot(mcc$slot(slot)));
+        return org.kylebeep.legacyconnector.v1_7_10.bridge.ModelHookArmor.seen(ItemStack.mcc$wrap(mcc$living().getItemBySlot(mcc$slot(slot))), slot - 1);
     }
 
     public void setCurrentItemOrArmor(int slot, ItemStack stack) {
@@ -1072,9 +1072,14 @@ public abstract class EntityLivingBase extends Entity {
     protected void dropRareDrop(int looting) {
     }
 
-    /** {@code func_146066_aG} (MCP {@code canDropLoot}): whether the entity drops its loot when it dies (mods turn it off per entity). */
+    /** {@code func_146066_aG} (MCP {@code canDropLoot}): whether the entity drops its loot when it dies: no child but a monster's does (mods turn it off per entity). */
     protected boolean func_146066_aG() {
-        return true;
+        return !isChild();
+    }
+
+    /** For the host: {@link #func_146066_aG}. */
+    public final boolean mcc$canDropLoot() {
+        return func_146066_aG();
     }
 
     /** The roll that decided on the rare drop, which {@code LivingDropsEvent.specialDropValue} tells mods. */
@@ -1133,7 +1138,7 @@ public abstract class EntityLivingBase extends Entity {
     }
 
     public legacyconnector.v1_7_10.net.minecraft.util.IIcon getItemIcon(legacyconnector.v1_7_10.net.minecraft.item.ItemStack stack, int pass) {
-        return stack.getIconIndex();
+        return stack.getItem().requiresMultipleRenderPasses() ? stack.getItem().getIconFromDamageForRenderPass(stack.getItemDamage(), pass) : stack.getIconIndex();
     }
 
     /** Who gets the credit for killing this entity: the player who hit it last, else its last attacker (the modern kill credit). */
@@ -1359,6 +1364,10 @@ public abstract class EntityLivingBase extends Entity {
      * {@code func_110146_f} (MCP {@code func_110146_f(bodyYaw, movement)}, the body turn): eases the body yaw towards the given yaw,
      * keeps it within 75 degrees of the head and returns the movement, negated when the head faces away from the body.
      */
+    public final float mcc$turnBody(float yaw, float movement) {
+        return func_110146_f(yaw, movement);
+    }
+
     protected float func_110146_f(float yaw, float movement) {
         float diff = legacyconnector.v1_7_10.net.minecraft.util.MathHelper.wrapAngleTo180_float(yaw - mcc$get$renderYawOffset(this));
         mcc$set$renderYawOffset(this, mcc$get$renderYawOffset(this) + diff * 0.3F);

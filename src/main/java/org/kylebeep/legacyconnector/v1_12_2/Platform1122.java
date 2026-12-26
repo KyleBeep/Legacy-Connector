@@ -96,6 +96,7 @@ public final class Platform1122 implements LegacyPlatform {
             if (!any) {
                 Loader.mcc$setState(state);
                 any = true;
+                Loader.mcc$postToCoreModBuses(event.get());
             }
             try {
                 dispatch(mod, event.get());
@@ -809,6 +810,7 @@ public final class Platform1122 implements LegacyPlatform {
     @Override
     public void afterPostInit() {
         Loader.mcc$distributeState(LoaderState.AVAILABLE);
+        org.kylebeep.legacyconnector.v1_12_2.adapter.Legacy1122BlockCore.refreshChanged(); // blocks set up after they were registered
         legacyconnector.v1_12_2.net.minecraft.world.biome.Biome.mcc$registerNumbered(); // 1.8 biomes, registered by number only
         legacyconnector.v1_12_2.net.minecraft.stats.StatList.mcc$fillArrays(org.kylebeep.legacyconnector.v1_12_2.bridge.ItemBridge1122.modItems());
         org.kylebeep.legacyconnector.v1_12_2.bridge.ItemBridge1122.completeSubtypes(); // mods' own registries are filled by now
@@ -861,6 +863,7 @@ public final class Platform1122 implements LegacyPlatform {
                 org.kylebeep.legacyconnector.v1_12_2.bridge.GameRecipes1122.registeredByMods(),
                 legacyconnector.v1_12_2.net.minecraftforge.fluids.FluidRegistry.getRegisteredFluids().size(),
                 legacyconnector.v1_12_2.net.minecraftforge.oredict.OreDictionary.getOreNames().length);
+        org.kylebeep.legacyconnector.v1_12_2.entity.Hosts1122.registerMissingEggs();
         org.kylebeep.legacyconnector.v1_12_2.bridge.CreativeTabBridge1122.registerTabs();
         org.kylebeep.legacyconnector.v1_12_2.bridge.LegacyWorldPresets1122.registerNames();
     }

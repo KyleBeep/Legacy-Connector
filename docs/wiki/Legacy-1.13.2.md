@@ -1,9 +1,9 @@
-# Legacy 1.13.2 (Forge 25), groundwork, started 2026-12-22
+# Legacy 1.13.2 (Forge 25), alpha, started 2026-12-22
 
 A SOURCE version on the in-place Forge pipeline, the stage in front of [1.14.4](Legacy-1.14.4.md): 1.13.2 -> 1.14.4 -> 1.15.2 -> ... -> 1.21.1.
 Measurements, value and what is left: [Legacy-1.13.2-Estimate](Legacy-1.13.2-Estimate.md). Back to [Home](Home.md).
 
-**Nothing has run in a game.** Everything here was checked offline (unit tests, link reports). Work stops after this groundwork until the maintainer decides whether the version is worth more.
+**Early alpha, not a verified mod set.** The survey below was offline (unit tests and link reports). Later client observations covered a machine with a game block entity and a block outline in first and third person; see [the worker's run notes](../agent-notes/worker-nfork-2026-12-22.md). These observations do not establish dedicated-server compatibility or a representative gameplay pass.
 
 ## Recognition
 
@@ -35,7 +35,7 @@ The most used gaps of the 110 corpus mods:
 - Client: numbered buttons, sliders and text fields, list entries, mouse wheel, `zLevel`, textured rectangles (`Gui1132`), model angles (`Model1132`), `LayerRenderer`, an interface until 1.14 (`Layer1132`),
   sprites registered in the stitch event.
 
-Measured offline over the 110 real jars (`gap1132`, 2026-12-22; no mod has run in a game yet):
+Measured offline over the 110 real jars (`gap1132`, 2026-12-22; no game was run for this survey):
 
 | | Names only | With the stage tables |
 |---|---|---|
@@ -43,6 +43,9 @@ Measured offline over the 110 real jars (`gap1132`, 2026-12-22; no mod has run i
 | Unresolved references | 82 | 67 |
 | Skipped as engine or library mods | 9 | 9 |
 | Distinct missing symbols | 3,323 | 2,737 |
+
+Members several mods call that 1.14 dropped (entity data, distances, explosions, block state questions, recipe queries, menu constructors, `IEntityOwnable`, model
+animation hooks) are in `Members1132`/`ClientMembers1132`; not run in a game.
 
 ## Limits
 

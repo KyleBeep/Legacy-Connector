@@ -85,9 +85,11 @@ public final class CommandBridge1122 {
             if (!(MinecraftServer.mcc$instance().getCommandManager() instanceof CommandHandler handler)) return;
             for (ICommand c : handler.mcc$commands()) register(e.getDispatcher(), c);
         });
+        org.kylebeep.legacyconnector.core.CommandAnswers.add(player -> MinecraftServer.mcc$instance().getCommandManager() instanceof CommandHandler handler
+                ? usable(player.createCommandSourceStack(), handler.mcc$commands()) : Set.of());
     }
 
-    private static void register(CommandDispatcher<CommandSourceStack> dispatcher, ICommand command) {
+    static void register(CommandDispatcher<CommandSourceStack> dispatcher, ICommand command) {
         List<String> names = new ArrayList<>();
         try {
             names.add(command.getName());
@@ -99,8 +101,11 @@ public final class CommandBridge1122 {
         for (String name : names) {
             if (name == null || name.isEmpty() || name.indexOf(' ') >= 0) continue;
             if (dispatcher.getRoot().getChild(name) != null && !OURS.contains(name)) {
-                LOG.info("Legacy command /{} ({}) is not added: a modern command has that name", name, command.getClass().getName());
-                continue;
+                // in 1.12.2 the mod's command took the place of the game's (LucraftCore's /locate, which knows its add-ons' structures)
+                var owner = org.kylebeep.legacyconnector.v1_7_10.entity.LegacyHosts.ownerOf(command.getClass());
+                String own = (owner == null ? "legacyconnector" : owner.legacyId.toLowerCase(java.util.Locale.ROOT).replace(' ', '_')) + ":" + name;
+                LOG.info("Legacy command /{} ({}) is added as /{}: a modern command has that name", name, command.getClass().getName(), own);
+                name = own;
             }
             OURS.add(name);
             dispatcher.register(literal(name, command));
@@ -157,12 +162,26 @@ public final class CommandBridge1122 {
                                 ICommandSender sender = sender(ctx.getSource());
                                 List<String> completions = command.getTabCompletions(MinecraftServer.mcc$instance(), sender, args, sender.getPosition());
                                 if (completions != null) for (String s : completions) sub.suggest(s);
+                                if (completions == null || completions.isEmpty()) {
+                                    // the command offers none: the words its own code compares the typed ones with
+                                    String last = args[args.length - 1];
+                                    for (String s : org.kylebeep.legacyconnector.v1_7_10.bridge.UsageCompletion1710.words(command.getClass(), "execute", args)) {
+                                        if (s.regionMatches(true, 0, last, 0, last.length())) sub.suggest(s);
+                                    }
+                                }
                             } catch (RuntimeException | LinkageError e) {
                                 // no suggestions
                             }
                             return sub.buildFuture();
                         })
                         .executes(ctx -> run(ctx, command, StringArgumentType.getString(ctx, "args").trim().split(" +"))));
+    }
+
+    /** The names of the commands the source may use now. */
+    static Set<String> usable(CommandSourceStack source, Iterable<ICommand> commands) {
+        Set<String> out = new java.util.HashSet<>();
+        for (ICommand c : commands) if (allowed(source, c)) out.add(c.getName());
+        return out;
     }
 
     private static boolean allowed(CommandSourceStack src, ICommand command) {
@@ -180,7 +199,11 @@ public final class CommandBridge1122 {
 
     /** 1.12 loaded the chunks a command read (a teleport command looks for the ground far away). */
     private static int run(CommandContext<CommandSourceStack> ctx, ICommand command, String[] args) {
-        return LegacySearches.request(LegacySearches.asker(ctx.getSource()), () -> execute(ctx, command, args));
+        try {
+            return LegacySearches.request(LegacySearches.asker(ctx.getSource()), () -> execute(ctx, command, args));
+        } finally {
+            org.kylebeep.legacyconnector.core.CommandAnswers.recheck(ctx.getSource().getServer());
+        }
     }
 
     private static int execute(CommandContext<CommandSourceStack> ctx, ICommand command, String[] args) {

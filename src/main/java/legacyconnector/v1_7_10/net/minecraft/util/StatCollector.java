@@ -8,6 +8,10 @@ public class StatCollector {
     private static StringTranslate fallbackTranslator = StringTranslate.getInstance();
 
     public static String translateToLocal(String key) {
+        return org.kylebeep.legacyconnector.core.CodeNames.translated(key, org.kylebeep.legacyconnector.core.CodeNames.forMod(() -> mcc$translate(key)));
+    }
+
+    private static String mcc$translate(String key) {
         Language lang = Language.getInstance();
         if (key == null || lang.has(key)) return lang.getOrDefault(key);
         // Code-registered translations (LanguageRegistry, StringTranslate) and the jars' own en_US lang files, which FML loaded
@@ -90,6 +94,10 @@ public class StatCollector {
     }
 
     public static boolean canTranslate(String key) {
+        return org.kylebeep.legacyconnector.core.CodeNames.forMod(() -> mcc$canTranslate(key));
+    }
+
+    private static boolean mcc$canTranslate(String key) {
         String modern = key == null ? null : mcc$modernKey(key);
         return Language.getInstance().has(key) || modern != null && Language.getInstance().has(modern) || org.kylebeep.legacyconnector.core.pack.GeneratedTranslations.get("en_US", key) != null
                 || org.kylebeep.legacyconnector.core.VanillaLangKeys.text(Language.getInstance(), key) != null;

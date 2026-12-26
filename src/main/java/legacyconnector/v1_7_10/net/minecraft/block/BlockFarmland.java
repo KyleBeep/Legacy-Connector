@@ -19,9 +19,9 @@ import legacyconnector.v1_7_10.net.minecraftforge.common.util.ForgeDirection;
  */
 public class BlockFarmland extends Block {
     /** Wet top. */
-    private IIcon field_149823_b;
+    private IIcon iconWet;
     /** Dry top. */
-    private IIcon field_149824_a;
+    private IIcon iconDry;
 
     public BlockFarmland(org.kylebeep.legacyconnector.v1_7_10.bridge.VanillaInfo info) {
         super(info);
@@ -51,8 +51,8 @@ public class BlockFarmland extends Block {
 
     @Override
     public IIcon getIcon(int side, int meta) {
-        if (field_149824_a == null && mcc$vanilla != null) return super.getIcon(side, meta);
-        if (side == 1) return meta > 0 ? field_149823_b : field_149824_a;
+        if (iconDry == null && mcc$vanilla != null) return super.getIcon(side, meta);
+        if (side == 1) return meta > 0 ? iconWet : iconDry;
         return Blocks.dirt.getBlockTextureFromSide(side);
     }
 
@@ -94,6 +94,10 @@ public class BlockFarmland extends Block {
 
     @Override
     public void onNeighborBlockChange(World world, int x, int y, int z, Block neighbor) {
+        if (mcc$vanilla != null) {
+            super.onNeighborBlockChange(world, x, y, z, neighbor);
+            return;
+        }
         super.onNeighborBlockChange(world, x, y, z, neighbor);
         if (world.getBlock(x, y + 1, z).getMaterial().isSolid()) world.setBlock(x, y, z, Blocks.dirt);
     }
@@ -110,7 +114,7 @@ public class BlockFarmland extends Block {
 
     @Override
     public void registerBlockIcons(IIconRegister register) {
-        field_149823_b = register.registerIcon(getTextureName() + "_wet");
-        field_149824_a = register.registerIcon(getTextureName() + "_dry");
+        iconWet = register.registerIcon(getTextureName() + "_wet");
+        iconDry = register.registerIcon(getTextureName() + "_dry");
     }
 }

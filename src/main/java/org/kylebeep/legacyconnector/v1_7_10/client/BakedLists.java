@@ -75,9 +75,12 @@ final class BakedLists {
         final float[] setsColor;
         /** The box of all vertices in list space (min x, y, z, max x, y, z), null when unknown. */
         final float[] bounds;
+        /** The lights, in list space, that its tinted corners were coloured for ({@link LitTint}), null when there are none. */
+        final Vector3f[] litFor;
 
-        Baked(RenderContext.BakeState key, Seg[] segs, long bytes, boolean colorDependent, float[] setsColor, float[] bounds) {
+        Baked(RenderContext.BakeState key, Seg[] segs, long bytes, boolean colorDependent, float[] setsColor, float[] bounds, Vector3f[] litFor) {
             this.bounds = bounds;
+            this.litFor = litFor;
             this.key = key;
             this.keyNoColor = RenderContext.withoutColor(key);
             this.segs = segs;
@@ -87,7 +90,11 @@ final class BakedLists {
         }
 
         boolean matches(RenderContext.BakeState now) {
-            return colorDependent ? key.equals(now) : keyNoColor.equals(RenderContext.withoutColor(now));
+            if (key.light() != now.light()) return false; // what differs most often, before all the rest is compared
+            if (!(colorDependent ? key.equals(now) : keyNoColor.equals(RenderContext.withoutColor(now)))) return false;
+            if (litFor == null) return true;
+            Vector3f[] lights = RenderContext.callerLights();
+            return lights != null && litFor[0].distanceSquared(lights[0]) < 1.0E-4F && litFor[1].distanceSquared(lights[1]) < 1.0E-4F;
         }
     }
 
@@ -167,11 +174,50 @@ final class BakedLists {
                 return false;
             }
             e.bakes++;
-            b = bake(e, now);
+            b = bake(e, now, false);
             if (b == null) return false;
         }
         if (!draw(b)) return false;
         if (b.setsColor != null) RenderContext.setColorAfterBake(b.setsColor); // what replaying the list would have left current
+        return true;
+    }
+
+    /** The copies of a {@link KeptDraw}: a list of its one action, per state. */
+    static KeptDraw.Copies<RenderContext.BakeState, DisplayLists.Entry> keeping(Runnable[] actions) {
+        return new KeptDraw.Copies<>() {
+            @Override
+            public boolean matches(DisplayLists.Entry copy, RenderContext.BakeState state) {
+                return copy.baked instanceof Baked b && b.matches(state); // none after a resource reload
+            }
+
+            @Override
+            public DisplayLists.Entry make(RenderContext.BakeState state) {
+                if (LIVE.size() >= MAX_LISTS) return null;
+                DisplayLists.Entry e = new DisplayLists.Entry(actions);
+                return bake(e, state, true) == null ? null : e;
+            }
+
+            @Override
+            public void release(DisplayLists.Entry copy) {
+                BakedLists.release(copy);
+            }
+        };
+    }
+
+    /**
+     * Draws a kept draw from the GPU. Not with a mod's own shader program, a clip plane or a shader pack: a copy's state does not hold the first two, and a
+     * pack has its own vertex formats. What was batched before is drawn first, as GL had drawn it by now.
+     */
+    static boolean drawKept(KeptDraw.Store<RenderContext.BakeState, DisplayLists.Entry> store) {
+        if (!DisplayLists.baking() || RenderContext.clipped() || org.kylebeep.legacyconnector.core.glsl.LegacyPrograms.anyCurrent()
+                || org.kylebeep.legacyconnector.compat.IrisState.overridingShaders()) return false;
+        RenderContext.BakeState now = RenderContext.bakeState();
+        if (now == null) return false;
+        DisplayLists.Entry e = store.get(now);
+        if (e == null || !(e.baked instanceof Baked b)) return false;
+        RenderContext.flushPending();
+        if (!draw(b)) return false;
+        if (b.setsColor != null) RenderContext.setColorAfterBake(b.setsColor);
         return true;
     }
 
@@ -181,19 +227,22 @@ final class BakedLists {
         release(e);
     }
 
-    private static Baked bake(DisplayLists.Entry e, RenderContext.BakeState now) {
+    /** {@code unsorted}: blended quads keep the order they were made in, whatever their texture. */
+    private static Baked bake(DisplayLists.Entry e, RenderContext.BakeState now, boolean unsorted) {
         // a texture a mod loaded through raw GL (legacyconnector:gl/<id>) cannot be scanned: legacy GL never sorted either, so full alpha is enough
         boolean rawGl = now.texture() != null && "legacyconnector".equals(now.texture().getNamespace()) && now.texture().getPath().startsWith("gl/");
-        Recorder rec = new Recorder(now.a() >= 0.999F && (rawGl || TextureAlpha.binary(now.texture())));
+        Recorder rec = new Recorder(unsorted || now.a() >= 0.999F && (rawGl || TextureAlpha.binary(now.texture())));
         RenderContext.BakeRun run = RenderContext.beginBake(rec);
         String why = null;
         long quads0 = RenderContext.quads();
         boolean dep = true;
         float[] sets = null;
+        Vector3f[] litFor = null;
         try {
             DisplayLists.runActions(e);
             dep = RenderContext.bakeColorDependent(run);
             sets = RenderContext.bakeColorSet(run);
+            litFor = RenderContext.bakeLights(run);
             if (rec.sorted != null) why = "translucent render type " + rec.sorted;
             else if (!run.clean()) why = "changes real GL state or leaves attributes pushed";
             else if (!RenderContext.bakeStateIs(now, !dep)) why = "leaves the emulated state changed: " + RenderContext.bakeStateDiff(now);
@@ -248,7 +297,7 @@ final class BakedLists {
             LOG.info("display list baked: {} actions, {} bytes, replay drew {} primitives, segments {}, key lineMode={} colour={},{},{},{} light={}", e.actions.length,
                     bytes, RenderContext.quads() - quads0, sb, now.lineMode(), now.r(), now.g(), now.b(), now.a(), now.light());
         }
-        Baked nb = new Baked(now, segs.toArray(new Seg[0]), bytes, dep, dep ? null : sets, bounds[0] <= bounds[3] ? bounds : null);
+        Baked nb = new Baked(now, segs.toArray(new Seg[0]), bytes, dep, dep ? null : sets, bounds[0] <= bounds[3] ? bounds : null, litFor);
         Baked old = (Baked) e.baked;
         e.baked = nb;
         BYTES.addAndGet(bytes);

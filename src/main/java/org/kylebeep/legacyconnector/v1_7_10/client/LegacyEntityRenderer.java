@@ -9,12 +9,10 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 import org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge;
 import org.kylebeep.legacyconnector.v1_7_10.entity.LegacyHost;
@@ -104,18 +102,17 @@ public class LegacyEntityRenderer extends EntityRenderer<Entity> {
             // 1.7.10 Render.renderShadow: shadowSize, times an EntityLiving's getRenderSizeModifier(), halved for a child; shadowOpaque
             this.shadowRadius = legacyShadowRadius(renderer.mcc$shadowSize(), legacy);
             this.shadowStrength = renderer.mcc$shadowOpaque();
-            Vec3 cam = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
-            updateRenderManager(cam, entity);
-            double x = Mth.lerp(partialTicks, entity.xOld, entity.getX()) - cam.x;
+            Vec3 origin = RenderEvents1710.legacyOrigin(partialTicks); // in third person not the camera
+            updateRenderManager(origin, entity);
+            double x = Mth.lerp(partialTicks, entity.xOld, entity.getX()) - origin.x;
             // the legacy posY (mid-height for carts: 1.7.10 renderers draw the cart around it)
             double yShift = legacy.mcc$yShift();
-            double yFeet = Mth.lerp(partialTicks, entity.yOld, entity.getY()) - cam.y;
+            double yFeet = Mth.lerp(partialTicks, entity.yOld, entity.getY()) - origin.y;
             double y = yFeet + yShift;
-            double z = Mth.lerp(partialTicks, entity.zOld, entity.getZ()) - cam.z;
-            // 1.7.10 flashed red only in RendererLivingEntity (the model again where it had written depth); a living entity drawn by its
-            // own Render (ChromatiCraft's Ball Lightning, an additive glow sprite) never flashed: the overlay tinted its whole sprite red
-            int overlay = entity instanceof LivingEntity l && renderer instanceof legacyconnector.v1_7_10.net.minecraft.client.renderer.entity.RendererLivingEntity
-                    ? LivingEntityRenderer.getOverlayCoords(l, 0.0F) : OverlayTexture.NO_OVERLAY;
+            double z = Mth.lerp(partialTicks, entity.zOld, entity.getZ()) - origin.z;
+            // 1.7.10 flashed red only in RendererLivingEntity, the model and its passes of the entity it draws (RenderContext.beginTint); a living entity
+            // drawn by its own Render (an additive glow sprite) never flashed
+            int overlay = OverlayTexture.NO_OVERLAY;
             Integer own = org.kylebeep.legacyconnector.v1_7_10.entity.HostForwards1710.brightness(legacy, partialTicks);
             RenderContext.beginWorld(pose, buffers, own == null ? light : own, overlay);
             RenderContext.startCulled(); // a living entity's renderer switches it off
@@ -180,18 +177,18 @@ public class LegacyEntityRenderer extends EntityRenderer<Entity> {
      * render): code drawing entities itself reads {@code livingPlayer}/{@code renderEngine} before it does (Morph's ModelInfo.forceRender
      * draws nothing while {@code livingPlayer} is null, which it stayed in a pack without a legacy entity renderer).
      */
-    public static void updateRenderManager(Vec3 cam, Entity entity) {
+    public static void updateRenderManager(Vec3 origin, Entity entity) {
         RenderManager rm = RenderManager.instance;
         var mc = Minecraft.getInstance();
         var camera = mc.gameRenderer.getMainCamera();
         rm.playerViewY = camera.getYRot();
         rm.playerViewX = camera.getXRot();
-        rm.viewerPosX = cam.x;
-        rm.viewerPosY = cam.y;
-        rm.viewerPosZ = cam.z;
-        RenderManager.renderPosX = cam.x;
-        RenderManager.renderPosY = cam.y;
-        RenderManager.renderPosZ = cam.z;
+        rm.viewerPosX = origin.x;
+        rm.viewerPosY = origin.y;
+        rm.viewerPosZ = origin.z;
+        RenderManager.renderPosX = origin.x;
+        RenderManager.renderPosY = origin.y;
+        RenderManager.renderPosZ = origin.z;
         if (mc.level != null) rm.worldObj = World.mcc$wrap(mc.level);
         if (mc.player != null && EntityBridge.wrap(mc.player) instanceof legacyconnector.v1_7_10.net.minecraft.entity.EntityLivingBase p) rm.livingPlayer = p;
         // renderers read the view settings through it (Fisk's Heroes' web lines start at the hand in first person)

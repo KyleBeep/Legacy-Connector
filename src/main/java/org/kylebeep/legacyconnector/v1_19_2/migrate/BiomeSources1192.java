@@ -166,6 +166,8 @@ public final class BiomeSources1192 {
         net.minecraft.resources.ResourceLocation id = BuiltinRegistries1192.registeredHolder(net.minecraft.core.registries.Registries.BIOME, biome)
                 .flatMap(net.minecraft.core.Holder::unwrapKey).map(net.minecraft.resources.ResourceKey::location)
                 .orElseGet(() -> WorldgenData1192.idOf(net.minecraft.core.registries.Registries.BIOME, biome));
+        // one of the game's own biomes read before a world (ForgeRegistries.BIOMES.getValue in a mod's class initializer): the world's copy has another object
+        if (id == null) id = BuiltinRegistries1192.bootstrapName(net.minecraft.core.registries.Registries.BIOME, biome);
         if (id != null) {
             var found = registry.getHolder(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.BIOME, id));
             if (found.isPresent()) return found.get();
@@ -233,5 +235,13 @@ public final class BiomeSources1192 {
         public int size() {
             return list().size();
         }
+    }
+
+    static {
+        // the closed world's biome registry and holders
+        org.kylebeep.legacyconnector.core.WorldStateReset.onServerStopped(() -> {
+            HOLDERS.clear();
+            cachedFor = null;
+        });
     }
 }

@@ -105,7 +105,8 @@ public class BiomeGenBase {
         var out = new java.util.LinkedHashMap<BiomeGenBase, org.kylebeep.legacyconnector.core.worldgen.LegacyClimate.Change>();
         for (int i = 0; i < biomeList.length; i++) {
             BiomeGenBase b = biomeList[i];
-            if (MCC_CLIMATE_BASE[i] == null || b == null || b.mcc$owner != null) continue;
+            // a mod's own biome in the place of the game's: its climate is the vanilla biome's now
+            if (MCC_CLIMATE_BASE[i] == null || b == null || b.mcc$owner != null && !b.mcc$replacesVanilla()) continue;
             var change = MCC_CLIMATE_BASE[i].changeTo(b.mcc$climate());
             if (change != null) out.put(b, change);
         }
@@ -190,9 +191,9 @@ public class BiomeGenBase {
     public int color;
     public int field_150609_ah;
     public Block topBlock = Blocks.grass;
-    public int field_150604_aj;
+    public int topBlockMetadata;
     public Block fillerBlock = Blocks.dirt;
-    public int field_76754_C = 5169201;
+    public int fillerBlockMetadata = 5169201;
     public float rootHeight;
     public float heightVariation;
     public float temperature;
@@ -397,7 +398,7 @@ public class BiomeGenBase {
     }
 
     public BiomeGenBase func_76733_a(int color) {
-        this.field_76754_C = color;
+        this.fillerBlockMetadata = color;
         return this;
     }
 
@@ -513,7 +514,7 @@ public class BiomeGenBase {
 
     public final void genBiomeTerrain(World world, Random rand, Block[] blocks, byte[] meta, int x, int z, double noise) {
         Block top = this.topBlock;
-        byte topMeta = (byte) (this.field_150604_aj & 255);
+        byte topMeta = (byte) (this.topBlockMetadata & 255);
         Block filler = this.fillerBlock;
         int depth = -1;
         int layer = (int) (noise / 3.0D + 3.0D + rand.nextDouble() * 0.25D);
@@ -537,7 +538,7 @@ public class BiomeGenBase {
                         filler = Blocks.stone;
                     } else if (y >= 59 && y <= 64) {
                         top = this.topBlock;
-                        topMeta = (byte) (this.field_150604_aj & 255);
+                        topMeta = (byte) (this.topBlockMetadata & 255);
                         filler = this.fillerBlock;
                     }
                     if (y < 63 && (top == null || top == Blocks.air)) {
@@ -583,6 +584,8 @@ public class BiomeGenBase {
 
     /** The tree generator for one tree of this biome (mods override this to grow their own trees). */
     public legacyconnector.v1_7_10.net.minecraft.world.gen.feature.WorldGenAbstractTree func_150567_a(Random rand) {
+        // the game's own biomes are plain objects of this class: each grows what its 1.7.10 class did
+        if (mcc$ofGame) return org.kylebeep.legacyconnector.v1_7_10.bridge.VanillaTrees1710.ofGame(biomeID, rand, worldGeneratorTrees, worldGeneratorBigTree, worldGeneratorSwamp);
         return rand.nextInt(10) == 0 ? worldGeneratorBigTree : worldGeneratorTrees;
     }
 
@@ -698,6 +701,33 @@ public class BiomeGenBase {
         if (mcc$owner == null) return false;
         if (mcc$isUnlisted() || !org.kylebeep.legacyconnector.v1_7_10.bridge.LegacyEntitySpawns.isVanillaBiomeId(biomeID)) return true;
         return biomeID >= 128 && !getClass().getName().startsWith("legacyconnector.");
+    }
+
+    /**
+     * Whether a mod put this biome of its own in the place of one of the game's ({@code getBiomeGenArray()[forest.biomeID] = mine}). It generates as that
+     * vanilla biome, which keeps its modern id; what the mod's biome adds comes on top (LegacyBiomes).
+     */
+    public boolean mcc$replacesVanilla() {
+        return mcc$owner != null && biomeID >= 0 && biomeID < biomeList.length && biomeList[biomeID] == this && !mcc$isModBiome();
+    }
+
+    /** The game's own biome this one was built around (a field of the mod's class holds it, and the mod decorates with it first), or null. */
+    public BiomeGenBase mcc$gameBiomeWithin() {
+        for (Class<?> c = getClass(); c != null && c != BiomeGenBase.class && !c.getName().startsWith("legacyconnector."); c = c.getSuperclass()) {
+            for (java.lang.reflect.Field f : c.getDeclaredFields()) {
+                if (java.lang.reflect.Modifier.isStatic(f.getModifiers()) || !BiomeGenBase.class.isAssignableFrom(f.getType())) continue;
+                try {
+                    f.setAccessible(true);
+                    if (!(f.get(this) instanceof BiomeGenBase held) || held == this) continue;
+                    // around another mod's replacement, which is around the game's
+                    BiomeGenBase game = held.mcc$owner == null ? held : held.mcc$gameBiomeWithin();
+                    if (game != null) return game;
+                } catch (ReflectiveOperationException | RuntimeException e) {
+                    // not readable: as if it were not there
+                }
+            }
+        }
+        return null;
     }
 
     private final boolean mcc$offList;

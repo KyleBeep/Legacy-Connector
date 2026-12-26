@@ -19,8 +19,10 @@ import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.neoforged.neoforge.client.event.ScreenEvent;
+import org.kylebeep.legacyconnector.v1_7_10.gui.ModernContainers1710;
 import org.slf4j.LoggerFactory;
 
 /**
@@ -144,6 +146,7 @@ public final class ModernViews1710 {
             int legacyLeft = effects ? 160 + (width - xSize - 200) / 2 : modern.getGuiLeft();
             this.guiLeft = legacyLeft;
             this.offsetX = modern.getGuiLeft() - legacyLeft;
+            mcc$pointAt(pointed(inventorySlots, modern));
         }
 
         @Override
@@ -176,6 +179,8 @@ public final class ModernViews1710 {
             this.ySize = modern.getYSize();
             this.guiLeft = modern.getGuiLeft();
             this.guiTop = modern.getGuiTop();
+            // the slots of this window: the survival inventory's stand elsewhere, and a mod that looks for the slot under the mouse found another item
+            this.inventorySlots = org.kylebeep.legacyconnector.v1_7_10.gui.ModernContainers1710.of(modern.getMenu());
         }
 
         /** {@code getSelectedTabIndex}: the 1.7.10 tab of the modern tab selected now, or an index of its own for a tab 1.7.10 has none for (asked each frame by the buttons that show only on one tab). */
@@ -220,6 +225,211 @@ public final class ModernViews1710 {
         }
     }
 
+    /** The game's (or a modern mod's) window with slots: mods find the slot under the mouse in {@code inventorySlots} from {@code guiLeft} and {@code guiTop}. */
+    interface Window extends View {
+        @Override
+        AbstractContainerScreen<?> modern();
+    }
+
+    private static legacyconnector.v1_7_10.net.minecraft.inventory.Container container(AbstractContainerScreen<?> modern) {
+        return ModernContainers1710.of(modern.getMenu());
+    }
+
+    private static legacyconnector.v1_7_10.net.minecraft.entity.player.InventoryPlayer inventory() {
+        if (net.minecraft.client.Minecraft.getInstance() == null) return null; // a unit test
+        var player = Minecraft.mcc$get$thePlayer(Minecraft.getMinecraft());
+        return player == null ? null : player.inventory;
+    }
+
+    static void follow(legacyconnector.v1_7_10.net.minecraft.client.gui.inventory.GuiContainer view, AbstractContainerScreen<?> modern) {
+        var shown = container(modern);
+        view.mcc$standFor(shown, modern.getXSize(), modern.getYSize(), modern.getGuiLeft(), modern.getGuiTop(), pointed(shown, modern));
+        if (view.mcc$hovered == null) view.mcc$hovered = () -> pointed(container(modern), modern);
+    }
+
+    private static legacyconnector.v1_7_10.net.minecraft.inventory.Slot pointed(legacyconnector.v1_7_10.net.minecraft.inventory.Container shown, AbstractContainerScreen<?> modern) {
+        var slot = modern.getSlotUnderMouse();
+        return slot != null && slot.index >= 0 && slot.index < shown.inventorySlots.size() ? shown.getSlot(slot.index) : null;
+    }
+
+    /** The class 1.7.10 had for the window of this container. */
+    static legacyconnector.v1_7_10.net.minecraft.client.gui.inventory.GuiContainer windowOf(AbstractContainerScreen<?> s) {
+        var c = container(s);
+        if (c instanceof legacyconnector.v1_7_10.net.minecraft.inventory.ContainerChest) return new Chest(s);
+        if (c instanceof legacyconnector.v1_7_10.net.minecraft.inventory.ContainerFurnace) return new Furnace(s);
+        if (c instanceof legacyconnector.v1_7_10.net.minecraft.inventory.ContainerWorkbench) return new Crafting(s);
+        if (c instanceof legacyconnector.v1_7_10.net.minecraft.inventory.ContainerDispenser) return new Dispenser(s);
+        if (c instanceof legacyconnector.v1_7_10.net.minecraft.inventory.ContainerBrewingStand) return new Brewing(s);
+        if (c instanceof legacyconnector.v1_7_10.net.minecraft.inventory.ContainerRepair) return new Repair(s);
+        if (c instanceof legacyconnector.v1_7_10.net.minecraft.inventory.ContainerEnchantment) return new Enchanting(s);
+        return new Slots(s);
+    }
+
+    public static final class Chest extends legacyconnector.v1_7_10.net.minecraft.client.gui.inventory.GuiChest implements Window {
+        private final AbstractContainerScreen<?> modern;
+
+        Chest(AbstractContainerScreen<?> modern) {
+            super((legacyconnector.v1_7_10.net.minecraft.inventory.ContainerChest) container(modern), inventory());
+            this.modern = modern;
+        }
+
+        @Override
+        public void mcc$initView(Minecraft mc, int width, int height) {
+            super.mcc$initView(mc, width, height);
+            follow(this, modern);
+        }
+
+        @Override
+        public AbstractContainerScreen<?> modern() {
+            return modern;
+        }
+    }
+
+    public static final class Furnace extends legacyconnector.v1_7_10.net.minecraft.client.gui.inventory.GuiFurnace implements Window {
+        private final AbstractContainerScreen<?> modern;
+
+        Furnace(AbstractContainerScreen<?> modern) {
+            super((legacyconnector.v1_7_10.net.minecraft.inventory.ContainerFurnace) container(modern), (legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntityFurnace) ModernContainers1710.tileOf(container(modern)));
+            this.modern = modern;
+        }
+
+        @Override
+        public void mcc$initView(Minecraft mc, int width, int height) {
+            super.mcc$initView(mc, width, height);
+            follow(this, modern);
+        }
+
+        @Override
+        public AbstractContainerScreen<?> modern() {
+            return modern;
+        }
+    }
+
+    public static final class Crafting extends legacyconnector.v1_7_10.net.minecraft.client.gui.inventory.GuiCrafting implements Window {
+        private final AbstractContainerScreen<?> modern;
+
+        Crafting(AbstractContainerScreen<?> modern) {
+            super((legacyconnector.v1_7_10.net.minecraft.inventory.ContainerWorkbench) container(modern));
+            this.modern = modern;
+        }
+
+        @Override
+        public void mcc$initView(Minecraft mc, int width, int height) {
+            super.mcc$initView(mc, width, height);
+            follow(this, modern);
+        }
+
+        @Override
+        public AbstractContainerScreen<?> modern() {
+            return modern;
+        }
+    }
+
+    public static final class Dispenser extends legacyconnector.v1_7_10.net.minecraft.client.gui.inventory.GuiDispenser implements Window {
+        private final AbstractContainerScreen<?> modern;
+
+        Dispenser(AbstractContainerScreen<?> modern) {
+            super((legacyconnector.v1_7_10.net.minecraft.inventory.ContainerDispenser) container(modern), (legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntityDispenser) ModernContainers1710.tileOf(container(modern)));
+            this.modern = modern;
+        }
+
+        @Override
+        public void mcc$initView(Minecraft mc, int width, int height) {
+            super.mcc$initView(mc, width, height);
+            follow(this, modern);
+        }
+
+        @Override
+        public AbstractContainerScreen<?> modern() {
+            return modern;
+        }
+    }
+
+    public static final class Brewing extends legacyconnector.v1_7_10.net.minecraft.client.gui.inventory.GuiBrewingStand implements Window {
+        private final AbstractContainerScreen<?> modern;
+
+        Brewing(AbstractContainerScreen<?> modern) {
+            super((legacyconnector.v1_7_10.net.minecraft.inventory.ContainerBrewingStand) container(modern), (legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntityBrewingStand) ModernContainers1710.tileOf(container(modern)));
+            this.modern = modern;
+        }
+
+        @Override
+        public void mcc$initView(Minecraft mc, int width, int height) {
+            super.mcc$initView(mc, width, height);
+            follow(this, modern);
+        }
+
+        @Override
+        public AbstractContainerScreen<?> modern() {
+            return modern;
+        }
+    }
+
+    public static final class Repair extends legacyconnector.v1_7_10.net.minecraft.client.gui.GuiRepair implements Window {
+        private final AbstractContainerScreen<?> modern;
+
+        Repair(AbstractContainerScreen<?> modern) {
+            super((legacyconnector.v1_7_10.net.minecraft.inventory.ContainerRepair) container(modern), inventory());
+            this.modern = modern;
+        }
+
+        @Override
+        public void mcc$initView(Minecraft mc, int width, int height) {
+            super.mcc$initView(mc, width, height);
+            follow(this, modern);
+        }
+
+        @Override
+        public AbstractContainerScreen<?> modern() {
+            return modern;
+        }
+    }
+
+    public static final class Enchanting extends legacyconnector.v1_7_10.net.minecraft.client.gui.GuiEnchantment implements Window {
+        private final AbstractContainerScreen<?> modern;
+
+        Enchanting(AbstractContainerScreen<?> modern) {
+            super((legacyconnector.v1_7_10.net.minecraft.inventory.ContainerEnchantment) container(modern), modern.getTitle().getString());
+            this.modern = modern;
+        }
+
+        @Override
+        public void mcc$initView(Minecraft mc, int width, int height) {
+            super.mcc$initView(mc, width, height);
+            follow(this, modern);
+        }
+
+        @Override
+        public AbstractContainerScreen<?> modern() {
+            return modern;
+        }
+    }
+
+    /** Any other window with slots: a hopper, a beacon, a trader, one 1.7.10 did not have, a modern mod's. */
+    public static final class Slots extends legacyconnector.v1_7_10.net.minecraft.client.gui.inventory.GuiContainer implements Window {
+        private final AbstractContainerScreen<?> modern;
+
+        Slots(AbstractContainerScreen<?> modern) {
+            super(container(modern));
+            this.modern = modern;
+        }
+
+        @Override
+        protected void drawGuiContainerBackgroundLayer(float partialTicks, int mouseX, int mouseY) {
+        }
+
+        @Override
+        public void mcc$initView(Minecraft mc, int width, int height) {
+            super.mcc$initView(mc, width, height);
+            follow(this, modern);
+        }
+
+        @Override
+        public AbstractContainerScreen<?> modern() {
+            return modern;
+        }
+    }
+
     public static final class Sounds extends GuiScreenOptionsSounds implements View {
         private final Screen modern;
 
@@ -260,15 +470,37 @@ public final class ModernViews1710 {
             // IC2 puts a chooser for its own volume sliders in front of it and goes on to it from there
             else if (s instanceof net.minecraft.client.gui.screens.options.SoundOptionsScreen) named = new GuiScreenOptionsSounds(null, settings);
             else if (s instanceof net.minecraft.client.gui.screens.worldselection.SelectWorldScreen) named = new legacyconnector.v1_7_10.net.minecraft.client.gui.GuiSelectWorld(null);
+            else if (s instanceof net.minecraft.client.gui.screens.inventory.SignEditScreen editor) named = signEditor(editor);
             else if (s instanceof net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen) named = new legacyconnector.v1_7_10.net.minecraft.client.gui.GuiMultiplayer(null);
         } catch (RuntimeException | LinkageError e) {
             LoggerFactory.getLogger("LegacyConnector/Gui").debug("No 1.7.10 screen for {}: {}", s.getClass().getName(), e.toString());
         }
-        if (named == null) return new Plain(s);
+        // a window with slots is its stand-in: another one would be a second view of the same open menu
+        if (named == null) return s instanceof AbstractContainerScreen<?> ? viewOf(s) : new Plain(s);
         synchronized (OPENED) {
             OPENED.put(named, s);
         }
         return named;
+    }
+
+    /** The editor of a sign's front (all 1.7.10's sign had), with the sign: mods take that field by its type, write the lines and send them themselves. */
+    private static GuiScreen signEditor(net.minecraft.client.gui.screens.inventory.SignEditScreen editor) {
+        try {
+            var owner = net.minecraft.client.gui.screens.inventory.AbstractSignEditScreen.class;
+            var front = owner.getDeclaredField("isFrontText");
+            var edited = owner.getDeclaredField("sign");
+            front.setAccessible(true);
+            edited.setAccessible(true);
+            if (!front.getBoolean(editor) || !(edited.get(editor) instanceof net.minecraft.world.level.block.entity.SignBlockEntity sign) || sign.getLevel() == null) return null;
+            if (!(org.kylebeep.legacyconnector.v1_7_10.bridge.TileEntityBridge.viewOf(sign) instanceof legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntitySign tile)) return null;
+            tile.worldObj = legacyconnector.v1_7_10.net.minecraft.world.World.mcc$wrap(sign.getLevel());
+            tile.xCoord = sign.getBlockPos().getX();
+            tile.yCoord = sign.getBlockPos().getY();
+            tile.zCoord = sign.getBlockPos().getZ();
+            return new legacyconnector.v1_7_10.net.minecraft.client.gui.inventory.GuiEditSign(tile);
+        } catch (ReflectiveOperationException e) {
+            return null;
+        }
     }
 
     /** What the player finds in the line of a chat window that is opening ("/" after that key). */
@@ -288,7 +520,8 @@ public final class ModernViews1710 {
      * game's ({@link #drawDressed}). One that never calls it drew nothing of the game's in 1.7.10 either and is a screen of its own.
      */
     static boolean dresses(GuiScreen screen, GuiScreen original, Screen modern) {
-        if (original instanceof View || original instanceof GuiMainMenu || original instanceof legacyconnector.v1_7_10.net.minecraft.client.gui.GuiChat || !original.getClass().isInstance(screen)) return false;
+        if (original instanceof View || original instanceof GuiMainMenu || original instanceof legacyconnector.v1_7_10.net.minecraft.client.gui.GuiChat
+                || original instanceof legacyconnector.v1_7_10.net.minecraft.client.gui.inventory.GuiEditSign || !original.getClass().isInstance(screen)) return false;
         boolean container = original instanceof legacyconnector.v1_7_10.net.minecraft.client.gui.inventory.GuiContainer;
         if (container ? ClientGui.overrides(screen, "drawGuiContainerBackgroundLayer", float.class, int.class, int.class)
                 : !SuperCalls.made(screen.getClass(), "drawScreen", "(IIF)V")) return false;
@@ -421,6 +654,7 @@ public final class ModernViews1710 {
             if (s instanceof net.minecraft.client.gui.screens.options.VideoSettingsScreen) return new Video(s);
             if (s instanceof net.minecraft.client.gui.screens.options.controls.ControlsScreen) return new Controls(s);
             if (s instanceof net.minecraft.client.gui.screens.options.SoundOptionsScreen) return new Sounds(s);
+            if (s instanceof AbstractContainerScreen<?> window && inventory() != null) return windowOf(window);
         } catch (RuntimeException | LinkageError e) {
             LoggerFactory.getLogger("LegacyConnector/Gui").debug("No typed legacy view of {}: {}", s.getClass().getName(), e.toString());
         }

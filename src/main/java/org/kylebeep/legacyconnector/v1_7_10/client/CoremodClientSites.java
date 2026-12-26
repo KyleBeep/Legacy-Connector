@@ -132,6 +132,8 @@ public final class CoremodClientSites {
                 } finally {
                     drawingArm = false;
                 }
+                // a modern mod poses the arm inside the game's own method (Palladium's animations): what the end hooks draw over the arm (a suit) goes with it
+                followArm(e.getPoseStack(), RenderContext.pose());
             }
             if (CoremodSites.Client.FIRST_PERSON_ARM_END.active()) CoremodSites.Client.FIRST_PERSON_ARM_END.fire(renderer, legacy);
         } catch (RuntimeException | LinkageError ex) {
@@ -140,6 +142,12 @@ public final class CoremodClientSites {
             RenderContext.endModernSkin();
             RenderContext.end();
         }
+    }
+
+    /** The hooks' matrix becomes the one the game's arm was drawn with. */
+    static void followArm(com.mojang.blaze3d.vertex.PoseStack arm, com.mojang.blaze3d.vertex.PoseStack hooks) {
+        hooks.last().pose().set(arm.last().pose());
+        hooks.last().normal().set(arm.last().normal());
     }
 
     /**
@@ -190,6 +198,7 @@ public final class CoremodClientSites {
         if (!CoremodSites.Client.BEFORE_PARTICLES.active() || handFailures > 5) return;
         var buffers = net.minecraft.client.Minecraft.getInstance().renderBuffers().bufferSource();
         var pose = org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.stagePose(e.getModelViewMatrix());
+        RenderEvents1710.toOrigin(pose, RenderEvents1710.legacyOrigin(e.getCamera(), e.getPartialTick().getGameTimeDeltaPartialTick(false)), e.getCamera().getPosition());
         RenderContext.beginWorld(pose, buffers, net.minecraft.client.renderer.LightTexture.FULL_BRIGHT, net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY);
         try {
             CoremodSites.Client.BEFORE_PARTICLES.fire(e.getPartialTick().getGameTimeDeltaPartialTick(false));

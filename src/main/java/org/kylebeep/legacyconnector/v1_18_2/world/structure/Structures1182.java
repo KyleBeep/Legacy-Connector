@@ -132,6 +132,12 @@ public final class Structures1182 {
         return configured(start.getStructure());
     }
 
+    /** {@code StructureFeatureManager.getStructureAt(pos, configured)}: a view of a structure that is no 1.18.2 one asks for that structure. */
+    public static StructureStart getStructureAt(net.minecraft.world.level.StructureManager manager, net.minecraft.core.BlockPos pos,
+            ConfiguredStructureFeature1182<?> feature) {
+        return manager.getStructureAt(pos, feature instanceof StructureView1182 view ? view.structure() : feature);
+    }
+
     private static final Map<net.minecraft.world.level.levelgen.structure.Structure, StructureView1182> STRUCTURE_VIEWS =
             new com.google.common.collect.MapMaker().weakKeys().weakValues().makeMap();
 
@@ -140,6 +146,44 @@ public final class Structures1182 {
         if (structure == null) return null;
         if (structure instanceof ConfiguredStructureFeature1182<?> own) return own;
         return STRUCTURE_VIEWS.computeIfAbsent(structure, StructureView1182::new);
+    }
+
+    /**
+     * 1.18.2 code's cast {@code (ConfiguredStructureFeature) value} (loader {@code StructureFeatureRead1182Pass.viewCasts}): every structure of the
+     * registry was one in 1.18.2; a structure of 1.21.1 answers as its view. Anything else fails as the cast did.
+     */
+    public static ConfiguredStructureFeature1182<?> cast(Object value) {
+        if (value instanceof net.minecraft.world.level.levelgen.structure.Structure structure) return configured(structure);
+        return (ConfiguredStructureFeature1182<?>) value;
+    }
+
+    /** A read of 1.18.2's field {@code ConfiguredStructureFeature.spawnOverrides}: a view answers with what its structure has now. */
+    public static Map<net.minecraft.world.entity.MobCategory, net.minecraft.world.level.levelgen.structure.StructureSpawnOverride> spawnOverrides(
+            ConfiguredStructureFeature1182<?> structure) {
+        return structure instanceof StructureView1182 view ? view.structure().getModifiedStructureSettings().spawnOverrides() : structure.spawnOverrides;
+    }
+
+    /**
+     * A write of 1.18.2's field {@code ConfiguredStructureFeature.spawnOverrides}, how a mod added its mobs to a structure (Alex's Mobs' mimicubes in end
+     * cities): of a view, the write goes to the settings NeoForge reads its structure's spawns from, the modified ones once structure modifiers ran and
+     * the original ones before (they are the base the modifiers then start from).
+     */
+    public static void setSpawnOverrides(ConfiguredStructureFeature1182<?> structure,
+            Map<net.minecraft.world.entity.MobCategory, net.minecraft.world.level.levelgen.structure.StructureSpawnOverride> overrides) {
+        structure.spawnOverrides = overrides;
+        if (!(structure instanceof StructureView1182 view)) return;
+        var info = view.structure().modifiableStructureInfo();
+        var old = info.get().structureSettings();
+        var changed = new net.neoforged.neoforge.common.world.ModifiableStructureInfo.StructureInfo(
+                new net.minecraft.world.level.levelgen.structure.Structure.StructureSettings(old.biomes(), overrides, old.step(), old.terrainAdaptation()));
+        try {
+            var field = net.neoforged.neoforge.common.world.ModifiableStructureInfo.class.getDeclaredField(
+                    info.getModifiedStructureInfo() == null ? "originalStructureInfo" : "modifiedStructureInfo");
+            field.setAccessible(true);
+            field.set(info, changed);
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            org.slf4j.LoggerFactory.getLogger("LegacyConnector").warn("Could not set the mob spawns a 1.18.2 mod gave the structure {}", view.structure(), e);
+        }
     }
 
     /** 1.18.2 code's {@code registry.getKey(value)}: the view of a structure has the structure's id. */

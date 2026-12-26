@@ -23,6 +23,8 @@ public class LegacyContainerScreen extends AbstractContainerScreen<LegacyMenu> {
     private final boolean customSlotDraw;
     /** The legacy GUI overrides the tooltip methods NEI added to GuiContainer. */
     private final boolean customTooltip, customItemTooltip;
+    /** The GUI overrides {@code renderToolTip}: 1.7.10's drawScreen drew the hovered slot's tooltip through it. */
+    private final boolean customRenderToolTip;
 
     public LegacyContainerScreen(LegacyMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
@@ -35,9 +37,14 @@ public class LegacyContainerScreen extends AbstractContainerScreen<LegacyMenu> {
         this.customTooltip = legacy != null && ClientGui.overrides(legacy, "handleTooltip", int.class, int.class, java.util.List.class);
         this.customItemTooltip = legacy != null && ClientGui.overrides(legacy, "handleItemTooltip",
                 legacyconnector.v1_7_10.net.minecraft.item.ItemStack.class, int.class, int.class, java.util.List.class);
+        this.customRenderToolTip = legacy != null && (ClientGui.overrides(legacy, "renderToolTip",
+                legacyconnector.v1_7_10.net.minecraft.item.ItemStack.class, int.class, int.class)
+                || ClientGui.overrides(legacy, "func_146285_a", legacyconnector.v1_7_10.net.minecraft.item.ItemStack.class, int.class, int.class));
         this.customKeys = legacy != null && (ClientGui.overrides(legacy, "keyTyped", char.class, int.class) || ClientGui.overrides(legacy, "handleKeyboardInput"));
     }
 
+    /** What recipe viewers draw as a tooltip in the middle of this screen, drawn when the legacy GUI is done. */
+    private final org.kylebeep.legacyconnector.core.client.TooltipOnTop.Later laterTooltips = new org.kylebeep.legacyconnector.core.client.TooltipOnTop.Later();
     private boolean failed;
 
     public GuiContainer legacy() {
@@ -55,14 +62,6 @@ public class LegacyContainerScreen extends AbstractContainerScreen<LegacyMenu> {
         if (legacy != null) {
             failed = !ScreenGuard.run(this, () -> {
                 legacy.setWorldAndResolution(Minecraft.getMinecraft(), width, height);
-                // a GUI that sets xSize/ySize in initGui (Mystcraft's writing desk: 409 wide, set in validate()) only has its real size
-                // now; the modern origin was centred for the constructor's size, so the slots sat off the legacy elements
-                if (imageWidth != legacy.mcc$xSize() || imageHeight != legacy.mcc$ySize()) {
-                    imageWidth = legacy.mcc$xSize();
-                    imageHeight = legacy.mcc$ySize();
-                    leftPos = (width - imageWidth) / 2;
-                    topPos = (height - imageHeight) / 2;
-                }
                 // A GUI whose initGui does not call super.initGui keeps guiLeft/guiTop at 0 in the legacy game, and the foreground layer is drawn
                 // translated by them: such a GUI (a slotless paper/book screen) places its text with absolute coordinates, so the origin must not be
                 // centred for it (MoreFireworks' recipe paper drew its design list a whole half screen to the right). Slots need the centred origin.
@@ -70,10 +69,23 @@ public class LegacyContainerScreen extends AbstractContainerScreen<LegacyMenu> {
                     leftPos = 0;
                     topPos = 0;
                 } else {
-                    legacy.mcc$setOrigin(leftPos, topPos);
+                    if (legacy.mcc$originUnset()) legacy.mcc$setOrigin((width - legacy.mcc$xSize()) / 2, (height - legacy.mcc$ySize()) / 2);
+                    followOrigin();
                 }
             });
         }
+    }
+
+    /**
+     * The slots, the pointer and the panels beside the GUI go by where the legacy GUI is and how large: 1.7.10 read guiLeft, guiTop, xSize and ySize whenever
+     * it used them. initGui centres it, and a GUI may move or widen itself there or later (Tinkers' crafting station makes room for the chest beside it,
+     * Mystcraft's writing desk is wider than its constructor said).
+     */
+    private void followOrigin() {
+        leftPos = legacy.mcc$guiLeft();
+        topPos = legacy.mcc$guiTop();
+        imageWidth = legacy.mcc$xSize();
+        imageHeight = legacy.mcc$ySize();
     }
 
     /** Legacy GUIs move their slots at run time (CoFH's tabs slide the augment slots in and out): the modern slot only copied the position at creation. */
@@ -91,6 +103,7 @@ public class LegacyContainerScreen extends AbstractContainerScreen<LegacyMenu> {
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         if (legacy != null) {
+            if (!failed && !(legacy.mcc$originUnset() && menu.slots.isEmpty())) followOrigin();
             syncSlotPositions();
             java.util.List<legacyconnector.v1_7_10.net.minecraft.inventory.Slot> dragged = new java.util.ArrayList<>();
             for (var slot : quickCraftSlots) {
@@ -105,9 +118,11 @@ public class LegacyContainerScreen extends AbstractContainerScreen<LegacyMenu> {
             super.render(graphics, mouseX, mouseY, partialTick);
         } finally {
             deferTooltip = false;
+            laterTooltips.end();
         }
         if (legacy == null || failed) {
             sidePanels.end();
+            laterTooltips.draw(graphics);
             return;
         }
         legacy.mcc$pointAt(legacy.mcc$hovered == null ? null : legacy.mcc$hovered.get());
@@ -124,8 +139,8 @@ public class LegacyContainerScreen extends AbstractContainerScreen<LegacyMenu> {
             graphics.pose().popPose();
             sidePanels.end();
         }
-        if (!failed && modTooltip(graphics, mouseX, mouseY)) return;
-        renderTooltip(graphics, mouseX, mouseY);
+        if (failed || !modTooltip(graphics, mouseX, mouseY) && !screenTooltip(graphics, mouseX, mouseY)) renderTooltip(graphics, mouseX, mouseY);
+        laterTooltips.draw(graphics);
     }
 
     private final SidePanels sidePanels = new SidePanels();
@@ -136,6 +151,22 @@ public class LegacyContainerScreen extends AbstractContainerScreen<LegacyMenu> {
     }
 
     private boolean tooltipFailed;
+
+    /** The hovered slot's tooltip through the GUI's own {@code renderToolTip}. True when the GUI has one and there is a stack to show. */
+    private boolean screenTooltip(GuiGraphics graphics, int mouseX, int mouseY) {
+        if (tooltipFailed || !customRenderToolTip || !menu.getCarried().isEmpty() || hoveredSlot == null || !hoveredSlot.hasItem()) return false;
+        var stack = legacyconnector.v1_7_10.net.minecraft.item.ItemStack.mcc$wrap(hoveredSlot.getItem());
+        graphics.pose().pushPose();
+        graphics.pose().translate(0.0F, 0.0F, FOREGROUND_Z);
+        RenderContext.beginGui(graphics);
+        try {
+            tooltipFailed = !ScreenGuard.run(this, () -> legacy.mcc$renderToolTip(stack, mouseX, mouseY));
+        } finally {
+            RenderContext.end();
+            graphics.pose().popPose();
+        }
+        return !tooltipFailed;
+    }
 
     /** NEI's tooltip order: the screen's own lines for the pointer, else the stack's tooltip as the screen changes it. True when drawn. */
     private boolean modTooltip(GuiGraphics graphics, int mouseX, int mouseY) {
@@ -179,7 +210,7 @@ public class LegacyContainerScreen extends AbstractContainerScreen<LegacyMenu> {
     protected void renderSlot(GuiGraphics graphics, net.minecraft.world.inventory.Slot slot) {
         if (legacy != null) org.kylebeep.legacyconnector.compat.nei.GhostRecipes.draw(graphics, legacy, slot);
         if (!customSlotDraw || slotDrawFailed || failed || !(slot instanceof org.kylebeep.legacyconnector.v1_7_10.gui.LegacySlot ls)) {
-            super.renderSlot(graphics, slot);
+            org.kylebeep.legacyconnector.v1_7_10.gui.LegacySlot.showing(() -> super.renderSlot(graphics, slot));
             return;
         }
         drawingSlot = slot;
@@ -212,7 +243,7 @@ public class LegacyContainerScreen extends AbstractContainerScreen<LegacyMenu> {
 
     @Override
     protected void renderTooltip(GuiGraphics graphics, int x, int y) {
-        if (!deferTooltip) super.renderTooltip(graphics, x, y);
+        if (!deferTooltip) org.kylebeep.legacyconnector.v1_7_10.gui.LegacySlot.showing(() -> super.renderTooltip(graphics, x, y));
     }
 
     @Override
@@ -239,6 +270,7 @@ public class LegacyContainerScreen extends AbstractContainerScreen<LegacyMenu> {
             RenderContext.end();
             graphics.pose().popPose();
         }
+        laterTooltips.begin();
     }
 
     @Override

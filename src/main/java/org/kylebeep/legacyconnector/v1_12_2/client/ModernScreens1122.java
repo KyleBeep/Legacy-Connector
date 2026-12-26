@@ -49,7 +49,17 @@ public final class ModernScreens1122 {
                 HorseView view = HorseView.of(hs);
                 if (view != null) return view;
             }
-            if (screen instanceof AbstractContainerScreen<?> acs) return new ContainerView(acs);
+            if (screen instanceof net.minecraft.client.gui.screens.inventory.SignEditScreen) {
+                EditSignView view = EditSignView.of(screen);
+                if (view != null) return view;
+            }
+            if (screen instanceof AbstractContainerScreen<?> acs) {
+                // barrels, smokers and other mods' chests too: mods ask for the class of the window
+                var container = ModernContainer1122.of(acs.getMenu());
+                if (container instanceof legacyconnector.v1_12_2.net.minecraft.inventory.ContainerChest chest && player() != null) return new ChestView(acs, chest);
+                if (container instanceof legacyconnector.v1_12_2.net.minecraft.inventory.ContainerFurnace furnace && player() != null) return new FurnaceView(acs, furnace);
+                return new ContainerView(acs);
+            }
         } catch (RuntimeException | LinkageError e) {
             org.slf4j.LoggerFactory.getLogger("LegacyConnector/Gui").debug("No typed legacy view of {}: {}", screen.getClass().getName(), e.toString());
         }
@@ -117,6 +127,45 @@ public final class ModernScreens1122 {
             }
             org.slf4j.LoggerFactory.getLogger("LegacyConnector/Gui").warn("World type {} picked for the create-world screen is not offered as a world preset ({})",
                     type.getName(), wanted);
+        }
+    }
+
+    /**
+     * The modern sign editor as GuiEditSign with the sign it edits: a mod that has the text already cancels its GuiOpenEvent, writes the lines into the
+     * tile entity (it finds that field by its type) and sends them itself. Only for the front, which is all 1.12.2's sign had; a hanging sign's editor is
+     * none of 1.12.2's.
+     */
+    public static final class EditSignView extends legacyconnector.v1_12_2.net.minecraft.client.gui.inventory.GuiEditSign implements ScreenEvents1122.Modern {
+        private final Screen modern;
+
+        private EditSignView(Screen modern, legacyconnector.v1_12_2.net.minecraft.tileentity.TileEntitySign sign) {
+            super(sign);
+            this.modern = modern;
+            init(this, modern);
+        }
+
+        static EditSignView of(Screen modern) {
+            Class<?> owner = net.minecraft.client.gui.screens.inventory.AbstractSignEditScreen.class;
+            if (!Boolean.TRUE.equals(Fields1122.get(owner, modern, "isFrontText"))
+                    || !(Fields1122.get(owner, modern, "sign") instanceof net.minecraft.world.level.block.entity.SignBlockEntity sign) || sign.getLevel() == null) return null;
+            var world = org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122.wrap(sign.getLevel());
+            return org.kylebeep.legacyconnector.v1_12_2.bridge.TileViews1122.view(world, sign)
+                    instanceof legacyconnector.v1_12_2.net.minecraft.tileentity.TileEntitySign tile ? new EditSignView(modern, tile) : null;
+        }
+
+        /** The modern editor sends its own text when it closes. */
+        @Override
+        public void onGuiClosed() {
+        }
+
+        @Override
+        public Screen mcc$modern() {
+            return modern;
+        }
+
+        @Override
+        public void mcc$sync() {
+            setGuiSize(modern.width, modern.height);
         }
     }
 
@@ -266,7 +315,8 @@ public final class ModernScreens1122 {
             var s = modern;
             if (s == null) return;
             view.setGuiSize(s.width, s.height);
-            if (!keepContainer) view.inventorySlots = ModernContainer1122.of(s.getMenu());
+            if (keepContainer) ModernContainer1122.follow(view.inventorySlots, s.getMenu());
+            else view.inventorySlots = ModernContainer1122.of(s.getMenu());
             view.mcc$setSize(s.getXSize(), s.getYSize());
             view.mcc$setOrigin(s.getGuiLeft(), s.getGuiTop());
         }
@@ -582,6 +632,60 @@ public final class ModernScreens1122 {
             var box = box();
             if (box == null) super.setText(value);
             else box.setValue(value == null ? "" : value);
+        }
+    }
+
+    public static final class ChestView extends legacyconnector.v1_12_2.net.minecraft.client.gui.inventory.GuiChest implements ScreenEvents1122.Modern {
+        private final Link link;
+
+        ChestView(AbstractContainerScreen<?> modern, legacyconnector.v1_12_2.net.minecraft.inventory.ContainerChest container) {
+            super(legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer.mcc$get$inventory(player()), container.getLowerChestInventory());
+            this.link = new Link(modern);
+            init(this, modern);
+            mcc$attach(link);
+            link.sync(this);
+        }
+
+        @Override
+        public Screen mcc$modern() {
+            return link.get();
+        }
+
+        @Override
+        public void mcc$sync() {
+            link.sync(this);
+        }
+
+        @Override
+        public boolean doesGuiPauseGame() {
+            return false;
+        }
+    }
+
+    public static final class FurnaceView extends legacyconnector.v1_12_2.net.minecraft.client.gui.inventory.GuiFurnace implements ScreenEvents1122.Modern {
+        private final Link link;
+
+        FurnaceView(AbstractContainerScreen<?> modern, legacyconnector.v1_12_2.net.minecraft.inventory.ContainerFurnace container) {
+            super(legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer.mcc$get$inventory(player()), container.getSlot(0).inventory);
+            this.link = new Link(modern);
+            init(this, modern);
+            mcc$attach(link);
+            link.sync(this);
+        }
+
+        @Override
+        public Screen mcc$modern() {
+            return link.get();
+        }
+
+        @Override
+        public void mcc$sync() {
+            link.sync(this);
+        }
+
+        @Override
+        public boolean doesGuiPauseGame() {
+            return false;
         }
     }
 

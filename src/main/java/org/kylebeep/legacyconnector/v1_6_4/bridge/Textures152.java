@@ -58,6 +58,7 @@ public final class Textures152 {
             Map.entry("mob/slime.png", "textures/entity/slime/slime.png"),
             Map.entry("mob/ghast.png", "textures/entity/ghast/ghast.png"),
             Map.entry("mob/blaze.png", "textures/entity/blaze.png"),
+            Map.entry("mob/fire.png", "textures/entity/blaze.png"), // its name up to 1.4.7
             Map.entry("achievement/bg.png", "textures/gui/achievement/achievement_background.png"),
             Map.entry("title/mclogo.png", "textures/gui/title/minecraft.png"),
             Map.entry("gui/alchemy.png", "textures/gui/container/brewing_stand.png"),
@@ -90,7 +91,15 @@ public final class Textures152 {
 
     private static final java.util.Map<String, Boolean> MISSING = new java.util.concurrent.ConcurrentHashMap<>();
 
+    private static final java.util.Set<String> ENTITY_SHEETS = VANILLA.entrySet().stream().filter(e -> e.getValue().startsWith("textures/entity/"))
+            .map(Map.Entry::getKey).collect(java.util.stream.Collectors.toUnmodifiableSet());
+
     private Textures152() {}
+
+    /** The old paths of the game's entity skins, without a leading slash. */
+    static java.util.Set<String> entitySheets() {
+        return ENTITY_SHEETS;
+    }
 
     /** Whether no resource pack has the asset; only a definite answer (the resource manager is up and has the pack) counts. */
     private static boolean assetMissing(ResourceLocation asset) {
@@ -119,16 +128,20 @@ public final class Textures152 {
     /**
      * After {@code renderer} (an entity or tile entity renderer) bound {@code path}: with a vanilla sheet of 1.4.7 and older bound, its raw tile UVs
      * are positions in that 256x256 image, which the modern atlas is not (RedPower's pointer on a placed timer sampled a missing texture; a
-     * thrown item or rocket drawn from {@code /gui/items.png} showed the eight atlas sprites that lie there, #665).
+     * thrown item or rocket drawn from {@code /gui/items.png} showed the eight atlas sprites that lie there, #665). With an image of the mod's own
+     * bound the faces {@code RenderBlocks} draws by tile index are positions in that image, as they are after {@code RenderEngine.bindTexture(String)}: a
+     * cube entity drawn with its mod's sheet got atlas positions instead, which lie on some other, mostly empty spot of the image (#310).
      */
-    public static void noteVanillaSheet(Object renderer, String path) {
-        if (isVanillaSheet(path) && drawsSheetTiles(org.kylebeep.legacyconnector.util.LegacyCallers.writtenFor(renderer.getClass()))) {
+    public static void noteSheet(Object renderer, String path) {
+        path = file(path);
+        if (path == null || !path.endsWith(".png") || path.indexOf(':') >= 0) return;
+        if (drawsSheetTiles(org.kylebeep.legacyconnector.util.LegacyCallers.writtenFor(renderer.getClass()))) {
             org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.setSheet(path);
         }
     }
 
     /** Whether the path is one of the two sheets 1.5 replaced by stitched atlases of the same path. */
-    static boolean isVanillaSheet(String path) {
+    public static boolean isVanillaSheet(String path) {
         if (path == null || !path.endsWith(".png")) return false;
         String sheet = SpriteSheets147.normalize(path);
         return sheet.equals(SpriteSheets147.TERRAIN) || sheet.equals(SpriteSheets147.ITEMS);
@@ -138,7 +151,7 @@ public final class Textures152 {
      * Whether a mod written for this version draws a vanilla sheet by tile position. 1.5 bound its stitched atlases by the same two paths and drew
      * with the UVs of an {@code Icon}, which are atlas positions already; 1.6 no longer binds by path. Empty (no translated jar): as 1.4.7.
      */
-    static boolean drawsSheetTiles(String writtenFor) {
+    public static boolean drawsSheetTiles(String writtenFor) {
         return writtenFor == null || !(writtenFor.startsWith("1.5") || writtenFor.startsWith("1.6") || writtenFor.startsWith("1.7"));
     }
 
@@ -183,8 +196,22 @@ public final class Textures152 {
         };
     }
 
+    /**
+     * The file a texture path names: up to 1.5.2 a path could start with {@code %blur%} and {@code %clamp%}, which told the render engine how to
+     * sample the image and were cut off before it was read.
+     */
+    public static String file(String path) {
+        while (path != null && path.startsWith("%")) {
+            if (path.startsWith("%blur%")) path = path.substring("%blur%".length());
+            else if (path.startsWith("%clamp%")) path = path.substring("%clamp%".length());
+            else break;
+        }
+        return path;
+    }
+
     public static ResourceLocation location(String path) {
         if (path == null) return null;
+        path = file(path);
         int colon = path.indexOf(':');
         if (colon > 0 && path.indexOf('/') != 0) return new ResourceLocation(path.substring(0, colon), path.substring(colon + 1));
         String p = path.replace('\\', '/');

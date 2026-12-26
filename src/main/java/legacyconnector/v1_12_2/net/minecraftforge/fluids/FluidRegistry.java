@@ -13,6 +13,9 @@ public abstract class FluidRegistry {
     private static final Map<String, String> OWNERS = new HashMap<>();
     private static boolean universalBucket;
     private static final java.util.Set<Fluid> BUCKET_FLUIDS = new java.util.LinkedHashSet<>();
+    /** Their names, which is what Forge kept here (Fluid Cows walks it by reflection for the fluids that have a bucket). */
+    @SuppressWarnings("unused")
+    static java.util.Set<String> bucketFluids = new java.util.LinkedHashSet<>();
     // Keep the snapshot stable for callers while avoiding a full copy for every membership check.
     private static java.util.Set<Fluid> bucketSnapshot = java.util.Set.of();
 
@@ -41,6 +44,9 @@ public abstract class FluidRegistry {
         var active = legacyconnector.v1_12_2.net.minecraftforge.fml.common.Loader.instance().activeModContainer();
         OWNERS.put(fluid.getName(), active == null || active.getModId() == null ? "minecraft" : active.getModId().toLowerCase(java.util.Locale.ROOT));
         IDS.put(fluid, IDS.size());
+        if (fluid != WATER && fluid != LAVA) {
+            legacyconnector.v1_12_2.net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(new FluidRegisterEvent(fluid.getName()));
+        }
         return true;
     }
 
@@ -228,7 +234,10 @@ public abstract class FluidRegistry {
         if (fluid == null) return false;
         if (!isFluidRegistered(fluid.getName())) registerFluid(fluid);
         boolean added = BUCKET_FLUIDS.add(fluid);
-        if (added) bucketSnapshot = null;
+        if (added) {
+            bucketSnapshot = null;
+            bucketFluids.add(fluid.getName());
+        }
         return added;
     }
 
@@ -250,5 +259,17 @@ public abstract class FluidRegistry {
     /** Whether the fluid is the one registered under its name (another mod's fluid of the same name may have won). */
     public static boolean isFluidDefault(Fluid fluid) {
         return fluid != null && getFluid(fluid.getName()) == fluid;
+    }
+
+    public static class FluidRegisterEvent extends legacyconnector.v1_12_2.net.minecraftforge.fml.common.eventhandler.Event {
+        private final String fluidName;
+
+        public FluidRegisterEvent(String fluidName) {
+            this.fluidName = fluidName;
+        }
+
+        public String getFluidName() {
+            return fluidName;
+        }
     }
 }
