@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import legacyconnector.v1_7_10.net.minecraft.block.Block;
+import legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound;
 import legacyconnector.v1_7_10.net.minecraft.world.ChunkCoordIntPair;
 import legacyconnector.v1_7_10.net.minecraft.world.ChunkPosition;
 import legacyconnector.v1_7_10.net.minecraft.world.World;
@@ -11,8 +12,9 @@ import legacyconnector.v1_7_10.net.minecraft.world.gen.MapGenBase;
 
 /**
  * Structure generator: decides per chunk whether a structure starts there ({@link #canSpawnStructureAtCoords}), lays
- * its pieces out, and places the pieces that intersect each chunk as it is populated. Structure starts are not
- * persisted (the seed decides them again identically), so the map is rebuilt as chunks are visited.
+ * its pieces out, and places the pieces that intersect each chunk as it is populated. The starts are saved with the
+ * dimension under the structure's name, with what building changed in them (the ground a hut was set on, placed chests); one the save does not
+ * have, or whose pieces have no saved name, is laid out again from the seed.
  */
 public abstract class MapGenStructure extends MapGenBase {
     protected Map structureMap = new org.kylebeep.legacyconnector.core.worldgen.StartMap();
@@ -43,6 +45,7 @@ public abstract class MapGenStructure extends MapGenBase {
             if (this.canSpawnStructureAtCoords(cx, cz)) {
                 StructureStart start = this.getStructureStart(cx, cz);
                 this.structureMap.put(ChunkCoordIntPair.chunkXZ2Int(cx, cz), start);
+                this.func_143026_a(cx, cz, start);
             }
         }
     }
@@ -65,14 +68,18 @@ public abstract class MapGenStructure extends MapGenBase {
     public boolean generateStructuresInChunk(World world, Random rand, int cx, int cz) {
         // a modern structure: the game places its pieces in this chunk, now that the mod asked for them
         if (org.kylebeep.legacyconnector.v1_7_10.bridge.MapGenStructures1710.modern(this, world, true)) return false;
+        func_143027_a(world);
         int k = (cx << 4) + 8;
         int l = (cz << 4) + 8;
         boolean flag = false;
-        for (Object o : this.structureMap.values().toArray()) {
-            StructureStart start = (StructureStart) o;
+        for (Object o : this.structureMap.entrySet().toArray()) {
+            var entry = (Map.Entry<?, ?>) o;
+            StructureStart start = (StructureStart) entry.getValue();
             if (start != null && start.isSizeableStructure() && start.getBoundingBox().intersectsWith(k, l, k + 15, l + 15)) {
                 start.generateStructure(world, rand, new StructureBoundingBox(k, l, k + 15, l + 15));
                 flag = true;
+                // by the chunk it is kept under: starts of mods from before 1.7 do not know theirs
+                if (entry.getKey() instanceof Long key) this.func_143026_a((int) (long) key, (int) (key >> 32), start);
             }
         }
         return flag;
@@ -161,22 +168,65 @@ public abstract class MapGenStructure extends MapGenBase {
 
     /**
      * The saved starts of this generator (mods read it by reflection to update a start, Twilight Forest marks conquered
-     * strongholds in it). It lives in memory with the generator: starts are decided again from the seed, see the class doc.
+     * strongholds in it): the dimension's saved data, in memory only where there is no level.
      */
     private volatile MapGenStructureData field_143029_e;
 
-    /** Prepares the structure data (1.7.10 loaded it from the world's saved data here). */
+    /** Loads the saved starts of the dimension, once. */
     protected void func_143027_a(World world) {
-        if (field_143029_e == null) {
-            synchronized (this) {
-                if (field_143029_e == null) field_143029_e = new MapGenStructureData(getStructureName());
+        if (field_143029_e != null) return;
+        boolean saved = world != null && world.mcc$levelObject() instanceof net.minecraft.server.level.ServerLevel;
+        mcc$load(world, saved ? World.mcc$get$perWorldStorage(world) : null);
+    }
+
+    final synchronized void mcc$load(World world, legacyconnector.v1_7_10.net.minecraft.world.storage.MapStorage storage) {
+        if (field_143029_e != null) return;
+        String name = getStructureName();
+        MapGenStructureData data = null;
+        if (storage != null) {
+            // one data object per dimension and name, also when two generators start at once
+            synchronized (storage) {
+                try {
+                    data = (MapGenStructureData) storage.loadData(MapGenStructureData.class, name);
+                } catch (RuntimeException e) {
+                    org.kylebeep.legacyconnector.core.degraded.Ledgers.swallowed("saved structures " + name, this, e);
+                }
+                if (data == null) {
+                    data = new MapGenStructureData(name);
+                    storage.setData(name, data);
+                }
+            }
+            synchronized (data) {
+                NBTTagCompound all = data.func_143041_a();
+                for (Object key : new java.util.ArrayList<>(all.getKeySet())) {
+                    if (!(all.getTag((String) key) instanceof NBTTagCompound tag) || !tag.hasKey("ChunkX") || !tag.hasKey("ChunkZ")) continue;
+                    try {
+                        StructureStart start = MapGenStructureIO.func_143035_a(tag, world);
+                        // a piece of a mod that is gone: laid out again rather than built with a hole
+                        if (start == null || start.getComponents().size() != tag.getTagList("Children", 10).tagCount()) continue;
+                        this.structureMap.put(ChunkCoordIntPair.chunkXZ2Int(tag.getInteger("ChunkX"), tag.getInteger("ChunkZ")), start);
+                    } catch (RuntimeException | LinkageError e) {
+                        org.kylebeep.legacyconnector.core.degraded.Ledgers.swallowed("saved structure " + name, this, e);
+                    }
+                }
             }
         }
+        field_143029_e = data != null ? data : new MapGenStructureData(name);
+    }
+
+    /** Whether a start and all its pieces have a name to be read back by. */
+    private static boolean named(StructureStart start) {
+        if (start.getBoundingBox() == null || MapGenStructureIO.func_143033_a(start) == null) return false;
+        for (Object piece : start.getComponents()) {
+            if (((StructureComponent) piece).getBoundingBox() == null || MapGenStructureIO.func_143036_a((StructureComponent) piece) == null) return false;
+        }
+        return true;
     }
 
     /** Records a start's current state (its pieces and the mod's own NBT) in the structure data. */
     protected void func_143026_a(int x, int z, StructureStart start) {
         func_143027_a(worldObj);
+        if (start == null || !named(start)) return;
         try {
             field_143029_e.func_143043_a(start.func_143021_a(x, z), x, z);
             field_143029_e.markDirty();
