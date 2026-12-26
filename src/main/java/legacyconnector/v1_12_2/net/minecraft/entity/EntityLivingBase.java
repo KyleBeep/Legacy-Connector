@@ -2071,6 +2071,12 @@ public abstract class EntityLivingBase extends Entity {
     protected void onFinishedPotionEffect(PotionEffect effect) {
     }
 
+    /** Whether every effect comes from a beacon or the like. */
+    public static boolean areAllPotionsAmbient(java.util.Collection<PotionEffect> potionEffects) {
+        for (PotionEffect effect : potionEffects) if (!effect.getIsAmbient()) return false;
+        return true;
+    }
+
     protected void updatePotionEffects() {
     }
 

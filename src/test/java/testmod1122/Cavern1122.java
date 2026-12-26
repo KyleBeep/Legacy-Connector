@@ -47,6 +47,12 @@ public class Cavern1122 extends World {
     }
 
     @Override
+    public void playEvent(legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer player, int type, BlockPos pos, int data) {}
+
+    @Override
+    public void notifyNeighborsOfStateChange(BlockPos pos, legacyconnector.v1_12_2.net.minecraft.block.Block block, boolean observers) {}
+
+    @Override
     public TileEntity getTileEntity(BlockPos pos) {
         return null;
     }
