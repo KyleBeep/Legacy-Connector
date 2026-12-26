@@ -676,6 +676,12 @@ the first in folder order is used (the NOTE column of `--list`); differences of 
 `tools/dev/agent-tasks/BRIEF.md`, "Server checks owed"). `python tools/dev/owed_checks.py <notes ...>` runs them all in as few server starts as
 possible and prints PASS, FAIL, INVALID (a control failed), NOT RUN or MANUAL (free text); `--list` shows the plan and the commands first.
 
+### Frame profile
+
+`FrameProfile` (`v1_7_10/client`) samples the render thread's stack for a scenario: `start(thread, millis, every)`, then `top(true, '', 45)` names the methods at the top
+of the stack by share (JDK and LWJGL counted for their caller) and `top(false, 'legacyconnector|<mod>', 45)` those anywhere on it. `fisk1710-lag` shows the calls. On GitHub's
+runners the picture is drawn by the processor, so compare shares within the layer and between two steps of one run, not frames a second with a player's.
+
 ### Drawing survey
 
 The scenario step `survey entities` (or `survey blocks`) puts every living entity type (every block with a block entity renderer) of the installed
