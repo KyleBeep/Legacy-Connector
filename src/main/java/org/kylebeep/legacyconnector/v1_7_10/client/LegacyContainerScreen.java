@@ -35,7 +35,7 @@ public class LegacyContainerScreen extends AbstractContainerScreen<LegacyMenu> {
         this.customTooltip = legacy != null && ClientGui.overrides(legacy, "handleTooltip", int.class, int.class, java.util.List.class);
         this.customItemTooltip = legacy != null && ClientGui.overrides(legacy, "handleItemTooltip",
                 legacyconnector.v1_7_10.net.minecraft.item.ItemStack.class, int.class, int.class, java.util.List.class);
-        this.customKeys = legacy != null && (ClientGui.overrides(legacy, "keyTyped", char.class, int.class) || ClientGui.overrides(legacy, "handleKeyboardInput"));
+        this.customKeys = legacy != null && ClientGui.readsKeys(legacy.getClass());
     }
 
     private boolean failed;

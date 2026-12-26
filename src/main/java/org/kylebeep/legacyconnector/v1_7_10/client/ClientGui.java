@@ -412,6 +412,18 @@ public final class ClientGui {
         return false;
     }
 
+    /**
+     * True if a container screen reads the keys itself: a mod's own, or one of the game's own that does (1.7.10's GuiRepair with its name field, which a mod
+     * opens as it is for its own anvil). Every other one leaves the keys to the modern screen.
+     */
+    static boolean readsKeys(Class<?> screen) {
+        for (Class<?> c = screen; c != null && c != legacyconnector.v1_7_10.net.minecraft.client.gui.inventory.GuiContainer.class; c = c.getSuperclass()) {
+            if (org.kylebeep.legacyconnector.util.OwnMethods.declares(c, "keyTyped", char.class, int.class)
+                    || org.kylebeep.legacyconnector.util.OwnMethods.declares(c, "handleKeyboardInput")) return true;
+        }
+        return false;
+    }
+
     private static final class Empty extends Container {
         @Override
         public boolean canInteractWith(EntityPlayer player) {
