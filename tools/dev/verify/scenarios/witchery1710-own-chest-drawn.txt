@@ -1,7 +1,8 @@
 # Witchery 0.24.1 (1.7.10): a chest whose tile entity extends the game's and that binds no renderer of its own. 1.7.10's TileEntityRendererDispatcher (read in the original)
 # drew it with the renderer of its parent: turned by its metadata, two side by side as one large chest, the lid going up while someone looks into it.
 # Before the fix nothing was drawn there: only the floor showed. On 24 to 26 December the chests wear the game's Christmas look, as in 1.7.10.
-# judge: first four pictures: one chest each, its latch facing the viewer, then away, then to the picture's right, then to its left; fifth: one large chest with a single latch, no gap or
+# judge: first four pictures: one chest each: its latch facing the viewer; no latch, it is on the far side; then two seen over a corner, the latch on the left one of the two
+# visible sides (east), then on the right one (west); fifth: one large chest with a single latch, no gap or
 # doubled middle; sixth: the large chest with its lid up.
 mods: 1.7.10 witchery-1.7.10-0.24.1
 world: minecraft:flat
@@ -27,11 +28,11 @@ cmd /tp @s 5.5 149 0.0 0 24
 wait 20
 expect ^chest$ :: lcSeen()>=60?"chest":"seen "+lcSeen()
 shot witchery1710-own-chest-south
-cmd /tp @s 10.5 149 0.0 0 24
+cmd /tp @s 12.5 149 0.0 38.7 20
 wait 20
 expect ^chest$ :: lcSeen()>=60?"chest":"seen "+lcSeen()
 shot witchery1710-own-chest-east
-cmd /tp @s 15.5 149 0.0 0 24
+cmd /tp @s 13.5 149 0.0 -38.7 20
 wait 20
 expect ^chest$ :: lcSeen()>=60?"chest":"seen "+lcSeen()
 shot witchery1710-own-chest-west
