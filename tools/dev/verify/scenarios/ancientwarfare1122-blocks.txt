@@ -1,0 +1,28 @@
+# Ancient Warfare 2 reads its structure templates as block names with property names and values, and leaves air where a block has no such property: with
+# the game's own blocks as plain stand-ins its buildings lost ladders, signs, fences, panes, buttons and levers (8,229 log lines). The jar is the maintained
+# fork on Modrinth (the same templates and the same reader); no vanilla block may be missing a property, and a built inn must have those blocks, with its
+# fences and panes joined to their neighbours.
+#   SEARCH_EXTRA=<test jars> tools/dev/verify-client.sh ancientwarfare1122-blocks
+mods: 1.12.2 ancientwarfare-1.12.2-2.10
+world: minecraft:flat
+failures: all
+wait 100
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /time set 6000
+cmd /weather clear
+cmd /tp @s 8 140 40 180 45
+js mc.player.getAbilities().flying=true; mc.player.onUpdateAbilities(); 'flying'
+wait 100
+cmd /awstructure build EmpireCoachingInn 0 100 0 south
+wait 200
+js lcScan=function(){var out={};server.executeBlocking(function(){var l=server.overworld(),P=Java.type('net.minecraft.core.BlockPos'),R=Java.type('net.minecraft.core.registries.BuiltInRegistries'),count={},loose=[],joined=0;var sides=[['north',0,-1],['east',1,0],['south',0,1],['west',-1,0]];for(var x=-60;x<=60;x++)for(var y=96;y<=140;y++)for(var z=-70;z<=70;z++){var p=new P(x,y,z),s=l.getBlockState(p);if(s.isAir())continue;var n=String(R.BLOCK.getKey(s.getBlock()).getPath());count[n]=(count[n]||0)+1;if(/(_fence|glass_pane|iron_bars)$/.test(n)){var any=false;for(var i=0;i<4;i++){var d=sides[i],o=l.getBlockState(new P(x+d[1],y,z+d[2])),on=s.getValue(s.getBlock().getStateDefinition().getProperty(d[0]));if(String(on)=='true'){any=true;}else if(R.BLOCK.getKey(o.getBlock()).equals(R.BLOCK.getKey(s.getBlock()))){loose.push(n+' '+x+' '+y+' '+z+' '+d[0]);}}if(any)joined++;}}out.count=count;out.loose=loose;out.joined=joined;});return out;}; 'ready'
+expect ^BLOCKS true :: (function(){lcR=lcScan();var c=lcR.count,has=function(re){var n=0;for(var k in c){if(re.test(k))n+=c[k];}return n;};var v=[has(/^ladder$/),has(/_wall_sign$/),has(/_fence$/),has(/_fence_gate$/),has(/^lever$/),has(/^hay_block$/),has(/(iron_bars|glass_pane)$/),has(/_wall$/),has(/anvil$/)];return 'BLOCKS '+v.every(function(n){return n>0;})+' ladder,sign,fence,gate,lever,hay,panes,wall,anvil='+v.join(',');})()
+expect ^JOINED \d+ loose 0$ :: 'JOINED '+lcR.joined+' loose '+lcR.loose.length+(lcR.loose.length>0?' '+lcR.loose.slice(0,8).join('; '):'')
+shot ancientwarfare1122-inn
+cmd /tp @s 8 104 8 180 5
+wait 60
+shot ancientwarfare1122-inn-front
+logabsent Unable to find blockstate while parsing structure template.*Block "minecraft:(?!air"|flower_pot" doesn't have "custom")

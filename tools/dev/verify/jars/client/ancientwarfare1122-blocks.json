@@ -1,0 +1,5 @@
+{"suite": "ancientwarfare1122-blocks",
+ "jars": [
+  {"line": ["1.12.2", "ancientwarfare-1.12.2-2.10"], "file": "ancientwarfare-1.12.2-2.10.2.jar", "project": "tFIa0jI6", "version": "WOvTRV3A", "size": 74851951, "sha1": "33fffb6a48771d047b41b9e9e2e661cda14cdaca", "sha512": "1db8878987a0cbcf6ad853fb4e4a0764bd25c635e34193b55916044ea450283e879bdaa17806c05d7a66831661cf1b1d3d29af1cb48542738a7a6ff3328713c8", "url": "https://cdn.modrinth.com/data/tFIa0jI6/versions/WOvTRV3A/ancientwarfare-1.12.2-2.10.2.jar"}
+ ],
+ "missing": []}
