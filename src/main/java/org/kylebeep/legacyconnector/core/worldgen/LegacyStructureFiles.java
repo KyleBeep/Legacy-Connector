@@ -207,7 +207,9 @@ public final class LegacyStructureFiles {
             CompoundTag tag = add(id, start, read(run), file);
             if (tag != null) {
                 WAITING.put(file, tag);
-                Util.ioPool().execute(() -> write(file));
+                // the preview thread writes its own: one structure's content in memory at a time, however slow the disk is
+                if (RegionChunks.inPreview()) write(file);
+                else Util.ioPool().execute(() -> write(file));
             }
         } catch (RuntimeException | LinkageError e) {
             org.kylebeep.legacyconnector.core.degraded.Ledgers.swallowed("writing the structure file of " + id, null, e);
