@@ -386,8 +386,8 @@ public class EntityBoat extends Entity {
             fall(fallen);
             if (!world.isRemote && !mcc$get$isDead(this)) {
                 setDead();
-                for (int i = 0; i < 3; i++) func_145778_a(legacyconnector.v1_7_10.net.minecraft.item.Item.getItemFromBlock(legacyconnector.v1_7_10.net.minecraft.init.Blocks.planks), 1, 0.0F);
-                for (int i = 0; i < 2; i++) func_145778_a(legacyconnector.v1_7_10.net.minecraft.init.Items.stick, 1, 0.0F);
+                for (int i = 0; i < 3; i++) dropItemWithOffset(legacyconnector.v1_7_10.net.minecraft.item.Item.getItemFromBlock(legacyconnector.v1_7_10.net.minecraft.init.Blocks.planks), 1, 0.0F);
+                for (int i = 0; i < 2; i++) dropItemWithOffset(legacyconnector.v1_7_10.net.minecraft.init.Items.stick, 1, 0.0F);
             }
             mcc$set$fallDistance(this, 0.0F);
         } else if (y < 0.0D && world.getBlock(legacyconnector.v1_7_10.net.minecraft.util.MathHelper.floor_double(mcc$get$posX(this)),

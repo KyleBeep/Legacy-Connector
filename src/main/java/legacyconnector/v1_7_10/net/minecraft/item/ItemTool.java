@@ -21,7 +21,7 @@ public class ItemTool extends Item {
     /** The blocks this tool mines at full speed (MCP name: mods read and fill it, CoFH's hammers and sickles). */
     public Set<Block> effectiveBlocksTool;
     /** Forge: the tool class ("pickaxe", "axe", "shovel") this tool mines with, if any. */
-    private final String toolClass;
+    private String toolClass;
 
     @SuppressWarnings({"rawtypes", "unchecked"})
     /** Vanilla tool wrapper: the material follows from the vanilla name (wooden_/stone_/iron_/golden_/diamond_). */
