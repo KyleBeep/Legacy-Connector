@@ -117,6 +117,7 @@ public final class Mc1201Migration {
         swapBiomeSourceSuper(node);
         swapDamageSourceSuper(node, c);
         swapBehaviorSuper(node, c);
+        if (!isMixinClass(node)) c.calls += OwnScreenBackground1201.apply(node, h);
         swapLootContextSuper(node);
         swapProcessingRecipeSuper(node);
         swapItemPredicateSuper(node, c);
