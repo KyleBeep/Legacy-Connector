@@ -2903,7 +2903,7 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
 
     private record McChunkView(net.minecraft.world.level.chunk.ChunkAccess access, legacyconnector.v1_7_10.net.minecraft.world.chunk.Chunk view) {}
 
-    /** The last chunk view handed out (one per world; a record, so threads never see half of it). */
+    /** The last chunk view handed out (one per world; a record, so threads never see half of it). None for the view of a generation region: {@link #mcc$last}. */
     private volatile McChunkView mcc$lastView;
 
     /** The views before that one: mods go back and forth between neighbouring chunks. */
@@ -2921,21 +2921,26 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
         var known = mcc$views.get(access, at.x, at.z);
         if (known != null) {
             known.mcc$askedAgain();
-            mcc$lastView = new McChunkView(access, known);
+            mcc$last(access, known);
             return known;
         }
         // a loaded chunk keeps its view while it lives (mods key weak maps by the Chunk object: see ChunkViewAnchor); only when a coremod asks for it
         var anchor = access instanceof org.kylebeep.legacyconnector.core.ChunkViewAnchor a
                 && org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesCollision.CHANGE_ALLOWED.listed() ? a : null;
         if (anchor != null && anchor.mcc$anchoredView() instanceof legacyconnector.v1_7_10.net.minecraft.world.chunk.Chunk kept && kept.worldObj == this) {
-            mcc$lastView = new McChunkView(access, kept);
+            mcc$last(access, kept);
             return kept;
         }
         var view = new legacyconnector.v1_7_10.net.minecraft.world.chunk.Chunk(this, access);
         if (anchor != null) anchor.mcc$anchorView(view);
         mcc$views.put(access, at.x, at.z, view);
-        mcc$lastView = new McChunkView(access, view);
+        mcc$last(access, view);
         return view;
+    }
+
+    /** A chunk leads to its level, and nobody tells the view of a generation region that the server has stopped (StoppedServerViews): {@link #mcc$views} is enough there. */
+    private void mcc$last(net.minecraft.world.level.chunk.ChunkAccess access, legacyconnector.v1_7_10.net.minecraft.world.chunk.Chunk view) {
+        if (mcc$level == null || !mcc$level.isRegion()) mcc$lastView = new McChunkView(access, view);
     }
 
     /** {@link #getChunkFromChunkCoords} for the layer's own code: null where the chunk is not available. */
