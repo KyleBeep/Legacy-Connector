@@ -130,13 +130,15 @@ public final class Gui1192 {
     }
 
     /** NeoForge lets an item bring its own scope only in later 21.1 builds; before, the game draws the spyglass's for every item. */
-    private static final boolean ITEM_SCOPES = org.kylebeep.legacyconnector.core.HostHas.method(
-            net.neoforged.neoforge.client.extensions.common.IClientItemExtensions.class, "getScopeOverlayTexture", net.minecraft.world.item.ItemStack.class);
+    private static final class ItemScopes { // asked on first use: this helper's own initialiser must not load game classes
+        static final boolean THERE = org.kylebeep.legacyconnector.core.HostHas.method(
+                net.neoforged.neoforge.client.extensions.common.IClientItemExtensions.class, "getScopeOverlayTexture", net.minecraft.world.item.ItemStack.class);
+    }
     private static final net.minecraft.resources.ResourceLocation SPYGLASS_SCOPE =
             net.minecraft.resources.ResourceLocation.withDefaultNamespace("textures/misc/spyglass_scope.png");
 
     private static net.minecraft.resources.ResourceLocation scopeTexture(net.minecraft.world.item.ItemStack used) {
-        return ITEM_SCOPES ? net.neoforged.neoforge.client.extensions.common.IClientItemExtensions.of(used).getScopeOverlayTexture(used) : SPYGLASS_SCOPE;
+        return ItemScopes.THERE ? net.neoforged.neoforge.client.extensions.common.IClientItemExtensions.of(used).getScopeOverlayTexture(used) : SPYGLASS_SCOPE;
     }
 
     /** {@code Gui.renderSpyglassOverlay(scale)}: the scope of the item in use in a square of the screen, black around it. */
