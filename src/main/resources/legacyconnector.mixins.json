@@ -277,7 +277,7 @@
     "Varint21LengthFieldPrependerMixin",
     "EntityGravityMixin",
     "EntityStepHeightMixin",
-    "ChunkAccessSectionBottomMixin",
+    "ChunkAccessSectionBottomMixin", "ChunkAccessMarksMixin",
     "LevelChunkSectionBottomMixin",
     "CombatTrackerEntryTimeMixin",
     "WorldCarverReplaceableMixin",
