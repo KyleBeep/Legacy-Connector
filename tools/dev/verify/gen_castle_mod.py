@@ -64,6 +64,8 @@ def main(out):
         os.makedirs(out, exist_ok=True)
         jar = os.path.join(out, "lctestcastle-1.0.jar")
         with zipfile.ZipFile(jar, "w", zipfile.ZIP_DEFLATED) as z:
+            # without it the jar's few references read as 1.4.7's names
+            z.writestr("mcmod.info", '[{"modid": "lctestcastle", "name": "LcTestCastle", "mcversion": "1.6.4", "version": "1.0"}]')
             for name in MOD:
                 z.write(os.path.join(classes, name + ".class"), name + ".class")
         print(jar)
