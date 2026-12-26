@@ -151,6 +151,24 @@ public class TileEntityBeacon extends TileEntityLockable implements legacyconnec
         return compound;
     }
 
+    /** A view's payment slot is its own and no screen shows it: what a pipe put there would be lost, so a view offers no item handler. */
+    private boolean mcc$hides(legacyconnector.v1_12_2.net.minecraftforge.common.capabilities.Capability<?> capability) {
+        return mcc$beacon != null && capability != null
+                && capability == legacyconnector.v1_12_2.net.minecraftforge.items.CapabilityItemHandler.ITEM_HANDLER_CAPABILITY;
+    }
+
+    @Override
+    public boolean hasCapability(legacyconnector.v1_12_2.net.minecraftforge.common.capabilities.Capability<?> capability,
+            legacyconnector.v1_12_2.net.minecraft.util.EnumFacing facing) {
+        return !mcc$hides(capability) && super.hasCapability(capability, facing);
+    }
+
+    @Override
+    public <T> T getCapability(legacyconnector.v1_12_2.net.minecraftforge.common.capabilities.Capability<T> capability,
+            legacyconnector.v1_12_2.net.minecraft.util.EnumFacing facing) {
+        return mcc$hides(capability) ? null : super.getCapability(capability, facing);
+    }
+
     @Override
     public double getMaxRenderDistanceSquared() {
         return 65536.0D;
