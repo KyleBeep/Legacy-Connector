@@ -23,7 +23,8 @@ import org.kylebeep.legacyconnector.core.glsl.FixedFunctionPrograms;
  * <p>
  * When the state drops what the format's core shader drops, the core shader draws as before; otherwise the fixed-function program of the format
  * ({@link FixedFunctionPrograms}, shared with the 1.7.10 and 1.12.2 shims, same rule {@link FixedFunctionPrograms#sameAlphaTest}) draws with the
- * state's test and otherwise as that core shader (no fog, no lighting). Under a shader pack the pack's program stays.
+ * state's test and otherwise as that core shader (no fog, no lighting). Under a shader pack the pack's program stays; for a particle type it is handed
+ * the limit.
  */
 public final class AlphaTest1165 {
     private AlphaTest1165() {}
@@ -172,7 +173,12 @@ public final class AlphaTest1165 {
         int f = glFunc();
         float r = ref();
         if (FixedFunctionPrograms.sameAlphaTest(cutoff, f, r)) return null;
-        if (!FixedFunctionPrograms.enabled() || IrisState.overridingShaders()) return null;
+        if (!FixedFunctionPrograms.enabled()) return null;
+        if (IrisState.overridingShaders()) {
+            if (format == DefaultVertexFormat.PARTICLE && !Float.isNaN(particleLimit(f, r)))
+                org.kylebeep.legacyconnector.client.FaintParticles.ownType(particleLimit(f, r));
+            return null;
+        }
         if (format == DefaultVertexFormat.PARTICLE) {
             // a particle type of the mod's own (GL_GREATER 0.004 for light that fades out): the game's particle program, fogged, with this limit
             float limit = particleLimit(f, r);

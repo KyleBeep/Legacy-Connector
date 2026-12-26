@@ -24,7 +24,8 @@ import org.kylebeep.legacyconnector.util.LegacyCallers;
  *
  * <p>1.7.10 and 1.12.2 particles are drawn by the layer's own passes, which set the limit as those engines did. This class is for the versions whose
  * particles are in the game's engine: a mod's particle on one of the game's sheets goes to a sheet of the same look with the old limit
- * ({@link #sheet}). Under a shader pack the pack's program draws it and is handed the limit ({@link IrisFixedState}).
+ * ({@link #sheet}). Under a shader pack the pack's program draws it and is handed the limit ({@link IrisFixedState}). A 1.14 to 1.16 mod's own
+ * particle type sets its limit itself (the state of {@code AlphaTest1165}); under a pack that one is handed on too ({@link #ownType}).
  */
 public final class FaintParticles {
     private FaintParticles() {}
@@ -44,6 +45,15 @@ public final class FaintParticles {
     private static final IrisFixedState.Source FOR_PACK = state -> {
         state.alphaFunc = IrisFixedState.GL_GREATER;
         state.alphaRef = LIMIT;
+        state.keepFog = true;
+    };
+
+    /** The limit of the mod's own type being drawn, negative for no test; render thread only, as the engine's drawing. */
+    private static float ownLimit;
+    private static boolean engineDraws;
+    private static final IrisFixedState.Source OWN_FOR_PACK = state -> {
+        state.alphaFunc = ownLimit < 0.0F ? IrisFixedState.GL_ALWAYS : IrisFixedState.GL_GREATER;
+        state.alphaRef = Math.max(0.0F, ownLimit);
         state.keepFog = true;
     };
 
@@ -107,9 +117,27 @@ public final class FaintParticles {
         if (limited != null) RenderSystem.setShader(() -> limited);
     }
 
-    /** The engine drew what {@link #begun} was for. */
+    /** The engine is about to begin a type: what was handed on for the one before it is over. */
+    public static void next() {
+        ended();
+        engineDraws = true;
+    }
+
+    /** The engine drew what {@link #begun} or {@link #ownType} was for. */
     public static void ended() {
         IrisFixedState.disarm(FOR_PACK);
+        IrisFixedState.disarm(OWN_FOR_PACK);
+        engineDraws = false;
+    }
+
+    /**
+     * Under a shader pack, a mod's own particle type begins with {@code limit} (negative: no test): the pack's program is handed it until the engine's
+     * next type. Outside the engine's drawing nothing says when the draw is over, so there the program keeps its own limit.
+     */
+    public static void ownType(float limit) {
+        if (!engineDraws) return;
+        ownLimit = limit;
+        IrisFixedState.arm(OWN_FOR_PACK);
     }
 
     /** The game's particle program dropping alpha of {@code limit} and less (negative: nothing), or null while it is not loaded. */
