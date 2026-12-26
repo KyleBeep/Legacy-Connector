@@ -1206,8 +1206,7 @@
    "neoforge": "21.1.265",
    "link": "https://www.curseforge.com/minecraft/mc-mods/angry-pixel-the-betweenlands-mod/files/all?page=1&pageSize=20&showAlphaFiles=show",
    "date": "2026-12-12",
-   "open": true,
-   "awaiting_retest": true
+   "open": true
   },
   {
    "issue": 317,
@@ -1431,8 +1430,7 @@
    "neoforge": "21.1.266",
    "link": "https://www.curseforge.com/minecraft/mc-mods/galacticraft-legacy",
    "date": "2026-12-11",
-   "open": true,
-   "awaiting_retest": true
+   "open": true
   },
   {
    "issue": 337,
@@ -3190,7 +3188,8 @@
    "neoforge": "21.1.268",
    "link": "https://www.planetminecraft.com/mod/181710-mrcrayfishs-skateboarding-mod-in-development/\n\nhere is the mod and its required dependency\n[Render-Player-API-Core-1.9.4.zip](https://github.com/user-attachments/files/36659289/Render-Player-API-Core-1.9.4.zip)\n[Skateboarding-Mod-1.9.4.zip](https://github.com/user-attachments/files/36659290/Skateboarding-Mod-1.9.4.zip)",
    "date": "2026-12-25",
-   "open": true
+   "open": true,
+   "awaiting_retest": true
   },
   {
    "issue": 705,
@@ -3391,7 +3390,8 @@
    "neoforge": "21.1.265",
    "link": "https://www.feed-the-beast.com/modpacks/70-direwolf20-147/mods",
    "date": "2026-12-22",
-   "open": true
+   "open": true,
+   "awaiting_retest": true
   },
   {
    "issue": 722,
@@ -3489,8 +3489,7 @@
    "neoforge": "21.1.268",
    "link": "https://www.curseforge.com/minecraft/mc-mods/angry-pixel-the-betweenlands-mod",
    "date": "2026-12-25",
-   "open": true,
-   "awaiting_retest": true
+   "open": true
   },
   {
    "issue": 733,
@@ -3855,35 +3854,38 @@
    "neoforge": "21.1.268",
    "link": "https://www.minecraftforum.net/forums/mapping-and-modding-java-edition/minecraft-mods/1272333-risugamis-mods-updated\nhttps://eu2.contabostorage.com/f9f5ea7cee6e4089be6fd576f7af4a70:mcmodarchive/Mods/S/shelf/1.2.5/Client/Shelf%201.2.5.zip\n[Shelf 1.2.5.zip](https://github.com/user-attachments/files/36868986/Shelf.1.2.5.zip)",
    "date": "2026-12-26",
-   "open": true
+   "open": true,
+   "awaiting_retest": true
   },
   {
    "issue": 780,
    "mod": "HoonPad",
    "reported_as": "HoonPad Mod (1.6.2)",
    "mc": "1.6.4",
-   "status": "fails",
+   "status": "partial",
    "basis": "label",
    "details": "https://www.minecraftforum.net/forums/mapping-and-modding-java-edition/minecraft-mods/1290396-1-6-2-forge-hoonpad-mod-a-portable-tablet-device this is a 1.6.2 mod and there does seem to be differences between 1.6.2 and 1.6.4 as on real 1.6.4 is also crashes on 16.4 and fails at init on 1.21.1 with [15:11:08,modloading-sync-worker/ERROR,Legacy Connector/]: Legacy mod hoonPad (1.6.4, from HoonPad_M…",
    "lc": "",
    "neoforge": "21.1.268",
    "link": "https://www.mediafire.com/file/m78dk9058rvo2cg/HoonPad_Mod_1.6.2.zip/file\n\n[HoonPad Mod 1.6.2.zip](https://github.com/user-attachments/files/36869790/HoonPad.Mod.1.6.2.zip)",
    "date": "2026-12-26",
-   "open": true
+   "open": true,
+   "awaiting_retest": true
   },
   {
    "issue": 781,
    "mod": "More Explosives adds more tnt",
    "reported_as": "More Explosives Mod 3.7 (1.6.2) adds more tnt",
    "mc": "1.6.4",
-   "status": "fails",
+   "status": "partial",
    "basis": "label",
    "details": "this is a 1.6.2 mod and there does seem to be differences between 1.6.2 and 1.6.4 as on real 1.6.4 is also crashes on 16.4 and fails at init on 1.21.1 with [15:21:07,modloading-sync-worker/ERROR,Legacy Connector/]: Legacy mod MoreExplosives (1.6.4, from MoreExplosivesModRelease3.7forMC1.6.2-bceab3bacbf7fe90.jar) failed during construction: java.lang.VerifyError: Bad type on operand stack Exceptio…",
    "lc": "",
    "neoforge": "21.1.268",
    "link": "https://eu2.contabostorage.com/f9f5ea7cee6e4089be6fd576f7af4a70:mcmodarchive/Mods/M/more%20explosives%20mod/1.6.2/MoreExplosivesModRelease3.7forMC1.6.2.zip\n\n[MoreExplosivesModRelease3.7forMC1.6.2.zip](https://github.com/user-attachments/files/36869802/MoreExplosivesModRelease3.7forMC1.6.2.zip)",
    "date": "2026-12-26",
-   "open": true
+   "open": true,
+   "awaiting_retest": true
   },
   {
    "issue": 782,
@@ -3938,6 +3940,20 @@
    "lc": "",
    "neoforge": "21.1.268",
    "link": "https://www.planetminecraft.com/mod/underworld-mod/\n\n[Underworld-v13.zip](https://github.com/user-attachments/files/36871162/Underworld-v13.zip)",
+   "date": "2026-12-26",
+   "open": true
+  },
+  {
+   "issue": 787,
+   "mod": "JointBlock",
+   "reported_as": "JointBlock 0.8.4 (1.7.10)",
+   "mc": "1.7.10",
+   "status": "partial",
+   "basis": "label",
+   "details": "〇 The game launched successfully. Confirmed that blocks and items were added. No issues displaying the placed blocks. Operations for changing settings. Loading a model pack created in version 1.7.10. × I can't sit in the seat when it's transformed into a vehicle. When I carve the blocks, the model has no outline. <img width=\"854\" height=\"480\" alt=\"2026-12-27_01 15 50\" src=\"https://github.com/user…",
+   "lc": "",
+   "neoforge": "21.1.268",
+   "link": "https://minecraftjapan.miraheze.org/wiki/MOD%E8%A7%A3%E8%AA%AC/JointBlock",
    "date": "2026-12-26",
    "open": true
   }
