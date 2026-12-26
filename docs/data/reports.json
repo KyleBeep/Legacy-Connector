@@ -3819,6 +3819,21 @@
    "open": true,
    "crash": "gameplay",
    "awaiting_retest": true
+  },
+  {
+   "issue": 774,
+   "mod": "Ancient Aether",
+   "reported_as": "Ancient Aether 0.9.10 (1.20.1)",
+   "mc": "1.20.1",
+   "status": "crashes",
+   "basis": "label",
+   "details": "Hi, me again. Ancient Aether crashes when you go into the menu to create a world. This has the logs from two different tests. One with only Ancient Aether/dependencies and one with other addons. The result is the same with both",
+   "lc": "",
+   "neoforge": "21.1.268",
+   "link": "https://www.curseforge.com/minecraft/mc-mods/ancient-aether/files/all?page=1&pageSize=20&showAlphaFiles=hide",
+   "date": "2026-12-26",
+   "open": true,
+   "crash": "gameplay"
   }
  ]
 }
