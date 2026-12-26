@@ -199,8 +199,50 @@ public class EntityRegistry {
     public static void addSpawn(Class<?> entityClass, int weightedProb, int min, int max, EnumCreatureType typeOfCreature, BiomeGenBase... biomes) {
         if (entityClass == null || typeOfCreature == null || biomes == null) return;
         List<BiomeGenBase> list = new ArrayList<>();
-        for (BiomeGenBase b : biomes) if (b != null) list.add(b);
-        SPAWNS.add(new Spawn(entityClass, weightedProb, min, max, typeOfCreature, list));
+        for (BiomeGenBase b : biomes) {
+            if (b == null) continue;
+            var entries = b.getSpawnableList(typeOfCreature);
+            if (entries == null) {
+                list.add(b);
+                continue;
+            }
+            // FML changed the entry of a mob that was on the biome's list, and added one otherwise
+            int weight = mcc$ofGame(entityClass)
+                    ? org.kylebeep.legacyconnector.v1_7_10.bridge.LegacyEntitySpawns.gameMobWeight(registering(entityClass), weightedProb, typeOfCreature, b) : weightedProb;
+            boolean listed = false;
+            for (var e : entries) {
+                if (e == null || e.entityClass != entityClass) continue;
+                e.itemWeight = weight;
+                e.minGroupCount = min;
+                e.maxGroupCount = max;
+                listed = true;
+                break;
+            }
+            if (listed) continue;
+            if (mcc$ofGame(entityClass)) entries.add(new BiomeGenBase.SpawnListEntry(entityClass, weight, min, max));
+            else list.add(b);
+        }
+        synchronized (SPAWNS) {
+            mcc$forget(entityClass, typeOfCreature, list);
+            if (!list.isEmpty()) SPAWNS.add(new Spawn(entityClass, weightedProb, min, max, typeOfCreature, list));
+        }
+    }
+
+    /** A mob of the game: its entries stand in the biomes' own lists, where the game's others are. */
+    private static boolean mcc$ofGame(Class<?> entityClass) {
+        return entityClass.getName().startsWith("legacyconnector.v1_7_10.net.minecraft.entity.");
+    }
+
+    /** Takes the biomes out of the mob's earlier entries. */
+    private static void mcc$forget(Class<?> entityClass, EnumCreatureType type, List<BiomeGenBase> biomes) {
+        for (int i = SPAWNS.size() - 1; i >= 0; i--) {
+            Spawn s = SPAWNS.get(i);
+            if (s.entityClass() != entityClass || s.type() != type || java.util.Collections.disjoint(s.biomes(), biomes)) continue;
+            List<BiomeGenBase> left = new ArrayList<>(s.biomes());
+            left.removeAll(biomes);
+            if (left.isEmpty()) SPAWNS.remove(i);
+            else SPAWNS.set(i, new Spawn(entityClass, s.weight(), s.min(), s.max(), type, left));
+        }
     }
 
     /** {@code addSpawn} by the entity's registered name. */
@@ -221,7 +263,17 @@ public class EntityRegistry {
     }
 
     public static void removeSpawn(Class<?> entityClass, EnumCreatureType typeOfCreature, BiomeGenBase... biomes) {
-        SPAWNS.removeIf(s -> s.entityClass() == entityClass && s.type() == typeOfCreature);
+        if (entityClass == null || typeOfCreature == null || biomes == null) return;
+        List<BiomeGenBase> list = new ArrayList<>();
+        for (BiomeGenBase b : biomes) {
+            if (b == null) continue;
+            list.add(b);
+            var entries = b.getSpawnableList(typeOfCreature);
+            if (entries != null) entries.removeIf(e -> e != null && e.entityClass == entityClass);
+        }
+        synchronized (SPAWNS) {
+            mcc$forget(entityClass, typeOfCreature, list);
+        }
     }
 
     public static List<Spawn> mcc$spawns() {

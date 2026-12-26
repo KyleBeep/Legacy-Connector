@@ -18,9 +18,10 @@ public class BiomeGenMutated extends BiomeGenBase {
         this.waterColorMultiplier = base.waterColorMultiplier;
         this.enableSnow = base.enableSnow;
         this.enableRain = base.enableRain;
-        this.spawnableCreatureList.addAll(base.spawnableCreatureList);
-        this.spawnableMonsterList.addAll(base.spawnableMonsterList);
-        this.spawnableWaterCreatureList.addAll(base.spawnableWaterCreatureList);
+        this.spawnableCreatureList = new java.util.ArrayList<>(base.spawnableCreatureList);
+        this.spawnableMonsterList = new java.util.ArrayList<>(base.spawnableMonsterList);
+        this.spawnableCaveCreatureList = new java.util.ArrayList<>(base.spawnableCaveCreatureList);
+        this.spawnableWaterCreatureList = new java.util.ArrayList<>(base.spawnableWaterCreatureList);
     }
 
     /** The base biome's colour. 1.7.10 passed y in place of z, so it does here. */

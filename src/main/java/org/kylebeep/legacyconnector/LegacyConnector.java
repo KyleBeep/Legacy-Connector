@@ -265,6 +265,7 @@ public final class LegacyConnector {
         CompatComponents.REGISTER.register(modBus);
         org.kylebeep.legacyconnector.core.data.CompatEnchantments.REGISTER.register(modBus);
         org.kylebeep.legacyconnector.vb1_7_3.SpawnOverrideModifierB173.REGISTER.register(modBus);
+        org.kylebeep.legacyconnector.core.worldgen.LegacySpawnListModifier.init();
         org.kylebeep.legacyconnector.core.worldgen.LegacyClimateModifier.REGISTER.register(modBus);
         org.kylebeep.legacyconnector.vb1_7_3.BetaMetadataIngredient.REGISTER.register(modBus);
         org.kylebeep.legacyconnector.vb1_7_3.CustomRecipeB173.REGISTER.register(modBus);

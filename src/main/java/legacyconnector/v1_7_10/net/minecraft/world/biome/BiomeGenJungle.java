@@ -11,6 +11,8 @@ public class BiomeGenJungle extends BiomeGenBase {
         this.theBiomeDecorator.flowersPerChunk = 4;
         if (!edge) this.theBiomeDecorator.treesPerChunk = 50;
         else this.theBiomeDecorator.treesPerChunk = 2;
+        this.spawnableMonsterList.add(new SpawnListEntry(legacyconnector.v1_7_10.net.minecraft.entity.passive.EntityOcelot.class, 2, 1, 1));
+        this.spawnableCreatureList.add(new SpawnListEntry(legacyconnector.v1_7_10.net.minecraft.entity.passive.EntityChicken.class, 10, 4, 4));
     }
 
     /** Jungle trees and shrubs; the edge has no giant ones. */
