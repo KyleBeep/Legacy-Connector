@@ -10,7 +10,7 @@ expect ^GROUPS .*angmar=\d+ .*tower=\d+ :: (function(){var r=server.registryAcce
 cmd /place structure lotr:gondor_ruins ~20 ~ ~20
 cmd /place structure lotr:hobbit_windmill ~30 ~ ~
 wait 200
-js server.executeBlocking(function(){var p=server.getPlayerList().getPlayers().get(0);p.teleportTo(p.serverLevel(),p.getX(),p.getY()+18,p.getZ(),-60,25);p.getAbilities().flying=true;p.onUpdateAbilities();}); 'up'
+js server.executeBlocking(function(){var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel(),H=Java.type('net.minecraft.world.level.levelgen.Heightmap$Types').WORLD_SURFACE,x=p.getX(),z=p.getZ(),t=-64;for(var a=-24;a<=48;a+=4)for(var b=-24;b<=48;b+=4)t=Math.max(t,l.getHeight(H,Math.floor(x+a),Math.floor(z+b)));p.getAbilities().flying=true;p.onUpdateAbilities();p.teleportTo(l,x-8,t+6,z-14,-55,38);}); 'up'
 key 290
 wait 60
 shot lotr-placed
