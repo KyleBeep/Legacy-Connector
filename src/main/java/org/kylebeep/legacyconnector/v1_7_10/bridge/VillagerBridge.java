@@ -394,9 +394,9 @@ public final class VillagerBridge {
             Optional<ItemCost> second = Optional.empty();
             if (recipe.hasSecondItemToBuy()) {
                 var s = ItemStack.mcc$toModern(recipe.getSecondItemToBuy());
-                if (s != null && !s.isEmpty()) second = Optional.of(new ItemCost(s.getItem(), s.getCount()));
+                if (s != null && !s.isEmpty()) second = Optional.of(org.kylebeep.legacyconnector.core.OldTradeCosts.anyKind(s));
             }
-            return new MerchantOffer(new ItemCost(buy.getItem(), buy.getCount()), second, sell, 0, Math.max(1, recipe.getMaxTradeUses()), 5, 0.05F);
+            return new MerchantOffer(org.kylebeep.legacyconnector.core.OldTradeCosts.anyKind(buy), second, sell, 0, Math.max(1, recipe.getMaxTradeUses()), 5, 0.05F);
         };
     }
 }

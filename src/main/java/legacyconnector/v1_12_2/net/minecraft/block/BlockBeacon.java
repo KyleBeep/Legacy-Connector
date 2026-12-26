@@ -5,6 +5,7 @@ import legacyconnector.v1_12_2.net.minecraft.block.material.Material;
 import legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState;
 import legacyconnector.v1_12_2.net.minecraft.creativetab.CreativeTabs;
 import legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer;
+import legacyconnector.v1_12_2.net.minecraft.item.ItemStack;
 import legacyconnector.v1_12_2.net.minecraft.tileentity.TileEntity;
 import legacyconnector.v1_12_2.net.minecraft.tileentity.TileEntityBeacon;
 import legacyconnector.v1_12_2.net.minecraft.util.BlockRenderLayer;
@@ -75,5 +76,13 @@ public class BlockBeacon extends BlockContainer {
                 return;
             }
         }
+    }
+
+    /** A named beacon item gives the beacon its name. */
+    @Override
+    public void onBlockPlacedBy(World worldIn, BlockPos pos, IBlockState state, legacyconnector.v1_12_2.net.minecraft.entity.EntityLivingBase placer,
+            ItemStack stack) {
+        super.onBlockPlacedBy(worldIn, pos, state, placer, stack);
+        if (stack.hasDisplayName() && worldIn.getTileEntity(pos) instanceof TileEntityBeacon beacon) beacon.setName(stack.getDisplayName());
     }
 }

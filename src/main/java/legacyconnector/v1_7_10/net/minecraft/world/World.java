@@ -2370,8 +2370,14 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
     }
 
     public void scheduleBlockUpdate(int x, int y, int z, Block block, int delay) {
+        scheduleBlockUpdateWithPriority(x, y, z, block, delay, 0);
+    }
+
+    /** Of the ticks due at one time the lower priority goes first (a repeater feeding another one, -3). */
+    public void scheduleBlockUpdateWithPriority(int x, int y, int z, Block block, int delay, int priority) {
         var modern = BlockBridge.modernBlock(block);
-        lvl().scheduleTick(pos(x, y, z), modern, delay);
+        if (priority == 0) lvl().scheduleTick(pos(x, y, z), modern, delay);
+        else lvl().scheduleTick(pos(x, y, z), modern, delay, net.minecraft.world.ticks.TickPriority.byValue(priority));
         // A vanilla plant's growth is its random tick now, which a scheduled tick does not run: legacy code scheduling one to
         // grow it (Thaumcraft's Lamp of Growth) gets the 1.7.10 updateTick when the delay is up.
         if (block != null && block.mcc$vanilla != null && modern.defaultBlockState().isRandomlyTicking()
@@ -2380,12 +2386,8 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
         }
     }
 
-    public void scheduleBlockUpdateWithPriority(int x, int y, int z, Block block, int delay, int priority) {
-        scheduleBlockUpdate(x, y, z, block, delay);
-    }
-
     public void func_147454_a(int x, int y, int z, Block block, int delay, int priority) {
-        scheduleBlockUpdate(x, y, z, block, delay);
+        scheduleBlockUpdateWithPriority(x, y, z, block, delay, priority);
     }
 
     public boolean isBlockTickScheduledThisTick(int x, int y, int z, Block block) {

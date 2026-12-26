@@ -65,9 +65,9 @@ public class BlockRotatedPillar extends Block {
         return super.getStateForPlacement(world, pos, facing, hitX, hitY, hitZ, meta, placer).withProperty(AXIS, facing.getAxis());
     }
 
-    /** Forge: a wrench gives it the next axis. */
+    /** Forge: the next axis (x, y, z, and none for a log). */
     @Override
     public boolean rotateBlock(World world, BlockPos pos, EnumFacing axis) {
-        return mcc$cycles(world, pos, "axis");
+        return mcc$cycles(world, pos, axis, "axis");
     }
 }

@@ -127,6 +127,6 @@ public class BlockRedstoneRepeater extends BlockRedstoneDiode {
     public void breakBlock(World worldIn, BlockPos pos, IBlockState state) {
         if (org.kylebeep.legacyconnector.v1_12_2.bridge.VanillaSwap1122.superToVanilla(this)) return; // a swapped vanilla block's super call
         super.breakBlock(worldIn, pos, state);
-        notifyNeighbors(worldIn, pos, state);
+        if (mcc$vanilla == null) notifyNeighbors(worldIn, pos, state);
     }
 }

@@ -4,6 +4,8 @@ import legacyconnector.v1_12_2.net.minecraft.block.properties.IProperty;
 import legacyconnector.v1_12_2.net.minecraft.block.properties.PropertyEnum;
 import legacyconnector.v1_12_2.net.minecraft.block.state.BlockStateContainer;
 import legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState;
+import legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos;
+import legacyconnector.v1_12_2.net.minecraft.world.World;
 
 /** 1.12.2's plain rail: any of the ten shapes (the metadata). */
 public class BlockRail extends BlockRailBase {

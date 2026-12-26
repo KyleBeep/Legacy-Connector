@@ -23,6 +23,7 @@ public final class GameForTests {
         LoadingModList.of(List.of(), List.of(), List.of(), List.of(), Map.of());
         SharedConstants.tryDetectVersion();
         Bootstrap.bootStrap();
+        org.kylebeep.legacyconnector.core.data.TestComponents.bindTradeRule();
         states();
     }
 

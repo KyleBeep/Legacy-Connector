@@ -125,11 +125,27 @@ public class BlockQuartz extends Block {
         }
     }
 
-    /** Silk touch gives a lying pillar as the upright one. */
+    /** Forge: a pillar lies along the next axis; the other kinds do not turn. */
     @Override
-    protected legacyconnector.v1_12_2.net.minecraft.item.ItemStack getSilkTouchDrop(IBlockState state) {
-        EnumType variant = state.getValue(VARIANT);
-        return variant != EnumType.LINES_X && variant != EnumType.LINES_Z ? super.getSilkTouchDrop(state)
-                : new legacyconnector.v1_12_2.net.minecraft.item.ItemStack(legacyconnector.v1_12_2.net.minecraft.item.Item.getItemFromBlock(this), 1, EnumType.LINES_Y.getMetadata());
+    public boolean rotateBlock(World world, BlockPos pos, EnumFacing axis) {
+        var state = world.getBlockState(pos);
+        if (!state.getPropertyKeys().contains(VARIANT)) return super.rotateBlock(world, pos, axis);
+        EnumType next = switch (state.getValue(VARIANT)) {
+            case LINES_X -> EnumType.LINES_Y;
+            case LINES_Y -> EnumType.LINES_Z;
+            case LINES_Z -> EnumType.LINES_X;
+            default -> null;
+        };
+        if (next == null) return false;
+        world.setBlockState(pos, state.withProperty(VARIANT, next));
+        return true;
+    }
+
+    /** A pillar that lies gives the upright one. */
+    @Override
+    protected ItemStack getSilkTouchDrop(IBlockState state) {
+        EnumType type = state.getValue(VARIANT);
+        return type == EnumType.LINES_X || type == EnumType.LINES_Z
+                ? new ItemStack(legacyconnector.v1_12_2.net.minecraft.item.Item.getItemFromBlock(this), 1, EnumType.LINES_Y.getMetadata()) : super.getSilkTouchDrop(state);
     }
 }

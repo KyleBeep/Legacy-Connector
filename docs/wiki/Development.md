@@ -664,6 +664,13 @@ and plans groups of at most `--group-size` (3) mods of one Minecraft version. Ea
 dependency missing) and starts nothing; `--dry-run` runs but rates into a scratch copy. The old -> new table is printed and written to
 `build/devtools/rerate-<date>.txt`. Unit tests: `python -m unittest tools/compat/test_rerate.py`.
 
+### What a world can never show (reach check)
+
+`tools/dev/verify/reach.sh <suite ...>` starts the server of each named suite once, without the self tests, and lists per mod the biomes, dimension types, structures, placed
+features, naturally spawning mobs and items that nothing in the world places, spawns, crafts or lists (`verify/reach/reach.js`). Results: `build/devtools/reach/<suite>.txt`, one
+`REACH <kind> <mod> <reachable> of <all> | <names>` line each. A name in the list is a question, not a fault: look in the original mod first. Mods that spawn from
+their own spawner, list a mob without any biome, or keep things for commands are the same there.
+
 ## Practices learned on 2026-11-16
 
 - **Wiki links.** `python tools/dev/check_wiki_links.py` checks every relative link and anchor in `docs/wiki` and `README.md` and lists pages Home.md does not link; run it after adding a page.

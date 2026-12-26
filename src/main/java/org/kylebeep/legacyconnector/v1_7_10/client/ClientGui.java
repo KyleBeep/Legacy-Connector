@@ -130,7 +130,11 @@ public final class ClientGui {
                 yield mc.screen;
             }
             case "GuiMultiplayer" -> new net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen(parent);
-            case "GuiOptions", "GuiSnooper", "GuiScreenResourcePacks" -> new net.minecraft.client.gui.screens.options.OptionsScreen(parent, mc.options);
+            case "GuiScreenResourcePacks" -> new net.minecraft.client.gui.screens.packs.PackSelectionScreen(mc.getResourcePackRepository(), packs -> {
+                mc.options.updateResourcePacks(packs);
+                mc.setScreen(parent);
+            }, mc.getResourcePackDirectory(), net.minecraft.network.chat.Component.translatable("resourcePack.title"));
+            case "GuiOptions", "GuiSnooper" -> new net.minecraft.client.gui.screens.options.OptionsScreen(parent, mc.options);
             case "GuiLanguage" -> new net.minecraft.client.gui.screens.options.LanguageSelectScreen(parent, mc.options, mc.getLanguageManager());
             case "GuiScreenOptionsSounds" -> new net.minecraft.client.gui.screens.options.SoundOptionsScreen(parent, mc.options);
             case "GuiVideoSettings" -> new net.minecraft.client.gui.screens.options.VideoSettingsScreen(parent, mc, mc.options);

@@ -3,10 +3,12 @@ package org.kylebeep.legacyconnector.loader.transform;
 import java.util.List;
 import java.util.Set;
 import java.util.TreeSet;
+import org.objectweb.asm.Handle;
 import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.tree.AbstractInsnNode;
 import org.objectweb.asm.tree.ClassNode;
 import org.objectweb.asm.tree.FieldInsnNode;
+import org.objectweb.asm.tree.InvokeDynamicInsnNode;
 import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 
@@ -41,19 +43,35 @@ final class PrivateAccess1201 {
                         if (!isHidden && !isHiddenFinal) continue;
                         boolean write = f.getOpcode() == Opcodes.PUTFIELD || f.getOpcode() == Opcodes.PUTSTATIC;
                         out.add((write && isHiddenFinal ? "public-f " : "public ") + declaring.replace('/', '.') + " " + f.name);
-                    } else if (in instanceof MethodInsnNode mi && mi.owner.startsWith("net/minecraft/") && !own.contains(mi.owner)
-                            && mi.getOpcode() != Opcodes.INVOKEINTERFACE) {
-                        String key = mi.name + mi.desc;
-                        String declaring = declaring(h, mi.owner, key, false);
-                        if (declaring == null) continue;
-                        McMembers1201.Members hidden = McMembers1201.hidden(declaring);
-                        if (hidden == null || !hidden.methods().contains(key)) continue;
-                        out.add("public " + declaring.replace('/', '.') + " " + key);
+                    } else if (in instanceof MethodInsnNode mi && mi.getOpcode() != Opcodes.INVOKEINTERFACE) {
+                        method(out, h, own, mi.owner, mi.name, mi.desc);
+                    } else if (in instanceof InvokeDynamicInsnNode dynamic) {
+                        // a method reference (wolf::setCollarColor) names the member too
+                        for (Object arg : dynamic.bsmArgs) {
+                            if (arg instanceof Handle to && to.getTag() >= Opcodes.H_INVOKEVIRTUAL && to.getTag() <= Opcodes.H_NEWINVOKESPECIAL) {
+                                method(out, h, own, to.getOwner(), to.getName(), to.getDesc());
+                            }
+                        }
                     }
                 }
             }
         }
         return out;
+    }
+
+    /**
+     * The line for a method, when the game hides it. As with fields, the reference may name a class of the jar that inherits it: a mod's own wolf calls
+     * {@code this.setCollarColor(...)}, public up to 1.20.1.
+     */
+    private static void method(Set<String> out, Mc1201Hierarchy h, Set<String> own, String owner, String name, String desc) {
+        if (own.contains(owner)) owner = name.startsWith("<") ? null : h.gameClassAbove(owner, name, desc);
+        else if (!owner.startsWith("net/minecraft/")) return;
+        if (owner == null) return;
+        String key = name + desc;
+        String declaring = declaring(h, owner, key, false);
+        if (declaring == null) return;
+        McMembers1201.Members hidden = McMembers1201.hidden(declaring);
+        if (hidden != null && hidden.methods().contains(key)) out.add("public " + declaring.replace('/', '.') + " " + key);
     }
 
     /** The first class up the super chain that declares the member (JVM resolution), or null. */

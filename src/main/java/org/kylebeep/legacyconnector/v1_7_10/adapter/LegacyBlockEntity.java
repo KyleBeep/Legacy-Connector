@@ -651,6 +651,11 @@ public class LegacyBlockEntity extends BlockEntity implements org.kylebeep.legac
             CompoundTag tag = s35.mcc$subclassTag();
             if (tag != null) return tag;
         }
+        if (p instanceof legacyconnector.v1_7_10.net.minecraft.network.play.server.S33PacketUpdateSign sign) {
+            CompoundTag tag = new CompoundTag();
+            for (int i = 0; i < 4; i++) tag.putString("mcc$line" + i, sign.func_149347_f()[i] == null ? "" : sign.func_149347_f()[i]);
+            return tag;
+        }
         // an FML "tiny packet" (Packet131MapData with a mod): it travels on the layer's tiny channel like a custom payload, so the mod's ITinyPacketHandler gets it
         if (p instanceof legacyconnector.v1_6_4.net.minecraft.network.packet.Packet131MapData tiny && tiny.mcc$modId != null) {
             p = org.kylebeep.legacyconnector.v1_6_4.bridge.Network164.tiny(tiny);
@@ -852,6 +857,14 @@ public class LegacyBlockEntity extends BlockEntity implements org.kylebeep.legac
         }
         TileEntity te = legacy();
         if (te == null) return;
+        if (tag.contains("mcc$line0")) {
+            // a mod's own sign: the lines of the game's sign packet, unless the sign is not to be changed (NetHandlerPlayClient.handleUpdateSign)
+            if (te instanceof legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntitySign sign && sign.getIsEditable()) {
+                for (int i = 0; i < 4; i++) sign.signText[i] = tag.getString("mcc$line" + i);
+                sign.markDirty();
+            }
+            return;
+        }
         if (tag.contains("mcc$s35")) {
             // a mod's own tile update packet (DragonAPI's sync of changed keys): rebuilt and handed to the tile as the mod sent it
             try {

@@ -165,6 +165,6 @@ public class BlockHugeMushroom extends Block {
     /** Forge: a wrench gives it the next kind of cap or stem. */
     @Override
     public boolean rotateBlock(World world, BlockPos pos, EnumFacing axis) {
-        return mcc$cycles(world, pos, "variant");
+        return mcc$cycles(world, pos, axis, "variant");
     }
 }

@@ -162,11 +162,6 @@ public final class Members1132 {
         return manager.byKey(id).<Recipe<?>>map(net.minecraft.world.item.crafting.RecipeHolder::value).orElse(null);
     }
 
-    /** {@code Camera.getBlockStateAtEntityViewpoint(world, entity, partialTicks)}: the block the entity's eyes are in. */
-    public static BlockState stateAtEyes(net.minecraft.world.level.BlockGetter level, Entity entity, float partialTicks) {
-        return level.getBlockState(BlockPos.containing(entity.getEyePosition(partialTicks)));
-    }
-
     /** {@code state.onBlockActivated(world, pos, player, hand, side, x, y, z)}. */
     public static boolean activate(BlockState state, Level level, BlockPos pos, Player player, net.minecraft.world.InteractionHand hand,
             net.minecraft.core.Direction side, float x, float y, float z) {

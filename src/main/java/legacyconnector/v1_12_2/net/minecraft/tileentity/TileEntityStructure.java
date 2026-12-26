@@ -317,4 +317,14 @@ public class TileEntityStructure extends TileEntity {
             return id >= 0 && id < values().length ? values()[id] : values()[0];
         }
     }
+
+    @Override
+    public legacyconnector.v1_12_2.net.minecraft.network.play.server.SPacketUpdateTileEntity getUpdatePacket() {
+        return new legacyconnector.v1_12_2.net.minecraft.network.play.server.SPacketUpdateTileEntity(pos, 7, getUpdateTag());
+    }
+
+    @Override
+    public boolean mcc$loadsPacket(int type) {
+        return type == 7;
+    }
 }
