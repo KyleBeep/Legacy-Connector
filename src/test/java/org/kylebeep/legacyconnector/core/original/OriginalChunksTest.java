@@ -87,8 +87,8 @@ class OriginalChunksTest {
         }
 
         @Override
-        public boolean sameBlockEntity(CompoundTag hosted, CompoundTag tile) {
-            return hosted.getCompound("legacy").getString("id").equals(tile.getString("id"));
+        public boolean untouched(CompoundTag hosted, CompoundTag tile) {
+            return hosted.getCompound("legacy").getString("id").equals(tile.getString("id")) && hosted.getCompound("legacy").size() == 1;
         }
 
         @Override

@@ -172,6 +172,19 @@ public final class TileEntityBridge {
         return resolveFallback(id) != null;
     }
 
+    /** What a newly made tile entity of this id saves; null when it cannot say so without a world. */
+    static net.minecraft.nbt.CompoundTag savedNew(String id) {
+        TileEntity te = create(id);
+        if (te == null) return null;
+        try {
+            NBTTagCompound out = new NBTTagCompound();
+            te.writeToNBT(out);
+            return out.mcc$modern().copy();
+        } catch (RuntimeException | LinkageError e) {
+            return null;
+        }
+    }
+
     public static TileEntity createAndLoad(NBTTagCompound tag) {
         TileEntity te = create(tag.getString("id"));
         if (te == null) return null;

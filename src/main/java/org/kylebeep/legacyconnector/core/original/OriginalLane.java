@@ -31,8 +31,8 @@ public interface OriginalLane {
      */
     CompoundTag blockEntity(BlockState state, BlockPos pos, CompoundTag tileEntity);
 
-    /** Whether the saved host block entity is one of this platform's and of the same kind as the old tile entity. */
-    default boolean sameBlockEntity(CompoundTag hosted, CompoundTag tileEntity) {
+    /** Whether the saved host block entity is of the same kind as the old tile entity and holds nothing but what a newly made one saves. */
+    default boolean untouched(CompoundTag hosted, CompoundTag tileEntity) {
         return false;
     }
 

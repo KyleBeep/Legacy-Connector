@@ -68,8 +68,16 @@ public final class OriginalBlocks1710 implements OriginalLane {
     }
 
     @Override
-    public boolean sameBlockEntity(CompoundTag hosted, CompoundTag tileEntity) {
-        return hosted.contains("legacy") && TileEntityBridge.same(hosted.getCompound("legacy").getString("id"), tileEntity.getString("id"));
+    public boolean untouched(CompoundTag hosted, CompoundTag tileEntity) {
+        CompoundTag now = hosted.getCompound("legacy").copy();
+        if (!TileEntityBridge.same(now.getString("id"), tileEntity.getString("id"))) return false;
+        CompoundTag fresh = TileEntityBridge.savedNew(tileEntity.getString("id"));
+        if (fresh == null) return false;
+        for (String key : new String[] {"id", "x", "y", "z"}) {
+            now.remove(key);
+            fresh.remove(key);
+        }
+        return now.equals(fresh);
     }
 
     @Override

@@ -36,7 +36,10 @@ public class EntityItem extends Entity {
 
     public EntityItem(World world, double x, double y, double z, ItemStack stack) {
         super(world, EntityItem.class, () -> mcc$make(world, x, y, z, ItemStack.mcc$dropped(stack).copy()));
-        if (mcc$madeView()) return;
+        if (mcc$madeView()) {
+            if (mcc$bare(mcc$item())) mcc$watch(stack); // allocated without the constructor: it cannot hold the stack itself
+            return;
+        }
         mcc$place(x, y, z);
         setEntityItemStack(stack);
         mcc$set$lifespan(this, stack.getItem() == null ? 6000 : stack.getItem().getEntityLifespan(stack, world));
