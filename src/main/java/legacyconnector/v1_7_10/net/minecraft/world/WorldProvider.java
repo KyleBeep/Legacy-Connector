@@ -9,6 +9,8 @@ import net.minecraft.world.level.Level;
  * dimensions yet, but the classes load and their logic can be called.
  */
 public class WorldProvider {
+    /** A mod set a sky, cloud or weather renderer on some provider: the level renderer asks the game's own dimensions as well (LevelRendererProviderHandlersMixin). */
+    public static volatile boolean mcc$anyRenderer;
     public int dimensionId;
     public boolean hasNoSky;
     public boolean isHellWorld;
@@ -97,15 +99,20 @@ public class WorldProvider {
 
     protected void registerWorldChunkManager() {
         // 1.7.10: worldChunkMgr = terrainType.getChunkManager(worldObj). The overworld of a world type with its own terrain generator (ATG, Planetoid,
-        // ...) must have the type's manager (its generator casts it); the plain vanilla types keep the actual biomes of the world (WorldView).
+        // ...) must have the type's manager (its generator casts it); the plain vanilla types keep the actual biomes of the world (WorldView). A mod's
+        // provider that took the overworld over with a generator of its own has the type's as well: no modern biomes lie under its land.
         if (terrainType != null && worldObj != null && worldChunkMgr == null
-                && org.kylebeep.legacyconnector.v1_7_10.bridge.LegacyWorldPresets.hasOwnGenerator(terrainType)) {
+                && (org.kylebeep.legacyconnector.v1_7_10.bridge.LegacyWorldPresets.hasOwnGenerator(terrainType) || mcc$makesTheOverworld())) {
             try {
                 worldChunkMgr = terrainType.getChunkManager(worldObj);
             } catch (RuntimeException | LinkageError e) {
                 // the type's manager could not be built: the world's biomes stay
             }
         }
+    }
+
+    private boolean mcc$makesTheOverworld() {
+        return dimensionId == 0 && legacyconnector.v1_7_10.net.minecraftforge.common.DimensionManager.mcc$replacedGeneratorProvider(0) == getClass();
     }
 
     /** 1.7.10's curve with no ambient light (the Nether's class lifts it by 0.1); index 0 is the brightness of complete darkness. */
@@ -205,6 +212,7 @@ public class WorldProvider {
 
     public void setSkyRenderer(legacyconnector.v1_7_10.net.minecraftforge.client.IRenderHandler renderer) {
         this.mcc$skyRenderer = renderer;
+        if (renderer != null) mcc$anyRenderer = true;
     }
 
     public legacyconnector.v1_7_10.net.minecraftforge.client.IRenderHandler getCloudRenderer() {
@@ -213,6 +221,7 @@ public class WorldProvider {
 
     public void setCloudRenderer(legacyconnector.v1_7_10.net.minecraftforge.client.IRenderHandler renderer) {
         this.mcc$cloudRenderer = renderer;
+        if (renderer != null) mcc$anyRenderer = true;
     }
 
     public legacyconnector.v1_7_10.net.minecraftforge.client.IRenderHandler getWeatherRenderer() {
@@ -221,6 +230,7 @@ public class WorldProvider {
 
     public void setWeatherRenderer(legacyconnector.v1_7_10.net.minecraftforge.client.IRenderHandler renderer) {
         this.mcc$weatherRenderer = renderer;
+        if (renderer != null) mcc$anyRenderer = true;
     }
 
     /** The time of day as a 0..1 angle (vanilla's curve: the sun lingers near the horizon). */
@@ -232,6 +242,11 @@ public class WorldProvider {
         float f2 = f1;
         f1 = 1.0F - (float) ((Math.cos((double) f1 * Math.PI) + 1.0D) / 2.0D);
         return f2 + (f1 - f2) / 3.0F;
+    }
+
+    /** Forge: how full the moon is over this dimension. */
+    public float getCurrentMoonPhaseFactor() {
+        return worldObj.getCurrentMoonPhaseFactorBody();
     }
 
     public int getMoonPhase(long worldTime) {
@@ -259,7 +274,7 @@ public class WorldProvider {
     }
 
     public long getWorldTime() {
-        return worldObj == null ? 0L : worldObj.getWorldTime();
+        return worldObj == null ? 0L : worldObj.mcc$levelTime();
     }
 
     /** The world's height (see the shim World's getHeight: the modern top where players act, 256 during generation). */

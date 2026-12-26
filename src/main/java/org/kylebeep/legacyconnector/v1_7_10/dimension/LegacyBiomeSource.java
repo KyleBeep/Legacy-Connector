@@ -20,7 +20,8 @@ import org.kylebeep.legacyconnector.v1_7_10.bridge.LegacyBiomes;
 import org.kylebeep.legacyconnector.v1_7_10.bridge.LegacyEntitySpawns;
 
 /** Biomes of a mod dimension: its provider's legacy chunk manager, mapped to the modern biomes of the legacy ones. */
-public class LegacyBiomeSource extends BiomeSource {
+public class LegacyBiomeSource extends BiomeSource implements org.kylebeep.legacyconnector.core.worldgen.LateBiomes.Source,
+        org.kylebeep.legacyconnector.core.worldgen.LevelBoundGenerator {
     public static final MapCodec<LegacyBiomeSource> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
             Codec.INT.fieldOf("dimension").forGetter(s -> s.dimension),
             Biome.LIST_CODEC.fieldOf("biomes").forGetter(s -> s.biomes)).apply(i, LegacyBiomeSource::new));
@@ -47,6 +48,7 @@ public class LegacyBiomeSource extends BiomeSource {
         List<String> out = new ArrayList<>();
         java.util.Set<String> seen = new java.util.HashSet<>();
         for (BiomeGenBase b : LegacyBiomes.allModBiomes()) {
+            if (org.kylebeep.legacyconnector.core.worldgen.LateBiomes.isLate(b.mcc$modernId())) continue; // a saved list may name only what data packs have
             String id = b.mcc$modernId().toString();
             if (seen.add(id)) out.add(id);
         }
@@ -74,6 +76,14 @@ public class LegacyBiomeSource extends BiomeSource {
         return ref == null ? null : ref.get();
     }
 
+    @Override
+    public synchronized void releaseLevel(net.minecraft.server.level.ServerLevel level) {
+        var bound = own();
+        if (bound != null && bound != level) return;
+        own = null;
+        manager = null;
+    }
+
     /** The world provider of this source's level: the bound level's, else the dimension's level found by id. */
     private legacyconnector.v1_7_10.net.minecraft.world.WorldProvider worldProvider() {
         var level = own();
@@ -90,11 +100,39 @@ public class LegacyBiomeSource extends BiomeSource {
         return biomes.stream();
     }
 
+    /** What the mod registered when its provider was created (LateBiomes). */
+    private volatile Map<ResourceLocation, Holder<Biome>> late = Map.of();
+
+    @Override
+    public java.util.Set<Holder<Biome>> possibleBiomes() {
+        var known = super.possibleBiomes();
+        var more = late;
+        if (more.isEmpty()) return known;
+        var all = new java.util.LinkedHashSet<>(known);
+        all.addAll(more.values());
+        return all;
+    }
+
+    @Override
+    public Map<ResourceLocation, java.util.function.Supplier<com.google.gson.JsonObject>> askProvider(net.minecraft.server.level.ServerLevel level) {
+        LegacyDimensions.provider(level, dimension);
+        return LegacyBiomes.registered();
+    }
+
+    @Override
+    public void joined(Map<ResourceLocation, Holder<Biome>> joined) {
+        late = joined;
+        byLegacyId = null;
+        byInstance.clear();
+        for (int i = 0; i < tiles.length(); i++) tiles.set(i, null);
+    }
+
     private Map<Integer, Holder<Biome>> byLegacyId() {
         Map<Integer, Holder<Biome>> map = byLegacyId;
         if (map == null) {
             Map<ResourceLocation, Holder<Biome>> keys = new HashMap<>();
             for (Holder<Biome> h : biomes) h.unwrapKey().ifPresent(k -> keys.put(k.location(), h));
+            keys.putAll(late);
             byKey = keys;
             map = new HashMap<>();
             for (BiomeGenBase b : BiomeGenBase.getBiomeGenArray()) {

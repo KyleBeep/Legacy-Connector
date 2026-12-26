@@ -109,6 +109,18 @@ class Answers1710Test {
     }
 
     @Test
+    void aMobLooksAtTheMiddleOfAThingThatIsNotLiving() throws ReflectiveOperationException {
+        Hunter mob = Allocated.of(Hunter.class);
+        var thing = Allocated.of(legacyconnector.v1_7_10.net.minecraft.entity.item.EntityItem.class);
+        legacyconnector.v1_7_10.net.minecraft.entity.Entity.mcc$set$posZ(thing, 4.0);
+        var box = legacyconnector.v1_7_10.net.minecraft.entity.Entity.mcc$get$boundingBox(thing);
+        mob.faceEntity(thing, 360.0F, 360.0F);
+        double up = (box.minY + box.maxY) / 2 - mob.getEyeHeight();
+        assertEquals(-Math.toDegrees(Math.atan2(up, 4)), legacyconnector.v1_7_10.net.minecraft.entity.Entity.mcc$get$rotationPitch(mob), 0.01);
+        assertTrue(box.maxY > box.minY);
+    }
+
+    @Test
     void aFakePlayerMayUseNoCommand() throws ReflectiveOperationException {
         assertFalse(Allocated.of(FakePlayer.class).canCommandSenderUseCommand(0, "help"));
     }
@@ -161,6 +173,11 @@ class Answers1710Test {
             }
 
             @Override
+            public void markBlockForRenderUpdate(int x, int y, int z) {
+                heard.add("light " + x + " " + y + " " + z);
+            }
+
+            @Override
             public void onStaticEntitiesChanged() {
                 heard.add("still " + legacyconnector.v1_7_10.net.minecraft.world.World.mcc$telling());
             }
@@ -169,10 +186,11 @@ class Answers1710Test {
         world.onEntityAdded(null);
         world.onEntityRemoved(null);
         world.func_147450_X();
+        world.mcc$lightSet(new long[] {net.minecraft.core.BlockPos.asLong(-3, 70, 5)});
         assertFalse(legacyconnector.v1_7_10.net.minecraft.world.World.mcc$telling());
         world.removeWorldAccess(listener);
         world.onEntityAdded(null);
-        assertEquals(java.util.List.of("created", "destroyed", "still true"), heard);
+        assertEquals(java.util.List.of("created", "destroyed", "still true", "light -3 70 5"), heard);
     }
 
     @Test

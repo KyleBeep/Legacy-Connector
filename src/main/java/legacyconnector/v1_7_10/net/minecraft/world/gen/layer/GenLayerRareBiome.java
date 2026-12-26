@@ -1,6 +1,6 @@
 package legacyconnector.v1_7_10.net.minecraft.world.gen.layer;
 
-/** Rare biome variants (sunflower plains); the mutated biomes are not registered here, so it passes through. */
+/** One cell of plains in 57 becomes Sunflower Plains. */
 public class GenLayerRareBiome extends GenLayer {
     public GenLayerRareBiome(long seed, GenLayer parent) {
         super(seed);
@@ -9,6 +9,16 @@ public class GenLayerRareBiome extends GenLayer {
 
     @Override
     public int[] getInts(int x, int z, int w, int h) {
-        return parent.getInts(x, z, w, h);
+        int[] in = parent.getInts(x - 1, z - 1, w + 2, h + 2);
+        int[] out = IntCache.getIntCache(w * h);
+        int plains = legacyconnector.v1_7_10.net.minecraft.world.biome.BiomeGenBase.plains.biomeID;
+        for (int i = 0; i < h; i++) {
+            for (int j = 0; j < w; j++) {
+                initChunkSeed(j + x, i + z);
+                int k = in[j + 1 + (i + 1) * (w + 2)];
+                out[j + i * w] = nextInt(57) == 0 && k == plains ? plains + 128 : k;
+            }
+        }
+        return out;
     }
 }

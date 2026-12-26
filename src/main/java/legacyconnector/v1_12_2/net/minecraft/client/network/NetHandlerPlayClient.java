@@ -199,9 +199,7 @@ public class NetHandlerPlayClient implements legacyconnector.v1_12_2.net.minecra
             if (world == null || !world.isBlockLoaded(packet.getPos())) return;
             var te = world.getTileEntity(packet.getPos());
             if (te == null) return;
-            int type = packet.getTileEntityType();
-            if (type >= 1 && type <= 11 && packet.getNbtCompound() != null) te.readFromNBT(packet.getNbtCompound());
-            else te.onDataPacket(getNetworkManager(), packet);
+            te.mcc$take(getNetworkManager(), packet);
         };
         if (mc.isSameThread()) apply.run();
         else mc.execute(apply);

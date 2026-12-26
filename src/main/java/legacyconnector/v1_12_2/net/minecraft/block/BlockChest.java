@@ -87,6 +87,7 @@ public class BlockChest extends BlockContainer {
     /** Faces the placer and turns a neighbouring chest of the same kind the same way. */
     @Override
     public void onBlockPlacedBy(World worldIn, BlockPos pos, IBlockState state, EntityLivingBase placer, ItemStack stack) {
+        if (org.kylebeep.legacyconnector.v1_12_2.bridge.VanillaSwap1122.superToVanilla(this, "onBlockPlacedBy")) return; // a mod's block running in a vanilla one: the game placed it its way
         state = state.withProperty(FACING, placer.getHorizontalFacing().getOpposite());
         for (BlockPos p : new BlockPos[] {pos.north(), pos.south(), pos.west(), pos.east()}) {
             if (worldIn.getBlockState(p).getBlock() == this) worldIn.setBlockState(p, state, 3);
@@ -172,6 +173,12 @@ public class BlockChest extends BlockContainer {
         return chests <= 1 && super.canPlaceBlockAt(worldIn, pos);
     }
 
+    /** Forge: a chest beside another does not turn. */
+    @Override
+    public boolean rotateBlock(World world, BlockPos pos, EnumFacing axis) {
+        return !isDoubleChest(world, pos) && super.rotateBlock(world, pos, axis);
+    }
+
     private boolean isDoubleChest(World worldIn, BlockPos pos) {
         if (worldIn.getBlockState(pos).getBlock() != this) return false;
         for (EnumFacing f : EnumFacing.Plane.HORIZONTAL) if (worldIn.getBlockState(pos.offset(f)).getBlock() == this) return true;
@@ -252,7 +259,7 @@ public class BlockChest extends BlockContainer {
 
     /** A solid block above, or a sitting cat on top, keeps the chest shut. */
     protected boolean isBlocked(World worldIn, BlockPos pos) {
-        return worldIn.getBlockState(pos.up()).isSideSolid(worldIn, pos.up(), EnumFacing.DOWN);
+        return worldIn.getBlockState(pos.up()).doesSideBlockChestOpening(worldIn, pos.up(), EnumFacing.DOWN);
     }
 
     @Override

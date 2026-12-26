@@ -517,6 +517,11 @@ public final class LegacyHosts {
         }
     }
 
+    /** A mod's entity from the save joins the world: 1.7.10 told it so first ({@code onChunkLoad}); one that is new is not told. */
+    public static void readWithItsChunk(net.neoforged.neoforge.event.entity.EntityJoinLevelEvent event) {
+        if (event.loadedFromDisk() && !event.getLevel().isClientSide() && event.getEntity() instanceof LegacyHost host && host.mcc$legacy() != null) host.mcc$legacy().onChunkLoad();
+    }
+
     // ------------------------------------------------------------------ overrides
 
     private static final Map<Class<?>, Map<String, Boolean>> OVERRIDES = new ConcurrentHashMap<>();

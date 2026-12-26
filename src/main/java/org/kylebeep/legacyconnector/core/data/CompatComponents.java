@@ -34,6 +34,10 @@ public final class CompatComponents {
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<net.minecraft.nbt.CompoundTag>> FORGE_CAPS_1122 = REGISTER.register("forge_caps_1122",
             () -> DataComponentType.<net.minecraft.nbt.CompoundTag>builder().persistent(net.minecraft.nbt.CompoundTag.CODEC).build());
 
+    /** How an old mod's trade compares its price; part of the price only, never of a stack ({@code OldTradeCosts}). */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> TRADE_RULE = REGISTER.register("trade_rule",
+            () -> DataComponentType.<Integer>builder().persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT).build());
+
     private CompatComponents() {}
 
     public static DataComponentType<Integer> legacyMeta() {

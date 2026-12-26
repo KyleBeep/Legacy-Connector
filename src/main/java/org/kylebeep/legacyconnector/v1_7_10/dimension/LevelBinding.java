@@ -26,7 +26,7 @@ final class LevelBinding<L> {
      * than this one (or over the level found by id, before any bound): the caller drops it, and it is made again over its own level.
      */
     synchronized boolean bind(L level) {
-        if (own != null) return false;
+        if (own() != null) return false;
         own = new WeakReference<>(level);
         return made && (madeFor == null || madeFor.get() != level);
     }
@@ -35,6 +35,15 @@ final class LevelBinding<L> {
     synchronized void made(L level) {
         made = true;
         madeFor = level == null ? null : new WeakReference<>(level);
+    }
+
+    /** {@code level} is closed: false when the generator belongs to another one, else nothing is left of it and the next level may bind. */
+    synchronized boolean release(L level) {
+        L bound = own();
+        if (bound != null && bound != level) return false;
+        own = null;
+        dropped();
+        return true;
     }
 
     /** The mod's chunk provider was dropped (see {@link #bind}). */

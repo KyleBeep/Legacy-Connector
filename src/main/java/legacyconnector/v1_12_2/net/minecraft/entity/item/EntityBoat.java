@@ -142,6 +142,7 @@ public class EntityBoat extends Entity {
             super.onUpdate();
             return;
         }
+        mcc$statusBefore = getBoatStatus();
         if (getTimeSinceHit() > 0) setTimeSinceHit(getTimeSinceHit() - 1);
         if (getDamageTaken() > 0.0F) setDamageTaken(getDamageTaken() - 1.0F);
         super.onUpdate();
@@ -149,6 +150,7 @@ public class EntityBoat extends Entity {
         if (!m.isControlledByLocalInstance()) {
             m.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
             mcc$turnPaddles();
+            mcc$meet();
             return;
         }
         if (!(m.getFirstPassenger() instanceof net.minecraft.world.entity.player.Player)) setPaddleState(false, false);
@@ -156,6 +158,43 @@ public class EntityBoat extends Entity {
         if (m.level().isClientSide && m.getControllingPassenger() != null) controlBoat();
         move(legacyconnector.v1_12_2.net.minecraft.entity.MoverType.SELF, mcc$get$motionX(this), mcc$get$motionY(this), mcc$get$motionZ(this));
         mcc$turnPaddles();
+        mcc$meet();
+    }
+
+    /** What it touches: a small mob gets in while there is room and no player steers, everything else is pushed. */
+    private void mcc$meet() {
+        var world = mcc$get$world(this);
+        java.util.List<?> near = world.getEntitiesInAABBexcluding(this, getEntityBoundingBox().grow(0.20000000298023224D, -0.009999999776482582D, 0.20000000298023224D),
+                legacyconnector.v1_12_2.net.minecraft.util.EntitySelectors.getTeamCollisionPredicate(this));
+        if (near.isEmpty()) return;
+        boolean takes = !world.isRemote && !(getControllingPassenger() instanceof legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer);
+        for (Object o : near) {
+            Entity other = (Entity) o;
+            if (other.isPassenger(this)) continue;
+            if (takes && getPassengers().size() < 2 && !other.isRiding() && mcc$get$width(other) < mcc$get$width(this)
+                    && other instanceof legacyconnector.v1_12_2.net.minecraft.entity.EntityLivingBase
+                    && !(other instanceof legacyconnector.v1_12_2.net.minecraft.entity.passive.EntityWaterMob)
+                    && !(other instanceof legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer)) other.startRiding(this);
+            else applyEntityCollision(other);
+        }
+    }
+
+    /** A boat has two seats. */
+    @Override
+    protected boolean canFitPassenger(Entity passenger) {
+        return getPassengers().size() < 2;
+    }
+
+    /** What stands on the boat is not pushed off it, and another boat only from the side. */
+    @Override
+    public void applyEntityCollision(Entity other) {
+        if (!mcc$hosted() || other == null) {
+            super.applyEntityCollision(other);
+            return;
+        }
+        var its = other.getEntityBoundingBox();
+        var own = getEntityBoundingBox();
+        if (other instanceof EntityBoat ? its.minY < own.maxY : its.minY <= own.minY) super.applyEntityCollision(other);
     }
 
     /**
@@ -213,9 +252,26 @@ public class EntityBoat extends Entity {
             super.updatePassenger(passenger);
             return;
         }
-        passenger.mcc$entity.setPos(mcc$entity.getX(), mcc$entity.getY() + getMountedYOffset() + passenger.getYOffset(), mcc$entity.getZ());
+        // with two aboard the first sits in front, the other behind; an animal a little further on
+        var aboard = getPassengers();
+        boolean animal = passenger instanceof legacyconnector.v1_12_2.net.minecraft.entity.passive.EntityAnimal;
+        float ahead = 0.0F;
+        if (aboard.size() > 1) {
+            ahead = aboard.indexOf(passenger) == 0 ? 0.2F : -0.6F;
+            if (animal) ahead = (float) (ahead + 0.2D);
+        }
+        double height = (float) ((mcc$get$isDead(this) ? 0.009999999776482582D : getMountedYOffset()) + passenger.getYOffset());
+        var seat = new legacyconnector.v1_12_2.net.minecraft.util.math.Vec3d(ahead, 0.0D, 0.0D).rotateYaw(-mcc$get$rotationYaw(this) * 0.017453292F - 1.5707964F);
+        passenger.mcc$entity.setPos(mcc$entity.getX() + seat.x, mcc$entity.getY() + height, mcc$entity.getZ() + seat.z);
         passenger.mcc$entity.setYRot(passenger.mcc$entity.getYRot() + mcc$turn);
+        passenger.setRotationYawHead(passenger.getRotationYawHead() + mcc$turn);
         applyYawToEntity(passenger);
+        if (animal && aboard.size() > 1) {
+            int across = passenger.getEntityId() % 2 == 0 ? 90 : 270;
+            passenger.setRenderYawOffset(legacyconnector.v1_12_2.net.minecraft.entity.EntityLivingBase.mcc$get$renderYawOffset(
+                    (legacyconnector.v1_12_2.net.minecraft.entity.EntityLivingBase) passenger) + across);
+            passenger.setRotationYawHead(passenger.getRotationYawHead() + across);
+        }
     }
 
     /** The height of the water the hull sits in, or negative infinity out of water. */
@@ -489,5 +545,65 @@ public class EntityBoat extends Entity {
         mcc$set$prevRotationYaw(entityToUpdate, mcc$get$prevRotationYaw(entityToUpdate) + change);
         mcc$set$rotationYaw(entityToUpdate, mcc$get$rotationYaw(entityToUpdate) + change);
         entityToUpdate.setRotationYawHead(mcc$get$rotationYaw(entityToUpdate));
+    }
+
+    /** Where the boat was when its tick began: what its landing goes by. */
+    private Status mcc$statusBefore;
+
+    /** The client's part of a hit. */
+    @Override
+    public void performHurtAnimation() {
+        if (!mcc$hosted()) {
+            super.performHurtAnimation();
+            return;
+        }
+        setForwardDirection(-getForwardDirection());
+        setTimeSinceHit(10);
+        setDamageTaken(getDamageTaken() * 11.0F);
+    }
+
+    @Override
+    public legacyconnector.v1_12_2.net.minecraft.util.EnumFacing getAdjustedHorizontalFacing() {
+        return getHorizontalFacing().rotateY();
+    }
+
+    @Override
+    public Entity getControllingPassenger() {
+        if (!mcc$hosted()) return super.getControllingPassenger();
+        var riders = getPassengers();
+        return riders.isEmpty() ? null : (Entity) riders.get(0);
+    }
+
+    /** One that was on land already when it comes down more than three blocks breaks into planks and sticks; above water it does not count as falling. */
+    @Override
+    protected void updateFallState(double y, boolean onGroundIn, legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState state,
+            legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos pos) {
+        if (!mcc$hosted()) {
+            super.updateFallState(y, onGroundIn, state, pos);
+            return;
+        }
+        lastYd = mcc$get$motionY(this);
+        if (isRiding()) return;
+        World world = mcc$get$world(this);
+        float fallen = mcc$get$fallDistance(this);
+        if (onGroundIn) {
+            if (fallen > 3.0F && mcc$statusBefore == Status.ON_LAND) {
+                fall(fallen, 1.0F);
+                if (!world.isRemote && !mcc$get$isDead(this)) {
+                    setDead();
+                    if (mcc$entity.level().getGameRules().getBoolean(net.minecraft.world.level.GameRules.RULE_DOENTITYDROPS)) {
+                        for (int i = 0; i < 3; i++) {
+                            entityDropItem(new legacyconnector.v1_12_2.net.minecraft.item.ItemStack(legacyconnector.v1_12_2.net.minecraft.item.Item.getItemFromBlock(
+                                    legacyconnector.v1_12_2.net.minecraft.init.Blocks.PLANKS), 1, getBoatType().getMetadata()), 0.0F);
+                        }
+                        for (int i = 0; i < 2; i++) dropItemWithOffset(legacyconnector.v1_12_2.net.minecraft.init.Items.STICK, 1, 0.0F);
+                    }
+                }
+            }
+            mcc$set$fallDistance(this, 0.0F);
+        } else if (y < 0.0D && world.getBlockState(new legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos(this).down()).getMaterial()
+                != legacyconnector.v1_12_2.net.minecraft.block.material.Material.WATER) {
+            mcc$set$fallDistance(this, (float) (fallen - y));
+        }
     }
 }

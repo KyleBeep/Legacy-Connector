@@ -18,6 +18,7 @@ import org.kylebeep.legacyconnector.core.network.LegacyNetwork;
 import org.kylebeep.legacyconnector.core.network.LegacyPayload;
 import org.kylebeep.legacyconnector.core.network.LegacyServerSends;
 import org.kylebeep.legacyconnector.core.network.LegacyClientPayloads;
+import org.kylebeep.legacyconnector.core.network.PacketFailures;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -47,8 +48,22 @@ public final class NetworkBridge1122 {
         context.enqueueWork(() -> channel.handle(payload, context));
     }
 
+    /**
+     * What a mod wrote into a simple channel's pipeline itself, as the message it is (the first byte is its number): the other end knows the channel by its
+     * messages, not by a pipeline. Null for any other channel, and for one whose class brought its own codec.
+     */
+    static LegacyPayload simple(String name, byte[] data) {
+        Channel channel = CHANNELS.get(name);
+        if (channel == null || channel.ownCodec || data.length == 0) return null;
+        for (int d : channel.types.keySet()) {
+            if ((byte) d == data[0]) return new LegacyPayload(VERSION, name, d, java.util.Arrays.copyOfRange(data, 1, data.length));
+        }
+        return null;
+    }
+
     public static final class Channel {
         private final String name;
+        private volatile boolean ownCodec;
         private final Map<Integer, Class<? extends IMessage>> types = new ConcurrentHashMap<>();
         private final Map<Class<?>, Integer> discriminators = new ConcurrentHashMap<>();
         private final Map<Integer, IMessageHandler<IMessage, IMessage>> serverHandlers = new ConcurrentHashMap<>();
@@ -71,11 +86,26 @@ public final class NetworkBridge1122 {
             (side == Side.SERVER ? serverByType : clientByType).put(type, (IMessageHandler<IMessage, IMessage>) handler);
         }
 
+        /** The wrapper is a class of the mod, which may write its messages another way. */
+        public void ownCodec() {
+            ownCodec = true;
+        }
+
+        /** The message as it travels. */
+        public LegacyPayload payload(IMessage message) {
+            return encode(message);
+        }
+
         private LegacyPayload encode(IMessage message) {
             Integer d = discriminators.get(message.getClass());
             if (d == null) throw new IllegalArgumentException("Message " + message.getClass().getName() + " is not registered on channel " + name);
             ByteBuf buf = org.kylebeep.legacyconnector.core.network.LegacyBuffers.buffer();
-            message.toBytes(buf);
+            try {
+                message.toBytes(buf);
+            } catch (RuntimeException | Error e) {
+                PacketFailures.failed(PacketFailures.Step.WRITE, null, message.getClass(), name, e);
+                throw e;
+            }
             byte[] data = new byte[buf.readableBytes()];
             buf.readBytes(data);
             return new LegacyPayload(VERSION, name, d, data);
@@ -108,8 +138,8 @@ public final class NetworkBridge1122 {
                         context.player(), () -> answering.onMessage(message, ctx)) : handler.onMessage(message, ctx);
                 if (reply != null) context.reply(encode(reply));
             } catch (Exception | LinkageError | AssertionError e) {
-                org.kylebeep.legacyconnector.core.degraded.Ledgers.swallowed("legacy network message handler", type, e);
-                LOG.error("Legacy message {} on channel {} failed", type.getName(), name, e);
+                if (PacketFailures.failed(PacketFailures.Step.HANDLE, null, type, name, e))
+                    LOG.error("Legacy message {} on channel {} failed", type.getName(), name, e);
             }
         }
 

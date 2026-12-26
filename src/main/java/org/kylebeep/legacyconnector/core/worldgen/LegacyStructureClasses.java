@@ -311,15 +311,20 @@ public final class LegacyStructureClasses {
 
     /** Builds a structure class where {@code /place structure} stands (from {@link LegacyPlacedPiece}). */
     static void place(WorldGenLevel level, String className, BlockPos pos, long seed) {
-        List<String> pieces = PIECES.get(className);
-        if (pieces == null) {
-            build(level, className, pos, seed);
-            return;
-        }
-        for (String piece : pieces) if (build(level, piece, pos, seed)) return;
+        place(level, className, pos, seed, new boolean[1]);
     }
 
-    private static boolean build(WorldGenLevel level, String className, BlockPos pos, long seed) {
+    /** {@code failed[0]} becomes true when the mod's code threw. */
+    static void place(WorldGenLevel level, String className, BlockPos pos, long seed, boolean[] failed) {
+        List<String> pieces = PIECES.get(className);
+        if (pieces == null) {
+            build(level, className, pos, seed, failed);
+            return;
+        }
+        for (String piece : pieces) if (build(level, piece, pos, seed, failed)) return;
+    }
+
+    private static boolean build(WorldGenLevel level, String className, BlockPos pos, long seed, boolean[] failed) {
         Family family = FAMILY_OF.get(className);
         Kind kind = KINDS.get(className);
         if (family == null || kind == null) return false;
@@ -333,6 +338,7 @@ public final class LegacyStructureClasses {
             if (!built[0] && !RegionChunks.inPreview()) LOG.info("/place: legacy structure {} built nothing (it may refuse the ground there, as in its own generation)", what.get());
             return built[0];
         } catch (ClassNotFoundException | RuntimeException | LinkageError e) {
+            failed[0] = true;
             if (RegionChunks.inPreview()) LOG.debug("Preview of legacy structure {} failed: {}", what.get(), e.toString());
             else LOG.warn("/place: legacy structure {} failed: {}", what.get(), e.toString());
             return false;

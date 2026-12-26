@@ -127,21 +127,21 @@ class Teleporters1132Test {
         for (int i = calls.length - 1; i >= 0; i--) m.instructions.insert(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, calls[i][0], calls[i][1], calls[i][2], false));
         migrate("1.13.2", "java/lang/Object", List.of(), m);
         List<String> out = Arrays.stream(m.instructions.toArray()).filter(i -> i instanceof MethodInsnNode).map(i -> ((MethodInsnNode) i).name).toList();
-        assertEquals(List.of("distToLowCornerSqr", "distToCenterSqr", "distance", "checkLight", "enchantedGear", "isSolidCube", "isSolidCube", "isNormalCube"), out);
-        assertEquals(List.of(v + "World1132", v + "World1132", v + "Entity1132", v + "Blocks1132", v + "Blocks1132", v + "Blocks1132"), owners(m).subList(2, 8));
+        assertEquals(List.of("distToLowCornerSqr", "distToCenterSqr", "distance", "checkLight", "enchantedGear", "isBlockNormalCube", "isSolidCube", "isNormalCube"), out);
+        assertEquals(List.of(v + "World1132", v + "World1132", v + "Entity1132", v + "BlockQueries1132", v + "Blocks1132", v + "Blocks1132"), owners(m).subList(2, 8));
     }
 
     /** A block class that answers for its cubes itself is marked, and its super calls go to 1.13's own answer. */
     @Test
     void aBlocksOwnCubes() {
-        String state = "L" + MC + "world/level/block/state/BlockState;", block = MC + "world/level/block/Block", v = "org/kylebeep/legacyconnector/v1_13_2/migrate/Blocks1132";
-        for (String[] c : new String[][] {{"func_149637_q", "SolidCube"}, {"func_149721_r", "NormalCube"}}) {
+        String state = "L" + MC + "world/level/block/state/BlockState;", block = MC + "world/level/block/Block", v = "org/kylebeep/legacyconnector/v1_13_2/migrate/";
+        for (String[] c : new String[][] {{"func_149637_q", "SolidCube", "plainBlockNormalCube"}, {"func_149721_r", "NormalCube", "plainNormalCube"}}) {
             MethodNode m = method(c[0], "(" + state + ")Z");
             m.instructions.insert(new MethodInsnNode(Opcodes.INVOKESPECIAL, block, c[0], "(" + state + ")Z", false));
             ClassNode node = migrate("1.13.2", block, List.of(), m);
-            assertTrue(node.interfaces.contains(v + "$" + c[1]), node.interfaces.toString());
+            assertTrue(node.interfaces.contains(v + "Blocks1132$" + c[1]), node.interfaces.toString());
             // the guard every such super call gets (SuperCalls) is around it: the calls of the helper class are what counts
-            assertEquals(List.of("super" + c[1]), Arrays.stream(m.instructions.toArray()).filter(i -> i instanceof MethodInsnNode call && call.owner.equals(v))
+            assertEquals(List.of(c[2]), Arrays.stream(m.instructions.toArray()).filter(i -> i instanceof MethodInsnNode call && call.owner.equals(v + "BlockQueries1132"))
                     .map(i -> ((MethodInsnNode) i).name).toList());
         }
     }

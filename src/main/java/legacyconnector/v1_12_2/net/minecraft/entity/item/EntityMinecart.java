@@ -216,7 +216,7 @@ public abstract class EntityMinecart extends Entity implements legacyconnector.v
     }
 
     private boolean mcc$canUseRail = true;
-    private float mcc$maxSpeedOnRail = 1.2F;
+    private float mcc$maxSpeedOnRail = getMaxCartSpeedOnRail(); // as Forge: a cart starts with its own cap
     private float mcc$maxSpeedAirLateral = 0.4F;
     private float mcc$maxSpeedAirVertical = -1.0F;
     private double mcc$dragAir = 0.95D;
@@ -901,5 +901,18 @@ public abstract class EntityMinecart extends Entity implements legacyconnector.v
     /** Forge: the signal a comparator behind a detector rail reads from this cart, -1 when the cart has none of its own (a view asks the modern cart). */
     public int getComparatorLevel() {
         return mcc$entity instanceof net.minecraft.world.entity.vehicle.AbstractMinecart cart ? cart.getComparatorLevel() : -1;
+    }
+
+    @Override
+    public legacyconnector.v1_12_2.net.minecraft.util.EnumFacing getAdjustedHorizontalFacing() {
+        var facing = getHorizontalFacing();
+        return (isInReverse ? facing.getOpposite() : facing).rotateY();
+    }
+
+    /** A block shown higher or lower than usual is still drawn when only it is in view. */
+    @Override
+    public legacyconnector.v1_12_2.net.minecraft.util.math.AxisAlignedBB getRenderBoundingBox() {
+        var box = getEntityBoundingBox();
+        return hasDisplayTile() ? box.grow(Math.abs(getDisplayTileOffset()) / 16.0D) : box;
     }
 }

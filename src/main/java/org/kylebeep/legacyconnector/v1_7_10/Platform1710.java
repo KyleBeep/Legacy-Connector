@@ -358,6 +358,11 @@ public final class Platform1710 implements LegacyPlatform {
     }
 
     @Override
+    public org.kylebeep.legacyconnector.core.original.OriginalLane originalWorld() {
+        return new org.kylebeep.legacyconnector.v1_7_10.bridge.OriginalBlocks1710();
+    }
+
+    @Override
     public java.util.List<? extends org.kylebeep.legacyconnector.core.numbers.SavedNumbers.Lane> savedNumbers() {
         java.util.List<org.kylebeep.legacyconnector.core.numbers.SavedNumbers.Lane> out = new java.util.ArrayList<>();
         out.add(new org.kylebeep.legacyconnector.v1_7_10.bridge.Numbers1710(event -> dispatchAll(mod -> event)));
@@ -497,6 +502,7 @@ public final class Platform1710 implements LegacyPlatform {
         // and initialise the class on this thread so no generation worker is the first to touch it.
         legacyconnector.v1_7_10.net.minecraft.world.biome.BiomeGenBase.mcc$restoreVanillaStatics();
         org.kylebeep.legacyconnector.v1_7_10.bridge.LegacyBiomeLayers.register();
+        org.kylebeep.legacyconnector.v1_7_10.bridge.LegacyBiomeClimate.readAhead();
         org.kylebeep.legacyconnector.v1_7_10.bridge.LegacyWorldPresets.registerNames();
         org.kylebeep.legacyconnector.core.DevConsoles.registerServerScript();
         org.kylebeep.legacyconnector.v1_7_10.entity.EntitySelfTest.register();
@@ -508,7 +514,6 @@ public final class Platform1710 implements LegacyPlatform {
         org.kylebeep.legacyconnector.v1_7_10.dimension.ModernTerrain1710.register();
         org.kylebeep.legacyconnector.v1_7_10.entity.VillageSelfTest.register();
         org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge.registerSaving();
-        org.kylebeep.legacyconnector.v1_7_10.bridge.VillagerBridge.register();
         org.kylebeep.legacyconnector.v1_7_10.bridge.DevCommands1710.register();
         org.kylebeep.legacyconnector.v1_7_10.bridge.LegacyContentSummary.register();
         org.kylebeep.legacyconnector.core.RecipeSyncGuard.register();
@@ -520,6 +525,11 @@ public final class Platform1710 implements LegacyPlatform {
         org.kylebeep.legacyconnector.v1_7_10.bridge.ImcHooks.runAfterLoad();
         LOG.info("1.7.10: {} block(s), {} item(s), {} recipe(s) translated", adapters.size(),
                 org.kylebeep.legacyconnector.v1_7_10.bridge.ItemBridge.modItems().size(), org.kylebeep.legacyconnector.v1_7_10.bridge.RecipeBridge.count());
+    }
+
+    @Override
+    public void loaded() {
+        org.kylebeep.legacyconnector.v1_7_10.bridge.LegacyBiomeClimate.readAhead();
     }
 
     @Override

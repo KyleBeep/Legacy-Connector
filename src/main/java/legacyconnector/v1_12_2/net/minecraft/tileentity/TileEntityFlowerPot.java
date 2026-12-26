@@ -56,12 +56,12 @@ public class TileEntityFlowerPot extends TileEntity implements org.kylebeep.lega
         }
         ItemStack legacy = org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.fromModern(new net.minecraft.world.item.ItemStack(plant));
         flowerPotItem = legacy.isEmpty() ? null : legacy.getItem();
-        flowerPotData = legacy.isEmpty() ? 0 : legacy.getMetadata();
+        flowerPotData = legacy.isEmpty() ? 0 : legacy.mcc$rawDamage();
     }
 
     public void setItemStack(ItemStack stack) {
         flowerPotItem = stack == null || stack.isEmpty() ? null : stack.getItem();
-        flowerPotData = stack == null || stack.isEmpty() ? 0 : stack.getMetadata();
+        flowerPotData = stack == null || stack.isEmpty() ? 0 : stack.mcc$rawDamage();
     }
 
     public ItemStack getFlowerItemStack() {
@@ -79,5 +79,15 @@ public class TileEntityFlowerPot extends TileEntity implements org.kylebeep.lega
     /** 1.8: the plant as an item and its damage. */
     public void setFlowerPotData(Item item, int data) {
         setItemStack(item == null ? ItemStack.EMPTY : new ItemStack(item, 1, data));
+    }
+
+    @Override
+    public legacyconnector.v1_12_2.net.minecraft.network.play.server.SPacketUpdateTileEntity getUpdatePacket() {
+        return new legacyconnector.v1_12_2.net.minecraft.network.play.server.SPacketUpdateTileEntity(pos, 5, getUpdateTag());
+    }
+
+    @Override
+    public boolean mcc$loadsPacket(int type) {
+        return type == 5;
     }
 }

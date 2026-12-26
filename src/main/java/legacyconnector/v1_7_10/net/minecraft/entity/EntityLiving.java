@@ -40,6 +40,7 @@ public abstract class EntityLiving extends EntityLivingBase {
     protected EntityLookHelper lookHelper;
     protected EntityMoveHelper moveHelper;
     protected EntityJumpHelper jumpHelper;
+    private EntityBodyHelper bodyHelper;
     protected PathNavigate navigator;
     /** 1.5.2: chance per armour slot to pick up dropped loot (mods read and write it). */
     public float[] pickUpLootProability = new float[] {0.085F, 0.085F, 0.085F, 0.085F, 0.085F};
@@ -98,6 +99,15 @@ public abstract class EntityLiving extends EntityLivingBase {
         super.entityInit();
         dataWatcher.addObject(11, Byte.valueOf((byte) 0));
         dataWatcher.addObject(10, "");
+    }
+
+    /** The body of a mob on the task AI follows its helper; the easing of {@link EntityLivingBase#func_110146_f} is for the others. */
+    @Override
+    protected float func_110146_f(float yaw, float movement) {
+        if (!isAIEnabled()) return super.func_110146_f(yaw, movement);
+        if (bodyHelper == null) bodyHelper = new EntityBodyHelper(this);
+        bodyHelper.updateRenderAngles();
+        return movement;
     }
 
     public EntityLookHelper getLookHelper() {
@@ -299,12 +309,18 @@ public abstract class EntityLiving extends EntityLivingBase {
         double dz = target.mcc$z() - mcc$z();
         double dy = target instanceof EntityLivingBase l
                 ? l.mcc$y() + l.getEyeHeight() - (mcc$y() + getEyeHeight())
-                : target.mcc$y() - (mcc$y() + getEyeHeight());
+                : mcc$middle(target) - (mcc$y() + getEyeHeight());
         double dist = Math.sqrt(dx * dx + dz * dz);
         float yaw = (float) (Math.atan2(dz, dx) * 180.0 / Math.PI) - 90.0F;
         float pitch = (float) -(Math.atan2(dy, dist) * 180.0 / Math.PI);
         mcc$set$rotationPitch(this, updateRotation(mcc$get$rotationPitch(this), pitch, maxPitchChange));
         mcc$set$rotationYaw(this, updateRotation(mcc$get$rotationYaw(this), yaw, maxYawChange));
+    }
+
+    /** Half way up the target's box: where a mob looks at something that is not living (an item, a boat). */
+    static double mcc$middle(Entity target) {
+        var box = Entity.mcc$get$boundingBox(target);
+        return box == null ? target.mcc$y() : (box.minY + box.maxY) / 2.0D;
     }
 
     private float updateRotation(float current, float target, float max) {

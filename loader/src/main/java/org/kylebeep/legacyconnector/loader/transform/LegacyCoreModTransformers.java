@@ -75,6 +75,11 @@ public final class LegacyCoreModTransformers {
         evidenceFilter = java.util.Objects.requireNonNull(filter);
     }
 
+    private MixinQueue mixinQueue;
+
+    /** Asks the mods of this set which of their mixins apply; null for an empty set and versions other than 1.12.2. */
+    public MixinQueue mixinQueue() { return mixinQueue; }
+
     /** The classes this set's frame computations merge (its own launch class loader); null for an empty set. */
     private CompatClassWriter.Frames frames;
 
@@ -266,8 +271,8 @@ public final class LegacyCoreModTransformers {
             lclClass.getField("mcc$definer").set(null, (UnaryOperator<byte[]>) b -> {
                 byte[] transformed = HookReplacerChecks.lenient(
                         CoremodPresenceProbe.rewrite(forwardRenames(modernizeApi(DependencyLoaderStubs.applyToBytes(b)), renameVersion)));
-                return captureMixinRequests && captureClass.test(new ClassReader(transformed).getClassName())
-                        ? StagedMixinRegistrations.redirect(transformed) : transformed;
+                if (captureMixinRequests && captureClass.test(new ClassReader(transformed).getClassName())) transformed = StagedMixinRegistrations.redirect(transformed);
+                return api == LegacyVersion.V1_12_2 ? MixinQueue.answers(CoremodMixinBootstrap.quiet(transformed)) : transformed;
             });
             Class<?> lclImpl = api == LegacyVersion.V1_6_4 ? apiLoader.loadClass("cpw.mods.fml.relauncher.RelaunchClassLoader") : lclClass;
             URLClassLoader lcl = (URLClassLoader) lclImpl.getConstructor(URL[].class, ClassLoader.class)
@@ -296,6 +301,7 @@ public final class LegacyCoreModTransformers {
             blackboard.putIfAbsent("Tweaks", new java.util.ArrayList<Object>());
             blackboard.putIfAbsent("ArgumentList", new java.util.ArrayList<String>());
 
+            if (api == LegacyVersion.V1_12_2) MixinQueue.loading(legacy, api.id());
             Class<?> pluginType = apiLoader.loadClass(fmlPkg + ".relauncher.IFMLLoadingPlugin");
             Class<? extends java.lang.annotation.Annotation> sortingIndex = annotation(apiLoader, fmlPkg, "SortingIndex");
             Class<? extends java.lang.annotation.Annotation> exclusionsAnn = annotation(apiLoader, fmlPkg, "TransformerExclusions");
@@ -322,6 +328,7 @@ public final class LegacyCoreModTransformers {
             Map<LegacyJar, List<Object>> atConstruction = new java.util.IdentityHashMap<>(), tweakers = new java.util.IdentityHashMap<>();
             for (LegacyJar jar : coremods) {
                 String pluginClass = jar.coreModClass.trim();
+                if (MixinQueue.booter(pluginClass)) continue;
                 Plugin p = timed(pluginClass, jar, lcl, () -> {
                     addExclusion.invoke(lcl, pluginClass);
                     Class<?> cls = Class.forName(pluginClass, true, lcl);
@@ -510,6 +517,11 @@ public final class LegacyCoreModTransformers {
             LegacyCoreModTransformers result = new LegacyCoreModTransformers(out, exclusions, transform);
             result.mixinRequests = List.copyOf(requests);
             result.frames = frames;
+            if (api == LegacyVersion.V1_12_2) {
+                @SuppressWarnings("unchecked")
+                UnaryOperator<byte[]> definer = (UnaryOperator<byte[]>) lclClass.getField("mcc$definer").get(null);
+                result.mixinQueue = new MixinQueue(lcl, (name, bytes) -> definer.apply(result.apply(name.replace('.', '/'), bytes)));
+            }
             result.handedOut = handedOut;
             result.mixed132 = mixed132(legacy);
             result.captureEvidence = captureMixinRequests;
@@ -1584,7 +1596,8 @@ public final class LegacyCoreModTransformers {
             String text = new String(bytes, java.nio.charset.StandardCharsets.ISO_8859_1);
             boolean reflect = text.contains("java/lang/reflect/Method");
             boolean instrument = text.contains("java/lang/instrument/Instrumentation");
-            if (!reflect && !instrument) return bytes;
+            boolean scan = text.contains("classgraph/ScanResult");
+            if (!reflect && !instrument && !scan) return bytes;
             org.objectweb.asm.tree.ClassNode node = new org.objectweb.asm.tree.ClassNode();
             new ClassReader(bytes).accept(node, 0);
             if (JavaCompatRedirects.runsOutsideTheGame(node.name) || node.name.startsWith(COMPAT_JDK)) return bytes;
@@ -1593,6 +1606,12 @@ public final class LegacyCoreModTransformers {
                 for (var insn = m.instructions.getFirst(); insn != null; insn = insn.getNext()) {
                     if (!(insn instanceof org.objectweb.asm.tree.MethodInsnNode call) || call.getOpcode() == org.objectweb.asm.Opcodes.INVOKESPECIAL
                             || call.getOpcode() == org.objectweb.asm.Opcodes.INVOKESTATIC) continue;
+                    var scanned = JavaCompatRedirects.classScan(m.instructions, call, node.name);
+                    if (scanned != null) {
+                        insn = scanned;
+                        changed = true;
+                        continue;
+                    }
                     String target = null;
                     if (call.owner.equals("java/lang/reflect/Method") && call.name.equals("invoke")
                             && call.desc.equals("(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;")) {

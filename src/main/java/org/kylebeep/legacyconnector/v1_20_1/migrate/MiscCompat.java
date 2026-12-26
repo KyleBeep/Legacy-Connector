@@ -182,7 +182,7 @@ public final class MiscCompat {
         return buf.writeUtf(toJson(c), 262144);
     }
 
-    /** Trades took an {@code ItemCost} (item and count, no tag) for the price instead of a stack. */
+    /** Trades took an {@code ItemCost} for the price instead of a stack. */
     public static net.minecraft.world.item.trading.MerchantOffer newOffer(ItemStack costA, ItemStack result, int maxUses, int xp, float priceMultiplier) {
         return new net.minecraft.world.item.trading.MerchantOffer(cost(costA), result, maxUses, xp, priceMultiplier);
     }
@@ -193,7 +193,7 @@ public final class MiscCompat {
     }
 
     private static net.minecraft.world.item.trading.ItemCost cost(ItemStack s) {
-        return new net.minecraft.world.item.trading.ItemCost(s.getItem(), Math.max(1, s.getCount()));
+        return RemovedCalls1201.itemCost(s);
     }
 
     // ------------------------------------------------------------------ tools: attack damage and speed moved into the item attribute modifiers
@@ -582,6 +582,11 @@ public final class MiscCompat {
 
     /** The 1.20.1 wire form of a stack: present flag, item registry id, count, NBT. Independent of the registry access, so it works on any buffer. */
     public static FriendlyByteBuf writeItem(FriendlyByteBuf buf, ItemStack stack) {
+        return writeItem(buf, stack, true);
+    }
+
+    /** {@code limitedTag}: the tag the item shares (its getShareTag), as Forge's writeItem sent; else the whole one. */
+    static FriendlyByteBuf writeItem(FriendlyByteBuf buf, ItemStack stack, boolean limitedTag) {
         // an item that was never registered (an entry of a mod left out, a stand-in): 1.16/1.20.1 wrote its id -1, which reads as air on the other
         // side; 1.21.1's encoder throws on its unbound holder ("Trying to access unbound value") and stopped the server sending PneumaticCraft's trades
         if (stack.isEmpty() || !ItemStackNbt.registered(stack.getItem())) {
@@ -590,7 +595,7 @@ public final class MiscCompat {
             buf.writeBoolean(true);
             buf.writeVarInt(BuiltInRegistries.ITEM.getId(stack.getItem()));
             buf.writeByte(stack.getCount());
-            CompoundTag whole = ItemStackNbt.save(stack, new CompoundTag());
+            CompoundTag whole = ItemStackNbt.save(limitedTag ? ShareTags1201.written(stack) : stack, new CompoundTag());
             whole.remove("id");
             whole.remove("Count");
             whole.remove("count");
@@ -608,7 +613,8 @@ public final class MiscCompat {
         whole.putString("id", BuiltInRegistries.ITEM.getKey(item).toString());
         whole.putByte("Count", (byte) count);
         whole.putInt("count", count);
-        return ItemStackNbt.of(whole);
+        ItemStack stack = ItemStackNbt.of(whole);
+        return stack.isEmpty() ? stack : ShareTags1201.read(stack);
     }
 
     public static FriendlyByteBuf writeNbt(FriendlyByteBuf buf, CompoundTag tag) {
@@ -1508,11 +1514,11 @@ public final class MiscCompat {
     }
 
     public static <T> void writeId(FriendlyByteBuf buf, net.minecraft.core.IdMap<T> map, T value) {
-        buf.writeVarInt(map.getId(value));
+        RegistryNumbers1201.write(buf, map, value);
     }
 
     public static <T> T readById(FriendlyByteBuf buf, net.minecraft.core.IdMap<T> map) {
-        return map.byId(buf.readVarInt());
+        return RegistryNumbers1201.read(buf, map);
     }
 
     public static java.util.function.Predicate<ItemStack> asPredicate(Ingredient ingredient) {
@@ -1967,6 +1973,17 @@ public final class MiscCompat {
         }
     }
 
+    /** {@code Scoreboard.getDisplaySlotNames()}: the slot names commands took, in slot order ({@code belowName} is {@code below_name} now). */
+    public static String[] displaySlotNames() {
+        net.minecraft.world.scores.DisplaySlot[] slots = net.minecraft.world.scores.DisplaySlot.values();
+        String[] names = new String[slots.length];
+        for (int n = 0; n < slots.length; n++) {
+            String name = slots[n].getSerializedName();
+            names[n] = name.equals("below_name") ? "belowName" : name;
+        }
+        return names;
+    }
+
     /** 1.20.1's {@code AnimalPanic(float, Predicate)}: the predicate decides when panic starts, where 1.21.1 only takes a damage tag. */
     public static <E extends net.minecraft.world.entity.PathfinderMob> net.minecraft.world.entity.ai.behavior.AnimalPanic<E> animalPanic(float speed,
             java.util.function.Predicate<E> shouldPanic) {
@@ -1991,5 +2008,21 @@ public final class MiscCompat {
         net.minecraft.world.level.border.WorldBorder border = level.getWorldBorder();
         return !border.isInsideCloseToBorder(entity, box) || !net.minecraft.world.phys.shapes.Shapes.joinIsNotEmpty(border.getCollisionShape(),
                 net.minecraft.world.phys.shapes.Shapes.create(box), net.minecraft.world.phys.shapes.BooleanOp.AND);
+    }
+
+    /** Forge's {@code potion.isFoil(stack)}: a potion with effects glints, the rule of 1.20.1's potion item. */
+    public static boolean potionFoil(net.minecraft.world.item.alchemy.Potion potion, ItemStack stack) {
+        return !potion.getEffects().isEmpty();
+    }
+
+    /** 1.20.1's {@code preset.possibleBiomes()}. */
+    public static java.util.stream.Stream<net.minecraft.resources.ResourceKey<net.minecraft.world.level.biome.Biome>> presetBiomes(
+            net.minecraft.world.level.biome.MultiNoiseBiomeSourceParameterList.Preset preset) {
+        return preset.usedBiomes();
+    }
+
+    /** The faces of a cube that does not say which: all of them. */
+    public static java.util.Set<net.minecraft.core.Direction> allFaces() {
+        return java.util.EnumSet.allOf(net.minecraft.core.Direction.class);
     }
 }

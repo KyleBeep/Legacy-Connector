@@ -92,7 +92,8 @@ public class BlockSkull extends BlockContainer {
 
     @Override
     public void onBlockHarvested(World worldIn, BlockPos pos, IBlockState state, EntityPlayer player) {
-        if (player.isCreative()) {
+        if (org.kylebeep.legacyconnector.v1_12_2.bridge.VanillaSwap1122.superToVanilla(this, "onBlockHarvested")) return; // a mod's block running in a vanilla one: the game removes the rest itself
+        if (player.isCreative() && !mcc$ofTheGame()) { // the game's head has no such state (it became another head), and drops by its own loot table
             state = state.withProperty(NODROP, true);
             worldIn.setBlockState(pos, state, 4);
         }
@@ -103,7 +104,7 @@ public class BlockSkull extends BlockContainer {
     public void breakBlock(World worldIn, BlockPos pos, IBlockState state) {
         if (!worldIn.isRemote && !state.getValue(NODROP)) {
             TileEntity te = worldIn.getTileEntity(pos);
-            if (te instanceof TileEntitySkull) spawnAsEntity(worldIn, pos, getItem(worldIn, pos, state));
+            if (te instanceof TileEntitySkull) for (ItemStack drop : getDrops(worldIn, pos, state, 0)) spawnAsEntity(worldIn, pos, drop);
         }
         super.breakBlock(worldIn, pos, state);
     }
@@ -115,7 +116,7 @@ public class BlockSkull extends BlockContainer {
 
     /** Whether a wither skull fits there (soul sand T below); the wither itself is spawned by the modern skull. */
     public boolean canDispenserPlace(World worldIn, BlockPos pos, ItemStack stack) {
-        return stack.getMetadata() == 1 && pos.getY() >= 2 && worldIn.getDifficulty() != legacyconnector.v1_12_2.net.minecraft.world.EnumDifficulty.PEACEFUL;
+        return stack.mcc$rawDamage() == 1 && pos.getY() >= 2 && worldIn.getDifficulty() != legacyconnector.v1_12_2.net.minecraft.world.EnumDifficulty.PEACEFUL;
     }
 
     /** The wither appears when its pattern is complete (the modern wither skull does it in game). */
@@ -169,5 +170,19 @@ public class BlockSkull extends BlockContainer {
     @Override
     public BlockFaceShape getBlockFaceShape(IBlockAccess worldIn, IBlockState state, BlockPos pos, EnumFacing face) {
         return BlockFaceShape.UNDEFINED;
+    }
+
+    /** The head of the tile entity's kind; a player's head keeps whose it is. */
+    @Override
+    public void getDrops(legacyconnector.v1_12_2.net.minecraft.util.NonNullList<ItemStack> drops, IBlockAccess worldIn, BlockPos pos, IBlockState state, int fortune) {
+        if (state.getValue(NODROP) || !(worldIn.getTileEntity(pos) instanceof TileEntitySkull skull)) return;
+        ItemStack stack = new ItemStack(legacyconnector.v1_12_2.net.minecraft.init.Items.SKULL, 1, skull.getSkullType());
+        if (skull.getSkullType() == 3 && skull.getPlayerProfile() != null) {
+            stack.setTagCompound(new legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound());
+            var owner = new legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound();
+            legacyconnector.v1_12_2.net.minecraft.nbt.NBTUtil.writeGameProfile(owner, skull.getPlayerProfile());
+            stack.getTagCompound().setTag("SkullOwner", owner);
+        }
+        drops.add(stack);
     }
 }

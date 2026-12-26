@@ -49,6 +49,11 @@ public final class Forward164 {
             java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
 
     /** 1.6.4 {@code server.getNetworkThread()}: the server's connection handler list (one per server, a live view over its players' handlers). */
+    static {
+        // the thread holds its server
+        org.kylebeep.legacyconnector.core.WorldStateReset.onServerStopped(LISTEN_THREADS::clear);
+    }
+
     public static legacyconnector.v1_6_4.net.minecraft.network.NetworkListenThread getNetworkThread(Object server) {
         var s = (legacyconnector.v1_7_10.net.minecraft.server.MinecraftServer) server;
         return LISTEN_THREADS.computeIfAbsent(s, k -> new legacyconnector.v1_6_4.net.minecraft.network.NetworkListenThread(s));
@@ -104,7 +109,7 @@ public final class Forward164 {
 
     /** 1.6.4 {@code playSoundFX(name, volume, pitch)}: a sound at the listener (UI sounds, button clicks). */
     public static void playSoundFX(legacyconnector.v1_7_10.net.minecraft.client.audio.SoundManager m, String name, float volume, float pitch) {
-        m.playSound(legacyconnector.v1_7_10.net.minecraft.client.audio.PositionedSoundRecord.createPositionedSoundRecord(soundLocation(name), pitch));
+        m.playSound(legacyconnector.v1_7_10.net.minecraft.client.audio.PositionedSoundRecord.mcc$atListener(soundLocation(name), volume, pitch));
     }
 
     /** 1.6.4 {@code playSound(name, x, y, z, volume, pitch)}. */
@@ -221,7 +226,7 @@ public final class Forward164 {
         out.writeShort(legacyconnector.v1_6_4.net.minecraft.util.Ids.itemId(item));
         out.writeByte(legacyconnector.v1_7_10.net.minecraft.item.ItemStack.mcc$get$stackSize(stack));
         out.writeShort(stack.getItemDamage());
-        NBTTagCompound tag = stack.getTagCompound();
+        NBTTagCompound tag = org.kylebeep.legacyconnector.v1_7_10.bridge.ShareTags1710.sentTag(stack);
         if (tag == null) {
             out.writeShort(-1);
             return;
@@ -283,9 +288,13 @@ public final class Forward164 {
         return legacyconnector.v1_7_10.net.minecraftforge.common.util.FakePlayerFactory.get(worldServer(world), profile(name));
     }
 
-    /** 1.6.4 {@code MinecraftForge.setToolClass(item, toolClass, level)}: 1.7.10 sets it on the item. */
+    /**
+     * 1.6.4 {@code MinecraftForge.setToolClass(item, toolClass, level)}: 1.7.10 sets it on the item. It was a put into a map by item: an item has the class set last,
+     * and an item the mod never made (null) did no harm.
+     */
     public static void setToolClass(legacyconnector.v1_7_10.net.minecraft.item.Item item, String toolClass, int level) {
-        item.setHarvestLevel(toolClass, level);
+        if (item == null) return;
+        item.mcc$setToolClass(toolClass, level);
     }
 
     /**

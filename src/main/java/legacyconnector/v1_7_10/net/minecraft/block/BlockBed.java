@@ -170,14 +170,50 @@ public class BlockBed extends BlockDirectional {
     /** In creative mode the head takes the foot with it, which would drop the item otherwise. */
     @Override
     public void onBlockHarvested(World world, int x, int y, int z, int meta, EntityPlayer player) {
+        if (org.kylebeep.legacyconnector.v1_7_10.bridge.VanillaSwap1710.superToVanilla(this, "onBlockHarvested")) return; // a mod's block running in a vanilla one: the game removes the other half itself
+        if (player == null || !legacyconnector.v1_7_10.net.minecraft.entity.player.PlayerCapabilities.mcc$get$isCreativeMode(player.capabilities)) return;
+        int facing = getDirection(meta);
         if (mcc$vanilla != null) {
-            super.onBlockHarvested(world, x, y, z, meta, player);
+            // a mod's tool breaks the game's bed: today the head holds the item, and it drops when the foot goes before it
+            if (isBlockHeadOfBed(meta)) return;
+            x += bedDirections[facing][0];
+            z += bedDirections[facing][1];
+            if (world.getBlock(x, y, z) == this) world.setBlockToAir(x, y, z);
             return;
         }
-        if (!legacyconnector.v1_7_10.net.minecraft.entity.player.PlayerCapabilities.mcc$get$isCreativeMode(player.capabilities) || !isBlockHeadOfBed(meta)) return;
-        int facing = getDirection(meta);
+        if (!isBlockHeadOfBed(meta)) return;
         x -= bedDirections[facing][0];
         z -= bedDirections[facing][1];
         if (world.getBlock(x, y, z) == this) world.setBlockToAir(x, y, z);
+    }
+
+    /** The ends, sides and tops of the foot (0) and the head (1). */
+    private legacyconnector.v1_7_10.net.minecraft.util.IIcon[] iconEnd, iconSide, iconTop;
+
+    @Override
+    public void registerBlockIcons(legacyconnector.v1_7_10.net.minecraft.client.renderer.texture.IIconRegister register) {
+        if (mcc$vanilla != null) {
+            super.registerBlockIcons(register);
+            return;
+        }
+        String name = getTextureName();
+        iconTop = new legacyconnector.v1_7_10.net.minecraft.util.IIcon[] {register.registerIcon(name + "_feet_top"), register.registerIcon(name + "_head_top")};
+        iconEnd = new legacyconnector.v1_7_10.net.minecraft.util.IIcon[] {register.registerIcon(name + "_feet_end"), register.registerIcon(name + "_head_end")};
+        iconSide = new legacyconnector.v1_7_10.net.minecraft.util.IIcon[] {register.registerIcon(name + "_feet_side"), register.registerIcon(name + "_head_side")};
+    }
+
+    @Override
+    public legacyconnector.v1_7_10.net.minecraft.util.IIcon getIcon(int side, int meta) {
+        if (mcc$vanilla != null || blockIndexInTexture >= 0 || iconTop == null) return super.getIcon(side, meta);
+        if (side == 0) return legacyconnector.v1_7_10.net.minecraft.init.Blocks.planks.getBlockTextureFromSide(side);
+        int turned = legacyconnector.v1_7_10.net.minecraft.util.Direction.bedDirection[getDirection(meta)][side];
+        int half = isBlockHeadOfBed(meta) ? 1 : 0;
+        if (half == 1 && turned == 2 || half == 0 && turned == 3) return iconEnd[half];
+        return turned == 5 || turned == 4 ? iconSide[half] : iconTop[half];
+    }
+
+    @Override
+    public Item getItem(World world, int x, int y, int z) {
+        return mcc$vanilla != null ? super.getItem(world, x, y, z) : Items.bed;
     }
 }

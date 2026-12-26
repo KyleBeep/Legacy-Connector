@@ -15,7 +15,7 @@ class AllInBox1132Test {
     @Test
     void aListOfABoxHoldsEveryPosition() {
         List<BlockPos> all = new ArrayList<>();
-        World1132.allInBox(new BlockPos(15, 0, 15), new BlockPos(0, 0, 0)).forEach(all::add);
+        Members1132.allInBox(new BlockPos(15, 0, 15), new BlockPos(0, 0, 0)).forEach(all::add);
         assertEquals(256, new HashSet<>(all).size());
         assertEquals(new BlockPos(1, 0, 0), all.get(1));
         all.sort(Comparator.comparingDouble(p -> p.distSqr(new BlockPos(3, 0, 4))));
@@ -27,7 +27,7 @@ class AllInBox1132Test {
     @Test
     void theCornersAreReadAtTheCall() {
         BlockPos.MutableBlockPos corner = new BlockPos.MutableBlockPos(1, 1, 1);
-        Iterable<BlockPos> box = World1132.allInBox(BlockPos.ZERO, corner);
+        Iterable<BlockPos> box = Members1132.allInBox(BlockPos.ZERO, corner);
         corner.set(9, 9, 9);
         for (int walk = 0; walk < 2; walk++) {
             List<BlockPos> all = new ArrayList<>();
@@ -35,7 +35,7 @@ class AllInBox1132Test {
             assertEquals(8, new HashSet<>(all).size());
         }
         List<BlockPos> ints = new ArrayList<>();
-        World1132.allInBox(0, 0, 0, 1, 1, 1).forEach(ints::add);
+        Members1132.allInBox(0, 0, 0, 1, 1, 1).forEach(ints::add);
         assertEquals(8, new HashSet<>(ints).size());
     }
 }

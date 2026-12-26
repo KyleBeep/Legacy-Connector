@@ -407,6 +407,13 @@ public abstract class EntityPlayer extends EntityLivingBase {
         return true;
     }
 
+    /** What a dying player leaves behind: seven points a level, at most a hundred. */
+    @Override
+    protected int getExperiencePoints(EntityPlayer player) {
+        if (mcc$get$world(this).getGameRules().getBoolean("keepInventory") || isSpectator()) return 0;
+        return Math.min(mcc$get$experienceLevel(this) * 7, 100);
+    }
+
     /** Ticks before a player can use a portal again (1.12.2: 10; other entities 300). */
     @Override
     public int getPortalCooldown() {
@@ -849,6 +856,11 @@ public abstract class EntityPlayer extends EntityLivingBase {
     /** Containers mods put in place of a player's inventory container (the modern inventory menu is final). */
     private static final java.util.Map<Player, legacyconnector.v1_12_2.net.minecraft.inventory.Container> INVENTORY_CONTAINERS =
             new com.google.common.collect.MapMaker().weakKeys().makeMap(); // by identity: both sides' objects of a player are equal (same id)
+
+    static {
+        // a container holds its player
+        org.kylebeep.legacyconnector.core.ViewSweeper.register("1.12.2 inventory container", INVENTORY_CONTAINERS, org.kylebeep.legacyconnector.core.ViewLiveness::entityGone);
+    }
 
     public static legacyconnector.v1_12_2.net.minecraft.inventory.Container mcc$get$inventoryContainer(EntityPlayer p) {
         Player m = p.mcc$player();

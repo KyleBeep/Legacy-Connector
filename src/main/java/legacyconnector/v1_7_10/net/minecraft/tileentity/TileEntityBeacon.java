@@ -36,6 +36,7 @@ public class TileEntityBeacon extends TileEntity implements IInventory {
     /** View of a vanilla beacon. */
     public TileEntityBeacon(BeaconBlockEntity beacon) {
         this.mcc$beacon = beacon;
+        if (beacon.getCustomName() != null) this.field_146008_p = beacon.getCustomName().getString();
     }
 
     @Override
@@ -137,19 +138,35 @@ public class TileEntityBeacon extends TileEntity implements IInventory {
         this.levels = levels;
     }
 
-    private static boolean mcc$isBeaconPower(int id) {
-        for (int i = 0; i < effectsList.length; ++i) {
+    /** Whether the beacon offers the power in the first rows of its list. */
+    private static boolean mcc$isBeaconPower(int id, int rows) {
+        for (int i = 0; i < rows; ++i) {
             for (Potion potion : effectsList[i]) if (potion.id == id) return true;
         }
         return false;
     }
 
+    /** A row of powers for each level of the pyramid, three at most; no power for one the level does not give. */
     public void setPrimaryEffect(int id) {
-        primaryEffect = mcc$isBeaconPower(id) ? id : 0;
+        int power = mcc$isBeaconPower(id, Math.min(getLevels(), 3)) ? id : 0;
+        if (mcc$beacon != null) mcc$setEffect("primaryPower", power);
+        else primaryEffect = power;
     }
 
+    /** Any of the powers, on a pyramid of four levels only. */
     public void setSecondaryEffect(int id) {
-        secondaryEffect = mcc$isBeaconPower(id) ? id : 0;
+        int power = getLevels() >= 4 && mcc$isBeaconPower(id, 4) ? id : 0;
+        if (mcc$beacon != null) mcc$setEffect("secondaryPower", power);
+        else secondaryEffect = power;
+    }
+
+    private void mcc$setEffect(String field, int id) {
+        var f = VanillaOps.field(BeaconBlockEntity.class, field);
+        try {
+            if (f != null) f.set(mcc$beacon, id == 0 ? null : org.kylebeep.legacyconnector.v1_7_10.bridge.PotionBridge.effectOrNull(id));
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            // the beacon keeps its power
+        }
     }
 
     @Override
@@ -222,6 +239,7 @@ public class TileEntityBeacon extends TileEntity implements IInventory {
     /** Sets the beacon's custom name. */
     public void func_145999_a(String name) {
         this.field_146008_p = name;
+        if (mcc$beacon != null) mcc$beacon.setCustomName(name == null || name.isEmpty() ? null : net.minecraft.network.chat.Component.literal(name));
     }
 
     @Override
@@ -245,5 +263,16 @@ public class TileEntityBeacon extends TileEntity implements IInventory {
     @Override
     public boolean isItemValidForSlot(int slot, ItemStack stack) {
         return stack != null && stack.getItem() != null && stack.getItem().isBeaconPayment(stack);
+    }
+
+    /** The clients are told what it holds. */
+    @Override
+    public legacyconnector.v1_7_10.net.minecraft.network.Packet getDescriptionPacket() {
+        return mcc$savedAs(3);
+    }
+
+    @Override
+    public boolean mcc$loadsPacket(int type) {
+        return type == 3;
     }
 }

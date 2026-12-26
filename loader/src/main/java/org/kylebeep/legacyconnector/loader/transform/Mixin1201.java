@@ -964,7 +964,12 @@ final class Mixin1201 {
         String[] sameBody = st.sameBodyMoves.remove(node.name);
         if (sameBody != null) moveAtOwners(node, sameBody[0], sameBody[1]);
         for (MethodNode m : node.methods) defineSynchedDataHandler(m);
-        for (MethodNode m : node.methods) nameImpliedAccessor(m, st.refmapNames.get(node.name), ctx);
+        for (MethodNode m : node.methods) nameImpliedAccessor(m, st.refmapNames.get(node.name), ctx, h);
+        String gameClass = targets.size() == 1 ? accessedGameClass(node, targets.get(0), h) : null;
+        if (gameClass != null && retargetMixin(mixin, gameClass)) {
+            st.repair.notes.add("Mixin " + node.name + ": its accessors reach members of " + gameClass + ", the super class of the layer's stand-in " + targets.get(0));
+            targets = targets(mixin);
+        }
         // an interface the mixin adds whose default methods 1.21.1 also gives the target through a NeoForge extension interface: explicit methods
         if (targets.size() == 1) {
             int resolved = resolveDefaultConflicts(node, targets.get(0), h);
@@ -1141,6 +1146,8 @@ final class Mixin1201 {
             if (successor != null && StandInTargets1201.listed(successor) && StandInTargets1201.unmet(node, successor, h) == null && retargetMixin(mixin, successor)) {
                 st.repair.notes.add("Mixin " + node.name + ": moved from " + targets.get(0) + ", an interface in 1.21.1, onto " + successor + ", the class in its place");
                 targets = targets(mixin);
+            } else if (interfaces.size() == targets.size() && asInterfaceMixin(node)) {
+                st.repair.notes.add("Mixin " + node.name + ": an interface mixin now, as " + targets.get(0) + " is an interface in 1.21.1 (it only has static members)");
             } else if (interfaces.size() == targets.size()) {
                 st.dropped.add(node.name + " (target " + targets.get(0) + " is an interface in 1.21.1" + (successor != null ? "; the class in its place, "
                         + successor + ", is only what a mod's own subclass extends" : "") + ")");
@@ -1809,11 +1816,21 @@ final class Mixin1201 {
         // an invoker's call is a virtual one: a row only for virtual calls applies too (1.18.2 LivingEntity.getExperienceReward(Player), whose
         // super calls go elsewhere: Ars Nouveau's ExpInvokerMixin, found in 1.18.2 by its descriptor alone)
         if (rule == null) rule = tables.calls.get(target + "." + name + m.desc + "@virtual");
+        // or the row of a super class: the target inherited or overrode the method (PathfinderMob, the row is Mob.onLeashDistance)
+        String receiver = target;
+        for (String c = target; rule == null && h != null; ) {
+            List<String> sup = h.supers(c);
+            if (sup.isEmpty() || !sup.get(0).startsWith("net/minecraft/") || Boolean.TRUE.equals(h.isInterface(sup.get(0)))) break;
+            c = sup.get(0);
+            rule = tables.calls.get(c + "." + name + m.desc);
+            if (rule == null) rule = tables.calls.get(c + "." + name + m.desc + "@virtual");
+            if (rule != null) receiver = c;
+        }
         if (rule == null || rule.helper().startsWith("=")) return false;
         if (!Boolean.FALSE.equals(hasMember(target, name + m.desc, true, h, new java.util.HashSet<>()))) return false; // the host has it: Mixin applies the invoker
         String helperOwner = rule.helper().contains("/") ? rule.helper() : Mc1201Tables.HELPER_PACKAGE + rule.helper();
         Type[] args = Type.getArgumentTypes(m.desc);
-        StringBuilder d = new StringBuilder("(L").append(target).append(';');
+        StringBuilder d = new StringBuilder("(L").append(receiver).append(';');
         for (Type t : args) d.append(t.getDescriptor());
         d.append(')').append(Type.getReturnType(m.desc).getDescriptor());
         // a row that spells the helper's descriptor out takes the invoker only when it is that same receiver-first shape (Botania's
@@ -3394,6 +3411,7 @@ final class Mixin1201 {
     static int removeUnusedMissingShadows(ClassNode node, List<String> targets, Mc1201Hierarchy h, List<String> notes, Mc1201Tables t) {
         if (targets.size() != 1) return 0;
         String target = targets.get(0);
+        if (target.startsWith("org/kylebeep/legacyconnector/")) return rerouteStandInShadows(node, target, notes, t);
         // NeoForge's classes are in the 1.21.1 index too (the targets that Forge's classes map onto: ModelDataManager's retyped cache)
         if (!target.startsWith("net/minecraft/") && !target.startsWith("net/neoforged/neoforge/") || McMembers1201.get(target) == null) return 0;
         // a mixin of one of Forge's custom ingredients goes through IngredientMixins1201, which decides about its missing shadows itself (not moved)
@@ -3736,6 +3754,22 @@ final class Mixin1201 {
         f.desc = outerDesc;
         f.signature = null;
         return true;
+    }
+
+    /**
+     * A mixin into one of the layer's stand-ins for a class 1.21.1 dropped (1.15's {@code Tag.Builder}): a field of the original that the stand-in answers
+     * through a {@code $get$name} row (it keeps its entries in another form) would cost the whole mixin as a shadow, so the mixin's accesses go to the row's
+     * helper, like those of any other class of the mod.
+     */
+    static int rerouteStandInShadows(ClassNode node, String target, List<String> notes, Mc1201Tables t) {
+        int done = 0;
+        for (FieldNode f : List.copyOf(node.fields)) {
+            if (!plainShadow(f.invisibleAnnotations, f.visibleAnnotations) || !rerouteShadowedField(node, f, target, t)) continue;
+            node.fields.remove(f);
+            notes.add("Mixin " + node.name + ": shadow field " + f.name + " (of a class 1.21.1 dropped) goes through the migration helpers");
+            done++;
+        }
+        return done;
     }
 
     /**
@@ -4615,7 +4649,7 @@ final class Mixin1201 {
      * Yarn-style name there, so without the refmap it names nothing in the target: the invoker is written into the annotation as the Mojang name.
      * Also an explicit value that names nothing in the target, through its refmap entry (see the body).
      */
-    private static void nameImpliedAccessor(MethodNode m, Map<String, String> names, Ctx ctx) {
+    private static void nameImpliedAccessor(MethodNode m, Map<String, String> names, Ctx ctx, Mc1201Hierarchy h) {
         if (names == null || names.isEmpty()) return;
         for (List<AnnotationNode> list : java.util.Arrays.asList(m.invisibleAnnotations, m.visibleAnnotations)) {
             if (list == null) continue;
@@ -4630,7 +4664,7 @@ final class Mixin1201 {
                     // Mojang name Mcp1165Names already put there) after the stages' renames; a value the target has is left alone
                     if (!(a.values.get(valueAt) instanceof String value) || ctx.targets.size() != 1) continue;
                     String ref = names.get(value);
-                    if (ref == null || namesMember(ctx.targets.get(0), value)) continue;
+                    if (ref == null || namesMember(gameClassOf(ctx.targets.get(0), h), value)) continue;
                     String mapped = mapMember(ref, ctx);
                     int p = mapped.indexOf('('), c = mapped.indexOf(':');
                     int e = p >= 0 ? p : c >= 0 ? c : mapped.length();
@@ -4660,6 +4694,56 @@ final class Mixin1201 {
                 ctx.st.membersRenamed++;
             }
         }
+    }
+
+    /** The Minecraft class a stand-in of the layer extends ({@code LegacyMeleeAttackGoal}: {@code MeleeAttackGoal}); any other class itself. */
+    private static String gameClassOf(String target, Mc1201Hierarchy h) {
+        String c = target;
+        for (int i = 0; i < 8 && c.startsWith("org/kylebeep/legacyconnector/"); i++) {
+            List<String> sup = h.supers(c);
+            if (sup.isEmpty()) return target;
+            c = sup.get(0);
+        }
+        return c.startsWith("net/minecraft/") ? c : target;
+    }
+
+    /**
+     * For an accessor interface whose target the class table moved to a stand-in that extends the 1.21.1 class (a mod's accessor of
+     * {@code MeleeAttackGoal}'s attack cooldown): Mixin finds only what the target itself declares, and the stand-in inherits the member. The 1.21.1 class,
+     * when it declares every member the interface reaches; the stand-in's objects are of that class too. Null when it does not apply.
+     */
+    static String accessedGameClass(ClassNode node, String target, Mc1201Hierarchy h) {
+        if ((node.access & org.objectweb.asm.Opcodes.ACC_INTERFACE) == 0 || !target.startsWith("org/kylebeep/legacyconnector/")) return null;
+        if (takesMixins(target) || enchantmentStandIn(target)) return null;
+        if (StandInTargets1201.listed(target) && StandInTargets1201.unmet(node, target, h) == null) return null;
+        String game = gameClassOf(target, h);
+        McMembers1201.Members host = game.equals(target) ? null : McMembers1201.get(game);
+        if (host == null) return null;
+        boolean any = false;
+        for (MethodNode m : node.methods) {
+            boolean invoker = false;
+            AnnotationNode a = null;
+            for (List<AnnotationNode> list : java.util.Arrays.asList(m.visibleAnnotations, m.invisibleAnnotations)) {
+                if (list == null || a != null) continue;
+                a = find(list, "Lorg/spongepowered/asm/mixin/gen/Accessor;");
+                if (a != null) continue;
+                a = find(list, "Lorg/spongepowered/asm/mixin/gen/Invoker;");
+                invoker = a != null;
+            }
+            if (a == null) {
+                if ((m.access & org.objectweb.asm.Opcodes.ACC_ABSTRACT) != 0 || hasMixinAnnotation(m)) return null;
+                continue;
+            }
+            String name = null;
+            if (a.values != null) for (int i = 0; i + 1 < a.values.size(); i += 2) if ("value".equals(a.values.get(i)) && a.values.get(i + 1) instanceof String v) name = v;
+            if (name == null) name = impliedName(m.name, invoker);
+            if (name == null || name.startsWith("<")) return null;
+            Type[] args = Type.getArgumentTypes(m.desc);
+            String field = (args.length == 1 ? args[0] : Type.getReturnType(m.desc)).getDescriptor();
+            if (!(invoker ? host.methods().contains(name + m.desc) : host.fields().contains(name + ":" + field))) return null;
+            any = true;
+        }
+        return any ? game : null;
     }
 
     /** Whether the 1.21.1 class declares a method or field of that name (unknown classes count as having it: nothing is rewritten). */
@@ -5307,6 +5391,32 @@ final class Mixin1201 {
     }
 
     /** Whether a mixin target is an interface on the host: by the stages of the jar's version, or by the game's class itself. */
+    /**
+     * Turns a mixin class into the interface mixin a target that became an interface needs (1.18's Registry). Only a class with nothing but static methods can
+     * be one: what it injects into or shadows is static, so nothing of an instance is lost.
+     */
+    static boolean asInterfaceMixin(ClassNode node) {
+        if (!"java/lang/Object".equals(node.superName) || node.interfaces != null && !node.interfaces.isEmpty() || !node.fields.isEmpty()) return false;
+        if ((node.version & 0xFFFF) < org.objectweb.asm.Opcodes.V1_8) return false;
+        for (MethodNode m : node.methods) if (!m.name.equals("<init>") && (m.name.equals("<clinit>") || (m.access & org.objectweb.asm.Opcodes.ACC_STATIC) == 0)) return false;
+        node.methods.removeIf(m -> m.name.equals("<init>"));
+        node.access = node.access & org.objectweb.asm.Opcodes.ACC_PUBLIC | org.objectweb.asm.Opcodes.ACC_INTERFACE | org.objectweb.asm.Opcodes.ACC_ABSTRACT;
+        for (MethodNode m : node.methods) {
+            if ((m.access & org.objectweb.asm.Opcodes.ACC_PUBLIC) == 0) m.access = m.access & ~org.objectweb.asm.Opcodes.ACC_PROTECTED | org.objectweb.asm.Opcodes.ACC_PRIVATE;
+            for (var in : m.instructions) {
+                if (in instanceof org.objectweb.asm.tree.MethodInsnNode call && call.owner.equals(node.name)) call.itf = true;
+                if (in instanceof org.objectweb.asm.tree.InvokeDynamicInsnNode indy) {
+                    for (int i = 0; i < indy.bsmArgs.length; i++) {
+                        if (indy.bsmArgs[i] instanceof org.objectweb.asm.Handle h && h.getOwner().equals(node.name)) {
+                            indy.bsmArgs[i] = new org.objectweb.asm.Handle(h.getTag(), h.getOwner(), h.getName(), h.getDesc(), true);
+                        }
+                    }
+                }
+            }
+        }
+        return true;
+    }
+
     private static boolean interfaceNow(String target, Mc1201Hierarchy h, Stats st) {
         return st.source != null && StageInterfaces.of(st.source).contains(target) || h.isMinecraft(target) && Boolean.TRUE.equals(h.exactInterface(target));
     }

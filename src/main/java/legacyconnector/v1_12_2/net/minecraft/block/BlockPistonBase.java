@@ -74,6 +74,7 @@ public class BlockPistonBase extends BlockDirectional {
 
     @Override
     public void onBlockPlacedBy(World worldIn, BlockPos pos, IBlockState state, EntityLivingBase placer, ItemStack stack) {
+        if (org.kylebeep.legacyconnector.v1_12_2.bridge.VanillaSwap1122.superToVanilla(this, "onBlockPlacedBy")) return; // a mod's block running in a vanilla one: the game placed it its way
         worldIn.setBlockState(pos, state.withProperty(FACING, EnumFacing.getDirectionFromEntityLiving(pos, placer)), 2);
         if (!worldIn.isRemote) checkForMove(worldIn, pos, worldIn.getBlockState(pos));
     }
@@ -232,5 +233,21 @@ public class BlockPistonBase extends BlockDirectional {
     public static EnumFacing getFacingFromEntity(legacyconnector.v1_12_2.net.minecraft.world.World world, legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos pos,
             legacyconnector.v1_12_2.net.minecraft.entity.EntityLivingBase entity) {
         return EnumFacing.getDirectionFromEntityLiving(pos, entity);
+    }
+
+    @Override
+    public boolean isFullCube(IBlockState state) {
+        return false;
+    }
+
+    @Override
+    public boolean causesSuffocation(IBlockState state) {
+        return !state.getValue(EXTENDED);
+    }
+
+    /** Forge: a wrench turns one that is not extended. */
+    @Override
+    public boolean rotateBlock(World world, BlockPos pos, EnumFacing axis) {
+        return !world.getBlockState(pos).getValue(EXTENDED) && super.rotateBlock(world, pos, axis);
     }
 }

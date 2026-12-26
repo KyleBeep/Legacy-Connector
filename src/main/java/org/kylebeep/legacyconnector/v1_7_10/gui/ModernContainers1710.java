@@ -182,7 +182,7 @@ public final class ModernContainers1710 {
         private final InventoryMenu modern;
 
         Inventory(InventoryMenu modern) {
-            super(null, !MenuParts1710.onClient(modern), MenuParts1710.player(modern));
+            super(MenuParts1710.player(modern), !MenuParts1710.onClient(modern));
             this.modern = modern;
             this.windowId = modern.containerId;
             this.mcc$menu = modern;

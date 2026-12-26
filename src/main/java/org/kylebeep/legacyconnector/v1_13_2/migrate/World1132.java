@@ -49,24 +49,6 @@ import org.kylebeep.legacyconnector.v1_19_2.migrate.LegacyLootContextBuilder1192
 public final class World1132 {
     private World1132() {}
 
-    // ------------------------------------------------------------------ positions
-
-    /**
-     * {@code BlockPos.getAllInBox}: every step answers a position of its own, which mods collect and sort. {@code betweenClosed} moves one position, so a list
-     * of its answers holds the last corner over and over. The corners are read at the call, as the original did.
-     */
-    public static Iterable<BlockPos> allInBox(BlockPos from, BlockPos to) {
-        return copies(BlockPos.betweenClosed(from, to));
-    }
-
-    public static Iterable<BlockPos> allInBox(int x1, int y1, int z1, int x2, int y2, int z2) {
-        return copies(BlockPos.betweenClosed(x1, y1, z1, x2, y2, z2));
-    }
-
-    private static Iterable<BlockPos> copies(Iterable<BlockPos> moving) {
-        return () -> com.google.common.collect.Iterators.transform(moving.iterator(), BlockPos::immutable);
-    }
-
     // ------------------------------------------------------------------ scheduled tasks (Guava futures until 1.13)
 
     /** {@code addScheduledTask(Runnable)} of the client and the server: at once on their own thread, else queued. */

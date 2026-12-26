@@ -246,6 +246,7 @@ public final class Assets1710 implements GeneratedPack.Contributor {
                 }
             }
         }
+        org.kylebeep.legacyconnector.v1_7_10.client.OwnSpriteTicks1710.stitched(blockAtlas, itemAtlas);
         if (blockAtlas != null) postStitch(new legacyconnector.v1_7_10.net.minecraftforge.client.event.TextureStitchEvent.Post(blockAtlas));
         if (itemAtlas != null) postStitch(new legacyconnector.v1_7_10.net.minecraftforge.client.event.TextureStitchEvent.Post(itemAtlas));
         org.kylebeep.legacyconnector.v1_6_4.bridge.SheetWrites147.stitched();
@@ -990,13 +991,23 @@ public final class Assets1710 implements GeneratedPack.Contributor {
         return a;
     }
 
-    /** Whether a mod class overrides {@code getIcon(ItemStack, int)}: the icon then depends on the stack, not just its damage. */
-    private static boolean stackIcons(Item item) {
+    /**
+     * Whether a mod class overrides {@code getIcon(ItemStack, int)} or {@code getIconIndex(ItemStack)}, which slots and drops asked for an icon of one pass:
+     * the icon then depends on the stack, not just its damage.
+     */
+    static boolean stackIcons(Item item) {
         if (damageIcons(item)) return true;
         for (Class<?> c = item.getClass(); c != null && c != Item.class; c = c.getSuperclass()) {
             if (c.getName().startsWith("legacyconnector.")) continue; // shim classes forward to the damage-based icons
             try {
                 Declared.method(c, "getIcon", legacyconnector.v1_7_10.net.minecraft.item.ItemStack.class, int.class);
+                return true;
+            } catch (NoSuchMethodException ignored) {
+            } catch (LinkageError e) {
+                return false;
+            }
+            try {
+                Declared.method(c, "getIconIndex", legacyconnector.v1_7_10.net.minecraft.item.ItemStack.class);
                 return true;
             } catch (NoSuchMethodException ignored) {
             } catch (LinkageError e) {

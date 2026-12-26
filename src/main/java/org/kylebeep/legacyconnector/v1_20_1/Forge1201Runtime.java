@@ -173,7 +173,7 @@ public final class Forge1201Runtime {
         NeoForge.EVENT_BUS.addListener(org.kylebeep.legacyconnector.v1_20_1.migrate.Negotiation1201::onServerTick);
         // loot tables are parsed before the server exists: the handlers of legacy mods read enchantments through the registries of this reload
         NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.HIGHEST, (net.neoforged.neoforge.event.LootTableLoadEvent e) -> {
-            org.kylebeep.legacyconnector.v1_20_1.migrate.MigrateContext.remember(e.getRegistries());
+            org.kylebeep.legacyconnector.v1_20_1.migrate.LootTableRegistries.remember(e);
             // Forge before 1.20.5 built a pool's entries as an ArrayList, and handlers of this event added to it (by reflection or an access
             // transformer); 1.21.1's is the codec's immutable list: each pool gets a mutable copy, same entries, before the handlers run
             for (net.minecraft.world.level.storage.loot.LootPool pool : e.getTable().pools) {
@@ -203,6 +203,10 @@ public final class Forge1201Runtime {
         NeoForge.EVENT_BUS.addListener(Forge1201Runtime::onLevelTickPost);
         NeoForge.EVENT_BUS.addListener(Forge1201Runtime::onPlayerTickPre);
         NeoForge.EVENT_BUS.addListener(Forge1201Runtime::onPlayerTickPost);
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.GatherSkippedAttributeTooltipsEvent e) -> {
+            if (org.kylebeep.legacyconnector.v1_20_1.migrate.TooltipHideFlags1201.hides(e.getStack(),
+                    org.kylebeep.legacyconnector.v1_20_1.migrate.TooltipHideFlags1201.MODIFIERS)) e.setSkipAll(true);
+        });
         NeoForge.EVENT_BUS.addListener(Forge1201Runtime::onEntityJoin);
         LegacyQueries1201.enable(NeoForge.EVENT_BUS);
         NeoForge.EVENT_BUS.addListener(org.kylebeep.legacyconnector.v1_20_1.migrate.HorseInventory1201::onArmour);
@@ -406,6 +410,7 @@ public final class Forge1201Runtime {
     }
 
     private static void onPlayerTickPost(PlayerTickEvent.Post e) {
+        org.kylebeep.legacyconnector.v1_20_1.migrate.InventoryTicks1201.tick(e.getEntity());
         NeoForge.EVENT_BUS.post(new TickEvent.PlayerTickEvent(TickEvent.Phase.END, e.getEntity()));
     }
 

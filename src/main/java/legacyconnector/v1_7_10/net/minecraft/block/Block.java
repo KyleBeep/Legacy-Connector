@@ -455,6 +455,11 @@ public class Block {
         return this.blockHardness;
     }
 
+    /** What setResistance left (three times its argument). */
+    public final float mcc$resistance() {
+        return this.blockResistance;
+    }
+
     public float getExplosionResistance(Entity entity) {
         return this.blockResistance / 5.0F;
     }
@@ -1014,6 +1019,7 @@ public class Block {
                 IIcon icon = mcc$icon147(side, meta);
                 int index = org.kylebeep.legacyconnector.v1_6_4.bridge.SpriteSheets147.terrainIndexOf(icon == null ? null : icon.getIconName());
                 if (index >= 0) return index;
+                if (icon != null) return org.kylebeep.legacyconnector.v1_6_4.bridge.SpriteSheets147.indexOf(icon, true);
             } catch (RuntimeException | LinkageError e) {
                 // no tile
             }
@@ -1081,6 +1087,12 @@ public class Block {
 
     /** The icon of a vanilla block's face under its 1.7.10 name (see {@code VanillaIcons}). */
     protected final IIcon mcc$vanillaBlockIcon(int side, int meta) {
+        if (mcc$vanilla != null && net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) {
+            // a modern mod's block: no 1.7.10 name stands for its texture, the sprite of its own model does
+            String sprite = org.kylebeep.legacyconnector.v1_7_10.client.VanillaModelIcons.modBlockSprite(
+                    org.kylebeep.legacyconnector.v1_7_10.bridge.BlockBridge.toModern(this, meta), side);
+            if (sprite != null) return legacyconnector.v1_7_10.net.minecraft.client.renderer.texture.TextureAtlasSprite.makeAtlasSprite(sprite);
+        }
         return mcc$vanillaIcon(org.kylebeep.legacyconnector.v1_7_10.bridge.VanillaIcons.name(this, mcc$vanilla != null ? mcc$vanilla.legacyName() : textureName, side, meta));
     }
 
@@ -1180,20 +1192,26 @@ public class Block {
     // ------------------------------------------------------------------ gameplay callbacks (called by the adapter)
 
     public boolean onBlockActivated(World world, int x, int y, int z, EntityPlayer player, int side, float hitX, float hitY, float hitZ) {
-        if (org.kylebeep.legacyconnector.v1_7_10.bridge.VanillaSwap1710.superAnswer(this, "onBlockActivated")) return true;
+        if (org.kylebeep.legacyconnector.v1_7_10.bridge.VanillaSwap1710.awaitsSuper(this, "onBlockActivated")) return org.kylebeep.legacyconnector.v1_7_10.bridge.VanillaSwap1710.superAnswer(this, "onBlockActivated");
         // a machine or robot of a mod clicks a block of the game: its door, repeater, chest or furnace answers
         var level = mcc$gameLevel(world, x, y, z);
-        return level != null && player != null && org.kylebeep.legacyconnector.core.GameBlockCalls.use(level, new net.minecraft.core.BlockPos(x, y, z), player.mcc$player(),
-                new net.minecraft.world.phys.BlockHitResult(new net.minecraft.world.phys.Vec3(x + hitX, y + hitY, z + hitZ), net.minecraft.core.Direction.from3DDataValue(side),
-                        new net.minecraft.core.BlockPos(x, y, z), false));
+        if (level == null || player == null) return false;
+        var hit = new net.minecraft.world.phys.BlockHitResult(new net.minecraft.world.phys.Vec3(x + hitX, y + hitY, z + hitZ),
+                net.minecraft.core.Direction.from3DDataValue(side), new net.minecraft.core.BlockPos(x, y, z), false);
+        boolean[] used = {false};
+        org.kylebeep.legacyconnector.v1_7_10.bridge.VanillaSwap1710.plain(this, "onBlockActivated",
+                () -> used[0] = org.kylebeep.legacyconnector.core.GameBlockCalls.use(level, hit.getBlockPos(), player.mcc$player(), hit));
+        return used[0];
     }
 
     /**
      * The level in which this block of the game stands at the place, for a hook a mod calls itself: the wrapper has no code for it, the block in the world does it.
-     * Null for a mod's block, another block there, and where the level may not be touched (a chunk being generated).
+     * Also for a mod's block that took the game's place and passed such a call on to {@code super}; the call into the world is then made
+     * {@link org.kylebeep.legacyconnector.v1_7_10.bridge.VanillaSwap1710#plain plain}, so that it does not come back to the mod's code.
+     * Null for a block of a mod's own, another block there, and where the level may not be touched (a chunk being generated).
      */
     protected final net.minecraft.world.level.Level mcc$gameLevel(World world, int x, int y, int z) {
-        if (world == null || !mcc$vanillaShell()) return null;
+        if (world == null || mcc$vanilla == null) return null;
         var level = world.mcc$liveLevel();
         return org.kylebeep.legacyconnector.core.GameBlockCalls.reachable(level) && world.getBlock(x, y, z) == this ? level : null;
     }
@@ -1201,7 +1219,8 @@ public class Block {
     public void onBlockClicked(World world, int x, int y, int z, EntityPlayer player) {
         if (org.kylebeep.legacyconnector.v1_7_10.bridge.VanillaSwap1710.superToVanilla(this, "onBlockClicked")) return; // a mod's block running in a vanilla one passed the call on
         var level = mcc$gameLevel(world, x, y, z);
-        if (level != null && player != null) org.kylebeep.legacyconnector.core.GameBlockCalls.attack(level, new net.minecraft.core.BlockPos(x, y, z), player.mcc$player());
+        if (level != null && player != null) org.kylebeep.legacyconnector.v1_7_10.bridge.VanillaSwap1710.plain(this, "onBlockClicked",
+                () -> org.kylebeep.legacyconnector.core.GameBlockCalls.attack(level, new net.minecraft.core.BlockPos(x, y, z), player.mcc$player()));
     }
 
     /** Called now and then while it rains on the block (cauldrons fill up). */
@@ -1240,7 +1259,7 @@ public class Block {
         if (state.getBlock() != org.kylebeep.legacyconnector.v1_7_10.bridge.BlockBridge.modernBlock(this)) return;
         boolean randomly = !Boolean.TRUE.equals(mcc$SCHEDULED.get()) && state.isRandomlyTicking();
         // vanilla's own tick: from a mod's block that took the vanilla one's place this is the super call of its updateTick, which must not come back to it
-        org.kylebeep.legacyconnector.v1_7_10.bridge.VanillaSwap1710.plain(this, () -> {
+        org.kylebeep.legacyconnector.v1_7_10.bridge.VanillaSwap1710.plain(this, "updateTick", () -> {
             if (randomly) state.randomTick(level, pos, level.random);
             else state.tick(level, pos, level.random);
         });
@@ -1278,6 +1297,8 @@ public class Block {
 
     /** Forge: how the block is removed when a player breaks it (return false to keep it). */
     public boolean removedByPlayer(World world, EntityPlayer player, int x, int y, int z) {
+        // a swapped vanilla block's super call
+        if (org.kylebeep.legacyconnector.v1_7_10.bridge.VanillaSwap1710.awaitsSuper(this, "removedByPlayer")) return org.kylebeep.legacyconnector.v1_7_10.bridge.VanillaSwap1710.superAnswer(this, "removedByPlayer");
         return world.setBlockToAir(x, y, z);
     }
 
@@ -1412,7 +1433,11 @@ public class Block {
     }
 
     public int getMixedBrightnessForBlock(IBlockAccess world, int x, int y, int z) {
-        return world.getLightBrightnessForSkyBlocks(x, y, z, getLightValue());
+        Block there = world.getBlock(x, y, z); // of the block that is there, as in 1.7.10
+        int light = world.getLightBrightnessForSkyBlocks(x, y, z, there.getLightValue(world, x, y, z));
+        if (light != 0 || !(there instanceof BlockSlab)) return light;
+        // a slab in the dark: what is below it
+        return world.getLightBrightnessForSkyBlocks(x, y - 1, z, world.getBlock(x, y - 1, z).getLightValue(world, x, y - 1, z));
     }
 
     public void harvestBlock(World world, EntityPlayer player, int x, int y, int z, int meta) {
@@ -1477,11 +1502,14 @@ public class Block {
     public void onEntityCollidedWithBlock(World world, int x, int y, int z, Entity entity) {
         if (org.kylebeep.legacyconnector.v1_7_10.bridge.VanillaSwap1710.superToVanilla(this, "onEntityCollidedWithBlock")) return; // a mod's block running in a vanilla one passed the call on
         var level = mcc$gameLevel(world, x, y, z); // a mod's arrow tells the block it stuck in: a pressure plate, a tripwire
-        if (level != null && entity != null) org.kylebeep.legacyconnector.core.GameBlockCalls.touch(level, new net.minecraft.core.BlockPos(x, y, z), entity.mcc$entity);
+        if (level != null && entity != null) org.kylebeep.legacyconnector.v1_7_10.bridge.VanillaSwap1710.plain(this, "onEntityCollidedWithBlock",
+                () -> org.kylebeep.legacyconnector.core.GameBlockCalls.touch(level, new net.minecraft.core.BlockPos(x, y, z), entity.mcc$entity));
     }
 
     public void onEntityWalking(World world, int x, int y, int z, Entity entity) {
-        org.kylebeep.legacyconnector.v1_7_10.bridge.VanillaSwap1710.superToVanilla(this, "onEntityWalking"); // a mod's block running in a vanilla one passed the call on
+        if (org.kylebeep.legacyconnector.v1_7_10.bridge.VanillaSwap1710.superToVanilla(this, "onEntityWalking")) return; // a mod's block running in a vanilla one passed the call on
+        var level = mcc$gameLevel(world, x, y, z); // a mod's cover on redstone ore lets it glow
+        if (level != null && entity != null) org.kylebeep.legacyconnector.core.GameBlockCalls.step(level, new net.minecraft.core.BlockPos(x, y, z), entity.mcc$entity);
     }
 
     public void onFallenUpon(World world, int x, int y, int z, Entity entity, float fallDistance) {
@@ -1489,7 +1517,13 @@ public class Block {
     }
 
     public boolean onBlockEventReceived(World world, int x, int y, int z, int id, int param) {
-        return org.kylebeep.legacyconnector.v1_7_10.bridge.VanillaSwap1710.superAnswer(this, "onBlockEventReceived");
+        if (org.kylebeep.legacyconnector.v1_7_10.bridge.VanillaSwap1710.awaitsSuper(this, "onBlockEventReceived")) return org.kylebeep.legacyconnector.v1_7_10.bridge.VanillaSwap1710.superAnswer(this, "onBlockEventReceived");
+        var level = mcc$gameLevel(world, x, y, z); // a mod moves the game's piston itself
+        if (level == null) return false;
+        boolean[] took = {false};
+        org.kylebeep.legacyconnector.v1_7_10.bridge.VanillaSwap1710.plain(this, "onBlockEventReceived",
+                () -> took[0] = org.kylebeep.legacyconnector.core.GameBlockCalls.event(level, new net.minecraft.core.BlockPos(x, y, z), id, param));
+        return took[0];
     }
 
     public boolean canPlaceBlockAt(World world, int x, int y, int z) {
@@ -1817,11 +1851,39 @@ public class Block {
         ArrayList<ItemStack> drops = mcc$modernDrops(world, x, y, z, meta, fortune, true);
         if (drops == null) drops = getDrops(world, x, y, z, meta, fortune);
         if (drops == null) return;
-        chance = legacyconnector.v1_7_10.net.minecraftforge.event.ForgeEventFactory.fireBlockHarvesting(drops, world, this, x, y, z, meta, fortune, chance,
-                false, harvesters.get());
+        // listed for the game, whose own drops event the listeners hear afterwards
+        if (mcc$listed() == null) chance = legacyconnector.v1_7_10.net.minecraftforge.event.ForgeEventFactory.fireBlockHarvesting(drops, world, this, x, y, z, meta,
+                fortune, chance, false, harvesters.get());
         for (ItemStack stack : drops) {
             if (world.rand.nextFloat() <= chance) dropBlockAsItem(world, x, y, z, stack);
         }
+    }
+
+    /** The block whose drops the game is asking for a list of, and the list. */
+    private record Listing(Block block, java.util.List<ItemStack> drops) {}
+
+    private static final ThreadLocal<Listing> mcc$LISTING = new ThreadLocal<>();
+
+    private java.util.List<ItemStack> mcc$listed() {
+        Listing asked = mcc$LISTING.get();
+        return asked != null && asked.block == this ? asked.drops : null;
+    }
+
+    /**
+     * What the block's own {@link #dropBlockAsItemWithChance} drops, as a list: 1.7.10 broke, blew up and lost every block through it, the game now asks
+     * for the stacks. What the block's code puts into the world some other way is there already.
+     */
+    public final java.util.List<ItemStack> mcc$listDrops(World world, int x, int y, int z, int meta, float chance, int fortune) {
+        Listing outer = mcc$LISTING.get();
+        java.util.List<ItemStack> out = new ArrayList<>();
+        mcc$LISTING.set(new Listing(this, out));
+        try {
+            dropBlockAsItemWithChance(world, x, y, z, meta, chance, fortune);
+        } finally {
+            if (outer == null) mcc$LISTING.remove();
+            else mcc$LISTING.set(outer);
+        }
+        return out;
     }
 
     /** Forge: while capturing (see {@link #captureDrops}), drops are collected instead of spawned. */
@@ -1846,6 +1908,11 @@ public class Block {
                 && !level.getGameRules().getBoolean(net.minecraft.world.level.GameRules.RULE_DOBLOCKDROPS)) return;
         if (captureDrops.get()) {
             capturedDrops.get().add(stack);
+            return;
+        }
+        var listed = mcc$listed();
+        if (listed != null) {
+            listed.add(stack);
             return;
         }
         if (stack.mcc$shownAsOre) stack = ItemStack.mcc$wrap(ItemStack.mcc$dropped(stack));
@@ -1925,11 +1992,13 @@ public class Block {
      * item, a flattened wool colour its damage); the modern pick item maps back to exactly that legacy item and damage.
      */
     private ItemStack mcc$vanillaPick(World world, int x, int y, int z) {
-        net.minecraft.world.level.Level level = world == null ? null : world.mcc$fullLevel();
+        // the generation region while the chunk is made: the level behind it would wait for that very chunk
+        net.minecraft.world.level.LevelAccessor level = world == null ? null : world.mcc$access();
         var pos = new net.minecraft.core.BlockPos(x, y, z);
         net.minecraft.world.level.block.state.BlockState state = null;
         try {
             if (level != null) state = level.getBlockState(pos);
+            else if (world != null) state = world.mcc$modernState(x, y, z);
         } catch (RuntimeException e) {
             state = null;
         }

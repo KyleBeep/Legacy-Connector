@@ -410,4 +410,9 @@ public class EntityFishHook extends Entity {
         super.setDead();
         if (angler != null && EntityPlayer.mcc$get$fishEntity(angler) == this) EntityPlayer.mcc$set$fishEntity(angler, null);
     }
+
+    @Override
+    public boolean mcc$answers(String method) {
+        return method.equals("isInRangeToRenderDist") || super.mcc$answers(method);
+    }
 }

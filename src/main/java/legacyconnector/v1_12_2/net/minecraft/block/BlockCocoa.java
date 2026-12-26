@@ -28,9 +28,12 @@ public class BlockCocoa extends BlockHorizontal implements IGrowable {
     public void updateTick(World worldIn, BlockPos pos, IBlockState state, Random rand) {
         if (!canBlockStay(worldIn, pos, state)) {
             dropBlock(worldIn, pos, state);
-        } else if (rand.nextInt(5) == 0) {
-            int age = state.getValue(AGE);
-            if (age < 2) worldIn.setBlockState(pos, state.withProperty(AGE, age + 1), 2);
+            return;
+        }
+        int age = state.getValue(AGE);
+        if (age < 2 && legacyconnector.v1_12_2.net.minecraftforge.common.ForgeHooks.onCropsGrowPre(worldIn, pos, state, rand.nextInt(5) == 0)) {
+            worldIn.setBlockState(pos, state.withProperty(AGE, age + 1), 2);
+            legacyconnector.v1_12_2.net.minecraftforge.common.ForgeHooks.onCropsGrowPost(worldIn, pos, state, worldIn.getBlockState(pos));
         }
     }
 
@@ -152,6 +155,7 @@ public class BlockCocoa extends BlockHorizontal implements IGrowable {
     /** Hangs where its placer looks. */
     @Override
     public void onBlockPlacedBy(legacyconnector.v1_12_2.net.minecraft.world.World world, legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos pos, legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState state, legacyconnector.v1_12_2.net.minecraft.entity.EntityLivingBase placer, legacyconnector.v1_12_2.net.minecraft.item.ItemStack stack) {
+        if (org.kylebeep.legacyconnector.v1_12_2.bridge.VanillaSwap1122.superToVanilla(this, "onBlockPlacedBy")) return; // a mod's block running in a vanilla one: the game placed it its way
         world.setBlockState(pos, state.withProperty(FACING, legacyconnector.v1_12_2.net.minecraft.util.EnumFacing.fromAngle(legacyconnector.v1_12_2.net.minecraft.entity.Entity.mcc$get$rotationYaw(placer))), 2);
     }
 }

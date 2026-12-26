@@ -1,0 +1,78 @@
+package org.kylebeep.legacyconnector.core;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.Level;
+import net.neoforged.neoforge.event.level.BlockDropsEvent;
+
+/**
+ * The experience a legacy handler of Forge's {@code BlockEvent.BreakEvent} set ({@code setExpToDrop}). The game's break event has none any more: a
+ * block's experience is part of its drops, which the game makes within the same break. With a tool that does not harvest the block it makes none, yet
+ * Forge gave the experience whenever the block went ({@code tryHarvestBlock}); then it is given when the break is over.
+ */
+public final class BreakExperience {
+    private static final class Set {
+        final Level level;
+        final BlockPos pos;
+        final long time;
+        final int exp;
+        boolean given;
+
+        Set(Level level, BlockPos pos, int exp) {
+            this.level = level;
+            this.pos = pos.immutable();
+            this.time = level.getGameTime();
+            this.exp = exp;
+        }
+    }
+
+    private static final ThreadLocal<Set> SET = new ThreadLocal<>();
+    private static final ThreadLocal<Boolean> NONE = ThreadLocal.withInitial(() -> false);
+
+    private BreakExperience() {}
+
+    /** A handler set the experience of the block {@code player} is about to break. */
+    public static void set(Level level, BlockPos pos, int exp, net.minecraft.world.entity.player.Player player) {
+        Set s = new Set(level, pos, exp);
+        SET.set(s);
+        if (exp <= 0 || player == null || player.isCreative() || !(level instanceof net.minecraft.server.level.ServerLevel world)) return;
+        var state = level.getBlockState(s.pos);
+        world.getServer().tell(new net.minecraft.server.TickTask(world.getServer().getTickCount(), () -> afterwards(s, world, state)));
+    }
+
+    /** The break is over: the block went (it was not kept by another handler or the held item) and dropped nothing. */
+    private static void afterwards(Set s, net.minecraft.server.level.ServerLevel world, net.minecraft.world.level.block.state.BlockState state) {
+        if (SET.get() == s) SET.remove();
+        if (s.given || world.getBlockState(s.pos) == state) return;
+        s.given = true;
+        state.getBlock().popExperience(world, s.pos, s.exp);
+    }
+
+    /** Legacy code harvests a block of the game: that gave its drops alone, the experience is the caller's to drop (it has it from the break event). */
+    public static void without(Runnable harvest) {
+        boolean before = NONE.get();
+        NONE.set(true);
+        try {
+            harvest.run();
+        } finally {
+            NONE.set(before);
+        }
+    }
+
+    /** The experience set for the block that drops now, or null; it is given once. */
+    public static Integer take(Level level, BlockPos pos) {
+        Set s = SET.get();
+        if (s == null || s.level != level || !s.pos.equals(pos)) return null;
+        SET.remove();
+        s.given = true;
+        return s.time == level.getGameTime() ? s.exp : null;
+    }
+
+    public static void onDrops(BlockDropsEvent e) {
+        if (NONE.get()) {
+            e.setDroppedExperience(0);
+            return;
+        }
+        Integer exp = take(e.getLevel(), e.getPos());
+        if (exp != null) e.setDroppedExperience(Math.max(0, exp));
+    }
+}
