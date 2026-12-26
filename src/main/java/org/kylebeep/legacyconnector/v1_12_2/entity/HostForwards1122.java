@@ -251,12 +251,14 @@ public final class HostForwards1122 {
 
     /**
      * An armour stand pushes the rideable carts at it ({@code EntityArmorStand.collideWithNearbyEntities}, half a block at most). The modern stand looks for
-     * the game's own carts only, so a mod's cart asks the stands.
+     * the game's own carts only, so a mod's cart asks the stands; the push is the cart's own {@code applyEntityCollision}.
      */
     static void pushedByStands(net.minecraft.world.entity.Entity host, Entity legacy) {
         if (!(legacy instanceof legacyconnector.v1_12_2.net.minecraft.entity.item.EntityMinecart cart) || !cart.canBeRidden()) return;
         for (var stand : host.level().getEntitiesOfClass(net.minecraft.world.entity.decoration.ArmorStand.class, host.getBoundingBox())) {
-            if (stand.distanceToSqr(host) <= 0.2D) host.push(stand);
+            if (stand.distanceToSqr(host) > 0.2D) continue;
+            var pusher = org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122.wrap(stand);
+            if (pusher != null) legacy.applyEntityCollision(pusher);
         }
     }
 

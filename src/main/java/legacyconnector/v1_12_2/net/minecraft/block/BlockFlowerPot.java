@@ -67,6 +67,7 @@ public class BlockFlowerPot extends BlockContainer {
 
     @Override
     public void neighborChanged(IBlockState state, World worldIn, BlockPos pos, Block blockIn, BlockPos fromPos) {
+        if (mcc$tellGame(worldIn, pos, blockIn, fromPos)) return;
         IBlockState below = worldIn.getBlockState(pos.down());
         if (!below.isTopSolid() && below.getBlockFaceShape(worldIn, pos.down(), EnumFacing.UP) != BlockFaceShape.SOLID) {
             dropBlockAsItem(worldIn, pos, state, 0);
@@ -259,5 +260,16 @@ public class BlockFlowerPot extends BlockContainer {
     public void harvestBlock(legacyconnector.v1_12_2.net.minecraft.world.World world, legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer player, legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos pos, legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState state, legacyconnector.v1_12_2.net.minecraft.tileentity.TileEntity te, legacyconnector.v1_12_2.net.minecraft.item.ItemStack stack) {
         super.harvestBlock(world, player, pos, state, te, stack);
         if (mcc$vanilla == null) world.setBlockToAir(pos);
+    }
+
+    // 1.8, client only: the class tinted itself, so a mod's subclass needs no colour of its own (from 1.9 on only the game's own blocks had a handler)
+
+    @Override
+    public int colorMultiplier(legacyconnector.v1_12_2.net.minecraft.world.IBlockAccess world, legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos pos, int renderPass) {
+        // the colour of the plant in it
+        if (world.getTileEntity(pos) instanceof TileEntityFlowerPot pot && pot.getFlowerPotItem() instanceof legacyconnector.v1_12_2.net.minecraft.item.ItemBlock) {
+            return Block.getBlockFromItem(pot.getFlowerPotItem()).colorMultiplier(world, pos, renderPass);
+        }
+        return 0xFFFFFF;
     }
 }

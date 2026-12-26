@@ -583,7 +583,7 @@ public abstract class EntityLivingBase extends Entity {
 
     public ItemStack getEquipmentInSlot(int slot) {
         if (mcc$entity == null) return null;
-        return ItemStack.mcc$wrap(mcc$living().getItemBySlot(mcc$slot(slot)));
+        return org.kylebeep.legacyconnector.v1_7_10.bridge.ModelHookArmor.seen(ItemStack.mcc$wrap(mcc$living().getItemBySlot(mcc$slot(slot))), slot - 1);
     }
 
     public void setCurrentItemOrArmor(int slot, ItemStack stack) {
@@ -1143,7 +1143,7 @@ public abstract class EntityLivingBase extends Entity {
     }
 
     public legacyconnector.v1_7_10.net.minecraft.util.IIcon getItemIcon(legacyconnector.v1_7_10.net.minecraft.item.ItemStack stack, int pass) {
-        return stack.getIconIndex();
+        return stack.getItem().requiresMultipleRenderPasses() ? stack.getItem().getIconFromDamageForRenderPass(stack.getItemDamage(), pass) : stack.getIconIndex();
     }
 
     /** Who gets the credit for killing this entity: the player who hit it last, else its last attacker (the modern kill credit). */

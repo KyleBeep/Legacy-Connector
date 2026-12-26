@@ -227,12 +227,8 @@ public final class ClientEvents1122 {
         return legacyconnector.v1_12_2.net.minecraft.client.Minecraft.getMinecraft();
     }
 
-    private static void setCamera(net.minecraft.world.phys.Vec3 cam) {
-        var manager = legacyMc().getRenderManager();
-        if (manager != null) manager.setRenderPosition(cam.x, cam.y, cam.z);
-        legacyconnector.v1_12_2.net.minecraft.client.renderer.tileentity.TileEntityRendererDispatcher.staticPlayerX = cam.x;
-        legacyconnector.v1_12_2.net.minecraft.client.renderer.tileentity.TileEntityRendererDispatcher.staticPlayerY = cam.y;
-        legacyconnector.v1_12_2.net.minecraft.client.renderer.tileentity.TileEntityRendererDispatcher.staticPlayerZ = cam.z;
+    private static void setOrigin(net.minecraft.world.phys.Vec3 origin) {
+        WorldFrame1122.tell(legacyMc().getRenderManager(), origin);
     }
 
     // ---------------------------------------------------------------- HUD
@@ -546,7 +542,7 @@ public final class ClientEvents1122 {
 
     private static void onStage(net.neoforged.neoforge.client.event.RenderLevelStageEvent e) {
         if (e.getStage() == net.neoforged.neoforge.client.event.RenderLevelStageEvent.Stage.AFTER_SKY) {
-            setCamera(e.getCamera().getPosition());
+            setOrigin(WorldFrame1122.origin(e.getCamera(), e.getPartialTick().getGameTimeDeltaPartialTick(false)));
             LegacyDimensionEffects1122.lowerSky(e);
             return;
         }
@@ -557,43 +553,26 @@ public final class ClientEvents1122 {
         // 1.12 drew this event relative to the view entity's interpolated feet (the camera transform held the eye height and the third-person
         // distance), and handlers subtract that position themselves (Techguns' particles take lastTickPos + (pos - lastTickPos) * partial):
         // relative to the eye, everything they drew was an eye height too high
-        var origin = renderOrigin(e.getCamera(), partial);
-        setCamera(origin);
-        var manager = legacyMc().getRenderManager();
-        double[] saved = {Particle.interpPosX, Particle.interpPosY, Particle.interpPosZ};
-        Particle.interpPosX = origin.x;
-        Particle.interpPosY = origin.y;
-        Particle.interpPosZ = origin.z;
-        if (manager != null) {
-            manager.viewerPosX = origin.x;
-            manager.viewerPosY = origin.y;
-            manager.viewerPosZ = origin.z;
-        }
+        var origin = WorldFrame1122.origin(e.getCamera(), partial);
+        setOrigin(origin);
         var buffers = mc.renderBuffers().bufferSource();
         // turned to the camera (only the event's model-view holds the camera rotation at this stage), from the legacy origin
         var pose = org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.stagePose(e.getModelViewMatrix());
-        pose.translate(origin.x - cam.x, origin.y - cam.y, origin.z - cam.z);
+        WorldFrame1122.toOrigin(pose, origin, cam);
         RenderContext.beginWorld(pose, buffers, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
         RenderContext.disableLightmap(); // as 1.12 had it here (EntityRenderer.disableLightmap after the particles, lighting off after the last entities)
         RenderContext.setCull(true); // renderWorldPass had enabled GL_CULL_FACE again before dispatchRenderLast (see RenderEvents1710.worldLast)
-        try {
-            org.kylebeep.legacyconnector.client.WorldLastDepth.draw(() -> {
-                try {
-                    RenderShift1122.worldLast = true;
-                    post(new RenderWorldLastEvent(legacyconnector.v1_12_2.net.minecraft.client.Minecraft.mcc$get$renderGlobal(legacyMc()), partial), "RenderWorldLastEvent");
-                } finally {
-                    RenderShift1122.worldLast = false;
-                }
-            }, () -> {
-                RenderContext.end();
-                buffers.endBatch();
-            });
-        } finally {
-            setCamera(cam);
-            Particle.interpPosX = saved[0];
-            Particle.interpPosY = saved[1];
-            Particle.interpPosZ = saved[2];
-        }
+        org.kylebeep.legacyconnector.client.WorldLastDepth.draw(() -> {
+            try {
+                RenderShift1122.worldLast = true;
+                post(new RenderWorldLastEvent(legacyconnector.v1_12_2.net.minecraft.client.Minecraft.mcc$get$renderGlobal(legacyMc()), partial), "RenderWorldLastEvent");
+            } finally {
+                RenderShift1122.worldLast = false;
+            }
+        }, () -> {
+            RenderContext.end();
+            buffers.endBatch();
+        });
     }
 
     private static void onHighlight(net.neoforged.neoforge.client.event.RenderHighlightEvent.Block e) {
@@ -602,19 +581,20 @@ public final class ClientEvents1122 {
         if (!(EntityBridge1122.wrap(mc.player) instanceof legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer player)) return;
         var legacy = new DrawBlockHighlightEvent(legacyconnector.v1_12_2.net.minecraft.client.Minecraft.mcc$get$renderGlobal(legacyMc()), player,
                 legacyconnector.v1_12_2.net.minecraft.util.math.RayTraceResult.mcc$of(e.getTarget()), 0, e.getDeltaTracker().getGameTimeDeltaPartialTick(false));
-        setCamera(e.getCamera().getPosition());
         // the pose is at the camera; 1.12 handlers draw relative to the player's feet (player.lastTickPosY + ..., drawSelectionBox's own offset) in a
         // frame whose camera sits an eye height above that origin, so the pose moves to the feet (the outline floated one eye height too high)
-        double[] feet = relative(mc.player, e.getDeltaTracker().getGameTimeDeltaPartialTick(false));
+        float partial = e.getDeltaTracker().getGameTimeDeltaPartialTick(false);
+        var before = WorldFrame1122.origin(e.getCamera(), partial);
+        var feet = WorldFrame1122.place(mc.player, partial);
         var cam = e.getCamera().getPosition();
         var pose = e.getPoseStack();
         pose.pushPose();
-        pose.translate(feet[0], feet[1], feet[2]);
+        WorldFrame1122.toOrigin(pose, feet, cam);
         // The last block entity's batch is usually still pending here. A handler changes the real GL state first (Thermal Dynamics' cover and
         // servo previews switch the depth mask off) and its first draw then flushed that batch under it: strongboxes turned see-through (#311)
         if (e.getMultiBufferSource() instanceof net.minecraft.client.renderer.MultiBufferSource.BufferSource pending) pending.endLastBatch();
         // a handler that reads the render position (staticPlayerX/Y/Z, viewerPos) is in that frame too
-        setCamera(new net.minecraft.world.phys.Vec3(cam.x + feet[0], cam.y + feet[1], cam.z + feet[2]));
+        setOrigin(feet);
         RenderContext.beginWorld(pose, e.getMultiBufferSource(), LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
         RenderContext.disableLightmap(); // 1.12 switched both off right before the outline
         try {
@@ -622,7 +602,7 @@ public final class ClientEvents1122 {
         } finally {
             RenderContext.end();
             pose.popPose();
-            setCamera(cam);
+            setOrigin(before);
         }
     }
 
@@ -641,33 +621,14 @@ public final class ClientEvents1122 {
         e.setCanceled(true);
     }
 
-    /** The entity's position relative to the camera, as 1.12's renderers got it. */
-    private static double[] relative(net.minecraft.world.entity.Entity entity, float partial) {
-        var cam = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
-        return new double[] {net.minecraft.util.Mth.lerp(partial, entity.xo, entity.getX()) - cam.x,
-                net.minecraft.util.Mth.lerp(partial, entity.yo, entity.getY()) - cam.y, net.minecraft.util.Mth.lerp(partial, entity.zo, entity.getZ()) - cam.z};
-    }
-
-    /**
-     * Where 1.12 had its GL origin while it drew the world: the view entity's interpolated position (the camera transform held the eye height
-     * and the third-person distance). Handlers subtract that position themselves (Techguns' particles, LucraftCore's trail lines), so relative
-     * to the camera everything they drew was an eye height too high, and behind the camera in third person.
-     */
-    private static net.minecraft.world.phys.Vec3 renderOrigin(net.minecraft.client.Camera camera, float partial) {
-        var viewer = camera.getEntity();
-        if (viewer == null) return camera.getPosition();
-        return new net.minecraft.world.phys.Vec3(net.minecraft.util.Mth.lerp(partial, viewer.xOld, viewer.getX()),
-                net.minecraft.util.Mth.lerp(partial, viewer.yOld, viewer.getY()), net.minecraft.util.Mth.lerp(partial, viewer.zOld, viewer.getZ()));
-    }
-
     /**
      * The frame of an entity render event: the legacy origin with the camera statics on it, the entity's position {@code at} relative to
      * it and a pose there. Closing puts the statics back.
      */
-    private record EntityFrame(double[] at, com.mojang.blaze3d.vertex.PoseStack pose, net.minecraft.world.phys.Vec3 before, double[] viewer)
+    private record EntityFrame(double[] at, com.mojang.blaze3d.vertex.PoseStack pose, net.minecraft.world.phys.Vec3 before)
             implements AutoCloseable {
         static EntityFrame open(com.mojang.blaze3d.vertex.PoseStack pose, net.minecraft.world.entity.Entity entity, float partial) {
-            var origin = renderOrigin(Minecraft.getInstance().gameRenderer.getMainCamera(), partial);
+            var origin = WorldFrame1122.origin(partial);
             double[] at = {net.minecraft.util.Mth.lerp(partial, entity.xOld, entity.getX()) - origin.x,
                     net.minecraft.util.Mth.lerp(partial, entity.yOld, entity.getY()) - origin.y,
                     net.minecraft.util.Mth.lerp(partial, entity.zOld, entity.getZ()) - origin.z};
@@ -675,26 +636,13 @@ public final class ClientEvents1122 {
                     legacyconnector.v1_12_2.net.minecraft.client.renderer.tileentity.TileEntityRendererDispatcher.staticPlayerX,
                     legacyconnector.v1_12_2.net.minecraft.client.renderer.tileentity.TileEntityRendererDispatcher.staticPlayerY,
                     legacyconnector.v1_12_2.net.minecraft.client.renderer.tileentity.TileEntityRendererDispatcher.staticPlayerZ);
-            var manager = legacyMc().getRenderManager();
-            double[] viewer = manager == null ? null : new double[] {manager.viewerPosX, manager.viewerPosY, manager.viewerPosZ};
-            setCamera(origin);
-            if (manager != null) {
-                manager.viewerPosX = origin.x;
-                manager.viewerPosY = origin.y;
-                manager.viewerPosZ = origin.z;
-            }
-            return new EntityFrame(at, atCamera(pose, at), before, viewer);
+            setOrigin(origin);
+            return new EntityFrame(at, atCamera(pose, at), before);
         }
 
         @Override
         public void close() {
-            setCamera(before);
-            var manager = legacyMc().getRenderManager();
-            if (manager != null && viewer != null) {
-                manager.viewerPosX = viewer[0];
-                manager.viewerPosY = viewer[1];
-                manager.viewerPosZ = viewer[2];
-            }
+            setOrigin(before);
         }
     }
 

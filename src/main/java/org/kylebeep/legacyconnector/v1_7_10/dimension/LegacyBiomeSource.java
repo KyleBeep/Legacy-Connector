@@ -31,8 +31,11 @@ public class LegacyBiomeSource extends BiomeSource {
     private volatile Map<ResourceLocation, Holder<Biome>> byKey = Map.of();
     private volatile WorldChunkManager manager;
     private volatile boolean failureLogged;
-    /** The level whose world provider answers the biomes (see {@link #bind}); null: the dimension's level found by id. */
-    private volatile net.minecraft.server.level.ServerLevel own;
+    /**
+     * The level whose world provider answers the biomes (see {@link #bind}); null: the dimension's level found by id. Weakly held: the registries of a
+     * stopped server, which keep this source, are held by NeoForge until the next one has loaded its data.
+     */
+    private volatile java.lang.ref.WeakReference<net.minecraft.server.level.ServerLevel> own;
 
     public LegacyBiomeSource(int dimension, HolderSet<Biome> biomes) {
         this.dimension = dimension;
@@ -60,15 +63,20 @@ public class LegacyBiomeSource extends BiomeSource {
      * one id each ask their own provider's chunk manager. Tiles and the manager found by id before are dropped.
      */
     synchronized void bind(net.minecraft.server.level.ServerLevel level) {
-        if (own != null) return;
-        own = level;
+        if (own() != null) return;
+        own = new java.lang.ref.WeakReference<>(level);
         manager = null;
         for (int i = 0; i < tiles.length(); i++) tiles.set(i, null);
     }
 
+    private net.minecraft.server.level.ServerLevel own() {
+        var ref = own;
+        return ref == null ? null : ref.get();
+    }
+
     /** The world provider of this source's level: the bound level's, else the dimension's level found by id. */
     private legacyconnector.v1_7_10.net.minecraft.world.WorldProvider worldProvider() {
-        var level = own;
+        var level = own();
         return level != null ? LegacyDimensions.provider(level, dimension) : LegacyDimensions.provider(dimension);
     }
 
@@ -188,7 +196,7 @@ public class LegacyBiomeSource extends BiomeSource {
     private Tile customTile(int tx, int tz, long key) {
         var provider = worldProvider();
         if (!legacyconnector.v1_7_10.net.minecraft.world.World.mcc$hasCustomBiomes(provider)) return null;
-        var level = own;
+        var level = own();
         if (level == null) {
             var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
             level = server == null ? null : server.getLevel(LegacyDimensions.levelKey(dimension));

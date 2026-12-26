@@ -684,6 +684,11 @@ public final class RenderContext {
         end();
     }
 
+    /** Whether this thread has the turn of the legacy renderers, which it can have without an open frame ({@link #holdItemLock}). */
+    public static boolean holdsTurn() {
+        return CAPTURE_LOCK.held();
+    }
+
     public static boolean active() {
         return !frames().isEmpty();
     }

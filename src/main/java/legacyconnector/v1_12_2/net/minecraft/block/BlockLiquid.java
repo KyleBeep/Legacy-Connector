@@ -299,4 +299,11 @@ public abstract class BlockLiquid extends Block {
             }
         }
     }
+
+    // 1.8, client only: the class tinted itself, so a mod's subclass needs no colour of its own (from 1.9 on only the game's own blocks had a handler)
+
+    @Override
+    public int colorMultiplier(legacyconnector.v1_12_2.net.minecraft.world.IBlockAccess world, legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos pos, int renderPass) {
+        return blockMaterial == Material.WATER ? legacyconnector.v1_12_2.net.minecraft.world.biome.BiomeColorHelper.getWaterColorAtPos(world, pos) : 0xFFFFFF;
+    }
 }

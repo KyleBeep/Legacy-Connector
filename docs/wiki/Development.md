@@ -49,6 +49,7 @@ tools/dev/survey.sh <namespace> <name>         # places every block of a mod on 
 ./gradlew checkLegacyMod -PlegacyJar=/path/a.jar,/path/b.jar   # e.g. every jar in test-mods/
                                 # translate offline as one modset, list unlinkable references,
                                 # generate + JVM-verify the synthesized API (no game launch)
+                                # 1.13.2 to 1.20.1 jars: a game member the mod uses that is not open to it is unresolved too (AccessCheck)
 ```
 
 Local builds use `<base>-snapshot.<UTC timestamp>` for the distributable JAR and the NeoForge mod version, for example
@@ -362,7 +363,8 @@ gate failed): check the last line, do not chain after a pipe (or use `set -o pip
 
 `python -I tools/dev/shim_answers.py 1.7.10|1.12.2 --vanilla <run dir>/.legacyconnector/vanilla --classes build/classes/java/main --mappings <mappings> --mods <jars>` lists
 the shim methods that return a constant or never read a parameter although the original (the game with Forge's patches, read from the user's own copies) did more,
-ranked by the mod jars that call them. A finding is a question, not a defect: the layer may do the work elsewhere.
+ranked by the mod jars that call them. A finding is a question, not a defect: the layer may do the work elsewhere. Those answered that way are in
+`tools/dev/shim-answers-cleared.tsv` (version, `Class.method`, one line of reason) and hidden, so a run shows what is still open; `--all` prints them too.
 
 `python tools/dev/quick_check.py [base]` reads the files changed since `base` (default: where the branch left origin/master; uncommitted and new files
 count) and reports in 10 to 20 seconds, without Gradle, what a javac of the changed files does not show but the gate rejects.
@@ -588,7 +590,7 @@ after a pause (at most 4 tries); a compile error, a missing artifact and everyth
 ### Client scenarios on GitHub's runners
 
 `.github/workflows/client-scenario.yml` (Actions > **Client scenarios**, started by hand, input `scenarios`: names, a Minecraft version such as `1.16.5`
-for all pinned scenarios with a jar of it, or the groups `default`, `more`, `new`, `all`; at most 80 clients in one run, so `all` is refused by now) runs scenarios
+for all pinned scenarios with a jar of it, or the groups `default`, `more`, `new`, `all`; at most 120 clients in one run, so `all` is refused by now) runs scenarios
 of `tools/dev/verify/scenarios` under Xvfb with Mesa's software OpenGL, OpenAL's null device and `NOPERF=1`, five clients at a time. Groups are
 `tools/dev/verify/jars/client/<group>.txt`: `new` holds scenarios of fixes nobody has seen in a game; move one to `more` once it passed, or to `default` (about 130 runner minutes, 28 on the clock) when it covers something that list lacks. `attack` mines there too: a hidden test client counts as focused.
 
@@ -597,6 +599,19 @@ of `tools/dev/verify/scenarios` under Xvfb with Mesa's software OpenGL, OpenAL's
 - Scenarios with `server:` or `script:` lines run there too (the server's EULA line is the one of the server smoke job); those with `data:` do not, their archives have
   no public source. A header line `prop: legacyconnector.<name>=<value>` sets a system property for the game (and the server), and such a scenario gets a client of its own.
   Fabric jars go in `mods: fabric-1.20.1 <fragment>` (`client.py` then builds with `-PvanillaClean`, see [Fabric 1.20.1](Fabric-1.20.1.md)), native NeoForge jars in `mods: . <fragment>`.
+- A scenario without a manifest has a mod that is not on Modrinth from its author for that Minecraft version (a re-upload or a fork does not count:
+  CustomOreGen's page is not its authors', "RTG Plus" is a fork of RTG). Where only the bytes differ from a local jar, the author's Modrinth file of the
+  same or a neighbouring version is pinned. Left out of the fork's scenarios as of 2026-12-25, by the mod that is missing:
+  CoFH Core and the Thermal mods of 1.4.7 and 1.7.10: artifice1710-limestone-shading, artifice1710-ores-in-their-rock, names-every-item, te147-furnace-jei, thermal1710-tank-cache, oldart1710-grounds.
+  ChromatiCraft/DragonAPI: chromaticraft1710-* (five), own-names-and-fluids, own-eggs-and-buckets (also LOTRMod, Twilight Forest), old-names-in-a-pack.
+  Thaumcraft, Witchery: thaumcraft1710-* (four), witchery1710-* (three), biomes-opencl (also a `data:` archive without a public source).
+  Twilight Forest (before 1.20): twilight147-portal, twilight152-portal, twilight1710-wide-path, twilight1122-swamp.
+  LLibrary: noai-despawn, gear-drops-reopen, fossils1122-mammoth-trunk. Baubles: botania1122-click-armour-on, botania1710-pink-wither.
+  EnderIO/EnderZoo/Railcraft 1.7.10: enderio1710-anvil, enderzoo1710-splash-and-skull, railcraft1710-anvil. CTM 1.12.2: ntm1122-bomb, ntm1122-cables.
+  One mod each: abyssalcraft1122-structure-files, atg1710-world, avp1122-marine-heard, betweenlands316-* (two), cog1122-command-list,
+  coloredredstone1122-vanilla-items, dh1710-far-land, huajiage1122-chest-loot, ic2125-macerator, manametal1710-biome-map, morph1710-kill-and-change,
+  otg1122-world, portalgun1710-walk-through, projecte1710-katar, riov1710-plants, rivalrebels1710-every-weapon, rtg1122-world,
+  runicdungeons1710-portal, shadowworld1710-structure-files, tconstruct164-smeltery, tconstruct164-tool, vytra1122-ender-staff.
 - `client.py` ends a start about ten seconds after the log says that mod loading failed ("Cowardly refusing to send event ... to a broken mod state", "Failed to wait for future ..., N errors found"), with the cause
   logged before it as the result; a crash report written in that time is used instead.
 - `ci_client.py` passes a scenario only when `client.py` says `PASS` and every `expect` line has its answer in the output; SKIP, a timeout, a crash report or a missing
@@ -604,6 +619,12 @@ of `tools/dev/verify/scenarios` under Xvfb with Mesa's software OpenGL, OpenAL's
 - Artifacts per job: `client-<first scenario>` (`result.json`, `report.md`, trimmed `log.txt`, 30 days) and `client-shots-<first scenario>` (the screenshots, PNG only, 3 days; only when the run is started with `-f screenshots=true`, because they show mod textures). A PASS says
   nothing about looks: open the pictures of a scenario that takes them. Better let an `expect` decide: `gc1122-sensor-overlay` and `botania1144-world-last` read the frame's
   pixels back, and a comment says what only a picture shows. Jars and translated classes never leave the runner.
+
+Who keeps a closed world in memory: a scenario with the header `heap: <class> ...` (the owner first, then what belongs to it: `world-a-then-b` names the
+integrated server and its levels) that fails a count of the heap (an `expect` with `gcClassHistogram`) writes a heap dump in the job, and
+`tools/dev/HeapPaths.java` turns it into `heap-<scenario>.txt` in the artifact: every way of classes and fields from a static field, a thread or a native handle to
+an instance that is not the live one, and whose classes are on it. The dump itself is deleted in the job. By hand:
+`java -Xmx6g tools/dev/HeapPaths.java <dump.hprof> --live net.minecraft.client.Minecraft.instance.singleplayerServer <class> ...`.
 
 ### Release pre-flight and startup smoke suites
 
@@ -1228,16 +1249,19 @@ levels and anything caching a result computed from them are world-dependent. Do 
 - `core/WorldStateReset`: `onServerStopped(Runnable)`, `onClientLogout(Runnable)`, `onWorldLeft(Runnable)` (both); register from the owner's static
   initializer; actions run on the thread that fires the event, one failing action does not stop the others.
 - A `ThreadLocal` that holds world state (the render thread's copy cannot be cleared from the server thread) carries a generation counter bumped by
-  the reset and ignores older entries (`MigrateContext`).
+  the reset and ignores older entries (`MigrateContext`). A counter only ignores the value, the thread still holds it: what would keep a world in
+  memory on a generation worker is a `core/WorldLocal`, whose values are dropped for every thread when the server stops.
 - Reset on stop/logout, not on server start: the data pack reload of an integrated server runs before `ServerAboutToStartEvent`, so state remembered
   there belongs to the new world and a start-time clear would erase it.
 
 **Scanner.** `python tools/dev/static_state_audit.py [--summary]` reads the sources (no build needed, 6 s) and writes
 `tools/dev/agent-tasks/static-state-audit.tsv` (class, field, type, category, lifecycle, cleared-where) for every static whose type or name suggests
 per-world state (level, server, registry/holder, block entity, entity, player, storage, scoreboard, recipe, scheduler, item stack, dimension map,
-cache). `lifecycle` is `weak` (weak keys/values), `cleared` (some code clears or reassigns it: check it is a lifecycle point), `none` (never cleared) or
+cache). `lifecycle` is `weak` (weak keys/values), `cleared` (some code clears or reassigns it: check it is a lifecycle point), `consumed` (a collection
+whose entries hold a world, level, entity or block entity and which only loses single entries: what never comes for its entry stays), `none` (never cleared) or
 `reviewed-<verdict>` from `tools/dev/agent-tasks/static-state-reviewed.tsv` (hand verdicts: ok, keyed, fixed, left, with the reason). After adding a
-static of these kinds, rerun it: a new `none` row is a decision to take (make it world-independent, key it, or add a reset) and a line in the reviewed file.
+static of these kinds, rerun it: a new `none` or `consumed` row is a decision to take (make it world-independent, key it, or add a reset) and a line in the reviewed file.
+The type of a field includes what the records and nested classes of the same file it names hold (`Map<UUID, Pending>` with `record Pending(World world, ...)`).
 Limits: it sees `static` fields only (not the instance fields of singletons held in a static), matches clears by name, and cannot tell a clear at
 the right moment from one in a method nobody calls on a stop.
 
@@ -1248,6 +1272,12 @@ world), the dimension ids of the 1.12.2 `DimensionManager` (numbered in order of
 from the first world's data packs, an empty answer before any server cached for good), `ArrivalUnstick` and the 1.6.4 `ModLoader` command bookkeeping.
 Left: client statics that keep the old `ClientLevel` or player until the next client tick (Beta presentation classes; memory only, they compare by identity
 and reset on a change).
+
+Audit of 2026-12-25 (697 candidates): no `none` row left. Fixed: recipe managers, registries and biome registries remembered past their world (also
+by script, 1.12.2 recipe and 1.16/1.19 worldgen code), a feature holder of the first world shared with an equal feature of the next, pending
+attribute maps and login timeouts, and the last chunk or region generation workers held. The scanner now counts `field::clear` as clearing.
+`cleared` rows are still only as good as the moment of their clear. The client scenario `world-a-then-b` looks for carried-over blocks and tables
+and counts the levels left after a garbage collection.
 Client check after a change here: scenarios `reload-twice-1710` and `reload-twice-1122` (create a world, quit to title, open another, act with enchanted and modded items), plus a
 `jmap -histo:live` that shows no old `ServerLevel`/`ClientLevel`.
 

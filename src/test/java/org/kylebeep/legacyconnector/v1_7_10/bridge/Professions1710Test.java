@@ -105,11 +105,11 @@ class Professions1710Test {
         stock = new ItemStack(Items.diamond, 1);
         var sold = new java.util.HashSet<Object>();
         var random = new java.util.Random(1); // one for all: the first throw of small seeds beside each other is the same
-        for (int i = 0; i < 40; i++) sold.add(VillagerBridge.lateTrade(MERCHANT, null, random).getItemToSell().getItem());
+        for (int i = 0; i < 40; i++) sold.add(VillagerBridge.pickPerVillager(MERCHANT, null, random).getItemToSell().getItem());
         assertEquals(java.util.Set.of(Items.bread, Items.diamond), sold);
         // with a world the list is there: its trades are the profession's, and no villager gets another one
         assertEquals(2, trades(VillagerBridge.professionOf(MERCHANT)).get(1).size());
-        assertEquals(null, VillagerBridge.lateTrade(MERCHANT, null, new java.util.Random(1)));
+        assertEquals(null, VillagerBridge.pickPerVillager(MERCHANT, null, new java.util.Random(1)));
         stock = null;
     }
 

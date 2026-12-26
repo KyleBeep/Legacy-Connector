@@ -41,3 +41,23 @@
 - **1.7.10 and 1.12.2 mods know the game's newer blocks** as ladders, beacon bases and enchanting boosters, and 1.7.10 mods also as wood and leaf supports; young monsters of 1.7.10 mods drop loot when their mod says so.
 - **Recipe pictures in the slots of old machines show again,** such as the Automatic Crafting Table MkII's (1.7.10 and older).
 - **Many small answers now match the original game,** compared with its own code (1.7.10 and 1.12.2): shears that cut an area keep all drops, machines get experience from newer ores, items are counted correctly, and kills count for scoreboards.
+- **Mobs of old mods act as they did** (1.7.10 and 1.12.2, by maxgamer134): their AI reaches as far and acts as often as in the original game, and splash potions, wither skulls and mods' own potion effects work.
+- **Biomes of 1.7.10 and 1.12.2 mods get their own ground,** also biomes that only a mod's own map layers place, and Witchery's town walls follow hills and cross cave mouths (by maxgamer134).
+- **Machine slots of 1.13.2 to 1.20.1 mods take full stacks again** instead of one item per click (by maxgamer134).
+- **Worlds with C2ME close, save and unload dimensions without hanging,** and old mods keep their chunk data beside it (by maxgamer134).
+- **MineFactory Reloaded's harvester no longer locks up the server** beside a generator that claims to have free slots but takes nothing, and the moving pictures of 1.4.7 mods (conveyor belts, computer screens) are no longer painted over the game's own items.
+- **A question before a world of the original 1.7.10 or 1.12.2 Forge is opened,** with a backup: the blocks of its mods cannot be converted. Extra data that Forge mods kept on players and on the game's own mobs stays.
+- **1.12.2 observers notice what mods change, and 1.7.10 mods that listen to the world hear block changes, sounds and particles of old mods;** item counts are drawn in a mod's own font.
+- **Potion effects, attributes and biome sounds** are found again by 1.16.5 to 1.20.1 mods that look them up themselves, such as Vampirism.
+- **Items can be put into Storage Drawers of 1.8.9 to 1.10.2 again,** and other mods of those versions that remember an item without having one.
+- **Mods of 1.7.10 and 1.12.2 can use the game's own blocks:** open doors, press buttons, light redstone lamps through old wires (RedPower), and a chest or furnace that a mod breaks drops its contents.
+- **Overlays of 1.7.10 mods that look at the slot under the mouse** work in the creative inventory, chests, furnaces and the game's other windows, and item tooltips are drawn on top.
+- **Netherite and other newer armor** no longer switches off the player animations of 1.7.10 mods.
+- **Resource packs change the blocks and textures of 1.7.10 and 1.12.2 mods,** also textures a mod draws itself (by maxgamer134).
+- **Biomes of 1.16.5 and older mods are placed beside other biome mods,** ores of old mods come in amounts closer to the original, and see-through armor and shapes are drawn in the right order (by maxgamer134).
+- **Large redraws of the world no longer make the game stutter as much** with old mods (by maxgamer134).
+- **Biome Makeover (1.20.1) creates its worlds,** and 1.13.2 to 1.15.2 mods such as Botania hear of new worlds.
+- **Nothing of one world shows up in the next one,** and a world you left no longer stays in memory while you play another.
+- **Mods that add their own dimension to TerraBlender open worlds again** (Deep Aether for 1.20.1, also together with Aether: Lost Content), and a server that fails while it starts closes the game with its crash report instead of freezing it.
+- **1.12.2 mods that reach into private parts of the old game** (GregTech, Quark, LittleTiles and others) no longer fail when such a part does not exist today.
+- **Add-ons say which version they need** when the 1.21.1 build of the mod they extend is installed instead of the 1.20.1 one.

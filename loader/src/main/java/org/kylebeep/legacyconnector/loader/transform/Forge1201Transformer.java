@@ -1710,6 +1710,8 @@ public final class Forge1201Transformer {
                 if (ForwardStage.chainFrom(source).contains(ForwardStage.A1_1165)) viaCalls += RendererContext1165Pass.apply(node, hierarchy);
                 // 1.16.5: a mod's carver keeps its 1.16 hooks, on a stand-in super class; configured(config) takes 1.16's configuration
                 if (ForwardStage.chainFrom(source).contains(ForwardStage.A1_1165)) viaCalls += Carver1165Pass.apply(node, hierarchy);
+                // 1.13.2: a mod's own particle keeps 1.13's members (layer number, sprite, drawing itself), on a stand-in super class
+                if (ForwardStage.chainFrom(source).contains(ForwardStage.Y0_1132)) viaCalls += Particle1132Pass.apply(node);
                 // 1.16.5: a mod's subclass of a game class whose 1.16 constructor 1.17 removed extends the class below that still has it
                 if (ForwardStage.chainFrom(source).contains(ForwardStage.A1_1165)) {
                     viaCalls += SuperStandIn1165Pass.apply(node, ForwardStage.chainFrom(source).contains(ForwardStage.Z0_1144));
@@ -1759,6 +1761,9 @@ public final class Forge1201Transformer {
             viaCalls += shape.apply(node, hierarchy);
             // a baked model's own quad caches: chunk meshing threads fill them at once
             viaCalls += ModelCaches.apply(node, name -> hierarchy.isSubclassOf(name, ModelCaches.BAKED_MODEL));
+            // a block entity that can hold nothing has no slots: insertion loops around it end
+            viaCalls += SlotlessInventories.applyInPlace(node, hierarchy::isSubclassOf,
+                    name -> ownSupers.values().stream().anyMatch(up -> java.util.Arrays.asList(up).contains(name)));
             // FluidStack.equals and hashCode, which NeoForge's class does not have
             viaCalls += FluidEquality1201.apply(node);
             // addGenericListener(filter, lambda): the lambda's event type, which Forge read with typetools (not in NeoForge 1.21.1)

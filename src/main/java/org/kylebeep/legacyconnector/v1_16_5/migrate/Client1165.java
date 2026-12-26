@@ -210,12 +210,16 @@ public final class Client1165 {
      * the effect's client extensions; a hidden text means the extension drew it, so the inventory leaves the name and time out. Forge 36 called
      * {@code renderInventoryEffect} in the inventory's text pass before asking {@code shouldRenderInvText} (NeoForge's {@code renderInventoryText}),
      * and {@code renderHUDEffect} where the HUD queues the vanilla icon, which it still draws (so the extension answers false).
+     *
+     * <p>1.13.2 had no sprite per effect: a mod's effect had an icon only if it drew one (Forge 25 calls the two methods without one), so the sprite, which
+     * would be the missing texture, stays out for those mods, and the inventory's drawing comes in the icon pass, which the narrow list has too.
      */
     private static void registerEffectHooks(RegisterClientExtensionsEvent e) {
         for (net.minecraft.world.effect.MobEffect effect : net.minecraft.core.registries.BuiltInRegistries.MOB_EFFECT) {
             boolean inventory = org.kylebeep.legacyconnector.v1_16_5.client.BlockItemClient1165.drawsInventory(effect);
             boolean hud = org.kylebeep.legacyconnector.v1_16_5.client.BlockItemClient1165.drawsHud(effect);
-            if (!(inventory || hud || effect instanceof Hooks1165.EffectVisible || effect instanceof Hooks1165.EffectHudVisible
+            boolean ownIcon = org.kylebeep.legacyconnector.util.LegacyCallers.sourceVersion(effect.getClass()).startsWith("1.13");
+            if (!(inventory || hud || ownIcon || effect instanceof Hooks1165.EffectVisible || effect instanceof Hooks1165.EffectHudVisible
                     || effect instanceof Hooks1165.EffectText)) continue;
             try {
                 e.registerMobEffect(new net.neoforged.neoforge.client.extensions.common.IClientMobEffectExtensions() {
@@ -233,21 +237,35 @@ public final class Client1165 {
                     public boolean renderInventoryText(net.minecraft.world.effect.MobEffectInstance instance,
                             net.minecraft.client.gui.screens.inventory.EffectRenderingInventoryScreen<?> screen, net.minecraft.client.gui.GuiGraphics graphics,
                             int x, int y, int blitOffset) {
-                        if (inventory) {
+                        if (inventory && !ownIcon) {
                             org.kylebeep.legacyconnector.v1_16_5.client.BlockItemClient1165.renderInventoryEffect(instance, screen,
                                     org.kylebeep.legacyconnector.v1_19_2.migrate.Gui1192.pose(graphics), x, y, blitOffset);
                         }
                         return effect instanceof Hooks1165.EffectText own && !guarded(() -> own.shouldRenderInvText(instance), effect, "shouldRenderInvText", true);
                     }
 
+                    /** {@code x} is the panel's left edge + 7, + 6 in the narrow list; the old methods took the panel's corner. */
+                    @Override
+                    public boolean renderInventoryIcon(net.minecraft.world.effect.MobEffectInstance instance,
+                            net.minecraft.client.gui.screens.inventory.EffectRenderingInventoryScreen<?> screen, net.minecraft.client.gui.GuiGraphics graphics,
+                            int x, int y, int blitOffset) {
+                        if (inventory && ownIcon) {
+                            org.kylebeep.legacyconnector.v1_16_5.client.BlockItemClient1165.renderInventoryEffect(instance, screen,
+                                    org.kylebeep.legacyconnector.v1_19_2.migrate.Gui1192.pose(graphics), effectPanel(x, screen.getGuiLeft() + screen.getXSize() + 2), y, blitOffset);
+                        }
+                        return ownIcon;
+                    }
+
                     @Override
                     public boolean renderGuiIcon(net.minecraft.world.effect.MobEffectInstance instance, net.minecraft.client.gui.Gui gui,
                             net.minecraft.client.gui.GuiGraphics graphics, int x, int y, float z, float alpha) {
                         if (hud) {
+                            if (ownIcon) graphics.setColor(1.0F, 1.0F, 1.0F, alpha); // 1.13 had set it for its own icon, an ending effect blinks
                             org.kylebeep.legacyconnector.v1_16_5.client.BlockItemClient1165.renderHUDEffect(instance, gui,
                                     org.kylebeep.legacyconnector.v1_19_2.migrate.Gui1192.pose(graphics), x, y, z, alpha);
+                            if (ownIcon) graphics.setColor(1.0F, 1.0F, 1.0F, 1.0F);
                         }
-                        return false;
+                        return ownIcon;
                     }
                 }, effect);
             } catch (RuntimeException ex) {
@@ -359,5 +377,10 @@ public final class Client1165 {
     /** The renderer the item renderer draws a built-in model item with: the item's put-back method (a mod's mixin may answer it); null: the game's own. */
     public static BlockEntityWithoutLevelRenderer drawRenderer(Item item) {
         return item instanceof LegacyRendererGetter g ? g.getItemStackTileEntityRenderer() : null;
+    }
+
+    /** The left edge of an effect's panel from its icon's place; {@code edge}: where the game puts the panels when no mod moves them. */
+    static int effectPanel(int iconX, int edge) {
+        return iconX - 6 == edge ? edge : iconX - 7;
     }
 }

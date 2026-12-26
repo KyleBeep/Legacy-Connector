@@ -41,7 +41,7 @@ class Turned1122Test {
     }
 
     private static World world(Map<BlockPos, BlockState> blocks) throws ReflectiveOperationException {
-        return WorldBridge1122.wrap(BlocksLevel.of(blocks).withServer().withWrites());
+        return WorldBridge1122.wrap(BlocksLevel.of(blocks).withServer().writable());
     }
 
     @Test

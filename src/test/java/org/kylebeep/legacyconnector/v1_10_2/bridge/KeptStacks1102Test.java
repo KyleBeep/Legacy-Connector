@@ -27,9 +27,9 @@ class KeptStacks1102Test {
     @Test
     void aDrawerIsFilledThroughItsTemplate() {
         ItemStack held = stick(5);
-        ItemStack template = Redirects1102.outOwn(held.copy());
+        ItemStack template = Redirects1102.copy(held);
         Redirects1102.setStackSize(template, 0);
-        template = Redirects1102.outOwn(template);
+        template = Redirects1102.own(template);
         assertSame(held.getItem(), Redirects1102.getItem(template));
         assertTrue(Redirects1102.isItemEqual(template, held));
         assertTrue(Redirects1102.isItemEqual(held, template));
@@ -71,9 +71,9 @@ class KeptStacks1102Test {
 
     @Test
     void noItemIsNull() {
-        assertNull(Redirects1102.outItem(new ItemStack((Item) null).getItem()));
-        assertNull(Redirects1102.outItem(Item.getItemById(0)));
-        assertNull(Redirects1102.outOwn(ItemStack.EMPTY));
+        assertNull(Redirects1102.noAir(new ItemStack((Item) null).getItem()));
+        assertNull(Redirects1102.noAir(Item.getItemById(0)));
+        assertNull(Redirects1102.own(ItemStack.EMPTY));
         assertFalse(Redirects1102.isItemEqual(stick(1), null));
         assertTrue(Redirects1102.areItemsEqual(null, null));
     }
@@ -89,13 +89,13 @@ class KeptStacks1102Test {
 
     @Test
     void aStackOfSizeZeroIsReadFromItsTag() {
-        NBTTagCompound tag = Redirects1102.outOwn(stick(0)).writeToNBT(new NBTTagCompound());
+        NBTTagCompound tag = Redirects1102.own(stick(0)).writeToNBT(new NBTTagCompound());
         ItemStack read = Redirects1102.loadItemStackFromNBT(tag);
         assertSame(stick(1).getItem(), Redirects1102.getItem(read));
         assertEquals(0, Redirects1102.getStackSize(read));
-        assertSame(stick(1).getItem(), Redirects1102.getItem(org.kylebeep.legacyconnector.v1_8_9.bridge.Redirects189.loadItemStackFromNBT(tag)));
+        assertSame(stick(1).getItem(), Redirects1102.getItem(Redirects1102.loadItemStackFromNBT(tag)));
         assertNull(Redirects1102.loadItemStackFromNBT(new NBTTagCompound()));
-        assertNull(org.kylebeep.legacyconnector.v1_8_9.bridge.Redirects189.loadItemStackFromNBT(new NBTTagCompound()));
+        assertNull(Redirects1102.loadItemStackFromNBT(new NBTTagCompound()));
     }
 
     @Test

@@ -49,6 +49,24 @@ import org.kylebeep.legacyconnector.v1_19_2.migrate.LegacyLootContextBuilder1192
 public final class World1132 {
     private World1132() {}
 
+    // ------------------------------------------------------------------ positions
+
+    /**
+     * {@code BlockPos.getAllInBox}: every step answers a position of its own, which mods collect and sort. {@code betweenClosed} moves one position, so a list
+     * of its answers holds the last corner over and over. The corners are read at the call, as the original did.
+     */
+    public static Iterable<BlockPos> allInBox(BlockPos from, BlockPos to) {
+        return copies(BlockPos.betweenClosed(from, to));
+    }
+
+    public static Iterable<BlockPos> allInBox(int x1, int y1, int z1, int x2, int y2, int z2) {
+        return copies(BlockPos.betweenClosed(x1, y1, z1, x2, y2, z2));
+    }
+
+    private static Iterable<BlockPos> copies(Iterable<BlockPos> moving) {
+        return () -> com.google.common.collect.Iterators.transform(moving.iterator(), BlockPos::immutable);
+    }
+
     // ------------------------------------------------------------------ scheduled tasks (Guava futures until 1.13)
 
     /** {@code addScheduledTask(Runnable)} of the client and the server: at once on their own thread, else queued. */
@@ -264,6 +282,19 @@ public final class World1132 {
         return new OreConfiguration(oreTarget(target), state, size);
     }
 
+    /** 1.13 {@code pos.getDistance(x, y, z)}: the distance itself, not its square. */
+    public static double distance(net.minecraft.core.Vec3i pos, int x, int y, int z) {
+        return Math.sqrt(pos.distToLowCornerSqr(x, y, z));
+    }
+
+    /** 1.13 {@code world.checkLight(pos)}: the light there is worked out again; false when the 17 blocks around are not all loaded. */
+    @SuppressWarnings("deprecation")
+    public static boolean checkLight(net.minecraft.world.level.Level level, net.minecraft.core.BlockPos pos) {
+        if (!level.hasChunksAt(pos.offset(-17, -17, -17), pos.offset(17, 17, 17))) return false;
+        level.getLightEngine().checkBlock(pos);
+        return true;
+    }
+
     private static volatile LootContextParamSet anyParams;
 
     /** {@code lootContextBuilder.build()}: 1.13 checked no parameter set. */
@@ -275,5 +306,18 @@ public final class World1132 {
             anyParams = set = all.build();
         }
         return builder.create(set);
+    }
+
+    /** 1.13.2 {@code new ChunkSection(yBase, hasSkyLight)}: light is kept elsewhere now. */
+    public static net.minecraft.world.level.chunk.LevelChunkSection chunkSection(int bottomY, boolean sky) {
+        return org.kylebeep.legacyconnector.v1_16_5.migrate.LevelChunks1165.newSection(bottomY);
+    }
+
+    /**
+     * 1.13's {@code ChunkProviderServer.getChunkGenerator()}, typed with the interface {@code IChunkGenerator} 1.14 removed. The game's generator is
+     * handed out as it is: a mod asks it which kind it is, and the overworld's is not the layer's {@code LegacyOverworldGenerator1152}.
+     */
+    public static net.minecraft.world.level.chunk.ChunkGenerator generator(net.minecraft.server.level.ServerChunkCache chunks) {
+        return chunks.getGenerator();
     }
 }
