@@ -70,7 +70,7 @@ public class EntityDragon extends EntityLiving implements IBossDisplayData, IEnt
         super(world);
         createParts();
         setHealth(getMaxHealth());
-        setSize(16.0F, 8.0F);
+        mcc$kindSize(16.0F, 8.0F);
         mcc$set$noClip(this, true);
         this.isImmuneToFire = true;
         this.targetY = 100.0D;

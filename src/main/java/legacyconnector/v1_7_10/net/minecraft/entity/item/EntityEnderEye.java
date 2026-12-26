@@ -23,13 +23,13 @@ public class EntityEnderEye extends Entity {
 
     public EntityEnderEye(World world) {
         super(world);
-        setSize(0.25F, 0.25F);
+        mcc$kindSize(0.25F, 0.25F);
     }
 
     public EntityEnderEye(World world, double x, double y, double z) {
         super(world);
         despawnTimer = 0;
-        setSize(0.25F, 0.25F);
+        mcc$kindSize(0.25F, 0.25F);
         setPosition(x, y, z);
     }
 

@@ -26,7 +26,7 @@ public class EntityArmorStand extends legacyconnector.v1_12_2.net.minecraft.enti
 
     public EntityArmorStand(World world) {
         super(world);
-        setSize(0.5F, 1.975F);
+        mcc$kindSize(0.5F, 1.975F);
     }
 
     public EntityArmorStand(World world, double x, double y, double z) {

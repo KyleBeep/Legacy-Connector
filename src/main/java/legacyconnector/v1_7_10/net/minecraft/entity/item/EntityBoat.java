@@ -35,7 +35,7 @@ public class EntityBoat extends Entity {
     public EntityBoat(World world) {
         super(world);
         mcc$set$preventEntitySpawning(this, true);
-        setSize(1.5F, 0.6F);
+        mcc$kindSize(1.5F, 0.6F);
         yOffset = 0.3F;
         mcc$posYShift = yOffset;
     }

@@ -11,7 +11,7 @@ public class EntityFireworkRocket extends legacyconnector.v1_12_2.net.minecraft.
 
     public EntityFireworkRocket(World world) {
         super(world);
-        setSize(0.25F, 0.25F);
+        mcc$kindSize(0.25F, 0.25F);
     }
 
     public EntityFireworkRocket(World world, double x, double y, double z, legacyconnector.v1_12_2.net.minecraft.item.ItemStack stack) {
