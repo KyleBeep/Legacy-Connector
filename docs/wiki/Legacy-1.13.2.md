@@ -1,9 +1,9 @@
-# Legacy 1.13.2 (Forge 25), groundwork, started 2026-12-22
+# Legacy 1.13.2 (Forge 25), alpha, started 2026-12-22
 
 A SOURCE version on the in-place Forge pipeline, the stage in front of [1.14.4](Legacy-1.14.4.md): 1.13.2 -> 1.14.4 -> 1.15.2 -> ... -> 1.21.1.
 Measurements, value and what is left: [Legacy-1.13.2-Estimate](Legacy-1.13.2-Estimate.md). Back to [Home](Home.md).
 
-**Groundwork, not a verified mod set.** The survey below was offline (unit tests and link reports). Later client observations covered a machine with a game block entity and a block outline in first and third person; see [the worker's run notes](../agent-notes/worker-nfork-2026-12-22.md). These observations do not establish dedicated-server compatibility or a representative gameplay pass.
+**Early alpha, not a verified mod set.** The survey below was offline (unit tests and link reports). Later client observations covered a machine with a game block entity and a block outline in first and third person; see [the worker's run notes](../agent-notes/worker-nfork-2026-12-22.md). These observations do not establish dedicated-server compatibility or a representative gameplay pass.
 
 ## Recognition
 
@@ -43,6 +43,9 @@ Measured offline over the 110 real jars (`gap1132`, 2026-12-22; no game was run 
 | Unresolved references | 82 | 67 |
 | Skipped as engine or library mods | 9 | 9 |
 | Distinct missing symbols | 3,323 | 2,737 |
+
+Members several mods call that 1.14 dropped (entity data, distances, explosions, block state questions, recipe queries, menu constructors, `IEntityOwnable`, model
+animation hooks) are in `Members1132`/`ClientMembers1132`; not run in a game.
 
 ## Limits
 

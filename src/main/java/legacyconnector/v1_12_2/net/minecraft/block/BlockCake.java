@@ -68,6 +68,7 @@ public class BlockCake extends Block {
 
     @Override
     public void neighborChanged(IBlockState state, World worldIn, BlockPos pos, Block blockIn, BlockPos fromPos) {
+        if (mcc$tellGame(worldIn, pos, blockIn, fromPos)) return;
         if (!canBlockStay(worldIn, pos)) worldIn.setBlockToAir(pos);
     }
 
@@ -113,5 +114,16 @@ public class BlockCake extends Block {
     @Override
     public boolean hasComparatorInputOverride(IBlockState state) {
         return true;
+    }
+
+    /** Nothing holds on to it: fences, walls and panes beside it stay apart. */
+    @Override
+    public legacyconnector.v1_12_2.net.minecraft.block.state.BlockFaceShape getBlockFaceShape(legacyconnector.v1_12_2.net.minecraft.world.IBlockAccess world, legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState state, legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos pos, legacyconnector.v1_12_2.net.minecraft.util.EnumFacing face) {
+        return mcc$vanilla != null ? super.getBlockFaceShape(world, state, pos, face) : legacyconnector.v1_12_2.net.minecraft.block.state.BlockFaceShape.UNDEFINED;
+    }
+
+    @Override
+    public legacyconnector.v1_12_2.net.minecraft.util.BlockRenderLayer getRenderLayer() {
+        return mcc$vanilla != null ? super.getRenderLayer() : legacyconnector.v1_12_2.net.minecraft.util.BlockRenderLayer.CUTOUT;
     }
 }

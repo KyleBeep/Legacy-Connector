@@ -200,13 +200,12 @@ public class RenderGlobal implements legacyconnector.v1_7_10.net.minecraft.world
             y2 = Math.min(y2, level.getMaxBuildHeight() - 1);
             if (x1 > x2 || y1 > y2 || z1 > z2) return;
         }
-        renderer.setBlocksDirty(x1, y1, z1, x2, y2, z2);
+        org.kylebeep.legacyconnector.core.client.DirtySections.mark(renderer, x1, y1, z1, x2, y2, z2);
     }
 
     /** Rebuilds every chunk's geometry (mods call it after changing how their blocks draw, e.g. a config toggle). */
     public void loadRenderers() {
-        var renderer = net.minecraft.client.Minecraft.getInstance().levelRenderer;
-        if (renderer != null) renderer.allChanged();
+        org.kylebeep.legacyconnector.client.RendererReload.request();
     }
 
     /**
@@ -231,6 +230,8 @@ public class RenderGlobal implements legacyconnector.v1_7_10.net.minecraft.world
     }
 
     public void spawnParticle(String name, double x, double y, double z, double vx, double vy, double vz) {
+        // a world listener that hands the particle on to the renderer: the world has drawn it already
+        if (legacyconnector.v1_7_10.net.minecraft.world.World.mcc$telling()) return;
         doSpawnParticle(name, x, y, z, vx, vy, vz);
     }
 

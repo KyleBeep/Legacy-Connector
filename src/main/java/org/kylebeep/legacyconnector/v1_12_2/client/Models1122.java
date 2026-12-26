@@ -41,6 +41,13 @@ import org.kylebeep.legacyconnector.v1_12_2.bridge.StatesBridge1122;
 public final class Models1122 {
     private static final Map<BakedModel, IBakedModel> LEGACY = Collections.synchronizedMap(new WeakHashMap<>());
     private static final Map<IBakedModel, BakedModel> MODERN = Collections.synchronizedMap(new WeakHashMap<>());
+    /** A new bake: each wrapper holds the model it is kept under, so the weak maps alone never let the old ones go. */
+    static void reloaded() {
+        LEGACY.clear();
+        MODERN.clear();
+        BLOCK_ONLY.clear();
+    }
+
     private record LocationIndex(Map<String, List<net.minecraft.client.resources.model.ModelResourceLocation>> modern,
             Map<IBlockState, net.minecraft.client.resources.model.ModelResourceLocation> states,
             Map<String, ModelResourceLocation> originals) {}
@@ -80,6 +87,37 @@ public final class Models1122 {
     public static IBakedModel legacyListing(BakedModel modern, List<legacyconnector.v1_12_2.net.minecraft.client.renderer.block.model.ItemOverride> overrides) {
         if (overrides == null || overrides.isEmpty()) return legacy(modern);
         return new LegacyView(modern, List.copyOf(overrides));
+    }
+
+    /** The views of {@link #legacyVariant}, by modern location, until the locations change. */
+    private static final Map<net.minecraft.client.resources.model.ModelResourceLocation, IBakedModel> VARIANTS = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /**
+     * The model at a legacy location. A Forge variant with submodels is one baked model in 1.12, with the same quads whatever state it is asked with;
+     * here it is a multipart block state, which has none without a state. Mods wrap such a model for the block and its item alike (AE2's turning models:
+     * the items of its wireless access point and molecular assembler were invisible), so the view asks with the state of its location. The model of
+     * a real 1.12 multipart file has no quads without a state in 1.12 either and stays as it is.
+     */
+    static IBakedModel legacyVariant(ModelResourceLocation name, net.minecraft.client.resources.model.ModelResourceLocation location, BakedModel model) {
+        if (!(model instanceof net.minecraft.client.resources.model.MultiPartBakedModel)) return legacy(model);
+        IBakedModel known = VARIANTS.get(location);
+        if (known instanceof LegacyView view && view.modern == model) return known;
+        BlockState own = org.kylebeep.legacyconnector.v1_12_2.Assets1122.isMultipart(name) ? null : stateAt(location);
+        IBakedModel view = own == null ? legacy(model) : new LegacyView(model, null, own);
+        VARIANTS.put(location, view);
+        return view;
+    }
+
+    private static BlockState stateAt(net.minecraft.client.resources.model.ModelResourceLocation location) {
+        for (BlockState state : BuiltInRegistries.BLOCK.get(location.id()).getStateDefinition().getPossibleStates()) {
+            if (BlockModelShaper.stateToModelLocation(state).equals(location)) return state;
+        }
+        return null;
+    }
+
+    /** Whether this is a block variant's model as {@link #legacyVariant} gave it: put under an item's name it would be a multipart without quads. */
+    static boolean isVariantView(IBakedModel model) {
+        return model instanceof LegacyView view && view.own != null;
     }
 
     public static BakedModel modern(IBakedModel legacy) {
@@ -166,7 +204,7 @@ public final class Models1122 {
         BakedModel missing = missingModern();
         for (var modern : modernLocations(location)) {
             BakedModel model = manager.getModel(modern);
-            if (model != null && model != missing) return legacy(model);
+            if (model != null && model != missing) return legacyVariant(location, modern, model);
         }
         return legacy(missing);
     }
@@ -204,12 +242,17 @@ public final class Models1122 {
 
     public static BakedModel missingModern() {
         var manager = Minecraft.getInstance().getModelManager();
-        BakedModel missing = manager == null ? null : manager.getMissingModel();
-        if (missing == null) {
-            var baking = CustomModels1122.baking();
-            if (baking != null) missing = baking.get(net.minecraft.client.resources.model.ModelBakery.MISSING_MODEL_VARIANT);
-        }
-        return missing;
+        return missingOf(CustomModels1122.baking(), manager == null ? null : manager.getMissingModel());
+    }
+
+    /**
+     * The missing model of the models being baked, else the manager's. 1.12.2's ModelManager took it from the new registry before it posted
+     * ModelBakeEvent; the game's manager still has the one of the last bake then, so on a resource reload a mod that compares the new registry's
+     * models with it found none missing (Extra Utilities 2: its blocks and items became the stand-ins after F3+T).
+     */
+    static BakedModel missingOf(java.util.Map<net.minecraft.client.resources.model.ModelResourceLocation, BakedModel> baking, BakedModel managers) {
+        BakedModel fresh = baking == null ? null : baking.get(net.minecraft.client.resources.model.ModelBakery.MISSING_MODEL_VARIANT);
+        return fresh != null ? fresh : managers;
     }
 
     /** Whether a baked model is a copy of the missing model (a cube of missing-texture faces, baked for a location whose json failed to load). */
@@ -266,6 +309,7 @@ public final class Models1122 {
     public static synchronized void invalidate() {
         locationGeneration++;
         locations = null;
+        VARIANTS.clear();
     }
 
     /** The modern locations a legacy model location stands for (several item subtypes may share an inventory model). */
@@ -305,6 +349,13 @@ public final class Models1122 {
         return List.of(new net.minecraft.client.resources.model.ModelResourceLocation(id, variant.equals("normal") ? "" : variant));
     }
 
+    /** The metadata value each value of a block is drawn as, or null when all of them have states of their own (see Assets1122.metaAliases). */
+    private static int[] metaAliases(Block block) {
+        java.util.Set<Integer> held = new java.util.HashSet<>();
+        for (IBlockState state : block.getBlockState().getValidStates()) held.add(block.getMetaFromState(state) & 15);
+        return org.kylebeep.legacyconnector.v1_12_2.Assets1122.metaAliases(block, held);
+    }
+
     private static LocationIndex buildLocations() {
         Map<String, List<net.minecraft.client.resources.model.ModelResourceLocation>> map = new HashMap<>();
         Map<IBlockState, net.minecraft.client.resources.model.ModelResourceLocation> byState = new java.util.IdentityHashMap<>();
@@ -314,6 +365,8 @@ public final class Models1122 {
             try {
                 var mapper = legacyconnector.v1_12_2.net.minecraftforge.client.model.ModelLoader.mcc$stateMapper(block);
                 if (mapper == null) mapper = new legacyconnector.v1_12_2.net.minecraft.client.renderer.block.statemap.DefaultStateMapper();
+                int[] aliases = metaAliases(block);
+                Map<String, Integer> held = new java.util.LinkedHashMap<>();
                 for (var e : mapper.putStateModelLocations(block).entrySet()) {
                     String name = e.getValue().toString();
                     originals.putIfAbsent(name, e.getValue());
@@ -328,6 +381,18 @@ public final class Models1122 {
                     int meta = block.getMetaFromState(e.getKey()) & 15;
                     BlockState state = org.kylebeep.legacyconnector.v1_12_2.bridge.SubtypeBlocks1122.canonical(modern.stateForMeta(meta));
                     map.computeIfAbsent(e.getValue().toString(), k -> new ArrayList<>()).add(BlockModelShaper.stateToModelLocation(state));
+                    if (aliases != null && StatesBridge1122.metaHolds(e.getKey())) held.put(name, meta);
+                }
+                // the metadata values that only read as one of these states draw its model too (the default state, metadata 0, of a block saved as 2 to 5);
+                // after the state's own, which answers for the name
+                for (var e : held.entrySet()) {
+                    for (int meta = 0; meta < 16; meta++) {
+                        if (meta == e.getValue() || aliases[meta] != e.getValue()) continue;
+                        var location = BlockModelShaper.stateToModelLocation(
+                                org.kylebeep.legacyconnector.v1_12_2.bridge.SubtypeBlocks1122.canonical(modern.stateForMeta(meta)));
+                        var locations = map.get(e.getKey());
+                        if (!locations.contains(location)) locations.add(location);
+                    }
                 }
             } catch (RuntimeException | LinkageError e) {
                 // a mapper reaching an API the layer lacks: this block's variants keep their plain names
@@ -394,14 +459,21 @@ public final class Models1122 {
         private ItemCameraTransforms transforms;
         /** The item overrides of the model's json, listed by {@code getOverrides().getOverrides()}; null: none listed. */
         private final List<legacyconnector.v1_12_2.net.minecraft.client.renderer.block.model.ItemOverride> listed;
+        /** The block state to ask a variant's model with when the mod names none (see {@link #legacyVariant}), or null. */
+        final BlockState own;
 
         LegacyView(BakedModel modern) {
             this(modern, null);
         }
 
         LegacyView(BakedModel modern, List<legacyconnector.v1_12_2.net.minecraft.client.renderer.block.model.ItemOverride> listed) {
+            this(modern, listed, null);
+        }
+
+        LegacyView(BakedModel modern, List<legacyconnector.v1_12_2.net.minecraft.client.renderer.block.model.ItemOverride> listed, BlockState own) {
             this.modern = modern;
             this.listed = listed;
+            this.own = own;
         }
 
         public BakedModel mcc$modern() {
@@ -410,7 +482,7 @@ public final class Models1122 {
 
         @Override
         public List<BakedQuad> getQuads(IBlockState state, EnumFacing side, long rand) {
-            BlockState modernState = state == null ? null : StatesBridge1122.toModern(state);
+            BlockState modernState = state == null ? own : StatesBridge1122.toModern(state);
             List<net.minecraft.client.renderer.block.model.BakedQuad> quads;
             try {
                 quads = modern.getQuads(modernState, Quads1122.direction(side), RandomSource.create(rand));

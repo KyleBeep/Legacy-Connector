@@ -1064,6 +1064,10 @@ public final class InjectionRepair {
                 continue;
             }
             if (MODIFY_VARIABLE.equals(a.desc)) {
+                if (movedSlot(a, handler, hosts, id, counts)) {
+                    changed = true;
+                    continue;
+                }
                 // only into a put-back with the old method's own parameters: the handler may capture them, and argsOnly reads them
                 List<String> hs = hints.getOrDefault(a, List.of());
                 if (!STORE.equals(point(a)) || Type.getArgumentTypes(handler.desc).length == 1) changed |= scopedVariable(a, hosts, hs.size() == 1 ? hs.get(0) : null, id, counts);
@@ -1565,6 +1569,28 @@ public final class InjectionRepair {
         return scopedCall(a, hosts, hint, id, counts);
     }
 
+    /**
+     * A {@code @ModifyVariable} that names a variable of the method's body by its slot ({@code index}), where 1.21.1's body holds that variable in another one
+     * ({@code slot} rows): often a variable of the same type stands in the old slot, and the handler would quietly change that one.
+     */
+    static boolean movedSlot(AnnotationNode a, MethodNode handler, List<String> hosts, String id, Counts counts) {
+        Integer slot = intValue(a, "index");
+        List<Object> methods = stringList(a, "method");
+        Type[] args = Type.getArgumentTypes(handler.desc);
+        if (slot == null || args.length == 0 || methods == null || methods.size() != 1 || !(methods.get(0) instanceof String sel)) return false;
+        Matcher m = SELECTOR.matcher(sel);
+        if (!m.matches()) return false;
+        List<String> owners = m.group(1) != null ? List.of(m.group(1).substring(1, m.group(1).length() - 1)) : hosts;
+        for (String owner : owners) {
+            Integer now = TargetRemap.movedSlot(owner, m.group(2), slot, args[0].getDescriptor(), counts.source);
+            if (now == null) continue;
+            a.values.set(a.values.indexOf("index") + 1, now);
+            counts.notes.add("Mixin " + id + ": @ModifyVariable in " + sel + ": the variable in slot " + slot + " of " + counts.source + " is in slot " + now + " in 1.21.1");
+            return true;
+        }
+        return false;
+    }
+
     /** How an {@code S} row names an {@code @At("JUMP")}: its opcode and ordinal ({@code @JUMP166#0}); null for another point or an incomplete one. */
     private static String jumpPoint(AnnotationNode at) {
         Integer opcode = intValue(at, "opcode"), ordinal = intValue(at, "ordinal");
@@ -1780,7 +1806,7 @@ public final class InjectionRepair {
     }
 
     /** Whether an instance method reads or writes its local 0 ({@code this}, so also any field or method of the mixin instance). */
-    static boolean readsThis(MethodNode handler) {
+    public static boolean readsThis(MethodNode handler) {
         for (AbstractInsnNode insn : handler.instructions) {
             if (insn instanceof org.objectweb.asm.tree.VarInsnNode v && v.var == 0) return true;
             if (insn instanceof org.objectweb.asm.tree.IincInsnNode v && v.var == 0) return true;
@@ -1789,13 +1815,14 @@ public final class InjectionRepair {
     }
 
     /** Makes an instance method that never uses {@code this} static: every local moves down one slot (frames are recomputed for changed handlers). */
-    static void makeStatic(MethodNode handler) {
+    public static void makeStatic(MethodNode handler) {
         // Mixin refuses non-private static methods in a mixin; a handler is only called by the injection
         handler.access = (handler.access & ~(Opcodes.ACC_PUBLIC | Opcodes.ACC_PROTECTED)) | Opcodes.ACC_PRIVATE | Opcodes.ACC_STATIC;
         for (AbstractInsnNode insn : handler.instructions) {
             if (insn instanceof org.objectweb.asm.tree.VarInsnNode v) v.var--;
             else if (insn instanceof org.objectweb.asm.tree.IincInsnNode v) v.var--;
         }
+        FrameLocals.drop(handler, 0, 1);
         if (handler.localVariables != null) {
             handler.localVariables.removeIf(lv -> lv.index == 0);
             for (var lv : handler.localVariables) lv.index--;
@@ -3327,6 +3354,7 @@ public final class InjectionRepair {
             for (var lv : handler.localVariables) if (lv.index >= range[1]) lv.index -= width;
         }
         Type[] args = Type.getArgumentTypes(handler.desc);
+        FrameLocals.drop(handler, ((handler.access & Opcodes.ACC_STATIC) != 0 ? 0 : 1) + from, args.length - from);
         if (handler.parameters != null && handler.parameters.size() > from) handler.parameters.subList(from, handler.parameters.size()).clear();
         String newDesc = Type.getMethodDescriptor(Type.getReturnType(handler.desc), Arrays.copyOf(args, from));
         handler.signature = SugarSignature.carry(handler.signature, handler.desc, newDesc);
@@ -3404,6 +3432,12 @@ public final class InjectionRepair {
         if (!"INVOKE".equals(value) && !"INVOKE_ASSIGN".equals(value)) return -1;
         if (!receiver) return args;
         Boolean st = idx.hasClass(m.group(1)) ? idx.isStatic(m.group(1), m.group(2), m.group(3)) : null;
+        // a call names the class it is made on, which may only inherit the method (LocalPlayer.isSpectator)
+        if (st == null && idx.hasClass(m.group(1))) {
+            for (String s : idx.allSupers(m.group(1))) {
+                if (idx.hasClass(s) && (st = idx.isStatic(s, m.group(2), m.group(3))) != null) break;
+            }
+        }
         if (st == null) return -1;
         return st ? args : args + 1;
     }
@@ -3920,6 +3954,11 @@ public final class InjectionRepair {
                     changed = true;
                     continue;
                 }
+                if (calledOtherwise(injector, at, hosts)) {
+                    counts.atRepaired++;
+                    counts.notes.add("Mixin " + id + ": @At target repaired for 1.21.1: " + string(at, "target"));
+                    changed = true;
+                }
                 if (pinOrdinal(injector, at, hosts)) {
                     counts.atRepaired++;
                     counts.notes.add("Mixin " + id + ": @At " + string(at, "target") + " pinned to the call 1.20.1 had (1.21.1 added more of it)");
@@ -3988,6 +4027,11 @@ public final class InjectionRepair {
             counts.notes.add("Mixin " + id + ": @At INVOKE counted all calls of the old method; it names the one it meant now, " + string(at, "target"));
             changed = true;
         }
+        if (calledOtherwise(injector, at, hosts)) {
+            counts.atRepaired++;
+            counts.notes.add("Mixin " + id + ": @At target repaired for 1.21.1: " + string(at, "target"));
+            changed = true;
+        }
         if (pinOrdinal(injector, at, hosts)) {
             counts.atRepaired++;
             counts.notes.add("Mixin " + id + ": @At " + string(at, "target") + " pinned to the call 1.20.1 had (1.21.1 added more of it)");
@@ -4041,6 +4085,23 @@ public final class InjectionRepair {
         setValue(at, "target", call[0]);
         setValue(at, "ordinal", Integer.valueOf(call[1]));
         return true;
+    }
+
+    /**
+     * Q rows of mixin-targets.tsv: a call one class makes by another method now, which the game still has for its other callers (so no {@code A} row
+     * can speak for it). Only an {@code @Inject} stands beside a call without seeing it.
+     */
+    static boolean calledOtherwise(AnnotationNode injector, AnnotationNode at, List<String> hosts) {
+        String target = string(at, "target");
+        if (target == null || hosts == null || !INJECT.equals(injector.desc)) return false;
+        for (String host : hosts) {
+            String now = TargetRemap.calledOtherwise(host, target);
+            if (now != null) {
+                setString(at, "target", now);
+                return true;
+            }
+        }
+        return false;
     }
 
     /** O rows of mixin-targets.tsv: an {@code @At} without an ordinal, in a method where 1.21.1 added calls of its target, gets the 1.20.1 call's ordinal. */

@@ -47,7 +47,15 @@ public class GL11 extends GL11Guard {
      * height of "the bound texture" (mods compute UVs from them, Custom Main Menu's images) are read from the texture the legacy code bound.
      */
     public static int glGetTexLevelParameteri(int target, int level, int pname) {
-        if (target == org.lwjgl.opengl.GL11.GL_TEXTURE_2D && (pname == GL_TEXTURE_WIDTH || pname == GL_TEXTURE_HEIGHT) && RenderSystem.isOnRenderThread()) {
+        boolean size = target == org.lwjgl.opengl.GL11.GL_TEXTURE_2D && (pname == GL_TEXTURE_WIDTH || pname == GL_TEXTURE_HEIGHT);
+        // a texture made on this loader thread is no file and has no GL texture yet
+        if (size && (RenderSystem.isOnRenderThread() || org.kylebeep.legacyconnector.v1_7_10.client.PendingTextures.bound() == 0)) {
+            int[] known = org.kylebeep.legacyconnector.v1_7_10.client.BoundTextureSize.sheetOf(RenderContext.sheet(), org.kylebeep.legacyconnector.util.LegacyCallers::callerWrittenFor);
+            // mods load on a thread without a GL context, where GL cannot be asked
+            if (known == null && !RenderSystem.isOnRenderThread()) known = org.kylebeep.legacyconnector.v1_7_10.client.BoundTextureSize.ofFile(RenderContext.texture(), RenderContext.sheet());
+            if (known != null) return Math.max(1, (pname == GL_TEXTURE_WIDTH ? known[0] : known[1]) >> level);
+        }
+        if (size && RenderSystem.isOnRenderThread()) {
             var rl = RenderContext.texture();
             if (rl != null) {
                 try {
@@ -106,6 +114,7 @@ public class GL11 extends GL11Guard {
         }
         LegacyPrograms.stateAboutToChange();
         GL11Guard.glTexSubImage2D(target, level, xOffset, yOffset, width, height, format, type, org.kylebeep.legacyconnector.v1_7_10.client.GlPixels.safe(pixels, width, height, format, type));
+        org.kylebeep.legacyconnector.v1_6_4.bridge.SheetWrites147.written(target, level, xOffset, yOffset, width, height, format, type, pixels);
     }
 
     public static void glTexSubImage2D(int target, int level, int xOffset, int yOffset, int width, int height, int format, int type, java.nio.IntBuffer pixels) {
@@ -118,6 +127,7 @@ public class GL11 extends GL11Guard {
         }
         LegacyPrograms.stateAboutToChange();
         GL11Guard.glTexSubImage2D(target, level, xOffset, yOffset, width, height, format, type, org.kylebeep.legacyconnector.v1_7_10.client.GlPixels.safe(pixels, width, height, format, type));
+        org.kylebeep.legacyconnector.v1_6_4.bridge.SheetWrites147.written(target, level, xOffset, yOffset, width, height, format, type, pixels);
     }
 
     // ------------------------------------------------------------------ LWJGL 2 overloads without the "v" suffix
@@ -136,6 +146,8 @@ public class GL11 extends GL11Guard {
             RenderContext.readProjection(params);
         } else if (pname == GL_CURRENT_COLOR) {
             RenderContext.currentColor(params);
+        } else if (emulatedSwitch(pname)) {
+            params.put(params.position(), glIsEnabled(pname) ? 1F : 0F);
         } else if (!legacyOnly(pname)) {
             GlNotes.realQuery("glGetFloat", pname);
             GL11Guard.glGetFloatv(pname, params);
@@ -147,6 +159,8 @@ public class GL11 extends GL11Guard {
     public static void glGetInteger(int pname, java.nio.IntBuffer params) {
         if (pname == GL_CURRENT_PROGRAM) {
             params.put(params.position(), org.kylebeep.legacyconnector.core.glsl.LegacyPrograms.currentId());
+        } else if (emulatedSwitch(pname)) {
+            params.put(params.position(), glIsEnabled(pname) ? 1 : 0);
         } else if (!legacyOnly(pname)) {
             GlNotes.realQuery("glGetInteger", pname);
             GL11Guard.glGetIntegerv(pname, params);
@@ -156,7 +170,9 @@ public class GL11 extends GL11Guard {
     }
 
     public static void glGetBoolean(int pname, java.nio.ByteBuffer params) {
-        if (!legacyOnly(pname)) {
+        if (emulatedSwitch(pname)) {
+            params.put(params.position(), (byte) (glIsEnabled(pname) ? 1 : 0));
+        } else if (!legacyOnly(pname)) {
             GlNotes.realQuery("glGetBoolean", pname);
             GL11Guard.glGetBooleanv(pname, params);
         } else {
@@ -165,7 +181,9 @@ public class GL11 extends GL11Guard {
     }
 
     public static void glGetDouble(int pname, java.nio.DoubleBuffer params) {
-        if (!legacyOnly(pname)) {
+        if (emulatedSwitch(pname)) {
+            params.put(params.position(), glIsEnabled(pname) ? 1D : 0D);
+        } else if (!legacyOnly(pname)) {
             GlNotes.realQuery("glGetDouble", pname);
             GL11Guard.glGetDoublev(pname, params);
         } else {
@@ -184,6 +202,8 @@ public class GL11 extends GL11Guard {
     }
 
     public static float glGetFloat(int pname) {
+        if (pname == 2849) return RenderContext.lineWidth(); // GL_LINE_WIDTH: the layer's own, GL's stays 1 (see GL11Guard.glLineWidth)
+        if (emulatedSwitch(pname)) return glIsEnabled(pname) ? 1F : 0F;
         if (legacyOnly(pname)) {
             GlNotes.zeroQuery("glGetFloat", pname);
             return 0F;
@@ -193,6 +213,7 @@ public class GL11 extends GL11Guard {
     }
 
     public static int glGetInteger(int pname) {
+        if (emulatedSwitch(pname)) return glIsEnabled(pname) ? 1 : 0;
         // legacy programs are the layer's own (GlCompat): code that saves the bound program and binds it back after its pass gets that one
         if (pname == GL_CURRENT_PROGRAM) return org.kylebeep.legacyconnector.core.glsl.LegacyPrograms.currentId();
         if (pname == 3041) return RenderContext.blendSrc(); // GL_BLEND_SRC
@@ -230,6 +251,7 @@ public class GL11 extends GL11Guard {
     }
 
     public static double glGetDouble(int pname) {
+        if (emulatedSwitch(pname)) return glIsEnabled(pname) ? 1D : 0D;
         if (legacyOnly(pname)) {
             GlNotes.zeroQuery("glGetDouble", pname);
             return 0D;
@@ -239,19 +261,26 @@ public class GL11 extends GL11Guard {
     }
 
     public static boolean glGetBoolean(int pname) {
-        // for a capability GL answers like glIsEnabled: emulated ones come from the tracked state (Fisk's Heroes tells its texture
-        // pass from its hurt-overlay pass by GL_TEXTURE_2D, and drew suits as the overlay pass)
+        // Fisk's Heroes tells its texture pass from its hurt-overlay pass by GL_TEXTURE_2D, and drew suits as the overlay pass
+        if (emulatedSwitch(pname)) return glIsEnabled(pname);
+        if (legacyOnly(pname)) {
+            GlNotes.zeroQuery("glGetBoolean", pname);
+            return false;
+        }
+        GlNotes.realQuery("glGetBoolean", pname);
+        return GL11Guard.glGetBoolean(pname);
+    }
+
+    /**
+     * A switch of the fixed-function pipeline ({@code glEnable}): every {@code glGet} answers it like {@code glIsEnabled}, as 1 or 0. The modern context
+     * does not know them any more: a renderer that reads one for each part it draws cost an error and a log line every time, and the picture stood still.
+     */
+    private static boolean emulatedSwitch(int pname) {
         switch (pname) {
             case 3553: case 2896: case 3008: case 2912: case 2977: case 32826: case 2903: case 3552: case 3168: case 3169: case 3170: case 3171:
-                return glIsEnabled(pname);
+                return true;
             default:
-                if (pname >= 0x4000 && pname <= 0x4007) return false;
-                if (legacyOnly(pname)) {
-                    GlNotes.zeroQuery("glGetBoolean", pname);
-                    return false;
-                }
-                GlNotes.realQuery("glGetBoolean", pname);
-                return GL11Guard.glGetBoolean(pname);
+                return (pname >= 0x4000 && pname <= 0x4007) || (pname >= 0x3000 && pname <= 0x3005);
         }
     }
 
@@ -539,12 +568,12 @@ public class GL11 extends GL11Guard {
      * texture on first use (PendingTextures); a pending handle that is deleted is dropped with what was recorded for it.
      */
     public static int glGenTextures() {
-        return RenderSystem.isOnRenderThread() ? GL11Guard.glGenTextures() : org.kylebeep.legacyconnector.v1_7_10.client.PendingTextures.generate();
+        return RenderSystem.isOnRenderThread() ? org.kylebeep.legacyconnector.v1_7_10.client.TextureNames.next() : org.kylebeep.legacyconnector.v1_7_10.client.PendingTextures.generate();
     }
 
     public static void glGenTextures(java.nio.IntBuffer textures) {
         if (RenderSystem.isOnRenderThread()) {
-            GL11Guard.glGenTextures(textures);
+            org.kylebeep.legacyconnector.v1_7_10.client.TextureNames.fill(textures);
             return;
         }
         for (int i = textures.position(); i < textures.limit(); i++) textures.put(i, org.kylebeep.legacyconnector.v1_7_10.client.PendingTextures.generate());
@@ -608,7 +637,11 @@ public class GL11 extends GL11Guard {
         if (DisplayLists.recording() && DisplayLists.record(() -> glBindTexture(target, texture))) return;
         if (!RenderSystem.isOnRenderThread()) {
             // a loader thread (mods' init ran with the GL context in 1.12): calls that follow target this texture (PendingTextures)
-            if (target == org.lwjgl.opengl.GL11.GL_TEXTURE_2D) org.kylebeep.legacyconnector.v1_7_10.client.PendingTextures.noteBind(texture);
+            if (target == org.lwjgl.opengl.GL11.GL_TEXTURE_2D) {
+                org.kylebeep.legacyconnector.v1_7_10.client.PendingTextures.noteBind(texture);
+                // the id getTexture(path) gave out on this thread: the texture a size query that follows asks about (chunk threads keep their own bind)
+                if (!RenderContext.capturing()) legacyconnector.v1_7_10.net.minecraft.client.renderer.texture.TextureManager.INSTANCE.mcc$bindHandle(texture);
+            }
             return;
         }
         if (target == org.lwjgl.opengl.GL11.GL_TEXTURE_2D) {
@@ -624,10 +657,16 @@ public class GL11 extends GL11Guard {
                 return;
             }
             int tex =legacyconnector.v1_7_10.net.minecraft.client.renderer.texture.TextureManager.INSTANCE.mcc$resolve(texture);
+            // the block or item sheet of 1.4.7 by its id: its quads are tiles of the sheet, not places in the atlas (the liquid in Thaumcraft's crucible)
+            if (legacyconnector.v1_7_10.net.minecraft.client.renderer.texture.TextureManager.INSTANCE.mcc$bindSheet(tex)) {
+                if (tex < 0x40000000) GlStateManager._bindTexture(tex);
+                return;
+            }
             // an id RenderEngine.getTexture(path) returned for a texture the game had not loaded yet: bind it by its location
             var named = legacyconnector.v1_7_10.net.minecraft.client.renderer.texture.TextureManager.INSTANCE.mcc$handleLocation(tex);
             if (named != null) {
                 legacyconnector.v1_7_10.net.minecraft.client.renderer.texture.TextureManager.INSTANCE.bindTexture(named);
+                legacyconnector.v1_7_10.net.minecraft.client.renderer.texture.TextureManager.INSTANCE.mcc$bindReal(named);
                 return;
             }
             GlStateManager._bindTexture(tex);
@@ -806,6 +845,7 @@ public class GL11 extends GL11Guard {
             case 2884 -> org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.setCull(on); // GL_CULL_FACE
             case 2896 -> org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.setLighting(on); // GL_LIGHTING
             case 2912 -> org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.setFog(on); // GL_FOG
+            case 32826 -> RenderContext.setRescaleNormal(on); // GL_RESCALE_NORMAL
             case 0x0C60, 0x0C61, 0x0C62, 0x0C63 -> org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.mcc$texGenEnable(cap - 0x0C60, on); // GL_TEXTURE_GEN_S..Q
             case 0x3000, 0x3001, 0x3002, 0x3003, 0x3004, 0x3005 -> RenderContext.mcc$clipEnable(cap - 0x3000, on); // GL_CLIP_PLANE0..5
             default -> {
@@ -926,6 +966,7 @@ public class GL11 extends GL11Guard {
         if (DisplayLists.recording() && DisplayLists.record(() -> glClear(mask))) return;
         // what was batched (a screen's or the world's) was drawn before the clear, into the buffer bound now
         RenderContext.mcc$beforeTargetChange();
+        org.kylebeep.legacyconnector.client.WorldLastDepth.using();
         org.lwjgl.opengl.GL11.glClear(mask);
     }
 
@@ -949,6 +990,7 @@ public class GL11 extends GL11Guard {
         if (org.kylebeep.legacyconnector.client.renderoracle.RenderTrace.on) org.kylebeep.legacyconnector.client.renderoracle.RenderTrace.op("GL11.glNormal3f", x, y, z);
         if (DisplayLists.recording() && DisplayLists.record(() -> glNormal3f(x, y, z))) return;
         RenderContext.immediate().normal(x, y, z);
+        RenderContext.currentNormal(x, y, z);
     }
 
     public static void glLightModel(int pname, FloatBuffer params) {

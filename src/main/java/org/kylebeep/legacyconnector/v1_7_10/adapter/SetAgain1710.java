@@ -7,6 +7,7 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import org.kylebeep.legacyconnector.util.LegacyCallers;
+import org.kylebeep.legacyconnector.v1_7_10.bridge.BlockBridge;
 
 /**
  * {@code World.setBlock} of 1.7.10 with the block that stands there already and another metadata. {@code Chunk.func_150807_a} wrote the block and the
@@ -85,6 +86,18 @@ public final class SetAgain1710 {
         } finally {
             mark.breaking = false;
         }
+    }
+
+    /**
+     * After the {@code breakBlock} of a block that another one replaces. It may have written metadata to its place, which is the new block's by then (a
+     * redstone wire that works its power out again as it goes); {@code Chunk.func_150807_a} wrote the new block's own once more when that still stood there.
+     */
+    static void metadataAgain(Level level, BlockPos pos, BlockState newState, Class<?> broken) {
+        if (level.isClientSide || newState.isAir()) return;
+        BlockState left = level.getBlockState(pos);
+        if (left == newState || BlockBridge.legacyBlock(left) != BlockBridge.legacyBlock(newState) || BlockBridge.legacyMeta(left) == BlockBridge.legacyMeta(newState)) return;
+        String version = LegacyCallers.writtenFor(broken);
+        if (version.isEmpty() || version.equals("1.7.10")) level.setBlock(pos, newState, Block.UPDATE_KNOWN_SHAPE);
     }
 
     /** From {@code onPlace}: whether this is the write's own change, whose {@code onBlockAdded} is due. True once. */

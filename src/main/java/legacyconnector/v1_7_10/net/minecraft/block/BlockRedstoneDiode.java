@@ -61,4 +61,14 @@ public class BlockRedstoneDiode extends legacyconnector.v1_7_10.net.minecraft.bl
         if (mcc$vanilla != null) super.onBlockAdded(world, x, y, z);
         else func_149911_e(world, x, y, z);
     }
+
+    /** The diode turns to the one who placed it, and looks for its input at once. */
+    @Override
+    public void onBlockPlacedBy(legacyconnector.v1_7_10.net.minecraft.world.World world, int x, int y, int z, legacyconnector.v1_7_10.net.minecraft.entity.EntityLivingBase placer,
+            legacyconnector.v1_7_10.net.minecraft.item.ItemStack stack) {
+        if (org.kylebeep.legacyconnector.v1_7_10.bridge.VanillaSwap1710.superToVanilla(this, "onBlockPlacedBy") || placer == null) return; // a mod's block running in a vanilla one
+        int facing = ((legacyconnector.v1_7_10.net.minecraft.util.MathHelper.floor_double(legacyconnector.v1_7_10.net.minecraft.entity.Entity.mcc$get$rotationYaw(placer) * 4.0F / 360.0F + 0.5D) & 3) + 2) % 4;
+        world.setBlockMetadataWithNotify(x, y, z, facing, 3);
+        if (mcc$vanilla != null) onNeighborBlockChange(world, x, y, z, this);
+    }
 }

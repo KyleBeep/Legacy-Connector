@@ -191,7 +191,7 @@ version's copy. For every version the layer decides, in this order:
    build does not have (`LibraryApiCheck1201`: class gone after the table renames, or method not declared on the native class or its supertypes, no call/member row
    for it, nor a JDK supertype's method such as `ordinal()`; fields and Forge-named descriptors are not judged), the planner runs the 1.20.1 copy as a unit (step 2) instead of leaving the references unresolved,
    and says so in the report line of the library (`side-by-side: ... Cloth Config API is code only (...) and the installed native build lacks references of x.jar (n, e.g. ...)`).
-   A mod whose library copy is not in the pack gets the note `installing the 1.20.1 copy of the library lets this mod load`; judged for it are classes of the
+   A mod whose library copy is not in the pack gets the note `installing the 1.20.1 copy of the library lets this mod load` (in place of the 1.21.1 build unless the library is code only); judged for it are classes of the
    native build's packages to the fourth segment (`net/blay09/mods/balm` does not cover `net/blay09/mods/waystones`) or of a package named after the library
    (`net/darkhax/bookshelf/api`), never classes of a 1.20.1 jar of the pack (the mod's own, an add-on's). Stateful libraries (content, shared
    state) keep the bridge rows; the big ones only (GeckoLib, Architectury, Curios, Patchouli, Caelus, Citadel, Blueprint, Bookshelf, Create, Farmer's Delight, EMI, PlayerAnimator),
@@ -544,9 +544,10 @@ above); *engine bridges* map a legacy system onto the 1.21 one it corresponds to
 | Commands | `ICommand`, server command manager | Brigadier; arguments suggest what the command's `addTabCompletionOptions` (1.12.2: `getTabCompletions`) returns |
 | Dimension physics | `WorldProvider` gravity, fall damage and sound attenuation (Galacticraft's `IGalacticraftWorldProvider`) | gravity attribute, fall damage multiplier, client sound volume per dimension |
 | Chest loot | `ChestGenHooks.addItem` for dungeon, mineshaft, pyramid, stronghold, village and bonus chests | an extra pool on the matching vanilla chest loot table; chests that legacy structures fill from one of these categories get the matching modern loot table instead, so the pack's loot (and modern mods' loot modifiers) applies |
+| Blocks and potions of the game a 1.7.10 mod extends | leaves, crops, ores, chests, cakes, doors, tall plants, spawners and `ItemPotion` answer as 1.7.10's classes did for whatever the mod does not say itself (sapling chance, seeds, Fortune, chest window, contents and comparator, two-block plants, drinking and throwing); the game's own blocks keep today's rules |
 | Fishing loot | `FishingHooks` fish, junk and treasure entries (MineFactoryReloaded's junk) | a global loot modifier swaps a catch of the same category for a mod entry with its 1.7.10 weight share |
 | Brewing | `Item.getPotionEffect` ingredients, `PotionHelper` potion values and requirements | one brewing recipe running 1.7.10's potion values: mod ingredients and mod-effect potions brew as in 1.7.10 (redstone, glowstone, gunpowder apply), vanilla potions stay vanilla, water breathing (pufferfish) is back |
-| Biomes, world types, mod dimensions | `BiomeGenBase`, `GenLayer`, `WorldProvider` | data-driven biomes placed by climate (a TerraBlender region), legacy world types as their own biome source, `legacyconnector:dim_<id>` |
+| Biomes, world types, mod dimensions | `BiomeGenBase`, `GenLayer`, `WorldProvider` | data-driven biomes placed by climate (TerraBlender regions, or Legacy Connector's own placement without it), legacy world types as their own biome source, `legacyconnector:dim_<id>` |
 | World generation | `IWorldGenerator`, decorators | one placed feature per legacy generator (`<mod>:legacy_worldgen/<generator>`) and one per generator for the layer below y=0 (`<mod>:legacy_worldgen_deep/<generator>`), added by biome modifiers |
 | Events | Forge/FML event buses | NeoForge event bus |
 | Sounds, potions, creative tabs | `SoundHandler`, `Potion`, `CreativeTabs` | sound events ([details](#sounds)), effects, tabs |
@@ -909,6 +910,13 @@ A mod with three or more crafting tables of its own (The Lord of the Rings' fact
 `<mod>:nei_tables`, titled "<mod name> Crafting", with every table as a workstation; each recipe shows the table it is made at (cycling
 through them when several tables share a list) in a slot under its result.
 
+Later NEI builds: mods read NEI's version to see what it can do, so the stand-in reports `2.7.8-GTNH` and has what that build added and mods use. An overlay
+handler's `transferRecipe` moves the ingredients of a number of crafts (JEI's transfer button calls it through `overlayRecipe`; `canFillCraftingGrid` false only
+shows the recipe as ghost items). `ItemList` has the item filters (`EverythingItemFilter`, `AnyMultiItemFilter`, ...). Machines and tab items sent as messages
+(`registerCatalystInfo`, `registerHandlerInfo`) or put in `GuiRecipeTab.handlerMap` are the category's catalysts and icon. GTNHLib's `RenderTooltipEvent` is posted for every item tooltip
+(`compat/gtnhlib`): moving, colours, font, cancelling and a handler's own drawing work. Not carried over: bookmark pulling (`registerBookmarkContainerHandler`
+is kept, the recipe viewers have no such button), NEI's own recipe page (its tabs, sizes and extra buttons) and `NEIRegisterHandlerInfosEvent`.
+
 Texture names: `getGuiTexture()` is a legacy location string. Domain-qualified names (`witchery:textures/gui/distiller.png`)
 map like any legacy texture. Reika's handlers return class path files (`/Reika/RotaryCraft/Textures/GUI/blastfurngui.png`) and
 bind them through DragonAPI's `ReikaTextureHelper` (raw GL ids, see [Rendering](Rendering.md)); if such a name reaches the texture
@@ -990,7 +998,10 @@ which NEI and the search list read; no tab did. The modern creative screen and J
 could not be found. Rule (`CreativeTabBridge.registerUnlistedTabs`): for mods of source version 1.4.7, 1.5.2 or 1.6.4, an item with
 no tab whose block or item class (the mod's own, below the shim base) declares `addCreativeItems`, `getSubBlocks` or `getSubItems` joins
 a tab `legacyconnector:unlisted_<mod>` named after its mod, with exactly the stacks that listing returns. Items without such a listing
-(multiblock parents, technical blocks) stay hidden, as in the original. The mod's own `addCreativeItems` is called directly when
+(multiblock parents, technical blocks) stay hidden, as in the original, unless a crafting recipe makes them: then the tab shows the stacks the
+recipes make (Decoratives' 16 carpets for 1.3.2, one block with the colour in the metadata). An item whose own `addCreativeItems` adds nothing stays out.
+A metadata value without a modern item of its own is given with `/legacyconnector give <item> <metadata> [count]` or as
+`<item>[legacyconnector:legacy_meta=<metadata>]` in vanilla commands. The mod's own `addCreativeItems` is called directly when
 it declares one (shim `BlockFlower` is 1.7.10's coloured flower and would list nine vanilla subtypes for RedPower's plants block).
 
 ## Block subtypes (flattening)
@@ -1454,6 +1465,8 @@ layer serves each source:
   ChromatiCraft's 147): their hums and pulses played at full volume however far away. Legacy positioned sounds (client sounds, and world
   sounds of a legacy mod's namespace) therefore play without OpenAL attenuation and with the 1.7.10 gain recomputed every tick from the
   camera distance; loops out of range start silent and fade in.
+  Identical one-shots of one client tick are one louder play, as they summed in 1.7.10; a play that was stopped in between is not merged into, so
+  a mod that stops and restarts its sound within a tick is heard (on the click and again on the server's message, #705).
 
 ## Vanilla texture and model renames (1.12.2)
 

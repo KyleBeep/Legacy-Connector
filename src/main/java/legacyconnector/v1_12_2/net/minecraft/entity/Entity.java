@@ -171,8 +171,10 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
     private boolean mcc$local_glowing;
     @Deprecated
     public float distanceWalkedOnStepModified;
-    /** 1.12's walked distance of the next step sound (private there; sound mods read and set it through accessor mixins). */
-    public int nextStepDistance = 1;
+    /** Phantom field: 1.12's walked distance of the next step sound, the modern {@code nextStep} (private there; mods use reflection or accessor mixins). */
+    @Deprecated
+    public int nextStepDistance;
+    private int mcc$local_nextStepDistance = 1;
     @Deprecated
     public boolean inWater;
     private boolean mcc$local_inWater;
@@ -1558,6 +1560,17 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
         mcc$initExtended();
     }
 
+    public final java.util.Set<String> mcc$extendedIds() {
+        return mcc$extended == null ? java.util.Set.of() : mcc$extended.keySet();
+    }
+
+    /** The names of the capability providers attached to this entity (the keys of its {@code ForgeCaps}). */
+    public final java.util.Set<String> mcc$capNames() {
+        var names = new java.util.HashSet<String>();
+        if (mcc$caps != null) mcc$caps.keySet().forEach(key -> names.add(key.toString()));
+        return names;
+    }
+
     public final boolean mcc$hasExtended() {
         return mcc$extended != null;
     }
@@ -1567,7 +1580,14 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
         if (mcc$extended == null) return;
         mcc$extended.forEach((id, p) -> {
             try {
+                var before = new java.util.HashSet<>(tag.mcc$modern().getAllKeys());
                 mcc$unread.writeShared(id, tag.mcc$modern(), t -> p.saveNBTData(t == tag.mcc$modern() ? tag : new NBTTagCompound(t)));
+                // which keys are whose, so that they can be put aside when the mod is missing for a while
+                if (mcc$entity != null && !mcc$hosted()) {
+                    var wrote = new java.util.HashSet<>(tag.mcc$modern().getAllKeys());
+                    wrote.removeAll(before);
+                    org.kylebeep.legacyconnector.core.AbsentModData.wrote(mcc$entity.getPersistentData(), id, wrote);
+                }
             } catch (RuntimeException | LinkageError e) {
                 org.slf4j.LoggerFactory.getLogger("LegacyConnector/Entities").warn("Extended properties {} failed to save: {}", id, e.toString());
             }
@@ -3032,6 +3052,15 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
         return m != null ? m.moveDist : e.mcc$local_distanceWalkedOnStepModified;
     }
 
+    public static int mcc$get$nextStepDistance(Entity e) {
+        return e.mcc$entity instanceof org.kylebeep.legacyconnector.mixin.EntityNextStepAccess step ? (int) step.legacyconnector$nextStep() : e.mcc$local_nextStepDistance;
+    }
+
+    public static void mcc$set$nextStepDistance(Entity e, int v) {
+        if (e.mcc$entity instanceof org.kylebeep.legacyconnector.mixin.EntityNextStepAccess step) step.legacyconnector$nextStep(v);
+        else e.mcc$local_nextStepDistance = v;
+    }
+
     public static void mcc$set$distanceWalkedOnStepModified(Entity e, float v) {
         var m = e.mcc$entity;
         if (m != null) m.moveDist = v;
@@ -3063,7 +3092,6 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
                     return moved[0] == null ? null : moved[0].mcc$modern();
                 }, mm -> {
                     try {
-                        legacyconnector.v1_12_2.net.minecraft.world.Teleporter.mcc$loadDestination(mm.level(), mm.getX(), mm.getZ());
                         legacyconnector.v1_12_2.net.minecraft.world.Teleporter.mcc$place(teleporter, mcc$get$world(moved[0]), moved[0], yaw);
                     } catch (RuntimeException | LinkageError e) {
                         org.slf4j.LoggerFactory.getLogger("LegacyConnector/Entities").warn("Teleporter {} failed to place {}: {}", teleporter.getClass().getName(),

@@ -23,10 +23,12 @@ The Nether gets what Forge's Nether generators posted, in their order: no `OreGe
 Nether and the End, 1.12.2 in a `ChunkPrimer`): only blocks a handler changed are written back, and `DENY` skips the modern surface. The overworld gets the `Populate` kinds (lake by chance, lava, dungeon, animals, ice) and every `Decorate` kind in the order of
 Forge's decorator (`TerrainEvents1710`/`1122.overworld`): Botania's flowers and Actually Additions' wild plants generate from them. A chunk of a legacy biome
 gets the decoration events from its own decorator, a mod dimension from its own generator. Besides the ore kinds (`VanillaOreGate`)
-only two kinds stop the modern feature when a mod denies them: `Populate` `DUNGEON` (monster rooms) and `ICE` (the top layer freeze), in 1.7.10 and the versions on it and in
-1.8.9 to 1.12.2 (`core/worldgen/DeniedKinds`, switch `worldgen.deniedKinds`). Each goes out once per chunk: when the first feature of the kind is about to be placed, which is
-before `Populate.Pre`, or else with the other population events. A handler that throws has not denied. Every other `Populate` or `Decorate` kind that is denied leaves the
-modern feature in place.
+a denied `Populate` `DUNGEON`, `LAVA` or `ICE` and a denied `Decorate` kind (trees, big mushrooms, flowers, grass, dead bushes, lily pads,
+mushrooms, reeds, pumpkins, cacti, springs, sand, clay and gravel disks, mossy rocks, ice spikes, desert wells, fossils) stop the game's features of that
+kind, in 1.7.10 and the versions on it and in 1.8.9 to 1.12.2 (`core/worldgen/DeniedKinds`, which tells trees and huge mushrooms by what a feature builds, whatever the biome, and the other kinds by the name of the `minecraft:` placed feature; switch
+`worldgen.deniedKinds`). Each event goes out once per chunk: when the first feature of its kind is about to be placed, which is before `Populate.Pre`,
+or else with the other population events. A chunk of a legacy biome is not asked for decoration kinds (its own decorator does). A handler that
+throws has not denied. `ANIMALS` and water lakes (`LAKE`, which the game no longer has) and the Nether's and End's kinds that are denied change nothing.
 Failures of legacy code on these paths are logged through `core/worldgen/GenerationFailures`: mod, place and stack once per failing thing, then at
 powers of two.
 
@@ -54,23 +56,65 @@ of the multi-noise biome source (`core/worldgen/BiomePlacement`, data from `v1_7
   `GenLayerBiome` drew from on 1.7.10. Mod biomes in no list never generated in a 1.7.10 default overworld (they belong to
   the mod's own dimension or world type), so they are not placed here. The log lists both groups once
   ("Legacy biome climate placement ...").
-- **TerraBlender is the only placement path.** The legacy biomes form TerraBlender overworld regions
-  (`compat/terrablender/LegacyRegion`). TerraBlender (LGPL-3.0, see `THIRD_PARTY_NOTICES.md`) is a required dependency that is
-  installed next to Legacy Connector (not bundled). Each region holds the vanilla layout with all points of an analog given to one legacy biome modelled on it
-  (`BiomePlacement.region`): there are as many regions as the most crowded analog has biomes (at most 16), a biome gets regions
-  in proportion to its weight, and the analog keeps some where there are spare ones. Cutting the points' humidity interval into
-  one slice per biome (the earlier way) showed in the world as thin bands of many biomes side by side (#357). The regions' total
-  weight is the total legacy weight / 3, clamped to 1-12 and at least the region count (TerraBlender's vanilla region has weight
-  10), and TerraBlender mixes them with the vanilla region and other mods' regions (Terralith, Tectonic, Biomes O' Plenty...).
-  `legacyBiomeFrequency` (config, default 1.0) scales both the region weight and the shares. Biomes in no `BiomeManager` list
-  (Thaumcraft's Eerie and Eldritch) never generated in the 1.7.10 overworld and are not placed. There is no fallback that edits the
-  `minecraft:overworld` parameter list: worldgen mods such as Tectonic and Terralith reshape that climate space, and points added
-  there landed in thin river-shaped bands (issue #175).
-- **Hill variants (1.16.5).** 1.16's hills layer turned the inside of a biome's areas into its hill variant; mods add theirs by hooking that layer
-  (abnormals_core's `HillsLayerMixin`, which applies to the layer's 1.16 hills layer). The vanilla overworld runs no layer stack, so each placed 1.16
-  biome is asked once for its variant (`v1_16_5/newbiome/HillVariants1165`: one pixel of the hills layer inside an area of that biome alone), and the
-  variant takes the biome's points on hilly terrain (erosion bands 1 and 2, -0.78 to -0.2225), where 1.21's terrain has the relief the variant had.
-  The biome keeps its other points. As with flat biomes, the terrain follows the climate point, so this is how the variant keeps its hills.
+- **1.7.10 and 1.12.2 families: the old biome map itself** (`core/worldgen/OldBiomeMap`, with and without TerraBlender). The old version's layer stack
+  (`GenLayer.mcc$stack`, `v1_7_10/bridge/OldBiomeMap1710`, `v1_12_2/bridge/OldBiomeMap1122`) draws the mods' biomes over the modern overworld: climate
+  lists with their weights, special places (ChromatiCraft's Luminous Cliffs), hill variants, and the layers mods put on the map with
+  `WorldTypeEvent.InitBiomeGens`. A biome so has the share of its climate and the size of area it had. What comes from the modern world:
+  - Only the beginning of the stack is replaced: each cell of the climate layer (1024 blocks at the default biome size) is land and has the modern
+    temperature there as hot, warm, cool or icy. The borders are measured, so that the land is shared out as in the old game: 20 % hot, 35 % warm, 36 %
+    cool, 9 % icy.
+  - A place gets a biome only where the map has a **mod's** biome. Where it has one of the game's own, the modern choice stays: vanilla's, or that of
+    TerraBlender's regions and other world mods.
+  - Oceans, shores, peaks and caves stay as the modern terrain has them, and so do rivers, unless a coremod gives a river through that biome a biome of
+    its own (rainbow streams). A biome without relief needs flat ground (#339), a swamp too, but also near the coast and on low land that rises a little; steep slopes only get mountainous biomes, and a biome does not stand
+    where the place's own temperature is two steps from the cell's.
+  - `legacyBiomeFrequency` below 1 leaves the map out in that share of areas; above 1 a second map with another seed fills in where the first has none.
+  The rest of this list is about the other versions' biomes (1.16.5 and near it) and about biomes that took the place of an ocean (BuildCraft's oil ocean).
+- **With TerraBlender installed (the default way).** TerraBlender (LGPL-3.0) is optional and not bundled. The legacy biomes form TerraBlender overworld
+  regions (`compat/terrablender/LegacyRegion`), which it mixes with the vanilla region and other mods' regions (Biomes O' Plenty...). Each region
+  holds the vanilla layout with all points of an analog given to one legacy biome modelled on it (`BiomePlacement.region`): there are as many
+  regions as the most crowded analog has biomes (at most 16), a biome gets regions in proportion to its weight, and the analog keeps some where
+  there are spare ones. The regions' total weight is the total legacy weight / 3, clamped to 1-12 and at least the region count (TerraBlender's
+  vanilla region has weight 10).
+- **Without TerraBlender** (or when none of our regions could be registered with it) Legacy Connector places them itself (`core/worldgen/OwnBiomePlacement`). `BiomeAreas` divides the world into irregular areas
+  about 512 blocks wide. In each area the legacy biomes of an analog and the analog itself (weight 20) compete by weight (`LegacyBiomeLayout`), so a
+  biome gets exactly its share of the analog's land, and adding a mod only changes the areas its biomes win. The world's own biome is looked up first
+  and replaced only where a legacy biome wins: other world mods' biomes stay everywhere else, and oceans, rivers, shores, peaks and caves always do.
+  The legacy biomes join the biome source's list, so their trees, ores and structures generate. It applies to dimensions of the type
+  `minecraft:overworld` with a multi-noise biome source. 1.16 biomes' own surface builders join the surface rules through
+  `v1_16_5/world/OverworldSurface1165`.
+- **With C2ME's OpenCL module** (`c2me_opts_accel_opencl`) the module copies the world's biome table to the graphics device and fills the chunks' biomes
+  from that copy, without asking the biome source. It turns this step off by itself beside TerraBlender, Biolith and Biomes O' Plenty; for worlds where
+  Legacy Connector places the biomes, `mixin/compat/C2meOpenClBiomesMixin` does the same, so the module takes its own ordinary way for biomes and
+  keeps computing the terrain on the device. Before that, `/locate biome` and seed viewers (which ask the source) named a legacy biome where the land
+  had a vanilla one. Land generated then keeps its biome. Test: scenario `biomes-opencl`.
+- The two draw different maps: adding or removing TerraBlender in an existing world moves biome borders in chunks that are generated afterwards. Mods
+  made for 1.18.2 to 1.20.1 that use TerraBlender themselves still need it installed.
+- Earlier ways that did not work: cutting the points' humidity interval into one slice per biome showed as thin bands of many biomes side by side
+  (#357), and points added to the `minecraft:overworld` parameter list landed in thin river-shaped bands with Tectonic and Terralith (#175).
+- **Biomes that are in no list but on the map.** Two more ways lead into the old overworld. A mod may put layers of its own over the biome map
+  (Forge's `WorldTypeEvent.InitBiomeGens`; BuildCraft's oil desert and oil ocean): the layer reads that map once with and once without the mods'
+  layers, at 16,384 places far apart, and places what they added on the modern biome of what it replaced, with the share it took
+  (`core/worldgen/BiomeMapEdits`, 1.7.10 and 1.12.2 families). A coremod may add to the special places of the vanilla layer (DragonAPI's list;
+  ChromatiCraft's Luminous Cliffs): those are rare, as they were. Not covered: a layer that only moves vanilla biomes about, or changes its mind
+  while the world runs.
+- `legacyBiomeFrequency` (config, default 1.0) scales the weights either way. Biomes in no `BiomeManager` list and not on the map (Thaumcraft's Eerie and Eldritch) never
+  generated in the 1.7.10 overworld and are not placed.
+- **Hills, edges, shores and islands (1.16.5).** 1.16 placed only a mod's main biomes from its biome list. Its hills, edges, beaches, rivers and islands
+  came from the biome layers, which the mods hooked. The vanilla overworld runs no layer stack, so `v1_16_5/newbiome/LayerVariants1165` asks the hooked
+  layers what they make of a biome, with every answer and its chance (`LayerDraws1165` walks through the layer's random draws), and
+  `core/worldgen/BiomeVariants` places the answers after the land biome is chosen:
+  - variants that are raised (by their 1.16 depth and scale) or that filled nearly the whole inside share the biome's hilly ground (erosion bands 1 and 2,
+    -0.78 to -0.2225) by their weights; the others take patches of 64 blocks, one pixel of that layer, as often as the original did;
+  - an edge or shore is asked for with the real neighbours 16 blocks away, one pixel of that layer. A beach or a river takes the variant of the land beside it;
+  - land that a mod put into an ocean shares the mushroom fields, the only land 1.21.1 has out there.
+
+  Terrain follows the climate point and not the biome, so the shares on hilly ground follow 1.21.1's relief and not 1.16's one pixel in nine. A biome that a
+  mod registers but that no list and no layer hook ever names was not generated by the original either (Oh The Biomes You'll Go: `dummy`, `marshlands`).
+  A layer hook that throws is reported once and leaves out its own work only (the loader's `LibraryHookGuard1201`).
+- **The end of a 1.15.2 mod.** 1.15 mods replaced the end by putting their own `Dimension` into the end type's factory (Endergetic Expansion). The end then
+  takes its biomes from the generator of that dimension (`v1_15_2/world/ModDimensions1152`); the terrain and the dragon fight stay 1.21.1's. End biomes that
+  other mods add through TerraBlender are not in such an end.
 
 Biome registry ids are unchanged (`thaumcraft:magical_forest`, ...), so existing worlds keep their already generated biomes.
 New chunks of worlds made with older versions use the new placement, so biome borders can show where old and new chunks meet.
@@ -91,7 +135,8 @@ most vanilla biomes). The world then still has `minecraft:forest`, and a biome m
 which runs the mod's decorator there (`LegacyBiomes.contributeReplaced`). A biome built around the game's own calls the game's decorator first; the modern
 biome is that part, so only its events go out, and all of the mod's own pass is made (1.7.10 made the ores twice in such a biome). A biome that does not
 hold the game's one brings its own trees and grass, and the modern ones are taken out. Its climate applies as above. The Nether is left out: 1.7.10's
-chunk provider there did not ask the biome to decorate.
+chunk provider there did not ask the biome to decorate. Limit: in both versions a vein of a vanilla ore in plain stone counts as the game's own
+whatever its size or heights, so an overworld biome that gives one another size or range gets the modern veins; none of the 424 test jars searched for it does.
 
 ### Legacy world types
 
@@ -170,11 +215,14 @@ the normal pass (the mod's own heights) and `spreadSteps - 1` deep passes with l
 placed feature `<generator>_s<k>` at a different `above_bottom`. Each ore VEIN is kept whole by exactly one pass: a vein whose first block is at or above legacy y=64 stays at its
 own height (normal pass: hills and mountains keep their ores); a vein that starts below y=64 goes, by a hash of where it starts, to one of the passes with equal chance. The
 shifted copies of an ore's height range, at most 16 apart, overlap into one continuous band from (range bottom - 64) to the range top, so no height is left without ore, also
-for an ore whose own range starts high (copper 40-75 now has ore from -24 to 75). A vein is the run of ore writes within 10 blocks of its first write, is never cut at a line,
+for an ore whose own range starts high (copper 40-75 now has ore from -24 to 75). A vein that starts above the ground of its column (the
+terrain before any feature; the floor under an ocean) stays at its own height too: the old game put it into water or air, so there was none, and a deeper pass would make one
+(copper was 5.6 times as common under oceans as in 1.7.10). Every pass tells a generator the height of the real surface, because mods draw the heights of veins from it (Thaumcraft's
+amber and infused stone). A vein is the run of ore writes within 10 blocks of its first write, is never cut at a line,
 and follows its origin also where it reaches above y=64. The same holds for ore written past the generation region (wide floating islands), and such ore is placed only where rock is once its chunk is there (its generator saw the predicted terrain). `World.blockExists` is true, while a chunk is populated, for that chunk, the ones beside it and chunks that are finished: in 1.7.10 a chunk existed with its terrain or not at all. So a generator that spreads until the next chunk is missing does not go on into land that is not made yet. Bedrock ores (a bedrock-floor ore, HBM's depth rock, #380) are not spread: they always land on the real floor (the bottom
 pass). Density: the mod's ore count per chunk is unchanged (each vein is written once), but 64 legacy layers now cover 128 modern ones, so an ore band is about half as dense per
 layer than the mod meant; ores meant for y 64+ keep their density, but only where the real terrain has stone. Where the passes disagree about the first block of a vein (the normal
-pass sees real terrain), a vein can be written twice or lost, which is rare (probe: -3% to -16% ore blocks against the pure shift). Cost: every pass is one more run of the mod's
+pass sees real terrain), a vein can be written twice or lost, which is rare. Probe, 361 chunks of 1.12.2 Thermal Foundation against the pure shift: tin and nickel the same, silver and lead 5.6 % fewer; copper 24 % fewer, because the pure shift takes it from the surface into solid rock. Against the original server on the same kinds of land all five are between 0.96 and 1.06, copper on plains 1.25 (higher ground). Cost: every pass is one more run of the mod's
 generator per chunk. Measured on 1.12.2 Thermal Foundation (spawn area generation, all worldgen): pure shift 3319 ms, 2 steps 3551 ms (+7%), 3 steps 3675 ms (+11%), 5 steps
 3925 ms (+18%); a heavier generator costs more per pass. `deepLayer.spreadSteps = 2` keeps the cost of one extra pass (copies 64 apart leave a gap for ores whose range starts
 above 0); `deepLayer.spread = false` gives the pure shift back (every ore at legacy y - 64: an ore meant for y 40-96 ended at -24..32, #311 #293), and
@@ -188,12 +236,16 @@ described below (for 1.12.2 it means no ores below y=0, as before this mode exis
 generator, `<modid>:legacy_worldgen_deep/<name>` (type `legacyconnector:legacy_generator_deep` for 1.12.2; `legacyconnector:legacy_worldgen_deep` for
 1.7.10), step `underground_ores`, placed `above_bottom 0`.
 
+**Generators that build once per world.** The deep passes run before the normal pass. A generator that builds a landmark once and notes that in a static flag of its own
+(Dragon Block C's Kami Lookout) used the flag up in a deep pass, where its blocks are refused, and the landmark was never built. Such a generator
+(`core/worldgen/OneTimeFlags`, read from its class) has no deep pass; its ores stay at their old heights.
+
 **Height and floor of the shifted pass.** The shift is the dimension's own bottom (`above_bottom 0` of the placed feature, clamped to the level's
 minimum build height), not a constant -64: the Nether and the End (bottom 0) run no shifted pass, a mod dimension with another floor shifts by that
 floor, and a data pack can move it per generator. Legacy y=0 is the floor, so the top the generator may use is the modern top minus the shift
 (384 in the overworld). Until 0.5.1 the pass reported the unshifted height (1.7.10: 256, 1.12.2: 320), so veins that reached for the old
 or modern limit stopped at modern y=192 (1.7.10) or 256 (1.12.2), a flat face (CustomOreGen #82, #295); `World.getHeight()` (1.12.2) and the 1.7.10 top of the shifted view (`getHeight`, the air-above-the-world line) now answer the shifted range,
-and only during the shifted pass (`WorldProvider.getHeight()` keeps 256). The probe `ORE_PROBE_TALL=1 tools/dev/ore-probe.sh` generates an all-stone overworld (veins only replace stone) and prints the highest ore per type.
+and only during the shifted pass of a generator that is not spread (`deepLayer.spread = false`, `deepLayer.unspreadMods`, Custom Ore Generation). Every pass of a spread generator, and all generation in 1.12.2, answers the old 256: Thaumcraft draws cinnabar at `nextInt(world.getHeight() / 5)`, and passes that said 272 to 320 drew other veins from a taller range, of which those above y=64 were kept by none. `World.getActualHeight()` answers what the provider says in every pass (256), as the old games did: Forestry scales the heights of its ores by it, and every pass has to make the same veins. Which pass keeps a vein is decided by the position the generator starts it at, not by the first block that finds stone. The probe `ORE_PROBE_TALL=1 tools/dev/ore-probe.sh` generates an all-stone overworld (veins only replace stone) and prints the highest ore per type.
 
 The probe `tools/dev/ore-probe.sh` (with `tools/dev/server-scripts/ore-connectivity.js`, `tools/dev/render_ore_slice.py`) counts ores and
 measures vein connectivity over 11x11 chunks of one seed, for before/after comparisons.
@@ -284,6 +336,12 @@ Left to chance by the old game itself, and here too: whatever a mod draws from a
 neighbours may have changed (the Aether's bronze dungeons need a solid box; DivineRPG's trees and ores reach back into the chunks before them).
 The game without mods has the same: ore veins, boulders and trees cross chunk borders. The suite `owed-samegen-control` measures how much.
 
+Measured for 1.12.2 on 25 December 2026 (Immersive Engineering, Forestry, Actually Additions, Waystones, Signpost; two worlds of seed 1710 each, the 225 chunks
+in the middle, whose neighbours were all made): two worlds of the original Forge 1.12.2 differ in 145 chunks, two of ours in 174, in 158 once a vein's height no
+longer depends on the block it starts in. The ground of 1.21.1 adds dripstone and patches of other stone, which differ too. The largest single
+differences are the same in both games: Actually Additions' lush caves, halls of up to 1,900 blocks, stand higher in one world than in the other. The mod draws their height
+from 15 up to 15 below the ground of one column, and a trunk counts as ground there: one other tree, and the cave moves.
+
 ## Structures, fluids and input
 
 ### Legacy structures as modern structures
@@ -346,6 +404,9 @@ structures without that knowledge, and without changing their chance per chunk:
   stands; its on/off fields go back to what they were before the run. The deep-layer pass ends the same way at the first refused block
   with a block entity, unless the generator is known to place ores. Listeners of the populate events are never stopped.
 - Pieces of legacy structures made modern go through the same check against the other structures (undone per chunk).
+- Land another mod generates only to draw it from afar (Distant Horizons, `RegionChunks.preview`) must not reach those lists either. A generator whose
+  class has a list or map of its own does not run for it; any other ends at its first block with a tile entity. So some old buildings appear
+  only when the real chunk is generated.
 
 Limits: a mixed generator (ores, trees and structures in one call) loses its ores in an undone chunk too; a structure spanning
 several chunks is undone only in the chunks where it hits the modern structure; what a mod noted down before its run was stopped,
@@ -369,6 +430,9 @@ does not change: the same generator builds at the same places in the same decora
   A map structure has the name its generator gives it (`getStructureName`: "Dreadlands Mineshaft" is `abyssalcraft:dreadlands_mineshaft`), without
   the mod's own name in front. For generators of mod dimensions it is read from their code, with the pieces they build
   (`core/worldgen/MapStructureNames`). Buildings without one are named after their class (`abyssalcraft:abyruin`).
+  A name that is not only this mod's (a file or folder of another mod, or another old mod's structure, has it too) gets the mod's initials:
+  `shadowworld:sw_tower`, `shadowworld:sw_runes`. Resource viewers list a structure's files by that one word, across all mods. Both forms are
+  understood, so adding or removing a mod does not lose saved structures (`core/worldgen/SharedNames`).
   Up to 0.6.2 the ids were `<mod>:legacy/<name>`; those stay aliases, so chunks of older worlds keep their structures
   (`core/worldgen/LegacyStructureNames`).
 - The game never starts one by itself. Each run of a generator in a chunk is observed (the writes the legacy world makes, the same
@@ -376,7 +440,8 @@ does not change: the same generator builds at the same places in the same decora
   air, water or plants (or removed), of which 8 or more are not natural, gets a start: one `legacyconnector:legacy_marker` piece
   whose box is the built area, in the chunk at the middle of the build. Natural blocks are ground, stone, sand, ores, logs, leaves,
   plants, vines, snow, ice and fluids (legacy blocks by their class and material), so trees, flowers, lakes and ores are not
-  structures. A run that puts 1500 or more solid blocks in at once is a structure whatever it is made of (a giant tree such as
+  structures. A block with a tile entity counts wherever it is put, stone too; the old block says so per state, not its class (Immersive Engineering's 1.7.10 ores are of a class with
+  tile entities and have none). A run that puts 1500 or more solid blocks in at once is a structure whatever it is made of (a giant tree such as
   ExtrabiomesXL's legend oak). The piece places nothing. The start is saved with the chunk and the structure check is refreshed, so `/locate`, maps
   and structure-aware mods see it like any modern structure.
 - A generator whose runs "build" in more than a quarter of 256 or more chunks is no structure generator; it is no longer recorded
@@ -394,7 +459,7 @@ does not change: the same generator builds at the same places in the same decora
 - Cost: one block read per legacy write while a generator runs (the replaced block), and per chunk one empty structure check per
   generator. `/locate` with spacing 1 reads every chunk's saved structure data out to the nearest find (vanilla's own path; slow only
   when nothing is found within the radius).
-- Structure classes (`core/worldgen/LegacyStructureClasses`, 1.7.10 family: `v1_7_10/bridge/StructureClasses1710`): one generator
+- Structure classes (`core/worldgen/LegacyStructureClasses`, families: `v1_7_10/bridge/StructureClasses1710`, `v1_12_2/bridge/StructureClasses1122`): one generator
   usually builds several kinds of structure, each by a class of its own. Every class of a legacy mod built on `WorldGenerator` itself
   (not on the API's tree, plant, ore or lake generators) or on `StructureComponent` (not village houses) is a structure of its own,
   `<mod>:<class>` (`ComponentWitchHut` -> `witch_hut`, `WorldGenMound` -> `mound`; generator string `class:<name>` in the
@@ -412,9 +477,23 @@ does not change: the same generator builds at the same places in the same decora
   generator's own id (running the whole generator again would also add its ores and plants), components that take other constructor
   forms, and a structure that refuses the ground there (as it would in its own generation; logged "built nothing").
 - Limits: a generator that builds without classes of its own (ChromatiCraft's dungeon generator) keeps one id for all it builds; runs undone by `InPlaceStructureGuard` are not recorded; generators without a placed feature (registered after
-  the data was built) and mod dimensions are not observed; 1.12.2 generators are not observed yet (their world does not report writes).
+  the data was built) and mod dimensions are not observed.
   Thresholds: `-Dlegacyconnector.locatable.buildMin`, `...madeMin`. Off: `structures.locatable=false` ([Configuration](Configuration.md)),
   which keeps the structures defined without biomes (so recorded starts still load) and records nothing.
+
+### Structure files of what old mods build
+
+Mods of 1.7.10, and many of 1.12.2, build their towers and shrines in code and ship no structure files. What such a mod builds (in generation, or by `/place structure`)
+is written as `data/<mod>/structure/<name>.nbt` into the data pack `old_mod_structures` of the world (`LegacyStructureFiles`), under the id `/locate structure`
+completes. The largest of the first eight builds of a session is kept; a file the mod brings itself is never replaced.
+- A structure whose class can be built by itself gets its file some seconds after the world opened: it is built once on a piece of throwaway ground
+  (`StructurePreviews`; the ground of the mod's own biomes first, then grass, sand, stone, netherrack, end stone), of which nothing reaches the world. So
+  one that stands only in the mod's own dimension has a file before anyone goes there. One that stands on none of these grounds has its file once it was
+  built in that world (`/place structure <id>` is the quick way); one of more than 400,000 blocks gets none. The log says how many there were of each.
+- The game reads the pack from the next start of the world on (`/reload` does it at once), then `/place template <mod>:<name>` works.
+- Not in the file: natural blocks the builder set in place of others (stone, ores), and entities. A generator that builds several things in one run
+  gets them in one file.
+- Off: `structures.files=false`.
 
 ### Legacy structure code
 
@@ -450,7 +529,8 @@ ahead and may be written to disk before it loads, so a legacy tile entity saved 
 object it is (`v1_7_10/adapter/GenerationTiles`, up to 512 per level, oldest dropped) and is the tile entity again when its chunk
 loads, if the saved data names the same tile entity; this applies to every legacy tile entity a generator or village piece set up in
 memory. Limits: a wall post saved and then dropped from that list, or left over a server restart before its chunk loaded, still
-gets no wall; the wall reads chunks that are not loaded as air.
+gets no wall; the wall reads chunks that are not loaded as air. The mod begins the whole wall at the height of that post, so higher ground gets none, as in
+1.7.10; a wall that goes over hills and caves is a feature of Legacy Connector Extras (`witchery_gentle_town_wall`).
 Water in a village that got legacy buildings is bearded: legacy components build anywhere around the village (walls, fences, outer
 paths) and their ground scans stop only at solid ground, so across a modern river (much deeper than 1.7.10's) they built down on the
 river bed, under the water. The village area (streets plus 11 blocks, legacy pieces plus 1; when a component keeps the village's start, as Witchery's town

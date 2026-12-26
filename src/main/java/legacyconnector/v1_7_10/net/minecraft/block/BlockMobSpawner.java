@@ -12,6 +12,8 @@ import legacyconnector.v1_7_10.net.minecraft.world.World;
  * for their own spawners (and set the mob from {@code onBlockAdded}).
  */
 public class BlockMobSpawner extends BlockContainer {
+    private static final Random MCC_RANDOM = new Random();
+
     public BlockMobSpawner(org.kylebeep.legacyconnector.v1_7_10.bridge.VanillaInfo info) {
         super(info);
     }
@@ -43,5 +45,11 @@ public class BlockMobSpawner extends BlockContainer {
     @Override
     public Item getItem(World world, int x, int y, int z) {
         return null;
+    }
+
+    /** 15 to 43 points, for a mod's spawner as for the game's. */
+    @Override
+    public int getExpDrop(legacyconnector.v1_7_10.net.minecraft.world.IBlockAccess world, int metadata, int fortune) {
+        return 15 + MCC_RANDOM.nextInt(15) + MCC_RANDOM.nextInt(15);
     }
 }

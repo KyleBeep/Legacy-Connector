@@ -105,6 +105,16 @@ class SetAgain1710Test {
         assertEquals(2, world.getBlockMetadata(3, 70, 5));
     }
 
+    /** A redstone wire writes its power as it goes: that is the metadata of the block that took its place, which gets its own back. */
+    @Test
+    void theBlockThatTakesItsPlaceKeepsItsOwnMetadata() {
+        block.whenBroken = () -> world.setBlockMetadataWithNotify(3, 70, 5, 9, 2);
+        world.setBlock(3, 70, 5, Blocks.wool, 4, 2);
+        assertEquals(List.of("broken 6 now 4"), block.told);
+        assertEquals(Blocks.wool, world.getBlock(3, 70, 5));
+        assertEquals(4, world.getBlockMetadata(3, 70, 5));
+    }
+
     /** An item places its block while the game captures snapshots and does not tell the block itself. */
     @Test
     void whileSnapshotsAreCapturedItIsAddedToo() {

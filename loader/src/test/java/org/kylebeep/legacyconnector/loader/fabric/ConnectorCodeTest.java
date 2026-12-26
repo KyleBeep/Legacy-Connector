@@ -114,6 +114,40 @@ class ConnectorCodeTest {
         assertSame(other, FabricAsmEnums.fit("my/mod/EnumExtender.class", other));
     }
 
+    @Test
+    void aLookupInAnEnumThatIsAStandInNowIsTheLayers() throws Exception {
+        String stand = "org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyEnchantmentCategory";
+        ClassNode n = type("my/mod/Uses");
+        MethodNode m = new MethodNode(Opcodes.ACC_STATIC, "look", "()V", null, null);
+        for (Type t : List.of(Type.getObjectType(stand), Type.getObjectType("net/minecraft/world/entity/Pose"))) {
+            m.visitLdcInsn(t);
+            m.visitLdcInsn("X");
+            m.visitMethodInsn(Opcodes.INVOKESTATIC, "com/chocohead/mm/api/ClassTinkerers", "getEnum", "(Ljava/lang/Class;Ljava/lang/String;)Ljava/lang/Enum;", false);
+            m.visitInsn(Opcodes.POP);
+        }
+        m.visitInsn(Opcodes.RETURN);
+        m.visitMaxs(2, 0);
+        n.methods.add(m);
+        MethodNode out = node(FabricAsmEnums.fit("my/mod/Uses.class", bytes(n))).methods.get(0);
+        List<String> calls = java.util.stream.StreamSupport.stream(out.instructions.spliterator(), false)
+                .filter(in -> in instanceof MethodInsnNode).map(in -> ((MethodInsnNode) in).owner.replaceAll(".*/", "") + "." + ((MethodInsnNode) in).name).toList();
+        assertEquals(List.of("GoneEnums.get", "ClassTinkerers.getEnum"), calls);
+        new Analyzer<>(new BasicVerifier()).analyze("my/mod/Uses", out);
+    }
+
+    @Test
+    void theBuilderRegistersNothingForAnEnumThatIsGone() throws Exception {
+        ClassNode n = type("com/chocohead/mm/api/EnumAdder");
+        MethodNode m = new MethodNode(Opcodes.ACC_PUBLIC, "build", "()V", null, null);
+        m.visitInsn(Opcodes.RETURN);
+        m.visitMaxs(0, 1);
+        n.methods.add(m);
+        MethodNode out = node(FabricAsmEnums.fit("com/chocohead/mm/api/EnumAdder.class", bytes(n))).methods.get(0);
+        assertTrue(java.util.stream.StreamSupport.stream(out.instructions.spliterator(), false)
+                .anyMatch(in -> in instanceof MethodInsnNode c && c.owner.endsWith("/GoneEnums") && c.name.equals("take")));
+        new Analyzer<>(new BasicVerifier()).analyze("com/chocohead/mm/api/EnumAdder", out);
+    }
+
     private static ClassNode mixin(String target, String injector, String method, String at) {
         ClassNode n = type("my/mod/mixin/M");
         AnnotationNode mixin = new AnnotationNode("Lorg/spongepowered/asm/mixin/Mixin;");
@@ -134,11 +168,17 @@ class ConnectorCodeTest {
     private static Path game(Path file, String asks) throws Exception {
         ClassNode n = type(PLAYER);
         var m = n.visitMethod(Opcodes.ACC_PUBLIC, "hurtCurrentlyUsedShield", "(F)V", null, null);
+        var start = new org.objectweb.asm.Label();
+        var end = new org.objectweb.asm.Label();
+        m.visitLabel(start);
         m.visitInsn(Opcodes.ACONST_NULL);
         m.visitInsn(Opcodes.ACONST_NULL);
         m.visitMethodInsn(Opcodes.INVOKEVIRTUAL, "net/minecraft/world/item/ItemStack", asks, "(Lnet/minecraft/world/item/Item;)Z", false);
         m.visitInsn(Opcodes.POP);
         m.visitInsn(Opcodes.RETURN);
+        m.visitLabel(end);
+        m.visitLocalVariable("this", "L" + PLAYER + ";", null, start, end, 0);
+        m.visitLocalVariable("damage", "F", null, start, end, 1);
         m.visitMaxs(2, 2);
         return Files.write(file, FabricTranslator.zip(Map.of(PLAYER + ".class", bytes(n))));
     }
@@ -164,6 +204,31 @@ class ConnectorCodeTest {
                 List<Object> values = method(node(ConnectorMixins.fit(bytes(n), Set.of(), game, new ArrayList<>())), "handler").visibleAnnotations.get(0).values;
                 assertEquals(method.startsWith("get"), values.contains("require"), method);
             }
+        }
+    }
+
+    @Test
+    void aVariableOrConstantThatIsNowhereTakesTheInjectorOff(@TempDir Path temp) throws Exception {
+        try (GameCode game = new GameCode(game(temp.resolve("clean.jar"), "is"), game(temp.resolve("patched.jar"), "is"))) {
+            // hurtCurrentlyUsedShield(float) has a float to change and no int
+            for (String desc : new String[] {"(I)I", "(F)F"}) {
+                ClassNode n = mixin(PLAYER, "Lorg/spongepowered/asm/mixin/injection/ModifyVariable;", "hurtCurrentlyUsedShield", null);
+                MethodNode h = n.methods.get(0);
+                h.desc = desc;
+                h.instructions.clear();
+                h.visitVarInsn(desc.startsWith("(I") ? Opcodes.ILOAD : Opcodes.FLOAD, 1);
+                h.visitInsn(desc.startsWith("(I") ? Opcodes.IRETURN : Opcodes.FRETURN);
+                h.visitMaxs(1, 2);
+                ((AnnotationNode) ((List<?>) h.visibleAnnotations.get(0).values.get(3)).get(0)).values = new ArrayList<>(List.of("value", "HEAD"));
+                List<String> notes = new ArrayList<>();
+                MethodNode out = method(node(ConnectorMixins.fit(bytes(n), Set.of(), game, notes)), "handler");
+                assertEquals(desc.startsWith("(I"), out.visibleAnnotations == null || out.visibleAnnotations.isEmpty(), desc + notes);
+            }
+            ClassNode n = mixin(PLAYER, "Lcom/llamalad7/mixinextras/injector/ModifyExpressionValue;", "lambda$gone$0()V", null);
+            ((AnnotationNode) ((List<?>) n.methods.get(0).visibleAnnotations.get(0).values.get(3)).get(0)).values =
+                    new ArrayList<>(List.of("value", "CONSTANT", "args", new ArrayList<>(List.of("floatValue=0.12"))));
+            MethodNode out = method(node(ConnectorMixins.fit(bytes(n), Set.of(), game, new ArrayList<>())), "handler");
+            assertTrue(out.visibleAnnotations == null || out.visibleAnnotations.isEmpty());
         }
     }
 
@@ -198,5 +263,22 @@ class ConnectorCodeTest {
         callsClient(client, "own", null);
         byte[] b = bytes(client);
         assertArrayEquals(b, ConnectorMixins.withoutClientCode(b, notes), "never applied on a server");
+    }
+
+    @Test
+    void aModsOwnAnnotationWithOneTextForMethodIsHiddenFromConnector() {
+        ClassNode n = type("my/mod/mixin/Marked");
+        MethodNode m = new MethodNode(Opcodes.ACC_PRIVATE, "handler", "()V", null, null);
+        AnnotationNode own = new AnnotationNode("Lmy/mod/Attack;");
+        own.values = new ArrayList<>(List.of("name", "x", "method", "tick"));
+        AnnotationNode mixin = new AnnotationNode(INJECT);
+        mixin.values = new ArrayList<>(List.of("method", new ArrayList<>(List.of("tick"))));
+        m.visibleAnnotations = new ArrayList<>(List.of(own, mixin));
+        m.visitInsn(Opcodes.RETURN);
+        m.visitMaxs(0, 1);
+        n.methods.add(m);
+        MethodNode out = method(node(ConnectorCode.fit(bytes(n))), "handler");
+        assertEquals(List.of(INJECT), out.visibleAnnotations.stream().map(a -> a.desc).toList());
+        assertEquals(List.of("Lmy/mod/Attack;"), out.invisibleAnnotations.stream().map(a -> a.desc).toList());
     }
 }

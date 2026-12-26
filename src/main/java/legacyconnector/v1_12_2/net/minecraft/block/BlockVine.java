@@ -137,6 +137,7 @@ public class BlockVine extends Block implements legacyconnector.v1_12_2.net.mine
 
     @Override
     public void neighborChanged(IBlockState state, World worldIn, BlockPos pos, Block blockIn, BlockPos fromPos) {
+        if (mcc$tellGame(worldIn, pos, blockIn, fromPos)) return;
         if (!worldIn.isRemote && !recheckGrownSides(worldIn, pos, state)) {
             dropBlockAsItem(worldIn, pos, state, 0);
             worldIn.setBlockToAir(pos);
@@ -319,5 +320,28 @@ public class BlockVine extends Block implements legacyconnector.v1_12_2.net.mine
     @Override
     public BlockFaceShape getBlockFaceShape(IBlockAccess worldIn, IBlockState state, BlockPos pos, EnumFacing face) {
         return BlockFaceShape.UNDEFINED;
+    }
+
+    /** Shears take the plant itself, whatever it drops otherwise. */
+    @Override
+    public void harvestBlock(legacyconnector.v1_12_2.net.minecraft.world.World world, legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer player, legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos pos, legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState state, legacyconnector.v1_12_2.net.minecraft.tileentity.TileEntity te, legacyconnector.v1_12_2.net.minecraft.item.ItemStack stack) {
+        if (mcc$vanilla != null || world.isRemote || stack.getItem() != legacyconnector.v1_12_2.net.minecraft.init.Items.SHEARS) {
+            super.harvestBlock(world, player, pos, state, te, stack);
+            return;
+        }
+        player.addStat(legacyconnector.v1_12_2.net.minecraft.stats.StatList.getBlockStats(this));
+        spawnAsEntity(world, pos, new legacyconnector.v1_12_2.net.minecraft.item.ItemStack(legacyconnector.v1_12_2.net.minecraft.init.Blocks.VINE, 1, 0));
+    }
+
+    // 1.8, client only: the class tinted itself, so a mod's subclass needs no colour of its own (from 1.9 on only the game's own blocks had a handler)
+
+    @Override
+    public int getRenderColor(legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState state) {
+        return legacyconnector.v1_12_2.net.minecraft.world.ColorizerFoliage.getFoliageColorBasic();
+    }
+
+    @Override
+    public int colorMultiplier(legacyconnector.v1_12_2.net.minecraft.world.IBlockAccess world, legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos pos, int renderPass) {
+        return world.getBiome(pos).getFoliageColorAtPos(pos);
     }
 }
