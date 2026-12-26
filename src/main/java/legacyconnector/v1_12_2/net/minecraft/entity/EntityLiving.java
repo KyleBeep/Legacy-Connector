@@ -352,7 +352,8 @@ public abstract class EntityLiving extends EntityLivingBase {
     /** The difficulty where the entity is placed: of the region being generated, or of its level. */
     protected final boolean mcc$peaceful() {
         if (mcc$entity == null) return false;
-        var level = mcc$worldOverride != null ? mcc$worldOverride : mcc$entity.level();
+        var region = mcc$region();
+        var level = region != null ? region : mcc$entity.level();
         return level.getDifficulty() == net.minecraft.world.Difficulty.PEACEFUL;
     }
 
@@ -360,23 +361,31 @@ public abstract class EntityLiving extends EntityLivingBase {
     public boolean getCanSpawnHere() {
         Mob m = mcc$mob();
         if (m == null) return true;
-        var region = mcc$worldOverride;
+        var region = mcc$region();
         if (region != null) {
             var pos = m.blockPosition().below();
             var ground = region.getBlockState(pos);
-            return ground.isValidSpawn(region, pos, m.getType()) && !org.kylebeep.legacyconnector.v1_12_2.entity.ForgeEvents1122.refusesSpawn(ground, m);
+            return mcc$bears(ground, m) && !org.kylebeep.legacyconnector.v1_12_2.entity.ForgeEvents1122.refusesSpawn(ground, m);
         }
         var level = m.level();
         var below = m.blockPosition().below();
         var ground = level.getBlockState(below);
-        return ground.isValidSpawn(level, below, m.getType()) && !org.kylebeep.legacyconnector.v1_12_2.entity.ForgeEvents1122.refusesSpawn(ground, m);
+        return mcc$bears(ground, m) && !org.kylebeep.legacyconnector.v1_12_2.entity.ForgeEvents1122.refusesSpawn(ground, m);
+    }
+
+    /**
+     * 1.12.2's {@code Block.canEntitySpawn} of the game's blocks: yes for every block, air, glass and water too, but magma, which only bears what fire
+     * does not hurt. (Whether a natural spawn may take the place is the spawner's question, not the mob's.)
+     */
+    private static boolean mcc$bears(net.minecraft.world.level.block.state.BlockState ground, Mob m) {
+        return !ground.is(net.minecraft.world.level.block.Blocks.MAGMA_BLOCK) || m.fireImmune();
     }
 
     /** Whether the spawn spot is free of blocks, liquids and other entities. */
     public boolean isNotColliding() {
         Mob m = mcc$mob();
         if (m == null) return true;
-        var region = mcc$worldOverride;
+        var region = mcc$region();
         if (region != null) return !region.containsAnyLiquid(m.getBoundingBox()) && region.noCollision(m) && region.isUnobstructed(m);
         var level = m.level();
         return !level.containsAnyLiquid(m.getBoundingBox()) && level.noCollision(m) && level.isUnobstructed(m);

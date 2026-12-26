@@ -237,7 +237,8 @@ public class BlockDoor extends Block {
     @Override
     public void onBlockHarvested(legacyconnector.v1_7_10.net.minecraft.world.World world, int x, int y, int z, int meta,
             legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayer player) {
-        if (mcc$modDoor() && player != null && legacyconnector.v1_7_10.net.minecraft.entity.player.PlayerCapabilities.mcc$get$isCreativeMode(player.capabilities) && (meta & 8) != 0 && world.getBlock(x, y - 1, z) == this) {
+        if (org.kylebeep.legacyconnector.v1_7_10.bridge.VanillaSwap1710.superToVanilla(this, "onBlockHarvested")) return; // a mod's block running in a vanilla one: the game removes the other half itself
+        if (player != null && legacyconnector.v1_7_10.net.minecraft.entity.player.PlayerCapabilities.mcc$get$isCreativeMode(player.capabilities) && (meta & 8) != 0 && world.getBlock(x, y - 1, z) == this) {
             world.setBlockToAir(x, y - 1, z);
         }
         super.onBlockHarvested(world, x, y, z, meta, player);
@@ -266,5 +267,12 @@ public class BlockDoor extends Block {
 
     private legacyconnector.v1_7_10.net.minecraft.item.Item mcc$doorItem() {
         return blockMaterial == Material.iron ? legacyconnector.v1_7_10.net.minecraft.init.Items.iron_door : legacyconnector.v1_7_10.net.minecraft.init.Items.wooden_door;
+    }
+
+    /** The box follows the metadata before the ray is tried on it. */
+    @Override
+    public legacyconnector.v1_7_10.net.minecraft.util.MovingObjectPosition collisionRayTrace(legacyconnector.v1_7_10.net.minecraft.world.World world, int x, int y, int z, legacyconnector.v1_7_10.net.minecraft.util.Vec3 start, legacyconnector.v1_7_10.net.minecraft.util.Vec3 end) {
+        if (mcc$vanilla == null) setBlockBoundsBasedOnState(world, x, y, z);
+        return super.collisionRayTrace(world, x, y, z, start, end);
     }
 }

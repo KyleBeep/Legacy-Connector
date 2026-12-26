@@ -1015,7 +1015,9 @@ public final class ClientEvents1122 {
     private static void onFog(net.neoforged.neoforge.client.event.ViewportEvent.RenderFog e) {
         boolean density = wants(EntityViewRenderEvent.FogDensity.class);
         boolean render = wants(EntityViewRenderEvent.RenderFogEvent.class);
-        if (!density && !render) return;
+        var placed = org.kylebeep.legacyconnector.v1_12_2.bridge.CoremodSitesWeather1122.FOG_SET;
+        boolean set = placed.listed() && placed.active();
+        if (!density && !render && !set) return;
         var entity = EntityBridge1122.wrap(e.getCamera().getEntity());
         if (entity == null) return;
         var state = stateAt(e.getCamera());
@@ -1026,12 +1028,14 @@ public final class ClientEvents1122 {
                 if (post(event, "fog density")) {
                     LegacyFog.setExp(e, event.getDensity());
                     e.setCanceled(true);
-                    return;
+                    if (!set) return;
+                    render = false; // 1.12.2 posts RenderFogEvent only where no density was given
                 }
             }
-            if (!render) return;
+            if (!render && !set) return;
             int mode = e.getMode() == net.minecraft.client.renderer.FogRenderer.FogMode.FOG_SKY ? -1 : 0;
-            post(new EntityViewRenderEvent.RenderFogEvent(entityRenderer(), entity, state, e.getPartialTick(), mode, e.getFarPlaneDistance()), "fog");
+            if (render) post(new EntityViewRenderEvent.RenderFogEvent(entityRenderer(), entity, state, e.getPartialTick(), mode, e.getFarPlaneDistance()), "fog");
+            if (set) placed.fire(mode, (float) e.getPartialTick()); // setupFog's end
             boolean changed = false;
             if (!Float.isNaN(LegacyFog.start)) {
                 e.setNearPlaneDistance(LegacyFog.start);

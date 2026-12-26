@@ -290,6 +290,16 @@ public final class ScreenEvents1122 {
     /** Mod subclasses of stand-in screens shown as the modern screen (see {@code ClientGui1122.adoptedStandIn}), by that screen. */
     private static final Map<Screen, GuiScreen> ADOPTED = new WeakHashMap<>();
 
+    static {
+        // a mod's screen that names the game's as its parent holds it; in a left world both hold its player
+        org.kylebeep.legacyconnector.core.WorldStateReset.onClientLogout(() -> {
+            Screen open = net.minecraft.client.Minecraft.getInstance().screen;
+            synchronized (ADOPTED) {
+                ADOPTED.keySet().removeIf(s -> s != open);
+            }
+        });
+    }
+
     static void adopt(Screen modern, GuiScreen legacy) {
         synchronized (ADOPTED) {
             ADOPTED.put(modern, legacy);

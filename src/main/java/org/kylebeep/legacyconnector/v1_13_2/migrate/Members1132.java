@@ -102,7 +102,7 @@ public final class Members1132 {
 
     /** {@code state.isTopSolid()}: an opaque material in a full cube. */
     public static boolean isTopSolid(BlockState state) {
-        return state.canOcclude() && state.isCollisionShapeFullBlock(EmptyBlockGetter.INSTANCE, BlockPos.ZERO);
+        return BlockQueries1132.isTopSolid(state.getBlock(), state);
     }
 
     public static void neighborChanged(BlockState state, Level level, BlockPos pos, net.minecraft.world.level.block.Block block, BlockPos from) {
@@ -162,11 +162,6 @@ public final class Members1132 {
         return manager.byKey(id).<Recipe<?>>map(net.minecraft.world.item.crafting.RecipeHolder::value).orElse(null);
     }
 
-    /** {@code Camera.getBlockStateAtEntityViewpoint(world, entity, partialTicks)}: the block the entity's eyes are in. */
-    public static BlockState stateAtEyes(net.minecraft.world.level.BlockGetter level, Entity entity, float partialTicks) {
-        return level.getBlockState(BlockPos.containing(entity.getEyePosition(partialTicks)));
-    }
-
     /** {@code state.onBlockActivated(world, pos, player, hand, side, x, y, z)}. */
     public static boolean activate(BlockState state, Level level, BlockPos pos, Player player, net.minecraft.world.InteractionHand hand,
             net.minecraft.core.Direction side, float x, float y, float z) {
@@ -205,5 +200,21 @@ public final class Members1132 {
         static void renderUpdate(BlockPos from, BlockPos to) {
             net.minecraft.client.Minecraft.getInstance().levelRenderer.setBlocksDirty(from.getX(), from.getY(), from.getZ(), to.getX(), to.getY(), to.getZ());
         }
+    }
+
+    /**
+     * 1.13.2's {@code BlockPos.getAllInBox}: every position its own object (mods collect and sort them), x running fastest, then y, then z. The corners are
+     * read at the call, as the original did.
+     */
+    public static Iterable<net.minecraft.core.BlockPos> allInBox(net.minecraft.core.BlockPos from, net.minecraft.core.BlockPos to) {
+        return copies(net.minecraft.core.BlockPos.betweenClosed(from, to));
+    }
+
+    public static Iterable<net.minecraft.core.BlockPos> allInBox(int x1, int y1, int z1, int x2, int y2, int z2) {
+        return copies(net.minecraft.core.BlockPos.betweenClosed(x1, y1, z1, x2, y2, z2));
+    }
+
+    private static Iterable<net.minecraft.core.BlockPos> copies(Iterable<net.minecraft.core.BlockPos> moving) {
+        return () -> com.google.common.collect.Iterators.transform(moving.iterator(), net.minecraft.core.BlockPos::immutable);
     }
 }

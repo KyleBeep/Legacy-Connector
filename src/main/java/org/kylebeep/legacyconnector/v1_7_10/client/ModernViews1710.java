@@ -447,6 +447,16 @@ public final class ModernViews1710 {
     /** The 1.7.10 screens {@link #opening} named, with the modern one each stands for. */
     private static final java.util.Map<GuiScreen, Screen> OPENED = new java.util.WeakHashMap<>();
 
+    static {
+        // a game screen with a mod's buttons holds the mod's screen; in a left world both hold its player
+        org.kylebeep.legacyconnector.core.WorldStateReset.onClientLogout(() -> {
+            Screen open = net.minecraft.client.Minecraft.getInstance().screen;
+            synchronized (OPENED) {
+                OPENED.values().removeIf(s -> s != open);
+            }
+        });
+    }
+
     /**
      * A screen that is about to open, as the 1.7.10 screen it was, for GuiOpenEvent. An object of just that class, not of a stand-in's: handlers also compare
      * the class (Aether's tabs). Shown by a mod later, it is the modern screen again.

@@ -278,6 +278,57 @@ public final class NameMappings {
         return p;
     }
 
+    /**
+     * A name key that carries the lang file's own ending ({@code tile.mod.cache.basic.name}) as the two parts that tell the content apart
+     * ({@code cache_basic}); every other key unchanged. The last part of such a key is {@code name} for all of a mod's content.
+     */
+    public static String keyWithoutName(String key) {
+        if (key == null || !key.endsWith(".name")) return key;
+        String s = key.substring(0, key.length() - ".name".length()).replaceFirst("^(item|tile)\\.", "");
+        int last = s.lastIndexOf('.');
+        return last < 0 ? s : s.substring(s.lastIndexOf('.', last - 1) + 1).replace('.', '_');
+    }
+
+    /**
+     * The own name of content with the given name key ({@code tile.x}, {@code item.x}): its English name (the jar's en_US lang file, or a name registered in
+     * code before the content), else the key itself; {@link #ownPath} makes the path.
+     */
+    public static String nameOfKey(String key) {
+        if (key == null) return null;
+        String path = englishPath(key);
+        return path != null ? path : keyWithoutName(key);
+    }
+
+    private static String englishPath(String key) {
+        String english = org.kylebeep.legacyconnector.core.pack.GeneratedTranslations.get("en_US", key + ".name");
+        // a mod whose items answer with the whole key (tile.thing.basic.name) and translate it themselves
+        if (english == null && key.endsWith(".name")) english = org.kylebeep.legacyconnector.core.pack.GeneratedTranslations.get("en_US", key);
+        return ownPath(english);
+    }
+
+    /** What earlier builds made of a name key that ends in {@code .name}: {@code name}, numbered when several had it. Null for any other key. */
+    public static String formerNameOfKey(String key) {
+        if (key == null || !key.endsWith(".name")) return null;
+        return ownPath(org.kylebeep.legacyconnector.core.pack.GeneratedTranslations.get("en_US", key + ".name")) == null ? "name" : null;
+    }
+
+    /** Former ids handed out by {@link #noteFormer}, in the order of registration, as they were then. */
+    private static final java.util.Set<ResourceLocation> FORMER_IDS = new java.util.HashSet<>();
+
+    /** The id an earlier build gave content it called {@code former} becomes a former id of {@code now} ({@link #aliasRenamedSubtypes}). */
+    private static void noteFormer(Kind kind, String former, ResourceLocation now, java.util.function.Predicate<ResourceLocation> taken) {
+        if (former == null || ONLY_NAME.matcher(now.getPath()).matches()) return;
+        ResourceLocation was = ResourceLocation.fromNamespaceAndPath(now.getNamespace(), former);
+        for (int n = 2; FORMER_IDS.contains(was) || OWN_IDS.contains(was) || LearnedNames.used(was.getNamespace(), was.getPath()) || taken != null && taken.test(was); n++) {
+            was = ResourceLocation.fromNamespaceAndPath(now.getNamespace(), former + "_" + n);
+        }
+        FORMER_IDS.add(was);
+        noteRenamed(kind, was, now);
+    }
+
+    /** What earlier builds called content whose key ends in {@code .name}: {@code name}, {@code name_2}... ({@link #keyWithoutName}). */
+    private static final java.util.regex.Pattern ONLY_NAME = java.util.regex.Pattern.compile("name(_\\d+)?");
+
     private static final Map<Kind, Boolean> OWN_ON = new EnumMap<>(Kind.class);
     /** Ids given from the content's own name, and the derived ids they replaced. */
     private static final java.util.Set<ResourceLocation> OWN_IDS = new java.util.HashSet<>();
@@ -330,6 +381,12 @@ public final class NameMappings {
      */
     public static ResourceLocation mappedOrOwnName(Kind kind, ResourceLocation derived, String legacyModId, java.util.function.Supplier<String> ownName,
             java.util.function.Predicate<ResourceLocation> taken, Object... legacyKeys) {
+        return mappedOrOwnName(kind, derived, legacyModId, ownName, () -> null, taken, legacyKeys);
+    }
+
+    /** With the name an earlier build gave the content where that was another one ({@link #formerNameOfKey}): its id then stays an alias. */
+    public static ResourceLocation mappedOrOwnName(Kind kind, ResourceLocation derived, String legacyModId, java.util.function.Supplier<String> ownName,
+            java.util.function.Supplier<String> formerName, java.util.function.Predicate<ResourceLocation> taken, Object... legacyKeys) {
         synchronized (ALIASES) {
             if (name(kind, legacyModId, derived.getNamespace(), legacyKeys) == null && ownNamesOn(kind)
                     && numbered(derived.getPath(), derived.getNamespace(), legacyModId)) {
@@ -338,6 +395,7 @@ public final class NameMappings {
                     ResourceLocation now = unique(derived.getNamespace(), own, taken);
                     OWN_IDS.add(now);
                     OWN_BASES.add(derived);
+                    noteFormer(kind, formerName.get(), now, taken);
                     ALIASES.computeIfAbsent(kind, k -> new LinkedHashMap<>()).putIfAbsent(derived, now);
                     Object first = null;
                     for (Object k : legacyKeys) if (first == null) first = k;
@@ -441,6 +499,9 @@ public final class NameMappings {
                 // the mod names it now, differently (an earlier build named it from a stand-in's key): the name it gives wins, as on a fresh
                 // install, and the cached one stays a former name (aliased below)
                 String own = own(ownName, derivedSub.getPath(), base.getNamespace(), from.getNamespace(), legacyModId);
+                if ((own == null || own.equals(base.getPath())) && unlocalized != null && ONLY_NAME.matcher(now.getPath()).matches()) {
+                    own = own(unlocalized, derivedSub.getPath(), base.getNamespace(), from.getNamespace(), legacyModId);
+                }
                 if (own != null && !own.equals(now.getPath()) && !own.equals(base.getPath())) {
                     ResourceLocation renamed = ResourceLocation.fromNamespaceAndPath(base.getNamespace(), own);
                     if (!OWN_IDS.contains(renamed) && (taken == null || !taken.test(renamed))) {
@@ -735,6 +796,7 @@ public final class NameMappings {
             ALIASES.remove(kind);
             OWN_IDS.clear();
             OWN_BASES.clear();
+            FORMER_IDS.clear();
             PREFIX_KEPT.clear();
             SUBTYPES.clear();
             RENAMED.remove(kind);

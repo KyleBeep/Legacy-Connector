@@ -44,7 +44,7 @@ public class FurnaceRecipes {
         synchronized (smeltingList) {
             for (var e : smeltingList.entrySet()) {
                 ItemStack in = e.getKey();
-                if (vanilla.contains(in) && in.getItem() == stack.getItem() && (in.getMetadata() == 32767 || in.getMetadata() == stack.getMetadata())) {
+                if (vanilla.contains(in) && in.getItem() == stack.getItem() && (in.mcc$rawDamage() == 32767 || in.mcc$rawDamage() == stack.mcc$rawDamage())) {
                     return e.getValue();
                 }
             }
@@ -52,12 +52,25 @@ public class FurnaceRecipes {
         return ItemStack.EMPTY;
     }
 
+    /** The experience a furnace gives for {@code result}: its item's own answer (Forge's {@code Item.getSmeltingExperience}), else the registered one. */
+    public static float mcc$experience(ItemStack result, float registered) {
+        float own = result == null || result.isEmpty() ? -1.0F : result.getItem().getSmeltingExperience(result);
+        return own == -1.0F ? registered : own;
+    }
+
+    /** The experience of one smelted {@code stack}, which is a result (the furnace slot asks with what was taken out), not an input. */
     public float getSmeltingExperience(ItemStack stack) {
-        Object[] s = RecipeBridge1122.smeltingFor(stack);
-        if (s != null) return (Float) s[2];
-        ItemStack r = getSmeltingResult(stack);
-        Float xp = r.isEmpty() ? null : experienceList.get(r);
-        return xp == null ? 0.0F : xp;
+        if (stack == null || stack.isEmpty()) return 0.0F;
+        float own = mcc$experience(stack, -1.0F);
+        if (own != -1.0F) return own;
+        getSmeltingList();
+        synchronized (experienceList) {
+            for (var e : experienceList.entrySet()) {
+                ItemStack out = e.getKey();
+                if (out.getItem() == stack.getItem() && (out.mcc$rawDamage() == 32767 || out.mcc$rawDamage() == stack.mcc$rawDamage())) return e.getValue();
+            }
+        }
+        return 0.0F;
     }
 
     public java.util.Map<ItemStack, ItemStack> getSmeltingList() {
@@ -140,7 +153,7 @@ public class FurnaceRecipes {
     private boolean listed(ItemStack stack) {
         synchronized (smeltingList) {
             for (ItemStack in : smeltingList.keySet()) {
-                if (in.getItem() == stack.getItem() && (in.getMetadata() == 32767 || in.getMetadata() == stack.getMetadata())) return true;
+                if (in.getItem() == stack.getItem() && (in.mcc$rawDamage() == 32767 || in.mcc$rawDamage() == stack.mcc$rawDamage())) return true;
             }
         }
         return false;

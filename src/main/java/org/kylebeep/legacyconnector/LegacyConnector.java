@@ -36,6 +36,12 @@ public final class LegacyConnector {
     private static final org.slf4j.Logger LOGGER = org.slf4j.LoggerFactory.getLogger("LegacyConnector/Test");
     public static final String MOD_ID = "legacyconnector";
 
+    private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(MOD_ID);
+    static {
+        ITEMS.registerItem("original_item", org.kylebeep.legacyconnector.core.original.MissingModItem::new,
+                new net.minecraft.world.item.Item.Properties().stacksTo(1));
+    }
+
     private static final DeferredRegister<Feature<?>> FEATURES = DeferredRegister.create(Registries.FEATURE, MOD_ID);
     private static final DeferredRegister<net.minecraft.world.entity.EntityType<?>> BETA_ENTITIES = DeferredRegister.create(Registries.ENTITY_TYPE, MOD_ID);
     public static final DeferredHolder<net.minecraft.world.entity.EntityType<?>, net.minecraft.world.entity.EntityType<org.kylebeep.legacyconnector.vb1_7_3.LegacyB173VanillaArrow>> BETA_VANILLA_ARROW =
@@ -207,7 +213,8 @@ public final class LegacyConnector {
     public LegacyConnector(IEventBus modBus, ModContainer container) {
         // legacy ModLauncher services (1.20.1 service jars): on a client they ran before the options were read (ClientLegacyServicesMixin)
         org.kylebeep.legacyconnector.v1_20_1.LegacyServices1201.runEarly();
-        BETA_ENTITIES.register(modBus);
+        // hosts for the entities of Beta mods: there with a Beta mod only, like the hosts of 1.7.10 and 1.12.2 (LegacyHosts, Hosts1122)
+        if (!org.kylebeep.legacyconnector.core.LegacyMods.presentIdsOnDisk("b1.7.3").isEmpty()) BETA_ENTITIES.register(modBus);
         // what the mixin plugin found during class transforms (it must not load the report classes there)
         org.kylebeep.legacyconnector.mixinplugin.LegacyMixinPlugin.recordDroppedInjections();
         modBus.addListener(net.neoforged.fml.event.lifecycle.FMLLoadCompleteEvent.class,
@@ -265,12 +272,14 @@ public final class LegacyConnector {
         CompatComponents.REGISTER.register(modBus);
         org.kylebeep.legacyconnector.core.data.CompatEnchantments.REGISTER.register(modBus);
         org.kylebeep.legacyconnector.vb1_7_3.SpawnOverrideModifierB173.REGISTER.register(modBus);
+        org.kylebeep.legacyconnector.core.worldgen.LegacySpawnListModifier.init();
         org.kylebeep.legacyconnector.core.worldgen.LegacyClimateModifier.REGISTER.register(modBus);
         org.kylebeep.legacyconnector.vb1_7_3.BetaMetadataIngredient.REGISTER.register(modBus);
         org.kylebeep.legacyconnector.vb1_7_3.CustomRecipeB173.REGISTER.register(modBus);
         org.kylebeep.legacyconnector.v1_20_1.migrate.PredicateIngredient1201.REGISTER.register(modBus);
         org.kylebeep.legacyconnector.core.recipe.OversizedCraftingRecipe.REGISTER.register(modBus);
         org.kylebeep.legacyconnector.core.recipe.StrictShapedRecipe.REGISTER.register(modBus);
+        org.kylebeep.legacyconnector.core.recipe.CampfireNothingRecipe.REGISTER.register(modBus);
         org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyCraftingRecipe.REGISTER.register(modBus);
         org.kylebeep.legacyconnector.v1_12_2.adapter.LegacyRecipes1122.register(modBus);
         org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyShapedCraftingRecipe.SERIALIZER.getId(); // class init registers the serializer
@@ -289,6 +298,10 @@ public final class LegacyConnector {
         // every legacy version: one recipe the network codec cannot write disconnected every joining player (was registered by the 1.7.10 platform only)
         org.kylebeep.legacyconnector.core.RecipeSyncGuard.register();
         if (FMLEnvironment.dist.isClient()) org.kylebeep.legacyconnector.core.client.ScriptTooltipsClient.register();
+        if (FMLEnvironment.dist.isClient()) { // GeckoLib 3 armour of Fabric 1.16.5 mods
+            modBus.addListener((net.neoforged.fml.event.lifecycle.FMLClientSetupEvent event) ->
+                    event.enqueueWork(() -> org.kylebeep.legacyconnector.compat.fabric.GeckoArmor.register()));
+        }
         modBus.addListener(org.kylebeep.legacyconnector.core.emulation.LegacyEmulation::onBuildTab);
         // messages NeoForge (1.20.1) mods send to legacy mods, delivered at NeoForge's IMC phase
         modBus.addListener(org.kylebeep.legacyconnector.core.crossversion.CrossImc::deliverModern);
@@ -325,6 +338,7 @@ public final class LegacyConnector {
         modBus.addListener(org.kylebeep.legacyconnector.v1_7_10.entity.LegacyHosts::onSpawnPlacements);
         modBus.addListener(org.kylebeep.legacyconnector.v1_12_2.entity.Hosts1122::onSpawnPlacements);
         MENUS.register(modBus);
+        ITEMS.register(modBus);
         modBus.addListener((net.neoforged.neoforge.registries.RegisterEvent e) -> {
             if (e.getRegistryKey().equals(Registries.MENU)) {
                 org.kylebeep.legacyconnector.v1_7_10.bridge.GuiBridge.setMenuType(LEGACY_MENU_1_7_10.get());
@@ -338,6 +352,7 @@ public final class LegacyConnector {
         modBus.addListener(org.kylebeep.legacyconnector.core.LegacyChunkLoading::register);
         org.kylebeep.legacyconnector.core.LegacyChunkLoading.init();
         org.kylebeep.legacyconnector.core.SavedChunks.init();
+        org.kylebeep.legacyconnector.core.worldgen.LateBiomes.register(); // biomes a mod makes while its world loads
         // Optional: Create's contraption movement checks follow the legacy piston rules (also used by Create Aeronautics).
         org.kylebeep.legacyconnector.core.NativeMods.startOptional("create", () -> org.kylebeep.legacyconnector.compat.create.CreateCompat.init());
         // Optional: the chunks of Sable / Create Aeronautics ships join the legacy lists of loaded chunks and tile entities.
@@ -503,6 +518,9 @@ public final class LegacyConnector {
         });
         game.addListener((net.neoforged.neoforge.event.server.ServerStoppedEvent e) -> org.kylebeep.legacyconnector.core.StackHolders.clearEncoderCache());
         game.addListener((net.neoforged.neoforge.event.server.ServerStoppedEvent e) -> org.kylebeep.legacyconnector.core.MissingContent.onServerStopped());
+        game.addListener((net.neoforged.neoforge.event.server.ServerAboutToStartEvent e) -> org.kylebeep.legacyconnector.core.original.OriginalIds
+                .onServerStarting(org.kylebeep.legacyconnector.core.WorldQuestion.takeBackup()));
+        game.addListener((net.neoforged.neoforge.event.server.ServerStoppedEvent e) -> org.kylebeep.legacyconnector.core.original.OriginalIds.onServerStopped());
         game.addListener((net.neoforged.neoforge.event.server.ServerStoppedEvent e) -> org.kylebeep.legacyconnector.core.numbers.SavedNumbers.onServerStopped());
         game.addListener((net.neoforged.neoforge.event.tick.ServerTickEvent.Post e) -> {
             var server = e.getServer();

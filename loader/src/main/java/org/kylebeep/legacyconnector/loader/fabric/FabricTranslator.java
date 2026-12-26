@@ -29,6 +29,8 @@ import org.kylebeep.legacyconnector.loader.LegacyJar;
 import org.kylebeep.legacyconnector.loader.LegacyModDecl;
 import org.kylebeep.legacyconnector.loader.LegacyVersion;
 import org.kylebeep.legacyconnector.loader.fabric.compat.FabricAsmEnums;
+import org.kylebeep.legacyconnector.loader.fabric.compat.FabricGeckoArmorMixin;
+import org.kylebeep.legacyconnector.loader.fabric.compat.FabricHandMadeAtlas;
 import org.kylebeep.legacyconnector.loader.fabric.compat.FabricPluginMarks;
 import org.kylebeep.legacyconnector.loader.shim.ClassInfo;
 import org.kylebeep.legacyconnector.loader.shim.ShimIndex;
@@ -320,13 +322,16 @@ public final class FabricTranslator {
                 e.setValue(ConnectorMixins.fit(c, u.classes, game, dropped));
             }
             withoutSuper(out, u.classes, set, dropped);
+            FabricHandMadeAtlas.leaveOut(out, dropped);
+            if (FabricAsmEnums.addsConstants(out)) FabricAsmEnums.detach(read(Files.readAllBytes(u.named)), out);
             unit.notes.addAll(dropped);
             result.report.addAll(dropped);
             if (u.meta != null) mixinConfigs(u.meta, out);
             if (u.meta != null) FabricPluginMarks.apply(u.meta.json, out);
             manifest(out);
         }
-        for (var e : out.entrySet()) if (e.getKey().endsWith(".class")) e.setValue(ConnectorCode.fit(FabricAsmEnums.fit(e.getKey(), e.getValue())));
+        for (var e : out.entrySet()) if (e.getKey().endsWith(".class")) e.setValue(ConnectorCode.fit(
+                FabricGeckoArmorMixin.fit(e.getKey(), FabricAsmEnums.fit(e.getKey(), e.getValue()))));
         for (var n : u.nested.entrySet()) out.put(n.getKey(), translate(n.getValue(), result, answers));
         if (u.meta != null) out.put(FabricMetadata.FILE, u.meta.hosted());
         return zip(out);

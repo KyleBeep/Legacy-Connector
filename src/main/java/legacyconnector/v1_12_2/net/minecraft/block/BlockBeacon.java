@@ -5,6 +5,7 @@ import legacyconnector.v1_12_2.net.minecraft.block.material.Material;
 import legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState;
 import legacyconnector.v1_12_2.net.minecraft.creativetab.CreativeTabs;
 import legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer;
+import legacyconnector.v1_12_2.net.minecraft.item.ItemStack;
 import legacyconnector.v1_12_2.net.minecraft.tileentity.TileEntity;
 import legacyconnector.v1_12_2.net.minecraft.tileentity.TileEntityBeacon;
 import legacyconnector.v1_12_2.net.minecraft.util.BlockRenderLayer;
@@ -27,6 +28,15 @@ public class BlockBeacon extends BlockContainer {
         return new TileEntityBeacon();
     }
 
+    /** A renamed beacon hands its name to the tile entity. */
+    @Override
+    public void onBlockPlacedBy(World worldIn, BlockPos pos, IBlockState state, legacyconnector.v1_12_2.net.minecraft.entity.EntityLivingBase placer,
+            legacyconnector.v1_12_2.net.minecraft.item.ItemStack stack) {
+        if (org.kylebeep.legacyconnector.v1_12_2.bridge.VanillaSwap1122.superToVanilla(this, "onBlockPlacedBy")) return; // a mod's block running in a vanilla one: the game placed it its way
+        super.onBlockPlacedBy(worldIn, pos, state, placer, stack);
+        if (stack.hasDisplayName() && worldIn.getTileEntity(pos) instanceof TileEntityBeacon beacon) beacon.setName(stack.getDisplayName());
+    }
+
     @Override
     public boolean onBlockActivated(World worldIn, BlockPos pos, IBlockState state, EntityPlayer playerIn, EnumHand hand, EnumFacing facing, float hitX,
             float hitY, float hitZ) {
@@ -37,8 +47,20 @@ public class BlockBeacon extends BlockContainer {
         if (level != null && player != null) {
             var be = level.getBlockEntity(org.kylebeep.legacyconnector.v1_12_2.bridge.Inventories1122.pos(pos));
             if (be instanceof net.minecraft.world.MenuProvider provider) player.openMenu(provider);
+            else if (worldIn.getTileEntity(pos) instanceof TileEntityBeacon beacon) { // a mod's beacon block that keeps the original's screen
+                playerIn.displayGUIChest(beacon);
+                playerIn.addStat(legacyconnector.v1_12_2.net.minecraft.stats.StatList.BEACON_INTERACTION);
+            }
         }
         return true;
+    }
+
+    @Override
+    public void neighborChanged(IBlockState state, World worldIn, BlockPos pos, Block blockIn, BlockPos fromPos) {
+        super.neighborChanged(state, worldIn, pos, blockIn, fromPos); // the game's own beacon is told by the game
+        if (!(worldIn.getTileEntity(pos) instanceof TileEntityBeacon beacon)) return;
+        beacon.updateBeacon();
+        worldIn.addBlockEvent(pos, this, 1, 0);
     }
 
     @Override

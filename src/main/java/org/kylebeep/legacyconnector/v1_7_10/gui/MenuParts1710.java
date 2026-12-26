@@ -68,6 +68,8 @@ final class MenuParts1710 {
 
     /** The tile entity at the menu's block when it is a {@code type} (server), or null. */
     static <T> T tile(Class<T> type, net.minecraft.world.Container modern) {
+        IInventory mods = ofMod(modern);
+        if (mods != null) return type.isInstance(mods) ? type.cast(mods) : null;
         if (!(modern instanceof BlockEntity be) || be.getLevel() == null) return null;
         var p = be.getBlockPos();
         TileEntity tile = World.mcc$wrap(be.getLevel()).getTileEntity(p.getX(), p.getY(), p.getZ());
@@ -90,8 +92,15 @@ final class MenuParts1710 {
         return new Titled(menu, modern);
     }
 
+    /** A mod's inventory shown in one of the game's windows (displayGUIChest, a mod's furnace), or null. */
+    private static IInventory ofMod(net.minecraft.world.Container modern) {
+        if (modern instanceof VanillaWindows1710.FourSlots stand) return stand.own().legacy();
+        return modern instanceof LegacyInventoryContainer mods ? mods.legacy() : null;
+    }
+
     private static IInventory own(net.minecraft.world.Container modern) {
-        if (modern instanceof LegacyInventoryContainer mods) return mods.legacy(); // a mod's inventory shown in one of the game's windows (displayGUIChest)
+        IInventory mods = ofMod(modern);
+        if (mods != null) return mods;
         return tile(IInventory.class, modern);
     }
 

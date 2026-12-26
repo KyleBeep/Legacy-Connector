@@ -184,7 +184,8 @@ public final class Assets1122 implements GeneratedPack.Contributor {
 
     /**
      * Modern state locations ("ns:block#meta=N") drawn by a stand-in cube because the legacy block had no usable model json (1.12 drew the missing model there),
-     * and the locations ("ns:item#inventory") of items without a model file that got the empty built-in model or their block's stand-in cube.
+     * and the locations ("ns:item#inventory") of items without a model file that got the empty built-in model, a flat model of their texture or their
+     * block's stand-in cube.
      */
     private static final java.util.Set<String> FALLBACK_STATES = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
@@ -1786,11 +1787,48 @@ public final class Assets1122 implements GeneratedPack.Contributor {
         return "minecraft".equals(own.getNamespace()) ? own : id;
     }
 
+    /**
+     * The blockstate file of 1.12.2's own redstone wire: a mod that registers its wire under vanilla's name has no file of its own and was drawn
+     * with this one, by the connections its getActualState tells.
+     */
+    private static final String WIRE_FILE = "{'multipart':["
+            + "{'when':{'OR':[{'north':'none','east':'none','south':'none','west':'none'},{'north':'side|up','east':'side|up'},{'east':'side|up','south':'side|up'},"
+            + "{'south':'side|up','west':'side|up'},{'west':'side|up','north':'side|up'}]},'apply':{'model':'redstone_dot'}},"
+            + "{'when':{'OR':[{'north':'side|up'},{'north':'none','east':'none','south':'side|up','west':'none'}]},'apply':{'model':'redstone_side0'}},"
+            + "{'when':{'OR':[{'south':'side|up'},{'north':'side|up','east':'none','south':'none','west':'none'}]},'apply':{'model':'redstone_side_alt0'}},"
+            + "{'when':{'OR':[{'east':'side|up'},{'north':'none','east':'none','south':'none','west':'side|up'}]},'apply':{'model':'redstone_side_alt1','y':270}},"
+            + "{'when':{'OR':[{'west':'side|up'},{'north':'none','east':'side|up','south':'none','west':'none'}]},'apply':{'model':'redstone_side1','y':270}},"
+            + "{'when':{'north':'up'},'apply':{'model':'redstone_up'}},{'when':{'east':'up'},'apply':{'model':'redstone_up','y':90}},"
+            + "{'when':{'south':'up'},'apply':{'model':'redstone_up','y':180}},{'when':{'west':'up'},'apply':{'model':'redstone_up','y':270}}]}";
+
+    /** Whether the block's state mapper sends a state to a blockstate file that is there: that one draws the block then. */
+    private static boolean mapsToAFile(Block block) {
+        var mapper = legacyconnector.v1_12_2.net.minecraftforge.client.model.ModelLoader.mcc$stateMapper(block);
+        if (mapper == null) return false;
+        try {
+            java.util.Set<String> asked = new java.util.HashSet<>();
+            for (var location : mapper.putStateModelLocations(block).values()) {
+                if (location == null || !asked.add(location.getNamespace() + ":" + location.getPath())) continue;
+                if (readOriginal(ResourceLocation.fromNamespaceAndPath(Ids.namespace(location.getNamespace()), Ids.normalizePath(location.getPath()))) != null) return true;
+            }
+        } catch (RuntimeException e) {
+            LOG.debug("The state mapper of {} failed: {}", block.getRegistryName(), e.toString());
+        }
+        return false;
+    }
+
+    /** The game's own file for a block that has none, or null. */
+    static JsonObject gameFile(Block block) {
+        return block instanceof legacyconnector.v1_12_2.net.minecraft.block.BlockRedstoneWire
+                ? com.google.gson.JsonParser.parseString(WIRE_FILE.replace('\'', '"')).getAsJsonObject() : null;
+    }
+
     private static boolean translate(Block block, ResourceLocation id, Map<String, Supplier<byte[]>> out, Stats stats) {
         boolean debug = Flags.DEBUG_ASSETS.get() != null && id.getPath().equals(Flags.DEBUG_ASSETS.get());
         // a block that replaces a vanilla block is registered under an id of the layer's own (BlockBridge1122) but its mod's blockstate file is
         // named for the 1.12 registry name ("minecraft:redstone_wire")
-        JsonObject original = readOriginal(legacyFileId(block, id));
+        JsonObject file = readOriginal(legacyFileId(block, id));
+        JsonObject original = file != null || mapsToAFile(block) ? file : gameFile(block);
         FORGE_MARKER.set(original != null && original.has("forge_marker"));
         boolean multipart = original != null && original.has("multipart") && original.get("multipart").isJsonArray() && !original.has("variants");
         IBlockState def = null;
@@ -3118,7 +3156,7 @@ public final class Assets1122 implements GeneratedPack.Contributor {
         return copy;
     }
 
-    private static boolean whenMatches(JsonObject when, Map<String, String> props) {
+    static boolean whenMatches(JsonObject when, Map<String, String> props) {
         if (when.has("OR") && when.get("OR").isJsonArray()) {
             for (JsonElement e : when.getAsJsonArray("OR")) if (e.isJsonObject() && whenMatches(e.getAsJsonObject(), props)) return true;
             return false;
@@ -4220,6 +4258,13 @@ public final class Assets1122 implements GeneratedPack.Contributor {
                     JsonObject textures = new JsonObject();
                     textures.addProperty("layer0", texture);
                     model.add("textures", textures);
+                    var mrl = legacyconnector.v1_12_2.net.minecraftforge.client.model.ModelLoader.mcc$model(item, meta);
+                    String atNs = Ids.namespace(mrl != null ? mrl.getNamespace() : item.getRegistryName().getNamespace());
+                    String at = Ids.normalizePath(mrl != null ? mrl.getPath() : item.getRegistryName().getPath());
+                    if (noModel(atNs, at, file1122 -> readJson(file1122) != null) && !loaderAccepts(atNs, "item/" + at)
+                            && (mrl == null || legacyconnector.v1_12_2.net.minecraftforge.client.model.ModelLoaderRegistry.mcc$loaderFor(mrl) == null)) {
+                        FALLBACK_STATES.add(id + "#inventory");
+                    }
                 } else if (item instanceof legacyconnector.v1_12_2.net.minecraft.item.ItemBlock && modelExists(ns, "block/" + base)) {
                     model.addProperty("parent", ns + ":block/" + base);
                 } else {
@@ -4240,6 +4285,15 @@ public final class Assets1122 implements GeneratedPack.Contributor {
         }
         if (codeDrawn > 0) LOG.info("1.12.2 item models: {} item(s) without a model file or texture got a built-in model (drawn by code)", codeDrawn);
         if (made > 0) LOG.info("1.12.2 item models: {} item(s) without a model file got a flat model of their texture", made);
+    }
+
+    /**
+     * Whether 1.12.2 had the missing model at an item's location: Forge's ModelLoader.loadItemModels read {@code models/item/<path>}, then the blockstate
+     * file's variant, and put the missing model where neither was there. A mod that asks the registry (and puts its own model there) must see that,
+     * not the flat model the layer draws instead. With a blockstate file the answer is no: its variant may be there.
+     */
+    static boolean noModel(String ns, String path, java.util.function.Predicate<String> file) {
+        return !file.test("assets/" + ns + "/models/item/" + path + ".json") && !file.test("assets/" + ns + "/blockstates/" + path + ".json");
     }
 
     /** The item models of a block's items (an ItemBlock without a model file of its own draws the block's model of its metadata). */

@@ -279,4 +279,9 @@ public abstract class EntityFireball extends Entity {
     public int getBrightnessForRender(float partial) {
         return 15728880;
     }
+
+    @Override
+    public boolean mcc$answers(String method) {
+        return method.equals("isInRangeToRenderDist") || super.mcc$answers(method);
+    }
 }

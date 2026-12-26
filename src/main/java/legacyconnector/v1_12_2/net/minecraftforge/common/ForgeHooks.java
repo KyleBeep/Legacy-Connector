@@ -22,7 +22,7 @@ import org.kylebeep.legacyconnector.v1_12_2.bridge.StatesBridge1122;
 
 /** Forge's helpers mods call from their own blocks, items and recipes; each answers through the modern game's hooks. */
 public class ForgeHooks {
-    private static final ThreadLocal<EntityPlayer> CRAFTING_PLAYER = new ThreadLocal<>();
+    private static final ThreadLocal<EntityPlayer> CRAFTING_PLAYER = new org.kylebeep.legacyconnector.core.WorldLocal<>(null, true);
     private static final Pattern URL_PATTERN = Pattern.compile("((?:[a-z0-9]{2,}:\\/\\/)?(?:(?:[0-9]{1,3}\\.){3}[0-9]{1,3}|(?:[-\\w_\\.]{1,}\\.[a-z]{2,}?))(?::[0-9]{1,5})?.*?(?=[!\"§ \n]|$))",
             Pattern.CASE_INSENSITIVE);
 
@@ -79,7 +79,7 @@ public class ForgeHooks {
     public static ItemStack getContainerItem(ItemStack stack) {
         if (stack == null || stack.isEmpty() || !stack.getItem().hasContainerItem(stack)) return ItemStack.EMPTY;
         ItemStack container = stack.getItem().getContainerItem(stack);
-        if (container != null && !container.isEmpty() && container.isItemStackDamageable() && container.getMetadata() > container.getMaxDamage()) {
+        if (container != null && !container.isEmpty() && container.isItemStackDamageable() && container.mcc$rawDamage() > container.getMaxDamage()) {
             return ItemStack.EMPTY;
         }
         return container == null ? ItemStack.EMPTY : container;
@@ -268,8 +268,31 @@ public class ForgeHooks {
         var sp = entityPlayer == null ? null : entityPlayer.mcc$serverPlayer();
         if (level == null || sp == null || pos == null) return 0;
         var p = pos(pos);
-        var event = CommonHooks.fireBlockBreak(level, gameType == null ? sp.gameMode.getGameModeForPlayer() : gameType.mcc$modern(), sp, p, level.getBlockState(p));
-        return event.isCanceled() ? -1 : 0;
+        var event = new legacyconnector.v1_12_2.net.minecraftforge.event.world.BlockEvent.BreakEvent(world, pos, world.getBlockState(pos), entityPlayer);
+        mcc$pendingBreak.set(event);
+        mcc$legacyBreakDepth.set(mcc$legacyBreakDepth.get() + 1);
+        try {
+            var modern = CommonHooks.fireBlockBreak(level, gameType == null ? sp.gameMode.getGameModeForPlayer() : gameType.mcc$modern(), sp, p, level.getBlockState(p));
+            return modern.isCanceled() || event.isCanceled() ? -1 : event.getExpToDrop();
+        } finally {
+            mcc$pendingBreak.remove();
+            mcc$legacyBreakDepth.set(mcc$legacyBreakDepth.get() - 1);
+        }
+    }
+
+    private static final ThreadLocal<legacyconnector.v1_12_2.net.minecraftforge.event.world.BlockEvent.BreakEvent> mcc$pendingBreak = new ThreadLocal<>();
+    private static final ThreadLocal<Integer> mcc$legacyBreakDepth = ThreadLocal.withInitial(() -> 0);
+
+    /** Whether the break event being fired only comes from {@link #onBlockBreakEvent}, not from a player starting to break the block. */
+    public static boolean mcc$inLegacyBreak() {
+        return mcc$legacyBreakDepth.get() > 0;
+    }
+
+    /** The legacy event to post for the modern one {@link #onBlockBreakEvent} fires, once; or null. */
+    public static legacyconnector.v1_12_2.net.minecraftforge.event.world.BlockEvent.BreakEvent mcc$takePendingBreak() {
+        var e = mcc$pendingBreak.get();
+        mcc$pendingBreak.remove();
+        return e;
     }
 
     /** Whether the player can harvest the block at {@code pos} (right tool, or no tool needed; mods' harvest check events decide too). */

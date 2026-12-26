@@ -9,6 +9,7 @@ import legacyconnector.v1_12_2.net.minecraft.item.Item;
 import legacyconnector.v1_12_2.net.minecraft.item.ItemStack;
 import legacyconnector.v1_12_2.net.minecraft.util.EnumFacing;
 import legacyconnector.v1_12_2.net.minecraft.util.NonNullList;
+import legacyconnector.v1_12_2.net.minecraft.util.math.AxisAlignedBB;
 import legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos;
 import legacyconnector.v1_12_2.net.minecraft.world.IBlockAccess;
 import legacyconnector.v1_12_2.net.minecraft.world.World;
@@ -132,5 +133,17 @@ public class BlockStem extends BlockBush implements IGrowable {
     @Override
     public int colorMultiplier(legacyconnector.v1_12_2.net.minecraft.world.IBlockAccess world, legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos pos, int renderPass) {
         return getRenderColor(world.getBlockState(pos));
+    }
+
+    /** An eighth higher with each age. */
+    protected static final AxisAlignedBB[] STEM_AABB = new AxisAlignedBB[8];
+
+    static {
+        for (int i = 0; i < 8; ++i) STEM_AABB[i] = new AxisAlignedBB(0.375D, 0.0D, 0.375D, 0.625D, (i + 1) * 0.125D, 0.625D);
+    }
+
+    @Override
+    public AxisAlignedBB getBoundingBox(IBlockState state, IBlockAccess source, BlockPos pos) {
+        return mcc$vanilla != null ? super.getBoundingBox(state, source, pos) : STEM_AABB[state.getValue(AGE)];
     }
 }

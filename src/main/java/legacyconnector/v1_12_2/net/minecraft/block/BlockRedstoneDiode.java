@@ -146,6 +146,7 @@ public abstract class BlockRedstoneDiode extends BlockHorizontal {
 
     @Override
     public void onBlockPlacedBy(World worldIn, BlockPos pos, IBlockState state, EntityLivingBase placer, ItemStack stack) {
+        if (org.kylebeep.legacyconnector.v1_12_2.bridge.VanillaSwap1122.superToVanilla(this, "onBlockPlacedBy")) return; // a mod's block running in a vanilla one: the game placed it its way
         if (shouldBePowered(worldIn, pos, state)) worldIn.scheduleUpdate(pos, this, 1);
     }
 
@@ -220,5 +221,20 @@ public abstract class BlockRedstoneDiode extends BlockHorizontal {
     @Override
     public BlockFaceShape getBlockFaceShape(IBlockAccess worldIn, IBlockState state, BlockPos pos, EnumFacing face) {
         return face == EnumFacing.DOWN ? BlockFaceShape.SOLID : BlockFaceShape.UNDEFINED;
+    }
+
+    @Override
+    public void randomTick(World worldIn, BlockPos pos, IBlockState state, Random random) {
+    }
+
+    /** Turned, it starts unpowered and looks at its new input a tick later (the game's own block does that by itself). */
+    @Override
+    public boolean rotateBlock(World world, BlockPos pos, EnumFacing axis) {
+        if (!super.rotateBlock(world, pos, axis)) return false;
+        if (mcc$vanilla != null) return true;
+        IBlockState state = getUnpoweredState(world.getBlockState(pos));
+        world.setBlockState(pos, state);
+        if (shouldBePowered(world, pos, state)) world.scheduleUpdate(pos, this, 1);
+        return true;
     }
 }

@@ -104,6 +104,7 @@ public class ItemHost1122 extends net.minecraft.world.entity.item.ItemEntity imp
         ticking.mcc$beginTick();
         try {
             legacy.onUpdate();
+            HostForwards1122.pushedByStands(this, legacy);
             failedTicks = 0;
         } catch (RuntimeException | LinkageError e) {
             if (Hosts1122.tickFailed(this, legacy.getClass(), e, ++failedTicks)) discard();
@@ -186,7 +187,8 @@ public class ItemHost1122 extends net.minecraft.world.entity.item.ItemEntity imp
 
     @Override
     public void push(net.minecraft.world.entity.Entity other) {
-        if (legacy != null && Hosts1122.overrides(legacy.getClass(), "applyEntityCollision", Entity.class)) {
+        if (legacy != null && (legacy instanceof legacyconnector.v1_12_2.net.minecraft.entity.item.EntityBoat
+                || Hosts1122.answers(legacy.getClass(), "applyEntityCollision", Entity.class))) {
             var wrapped = EntityBridge1122.wrap(other);
             if (wrapped != null) legacy.applyEntityCollision(wrapped);
         } else {
@@ -202,6 +204,12 @@ public class ItemHost1122 extends net.minecraft.world.entity.item.ItemEntity imp
     @Override
     public void playerTouch(Player player) {
         if (legacy != null && EntityBridge1122.wrap(player) instanceof EntityPlayer p) legacy.onCollideWithPlayer(p);
+    }
+
+    /** 1.12.2 {@code getCollisionBorderSize}: how far beyond its box the crosshair still finds the entity (a fireball: one block). */
+    @Override
+    public float getPickRadius() {
+        return legacy != null && Hosts1122.answers(legacy.getClass(), "getCollisionBorderSize") ? legacy.getCollisionBorderSize() : super.getPickRadius();
     }
 
     @Override
@@ -269,6 +277,16 @@ public class ItemHost1122 extends net.minecraft.world.entity.item.ItemEntity imp
     @Override
     public void mcc$superOutOfWorld() {
         super.onBelowWorld();
+    }
+
+    @Override
+    public float rotate(net.minecraft.world.level.block.Rotation rotation) {
+        return legacy == null ? super.rotate(rotation) : legacy.getRotatedYaw(legacyconnector.v1_12_2.net.minecraft.util.Rotation.valueOf(rotation.name()));
+    }
+
+    @Override
+    public float mirror(net.minecraft.world.level.block.Mirror mirror) {
+        return legacy == null ? super.mirror(mirror) : legacy.getMirroredYaw(legacyconnector.v1_12_2.net.minecraft.util.Mirror.valueOf(mirror.name()));
     }
 
     @Override
@@ -352,7 +370,7 @@ public class ItemHost1122 extends net.minecraft.world.entity.item.ItemEntity imp
 
     @Override
     public boolean shouldRenderAtSqrDistance(double distance) {
-        if (legacy != null && Hosts1122.overrides(legacy.getClass(), "isInRangeToRenderDist", double.class)) return legacy.isInRangeToRenderDist(distance);
+        if (legacy != null && Hosts1122.answers(legacy.getClass(), "isInRangeToRenderDist", double.class)) return legacy.isInRangeToRenderDist(distance);
         return super.shouldRenderAtSqrDistance(distance);
     }
 
@@ -663,5 +681,11 @@ public class ItemHost1122 extends net.minecraft.world.entity.item.ItemEntity imp
     @Override
     protected void doWaterSplashEffect() {
         if (!waterAnswered) super.doWaterSplashEffect();
+    }
+
+    @Override
+    public boolean isIgnoringBlockTriggers() {
+        Boolean own = HostForwards1122.ignoresTriggers(legacy);
+        return own != null ? own : super.isIgnoringBlockTriggers();
     }
 }

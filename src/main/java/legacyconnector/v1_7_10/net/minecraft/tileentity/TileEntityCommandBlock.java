@@ -77,6 +77,13 @@ public class TileEntityCommandBlock extends TileEntity {
             }
 
             @Override
+            public void func_145754_b(String name) {
+                super.func_145754_b(name);
+                modern.setCustomName(name == null ? null : net.minecraft.network.chat.Component.literal(name));
+                block.setChanged();
+            }
+
+            @Override
             public int getSuccessCount() {
                 return modern.getSuccessCount();
             }
@@ -121,5 +128,16 @@ public class TileEntityCommandBlock extends TileEntity {
     /** The command block's logic (command, success count, output). */
     public CommandBlockLogic func_145993_a() {
         return field_145994_a;
+    }
+
+    /** The clients are told what it holds. */
+    @Override
+    public legacyconnector.v1_7_10.net.minecraft.network.Packet getDescriptionPacket() {
+        return mcc$savedAs(2);
+    }
+
+    @Override
+    public boolean mcc$loadsPacket(int type) {
+        return type == 2;
     }
 }

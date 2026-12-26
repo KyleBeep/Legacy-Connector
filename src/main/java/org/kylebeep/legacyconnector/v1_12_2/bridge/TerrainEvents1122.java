@@ -72,7 +72,13 @@ public final class TerrainEvents1122 {
                     return;
                 }
                 if (end) {
-                    end(world, rand, chunkX, chunkZ, generator);
+                    end(world, rand, chunkX, chunkZ, generator, decorate);
+                    return;
+                }
+                if (world.mcc$access() instanceof WorldGenLevel g && org.kylebeep.legacyconnector.core.worldgen.FlatWorldGenerators.undecorated(g)) {
+                    // ChunkGeneratorFlat.populate posted these two; the rest came from the biome's decorator, which does not run
+                    MinecraftForge.EVENT_BUS.post(new PopulateChunkEvent.Pre(generator, world, rand, chunkX, chunkZ, false));
+                    MinecraftForge.EVENT_BUS.post(new PopulateChunkEvent.Post(generator, world, rand, chunkX, chunkZ, false));
                     return;
                 }
                 overworld(world, rand, chunkX, chunkZ, generator, world.getBiome(corner.add(16, 0, 16)), decorate,
@@ -222,10 +228,11 @@ public final class TerrainEvents1122 {
     /**
      * The End: populate around the ores. Its own decorator (BiomeEndDecorator) made ores and spikes only and posted no decorate event: a handler that
      * decorates without asking for the dimension built its content into the void there (#307).
+     * The decorator of a mod's biome posts the ore events itself ({@code ores} false).
      */
-    static void end(World world, Random rand, int chunkX, int chunkZ, IChunkGenerator generator) {
+    static void end(World world, Random rand, int chunkX, int chunkZ, IChunkGenerator generator, boolean ores) {
         MinecraftForge.EVENT_BUS.post(new PopulateChunkEvent.Pre(generator, world, rand, chunkX, chunkZ, false));
-        ores(world, rand, chunkX, chunkZ);
+        if (ores) ores(world, rand, chunkX, chunkZ);
         MinecraftForge.EVENT_BUS.post(new PopulateChunkEvent.Post(generator, world, rand, chunkX, chunkZ, false));
     }
 

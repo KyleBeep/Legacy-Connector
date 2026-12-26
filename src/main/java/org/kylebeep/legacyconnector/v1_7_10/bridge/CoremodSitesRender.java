@@ -3,7 +3,6 @@ package org.kylebeep.legacyconnector.v1_7_10.bridge;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.Map;
-import java.util.WeakHashMap;
 import legacyconnector.v1_7_10.net.minecraft.client.renderer.entity.Render;
 import legacyconnector.v1_7_10.net.minecraft.client.renderer.tileentity.TileEntitySpecialRenderer;
 import legacyconnector.v1_7_10.net.minecraft.entity.Entity;
@@ -85,8 +84,9 @@ public final class CoremodSitesRender {
 
     // ---- tile entities
 
-    /** Legacy tile entity views of modern block entities, made once per block entity (render thread). The value is the entity itself when there is none. */
-    private static final Map<BlockEntity, Object> TILE_VIEWS = new WeakHashMap<>();
+    /** Legacy tile entity views of modern block entities, made once per block entity (render thread). The value is the entity itself when there is none.
+     * Held weakly: both hold the block entity. */
+    private static final Map<BlockEntity, Object> TILE_VIEWS = new com.google.common.collect.MapMaker().weakKeys().weakValues().makeMap();
     private static final TileView TILE_VIEW = new TileView();
 
     /**
@@ -365,8 +365,8 @@ public final class CoremodSitesRender {
     }
 
     /**
-     * {@link #SECTIONS_DIRTY} from LevelRenderer.setBlockDirty(pos) (1.7.10 markBlockForUpdate: the block and one around it) and setBlocksDirty
-     * (markBlockRangeForRenderUpdate: the range and one around it): the arguments 1.7.10's markBlocksForUpdate received. Fired once per modern call
+     * {@link #SECTIONS_DIRTY} from LevelRenderer.setBlockDirty(pos) (1.7.10 markBlockForUpdate: the block and one around it), setBlocksDirty
+     * (markBlockRangeForRenderUpdate: the range and one around it) and the ranges legacy code marks (RenderGlobal.markBlocksForUpdate): the arguments 1.7.10's markBlocksForUpdate received. Fired once per modern call
      * (1.7.10 fired once per section renderer that was not dirty yet; the modern renderer keeps no such state outside its section objects).
      */
     public static void sectionsDirty(int x1, int y1, int z1, int x2, int y2, int z2) {

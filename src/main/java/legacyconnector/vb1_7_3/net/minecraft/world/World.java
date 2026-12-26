@@ -27,6 +27,13 @@ import org.kylebeep.legacyconnector.vb1_7_3.StacksB173;
 public class World implements BlockView {
     private static final Map<Level, World> VIEWS = Collections.synchronizedMap(new WeakHashMap<>());
 
+    static {
+        // a view holds its level
+        org.kylebeep.legacyconnector.core.LevelReleases.onLevelUnload(left -> {
+            if (left instanceof Level level) org.kylebeep.legacyconnector.core.LevelReleases.release(VIEWS, level);
+        });
+    }
+
     public List<Object> entities = new ArrayList<>();
     public List<Object> players = new ArrayList<>();
     /** Beta's {@code loadedTileEntityList}. */
@@ -122,16 +129,22 @@ public class World implements BlockView {
         };
     }
 
+    /** Makes the view; it is in the map while its dimension is made, which asks for the view, and stays there unless the level is unloaded. */
+    private static World mcc$make(Level level) {
+        World view=level instanceof net.minecraft.server.level.ServerLevel server?new ServerWorld(server):new World(level);VIEWS.put(level,view);
+        try{view.dimension=org.kylebeep.legacyconnector.vb1_7_3.DimensionsB173.providerFor(view);}
+        catch(RuntimeException|LinkageError error){VIEWS.remove(level);throw error;}
+        if(org.kylebeep.legacyconnector.core.LevelReleases.isDead(level))VIEWS.remove(level);
+        return view;
+    }
+
     /** The legacy view of a modern level (one per level). */
     public static World mcc$wrap(Level level) {
         if (level == null) return null;
         synchronized (VIEWS) {
             World view=VIEWS.get(level);
-            if(view==null){
-                view=level instanceof net.minecraft.server.level.ServerLevel server?new ServerWorld(server):new World(level);VIEWS.put(level,view);
-                try{view.dimension=org.kylebeep.legacyconnector.vb1_7_3.DimensionsB173.providerFor(view);}
-                catch(RuntimeException|LinkageError error){VIEWS.remove(level);throw error;}
-            }
+            // asked again after its level unloaded: the released view while anybody holds it, else one that is not kept
+            if(view==null)view=org.kylebeep.legacyconnector.core.LevelReleases.isDead(level)?org.kylebeep.legacyconnector.core.LevelReleases.view(VIEWS,level,World::mcc$make):mcc$make(level);
             view.difficulty=level.getDifficulty().getId();return view;
         }
     }
@@ -367,9 +380,10 @@ public class World implements BlockView {
     }
 
     @Override
+    /** Beta's brightness of a light level: the dimension's table, not a straight line (level 8 of 15 is 0.26, what mobs compare with 0.5 needs 12). */
     public float method_1782(int x, int y, int z) {
-        if(missingTerrain(x,z)!=null)return getLightLevel(x,y,z)/15.0F;
-        requireRegionChunk(x>>4,z>>4);return mcc$level == null ? 1.0F : mcc$access().getMaxLocalRawBrightness(pos(x, y, z)) / 15.0F;
+        if(missingTerrain(x,z)!=null)return dimension.lightLevelToLuminance[Math.clamp(getLightLevel(x,y,z),0,15)];
+        requireRegionChunk(x>>4,z>>4);return mcc$level == null ? 1.0F : dimension.lightLevelToLuminance[Math.clamp(getLightLevel(x,y,z),0,15)];
     }
 
     @Override
@@ -394,7 +408,11 @@ public class World implements BlockView {
 
     @Override
     public boolean shouldSuffocate(int x, int y, int z) {
-        return mcc$level != null && state(x, y, z).isRedstoneConductor(mcc$level, pos(x, y, z));
+        if (mcc$level == null) return false;
+        BlockState state = state(x, y, z);
+        // a mod's block by its material and isFullCube, as Beta: a full block of glass is none
+        if (state.getBlock() instanceof org.kylebeep.legacyconnector.vb1_7_3.LegacyB173Block host) return host.normalCube();
+        return state.isRedstoneConductor(mcc$level, pos(x, y, z));
     }
 
     // -------------------------------------------------------------------------------------------------------- blocks
@@ -661,6 +679,10 @@ public class World implements BlockView {
     public boolean canPlace(int id, int x, int y, int z, boolean ignoreEntities, int side) {
         if (id <= 0 || id >= Block.BLOCKS.length || Block.BLOCKS[id] == null) return false;
         BlockState s = state(x, y, z);
+        if (!ignoreEntities) {
+            var box = Block.BLOCKS[id].getCollisionShape(this, x, y, z);
+            if (box != null && !canSpawnEntity(box)) return false;
+        }
         if (!s.isAir() && !s.canBeReplaced()) return false;
         return Block.BLOCKS[id].canPlaceAt(this, x, y, z, side);
     }
@@ -686,6 +708,32 @@ public class World implements BlockView {
 
     public long getTime() {
         return mcc$level == null ? properties.mcc$ownTime() : mcc$level.getGameTime();
+    }
+
+    /** Beta's {@code getCelestialAngle}. */
+    public float getTime(float partial) {
+        return dimension.getTimeOfDay(mcc$level == null ? properties.mcc$ownTime() : mcc$level.getDayTime(), partial);
+    }
+
+    public float getRainGradient(float partial) {
+        return mcc$level == null ? 0.0F : mcc$level.getRainLevel(partial);
+    }
+
+    /** As in Beta, thunder counts by how hard it rains. */
+    public float getThunderGradient(float partial) {
+        return mcc$level == null ? 0.0F : mcc$level.getThunderLevel(partial);
+    }
+
+    /** Beta's {@code calculateSkylightSubtracted}: how much darker than noon the sky is, 0 to 11. */
+    public int getAmbientDarkness(float partial) {
+        float light = Math.clamp((float) Math.cos(getTime(partial) * Math.PI * 2) * 2.0F + 0.5F, 0.0F, 1.0F);
+        light *= 1.0F - getRainGradient(partial) * 5.0F / 16.0F;
+        light *= 1.0F - getThunderGradient(partial) * 5.0F / 16.0F;
+        return (int) ((1.0F - light) * 11.0F);
+    }
+
+    public legacyconnector.vb1_7_3.net.minecraft.util.math.Vec3d getFogColor(float partial) {
+        return dimension.getFogColor(getTime(partial), partial);
     }
 
     /** Beta's {@code setWorldTime}: the world clock (also moves the modern day time). */
@@ -891,7 +939,7 @@ public class World implements BlockView {
     }
 
     public void playSound(legacyconnector.vb1_7_3.net.minecraft.entity.Entity entity, String sound, float volume, float pitch) {
-        if(entity!=null)playSound(entity.x,entity.y,entity.z,sound,volume,pitch);
+        if(entity!=null)playSound(entity.x,entity.y-entity.standingEyeHeight,entity.z,sound,volume,pitch);
     }
     public void playStreaming(String name,int x,int y,int z){
         org.kylebeep.legacyconnector.vb1_7_3.AudioB173.play(mcc$level,new org.kylebeep.legacyconnector.vb1_7_3.AudioB173.Request(org.kylebeep.legacyconnector.vb1_7_3.AudioB173.Kind.STREAMING,name,x+.5,y+.5,z+.5,4,1,false));

@@ -18,6 +18,8 @@ public final class LegacyMods {
     private static final Map<String, LegacyPlatform> PLATFORMS = new LinkedHashMap<>();
     private static final Set<String> REPORTED_ORDER_CYCLES = new HashSet<>();
     private static OrderCache orderCache;
+    /** Counts the mods added. */
+    private static int added;
 
     private record OrderCache(long aliasRevision, String[] dependencies, boolean[] coreMods, List<LegacyModRecord> order) {
         boolean matches() {
@@ -31,6 +33,15 @@ public final class LegacyMods {
     }
 
     private LegacyMods() {}
+
+    /** Everything outside a shim's own loader that decides which mods its mod list holds: equal states give equal lists. */
+    public record ListState(int added, int mods, int failed, long aliases, String present, String bridged, String crossVersion, String crossVersionMods) {}
+
+    public static synchronized ListState listState() {
+        return new ListState(added, MODS.size(), LegacyLifecycle.failedCount(), LegacyConfig.modAliasRevision(),
+                org.kylebeep.legacyconnector.core.flags.Flags.PRESENT_LEGACY_MODS.get(""), org.kylebeep.legacyconnector.core.flags.Flags.BRIDGED_MODS.get(""),
+                org.kylebeep.legacyconnector.core.flags.Flags.CROSS_VERSION.get(), org.kylebeep.legacyconnector.core.flags.Flags.CROSS_VERSION_MODS.get(""));
+    }
 
     public static synchronized void registerPlatform(LegacyPlatform platform) {
         PLATFORMS.put(platform.version(), platform);
@@ -63,6 +74,11 @@ public final class LegacyMods {
         return isPre13(mod) || mod != null && "1.3.2".equals(mod.minecraftVersion());
     }
 
+    /** Whether the mod is for Minecraft 1.6.4 or older, where of several see-through faces behind each other only the nearest was drawn. */
+    public static boolean isPre17(LegacyModRecord mod) {
+        return isPre14(mod) || mod != null && ("1.6.4".equals(mod.version) || "1.5.2".equals(mod.version) || "1.4.7".equals(mod.version));
+    }
+
     public static synchronized LegacyPlatform platform(String version) {
         LegacyPlatform p = PLATFORMS.get(family(version));
         if (p == null) throw new IllegalStateException("No legacy platform for Minecraft " + version);
@@ -79,6 +95,7 @@ public final class LegacyMods {
             return;
         }
         MODS.add(mod);
+        added++;
         orderCache = null;
         families = null;
         BY_LEGACY_ID.put(mod.legacyId.toLowerCase(Locale.ROOT), mod);
