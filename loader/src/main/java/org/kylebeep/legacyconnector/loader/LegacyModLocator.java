@@ -393,7 +393,7 @@ public final class LegacyModLocator implements IModFileCandidateLocator {
     }
 
     /** The single top-level folder that holds the whole archive with its root files (assets, mcmod.info), or null. */
-    private static String onlyRootFolder(ZipFile zip) {
+    private static String onlyRootFolder(ZipFile zip) throws IOException {
         String root = null;
         var entries = zip.entries();
         while (entries.hasMoreElements()) {
@@ -409,7 +409,22 @@ public final class LegacyModLocator implements IModFileCandidateLocator {
         if (root == null || root.equalsIgnoreCase("META-INF/") || root.equals("assets/") || root.equals("mods/") || root.equals("net/") || root.equals("cpw/")) return null;
         // a mod's own package folder is not a wrapper: the folder has to hold the archive's root files (assets, mcmod.info)
         if (zip.getEntry(root + "assets/") == null && zip.getEntry(root + "mcmod.info") == null && zip.getEntry(root + "pack.mcmeta") == null) return null;
-        return root;
+        // nor is it one with an mcmod.info in it (Twilight Forest 1.4.7): the pictures are asked for by that folder's name
+        return isPackageFolder(zip) ? null : root;
+    }
+
+    /** Whether the archive's first readable class lies where its own name says. */
+    private static boolean isPackageFolder(ZipFile zip) throws IOException {
+        for (var en = zip.entries(); en.hasMoreElements(); ) {
+            ZipEntry e = en.nextElement();
+            if (e.isDirectory() || !e.getName().endsWith(".class") || e.getName().startsWith("__MACOSX/")) continue;
+            try (InputStream in = zip.getInputStream(e)) {
+                return e.getName().equals(new org.objectweb.asm.ClassReader(in.readAllBytes()).getClassName() + ".class");
+            } catch (RuntimeException unreadable) {
+                // the next one may tell
+            }
+        }
+        return false;
     }
 
     /**
