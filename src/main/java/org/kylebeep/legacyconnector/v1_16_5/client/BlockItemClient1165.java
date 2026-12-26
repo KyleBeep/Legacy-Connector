@@ -18,12 +18,16 @@ public final class BlockItemClient1165 {
     private BlockItemClient1165() {}
 
     /**
+     * In a class of its own: a mod may call this helper before the mixins are ready, and the screen's class must not be loaded then.
      * What the second parameter of the two methods is after translation. {@code renderHUDEffect} took an {@code AbstractGui} (1.13's {@code Gui}), which became
      * 1.19.2's {@code GuiComponent}: declared types widen to {@code Object} ({@code forward/1.19.2/mc-widened.tsv}; calls on it take the receiver first), or
      * {@code LegacyGuiComponent} where it is kept. {@code renderInventoryEffect} took the screen since Forge 28 and a {@code Gui} in Forge 25.
      */
-    private static final java.util.Set<Class<?>> GUIS = java.util.Set.of(Object.class, EffectRenderingInventoryScreen.class,
-            org.kylebeep.legacyconnector.v1_19_2.migrate.LegacyGuiComponent.class);
+    private static final class Guis {
+        static final java.util.Set<Class<?>> ALL = java.util.Set.of(Object.class, EffectRenderingInventoryScreen.class,
+                org.kylebeep.legacyconnector.v1_19_2.migrate.LegacyGuiComponent.class);
+    }
+
     private static final Map<Class<?>, Method> RENDERERS = new ConcurrentHashMap<>();
     private static final Map<Class<?>, Method> HUD_RENDERERS = new ConcurrentHashMap<>();
     /** The 1.16 {@code AbstractGui} for an override that kept the {@code LegacyGuiComponent} type (its blit calls go to the current GuiGraphics). */
@@ -122,7 +126,7 @@ public final class BlockItemClient1165 {
     /** {@code (MobEffectInstance, a gui, position...)}, with a {@code PoseStack} before the position since Forge 36. */
     static boolean draws(Method m, Class<?>... position) {
         Class<?>[] p = m.getParameterTypes();
-        if (m.getReturnType() != void.class || p.length < 3 || p[0] != MobEffectInstance.class || !GUIS.contains(p[1])) return false;
+        if (m.getReturnType() != void.class || p.length < 3 || p[0] != MobEffectInstance.class || !Guis.ALL.contains(p[1])) return false;
         return java.util.Arrays.equals(java.util.Arrays.copyOfRange(p, p[2] == PoseStack.class ? 3 : 2, p.length), position);
     }
 
