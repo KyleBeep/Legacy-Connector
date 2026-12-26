@@ -5,9 +5,10 @@ Back to [Home](Home.md); see also [Mod dimensions](Mod-Dimensions.md).
 ## World generation
 
 Legacy biomes (for example Biomes O' Plenty's) become real 1.21 biomes, generated as data (they also join the vanilla biome tags of the vanilla biome they are modelled on, so vanilla structures, mob spawns and biome modifiers apply to them): climate, colours, and the
-ores, caves and small plants of the closest vanilla biome. Trees and grass come from the legacy biome itself: its
-decorator runs the legacy passes (the biome's own tree and plant generators) and its extra features, gated by Forge's
-terrain-gen events as on 1.7.10. Mods' `IWorldGenerator`s (ores, structures) run for every chunk.
+ores, caves and springs of the closest vanilla biome. Trees, grass, flowers, mushrooms, reeds and the patches of sand, clay and gravel come from the
+legacy biome itself, in the numbers the mod gave it: its decorator runs the legacy passes (the biome's own tree and plant generators) and its extra
+features, gated by Forge's terrain-gen events as on 1.7.10. While a chunk generates, legacy code reads the sky light the old chunk had at that moment
+(`GenerationLight`: column by column from the top, so it is darker under trees), which is where mushrooms grow. Mods' `IWorldGenerator`s (ores, structures) run for every chunk.
 As on 1.7.10/1.12.2 they run in every dimension and filter by `world.provider` themselves; the `chunkGenerator` argument they get is an
 instance of the class the legacy game passed there (`ChunkProviderHell`/`ChunkGeneratorHell` in the Nether, `...End` in the End,
 `...Generate`/`...Overworld` or `...Flat` in the overworld; a do-nothing stand-in, `GeneratorProviders1710`/`1122`), because many mods
