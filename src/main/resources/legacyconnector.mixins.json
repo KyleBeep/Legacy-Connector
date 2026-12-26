@@ -490,6 +490,7 @@
     "BlockHarvestHookMixin",
     "CraftingGridHookMixin",
     "ServerTickHookMixin",
+    "ServerRunHookMixin",
     "EntityPushOutHookMixin",
     "GrassSpreadHookMixin",
     "SnowAndFreezeGenHookMixin",

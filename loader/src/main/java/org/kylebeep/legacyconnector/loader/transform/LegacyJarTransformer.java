@@ -1193,7 +1193,7 @@ public final class LegacyJarTransformer {
             for (String name : reducedMixins) outClasses.put(name + ".class", bytes(nodes.get(name)));
             java.util.Set<String> withoutHandlers = new java.util.HashSet<>(droppedMixins);
             withoutHandlers.addAll(reducedMixins);
-            result.notes.addAll(VanillaMixinHooks.finish(jar.mixinHooks, outResources, withoutHandlers, remapper::map));
+            result.notes.addAll(VanillaMixinHooks.finish(jar.mixinHooks, outResources, withoutHandlers, remapper::map, result.links));
             // a mixin that is not applied is never loaded: what it references of the legacy API is not a placeholder in use
             result.links.forgetReferencesFrom(droppedMixins);
         }
