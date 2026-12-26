@@ -92,7 +92,7 @@ public final class StructurePreviews {
         };
         long worked = 0, allocated = allocated();
         try {
-            Thread.sleep(WAIT_MS);
+            if (!rest(server::isRunning, WAIT_MS)) return;
             for (Map.Entry<ResourceLocation, String> e : LegacyStructureClasses.placeable().entrySet()) {
                 if (!server.isRunning()) return;
                 ResourceLocation id = e.getKey();
@@ -115,7 +115,7 @@ public final class StructurePreviews {
                 if (result == Result.TOO_BIG || result == Result.NOTHING && !failed[0]) tried.add(id.toString()); // after an error it is tried again
                 long took = System.nanoTime() - begun;
                 worked += took;
-                Thread.sleep(Math.max(PAUSE_MS, REST * took / 1_000_000));
+                if (!rest(server::isRunning, Math.max(PAUSE_MS, REST * took / 1_000_000))) return;
             }
         } catch (InterruptedException e) {
             return;
@@ -129,6 +129,13 @@ public final class StructurePreviews {
         if (made > 0 || !none.isEmpty()) {
             LOG.info("Structure files: {} built on throwaway ground; {} stand on none of it and get theirs when one is built in the world: {}", made, none.size(), none);
         }
+    }
+
+    /** Waits that long, or until a second after the server stopped (this thread holds its levels); false when it stopped. */
+    static boolean rest(java.util.function.BooleanSupplier running, long ms) throws InterruptedException {
+        long end = System.nanoTime() + ms * 1_000_000;
+        for (long left; running.getAsBoolean() && (left = (end - System.nanoTime()) / 1_000_000) > 0; ) Thread.sleep(Math.min(left, 1000));
+        return running.getAsBoolean();
     }
 
     /**
@@ -206,6 +213,7 @@ public final class StructurePreviews {
     }
 
     static void write(java.nio.file.Path file, String mods, Set<String> ids) {
+        if (!java.nio.file.Files.isDirectory(file.getParent().getParent())) return; // the world was deleted meanwhile
         List<String> lines = new ArrayList<>();
         lines.add(mods);
         lines.addAll(ids);
