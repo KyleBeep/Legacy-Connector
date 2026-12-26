@@ -36,7 +36,7 @@ public class LegacyGeneratorFeature extends Feature<LegacyGeneratorFeature.Confi
         org.kylebeep.legacyconnector.core.ServerWork.enter(); // server work on a generation worker (see ServerWork)
         try {
             org.kylebeep.legacyconnector.core.SafeLog.repair(); // a thread whose log4j state broke (see SafeLog)
-            if (org.kylebeep.legacyconnector.core.worldgen.LegacyWorldGenFeature.legacyGeneratorsOff() || RegionChunks.populatedBefore(ctx.level())) return false;
+            if (org.kylebeep.legacyconnector.core.worldgen.LegacyWorldGenFeature.legacyGeneratorsOff()) return false;
             ResourceLocation id = ctx.config().generator();
             LegacyGenerators.Generator g = LegacyGenerators.byId(id);
             if (g == null) {
