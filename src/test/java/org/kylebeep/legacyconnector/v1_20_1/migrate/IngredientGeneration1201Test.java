@@ -4,8 +4,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.util.Arrays;
 import java.util.List;
-import net.minecraft.SharedConstants;
-import net.minecraft.server.Bootstrap;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -15,9 +13,8 @@ import org.junit.jupiter.api.Test;
 /** The list computed for an ingredient whose tags changed is the game's own: every value's stacks in order, each kind once. */
 class IngredientGeneration1201Test {
     @BeforeAll
-    static void game() {
-        SharedConstants.tryDetectVersion();
-        Bootstrap.bootStrap();
+    static void game() throws Exception {
+        org.kylebeep.legacyconnector.GameForTests.boot();
     }
 
     @Test

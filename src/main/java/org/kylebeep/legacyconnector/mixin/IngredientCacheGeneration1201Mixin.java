@@ -45,6 +45,7 @@ public abstract class IngredientCacheGeneration1201Mixin {
         legacyconnector$generation = now;
         stackingIds = null;
         itemStacks = null;
-        if (customIngredient == null) itemStacks = IngredientGeneration.stacks(values);
+        // a mod's subclass fills the list in its own getItems
+        if (customIngredient == null && (Object) this.getClass() == Ingredient.class) itemStacks = IngredientGeneration.stacks(values);
     }
 }
