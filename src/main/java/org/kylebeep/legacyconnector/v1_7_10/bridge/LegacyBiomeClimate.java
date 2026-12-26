@@ -121,6 +121,7 @@ public final class LegacyBiomeClimate {
         for (BiomeManager.BiomeType list : BiomeManager.BiomeType.values()) {
             for (BiomeManager.BiomeEntry e : BiomeManager.getBiomes(list)) java.util.Collections.addAll(madeOf, list, e.biome, e.itemWeight);
         }
+        for (BiomeManager.BiomeEntry e : BiomeManager.mcc$gameDesert()) madeOf.add(e.biome);
         return new BiomeMapReader.Map(before::getInts, after::getInts, madeOf);
     }
 
