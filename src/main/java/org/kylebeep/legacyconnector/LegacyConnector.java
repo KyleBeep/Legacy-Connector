@@ -340,6 +340,7 @@ public final class LegacyConnector {
         modBus.addListener(org.kylebeep.legacyconnector.core.LegacyChunkLoading::register);
         org.kylebeep.legacyconnector.core.LegacyChunkLoading.init();
         org.kylebeep.legacyconnector.core.SavedChunks.init();
+        org.kylebeep.legacyconnector.core.worldgen.LateBiomes.register(); // biomes a mod makes while its world loads
         // Optional: Create's contraption movement checks follow the legacy piston rules (also used by Create Aeronautics).
         org.kylebeep.legacyconnector.core.NativeMods.startOptional("create", () -> org.kylebeep.legacyconnector.compat.create.CreateCompat.init());
         // Optional: the chunks of Sable / Create Aeronautics ships join the legacy lists of loaded chunks and tile entities.

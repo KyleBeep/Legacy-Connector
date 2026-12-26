@@ -54,6 +54,19 @@ public final class LegacyBiomes1122 {
         return out;
     }
 
+    /** The mod biomes registered by now, in their data pack form (LateBiomes). */
+    public static Map<ResourceLocation, Supplier<JsonObject>> registered() {
+        Map<ResourceLocation, Supplier<JsonObject>> out = new java.util.LinkedHashMap<>();
+        for (Biome b : modBiomes()) out.putIfAbsent(BiomeBridge1122.modernId(b), () -> biomeJson(b));
+        return out;
+    }
+
+    /** These ids stand for new biome objects. */
+    public static void forget(java.util.Set<ResourceLocation> ids) {
+        byId = null;
+        BiomeBridge1122.forget(ids);
+    }
+
     private static boolean validId(ResourceLocation id) {
         return id != null && ResourceLocation.isValidNamespace(id.getNamespace()) && ResourceLocation.isValidPath(id.getPath());
     }
@@ -70,6 +83,7 @@ public final class LegacyBiomes1122 {
         for (Biome b : modBiomes()) {
             try {
                 ResourceLocation id = BiomeBridge1122.modernId(b);
+                if (org.kylebeep.legacyconnector.core.worldgen.LateBiomes.isLate(id)) continue; // its mod makes it again with its world
                 JsonObject biome = biomeJson(b);
                 if (placed.containsKey(id)) inheritAnalog(biome, placed.get(id), b.decorator == null || b.decorator.generateFalls);
                 byte[] bytes = biome.toString().getBytes(StandardCharsets.UTF_8);
