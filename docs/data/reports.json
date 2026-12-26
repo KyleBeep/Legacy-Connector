@@ -1139,15 +1139,14 @@
    "mod": "RedPower 2 (Core, Base, Mechanical, Digital, Compat)",
    "reported_as": "RedPower 2 (Core, Base, Mechanical, Digital, Compat) 1.4.7",
    "mc": "1.4.7",
-   "status": "works",
+   "status": "partial",
    "basis": "label",
    "details": "As requested in the original compatibility results The Rubbertrees are spawning in Jungle Biomes <img width=\"1920\" height=\"1009\" alt=\"2026-11-17_17 17 22\" src=\"https://github.com/user-attachments/assets/8a4e4a24-8e7c-4e01-a597-0970f1a31a8f\" /> <img width=\"1920\" height=\"1009\" alt=\"2026-11-17_17 17 32\" src=\"https://github.com/user-attachments/assets/3d4fb733-004b-4408-87c1-af5e95465b85\" /> Currentl…",
    "lc": "",
    "neoforge": "21.1.265",
    "link": "https://www.feed-the-beast.com/modpacks/70-direwolf20-147/mods",
    "date": "2026-12-26",
-   "open": true,
-   "awaiting_retest": true
+   "open": true
   },
   {
    "issue": 312,
@@ -3390,8 +3389,7 @@
    "neoforge": "21.1.265",
    "link": "https://www.feed-the-beast.com/modpacks/70-direwolf20-147/mods",
    "date": "2026-12-22",
-   "open": true,
-   "awaiting_retest": true
+   "open": true
   },
   {
    "issue": 722,
@@ -3633,8 +3631,7 @@
    "neoforge": "21.1.265",
    "link": "https://www.curseforge.com/minecraft/mc-mods/scape-and-run-parasites/files/8787918",
    "date": "2026-12-25",
-   "open": true,
-   "awaiting_retest": true
+   "open": true
   },
   {
    "issue": 758,
@@ -3851,8 +3848,7 @@
    "neoforge": "21.1.268",
    "link": "https://www.minecraftforum.net/forums/mapping-and-modding-java-edition/minecraft-mods/1272333-risugamis-mods-updated\nhttps://eu2.contabostorage.com/f9f5ea7cee6e4089be6fd576f7af4a70:mcmodarchive/Mods/S/shelf/1.2.5/Client/Shelf%201.2.5.zip\n[Shelf 1.2.5.zip](https://github.com/user-attachments/files/36868986/Shelf.1.2.5.zip)",
    "date": "2026-12-26",
-   "open": true,
-   "awaiting_retest": true
+   "open": true
   },
   {
    "issue": 780,
@@ -3922,7 +3918,8 @@
    "neoforge": "21.1.268",
    "link": "https://forum.civa.jp/viewtopic.php?f=3&t=35",
    "date": "2026-12-26",
-   "open": true
+   "open": true,
+   "awaiting_retest": true
   },
   {
    "issue": 786,
