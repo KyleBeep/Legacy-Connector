@@ -153,6 +153,16 @@ public final class LegacyRendererOverrides {
         return raise;
     }
 
+    /** What a render tick handler changed of the own player's eye height for this frame, which the modern camera's smoothed eye does not know. */
+    public static double frameEye(net.minecraft.world.entity.Entity entity) {
+        return entity != null && entity == net.minecraft.client.Minecraft.getInstance().player ? org.kylebeep.legacyconnector.v1_7_10.bridge.EventBridge1710.frameEye() : 0.0;
+    }
+
+    /** How far the camera stands above the modern eye in this frame: the mod's renderer and its render tick together. */
+    public static double eyeRaise(net.minecraft.world.entity.Entity entity) {
+        return cameraRaise(entity) + frameEye(entity);
+    }
+
     /**
      * The block (and its position) that fills the screen when the eye is inside it ({@code ScreenEffectRenderer.getOverlayBlock}), sampled at the camera the mod lifted by
      * {@code raise} instead of at the player's own eye: eight points around the camera, 0.1 apart vertically (1.7.10's {@code isEntityInsideOpaqueBlock}).
