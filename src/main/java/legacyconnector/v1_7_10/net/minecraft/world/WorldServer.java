@@ -61,6 +61,33 @@ public class WorldServer extends World {
         w.mcc$setChunkProvider(provider);
     }
 
+    /**
+     * 1.7.10's two lists of waiting block events, which its constructor made. The modern level keeps the events itself, so both stay empty; mods look the
+     * field up by name (Recurrent Complex before every structure it builds, where a lookup that fails ended the structure).
+     */
+    private ServerBlockEventList[] field_147490_S = {ServerBlockEventList.mcc$of(this), ServerBlockEventList.mcc$of(this)};
+
+    /** What is added is handed to the level at once, as {@link World#addBlockEvent} does. */
+    static class ServerBlockEventList extends java.util.ArrayList<legacyconnector.v1_7_10.net.minecraft.block.BlockEventData> {
+        private WorldServer mcc$world;
+
+        /** The only constructor: mods take the first one they find and call it with nothing. */
+        private ServerBlockEventList() {}
+
+        private static ServerBlockEventList mcc$of(WorldServer world) {
+            var list = new ServerBlockEventList();
+            list.mcc$world = world;
+            return list;
+        }
+
+        @Override
+        public boolean add(legacyconnector.v1_7_10.net.minecraft.block.BlockEventData event) {
+            if (mcc$world == null) return super.add(event);
+            mcc$world.addBlockEvent(event.func_151340_a(), event.func_151342_b(), event.func_151341_c(), event.getBlock(), event.getEventID(), event.getEventParameter());
+            return true;
+        }
+    }
+
     private legacyconnector.v1_7_10.net.minecraft.entity.EntityTracker mcc$tracker;
     // 1.7.10's scheduled-tick queues (mods read them by reflection): live views of the modern level's block ticks; adding schedules a tick,
     // removing unschedules it
