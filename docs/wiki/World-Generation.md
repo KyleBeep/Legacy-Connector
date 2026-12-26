@@ -509,12 +509,13 @@ does not change: the same generator builds at the same places in the same decora
 Mods of 1.7.10, and many of 1.12.2, build their towers and shrines in code and ship no structure files. What such a mod builds (in generation, or by `/place structure`)
 is written as `data/<mod>/structure/<name>.nbt` into the data pack `old_mod_structures` of the world (`LegacyStructureFiles`), under the id `/locate structure`
 completes. The largest of the first eight builds of a session is kept; a file the mod brings itself is never replaced.
-- A structure whose class can be built by itself gets its file some seconds after the world opened: it is built once on a piece of throwaway ground
+- A structure whose class can be built by itself gets its file some minutes after the world opened: it is built once on a piece of throwaway ground
   (`StructurePreviews`; the ground of the mod's own biomes first, then grass, sand, stone, netherrack, end stone), of which nothing reaches the world. So
   one that stands only in the mod's own dimension has a file before anyone goes there. One that stands on none of these grounds has its file once it was
   built in that world (`/place structure <id>` is the quick way); one of more than 400,000 blocks gets none. The log says how many there were of each.
-  This starts half a minute after the world opened, waits while more than 75% of the heap is in use after a collection or the ticks take over 40 ms, and rests
-  three times as long as it works. Land a structure left alone is used for the next one (`PreviewGround`).
+  This starts two minutes after a player arrived in the game or a dimension, waits while more than 60% of the heap is in use after a collection or the server
+  does not keep up, and rests three times as long as it works. A mod's lock is held for one building only, and given back at its next block when the server
+  thread wants it: the building is tried again later, three times in all, and the log names those given up. One too big for a file is not built to its end. Land a structure left alone is used for the next one (`PreviewGround`).
 - The game reads the pack from the next start of the world on (`/reload` does it at once), then `/place template <mod>:<name>` works.
 - Not in the file: natural blocks the builder set in place of others (stone, ores), and entities. A generator that builds several things in one run
   gets them in one file.
