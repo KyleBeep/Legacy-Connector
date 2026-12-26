@@ -7,6 +7,7 @@ import com.mojang.datafixers.DSL;
 import com.mojang.serialization.Dynamic;
 import java.util.List;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.TagParser;
 import net.minecraft.util.datafix.DataFixers;
@@ -157,6 +158,24 @@ class EntityUpgradeTest {
     @Test
     void theGamesOwnEntitiesAreLeftToTheGame() {
         assertNull(apart(EntityUpgrade.Kind.ENTITY_CHUNK, References.ENTITY_CHUNK, tag("{Entities:[" + STAND + "]}"), 3465));
+    }
+
+    @Test
+    void modCreaturesInBeehivesAndSpawnersStay() {
+        String bee = "{id:\"some:bee\",Health:3.0f}";
+        CompoundTag old = apart(EntityUpgrade.Kind.CHUNK, References.CHUNK, tag("{DataVersion:2586,Level:{xPos:0,zPos:0,Status:\"full\",Sections:[],"
+                + "TileEntities:[{id:\"minecraft:beehive\",x:1,y:2,z:3,Bees:[{EntityData:" + bee + ",TicksInHive:1,MinOccupationTicks:1}]},"
+                + "{id:\"minecraft:mob_spawner\",x:3,y:2,z:3,SpawnData:{id:\"some:bee\"}}]}}"), 2586);
+        ListTag tiles = old.getList("block_entities", 10);
+        assertEquals("some:bee", tiles.getCompound(0).getList("bees", 10).getCompound(0).getCompound("entity_data").getString("id"), old.toString());
+        assertEquals("some:bee", tiles.getCompound(1).getCompound("SpawnData").getCompound("entity").getString("id"), old.toString());
+    }
+
+    @Test
+    void aPlayersVehicleOfAModKeepsItsItems() {
+        CompoundTag out = apart(EntityUpgrade.Kind.PLAYER, References.PLAYER,
+                tag("{DataVersion:3465,Inventory:[],RootVehicle:{Attach:[I;1,2,3,4],Entity:" + CART + "}}"), 3465);
+        assertEquals(6, mark(out.getCompound("RootVehicle").getCompound("Entity").getList("Items", 10).getCompound(0)));
     }
 
     private static int mark(CompoundTag stack) {

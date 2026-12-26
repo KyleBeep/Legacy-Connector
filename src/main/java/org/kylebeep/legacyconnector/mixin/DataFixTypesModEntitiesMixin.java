@@ -24,7 +24,8 @@ public abstract class DataFixTypesModEntitiesMixin {
         if (version >= newVersion) return;
         DataFixTypes type = (DataFixTypes) (Object) this;
         EntityUpgrade.Kind kind = type == DataFixTypes.CHUNK ? EntityUpgrade.Kind.CHUNK
-                : type == DataFixTypes.ENTITY_CHUNK ? EntityUpgrade.Kind.ENTITY_CHUNK : type == DataFixTypes.STRUCTURE ? EntityUpgrade.Kind.STRUCTURE : null;
+                : type == DataFixTypes.ENTITY_CHUNK ? EntityUpgrade.Kind.ENTITY_CHUNK : type == DataFixTypes.STRUCTURE ? EntityUpgrade.Kind.STRUCTURE
+                : type == DataFixTypes.PLAYER ? EntityUpgrade.Kind.PLAYER : null;
         if (kind == null) return;
         CompoundTag upgraded = EntityUpgrade.apart(kind, tag, new EntityUpgrade.Game(rest -> type.update(fixer, rest, version, newVersion),
                 one -> (CompoundTag) fixer.update(References.ENTITY, new Dynamic<>(NbtOps.INSTANCE, one), version, newVersion).getValue(),
