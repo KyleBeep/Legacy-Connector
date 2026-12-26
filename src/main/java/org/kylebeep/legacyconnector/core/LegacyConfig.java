@@ -74,6 +74,14 @@ public final class LegacyConfig {
             # such mods mostly make their own instead. false: the game's are made as well.
             worldgen.deniedKinds = true
 
+            # Land a legacy mod shapes itself (cliffs, plateaus) is known before its chunks exist: villages, other structures, maps and distant terrain
+            # ask for the height of the ground early. false: they are told the height of the game's own land there. The land itself is the same.
+            worldgen.oldLandAhead = true
+
+            # A legacy mod's generators run once the trees and plants of all four chunks they build in stand, as up to 1.12 (the generators look for
+            # trees, or for open ground). false: they run at the end of their own chunk's features, when three quarters of that land may still be bare.
+            worldgen.latePopulation = true
+
             # Legacy block subtypes (metadata variants with an item of their own) become blocks of their own, as in the 1.13
             # flattening: the item mod:name_3 places and names the block mod:name_3, so modern mods that use an item's block
             # (display stands, framed and copycat blocks) get the right subtype. false: one block per legacy block, as before
@@ -323,7 +331,7 @@ public final class LegacyConfig {
             perf.releaseUnloadedLevels = true
             # Release the legacy views of players that died or left (after two sweeps, so a respawn in progress keeps its view).
             perf.sweepRemovedPlayers = true
-            # Release cached legacy views of closed connections and of inventories whose block was removed or unloaded.
+            # Release cached legacy views of closed connections and 1.12.2 views of the game's block entities that were removed or unloaded.
             perf.sweepDeadViews = true
             # 1.12.2 mods can read and change blocks below y=0 (down to the modern world bottom): a quarry mines the deepslate layers. Off: 1.12's world floor at y=0
             # (a mod that indexes chunk sections with y>>4 then never sees a negative y).
@@ -669,6 +677,16 @@ public final class LegacyConfig {
         return bool("worldgen.deniedKinds", true);
     }
 
+    /** {@code worldgen.oldLandAhead} (on): structures and maps are told the height of the land old mods shape, before its chunks exist (OldLand). */
+    public static boolean oldLandAhead() {
+        return bool("worldgen.oldLandAhead", true);
+    }
+
+    /** {@code worldgen.latePopulation} (on): a chunk's legacy generators wait for the features of the chunks they build in (LatePopulation). */
+    public static boolean latePopulation() {
+        return bool("worldgen.latePopulation", true);
+    }
+
     /** {@code dimensions.replacedEnd} (on): a mod that replaced the End's world provider generates the End (ReplacedEnd). */
     public static boolean replacedEnd() {
         return bool("dimensions.replacedEnd", true);
@@ -970,7 +988,7 @@ public final class LegacyConfig {
         return bool("perf.sweepRemovedPlayers", true);
     }
 
-    /** {@code perf.sweepDeadViews}: views of closed connections and of removed or unloaded inventories are swept. */
+    /** {@code perf.sweepDeadViews}: views of closed connections and 1.12.2 views of removed block entities are swept. */
     public static boolean perfSweepDeadViews() {
         return bool("perf.sweepDeadViews", true);
     }

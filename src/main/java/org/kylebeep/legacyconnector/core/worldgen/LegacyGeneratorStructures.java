@@ -118,7 +118,7 @@ public final class LegacyGeneratorStructures {
         LegacyStructureClasses.contribute(LegacyGeneratorStructures::taken, all::put);
         Map<ResourceLocation, ResourceLocation> buildings = LegacyStructureNames.buildings(all.keySet(), LegacyGeneratorStructures::ofTheGamesOwn);
         all.forEach((id, generator) -> write(id, buildings.get(id), generator, on, out));
-        LegacyStructureNames.tags(buildings, out);
+        LegacyStructureNames.tags(buildings, LegacyGeneratorStructures::ofTheGamesOwn, out);
         if (on && !ids.isEmpty() && !announced) {
             announced = true;
             LOG.info("{} legacy world generator(s) are locatable structures (recorded where they build): {}", ids.size(), String.join(", ", ids));
@@ -166,7 +166,7 @@ public final class LegacyGeneratorStructures {
         structure.addProperty("terrain_adaptation", "none");
         put(out, "data/" + ns + "/worldgen/structure/" + path + ".json", structure);
 
-        // spacing 1: every chunk can hold a recorded start; the game itself starts none (findGenerationPoint is empty)
+        // every chunk can hold a recorded start; the game itself starts none
         JsonObject set = new JsonObject();
         JsonArray entries = new JsonArray();
         JsonObject entry = new JsonObject();
@@ -175,15 +175,8 @@ public final class LegacyGeneratorStructures {
         entries.add(entry);
         set.add("structures", entries);
         JsonObject placement = new JsonObject();
-        placement.addProperty("type", "minecraft:random_spread");
-        placement.addProperty("spacing", 1);
-        placement.addProperty("separation", 0);
+        placement.addProperty("type", "legacyconnector:recorded");
         placement.addProperty("salt", Math.floorMod(id.toString().hashCode(), Integer.MAX_VALUE));
-        JsonArray offset = new JsonArray();
-        offset.add(8);
-        offset.add(0);
-        offset.add(8);
-        placement.add("locate_offset", offset); // /locate names the middle of the start's chunk
         set.add("placement", placement);
         put(out, "data/" + ns + "/worldgen/structure_set/" + path + ".json", set);
 
@@ -402,6 +395,10 @@ public final class LegacyGeneratorStructures {
         // within the region's writable area
         int cx = clamp(((o.minX + o.maxX) >> 1) >> 4, centre.x - 1, centre.x + 1);
         int cz = clamp(((o.minZ + o.maxZ) >> 1) >> 4, centre.z - 1, centre.z + 1);
+        if (!RegionChunks.writable(region, cx, cz)) { // towards the chunk whose step runs, which is beside the centre
+            cx = centre.x;
+            cz = centre.z;
+        }
         ChunkPos at = new ChunkPos(cx, cz);
         ChunkAccess chunk = region.getChunk(cx, cz);
         StructureStart existing = chunk.getStartForStructure(structure);
@@ -411,7 +408,7 @@ public final class LegacyGeneratorStructures {
         long packed = at.toLong();
         for (int x = centre.x - 1; x <= centre.x + 1; x++) {
             for (int z = centre.z - 1; z <= centre.z + 1; z++) {
-                if (!box.intersects(x << 4, z << 4, (x << 4) + 15, (z << 4) + 15) || !org.kylebeep.legacyconnector.core.worldgen.RegionChunks.readable(region, x, z)) continue;
+                if (!box.intersects(x << 4, z << 4, (x << 4) + 15, (z << 4) + 15) || !RegionChunks.writable(region, x, z) || !RegionChunks.readable(region, x, z)) continue;
                 region.getChunk(x, z).addReferenceForStructure(structure, packed);
             }
         }

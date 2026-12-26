@@ -693,6 +693,11 @@ public final class RenderContext {
         end();
     }
 
+    /** Whether this thread has the turn of the legacy renderers, which it can have without an open frame ({@link #holdItemLock}). */
+    public static boolean holdsTurn() {
+        return CAPTURE_LOCK.held();
+    }
+
     public static boolean active() {
         return !frames().isEmpty();
     }
@@ -2302,10 +2307,11 @@ public final class RenderContext {
     /** {@code cullable}: legacy culling applies. */
     private static RenderType statedState(State s, RenderType base, boolean cullable) {
         Frame frame=s.frames.peek();boolean exactDepthState=frame!=null&&frame.exactDepthState;
-        // Blended geometry drawn with glDepthMask(false) must not hide what is drawn behind it later: the game's own blended entity types write depth
-        // (armour behind the see-through body of an invisible teammate, AM2's lectern rays).
+        // Geometry drawn with glDepthMask(false) must not hide what is drawn behind it later: the game's own entity types write depth
+        // (armour behind the see-through body of an invisible teammate, AM2's lectern rays). Opaque geometry too: a screen's black board
+        // is drawn so and the text a hundredth of a block behind its face, which the board hid.
         boolean depthState = (gui(s) != null || exactDepthState || itemMask(s, s.depthFunc)) && !(s.depthFunc == 515 && s.depthWrite && s.colorWrite == 0xF)
-                || s.blend && !s.depthWrite
+                || !s.depthWrite
                 // a colour mask is carried wherever it is set: a type that carries one puts the host's mask back to all channels after
                 // it draws, so the next draw of a type that carried none wrote the masked channels (glPopAttrib(GL_ENABLE_BIT) between)
                 || s.colorWrite != 0xF;
@@ -3018,7 +3024,12 @@ public final class RenderContext {
         private final int glChanges, attribs;
         private final boolean cullSet;
 
+        private final org.joml.Matrix4f startPose;
+        private final org.joml.Matrix3f startNormal;
+
         private BakeRun(State s, PoseStack pose, Frame frame) {
+            this.startPose = new org.joml.Matrix4f(pose.last().pose());
+            this.startNormal = new org.joml.Matrix3f(pose.last().normal());
             this.s = s;
             this.pose = pose;
             this.frame = frame;
@@ -3030,6 +3041,11 @@ public final class RenderContext {
         /** Whether the list left the caller's GL as it found it: no real GL change, attribute stack balanced. */
         boolean clean() {
             return s.gl.changes == glChanges && s.attribs.size() == attribs;
+        }
+
+        /** Whether the list left the matrix as it found it. */
+        boolean poseBack() {
+            return pose.clear() && pose.last().pose().equals(startPose, 1.0E-5F) && pose.last().normal().equals(startNormal, 1.0E-5F);
         }
     }
 
@@ -3056,6 +3072,30 @@ public final class RenderContext {
                 s.fog, s.cull, s.startCulled, s.cullFace, s.frontFace, s.flat, LegacyFog.worldFog());
     }
 
+    /** What an item in a slot is drawn under: the state, the slot's light and how the item is turned and sized (not where it is). */
+    record SlotState(BakeState state, SlotLight light, SlotLight.Lights old, boolean noOwnNormal, org.joml.Matrix3f turned, org.joml.Matrix3f normal,
+            org.joml.Matrix3f flat) {
+        boolean sameView(SlotState o) {
+            return SlotLight.same(light, o.light) && old.equals(o.old) && noOwnNormal == o.noOwnNormal && turned.equals(o.turned, 1.0E-4F)
+                    && normal.equals(o.normal, 1.0E-4F) && (flat == null ? o.flat == null : o.flat != null && flat.equals(o.flat, 1.0E-4F));
+        }
+    }
+
+    /** The state a slot item's list or kept draw would draw under, or null when it cannot be drawn from a copy: as {@link #bakeState}, and only to plain buffers. */
+    static SlotState slotState() {
+        if (!RenderSystem.isOnRenderThread()) return null;
+        State s = st();
+        Frame f = s.frames.peek();
+        if (f == null || f.gui != null || s.slotLight == null || s.capture != null || s.projection != null || s.textureMatrix != null || s.texGenMask != 0
+                || s.bounds != null || s.matrixMode != GL_MODELVIEW || s.activeUnit != 0 || s.immediate.isDrawing() || s.frames.size() > 4
+                || f.buffers == null || f.buffers.getClass() != MultiBufferSource.BufferSource.class) return null; // a subclass may draw later than it is told to
+        PoseStack.Pose p = f.pose.last();
+        org.joml.Matrix4f m = p.pose();
+        if (m.m03() != 0.0F || m.m13() != 0.0F || m.m23() != 0.0F || m.m33() != 1.0F) return null;
+        return new SlotState(bakeStateNow(s, f), s.slotLight, oldLights(s), s.noOwnNormal, new org.joml.Matrix3f(m), new org.joml.Matrix3f(p.normal()),
+                s.flatSlot == null ? null : new org.joml.Matrix3f(s.flatSlot.normal()));
+    }
+
     /** Whether a legacy clip plane is on. */
     static boolean clipped() {
         return st().clip != null;
@@ -3067,10 +3107,15 @@ public final class RenderContext {
         return p == null ? null : p.last();
     }
 
-    static BakeRun beginBake(MultiBufferSource recorder) {
+    /** {@code slot}: for an item in a slot, whose geometry is recorded turned and sized as there; else in the list's own space. */
+    static BakeRun beginBake(MultiBufferSource recorder, SlotState slot) {
         State s = st();
         Frame top = s.frames.peek();
         PoseStack pose = new PoseStack();
+        if (slot != null) {
+            pose.last().pose().set(slot.turned);
+            pose.last().normal().set(slot.normal);
+        }
         Frame f = new Frame(null, pose, recorder, top.light, overlay(s, top), pose.last(), false, top.kind, top.exactDepthState);
         BakeRun r = new BakeRun(s, pose, f);
         s.bakeLights = callerLights();
@@ -3152,10 +3197,10 @@ public final class RenderContext {
     }
 
     /** Whether the emulated state is what {@code before} says (a list that changes the state for its caller cannot be baked). */
-    static boolean bakeStateIs(BakeState before, boolean ignoreColor) {
+    static boolean bakeStateIs(BakeState before, boolean ignoreColor, boolean inSlot) {
         State s = st();
         Frame f = s.frames.peek();
-        if (f == null || s.matrixMode != GL_MODELVIEW || s.activeUnit != 0 || !s.itemBrightness.isEmpty()) return false;
+        if (f == null || s.matrixMode != GL_MODELVIEW || s.activeUnit != 0 || !inSlot && !s.itemBrightness.isEmpty()) return false;
         // a list that only switches culling off leaves the state as it was: where the context started with it is no GL state
         boolean started = s.startCulled;
         s.startCulled = before.startCulled();

@@ -188,7 +188,8 @@ public class IsbrhBlockModel extends BakedModelWrapper<BakedModel> {
         boolean again = now - (last >> 1) > 1000L;
         LAST_CAPTURE.put(key, ((again ? now : last >> 1) << 1) | (empty ? 1L : 0L));
         if (again) {
-            legacyconnector.v1_7_10.net.minecraft.client.renderer.RenderGlobal.mcc$dirty(pos.getX(), pos.getY(), pos.getZ(), pos.getX(), pos.getY(), pos.getZ());
+            legacyconnector.v1_7_10.net.minecraft.client.renderer.RenderGlobal.mcc$dirty(pos.getX() - 1, pos.getY() - 1, pos.getZ() - 1,
+                    pos.getX() + 1, pos.getY() + 1, pos.getZ() + 1);
         }
     }
 

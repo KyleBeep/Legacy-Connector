@@ -351,10 +351,19 @@ class Walker:
                         kind, e = self.expression(j + 2) if t[j + 1] == "=" else (None, 0)
                         self.scopes[-1][t[j]] = kind if t[e] in (";", ")") else None  # "a ? b : c", "a + b": not typed
                     else: self.scopes[-1][t[j]] = self.named((n[0], n[1] + (t[j + 1] == "[")))
+                    if x != "var" and t[j + 1] not in (":", ")"): self.more_declared(n, j + 1, end)
                     i = j + 1; continue
                 self.expression(i)
             i += 1
         self.scopes.pop()
+
+    def more_declared(self, n, k, end):
+        """The names after the first one of a declaration (float width = a, height = b), of the type n."""
+        t = self.src.tok
+        while k < end and t[k] not in (";", ")", "}"):
+            if t[k] in ("(", "[", "{"): k = self.src.match[k] + 1; continue
+            if t[k] == "," and IDENT.match(t[k + 1]) and t[k + 2] in ("=", ",", ";", "["): self.scopes[-1][t[k + 1]] = self.named((n[0], n[1] + (t[k + 2] == "[")))
+            k += 1
 
     def expression(self, i):
         """The static type (name, dims) of the expression at token i, or None, and the index after it."""

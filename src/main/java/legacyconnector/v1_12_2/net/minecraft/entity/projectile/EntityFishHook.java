@@ -54,7 +54,7 @@ public class EntityFishHook extends Entity {
 
     public EntityFishHook(World world, EntityPlayer player) {
         super(world);
-        setSize(0.25F, 0.25F);
+        mcc$kindSize(0.25F, 0.25F);
         mcc$angler = player;
         var h = mcc$hook();
         if (h != null && player != null && player.mcc$entity != null) {
@@ -294,5 +294,15 @@ public class EntityFishHook extends Entity {
 
     @Override
     protected void writeEntityToNBT(legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound tag) {
+    }
+
+    @Override
+    public boolean isInRangeToRenderDist(double distanceSq) {
+        return distanceSq < 4096.0D;
+    }
+
+    @Override
+    protected boolean canTriggerWalking() {
+        return false;
     }
 }

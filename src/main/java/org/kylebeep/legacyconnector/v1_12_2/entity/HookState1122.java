@@ -74,7 +74,7 @@ final class HookState1122 {
 
     /** Entity.applyPlayerInteraction: right-clicking a point on the entity (armor stands). */
     static InteractionResult interactAt(Entity legacy, Player player, net.minecraft.world.phys.Vec3 vec, InteractionHand hand) {
-        if (!Hosts1122.overrides(legacy.getClass(), "applyPlayerInteraction", EntityPlayer.class,
+        if (!Hosts1122.answers(legacy.getClass(), "applyPlayerInteraction", EntityPlayer.class,
                 legacyconnector.v1_12_2.net.minecraft.util.math.Vec3d.class, EnumHand.class)) {
             return InteractionResult.PASS;
         }
@@ -145,7 +145,7 @@ final class HookState1122 {
     }
 
     static boolean customFallState(Entity legacy) {
-        return Hosts1122.overrides(legacy.getClass(), "updateFallState", double.class, boolean.class,
+        return Hosts1122.answers(legacy.getClass(), "updateFallState", double.class, boolean.class,
                 legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState.class, legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos.class);
     }
 

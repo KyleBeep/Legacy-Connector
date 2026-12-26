@@ -52,7 +52,7 @@ public class MapStorage {
     }
 
     /** The saved data, or null if none was saved yet (mods then create it and call {@link #setData}). */
-    public WorldSavedData loadData(Class<?> type, String name) {
+    public synchronized WorldSavedData loadData(Class<?> type, String name) {
         WorldSavedData cached = loadedDataMap.get(name);
         if (cached != null || storage == null) return cached;
         Adapter adapter = (Adapter) org.kylebeep.legacyconnector.core.LayerSavedData.load(storage, file(name), VERSION, tag -> Adapter.load(create(type, name), tag));
@@ -62,7 +62,7 @@ public class MapStorage {
         return adapter.legacy;
     }
 
-    public void setData(String name, WorldSavedData data) {
+    public synchronized void setData(String name, WorldSavedData data) {
         if (data == null) return;
         WorldSavedData previous = loadedDataMap.put(name, data);
         if (previous != null) loadedDataList.remove(previous);
@@ -71,7 +71,7 @@ public class MapStorage {
     }
 
     /** The client's world is gone (1.7.10 made a new storage for every client world). */
-    public void mcc$forget() {
+    public synchronized void mcc$forget() {
         if (storage != null) return;
         loadedDataMap.clear();
         loadedDataList.clear();
@@ -93,7 +93,7 @@ public class MapStorage {
         }
     }
 
-    public int getUniqueDataId(String key) {
+    public synchronized int getUniqueDataId(String key) {
         WorldSavedData counts = loadData(IdCounts.class, "idcounts");
         if (counts == null) {
             counts = new IdCounts("idcounts");

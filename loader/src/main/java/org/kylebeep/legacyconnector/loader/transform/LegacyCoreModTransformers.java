@@ -1596,7 +1596,8 @@ public final class LegacyCoreModTransformers {
             String text = new String(bytes, java.nio.charset.StandardCharsets.ISO_8859_1);
             boolean reflect = text.contains("java/lang/reflect/Method");
             boolean instrument = text.contains("java/lang/instrument/Instrumentation");
-            if (!reflect && !instrument) return bytes;
+            boolean scan = text.contains("classgraph/ScanResult");
+            if (!reflect && !instrument && !scan) return bytes;
             org.objectweb.asm.tree.ClassNode node = new org.objectweb.asm.tree.ClassNode();
             new ClassReader(bytes).accept(node, 0);
             if (JavaCompatRedirects.runsOutsideTheGame(node.name) || node.name.startsWith(COMPAT_JDK)) return bytes;
@@ -1605,6 +1606,12 @@ public final class LegacyCoreModTransformers {
                 for (var insn = m.instructions.getFirst(); insn != null; insn = insn.getNext()) {
                     if (!(insn instanceof org.objectweb.asm.tree.MethodInsnNode call) || call.getOpcode() == org.objectweb.asm.Opcodes.INVOKESPECIAL
                             || call.getOpcode() == org.objectweb.asm.Opcodes.INVOKESTATIC) continue;
+                    var scanned = JavaCompatRedirects.classScan(m.instructions, call, node.name);
+                    if (scanned != null) {
+                        insn = scanned;
+                        changed = true;
+                        continue;
+                    }
                     String target = null;
                     if (call.owner.equals("java/lang/reflect/Method") && call.name.equals("invoke")
                             && call.desc.equals("(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;")) {

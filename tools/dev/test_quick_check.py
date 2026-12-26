@@ -5,7 +5,7 @@ from unittest import mock
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import check_forward_tables as tables
 import quick_check
-from javasource import Source
+from javasource import Source, Walker
 
 
 def names(body, head="class Made"):
@@ -18,6 +18,17 @@ class Nested(unittest.TestCase):
         name = "legacyconnector/v1_7_10/net/minecraft/client/renderer/Tessellator$mcc$Recorder"
         self.assertEqual(name, quick_check.repo.load(name).name)
         self.assertIsNone(quick_check.repo.load(name + "$Absent"))
+
+
+class Locals(unittest.TestCase):
+    def test_every_name_of_a_declaration_has_its_type(self):
+        entity = "legacyconnector.v1_12_2.net.minecraft.entity.Entity"
+        src = Source("Made.java", quick_check.repo, "package made;\nclass Made { double a() { %s one = b(1, 2), two = b(3, 4); return two.posY; } }\n" % entity)
+        read = []
+        for ty in src.all:
+            for m in ty.methods:
+                Walker(ty, lambda kind, owner, member, i: read.append((owner, member)) if kind == "get" else None).walk(*m.body, m.params)
+        self.assertEqual([(entity.replace(".", "/"), "posY")], read)
 
 
 class Unknown(unittest.TestCase):

@@ -119,6 +119,10 @@ public final class LegacyBiomeLayers {
             LevelStem stem = server.registryAccess().registryOrThrow(Registries.LEVEL_STEM).get(LevelStem.OVERWORLD);
             if (stem != null) {
                 var source = stem.generator().getBiomeSource();
+                // mods ask the world type before they generate or spawn something in a flat world
+                if (stem.generator() instanceof net.minecraft.world.level.levelgen.FlatLevelSource) {
+                    legacyconnector.v1_7_10.net.minecraft.world.storage.WorldInfo.mcc$overworldType = WorldType.FLAT;
+                }
                 if (stem.generator() instanceof org.kylebeep.legacyconnector.v1_7_10.dimension.LegacyChunkGenerator own && !own.mcc$worldType().isEmpty()) {
                     bindOwnGenerator(own);
                 } else if (source instanceof LegacyLayeredBiomeSource layered) {

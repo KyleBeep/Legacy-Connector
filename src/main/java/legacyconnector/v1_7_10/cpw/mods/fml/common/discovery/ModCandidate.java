@@ -13,6 +13,7 @@ public class ModCandidate {
     private final File modContainer;
     private final Set<String> classList = new LinkedHashSet<>();
     private final List<String> packages = new ArrayList<>();
+    private final Set<String> packagesSeen = new java.util.HashSet<>();
 
     public ModCandidate(File modContainer) {
         this.modContainer = modContainer;
@@ -23,7 +24,7 @@ public class ModCandidate {
         int slash = internalName.lastIndexOf('/');
         if (slash > 0) {
             String pkg = internalName.substring(0, slash).replace('/', '.');
-            if (!packages.contains(pkg)) packages.add(pkg);
+            if (packagesSeen.add(pkg)) packages.add(pkg);
         }
     }
 

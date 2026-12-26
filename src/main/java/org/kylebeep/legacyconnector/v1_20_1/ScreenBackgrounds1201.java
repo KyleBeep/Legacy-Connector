@@ -1,9 +1,5 @@
 package org.kylebeep.legacyconnector.v1_20_1;
 
-import java.util.ArrayList;
-import java.util.IdentityHashMap;
-import java.util.List;
-import java.util.Map;
 import java.util.function.Consumer;
 import net.neoforged.bus.api.Event;
 import net.neoforged.bus.api.EventPriority;
@@ -17,27 +13,35 @@ import net.neoforged.bus.api.SubscribeEvent;
  */
 public final class ScreenBackgrounds1201 {
     private static final String EVENT = "net.neoforged.neoforge.client.event.ScreenEvent$BackgroundRendered";
-    /** What was added beside a registered object, for its {@code unregister} (identity). */
-    private static final Map<Object, List<Object>> ADDED = new IdentityHashMap<>();
 
     private ScreenBackgrounds1201() {}
 
     /** {@code bus.addListener(...)}, and the background listener where the type asks for it; a listener of the HUD's events only runs while the HUD is shown. {@code owner}: what the mod would unregister. */
-    @SuppressWarnings({"unchecked", "rawtypes"})
     public static void addListener(IEventBus bus, EventPriority priority, boolean receiveCanceled, Class<? extends Event> type, Consumer<?> listener, Object owner) {
         EventCensus1201.subscribed(bus, type, owner);
+        add(bus, priority, receiveCanceled, type, listener, bus, owner);
+    }
+
+    /** The same, without the census, for {@code target} as the mod gave it to {@code named} (the bus it would unregister it from). */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    static void add(IEventBus bus, EventPriority priority, boolean receiveCanceled, Class<? extends Event> type, Consumer<?> listener, IEventBus named, Object target) {
         if (org.kylebeep.legacyconnector.core.client.HudShown.isHudEvent(type)) {
             org.kylebeep.legacyconnector.core.client.HudParts.register(bus);
             Consumer<?> shown = org.kylebeep.legacyconnector.core.client.HudShown.listener(listener);
             bus.addListener(priority, receiveCanceled, (Class) type, (Consumer) shown);
-            if (owner != null) synchronized (ADDED) {
-                ADDED.computeIfAbsent(owner, o -> new ArrayList<>()).add(shown);
-            }
+            Subscriptions1201.added(named, target, bus, shown);
             return;
         }
         if (ModBusOrder1201.add(bus, priority, receiveCanceled, type, listener)) return;
         bus.addListener(priority, receiveCanceled, (Class) type, (Consumer) listener);
-        also(priority, type, listener, owner);
+        Subscriptions1201.added(named, target, bus, listener);
+        also(priority, type, listener, named, target);
+    }
+
+    /** For {@code target} given to the bus {@code named}, whose handler sits on another one (a mod bus event's handler of a game bus object). */
+    public static void addListener(IEventBus bus, EventPriority priority, boolean receiveCanceled, Class<? extends Event> type, Consumer<?> listener, IEventBus named, Object target) {
+        EventCensus1201.subscribed(bus, type, target);
+        add(bus, priority, receiveCanceled, type, listener, named, target);
     }
 
     /** After {@code bus.register(target)}, which reads the handlers itself. */
@@ -57,27 +61,15 @@ public final class ScreenBackgrounds1201 {
                 } catch (IllegalAccessException e) {
                     throw new IllegalStateException(e);
                 }
-            }, target);
+            }, bus, target);
         }
     }
 
-    public static void unregistered(Object target) {
-        List<Object> added;
-        synchronized (ADDED) {
-            added = ADDED.remove(target);
-        }
-        if (added != null) added.forEach(net.neoforged.neoforge.common.NeoForge.EVENT_BUS::unregister);
-    }
-
-    private static void also(EventPriority priority, Class<?> type, Consumer<?> listener, Object owner) {
+    private static void also(EventPriority priority, Class<?> type, Consumer<?> listener, IEventBus named, Object target) {
         if (!type.getName().equals(EVENT)) return;
         var dist = net.neoforged.fml.loading.FMLEnvironment.dist;
         if (dist != null && !dist.isClient()) return;
-        Object added = Client.listen(priority, listener);
-        if (owner == null) return;
-        synchronized (ADDED) {
-            ADDED.computeIfAbsent(owner, o -> new ArrayList<>()).add(added);
-        }
+        Subscriptions1201.added(named, target, net.neoforged.neoforge.common.NeoForge.EVENT_BUS, Client.listen(priority, listener));
     }
 
     /** Client classes, loaded on the first background listener only. */

@@ -129,6 +129,15 @@ public final class ModernViews1710 {
             this.modern = modern;
         }
 
+        /** The modern screen draws itself. */
+        @Override
+        protected void drawGuiContainerBackgroundLayer(float partialTicks, int mouseX, int mouseY) {
+        }
+
+        @Override
+        protected void drawGuiContainerForegroundLayer(int mouseX, int mouseY) {
+        }
+
         /** {@link View#mcc$offsetX}: the modern inventory minus where 1.7.10's stood. */
         private int offsetX;
 
@@ -446,6 +455,16 @@ public final class ModernViews1710 {
 
     /** The 1.7.10 screens {@link #opening} named, with the modern one each stands for. */
     private static final java.util.Map<GuiScreen, Screen> OPENED = new java.util.WeakHashMap<>();
+
+    static {
+        // a game screen with a mod's buttons holds the mod's screen; in a left world both hold its player
+        org.kylebeep.legacyconnector.core.WorldStateReset.onClientLogout(() -> {
+            Screen open = net.minecraft.client.Minecraft.getInstance().screen;
+            synchronized (OPENED) {
+                OPENED.values().removeIf(s -> s != open);
+            }
+        });
+    }
 
     /**
      * A screen that is about to open, as the 1.7.10 screen it was, for GuiOpenEvent. An object of just that class, not of a stand-in's: handlers also compare

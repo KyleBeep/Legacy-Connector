@@ -407,6 +407,13 @@ public abstract class EntityPlayer extends EntityLivingBase {
         return true;
     }
 
+    /** What a dying player leaves behind: seven points a level, at most a hundred. */
+    @Override
+    protected int getExperiencePoints(EntityPlayer player) {
+        if (mcc$get$world(this).getGameRules().getBoolean("keepInventory") || isSpectator()) return 0;
+        return Math.min(mcc$get$experienceLevel(this) * 7, 100);
+    }
+
     /** Ticks before a player can use a portal again (1.12.2: 10; other entities 300). */
     @Override
     public int getPortalCooldown() {
@@ -523,6 +530,24 @@ public abstract class EntityPlayer extends EntityLivingBase {
     public legacyconnector.v1_12_2.net.minecraft.util.FoodStats getFoodStats() {
         if (mcc$food == null) mcc$food = legacyconnector.v1_12_2.net.minecraft.util.FoodStats.mcc$of(mcc$player().getFoodData());
         return mcc$food;
+    }
+
+    /** A table of cooldowns of its own (a player's is the view {@link #getCooldownTracker} gives). */
+    protected legacyconnector.v1_12_2.net.minecraft.util.CooldownTracker createCooldownTracker() {
+        return new legacyconnector.v1_12_2.net.minecraft.util.CooldownTracker();
+    }
+
+    /** What is cursed to vanish is gone from the inventory (before the rest drops). */
+    protected void destroyVanishingCursedItems() {
+        for (int i = 0; i < mcc$get$inventory(this).getSizeInventory(); ++i) {
+            var stack = mcc$get$inventory(this).getStackInSlot(i);
+            if (!stack.isEmpty() && legacyconnector.v1_12_2.net.minecraft.enchantment.EnchantmentHelper.hasVanishingCurse(stack)) mcc$get$inventory(this).removeStackFromSlot(i);
+        }
+    }
+
+    /** The size of the pose the player is in (the modern player picks the pose, and with it the room it needs, itself). */
+    protected void updateSize() {
+        if (mcc$player() != null) mcc$player().refreshDimensions();
     }
 
     public legacyconnector.v1_12_2.net.minecraft.util.CooldownTracker getCooldownTracker() {
@@ -849,6 +874,11 @@ public abstract class EntityPlayer extends EntityLivingBase {
     /** Containers mods put in place of a player's inventory container (the modern inventory menu is final). */
     private static final java.util.Map<Player, legacyconnector.v1_12_2.net.minecraft.inventory.Container> INVENTORY_CONTAINERS =
             new com.google.common.collect.MapMaker().weakKeys().makeMap(); // by identity: both sides' objects of a player are equal (same id)
+
+    static {
+        // a container holds its player
+        org.kylebeep.legacyconnector.core.ViewSweeper.register("1.12.2 inventory container", INVENTORY_CONTAINERS, org.kylebeep.legacyconnector.core.ViewLiveness::entityGone);
+    }
 
     public static legacyconnector.v1_12_2.net.minecraft.inventory.Container mcc$get$inventoryContainer(EntityPlayer p) {
         Player m = p.mcc$player();
@@ -1220,6 +1250,7 @@ public abstract class EntityPlayer extends EntityLivingBase {
     }
 
     /** Sends the client the "combat started" message of the death screen's combat log. */
+    @Override
     public void sendEnterCombat() {
         if (mcc$player() instanceof net.minecraft.server.level.ServerPlayer sp && sp.connection != null) {
             sp.connection.send(net.minecraft.network.protocol.game.ClientboundPlayerCombatEnterPacket.INSTANCE);
@@ -1227,6 +1258,7 @@ public abstract class EntityPlayer extends EntityLivingBase {
     }
 
     /** Sends the client the "combat ended" message with the combat's length. */
+    @Override
     public void sendEndCombat() {
         if (mcc$player() instanceof net.minecraft.server.level.ServerPlayer sp && sp.connection != null) {
             sp.connection.send(new net.minecraft.network.protocol.game.ClientboundPlayerCombatEndPacket(sp.getCombatTracker()));

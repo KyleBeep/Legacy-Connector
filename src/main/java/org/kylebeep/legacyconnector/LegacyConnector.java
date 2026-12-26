@@ -147,6 +147,8 @@ public final class LegacyConnector {
             DeferredRegister.create(Registries.STRUCTURE_TYPE, MOD_ID);
     private static final DeferredRegister<net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType> STRUCTURE_PIECES =
             DeferredRegister.create(Registries.STRUCTURE_PIECE, MOD_ID);
+    private static final DeferredRegister<net.minecraft.world.level.levelgen.structure.placement.StructurePlacementType<?>> STRUCTURE_PLACEMENTS =
+            DeferredRegister.create(Registries.STRUCTURE_PLACEMENT, MOD_ID);
 
     static {
         // What legacy world generators build in place, recorded as locatable structures (core.worldgen.LegacyGeneratorStructures).
@@ -155,6 +157,12 @@ public final class LegacyConnector {
             net.minecraft.world.level.levelgen.structure.StructureType<org.kylebeep.legacyconnector.core.worldgen.LegacyGeneratorStructure> t =
                     () -> org.kylebeep.legacyconnector.core.worldgen.LegacyGeneratorStructure.CODEC;
             org.kylebeep.legacyconnector.core.worldgen.LegacyGeneratorStructure.TYPE = t;
+            return t;
+        });
+        STRUCTURE_PLACEMENTS.register("recorded", () -> {
+            net.minecraft.world.level.levelgen.structure.placement.StructurePlacementType<org.kylebeep.legacyconnector.core.worldgen.RecordedPlacement> t =
+                    () -> org.kylebeep.legacyconnector.core.worldgen.RecordedPlacement.CODEC;
+            org.kylebeep.legacyconnector.core.worldgen.RecordedPlacement.TYPE = t;
             return t;
         });
         STRUCTURE_PIECES.register("legacy_marker", () -> {
@@ -213,7 +221,8 @@ public final class LegacyConnector {
     public LegacyConnector(IEventBus modBus, ModContainer container) {
         // legacy ModLauncher services (1.20.1 service jars): on a client they ran before the options were read (ClientLegacyServicesMixin)
         org.kylebeep.legacyconnector.v1_20_1.LegacyServices1201.runEarly();
-        BETA_ENTITIES.register(modBus);
+        // hosts for the entities of Beta mods: there with a Beta mod only, like the hosts of 1.7.10 and 1.12.2 (LegacyHosts, Hosts1122)
+        if (!org.kylebeep.legacyconnector.core.LegacyMods.presentIdsOnDisk("b1.7.3").isEmpty()) BETA_ENTITIES.register(modBus);
         // what the mixin plugin found during class transforms (it must not load the report classes there)
         org.kylebeep.legacyconnector.mixinplugin.LegacyMixinPlugin.recordDroppedInjections();
         modBus.addListener(net.neoforged.fml.event.lifecycle.FMLLoadCompleteEvent.class,
@@ -272,12 +281,14 @@ public final class LegacyConnector {
         CompatComponents.REGISTER.register(modBus);
         org.kylebeep.legacyconnector.core.data.CompatEnchantments.REGISTER.register(modBus);
         org.kylebeep.legacyconnector.vb1_7_3.SpawnOverrideModifierB173.REGISTER.register(modBus);
+        org.kylebeep.legacyconnector.core.worldgen.LegacySpawnListModifier.init();
         org.kylebeep.legacyconnector.core.worldgen.LegacyClimateModifier.REGISTER.register(modBus);
         org.kylebeep.legacyconnector.vb1_7_3.BetaMetadataIngredient.REGISTER.register(modBus);
         org.kylebeep.legacyconnector.vb1_7_3.CustomRecipeB173.REGISTER.register(modBus);
         org.kylebeep.legacyconnector.v1_20_1.migrate.PredicateIngredient1201.REGISTER.register(modBus);
         org.kylebeep.legacyconnector.core.recipe.OversizedCraftingRecipe.REGISTER.register(modBus);
         org.kylebeep.legacyconnector.core.recipe.StrictShapedRecipe.REGISTER.register(modBus);
+        org.kylebeep.legacyconnector.core.recipe.CampfireNothingRecipe.REGISTER.register(modBus);
         org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyCraftingRecipe.REGISTER.register(modBus);
         org.kylebeep.legacyconnector.v1_12_2.adapter.LegacyRecipes1122.register(modBus);
         org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyShapedCraftingRecipe.SERIALIZER.getId(); // class init registers the serializer
@@ -321,6 +332,7 @@ public final class LegacyConnector {
         MATERIAL_RULES.register(modBus);
         STRUCTURE_TYPES.register(modBus);
         STRUCTURE_PIECES.register(modBus);
+        STRUCTURE_PLACEMENTS.register(modBus);
         TRIGGERS.register(modBus);
         ITEM_SUB_PREDICATES.register(modBus);
         LOOT_FUNCTIONS.register(modBus);
@@ -350,6 +362,7 @@ public final class LegacyConnector {
         modBus.addListener(org.kylebeep.legacyconnector.core.LegacyChunkLoading::register);
         org.kylebeep.legacyconnector.core.LegacyChunkLoading.init();
         org.kylebeep.legacyconnector.core.SavedChunks.init();
+        org.kylebeep.legacyconnector.core.worldgen.LateBiomes.register(); // biomes a mod makes while its world loads
         // Optional: Create's contraption movement checks follow the legacy piston rules (also used by Create Aeronautics).
         org.kylebeep.legacyconnector.core.NativeMods.startOptional("create", () -> org.kylebeep.legacyconnector.compat.create.CreateCompat.init());
         // Optional: the chunks of Sable / Create Aeronautics ships join the legacy lists of loaded chunks and tile entities.

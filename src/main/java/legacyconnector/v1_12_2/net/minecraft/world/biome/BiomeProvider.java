@@ -165,25 +165,30 @@ public class BiomeProvider {
         return listToReuse;
     }
 
+    /** Whether every biome within {@code radius} blocks, sampled every 4 blocks, is one of {@code allowed}. */
     public boolean areBiomesViable(int x, int z, int radius, List<Biome> allowed) {
-        int step = Math.max(1, radius / 4);
-        for (int i = x - radius; i <= x + radius; i += step) {
-            for (int j = z - radius; j <= z + radius; j += step) {
-                if (!allowed.contains(getBiome(new BlockPos(i, 0, j)))) return false;
-            }
-        }
+        int x0 = x - radius >> 2;
+        int z0 = z - radius >> 2;
+        int width = (x + radius >> 2) - x0 + 1;
+        int length = (z + radius >> 2) - z0 + 1;
+        Biome[] here = getBiomesForGeneration(null, x0, z0, width, length);
+        for (int i = 0; i < width * length; ++i) if (!allowed.contains(here[i])) return false;
         return true;
     }
 
+    /** A random one of the places within {@code range} blocks, sampled every 4 blocks row by row, whose biome is one of {@code biomes}; null when none is. */
     public BlockPos findBiomePosition(int x, int z, int range, List<Biome> biomes, Random random) {
+        int x0 = x - range >> 2;
+        int z0 = z - range >> 2;
+        int width = (x + range >> 2) - x0 + 1;
+        int length = (z + range >> 2) - z0 + 1;
+        Biome[] here = getBiomesForGeneration(null, x0, z0, width, length);
         BlockPos found = null;
         int count = 0;
-        for (int i = x - range; i <= x + range; i += 4) {
-            for (int j = z - range; j <= z + range; j += 4) {
-                if (biomes.contains(getBiome(new BlockPos(i, 0, j))) && (found == null || random.nextInt(count + 1) == 0)) {
-                    found = new BlockPos(i, 0, j);
-                    count++;
-                }
+        for (int i = 0; i < width * length; ++i) {
+            if (biomes.contains(here[i]) && (found == null || random.nextInt(count + 1) == 0)) {
+                found = new BlockPos(x0 + i % width << 2, 0, z0 + i / width << 2);
+                count++;
             }
         }
         return found;

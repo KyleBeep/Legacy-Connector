@@ -11,9 +11,11 @@ import net.minecraft.world.level.LevelAccessor;
  * view answers for the full level. Any other accessor is held as before.
  */
 public final class RegionRef {
-    private final LevelAccessor strong;
+    private LevelAccessor strong;
     private final WeakReference<WorldGenRegion> region;
-    private final LevelAccessor level;
+    private LevelAccessor level;
+    /** The level once its server has stopped, see {@link #letGo}. */
+    private volatile WeakReference<LevelAccessor> left;
 
     public RegionRef(LevelAccessor access) {
         if (access instanceof WorldGenRegion r) {
@@ -29,8 +31,19 @@ public final class RegionRef {
 
     /** The accessor, or the full level when it was a region that no longer exists. */
     public LevelAccessor get() {
-        if (region == null) return strong;
-        LevelAccessor r = region.get();
-        return r != null ? r : level;
+        LevelAccessor own = region == null ? null : region.get();
+        if (own == null) own = region == null ? strong : level;
+        if (own != null) return own;
+        WeakReference<LevelAccessor> gone = left;
+        return gone == null ? null : gone.get();
+    }
+
+    /** Holds the level only weakly from now on: its server has stopped, and what still has this view must not keep the server. */
+    public void letGo() {
+        LevelAccessor full = region == null ? strong : level;
+        if (full == null) return;
+        left = new WeakReference<>(full);
+        strong = null;
+        level = null;
     }
 }
