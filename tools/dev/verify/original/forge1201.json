@@ -28,6 +28,6 @@
   "setblock 9 100 3 minecraft:chest{Items:[{Slot:0b,id:\"minecraft:beehive\",Count:1b,tag:{BlockEntityTag:{Bees:[{EntityData:{id:\"alexsmobs:fly\"},TicksInHive:1,MinOccupationTicks:1000000}]}}}]}",
   "setblock 12 100 1 tconstruct:tinkers_chest{Items:[{Slot:0b,id:\"minecraft:diamond_sword\",Count:1b,tag:{lc_mark:12,display:{Name:'{\"text\":\"Kept\"}'},Enchantments:[{id:\"minecraft:sharpness\",lvl:3s}]}}]}",
   "setblock 14 100 1 alexsmobs:capsid{Items:[{Slot:0b,id:\"minecraft:diamond_sword\",Count:1b,tag:{lc_mark:12,display:{Name:'{\"text\":\"Kept\"}'},Enchantments:[{id:\"minecraft:sharpness\",lvl:3s}]}}]}",
-  "setblock 6 101 10 minecraft:spawner{SpawnData:{entity:{id:\"alexsmobs:grizzly_bear\"}},Delay:200s,MinSpawnDelay:100,MaxSpawnDelay:150,SpawnCount:2,MaxNearbyEntities:6,RequiredPlayerRange:32s,SpawnRange:3}"
+  "setblock 6 100 10 minecraft:spawner{SpawnData:{entity:{id:\"alexsmobs:grizzly_bear\"}},Delay:20s,MinSpawnDelay:20,MaxSpawnDelay:40,SpawnCount:4,MaxNearbyEntities:6,RequiredPlayerRange:32s,SpawnRange:3}"
  ]
 }

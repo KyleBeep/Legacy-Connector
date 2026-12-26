@@ -17,8 +17,9 @@ import org.slf4j.LoggerFactory;
  * the names of the game's entities that save the same things.
  *
  * <p>The game also drops a mod's creature out of a beehive (block or item) and leaves a spawner's old {@code SpawnData} of one as it was: those are
- * upgraded under a zombie's name and named again afterwards. A player's vehicle of a mod is upgraded like any entity of one. Item stacks in block
- * entities of mods that read the new form only are upgraded where they have the shape of one.
+ * upgraded under a zombie's name and named again afterwards. A player's vehicle of a mod is upgraded like any entity of one. Item stacks in mods' block
+ * entities and in mods' entities' own fields are upgraded where they have the shape of one, and keep their old entries beside the new: the game reads
+ * the new ones only, a translated mod may read either.
  */
 public final class EntityUpgrade {
     /** What of the game's data holds entities. */
@@ -33,10 +34,11 @@ public final class EntityUpgrade {
      * @param entity     the upgrade of one entity without passengers
      * @param stack      the upgrade of one item stack
      * @param present    whether an entity id has its type here
-     * @param readsOld   whether the mod of an id reads saved stacks in their old form too (a translated mod)
      */
-    public record Game(UnaryOperator<CompoundTag> whole, UnaryOperator<CompoundTag> entity, UnaryOperator<CompoundTag> stack, Predicate<String> present,
-            Predicate<String> readsOld) {}
+    public record Game(UnaryOperator<CompoundTag> whole, UnaryOperator<CompoundTag> entity, UnaryOperator<CompoundTag> stack, Predicate<String> present) {}
+
+    /** Set while the data around the entities is upgraded, which comes back here when the upgrade is hooked. */
+    private static final ThreadLocal<Boolean> AROUND = new ThreadLocal<>();
 
     /** On a marker: an entity whose upgrade failed, as it was saved. Never read back by itself. */
     public static final String FAILED_KEY = "legacyconnector_unupgraded_entity";
@@ -58,6 +60,7 @@ public final class EntityUpgrade {
      * that keeps it ({@link UnreadHosted}), for the game would drop it; a vehicle of a missing mod puts its riders down.
      */
     public static CompoundTag apart(Kind kind, CompoundTag root, Game plain) {
+        if (AROUND.get() != null) return null;
         // looked at first: nearly all data holds nothing of this
         CompoundTag holder = holder(kind, root);
         String key = holder.contains("Entities", Tag.TAG_LIST) ? "Entities" : "entities";
@@ -66,16 +69,15 @@ public final class EntityUpgrade {
         for (int i = 0; i < list.size() && !any; i++) any = modded(tree(kind, list.getCompound(i)));
         CompoundTag vehicle = kind == Kind.PLAYER ? root.getCompound("RootVehicle").getCompound("Entity") : new CompoundTag();
         boolean rides = kind == Kind.PLAYER && modded(vehicle);
-        boolean tiles = !foreignTiles(kind, holder, plain).isEmpty();
+        boolean tiles = !modTiles(kind, holder).isEmpty();
         if (!any && !rides && !tiles && !creatures(root, new ArrayList<>())) return null;
 
-        Game game = new Game(tag -> named(tag, plain.whole()), tag -> named(tag, plain.entity()), tag -> named(tag, plain.stack()), plain.present(),
-                plain.readsOld());
+        Game game = new Game(tag -> named(tag, around(plain.whole())), tag -> named(tag, plain.entity()), tag -> named(tag, plain.stack()), plain.present());
         CompoundTag rest = root.copy();
         if (any) holder(kind, rest).remove(key);
         if (rides) rest.remove("RootVehicle");
         CompoundTag upgraded = game.whole().apply(rest);
-        if (tiles) for (CompoundTag tile : foreignTiles(kind, holder(kind, upgraded), game)) {
+        if (tiles) for (CompoundTag tile : modTiles(kind, holder(kind, upgraded))) {
             for (String field : List.copyOf(tile.getAllKeys())) stacks(tile, field, game);
         }
         if (rides) {
@@ -125,15 +127,26 @@ public final class EntityUpgrade {
         return id.indexOf(':') > 0 && !id.startsWith("minecraft:");
     }
 
-    /** The block entities of mods that read only the new form and hold something shaped like an old stack. */
-    private static List<CompoundTag> foreignTiles(Kind kind, CompoundTag holder, Game game) {
+    private static UnaryOperator<CompoundTag> around(UnaryOperator<CompoundTag> whole) {
+        return tag -> {
+            AROUND.set(true);
+            try {
+                return whole.apply(tag);
+            } finally {
+                AROUND.remove();
+            }
+        };
+    }
+
+    /** The mods' block entities that hold something shaped like an old stack. */
+    private static List<CompoundTag> modTiles(Kind kind, CompoundTag holder) {
         List<CompoundTag> found = new ArrayList<>();
         if (kind != Kind.CHUNK && kind != Kind.STRUCTURE) return found;
         for (String list : new String[] {"TileEntities", "block_entities", "blocks"}) {
             for (Tag entry : holder.getList(list, Tag.TAG_COMPOUND)) {
                 CompoundTag tile = list.equals("blocks") ? ((CompoundTag) entry).getCompound("nbt") : (CompoundTag) entry;
                 String id = tile.getString("id");
-                if (ofMod(id) && !game.readsOld().test(id) && holdsStack(tile)) found.add(tile);
+                if (ofMod(id) && holdsStack(tile)) found.add(tile);
             }
         }
         return found;
@@ -259,7 +272,7 @@ public final class EntityUpgrade {
             // what it is called now can differ (a horse's armor, an owner); the old entry stays for the mod's own reading
             for (String key : upgraded.getAllKeys()) if (!key.equals("id")) result.put(key, upgraded.get(key));
         }
-        if (!game.readsOld().test(saved.getString("id"))) for (String key : saved.getAllKeys()) if (!isKnown(key)) stacks(result, key, game);
+        for (String key : saved.getAllKeys()) if (!isKnown(key)) stacks(result, key, game);
         return result;
     }
 
@@ -285,12 +298,15 @@ public final class EntityUpgrade {
     }
 
     private static boolean isStack(CompoundTag c) {
-        return c.getString("id").indexOf(':') > 0 && c.contains("Count", Tag.TAG_ANY_NUMERIC) && STACK_KEYS.containsAll(c.getAllKeys());
+        return c.getString("id").indexOf(':') > 0 && c.contains("Count", Tag.TAG_ANY_NUMERIC) && !c.contains("components")
+                && STACK_KEYS.containsAll(c.getAllKeys());
     }
 
     private static CompoundTag stack(CompoundTag old, Game game) {
         CompoundTag upgraded = game.stack().apply(old.copy());
-        if (old.contains("Slot")) upgraded.put("Slot", old.get("Slot"));
-        return upgraded;
+        CompoundTag both = old.copy();
+        // beside Count and tag: id, count and components
+        for (String key : upgraded.getAllKeys()) if (!key.equals("Slot")) both.put(key, upgraded.get(key));
+        return both;
     }
 }
