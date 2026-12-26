@@ -23,7 +23,13 @@ public abstract class EntityLivingBase extends Entity {
         var l = e.mcc$living();
         if (l == null || !l.isUsingItem()) return (byte) 0;
         return (byte) (l.getUsedItemHand() == net.minecraft.world.InteractionHand.OFF_HAND ? 3 : 1);
-    }, null);
+    }, (e, v) -> {
+        // a mod's own setActiveHand writes the flags itself instead of calling the game's: bit 1 in use, bit 2 the off hand
+        var l = e.mcc$living();
+        if (l == null) return;
+        if ((v & 1) == 0) l.stopUsingItem();
+        else l.startUsingItem((v & 2) != 0 ? net.minecraft.world.InteractionHand.OFF_HAND : net.minecraft.world.InteractionHand.MAIN_HAND);
+    });
     public static final legacyconnector.v1_12_2.net.minecraft.network.datasync.DataParameter<Float> HEALTH = org.kylebeep.legacyconnector.v1_12_2.entity.VanillaDataKey1122.of(7, legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializers.FLOAT, EntityLivingBase.class, 0.0F, e -> e.mcc$living().getHealth(),
             (e, v) -> e.mcc$living().setHealth(v));
     public static final legacyconnector.v1_12_2.net.minecraft.network.datasync.DataParameter<Integer> POTION_EFFECTS = org.kylebeep.legacyconnector.v1_12_2.entity.VanillaDataKey1122.of(8, legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializers.VARINT, EntityLivingBase.class, 0,
