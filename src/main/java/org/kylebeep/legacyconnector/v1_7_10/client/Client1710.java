@@ -237,6 +237,7 @@ public final class Client1710 {
                 || item instanceof legacyconnector.v1_7_10.net.minecraft.item.ItemMonsterPlacer
                 || item instanceof legacyconnector.v1_7_10.net.minecraft.item.ItemColored
                 || item instanceof legacyconnector.v1_7_10.net.minecraft.item.ItemLeaves
+                || item instanceof legacyconnector.v1_7_10.net.minecraft.item.ItemDoublePlant
                 || item instanceof legacyconnector.v1_7_10.net.minecraft.item.ItemLilyPad;
     }
 

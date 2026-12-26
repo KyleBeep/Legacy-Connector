@@ -13,6 +13,64 @@ public class ItemDye extends Item {
     public ItemDye() {
         setHasSubtypes(true);
         setMaxDamage(0);
+        setCreativeTab(legacyconnector.v1_7_10.net.minecraft.creativetab.CreativeTabs.tabMaterials);
+    }
+
+    private legacyconnector.v1_7_10.net.minecraft.util.IIcon[] mcc$icons;
+
+    @Override
+    public void registerIcons(legacyconnector.v1_7_10.net.minecraft.client.renderer.texture.IIconRegister register) {
+        if (mcc$vanilla != null) {
+            super.registerIcons(register);
+            return;
+        }
+        mcc$icons = new legacyconnector.v1_7_10.net.minecraft.util.IIcon[dyeIcons.length];
+        for (int i = 0; i < dyeIcons.length; ++i) mcc$icons[i] = register.registerIcon(getIconString() + "_" + dyeIcons[i]);
+    }
+
+    @Override
+    public legacyconnector.v1_7_10.net.minecraft.util.IIcon getIconFromDamage(int damage) {
+        if (mcc$vanilla != null || mcc$icons == null) return super.getIconFromDamage(damage);
+        return mcc$icons[legacyconnector.v1_7_10.net.minecraft.util.MathHelper.clamp_int(damage, 0, 15)];
+    }
+
+    @Override
+    public String getUnlocalizedName(ItemStack stack) {
+        if (mcc$vanillaShell()) return super.getUnlocalizedName(stack);
+        return super.getUnlocalizedName() + "." + dyeColorNames[legacyconnector.v1_7_10.net.minecraft.util.MathHelper.clamp_int(stack.getItemDamage(), 0, 15)];
+    }
+
+    /** White (15) is bone meal, brown (3) plants cocoa on the side of a jungle log. */
+    @Override
+    public boolean onItemUse(legacyconnector.v1_7_10.net.minecraft.item.ItemStack stack, legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayer player, legacyconnector.v1_7_10.net.minecraft.world.World world, int x, int y, int z, int side,
+            float hitX, float hitY, float hitZ) {
+        if (mcc$vanillaShell()) return super.onItemUse(stack, player, world, x, y, z, side, hitX, hitY, hitZ);
+        if (!player.canPlayerEdit(x, y, z, side, stack)) return false;
+        if (stack.getItemDamage() == 15) {
+            if (!applyBonemeal(stack, world, x, y, z, player)) return false;
+            if (!world.isRemote) world.playAuxSFX(2005, x, y, z, 0);
+            return true;
+        }
+        if (stack.getItemDamage() != 3) return false;
+        if (world.getBlock(x, y, z) != legacyconnector.v1_7_10.net.minecraft.init.Blocks.log || legacyconnector.v1_7_10.net.minecraft.block.BlockLog.func_150165_c(world.getBlockMetadata(x, y, z)) != 3) return false;
+        if (side == 0 || side == 1) return false;
+        x += legacyconnector.v1_7_10.net.minecraft.util.Facing.offsetsXForSide[side];
+        z += legacyconnector.v1_7_10.net.minecraft.util.Facing.offsetsZForSide[side];
+        if (world.isAirBlock(x, y, z)) {
+            int meta = legacyconnector.v1_7_10.net.minecraft.init.Blocks.cocoa.onBlockPlaced(world, x, y, z, side, hitX, hitY, hitZ, 0);
+            world.setBlock(x, y, z, legacyconnector.v1_7_10.net.minecraft.init.Blocks.cocoa, meta, 2);
+            if (!legacyconnector.v1_7_10.net.minecraft.entity.player.PlayerCapabilities.mcc$get$isCreativeMode(player.capabilities)) stack.mcc$setCount(stack.mcc$count() - 1);
+        }
+        return true;
+    }
+
+    @Override
+    public void getSubItems(legacyconnector.v1_7_10.net.minecraft.item.Item item, legacyconnector.v1_7_10.net.minecraft.creativetab.CreativeTabs tab, java.util.List list) {
+        if (mcc$vanillaShell()) {
+            super.getSubItems(item, tab, list);
+            return;
+        }
+        for (int i = 0; i < 16; ++i) list.add(new ItemStack(item, 1, i));
     }
 
     /**
