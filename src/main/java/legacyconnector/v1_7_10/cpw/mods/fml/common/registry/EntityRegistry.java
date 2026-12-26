@@ -210,6 +210,7 @@ public class EntityRegistry {
     public static void addSpawn(Class<?> entityClass, int weightedProb, int min, int max, EnumCreatureType typeOfCreature, BiomeGenBase... biomes) {
         if (entityClass == null || typeOfCreature == null || biomes == null) return;
         List<BiomeGenBase> list = new ArrayList<>();
+        List<BiomeGenBase> changed = new ArrayList<>(); // the biome's own list held the first entry: no other one is changed
         for (BiomeGenBase b : biomes) {
             if (b == null) continue;
             var entries = b.getSpawnableList(typeOfCreature);
@@ -224,13 +225,14 @@ public class EntityRegistry {
                 e.itemWeight = weight;
                 e.minGroupCount = min;
                 e.maxGroupCount = max;
+                changed.add(b);
                 break;
             }
             if (mcc$ofGame(entityClass)) entries.add(new BiomeGenBase.SpawnListEntry(entityClass, weight, min, max));
             else list.add(b);
         }
         synchronized (SPAWNS) {
-            for (BiomeGenBase b : list) mcc$changeFirst(entityClass, weightedProb, min, max, typeOfCreature, b);
+            for (BiomeGenBase b : list) if (!changed.contains(b)) mcc$changeFirst(entityClass, weightedProb, min, max, typeOfCreature, b);
             if (!list.isEmpty()) SPAWNS.add(new Spawn(entityClass, weightedProb, min, max, typeOfCreature, list));
         }
     }

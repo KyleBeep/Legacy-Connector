@@ -80,6 +80,15 @@ class SpawnRegistry1710Test {
     }
 
     @Test
+    void anEntryInTheBiomesOwnListIsTheFirst() {
+        EntityRegistry.addSpawn(ModMob.class, 7, 1, 2, MONSTER, BiomeGenBase.plains);
+        BiomeGenBase.plains.getSpawnableList(MONSTER).add(new BiomeGenBase.SpawnListEntry(ModMob.class, 5, 1, 1));
+        EntityRegistry.addSpawn(ModMob.class, 9, 3, 4, MONSTER, BiomeGenBase.plains);
+        assertEquals("9/3/4", entries(BiomeGenBase.plains, ModMob.class));
+        assertEquals(List.of(7, 9), weights(BiomeGenBase.plains), "only one entry changes");
+    }
+
+    @Test
     void noBiomesNamedAddsNowhere() {
         EntityRegistry.addSpawn(ModMob.class, 7, 1, 2, MONSTER);
         assertTrue(modSpawns().isEmpty());
