@@ -92,33 +92,48 @@ public final class LegacyBiomeClimate {
         return special(CoremodSitesGen::specialBiome).containsKey(b.biomeID);
     }
 
-    private static volatile List<BiomeMapEdits.Edit> edits;
+    private static final BiomeMapEdits.Reading EDITS = new BiomeMapEdits.Reading(LegacyBiomeClimate::layers);
 
     /** What the mods' own layers put on the default overworld's biome map ({@code InitBiomeGens}). Read once, after the mods are loaded. */
     static List<BiomeMapEdits.Edit> edits() {
-        List<BiomeMapEdits.Edit> known = edits;
-        if (known != null) return known;
-        synchronized (LegacyBiomeClimate.class) {
-            if (edits != null) return edits;
-            List<BiomeMapEdits.Edit> found = List.of();
-            try {
-                WorldType type = WorldType.DEFAULT;
-                GenLayer before = GenLayer.initializeAllBiomeGenerators(1, type)[0];
-                GenLayer[] own = GenLayer.initializeAllBiomeGenerators(1, type);
-                GenLayer after = TerrainGen.getModdedBiomeGenerators(type, 1, own)[0];
-                if (after != own[0]) {
-                    long start = System.nanoTime();
-                    found = BiomeMapEdits.between(before::getInts, after::getInts, id -> {
+        return EDITS.get();
+    }
+
+    /** The mods are loaded: reads {@link #edits} in the background, before a world asks for them. */
+    public static void readAhead() {
+        EDITS.ahead();
+    }
+
+    /** The map's layers with and without the mods', and how to compare them; null when no mod has any. */
+    private static java.util.function.Supplier<List<BiomeMapEdits.Edit>> layers() {
+        try {
+            WorldType type = WorldType.DEFAULT;
+            GenLayer before = GenLayer.initializeAllBiomeGenerators(1, type)[0];
+            GenLayer[] own = GenLayer.initializeAllBiomeGenerators(1, type);
+            GenLayer after = TerrainGen.getModdedBiomeGenerators(type, 1, own)[0];
+            if (after == own[0]) return null;
+            return () -> {
+                long start = System.nanoTime();
+                try {
+                    List<BiomeMapEdits.Edit> found = BiomeMapEdits.between(before::getInts, after::getInts, id -> {
                         BiomeGenBase b = BiomeGenBase.mcc$biomeOrOcean(id);
                         return b != null && b.mcc$isModBiome();
                     });
                     LOG.info("Biomes that mods put on the biome map with layers of their own: {} (read in {} ms)", found, (System.nanoTime() - start) / 1_000_000);
+                    return found;
+                } catch (RuntimeException | LinkageError e) {
+                    return unreadable(e);
                 }
-            } catch (RuntimeException | LinkageError e) {
-                LOG.warn("Could not read what mods change on the biome map: {}", e.toString());
-            }
-            return edits = found;
+            };
+        } catch (RuntimeException | LinkageError e) {
+            unreadable(e);
+            return null;
         }
+    }
+
+    private static List<BiomeMapEdits.Edit> unreadable(Throwable e) {
+        LOG.warn("Could not read what mods change on the biome map: {}", e.toString());
+        return List.of();
     }
 
     /** What a biome of the layer's special places weighs beside the entries of the climate lists it was drawn for. */
