@@ -339,7 +339,10 @@ AbyssalCraft, Atum, The Midnight, LLibrary, Forgelin) and removed without a swit
   enum values, and an enum's hash code is another one in each Java process. The key is now made of the names (`CrossVersionFit.ownersKey`, 2026-12-25).
   62-mod pack, second start: no mod translated again; to the end of the translation step 80 s -> 25 s, to the world 201 s -> 146 s, against the first start.
 - Large 1.7.10 pack (62 mods, 2026-12-25; flight recordings of a first and a second start, `tools/dev/perf/start-pair.sh`). All repeated work, none of it
-  switchable, results as before:
+  switchable, results as before. Until the player is in the world, without performance mods, two runs each on a quiet machine: first start 167-174 s -> 140-142 s,
+  later starts 112-116 s -> 85-86 s (processor time 712-740 s -> 557-588 s):
+  - Models of a 1.12.2 mod (2026-12-25, not measured in a game yet): a model name that thousands of block states share is written once per place. A mod that puts its model
+    once per state caused 398 million writes in a set of 15 mods (`Models1122.buildLocations`, `BakedRegistry1122`).
   - Icon registration: an event handler that registers itself in every icon pass is found by its class and not by a walk through all of them
     (`ReflectiveEventBus`), and whether a mod has a picture is answered from a list of its asset files made once (`ModAssetIndex`) instead of asking
     each mod's file system. Share of the render thread in the 1.7.10 asset translation: 17 % -> 8 % of a first start.
