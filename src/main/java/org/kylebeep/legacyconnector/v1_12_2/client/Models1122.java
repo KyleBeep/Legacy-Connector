@@ -235,12 +235,17 @@ public final class Models1122 {
 
     public static BakedModel missingModern() {
         var manager = Minecraft.getInstance().getModelManager();
-        BakedModel missing = manager == null ? null : manager.getMissingModel();
-        if (missing == null) {
-            var baking = CustomModels1122.baking();
-            if (baking != null) missing = baking.get(net.minecraft.client.resources.model.ModelBakery.MISSING_MODEL_VARIANT);
-        }
-        return missing;
+        return missingOf(CustomModels1122.baking(), manager == null ? null : manager.getMissingModel());
+    }
+
+    /**
+     * The missing model of the models being baked, else the manager's. 1.12.2's ModelManager took it from the new registry before it posted
+     * ModelBakeEvent; the game's manager still has the one of the last bake then, so on a resource reload a mod that compares the new registry's
+     * models with it found none missing (Extra Utilities 2: its blocks and items became the stand-ins after F3+T).
+     */
+    static BakedModel missingOf(java.util.Map<net.minecraft.client.resources.model.ModelResourceLocation, BakedModel> baking, BakedModel managers) {
+        BakedModel fresh = baking == null ? null : baking.get(net.minecraft.client.resources.model.ModelBakery.MISSING_MODEL_VARIANT);
+        return fresh != null ? fresh : managers;
     }
 
     /** Whether a baked model is a copy of the missing model (a cube of missing-texture faces, baked for a location whose json failed to load). */

@@ -1,6 +1,7 @@
 package org.kylebeep.legacyconnector.v1_12_2.client;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
@@ -8,6 +9,7 @@ import java.util.Map;
 import legacyconnector.v1_12_2.net.minecraft.client.renderer.block.model.IBakedModel;
 import net.minecraft.client.renderer.block.model.ItemOverrides;
 import net.minecraft.client.renderer.block.model.ItemTransforms;
+import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.client.resources.model.BuiltInModel;
 import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.client.resources.model.SimpleBakedModel;
@@ -40,6 +42,17 @@ class StandInItemModel1122Test {
     @Test
     void theLayersEmptyItemModelStandsIn() {
         assertTrue(BakedRegistry1122.standsIn(ITEM, empty(), true));
+    }
+
+    @Test
+    void theMissingModelIsTheOneBeingBaked() {
+        BakedModel last = cube();
+        BakedModel fresh = cube();
+        var baking = Map.of(net.minecraft.client.resources.model.ModelBakery.MISSING_MODEL_VARIANT, fresh);
+        assertSame(fresh, Models1122.missingOf(baking, last));
+        assertSame(fresh, Models1122.missingOf(baking, null));
+        assertSame(last, Models1122.missingOf(Map.of(), last));
+        assertSame(last, Models1122.missingOf(null, last));
     }
 
     @Test
