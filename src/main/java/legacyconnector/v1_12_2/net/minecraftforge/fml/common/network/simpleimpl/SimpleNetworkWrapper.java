@@ -10,7 +10,7 @@ public class SimpleNetworkWrapper {
     private final NetworkBridge1122.Channel channel;
     /**
      * FML's pipelines of this channel, by side. The methods below do not go through them; mods reach the map by reflection to write a message to a
-     * target the methods do not have (Open Terrain Generator: a connection that has no player yet).
+     * target the methods do not have (a connection that has no player yet).
      */
     private final java.util.EnumMap<Side, legacyconnector.v1_12_2.net.minecraftforge.fml.common.network.FMLEmbeddedChannel> channels =
             new java.util.EnumMap<>(Side.class);
@@ -22,7 +22,7 @@ public class SimpleNetworkWrapper {
         }
     }
 
-    /** A message written to one of the pipelines goes to the target its attributes name; without one it leaves the pipeline as a packet. */
+    /** A message written to one of the pipelines goes to the target its attributes name ({@code OutboundTarget.mcc$checked}); NOWHERE leaves the pipeline as a packet. */
     private final class Written extends io.netty.channel.ChannelOutboundHandlerAdapter {
         @Override
         public void write(io.netty.channel.ChannelHandlerContext context, Object written, io.netty.channel.ChannelPromise promise) {
@@ -31,8 +31,9 @@ public class SimpleNetworkWrapper {
                 return;
             }
             var pipeline = context.channel();
-            var target = pipeline.attr(legacyconnector.v1_12_2.net.minecraftforge.fml.common.network.FMLOutboundHandler.FML_MESSAGETARGET).get();
-            if (target == null || target == legacyconnector.v1_12_2.net.minecraftforge.fml.common.network.FMLOutboundHandler.OutboundTarget.NOWHERE) {
+            var target = legacyconnector.v1_12_2.net.minecraftforge.fml.common.network.FMLOutboundHandler.OutboundTarget.mcc$checked(pipeline.attr(legacyconnector.v1_12_2.net.minecraftforge.fml.common.network.FMLOutboundHandler.FML_MESSAGETARGET).get(),
+                    pipeline.attr(NetworkRegistry.CHANNEL_SOURCE).get());
+            if (target == legacyconnector.v1_12_2.net.minecraftforge.fml.common.network.FMLOutboundHandler.OutboundTarget.NOWHERE) {
                 context.write(getPacketFrom(message), promise);
                 return;
             }
