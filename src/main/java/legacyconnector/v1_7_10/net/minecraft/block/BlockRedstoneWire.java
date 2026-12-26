@@ -124,8 +124,12 @@ public class BlockRedstoneWire extends legacyconnector.v1_7_10.net.minecraft.blo
         int before = world.getBlockMetadata(x, y, z);
         int power = func_150178_a(world, fromX, fromY, fromZ, 0);
         wiresProvidePower = false;
-        int given = world.getStrongestIndirectPower(x, y, z);
-        wiresProvidePower = true;
+        int given;
+        try {
+            given = world.getStrongestIndirectPower(x, y, z);
+        } finally {
+            wiresProvidePower = true;
+        }
         if (given > 0 && given > power - 1) power = given;
         int wires = 0;
         for (int i = 0; i < 4; ++i) {

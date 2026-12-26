@@ -54,12 +54,11 @@ public class BlockTripWireHook extends legacyconnector.v1_7_10.net.minecraft.blo
             }
             int wire = i == changedAt ? changedMeta : world.getBlockMetadata(wx, y, wz);
             boolean armed = (wire & 8) != 8, pressed = (wire & 1) == 1;
-            whole &= (wire & 2) == 2 == hangs;
             on |= armed && pressed;
             line[i] = wire;
             if (i == changedAt) {
                 world.scheduleBlockUpdate(x, y, z, this, tickRate(world));
-                whole &= armed;
+                whole &= armed && (wire & 2) == 2 == hangs; // the game's own wire no longer keeps that bit
             }
         }
         whole &= length > 1;
