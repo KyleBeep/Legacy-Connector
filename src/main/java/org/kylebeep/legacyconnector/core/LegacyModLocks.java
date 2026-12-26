@@ -310,7 +310,8 @@ public final class LegacyModLocks {
         return false;
     }
 
-    private static boolean holdsAny() {
+    /** Whether this thread runs a legacy mod's code under a mod's lock (a generator, a population handler). Looks at every lock: not for hot paths. */
+    public static boolean holdsAny() {
         for (OwnedLock lock : ALL) if (lock.isHeldByCurrentThread() || lock.lent.isHeldByCurrentThread()) return true;
         return false;
     }
