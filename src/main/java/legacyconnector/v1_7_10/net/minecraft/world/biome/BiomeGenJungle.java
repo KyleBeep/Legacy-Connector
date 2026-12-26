@@ -7,6 +7,11 @@ import legacyconnector.v1_7_10.net.minecraft.world.World;
 public class BiomeGenJungle extends BiomeGenBase {
     private final boolean field_150614_aC;
 
+    /** 1.6.4 and older. */
+    public BiomeGenJungle(int id) {
+        this(id, false);
+    }
+
     public BiomeGenJungle(int id, boolean edge) {
         super(id);
         this.field_150614_aC = edge;

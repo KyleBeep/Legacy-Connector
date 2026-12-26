@@ -42,6 +42,7 @@ public class BiomeGenBase {
      */
     private static boolean mcc$vanillaInit = true;
 
+    // Each is an object of its 1.7.10 class: mods ask "biome instanceof BiomeGenPlains" before they build there.
     public static final BiomeGenBase ocean = new BiomeGenOcean(0).setHeight(height_Oceans).setBiomeName("Ocean").setTemperatureRainfall(0.5F, 0.5F).setColor(112);
     public static final BiomeGenBase plains = new BiomeGenPlains(1).setHeight(height_LowPlains).setBiomeName("Plains").setTemperatureRainfall(0.8F, 0.4F).setColor(9286496);
     public static final BiomeGenBase desert = new BiomeGenDesert(2).setHeight(height_LowPlains).setBiomeName("Desert").setTemperatureRainfall(2.0F, 0.0F).setDisableRain().setColor(16421912);

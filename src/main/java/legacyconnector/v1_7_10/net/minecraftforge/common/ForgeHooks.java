@@ -209,8 +209,7 @@ public class ForgeHooks {
         legacyconnector.v1_7_10.net.minecraft.block.Block block = world.getBlock(x, y, z);
         legacyconnector.v1_7_10.net.minecraftforge.event.world.BlockEvent.BreakEvent event = new legacyconnector.v1_7_10.net.minecraftforge.event.world.BlockEvent.BreakEvent(
                 x, y, z, world, block, world.getBlockMetadata(x, y, z), player);
-        // none while the world is a chunk being generated: the modern event would read the block from the level, which waits for that chunk
-        net.minecraft.world.level.Level level = world.mcc$liveLevel();
+        net.minecraft.world.level.Level level = world.mcc$liveLevel(); // while a chunk generates only the event itself: the game's own way reads the real level
         if (level == null || player == null || !(player.mcc$entity() instanceof net.minecraft.server.level.ServerPlayer sp)) {
             MinecraftForge.EVENT_BUS.post(event);
             return event;

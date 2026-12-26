@@ -15,6 +15,11 @@ import legacyconnector.v1_7_10.net.minecraft.world.gen.feature.WorldGenDoublePla
 public class BiomeGenForest extends BiomeGenBase {
     private final int field_150632_aF;
 
+    /** 1.6.4 and older. */
+    public BiomeGenForest(int id) {
+        this(id, 0);
+    }
+
     public BiomeGenForest(int id, int type) {
         super(id);
         this.field_150632_aF = type;

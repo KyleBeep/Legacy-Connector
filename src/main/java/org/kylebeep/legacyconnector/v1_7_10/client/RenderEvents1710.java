@@ -61,6 +61,7 @@ public final class RenderEvents1710 {
             legacyconnector.v1_7_10.net.minecraft.client.renderer.ActiveRenderInfo.objectX = (float) (cam.x - origin.x);
             legacyconnector.v1_7_10.net.minecraft.client.renderer.ActiveRenderInfo.objectY = (float) (cam.y - origin.y);
             legacyconnector.v1_7_10.net.minecraft.client.renderer.ActiveRenderInfo.objectZ = (float) (cam.z - origin.z);
+            LegacyBlockEntityRenderer.startFrame();
         }
         if (e.getStage() == RenderLevelStageEvent.Stage.AFTER_ENTITIES && CoremodSites.Client.BEFORE_PARTICLES.listed()) CoremodClientSites.worldStage(e);
         if (e.getStage() != RenderLevelStageEvent.Stage.AFTER_LEVEL) return;

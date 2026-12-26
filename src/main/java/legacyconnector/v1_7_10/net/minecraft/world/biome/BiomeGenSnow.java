@@ -13,6 +13,11 @@ public class BiomeGenSnow extends BiomeGenBase {
     private final WorldGenIceSpike field_150616_aD = new WorldGenIceSpike();
     private final WorldGenIcePath field_150617_aE = new WorldGenIcePath(4);
 
+    /** 1.6.4 and older. */
+    public BiomeGenSnow(int id) {
+        this(id, false);
+    }
+
     public BiomeGenSnow(int id, boolean spikes) {
         super(id);
         this.field_150615_aC = spikes;
@@ -37,7 +42,7 @@ public class BiomeGenSnow extends BiomeGenBase {
 
     @Override
     public WorldGenAbstractTree func_150567_a(Random rand) {
-        return org.kylebeep.legacyconnector.v1_7_10.bridge.VanillaTrees1710.spruce();
+        return org.kylebeep.legacyconnector.v1_7_10.bridge.VanillaTrees1710.snow();
     }
 
     @Override

@@ -17,8 +17,8 @@ public class WorldServer extends World implements legacyconnector.v1_12_2.net.mi
     private final java.util.Set<legacyconnector.v1_12_2.net.minecraft.world.NextTickListEntry> pendingTickListEntriesHashSet = new java.util.HashSet<>();
     private final java.util.TreeSet<legacyconnector.v1_12_2.net.minecraft.world.NextTickListEntry> pendingTickListEntriesTreeSet = new java.util.TreeSet<>();
     private final Teleporter worldTeleporter;
-    /** 1.12's two lists of waiting block events. The modern level keeps the events itself, so both stay empty; mods look the field up by name. */
-    private final ServerBlockEventList[] blockEventQueue = {ServerBlockEventList.mcc$of(this), ServerBlockEventList.mcc$of(this)};
+    /** 1.12's two lists of waiting block events. The modern level keeps the events itself, so both stay empty; mods look the field up by name, and some put an array there. */
+    private ServerBlockEventList[] blockEventQueue = {ServerBlockEventList.mcc$of(this), ServerBlockEventList.mcc$of(this)};
 
     /** What is added is handed to the level at once, as {@link World#addBlockEvent} does. */
     static class ServerBlockEventList extends ArrayList<legacyconnector.v1_12_2.net.minecraft.block.BlockEventData> {

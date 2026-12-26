@@ -29,19 +29,28 @@ public final class VanillaTrees1710 {
 
     private VanillaTrees1710() {}
 
+    /** The mutated birch forests. */
+    public static WorldGenAbstractTree tallBirches(Random rand) {
+        return rand.nextBoolean() ? TALL_BIRCH : BIRCH;
+    }
+
+    private static WorldGenAbstractTree plain(Random rand, WorldGenTrees trees, WorldGenBigTree big) {
+        return rand.nextInt(10) == 0 ? big : trees;
+    }
+
+    /** {@code BiomeGenHills}. */
+    public static WorldGenAbstractTree hills(Random rand, WorldGenTrees trees, WorldGenBigTree big) {
+        return rand.nextInt(3) > 0 ? SPRUCE : plain(rand, trees, big);
+    }
+
     /** {@code BiomeGenSnow}. */
-    public static WorldGenAbstractTree spruce() {
+    public static WorldGenAbstractTree snow() {
         return SPRUCE;
     }
 
     /** {@code BiomeGenSavanna}. */
     public static WorldGenAbstractTree savanna(Random rand, WorldGenTrees trees) {
         return rand.nextInt(5) > 0 ? ACACIA : trees;
-    }
-
-    /** The mutated birch forests. */
-    public static WorldGenAbstractTree tallBirches(Random rand) {
-        return rand.nextBoolean() ? TALL_BIRCH : BIRCH;
     }
 
     /** {@code BiomeGenForest} of a type: 2 the birch forest, 3 the roofed forest. */

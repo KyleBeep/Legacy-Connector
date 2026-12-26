@@ -9,6 +9,11 @@ import legacyconnector.v1_7_10.net.minecraft.world.World;
 public class BiomeGenTaiga extends BiomeGenBase {
     private final int field_150644_aH;
 
+    /** 1.6.4 and older. */
+    public BiomeGenTaiga(int id) {
+        this(id, 0);
+    }
+
     public BiomeGenTaiga(int id, int type) {
         super(id);
         this.field_150644_aH = type;

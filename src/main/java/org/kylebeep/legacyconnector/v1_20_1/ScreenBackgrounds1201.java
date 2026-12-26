@@ -32,6 +32,7 @@ public final class ScreenBackgrounds1201 {
             Subscriptions1201.added(named, target, bus, shown);
             return;
         }
+        if (ModBusOrder1201.add(bus, priority, receiveCanceled, type, listener)) return;
         bus.addListener(priority, receiveCanceled, (Class) type, (Consumer) listener);
         Subscriptions1201.added(named, target, bus, listener);
         also(priority, type, listener, named, target);
