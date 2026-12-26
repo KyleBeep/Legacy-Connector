@@ -995,6 +995,9 @@ public final class LegacyJarInspector {
             if (dependencyRange(text, "neoforge") != null) return null;
             mc = null;
         }
+        // MEASURING ONLY (not for master): LC_SUB_FORCE=1 takes 1.19.3 to 1.20 jars as 1.20.1, to see what the translation then leaves
+        boolean force = "1".equals(System.getenv("LC_SUB_FORCE"));
+        if (force && mc != null && (rangeContains(mc, new int[] {1, 20}) || rangeContains(mc, new int[] {1, 19, 3}) || rangeContains(mc, new int[] {1, 19, 4}))) return "FORCED from minecraft " + mc;
         if (mc != null) return rangeContains(mc, new int[] {1, 20, 1}) ? "mods.toml depends on minecraft " + mc : null;
         int forge = lowerBoundMajor(dependencyRange(text, "forge"));
         if (forge < 0) {
@@ -1002,6 +1005,7 @@ public final class LegacyJarInspector {
             forge = l.find() ? lowerBoundMajor(l.group(1)) : -1;
         }
         if (forge == 46 || forge == 47) return "mods.toml needs Forge " + forge + " (Minecraft 1.20.1)";
+        if (force && forge >= 44 && forge <= 45) return "FORCED from Forge " + forge;
         if (forge >= 48) return null;
         boolean hasCode = false;
         for (var en = zip.entries(); en.hasMoreElements(); ) {
