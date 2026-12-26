@@ -71,7 +71,7 @@ public class BlockPistonMoving extends BlockContainer {
     @Override
     public IBlockState getStateFromMeta(int meta) {
         return getDefaultState().withProperty(FACING, BlockPistonExtension.getFacing(meta))
-                .withProperty(TYPE, (meta & 8) > 0 ? BlockPistonExtension.EnumPistonType.STICKY : BlockPistonExtension.EnumPistonType.DEFAULT);
+                .withProperty(TYPE, BlockPistonExtension.EnumPistonType.DEFAULT); // 1.12.2 did not read the sticky bit back
     }
 
     @Override

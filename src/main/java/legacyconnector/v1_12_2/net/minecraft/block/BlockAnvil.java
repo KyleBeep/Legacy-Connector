@@ -136,7 +136,7 @@ public class BlockAnvil extends BlockFalling {
 
     @Override
     public IBlockState getStateFromMeta(int meta) {
-        return getDefaultState().withProperty(FACING, EnumFacing.byHorizontalIndex(meta & 3)).withProperty(DAMAGE, Math.min(2, (meta & 15) >> 2));
+        return getDefaultState().withProperty(FACING, EnumFacing.byHorizontalIndex(meta & 3)).withProperty(DAMAGE, (meta & 15) >> 2 > 2 ? 0 : (meta & 15) >> 2); // there is no fourth damage
     }
 
     @Override

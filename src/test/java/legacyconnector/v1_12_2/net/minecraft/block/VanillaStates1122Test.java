@@ -103,8 +103,7 @@ class VanillaStates1122Test {
             for (int k = 3; k < p.length; k++) {
                 if (!p[k].startsWith("canon=")) continue;
                 Block block = Block.getBlockFromName(p[1]);
-                // the moving piston, a technical block: the oracle and the class disagree on its sticky bit, not looked into
-                if (block == null || p[1].equals("minecraft:piston_extension")) continue;
+                if (block == null) continue;
                 String[] canon = p[k].substring("canon=".length()).split(",");
                 var got = new ArrayList<String>();
                 var expected = new ArrayList<String>();
