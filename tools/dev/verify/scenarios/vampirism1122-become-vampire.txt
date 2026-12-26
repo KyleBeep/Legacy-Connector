@@ -18,8 +18,9 @@ cmd /tp @s 0.5 149 0.5 0 0
 wait 40
 js lcT=Java.type; lcE=lcT("org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122"); lcV="de.teamlapen.vampirism."; lcOn=function(f){var o="";server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);o=String(f(p,lcE.wrap(p)));}catch(x){o="failed "+x;}});return o;}; lcFac=function(e){return lcT(lcV+"entity.factions.FactionPlayerHandler").get(e);}; lcVp=function(e){return lcT(lcV+"player.vampire.VampirePlayer").get(e);}; lcSick=lcT(lcV+"core.ModPotions").sanguinare; "ready"
 expect ^level 0 ill false$ :: lcOn(function(p,e){return "level "+lcFac(e).getCurrentLevel()+" ill "+e.isPotionActive(lcSick);})
-js lcR1=lcOn(function(p,e){var LS=lcT("legacyconnector.v1_12_2.net.minecraft.item.ItemStack");var s=new LS(lcT(lcV+"core.ModItems").vampire_fang,2,0).mcc$backing();p.getInventory().setItem(0,s);p.inventoryMenu.broadcastChanges();return "fangs "+p.getInventory().getItem(0).getCount();}); lcR1
-expect ^fangs 2$ :: lcR1
+cmd /item replace entity @s hotbar.0 with vampirism:vampire_fang 2
+wait 5
+expect ^fangs 2$ :: lcOn(function(p,e){return "fangs "+p.getInventory().getItem(0).getCount();})
 slot 0
 wait 10
 useitem
@@ -35,6 +36,8 @@ wait 20
 js lcR3=lcOn(function(p,e){var v=lcVp(e);v.useBlood(12,true);lcB=v.getBloodLevel();var AABB=lcT("net.minecraft.world.phys.AABB");var l=p.level().getEntitiesOfClass(lcT("net.minecraft.world.entity.npc.Villager").class,new AABB(-3,147,-3,4,152,5));if(l.isEmpty())return "no villager";v.biteEntity(l.get(0).getId());return "bitten hungry "+(lcB<20);}); lcR3
 expect ^bitten hungry true$ :: lcR3
 expect within 20 ^fed true$ :: lcOn(function(p,e){return "fed "+(lcVp(e).getBloodLevel()>lcB);})
+cmd /tp @s 0.5 149 -2.0 0 10
+wait 40
 shot vampirism1122-bitten
 js lcR4=lcOn(function(p,e){var f=lcFac(e);f.setFactionLevel(lcT(lcV+"api.VReference").VAMPIRE_FACTION,5);return "level "+f.getCurrentLevel()+" points "+(lcVp(e).getSkillHandler().getLeftSkillPoints()>0);}); lcR4
 expect ^level 5 points true$ :: lcR4
