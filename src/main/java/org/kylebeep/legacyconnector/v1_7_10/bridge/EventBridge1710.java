@@ -750,7 +750,10 @@ public final class EventBridge1710 {
                     && sl.getChunkSource().getGenerator() instanceof org.kylebeep.legacyconnector.v1_7_10.dimension.LegacyChunkGenerator g) g.bind(sl);
         });
         gameBus.addListener((LevelEvent.Load e) -> worldEvent(e.getLevel(), WorldEvent.Load::new));
-        gameBus.addListener((LevelEvent.Unload e) -> worldEvent(e.getLevel(), WorldEvent.Unload::new));
+        gameBus.addListener((LevelEvent.Unload e) -> {
+            worldEvent(e.getLevel(), WorldEvent.Unload::new);
+            if (e.getLevel() instanceof net.minecraft.world.level.Level level && level.isClientSide()) org.kylebeep.legacyconnector.core.LoadedChunks.ended(level);
+        });
         gameBus.addListener((LevelEvent.Save e) -> worldEvent(e.getLevel(), WorldEvent.Save::new));
         gameBus.addListener((LevelEvent.CreateSpawnPosition e) -> {
             if (wants(forge(), WorldEvent.CreateSpawnPosition.class)) {
