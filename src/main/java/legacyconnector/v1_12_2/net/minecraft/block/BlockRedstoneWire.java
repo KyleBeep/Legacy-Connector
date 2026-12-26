@@ -188,6 +188,7 @@ public class BlockRedstoneWire extends Block {
 
     @Override
     public void neighborChanged(IBlockState state, World worldIn, BlockPos pos, Block blockIn, BlockPos fromPos) {
+        if (mcc$tellGame(worldIn, pos, blockIn, fromPos)) return;
         if (!worldIn.isRemote) {
             if (canPlaceBlockAt(worldIn, pos)) {
                 updateSurroundingRedstone(worldIn, pos, state);
@@ -318,5 +319,23 @@ public class BlockRedstoneWire extends Block {
         float green = Math.max(0.0F, f * f * 0.7F - 0.5F);
         float blue = Math.max(0.0F, f * f * 0.6F - 0.7F);
         worldIn.spawnParticle(legacyconnector.v1_12_2.net.minecraft.util.EnumParticleTypes.REDSTONE, px, py, pz, red, green, blue);
+    }
+
+    @Override
+    public legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState withRotation(legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState state, legacyconnector.v1_12_2.net.minecraft.util.Rotation rot) {
+        return BlockFence.mcc$turned(state, rot, NORTH, EAST, SOUTH, WEST);
+    }
+
+    @Override
+    public legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState withMirror(legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState state, legacyconnector.v1_12_2.net.minecraft.util.Mirror mirrorIn) {
+        return BlockFence.mcc$mirrored(state, mirrorIn, NORTH, EAST, SOUTH, WEST);
+    }
+
+    // 1.8, client only: the class tinted itself, so a mod's subclass needs no colour of its own (from 1.9 on only the game's own blocks had a handler)
+
+    @Override
+    public int colorMultiplier(legacyconnector.v1_12_2.net.minecraft.world.IBlockAccess world, legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos pos, int renderPass) {
+        IBlockState state = world.getBlockState(pos);
+        return state.getBlock() == this ? colorMultiplier(state.getValue(POWER)) : super.colorMultiplier(world, pos, renderPass);
     }
 }

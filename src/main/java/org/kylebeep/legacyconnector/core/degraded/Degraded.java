@@ -72,6 +72,7 @@ public final class Degraded {
         MISS_CLASS("legacy class lookup by name of an absent class", Ledger.CENSUS, 3),
         MISS_NAME("lookup of an absent block, item, entity, sound, fluid or ore name", Ledger.CENSUS, 3),
         EVENT_NEVER_POSTED("legacy event with subscribers that the layer never posted", Ledger.CENSUS, 0),
+        EVENT_NOT_SEEN("old event with subscribers that did not come in this session", Ledger.CENSUS, 0),
         PACKET_DROPPED("legacy network packet dropped", Ledger.CENSUS, 3),
         // ledger 3: world generation and spawn audit
         GEN_WRITE("world generation: block writes applied, deferred or dropped", Ledger.WORLDGEN, 3),
@@ -353,6 +354,14 @@ public final class Degraded {
             }
         }
         return new long[] {keys, n};
+    }
+
+    /** The {@code n} most frequent keys of a category over all owners, as {@code "121x owner: key"}. */
+    public static List<String> top(Category category, int n) {
+        List<Map.Entry<String, Entry>> all = new java.util.ArrayList<>();
+        BY_CATEGORY[category.ordinal()].forEach((owner, c) -> c.entries.values().forEach(e -> all.add(Map.entry(owner, e))));
+        all.sort(java.util.Comparator.<Map.Entry<String, Entry>>comparingLong(e -> -e.getValue().count()).thenComparing(e -> e.getValue().key));
+        return all.stream().limit(n).map(e -> e.getValue().count() + "x " + e.getKey() + ": " + e.getValue().key).toList();
     }
 
     /** Distinct events plus overflowed ones over everything. */

@@ -108,6 +108,7 @@ public class BlockDoor extends Block {
     /** Keeps the two halves together, on solid ground, and opens/closes with redstone. */
     @Override
     public void neighborChanged(IBlockState state, World worldIn, BlockPos pos, Block blockIn, BlockPos fromPos) {
+        if (mcc$tellGame(worldIn, pos, blockIn, fromPos)) return;
         if (state.getValue(HALF) == EnumDoorHalf.UPPER) {
             BlockPos blockpos = pos.down();
             IBlockState iblockstate = worldIn.getBlockState(blockpos);
@@ -292,5 +293,10 @@ public class BlockDoor extends Block {
         public String getName() {
             return this == LEFT ? "left" : "right";
         }
+    }
+
+    @Override
+    public legacyconnector.v1_12_2.net.minecraft.util.BlockRenderLayer getRenderLayer() {
+        return legacyconnector.v1_12_2.net.minecraft.util.BlockRenderLayer.CUTOUT;
     }
 }

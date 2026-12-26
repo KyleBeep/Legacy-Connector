@@ -59,7 +59,7 @@ public final class LegacyRenderTypes extends RenderType {
      * over an aura node to about 0.72 of their colour. The eyes shader is plain texture times vertex colour.
      */
     private static final Function<ResourceLocation, RenderType> TRANSLUCENT_UNLIT_NO_DEPTH = Util.memoize(texture -> batchingClass(create(
-            "legacyconnector_translucent_unlit_no_depth", DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 1536, false, true,
+            "legacyconnector_translucent_unlit_no_depth", DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 1536, false, false,
             CompositeState.builder()
                     .setShaderState(RENDERTYPE_EYES_SHADER)
                     .setTextureState(textured(texture))
@@ -74,7 +74,7 @@ public final class LegacyRenderTypes extends RenderType {
     }
 
     private static final Function<ResourceLocation, RenderType> TRANSLUCENT_NO_DEPTH = Util.memoize(texture -> batchingClass(create(
-            "legacyconnector_translucent_no_depth", DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 1536, true, true,
+            "legacyconnector_translucent_no_depth", DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 1536, true, false,
             CompositeState.builder()
                     .setShaderState(RENDERTYPE_ENTITY_TRANSLUCENT_SHADER)
                     .setTextureState(textured(texture))
@@ -87,7 +87,7 @@ public final class LegacyRenderTypes extends RenderType {
                     .createCompositeState(true)), "WATER_MASK"));
 
     private static final RenderType UNTEXTURED_NO_DEPTH = batchingClass(create("legacyconnector_untextured_no_depth", DefaultVertexFormat.POSITION_COLOR,
-            VertexFormat.Mode.QUADS, 1536, false, true,
+            VertexFormat.Mode.QUADS, 1536, false, false,
             CompositeState.builder()
                     .setShaderState(POSITION_COLOR_SHADER)
                     .setTransparencyState(TRANSLUCENT_TRANSPARENCY)
@@ -175,9 +175,46 @@ public final class LegacyRenderTypes extends RenderType {
         return ADDITIVE_CUTOUT.apply(texture);
     }
 
-    /** See-through armour: blended, and in front of the body it lies on like the game's own armour type. */
+    /**
+     * The game's entity_translucent types, but drawn in the order the quads were given. Today's types sort them by distance; 1.7.10 and 1.12.2 never
+     * did, and what a mod draws with blending on and depth writes shows it: a closed tube whose near side comes first let the sky through, because
+     * the far side then failed the depth test. Sorted, the far side was drawn first and filled the see-through texels.
+     */
+    private static final java.util.function.BiFunction<ResourceLocation, Boolean, RenderType> TRANSLUCENT = Util.memoize((texture, cull) -> create(
+            cull ? "legacyconnector_translucent_cull" : "legacyconnector_translucent", DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 1536, true, false,
+            CompositeState.builder()
+                    .setShaderState(cull ? RENDERTYPE_ENTITY_TRANSLUCENT_CULL_SHADER : RENDERTYPE_ENTITY_TRANSLUCENT_SHADER)
+                    .setTextureState(textured(texture))
+                    .setTransparencyState(TRANSLUCENT_TRANSPARENCY)
+                    .setCullState(cull ? CULL : NO_CULL)
+                    .setLightmapState(LIGHTMAP)
+                    .setOverlayState(OVERLAY)
+                    .createCompositeState(true)));
+
+    /** Blended textured geometry of legacy code, in its own order; {@code cull} as the game's entityTranslucentCull. */
+    public static RenderType translucent(ResourceLocation texture, boolean cull) {
+        return TRANSLUCENT.apply(texture, cull);
+    }
+
+    /** Blended untextured geometry of legacy code: the game's debug quads in the order they were given (see {@link #translucent}). */
+    private static final RenderType UNTEXTURED = create("legacyconnector_untextured", DefaultVertexFormat.POSITION_COLOR,
+            VertexFormat.Mode.QUADS, 1536, false, false,
+            CompositeState.builder()
+                    .setShaderState(POSITION_COLOR_SHADER)
+                    .setTransparencyState(TRANSLUCENT_TRANSPARENCY)
+                    .setCullState(NO_CULL)
+                    .createCompositeState(false));
+
+    public static RenderType untextured() {
+        return UNTEXTURED;
+    }
+
+    /**
+     * See-through armour: blended, and in front of the body it lies on like the game's own armour type. Not sorted by distance: the old game drew the
+     * faces in the model's order, and they write depth.
+     */
     private static final Function<ResourceLocation, RenderType> ARMOR_TRANSLUCENT = Util.memoize(texture -> create(
-            "legacyconnector_armor_translucent", DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 1536, true, true,
+            "legacyconnector_armor_translucent", DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 1536, true, false,
             CompositeState.builder()
                     .setShaderState(RENDERTYPE_ENTITY_TRANSLUCENT_SHADER)
                     .setTextureState(textured(texture))
@@ -276,10 +313,10 @@ public final class LegacyRenderTypes extends RenderType {
     }
 
     private static RenderType legacyLines(boolean depthTest) {
-        return legacyLines(depthTest, java.util.OptionalDouble.empty(), TRANSLUCENT_TRANSPARENCY);
+        return legacyLines(depthTest, false, java.util.OptionalDouble.empty(), TRANSLUCENT_TRANSPARENCY);
     }
 
-    private static RenderType legacyLines(boolean depthTest, java.util.OptionalDouble width, TransparencyStateShard blending) {
+    private static RenderType legacyLines(boolean depthTest, boolean depthWrite, java.util.OptionalDouble width, TransparencyStateShard blending) {
         return create(depthTest ? "legacyconnector_lines" : "legacyconnector_lines_no_depth", DefaultVertexFormat.POSITION_COLOR_NORMAL,
                 VertexFormat.Mode.LINES, 1536, false, false,
                 CompositeState.builder()
@@ -287,13 +324,15 @@ public final class LegacyRenderTypes extends RenderType {
                         .setLineState(new LineStateShard(width))
                         .setLayeringState(VIEW_OFFSET_Z_LAYERING)
                         .setTransparencyState(blending)
-                        .setWriteMaskState(COLOR_WRITE)
+                        .setWriteMaskState(depthWrite ? COLOR_DEPTH_WRITE : COLOR_WRITE)
                         .setCullState(NO_CULL)
                         .setDepthTestState(depthTest ? LEQUAL_DEPTH_TEST : LEGACY_NO_DEPTH)
                         .createCompositeState(false));
     }
 
     private static final RenderType LINES = batchingClass(legacyLines(true), "LINES");
+    private static final RenderType LINES_IN_DEPTH = batchingClass(
+            legacyLines(true, true, java.util.OptionalDouble.empty(), TRANSLUCENT_TRANSPARENCY), "LINES");
     private static final RenderType LINES_NO_DEPTH = batchingClass(legacyLines(false), "WATER_MASK");
 
     /**
@@ -475,12 +514,21 @@ public final class LegacyRenderTypes extends RenderType {
      * {@code additive}: blended as light, GL_ONE, GL_ONE, or with {@code alphaWeighted} GL_SRC_ALPHA, GL_ONE.
      */
     public static RenderType lines(boolean depthTest, float width, boolean additive, boolean alphaWeighted) {
-        if (width <= 0 && !additive) return depthTest ? LINES : LINES_NO_DEPTH;
+        return lines(depthTest, false, width, additive, alphaWeighted);
+    }
+
+    /**
+     * {@code depthWrite}: the lines stand in the depth buffer as any GL primitive did under {@code glDepthMask(true)}, so that a face drawn after them
+     * along the same edge does not cover them (the pale edges of ChromatiCraft's avolite lamps). GL never wrote depth with the depth test off.
+     */
+    public static RenderType lines(boolean depthTest, boolean depthWrite, float width, boolean additive, boolean alphaWeighted) {
+        boolean writes = depthTest && depthWrite;
+        if (width <= 0 && !additive) return !depthTest ? LINES_NO_DEPTH : writes ? LINES_IN_DEPTH : LINES;
         int quarters = width <= 0 ? 0 : Math.max(4, Math.min(64, Math.round(width * 4)));
         int blending = !additive ? 0 : alphaWeighted ? 1 : 2;
         // (a width of exactly 1 would set nothing: LineStateShard leaves the current width then)
-        return WIDE_LINES.computeIfAbsent((quarters * 3 + blending) * 2 + (depthTest ? 1 : 0),
-                k -> batchingClass(legacyLines(depthTest,
+        return WIDE_LINES.computeIfAbsent((quarters * 3 + blending) * 3 + (writes ? 2 : depthTest ? 1 : 0),
+                k -> batchingClass(legacyLines(depthTest, writes,
                         quarters == 0 ? java.util.OptionalDouble.empty() : java.util.OptionalDouble.of(Math.max(quarters / 4.0, 1.001)),
                         blending == 0 ? TRANSLUCENT_TRANSPARENCY : blending == 1 ? LIGHTNING_TRANSPARENCY : ADDITIVE_TRANSPARENCY),
                         depthTest ? "LINES" : "WATER_MASK"));

@@ -44,6 +44,7 @@ public final class WorldQuestion {
     /** Why nothing has the names of a mod any more, in the order they are told. */
     private enum Why {
         FAILED("failed", "Mods that are there but did not load (do not continue if you want to keep their content):"),
+        PARTLY("partly", "Mods that did not load completely (do not continue if you want to keep their content):"),
         REMOVED("removed", "Mods that are not installed:"),
         DROPPED("dropped", "No longer in the installed version of their mod:");
 
@@ -60,6 +61,10 @@ public final class WorldQuestion {
     private static WorldQuestion pending = new WorldQuestion();
 
     private final Set<Gone> gone = new LinkedHashSet<>(), refused = new LinkedHashSet<>(), registries = new LinkedHashSet<>();
+    /** Namespaces of installed mods of this world's question that did not load, where the mod lists cannot tell ({@code MissingMappings1201}). */
+    private final Set<String> didNotLoad = new java.util.HashSet<>();
+    /** Set for a world the original game wrote: mod id to the number of its blocks and items ({@link OriginalWorld}). */
+    private Map<String, Integer> original;
     /** What is asked after a yes to this one, or null. */
     private WorldQuestion next;
 
@@ -83,6 +88,16 @@ public final class WorldQuestion {
         pending.refused.add(new Gone(kind, name));
     }
 
+    /** The namespace's mod is installed and did not load: its names are told under that heading. */
+    public static synchronized void didNotLoad(String namespace) {
+        pending.didNotLoad.add(namespace);
+    }
+
+    /** The world was written by the original game, whose mod content cannot be carried over. */
+    static synchronized void original(Map<String, Integer> mods) {
+        pending.original = mods;
+    }
+
     /** For the in-place versions, whose registries are named. */
     public static void add(String kind, String name) {
         gone(kind, name);
@@ -92,10 +107,12 @@ public final class WorldQuestion {
     public static synchronized WorldQuestion take() {
         WorldQuestion q = pending;
         pending = new WorldQuestion();
+        if (q.original != null) return q; // nothing else read from such a world means anything
         boolean entries = !q.gone.isEmpty() || !q.refused.isEmpty();
         if (q.registries.isEmpty() || q.isRefusal()) return entries ? q : null; // a refused world stays closed whatever the answer to another question
         WorldQuestion first = new WorldQuestion();
         first.registries.addAll(q.registries);
+        first.didNotLoad.addAll(q.didNotLoad);
         q.registries.clear();
         first.next = entries ? q : null;
         return first;
@@ -124,11 +141,19 @@ public final class WorldQuestion {
     }
 
     public Component title() {
+        if (original != null) return text("original.title", "World from the original game");
         return isRefusal() ? text("refused.title", "This world cannot be opened") : text("title", "Missing content");
     }
 
     public Component message(boolean backup) {
         var out = Component.empty();
+        if (original != null) {
+            out.append(text("original", "This world was saved by the original Minecraft (1.12.2 or older) with Forge. Legacy Connector cannot convert such a world: the blocks and dimensions of its mods are lost from it, most of their items, and much of what they saved."));
+            if (backup) out.append("\n").append(text("backup", "A backup of the world is made first."));
+            out.append("\n").append(text("original.mods", "Mods with content in this world:"));
+            original.forEach((mod, count) -> out.append("\n- " + mod + " (" + count + ")"));
+            return out;
+        }
         if (isRefusal()) {
             out.append(text("refused", "%s of this world's blocks, items and other entries are gone, and their mods refuse to open it without them. You will not be able to open it until they are present again.",
                     refused.size()));
@@ -141,12 +166,12 @@ public final class WorldQuestion {
         return list(out.append("\n"), registries.isEmpty() ? gone : registries);
     }
 
-    private static Component list(net.minecraft.network.chat.MutableComponent out, Set<Gone> names) {
+    private Component list(net.minecraft.network.chat.MutableComponent out, Set<Gone> names) {
         Map<Why, Map<String, List<String>>> groups = new java.util.EnumMap<>(Why.class);
         for (Gone g : names) {
             String mod = g.name.substring(0, Math.max(0, g.name.indexOf(':')));
             String line = g.kind.indexOf(':') < 0 ? mod : mod + " (" + (g.kind.startsWith("minecraft:") ? g.kind.substring("minecraft:".length()) : g.kind) + ")";
-            groups.computeIfAbsent(why(mod), k -> new LinkedHashMap<>()).computeIfAbsent(line, k -> new ArrayList<>()).add(g.name.substring(g.name.indexOf(':') + 1));
+            groups.computeIfAbsent(didNotLoad.contains(mod) ? Why.FAILED : why(mod), k -> new LinkedHashMap<>()).computeIfAbsent(line, k -> new ArrayList<>()).add(g.name.substring(g.name.indexOf(':') + 1));
         }
         groups.forEach((why, mods) -> {
             out.append("\n").append(text(why.key, why.text));
@@ -161,15 +186,15 @@ public final class WorldQuestion {
 
     /** Whether a mod is there and may lack names because it did not load, or not all of it. */
     static boolean failed(String mod) {
-        if (why(mod) == Why.FAILED) return true;
-        for (LegacyModRecord m : LegacyMods.all()) if (is(m, mod) && LegacyLifecycle.isIncomplete(m)) return true;
-        for (LegacyModRecord m : LegacyLifecycle.failures().keySet()) if (is(m, mod)) return true;
-        return false;
+        Why why = why(mod);
+        return why == Why.FAILED || why == Why.PARTLY;
     }
 
     private static Why why(String mod) {
         for (LegacyModRecord m : LegacyLifecycle.failures().keySet()) if (is(m, mod) && !LegacyLifecycle.isPartlyLoaded(m)) return Why.FAILED;
         if (!mod.isEmpty()) for (LegacyPlatform p : LegacyMods.platforms()) if (LegacyMods.byLegacyId(mod, p.version()) == null && LegacyMods.presentOnDisk(mod, p.version())) return Why.FAILED;
+        for (LegacyModRecord m : LegacyLifecycle.failures().keySet()) if (is(m, mod)) return Why.PARTLY;
+        for (LegacyModRecord m : LegacyMods.all()) if (is(m, mod) && LegacyLifecycle.isIncomplete(m)) return Why.PARTLY;
         for (LegacyModRecord m : LegacyMods.ordered()) if (is(m, mod)) return Why.DROPPED;
         var list = net.neoforged.fml.ModList.get();
         return list != null && list.isLoaded(mod.toLowerCase(Locale.ROOT)) ? Why.DROPPED : Why.REMOVED;

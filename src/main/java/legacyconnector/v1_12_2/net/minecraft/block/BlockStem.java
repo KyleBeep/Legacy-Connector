@@ -119,4 +119,18 @@ public class BlockStem extends BlockBush implements IGrowable {
     protected BlockStateContainer createBlockState() {
         return new BlockStateContainer(this, AGE, FACING);
     }
+
+    // 1.8, client only: the class tinted itself, so a mod's subclass needs no colour of its own (from 1.9 on only the game's own blocks had a handler)
+
+    @Override
+    public int getRenderColor(legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState state) {
+        if (state.getBlock() != this) return super.getRenderColor(state);
+        int age = state.getValue(AGE);
+        return age * 32 << 16 | 255 - age * 8 << 8 | age * 4;
+    }
+
+    @Override
+    public int colorMultiplier(legacyconnector.v1_12_2.net.minecraft.world.IBlockAccess world, legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos pos, int renderPass) {
+        return getRenderColor(world.getBlockState(pos));
+    }
 }

@@ -18,6 +18,12 @@ public class TileEntityEndGateway extends TileEntityEndPortal {
         this.mcc$gateway = gateway;
     }
 
+    /** The faces no solid block covers. */
+    @Override
+    public boolean shouldRenderFace(legacyconnector.v1_12_2.net.minecraft.util.EnumFacing facing) {
+        return world != null && getBlockType().getDefaultState().shouldSideBeRendered(world, getPos(), facing);
+    }
+
     /** Sends entities to exactly this position (not the nearest safe spot). */
     public void setExactPosition(BlockPos p_190603_1_) {
         exactTeleport = true;

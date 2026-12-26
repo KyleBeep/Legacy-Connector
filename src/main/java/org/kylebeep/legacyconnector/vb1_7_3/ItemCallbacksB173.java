@@ -37,12 +37,45 @@ final class ItemCallbacksB173 {
         }
     }
 
+    /** What a crafting grid gets back for the item, empty for none: Beta's own crafting slot asked the item the same two questions. */
+    ItemStack remainder(){
+        try{
+            if(!legacy.hasCraftingReturnItem())return ItemStack.EMPTY;
+            var back=legacy.getCraftingReturnItem();
+            return back==null?ItemStack.EMPTY:StacksB173.toModern(new legacyconnector.vb1_7_3.net.minecraft.item.ItemStack(back));
+        }catch(RuntimeException|LinkageError e){
+            if(failures++<3)LoggerFactory.getLogger("LegacyConnector/b1.7.3").warn("The crafting remainder of {} failed",legacy,e);
+            return ItemStack.EMPTY;
+        }
+    }
+
      public net.minecraft.world.entity.EquipmentSlot getEquipmentSlot(ItemStack stack){
         if(legacy instanceof legacyconnector.vb1_7_3.net.minecraft.item.ArmorItem armor)
             return new net.minecraft.world.entity.EquipmentSlot[]{net.minecraft.world.entity.EquipmentSlot.HEAD,
                     net.minecraft.world.entity.EquipmentSlot.CHEST,net.minecraft.world.entity.EquipmentSlot.LEGS,
                     net.minecraft.world.entity.EquipmentSlot.FEET}[armor.equipmentSlot];
         return null;
+    }
+
+    /**
+     * The translation key of the stack's own name: a subtype has one of its own beside the item's ({@code <item key>.m<damage>}), with the text the mod
+     * registered for it, for what asks a stack for its key rather than its name. {@code itemKey} when the mod names no subtype.
+     */
+    public String getDescriptionId(ItemStack stack,String itemKey){
+        try{
+            var name=getName(stack);var original=StacksB173.toLegacy(stack);
+            if(name==null||original==null)return itemKey;
+            return subtypeKey(itemKey,original.getDamage(),name.getString());
+        }catch(RuntimeException|LinkageError unnamed){
+            return itemKey; // Beta threw for damage values the item does not know
+        }
+    }
+
+    static String subtypeKey(String itemKey,int damage,String text){
+        String key=itemKey+".m"+damage;
+        if(!text.equals(org.kylebeep.legacyconnector.core.pack.GeneratedTranslations.get("en_us",key)))
+            org.kylebeep.legacyconnector.core.pack.GeneratedTranslations.put("en_us",key,text);
+        return key;
     }
 
      public net.minecraft.network.chat.Component getName(ItemStack stack){

@@ -3,8 +3,11 @@ package org.kylebeep.legacyconnector.v1_7_10.gui;
 import java.util.List;
 import legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayer;
 import legacyconnector.v1_7_10.net.minecraft.inventory.Container;
+import legacyconnector.v1_7_10.net.minecraft.inventory.ContainerPlayer;
+import legacyconnector.v1_7_10.net.minecraft.inventory.ContainerWorkbench;
 import legacyconnector.v1_7_10.net.minecraft.inventory.IInventory;
 import legacyconnector.v1_7_10.net.minecraft.inventory.InventoryLargeChest;
+import legacyconnector.v1_7_10.net.minecraft.inventory.SlotCrafting;
 import legacyconnector.v1_7_10.net.minecraft.item.ItemStack;
 import legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntity;
 import legacyconnector.v1_7_10.net.minecraft.world.World;
@@ -15,6 +18,7 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.inventory.PlayerEnderChestContainer;
+import net.minecraft.world.inventory.ResultSlot;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import org.kylebeep.legacyconnector.mixin.CompoundContainerAccess1122;
@@ -99,10 +103,29 @@ final class MenuParts1710 {
         return ModernInventory1710.of(modern);
     }
 
+    /**
+     * Takes out the views from the first slot on that the menu no longer has there: the game's creative window swaps its whole slot list when its inventory tab
+     * is shown or left. Slots a mod put into the container itself stay.
+     */
+    static void dropReplaced(Container view, AbstractContainerMenu menu) {
+        for (int i = 0; i < view.inventorySlots.size(); i++) {
+            if (!(view.inventorySlots.get(i) instanceof ViewSlot slot) || i < menu.slots.size() && menu.slots.get(i) == slot.mcc$modern()) continue;
+            view.inventorySlots.subList(i, view.inventorySlots.size()).clear();
+            if (view.inventoryItemStacks.size() > i) view.inventoryItemStacks.subList(i, view.inventoryItemStacks.size()).clear();
+            return;
+        }
+    }
+
     /** Adds the views of slots the menu has and the container does not; {@code own} is the inventory of the slots that are not the player's. */
     static void addSlots(Container view, AbstractContainerMenu menu, IInventory own) {
+        IInventory grid = view instanceof ContainerWorkbench w ? w.craftMatrix : view instanceof ContainerPlayer p ? p.craftMatrix : null;
+        dropReplaced(view, menu);
         for (int i = view.inventorySlots.size(); i < menu.slots.size(); i++) {
             Slot slot = menu.slots.get(i);
+            if (grid != null && slot instanceof ResultSlot) {
+                view.mcc$addSlot(new ResultView(player(menu), grid, new ViewSlot(slot, slotInventory(slot.container), slot.getContainerSlot())));
+                continue;
+            }
             boolean mine = own != null && !(slot.container instanceof Inventory) && i < own.getSizeInventory();
             view.mcc$addSlot(mine ? new ViewSlot(slot, own, i) : new ViewSlot(slot, slotInventory(slot.container), slot.getContainerSlot()));
         }
@@ -229,6 +252,56 @@ final class MenuParts1710 {
         }
     }
 
+    /** The result slot of a crafting window: mods cast it to {@code SlotCrafting} and read the crafting player from it. Taking the result is the modern slot's. */
+    static final class ResultView extends SlotCrafting {
+        private final ViewSlot view;
+
+        ResultView(EntityPlayer player, IInventory grid, ViewSlot view) {
+            super(player, grid, view.inventory, view.getSlotIndex(), view.xDisplayPosition, view.yDisplayPosition);
+            this.view = view;
+        }
+
+        @Override
+        public ItemStack getStack() {
+            return view.getStack();
+        }
+
+        @Override
+        public void putStack(ItemStack stack) {
+            view.putStack(stack);
+        }
+
+        @Override
+        public void onSlotChanged() {
+            view.onSlotChanged();
+        }
+
+        @Override
+        public int getSlotStackLimit() {
+            return view.getSlotStackLimit();
+        }
+
+        @Override
+        public ItemStack decrStackSize(int amount) {
+            return view.decrStackSize(amount);
+        }
+
+        @Override
+        public boolean canTakeStack(EntityPlayer player) {
+            return view.canTakeStack(player);
+        }
+
+        @Override
+        public boolean canBeHovered() {
+            return view.canBeHovered();
+        }
+
+        @Override
+        public void onPickupFromSlot(EntityPlayer player, ItemStack stack) {
+            view.onPickupFromSlot(player, stack);
+        }
+    }
+
     /** A modern slot as a 1.7.10 slot: its stack, validity and limits. */
     static final class ViewSlot extends legacyconnector.v1_7_10.net.minecraft.inventory.Slot {
         private final Slot modern;
@@ -236,6 +309,10 @@ final class MenuParts1710 {
         ViewSlot(Slot modern, IInventory inventory, int index) {
             super(inventory, index, modern.x, modern.y);
             this.modern = modern;
+        }
+
+        Slot mcc$modern() {
+            return modern;
         }
 
         @Override

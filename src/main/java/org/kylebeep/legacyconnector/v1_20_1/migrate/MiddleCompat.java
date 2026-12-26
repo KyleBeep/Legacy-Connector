@@ -17,6 +17,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
@@ -30,6 +31,9 @@ import net.minecraft.world.level.block.state.BlockState;
  * that became registry lookups, entity and block entity methods that gained a provider or lost a parameter (see {@code mc-calls.tsv}).
  */
 public final class MiddleCompat {
+    /** The max stack size of the air item, so of every empty stack before 1.20.5. */
+    private static final int EMPTY_STACK_SIZE = 64;
+
     private MiddleCompat() {}
 
     // ------------------------------------------------------------------ item stacks
@@ -136,6 +140,21 @@ public final class MiddleCompat {
     /** {@code Item.getMaxStackSize()}. */
     public static int itemMaxStackSize(Item item) {
         return item.getDefaultMaxStackSize();
+    }
+
+    /** {@code ItemStack.getMaxStackSize()}: an empty stack answers 64, as before item components (1.21.1 answers 1). */
+    public static int stackMaxStackSize(ItemStack stack) {
+        return stack.isEmpty() ? EMPTY_STACK_SIZE : stack.getMaxStackSize();
+    }
+
+    /** {@code ItemStack.isStackable()}: true for an empty stack, as before item components. */
+    public static boolean stackStackable(ItemStack stack) {
+        return stack.isEmpty() || stack.isStackable();
+    }
+
+    /** {@code Item.getMaxStackSize(ItemStack)}, which mods ask for the stack in a slot: the air item of an empty one stacked to 64. */
+    public static int itemStackMaxStackSize(Item item, ItemStack stack) {
+        return stack.isEmpty() && item == Items.AIR ? EMPTY_STACK_SIZE : item.getMaxStackSize(stack);
     }
 
     /** {@code Item.getRarity(ItemStack)}. */
@@ -843,9 +862,15 @@ public final class MiddleCompat {
         return net.minecraft.world.level.EmptyBlockGetter.INSTANCE;
     }
 
-    /** {@code Potion.byName(String)}. */
+    /**
+     * {@code Potion.byName(String)}: up to 1.20.1 the potion registry answered an unknown, empty or malformed name with the empty potion, never null (a mod
+     * reads the name from an item's tag, which has none on a plain stack, and asks the answer for its effects).
+     */
     public static net.minecraft.world.item.alchemy.Potion potionByName(String name) {
-        return org.kylebeep.legacyconnector.core.host.HostRegistries.get(net.minecraft.core.registries.BuiltInRegistries.POTION, net.minecraft.resources.ResourceLocation.parse(name));
+        net.minecraft.resources.ResourceLocation id = name == null ? null : net.minecraft.resources.ResourceLocation.tryParse(name);
+        net.minecraft.world.item.alchemy.Potion potion = id == null ? null
+                : org.kylebeep.legacyconnector.core.host.HostRegistries.get(net.minecraft.core.registries.BuiltInRegistries.POTION, id);
+        return potion != null ? potion : RoundCompat.defaultEntry(net.minecraft.core.registries.BuiltInRegistries.POTION);
     }
 
     // ------------------------------------------------------------------ registration codecs, goals, attributes, scores, loot
@@ -935,7 +960,7 @@ public final class MiddleCompat {
 
     /** {@code scoreboard.getOrCreatePlayerScore(String name, Objective)}. */
     public static LegacyScore playerScore(net.minecraft.world.scores.Scoreboard scoreboard, String name, net.minecraft.world.scores.Objective objective) {
-        return new LegacyScore(scoreboard.getOrCreatePlayerScore(net.minecraft.world.scores.ScoreHolder.forNameOnly(name), objective), name);
+        return new LegacyScore(scoreboard, objective, name);
     }
 
     /** 1.20.1's name-based score check, without creating a score when none exists. */
@@ -950,7 +975,7 @@ public final class MiddleCompat {
         net.minecraft.world.scores.ScoreHolder holder = net.minecraft.world.scores.ScoreHolder.forNameOnly(name);
         java.util.Map<net.minecraft.world.scores.Objective, LegacyScore> result = new java.util.LinkedHashMap<>();
         for (net.minecraft.world.scores.Objective objective : scoreboard.listPlayerScores(holder).keySet()) {
-            result.put(objective, new LegacyScore(scoreboard.getOrCreatePlayerScore(holder, objective), name));
+            result.put(objective, new LegacyScore(scoreboard, objective, name));
         }
         return result;
     }
@@ -965,7 +990,7 @@ public final class MiddleCompat {
         entries.sort((a, b) -> a.value() != b.value() ? Integer.compare(a.value(), b.value()) : b.owner().compareToIgnoreCase(a.owner()));
         java.util.List<LegacyScore> out = new java.util.ArrayList<>(entries.size());
         for (var e : entries) {
-            out.add(new LegacyScore(scoreboard.getOrCreatePlayerScore(net.minecraft.world.scores.ScoreHolder.forNameOnly(e.owner()), objective), e.owner()));
+            out.add(new LegacyScore(scoreboard, objective, e.owner()));
         }
         return out;
     }

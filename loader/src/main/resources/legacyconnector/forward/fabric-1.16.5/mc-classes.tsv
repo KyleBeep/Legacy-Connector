@@ -1,0 +1,27 @@
+# Fabric API 1.16.5 (0.42) -> 1.21.1: classes that were gone by 1.18.2 already, columns as in forward/1.20.1/mc-classes.tsv. Composed with the later stages.
+# The stand-ins live in org/kylebeep/legacyconnector/fabric/v1_16_5.
+# tool attributes and tags
+net/fabricmc/fabric/api/tool/attribute/v1/FabricToolTags	org/kylebeep/legacyconnector/fabric/v1_16_5/LegacyToolTags	hand
+net/fabricmc/fabric/api/tools/FabricToolTags	org/kylebeep/legacyconnector/fabric/v1_16_5/LegacyToolTags	hand
+net/fabricmc/fabric/api/tag/TagRegistry	org/kylebeep/legacyconnector/fabric/v1_16_5/LegacyTagRegistry	hand
+# block entities with data of their own for the client (mc-defaults.tsv)
+net/fabricmc/fabric/api/block/entity/BlockEntityClientSerializable	org/kylebeep/legacyconnector/fabric/v1_16_5/ClientSerializable	hand
+# entity renderers by dispatcher
+net/fabricmc/fabric/api/client/rendereregistry/v1/EntityRendererRegistry$Factory	org/kylebeep/legacyconnector/fabric/v1_16_5/ClientEntityRendererFactory	hand
+net/fabricmc/fabric/api/client/rendereregistry/v1/EntityRendererRegistry$Context	org/kylebeep/legacyconnector/fabric/v1_16_5/ClientEntityRendererFactory$Context	hand
+# key bindings and the tick callback of the first Fabric API
+net/fabricmc/fabric/api/client/keybinding/FabricKeyBinding	org/kylebeep/legacyconnector/fabric/v1_16_5/LegacyKeyBinding	hand
+net/fabricmc/fabric/api/client/keybinding/FabricKeyBinding$Builder	org/kylebeep/legacyconnector/fabric/v1_16_5/LegacyKeyBinding$Builder	hand
+net/fabricmc/fabric/api/client/keybinding/KeyBindingRegistry	org/kylebeep/legacyconnector/fabric/v1_16_5/LegacyKeyBindingRegistry	hand
+net/fabricmc/fabric/api/event/client/ClientTickCallback	org/kylebeep/legacyconnector/fabric/v1_16_5/LegacyClientTickCallback	hand
+# armor models and textures per item (ArmorRenderer now); libraries also ask the impl class
+net/fabricmc/fabric/api/client/rendering/v1/ArmorRenderingRegistry	org/kylebeep/legacyconnector/fabric/v1_16_5/LegacyArmorRenderingRegistry	hand
+net/fabricmc/fabric/api/client/rendering/v1/ArmorRenderingRegistry$ModelProvider	org/kylebeep/legacyconnector/fabric/v1_16_5/LegacyArmorRenderingRegistry$ModelProvider	hand
+net/fabricmc/fabric/api/client/rendering/v1/ArmorRenderingRegistry$TextureProvider	org/kylebeep/legacyconnector/fabric/v1_16_5/LegacyArmorRenderingRegistry$TextureProvider	hand
+net/fabricmc/fabric/impl/client/rendering/ArmorRenderingRegistryImpl	org/kylebeep/legacyconnector/fabric/v1_16_5/LegacyArmorRenderingRegistry	hand
+# the event a server starts with, before the lifecycle events
+net/fabricmc/fabric/api/event/server/ServerStartCallback	org/kylebeep/legacyconnector/fabric/v1_16_5/LegacyServerStartCallback	hand
+# older homes of classes that exist: the first block settings, the impl of the screen handler type with opening data, the spawn restriction accessor
+net/fabricmc/fabric/api/block/FabricBlockSettings	net/fabricmc/fabric/api/object/builder/v1/block/FabricBlockSettings	hand
+net/fabricmc/fabric/impl/screenhandler/ExtendedScreenHandlerType	net/fabricmc/fabric/api/screenhandler/v1/ExtendedScreenHandlerType	hand
+net/fabricmc/fabric/mixin/object/builder/SpawnRestrictionAccessor	net/minecraft/world/entity/SpawnPlacements	hand

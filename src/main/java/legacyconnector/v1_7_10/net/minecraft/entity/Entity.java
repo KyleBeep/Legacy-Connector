@@ -497,7 +497,14 @@ public abstract class Entity implements ICommandSender {
         if (mcc$extended == null) return;
         mcc$extended.forEach((id, p) -> {
             try {
+                var before = new java.util.HashSet<>(tag.mcc$modern().getAllKeys());
                 mcc$unread.writeShared(id, tag.mcc$modern(), t -> p.saveNBTData(t == tag.mcc$modern() ? tag : new NBTTagCompound(t)));
+                // which keys are whose, so that they can be put aside when the mod is missing for a while
+                if (mcc$entity != null && !mcc$hosted()) {
+                    var wrote = new java.util.HashSet<>(tag.mcc$modern().getAllKeys());
+                    wrote.removeAll(before);
+                    org.kylebeep.legacyconnector.core.AbsentModData.wrote(mcc$entity.getPersistentData(), id, wrote);
+                }
             } catch (RuntimeException | LinkageError e) {
                 org.slf4j.LoggerFactory.getLogger("LegacyConnector/Entities").warn("Extended properties {} failed to save: {}", id, e.toString());
             }
@@ -520,6 +527,10 @@ public abstract class Entity implements ICommandSender {
         mcc$extended = old.mcc$extended;
         mcc$unread = old.mcc$unread;
         mcc$initExtended();
+    }
+
+    public final java.util.Set<String> mcc$extendedIds() {
+        return mcc$extended == null ? java.util.Set.of() : mcc$extended.keySet();
     }
 
     public final boolean mcc$hasExtended() {
@@ -1430,9 +1441,8 @@ public abstract class Entity implements ICommandSender {
      */
     private static String mcc$inheritedVanillaName(Class<?> cls) {
         return INHERITED_NAMES.computeIfAbsent(cls, c -> {
-            var registry = legacyconnector.v1_7_10.cpw.mods.fml.common.registry.EntityRegistry.instance();
             for (Class<?> k = c; k != null && Entity.class.isAssignableFrom(k); k = k.getSuperclass()) {
-                if (registry.lookupModSpawn(k, false) != null) return java.util.Optional.empty();
+                if (legacyconnector.v1_7_10.cpw.mods.fml.common.registry.EntityRegistry.mcc$registered(k) != null) return java.util.Optional.empty();
                 String legacyName = EntityList.classToStringMapping.get(k);
                 if (legacyName == null) continue;
                 var type = legacyconnector.v1_7_10.net.minecraft.tileentity.MobSpawnerBaseLogic.typeFor(legacyName);
@@ -1718,6 +1728,23 @@ public abstract class Entity implements ICommandSender {
     public static void mcc$set$distanceWalkedOnStepModified(Entity e, float v) {
         if (e.mcc$entity != null) e.mcc$entity.moveDist = v;
         else e.mcc$local_distanceWalkedOnStepModified = v;
+    }
+
+    /**
+     * Phantom field: the walked distance at which the next step sounds, the modern {@code nextStep}. Private in 1.7.10; armour with a step sound of its own
+     * reads it by reflection and plays when {@link #distanceWalkedOnStepModified} has passed it: without the field that was always so.
+     */
+    @Deprecated
+    public int nextStepDistance;
+    private int mcc$local_nextStepDistance = 1;
+
+    public static int mcc$get$nextStepDistance(Entity e) {
+        return e.mcc$entity instanceof org.kylebeep.legacyconnector.mixin.EntityNextStepAccess step ? (int) step.legacyconnector$nextStep() : e.mcc$local_nextStepDistance;
+    }
+
+    public static void mcc$set$nextStepDistance(Entity e, int v) {
+        if (e.mcc$entity instanceof org.kylebeep.legacyconnector.mixin.EntityNextStepAccess step) step.legacyconnector$nextStep(v);
+        else e.mcc$local_nextStepDistance = v;
     }
 
     public float getShadowSize() {

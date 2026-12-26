@@ -39,6 +39,28 @@ class DataConverter1201Test {
         assertEquals(1, DataConverter1201.convert("data/m/loot_tables/empty.json", json, new DataConverter1201.Stats()).size(), "a mod's own empty table stays");
     }
 
+    /** Deep Aether's stormforged_upgrade_treasure: the "rolls" of a library's loot modifier are an int provider of the game (#768). */
+    @Test
+    void theNumberProvidersOfALootModifierLoseTheirWrapper() {
+        JsonElement out = one("data/m/loot_modifiers/treasure.json", """
+                {"type":"lib:add_dungeon_loot","conditions":[],"entries":[{"data":{"Count":1,"id":"m:template"},"weight":2}],
+                 "rolls":{"type":"minecraft:uniform","value":{"max_inclusive":1,"min_inclusive":1}}}
+                """, "data/m/loot_modifiers/treasure.json");
+        same("{\"type\":\"minecraft:uniform\",\"max_inclusive\":1,\"min_inclusive\":1}", out.getAsJsonObject().get("rolls"));
+        // a "value" that is none of a provider's is the mod's own
+        String own = "{\"type\":\"uniform\",\"value\":{\"color\":3}}";
+        same(own, one("data/m/skills/a.json", own, "data/m/skills/a.json"));
+    }
+
+    /** 1.20.1 read an override of anything but the game's own armour as no override at all; 1.21.1 drops the whole trim material (#768). */
+    @Test
+    void aTrimMaterialKeepsOnlyOverridesOfTheGamesArmour() {
+        String head = "{\"asset_name\":\"a\",\"description\":{\"translate\":\"t\"},\"ingredient\":\"m:a\",\"item_model_index\":0.7";
+        same(head + "}", one("data/m/trim_material/a.json", head + ",\"override_armor_materials\":{\"skyjade\":\"skyjade_darker\"}}", "data/m/trim_material/a.json"));
+        String vanilla = head + ",\"override_armor_materials\":{\"iron\":\"iron_darker\"}}";
+        same(vanilla, one("data/m/trim_material/b.json", vanilla, "data/m/trim_material/b.json"));
+    }
+
     @Test
     void advancementCriteriaModifiersNameTheReplaceFlag() {
         JsonElement out = one("data/m/modifiers/advancements/husbandry/breed.json", """
@@ -353,6 +375,41 @@ class DataConverter1201Test {
                         {"pages":[{"type":"patchouli:spotlight",
                                    "item":"minecraft:potion{Potion:\\"m:a\\"},minecraft:apple,minecraft:potion{Potion:\\"m:b\\"}",
                                    "text":"Brew it, minecraft:potion{Potion:'m:a'}"}]}""", path));
+    }
+
+    /** Patchouli 1.21.1 still parses {@code id{nbt}} for an entity; a component form there (or anywhere else that is no stack) empties the whole book. */
+    @Test
+    void patchouliFieldsThatAreNoStackStayAsTheyAre() {
+        withNativePatchouli(() -> {
+            String json = """
+                    {"name":"m:entry{a:1}","category":"m:cat","advancement":"m:adv","flag":"mod:x{a:1}","icon":"minecraft:stick",
+                     "pages":[{"type":"patchouli:entity","entity":"minecraft:armor_stand{ArmorItems:[{id:'m:boots',Count:1b},{id:'m:legs',Count:1b}],NoBasePlate:1b}"},
+                              {"type":"patchouli:entity","entity":"m:keeper","text":"m:keeper{a:1}"},
+                              {"type":"m:sacrifice","entity":"m:cat{variant:all_black}"},
+                              {"type":"patchouli:multiblock","multiblock_id":"m:altar{a:1}","multiblock":{"mapping":{"A":"minecraft:chest[facing=north]{Lock:1b}"},"pattern":[["A","0"]]}},
+                              {"type":"patchouli:crafting","recipe":"m:r{a:1}","recipe2":"m:s"},
+                              {"type":"patchouli:link","url":"https://example.org/a{b:1}","link_text":"m:l{a:1}"},
+                              {"type":"patchouli:quest","trigger":"m:adv{a:1}"}]}""";
+            for (String path : new String[] {"assets/m/patchouli_books/guide/en_us/entries/mob.json", "data/m/patchouli_books/guide/en_us/entries/mob.json"}) {
+                same(json, one(path, json, path));
+            }
+        });
+    }
+
+    /** The count stood before the tag and stands after the components now; extra_recipe_mappings has its stacks in the keys. */
+    @Test
+    void patchouliStacksWithACountAndRecipeMappingKeysConvert() {
+        String path = "assets/m/patchouli_books/guide/en_us/entries/cards.json";
+        withNativePatchouli(() -> same("""
+                {"icon":"m:card[minecraft:custom_data={Reversed:1b}]#1","extra_recipe_mappings":{"m:jar[minecraft:custom_data={Drowned:1b}]":2,"m:plain":0},
+                 "pages":[{"type":"spotlight","item":"minecraft:potion[minecraft:potion_contents={potion:\\"m:drink\\"}]#3"},
+                          {"type":"spotlight","item":"tag:m:cards,m:card[minecraft:custom_data={Reversed:1b}]#2,m:empty"},
+                          {"type":"m:show","input1":"m:card[minecraft:custom_data={Reversed:1b}]"}]}""",
+                one(path, """
+                        {"icon":"m:card#1{Reversed:1b}","extra_recipe_mappings":{"m:jar{Drowned: 1b}":2,"m:plain":0},
+                         "pages":[{"type":"spotlight","item":"minecraft:potion#3{Potion:'m:drink'}"},
+                                  {"type":"spotlight","item":"tag:m:cards, m:card#2{Reversed:1b},m:empty{}"},
+                                  {"type":"m:show","input1":"m:card{Reversed:1b}"}]}""", path)));
     }
 
     @Test
