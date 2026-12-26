@@ -109,7 +109,6 @@ public class BlockDoublePlant extends legacyconnector.v1_7_10.net.minecraft.bloc
 
     @Override
     public boolean canFertilize(legacyconnector.v1_7_10.net.minecraft.world.World world, int x, int y, int z, boolean isClient) {
-        if (mcc$vanilla != null) return true; // the modern block decides
         int type = func_149885_e(world, x, y, z);
         return type != 2 && type != 3;
     }
@@ -121,7 +120,6 @@ public class BlockDoublePlant extends legacyconnector.v1_7_10.net.minecraft.bloc
 
     @Override
     public void fertilize(legacyconnector.v1_7_10.net.minecraft.world.World world, java.util.Random random, int x, int y, int z) {
-        if (mcc$vanilla != null) return; // the vanilla block's own bone meal handling runs on the modern block
         dropBlockAsItem(world, x, y, z, new legacyconnector.v1_7_10.net.minecraft.item.ItemStack(this, 1, func_149885_e(world, x, y, z)));
     }
 

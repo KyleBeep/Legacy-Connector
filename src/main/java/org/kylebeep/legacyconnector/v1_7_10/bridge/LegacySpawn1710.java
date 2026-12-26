@@ -46,7 +46,9 @@ public final class LegacySpawn1710 {
     public static boolean create(ServerLevel level, ServerLevelData data) {
         if (level.dimension() != Level.OVERWORLD) return false;
         WorldType type = WorldInfo.mcc$overworldType;
-        if (type == null || type == WorldType.DEFAULT || !LegacyWorldPresets.modTypes().contains(type)) return false;
+        boolean replaced = org.kylebeep.legacyconnector.v1_7_10.dimension.ReplacedOverworld.provider() != null; // a mod's own provider chooses for any type
+        if (replaced && type == null) type = WorldType.DEFAULT;
+        if (!replaced && (type == null || type == WorldType.DEFAULT || !LegacyWorldPresets.modTypes().contains(type))) return false;
         try {
             World world = World.mcc$wrap(level);
             WorldProvider provider = World.mcc$get$provider(world);

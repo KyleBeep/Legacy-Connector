@@ -3381,6 +3381,7 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
     public void addWorldAccess(IWorldAccess access) {
         if (access == null) return;
         mcc$anyListener = true;
+        if (isRemote) org.kylebeep.legacyconnector.v1_12_2.client.LightSets1122.listening = true;
         worldAccesses.add(access);
     }
 
@@ -3418,6 +3419,14 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
     /** Whether this thread is telling listeners of something a world has done already (see {@link #mcc$tell}). */
     public static boolean mcc$telling() {
         return MCC_TELLING.get()[0] > 0;
+    }
+
+    /** The client worked out the light of these blocks anew ({@code BlockPos.asLong}): 1.7.10's {@code setLightValue} told its listeners of each to draw it again. */
+    public void mcc$lightSet(long[] positions) {
+        if (positions.length == 0) return;
+        mcc$tell(l -> {
+            for (long p : positions) l.markBlockForRenderUpdate(BlockPos.getX(p), BlockPos.getY(p), BlockPos.getZ(p));
+        });
     }
 
     /** Whether listeners may be told of a drawing order from this thread, the one the world lives on: chunk meshing and generation workers mark blocks too, the listeners are not made for them. */
@@ -4091,7 +4100,7 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
     public ChunkPosition findClosestStructure(String name, int x, int y, int z) {
         // 1.7.10: World.func_147440_a asked the chunk provider; a mod dimension's provider answers for the structures it generates itself
         var legacy = org.kylebeep.legacyconnector.v1_7_10.dimension.LegacyChunkGenerator.legacyProviderOf(this);
-        if (legacy != null && org.kylebeep.legacyconnector.v1_7_10.dimension.LegacyChunkGenerator.providerOverridesLocate(legacy)) {
+        if (legacy != null && org.kylebeep.legacyconnector.v1_7_10.dimension.LegacyChunkGenerator.answersLocate(legacy, name)) {
             try {
                 return name == null ? null : org.kylebeep.legacyconnector.core.worldgen.LegacySearches.run(legacy, name, x, z, true, () -> legacy.findClosestStructure(this, name, x, y, z));
             } catch (RuntimeException | LinkageError failure) {

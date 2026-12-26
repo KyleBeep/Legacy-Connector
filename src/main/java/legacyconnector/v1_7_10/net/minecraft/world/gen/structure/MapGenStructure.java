@@ -1,6 +1,5 @@
 package legacyconnector.v1_7_10.net.minecraft.world.gen.structure;
 
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
@@ -16,7 +15,7 @@ import legacyconnector.v1_7_10.net.minecraft.world.gen.MapGenBase;
  * persisted (the seed decides them again identically), so the map is rebuilt as chunks are visited.
  */
 public abstract class MapGenStructure extends MapGenBase {
-    protected Map structureMap = new HashMap();
+    protected Map structureMap = new org.kylebeep.legacyconnector.core.worldgen.StartMap();
 
     /** The structure starts by chunk key, for the layer's helpers (the field is protected). */
     public static Map mcc$structureMap(MapGenStructure gen) {
@@ -86,7 +85,7 @@ public abstract class MapGenStructure extends MapGenBase {
     protected StructureStart func_143028_c(int x, int y, int z) {
         for (Object o : this.structureMap.values()) {
             StructureStart start = (StructureStart) o;
-            if (start.isSizeableStructure() && start.getBoundingBox().intersectsWith(x, z, x, z)) {
+            if (start != null && start.isSizeableStructure() && start.getBoundingBox().intersectsWith(x, z, x, z)) {
                 for (Object c : start.getComponents()) {
                     if (((StructureComponent) c).getBoundingBox().isVecInside(x, y, z)) return start;
                 }
@@ -98,7 +97,7 @@ public abstract class MapGenStructure extends MapGenBase {
     public boolean func_142038_b(int x, int y, int z) {
         for (Object o : this.structureMap.values()) {
             StructureStart start = (StructureStart) o;
-            if (start.isSizeableStructure() && start.getBoundingBox().intersectsWith(x, z, x, z)) return true;
+            if (start != null && start.isSizeableStructure() && start.getBoundingBox().intersectsWith(x, z, x, z)) return true;
         }
         return false;
     }
@@ -112,11 +111,19 @@ public abstract class MapGenStructure extends MapGenBase {
         long k1 = (long) (z >> 4) * i1;
         this.rand.setSeed(j1 ^ k1 ^ world.getSeed());
         this.func_151538_a(world, x >> 4, z >> 4, 0, 0, null);
+        return mcc$nearestKnown(x, y, z);
+    }
+
+    /**
+     * The nearest structure among those laid out and those whose places are known in advance ({@link #getCoordList}). It lays nothing out and draws no
+     * number, so the server thread may ask while chunks are generated.
+     */
+    public final ChunkPosition mcc$nearestKnown(int x, int y, int z) {
         double best = Double.MAX_VALUE;
         ChunkPosition found = null;
         for (Object o : this.structureMap.values()) {
             StructureStart start = (StructureStart) o;
-            if (start.isSizeableStructure() && !start.getComponents().isEmpty()) {
+            if (start != null && start.isSizeableStructure() && !start.getComponents().isEmpty()) {
                 ChunkPosition p = ((StructureComponent) start.getComponents().get(0)).func_151553_a();
                 int dx = p.chunkPosX - x;
                 int dy = p.chunkPosY - y;
@@ -197,6 +204,16 @@ public abstract class MapGenStructure extends MapGenBase {
             if (!org.kylebeep.legacyconnector.core.worldgen.LegacyPlace.forced() && !this.canSpawnStructureAtCoords(cx, cz)) return null;
             return this.getStructureStart(cx, cz);
         }
+    }
+
+    /**
+     * Whether the modern game places these structures itself: this is the game's generator, not a mod's that extends it, in the dimension that has them
+     * ({@code home}) or in no world yet.
+     */
+    protected final boolean mcc$gamesOwn(Class<? extends MapGenStructure> generator, int home) {
+        if (getClass() != generator) return false;
+        var provider = this.worldObj == null ? null : World.mcc$get$provider(this.worldObj);
+        return provider == null || provider.dimensionId == home;
     }
 
     protected abstract boolean canSpawnStructureAtCoords(int x, int z);

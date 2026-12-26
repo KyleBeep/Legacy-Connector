@@ -129,6 +129,15 @@ public final class ModernViews1710 {
             this.modern = modern;
         }
 
+        /** The modern screen draws itself. */
+        @Override
+        protected void drawGuiContainerBackgroundLayer(float partialTicks, int mouseX, int mouseY) {
+        }
+
+        @Override
+        protected void drawGuiContainerForegroundLayer(int mouseX, int mouseY) {
+        }
+
         /** {@link View#mcc$offsetX}: the modern inventory minus where 1.7.10's stood. */
         private int offsetX;
 
