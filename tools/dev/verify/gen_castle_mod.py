@@ -17,10 +17,11 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # it is run with
 from gen_dimension_swap_mod import tool  # noqa: E402
 
 STUBS = {
-    # abw World; c is setBlock(x, y, z, id)
+    # abw World; c is setBlock(x, y, z, id), f is setBlock(x, y, z, id, meta, flags)
     "BaseMod": "public abstract class BaseMod { public abstract String getVersion(); public abstract void load(); "
                "public void generateSurface(abw world, java.util.Random random, int x, int z) {} }",
-    "abw": "public class abw { public boolean c(int x, int y, int z, int id) { return false; } }",
+    "abw": "public class abw { public boolean c(int x, int y, int z, int id) { return false; } "
+           "public boolean f(int x, int y, int z, int id, int meta, int flags) { return false; } }",
 }
 
 MOD = {
@@ -40,6 +41,9 @@ MOD = {
         // a door as old generators write it: its id twice, one above the other, without the upper half's bit 8
         world.c(x + 7, 31, z + 7, 64);
         world.c(x + 7, 32, z + 7, 64);
+        // and one as ItemDoor places it: it stays as it is
+        world.f(x + 4, 31, z + 7, 64, 1, 2);
+        world.f(x + 4, 32, z + 7, 64, 8, 2);
     }
 }""",
     "mod_LcTestOres": """public class mod_LcTestOres extends BaseMod {

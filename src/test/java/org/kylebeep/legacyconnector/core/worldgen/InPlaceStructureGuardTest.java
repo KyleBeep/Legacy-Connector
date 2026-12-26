@@ -118,6 +118,7 @@ class InPlaceStructureGuardTest {
         assertTrue(LegacyGeneratorStructures.isStructure(131, 4, 131, true));
         assertEquals(false, LegacyGeneratorStructures.isStructure(131, 0, 131, true)); // a glacier
         assertEquals(false, LegacyGeneratorStructures.isStructure(10, 4, 10, true));
+        assertEquals(false, LegacyGeneratorStructures.isStructure(60, 1, 60, true)); // a tree with an odd block
     }
 
     /** Gravel ground at y 9 under the whole chunk, a cobblestone path at x 0, and a village piece whose box takes in x 0-7 from y 5 to 40. */

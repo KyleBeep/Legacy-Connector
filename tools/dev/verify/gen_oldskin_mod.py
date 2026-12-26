@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Builds the test mod of scenario oldskin152 (#786): a Minecraft 1.5.2 ModLoader mod of our own, in that game's notch names, with a set of armor whose texture
-prefix comes from ModLoader.addArmor (files armor/lc_1.png and lc_2.png in the jar) and a mob/pig.png that replaces the game's. The pictures are drawn here.
+prefix comes from ModLoader.addArmor (files armor/lc_1.png and lc_2.png in the jar) and mob/pig.png, wolf.png and zombie.png that replace the game's. The
+pictures are drawn here. A second jar, lctestplain, is the same mod without the mob files, for the pictures of the game's own.
 
-    py -3 tools/dev/verify/gen_oldskin_mod.py <out dir>      (writes <out dir>/lctestskin-1.0.jar; needs JDK 21's javac, JAVA_HOME or PATH)
+    py -3 tools/dev/verify/gen_oldskin_mod.py <out dir>      (writes <out dir>/lctestskin-1.0.jar and lctestplain-1.0.jar; needs JDK 21's javac, JAVA_HOME or PATH)
 """
 import os
 import struct
@@ -59,14 +60,18 @@ def main(out):
         classes = os.path.join(tmp, "classes")
         subprocess.run([tool("javac"), "-nowarn", "--release", "8", "-d", classes] + sources, check=True)
         os.makedirs(out, exist_ok=True)
-        jar = os.path.join(out, "lctestskin-1.0.jar")
-        with zipfile.ZipFile(jar, "w", zipfile.ZIP_DEFLATED) as z:
-            z.writestr("mcmod.info", '[{"modid": "lctestskin", "name": "LcTestSkin", "mcversion": "1.5.2", "version": "1.0"}]')
-            z.write(os.path.join(classes, "mod_LcTestSkin.class"), "mod_LcTestSkin.class")
-            z.writestr("armor/lc_1.png", png(64, 32, (0, 255, 255)))
-            z.writestr("armor/lc_2.png", png(64, 32, (255, 255, 0)))
-            z.writestr("mob/pig.png", png(64, 32, (255, 0, 255)))
-        print(jar)
+        for jarname in ("lctestskin", "lctestplain"):
+            jar = os.path.join(out, jarname + "-1.0.jar")
+            with zipfile.ZipFile(jar, "w", zipfile.ZIP_DEFLATED) as z:
+                z.writestr("mcmod.info", '[{"modid": "lctestskin", "name": "LcTestSkin", "mcversion": "1.5.2", "version": "1.0"}]')
+                z.write(os.path.join(classes, "mod_LcTestSkin.class"), "mod_LcTestSkin.class")
+                z.writestr("armor/lc_1.png", png(64, 32, (0, 255, 255)))
+                z.writestr("armor/lc_2.png", png(64, 32, (255, 255, 0)))
+                if jarname == "lctestskin":
+                    z.writestr("mob/pig.png", png(64, 32, (255, 0, 255)))
+                    z.writestr("mob/wolf.png", png(64, 32, (0, 255, 0)))
+                    z.writestr("mob/zombie.png", png(64, 32, (255, 0, 0)))
+            print(jar)
 
 
 if __name__ == "__main__":
