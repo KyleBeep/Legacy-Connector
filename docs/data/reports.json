@@ -3412,8 +3412,7 @@
    "neoforge": "21.1.265",
    "link": "https://www.feed-the-beast.com/modpacks/70-direwolf20-147/mods",
    "date": "2026-12-22",
-   "open": true,
-   "awaiting_retest": true
+   "open": true
   },
   {
    "issue": 722,
@@ -3570,8 +3569,7 @@
    "neoforge": "21.1.268",
    "link": "https://www.curseforge.com/minecraft/mc-mods/signpicture/",
    "date": "2026-12-24",
-   "open": true,
-   "awaiting_retest": true
+   "open": true
   },
   {
    "issue": 740,
