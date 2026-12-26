@@ -3751,15 +3751,14 @@
    "mod": "Deep Aether",
    "reported_as": "Deep Aether 1.1.7 (1.20.1)",
    "mc": "1.20.1",
-   "status": "partial",
+   "status": "works",
    "basis": "label",
    "details": "The game loads and works fine up until you create a world. It doesn't crash outright, but the game freezes entirely when you hit the button to create the world. I tested this on Legacy Connector 0.6.3 before the nightly build, both have the same result.",
    "lc": "",
    "neoforge": "21.1.168",
    "link": "https://www.curseforge.com/minecraft/mc-mods/deep-aether/files/all?page=1&pageSize=20&version=1.20.1&showAlphaFiles=hide",
    "date": "2026-12-26",
-   "open": false,
-   "awaiting_retest": true
+   "open": false
   },
   {
    "issue": 769,
@@ -3818,7 +3817,8 @@
    "link": "https://www.curseforge.com/minecraft/mc-mods/ftgu-from-the-ground-up",
    "date": "2026-12-26",
    "open": true,
-   "crash": "gameplay"
+   "crash": "gameplay",
+   "awaiting_retest": true
   }
  ]
 }
