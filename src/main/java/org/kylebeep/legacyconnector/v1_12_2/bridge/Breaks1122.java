@@ -45,7 +45,7 @@ final class Breaks1122 {
         var event = new legacyconnector.v1_12_2.net.minecraftforge.event.world.BlockEvent.BreakEvent(WorldBridge1122.wrap(level),
                 legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos.mcc$of(e.getPos()), state, EventBridge1122.player(e.getPlayer()));
         if (EventBridge1122.post(event)) e.setCanceled(true);
-        else if (event.mcc$expSet()) BreakExperience.set(level, e.getPos(), event.getExpToDrop());
+        else if (event.mcc$expSet()) BreakExperience.set(level, e.getPos(), event.getExpToDrop(), e.getPlayer());
     }
 
     private static void askItem(BlockEvent.BreakEvent e) {

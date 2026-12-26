@@ -378,7 +378,7 @@ public final class EventBridge1710 {
                     BlockBridge.legacyBlock(e.getState()), BlockBridge.legacyMeta(e.getState()), player(e.getPlayer()));
             if (forge().post(legacy)) e.setCanceled(true);
             else if (legacy.mcc$expSet() && e.getLevel() instanceof net.minecraft.world.level.Level level) {
-                org.kylebeep.legacyconnector.core.BreakExperience.set(level, p, legacy.getExpToDrop());
+                org.kylebeep.legacyconnector.core.BreakExperience.set(level, p, legacy.getExpToDrop(), e.getPlayer());
             }
         });
         gameBus.addListener(net.neoforged.neoforge.event.level.BlockDropsEvent.class, org.kylebeep.legacyconnector.core.BreakExperience::onDrops);

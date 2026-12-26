@@ -97,10 +97,10 @@ class Breaks1122Test {
     }
 
     @Test
-    void shearsThatLeaveItTakeTheBlockTheUsualWay() throws Exception {
+    void shearsThatDoNotCallTheGamesTakeNothingMore() throws Exception {
         shears.done = false;
         assertFalse(broken());
-        assertEquals(List.of("shears", "hedge"), ASKED);
+        assertEquals(List.of("shears"), ASKED);
     }
 
     private static final class Miner extends EntityPlayer {
@@ -130,7 +130,7 @@ class Breaks1122Test {
     @Test
     void whatAHandlerSetIsForThatBlockAndOnce() throws Exception {
         var level = BlocksLevel.of(Map.of(AT, state)).withServer();
-        BreakExperience.set(level, AT, 20);
+        BreakExperience.set(level, AT, 20, null);
         assertNull(BreakExperience.take(level, AT.above()));
         assertEquals(20, BreakExperience.take(level, AT));
         assertNull(BreakExperience.take(level, AT));
@@ -143,5 +143,40 @@ class Breaks1122Test {
         drops.setDroppedExperience(5);
         BreakExperience.without(() -> BreakExperience.onDrops(drops));
         assertEquals(0, drops.getDroppedExperience());
+    }
+
+    private static final class Rich extends net.minecraft.world.level.block.Block {
+        final List<Integer> popped = new ArrayList<>();
+
+        Rich() {
+            super(BlockBehaviour.Properties.of());
+        }
+
+        @Override
+        public void popExperience(net.minecraft.server.level.ServerLevel level, BlockPos pos, int amount) {
+            popped.add(amount);
+        }
+    }
+
+    private static List<Integer> after(boolean goes, boolean drops) throws Exception {
+        var rich = new Rich();
+        var level = BlocksLevel.of(Map.of(AT, rich.defaultBlockState())).withServer();
+        BreakExperience.set(level, AT, 20, AServerPlayer.of(level, GameType.SURVIVAL));
+        if (drops) BreakExperience.take(level, AT);
+        var gone = BlocksLevel.class.getDeclaredField("blocks");
+        gone.setAccessible(true);
+        if (goes) ((Map<?, ?>) gone.get(level)).remove(AT);
+        var tasks = net.minecraft.util.thread.BlockableEventLoop.class.getDeclaredField("pendingRunnables");
+        tasks.setAccessible(true);
+        for (Object task; (task = ((java.util.Queue<?>) tasks.get(level.getServer())).poll()) != null;) ((Runnable) task).run();
+        return rich.popped;
+    }
+
+    /** tryHarvestBlock dropped the event's experience whenever the block went, also for a tool that does not harvest it. */
+    @Test
+    void aBlockThatDropsNothingStillGivesTheEventsExperience() throws Exception {
+        assertEquals(List.of(20), after(true, false));
+        assertEquals(List.of(), after(false, false), "the block was kept");
+        assertEquals(List.of(), after(true, true), "it came with the drops");
     }
 }
