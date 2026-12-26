@@ -273,6 +273,7 @@ public final class LegacyConnector {
         org.kylebeep.legacyconnector.v1_20_1.migrate.PredicateIngredient1201.REGISTER.register(modBus);
         org.kylebeep.legacyconnector.core.recipe.OversizedCraftingRecipe.REGISTER.register(modBus);
         org.kylebeep.legacyconnector.core.recipe.StrictShapedRecipe.REGISTER.register(modBus);
+        org.kylebeep.legacyconnector.core.recipe.CampfireNothingRecipe.REGISTER.register(modBus);
         org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyCraftingRecipe.REGISTER.register(modBus);
         org.kylebeep.legacyconnector.v1_12_2.adapter.LegacyRecipes1122.register(modBus);
         org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyShapedCraftingRecipe.SERIALIZER.getId(); // class init registers the serializer
