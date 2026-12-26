@@ -21,6 +21,18 @@ class AnimalsB173Test {
         @Override public void write(legacyconnector.vb1_7_3.net.minecraft.nbt.NbtCompound tag){super.write(tag);tag.putShort("Team",(short)team);}
         @Override public void read(legacyconnector.vb1_7_3.net.minecraft.nbt.NbtCompound tag){super.read(tag);team=tag.getShort("Team");}
     }
+    /** Fossil's dinosaurs: they note the size they are drawn with, and heal to a maximum of their own. */
+    static class Dinosaur extends AnimalEntity {
+        float drawn;
+        Dinosaur(World world){super(world);health=150;}
+        @Override public void setBoundingBoxSpacing(float width,float height){drawn=height;super.setBoundingBoxSpacing(width,height);}
+        @Override public void heal(int amount){health=Math.min(200,health+amount);}
+    }
+    @Test void aMobThatKeepsItsSizeAndHealsItsOwnWayIsHosted(){
+        assertNull(AnimalsB173.unsupportedBehaviour(Dinosaur.class));
+        var mob=new Dinosaur(null);mob.setBoundingBoxSpacing(3,4);mob.heal(30);
+        assertEquals(4,mob.drawn);assertEquals(3,mob.width);assertEquals(4,mob.height);assertEquals(180,mob.health);
+    }
     @Test void saveEnvelopeOverridesAreAdmittedAndRoundTripTheirOwnKeys(){
         assertNull(AnimalsB173.unsupportedBehaviour(TeamSoldier.class));
         var soldier=new TeamSoldier(null);soldier.team=3;soldier.setPosition(1,70,2);
