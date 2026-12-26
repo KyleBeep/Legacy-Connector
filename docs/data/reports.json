@@ -3790,6 +3790,20 @@
    "date": "2026-12-26",
    "open": true,
    "crash": "gameplay"
+  },
+  {
+   "issue": 772,
+   "mod": "Aperture Props",
+   "reported_as": "Aperture Props 1.2.1.1",
+   "mc": "1.16.5",
+   "status": "partial",
+   "basis": "label",
+   "details": "Visual Bug laser. (Fully work functional) Visual bug light <img width=\"1920\" height=\"1017\" alt=\"2026-12-26_11 45 10\" src=\"https://github.com/user-attachments/assets/f83b8fbc-5209-456f-9aec-1a3ec6eb2bce\" /> <img width=\"1920\" height=\"1017\" alt=\"2026-12-26_11 45 22\" src=\"https://github.com/user-attachments/assets/7e4d8cbe-e4a6-49d6-9317-dafa6b5b2c9b\" /> <img width=\"1920\" height=\"1017\" alt=\"2026-12-2…",
+   "lc": "",
+   "neoforge": "21.1.268",
+   "link": "https://www.google.com/url?sa=t&source=web&rct=j&opi=89978449&url=https://modrinth.com/mod/apertureprops&ved=2ahUKEwiC4qC00fCYAxX6hP0HHQjiJA8QFnoECCsQAQ&usg=AOvVaw3xzlXVAfr0Ry2CVIWhL7jr",
+   "date": "2026-12-26",
+   "open": true
   }
  ]
 }
