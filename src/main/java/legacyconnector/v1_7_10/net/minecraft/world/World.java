@@ -38,7 +38,7 @@ import org.kylebeep.legacyconnector.v1_7_10.bridge.TileEntityBridge;
  * {@code WorldGenRegion} while legacy world generators run. Coordinates are absolute in both versions, so legacy
  * code keeps working even though worlds now span y=-64..319.
  */
-public class World implements IBlockAccess {
+public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.StoppedServerViews.View {
     private static final Map<LevelAccessor, World> VIEWS = Collections.synchronizedMap(new WeakHashMap<>());
 
     public final boolean isRemote;
@@ -117,6 +117,27 @@ public class World implements IBlockAccess {
     protected World(LevelAccessor level) {
         this.mcc$level = level == null ? null : new org.kylebeep.legacyconnector.core.worldgen.RegionRef(level);
         this.isRemote = level != null && level.isClientSide();
+        org.kylebeep.legacyconnector.core.StoppedServerViews.track(this, level);
+    }
+
+    /** The server has stopped: what a mod still keeps of this world must not keep the server (see StoppedServerViews). */
+    @Override
+    public void mcc$letGo() {
+        if (mcc$level != null) mcc$level.letGo();
+        mcc$reads = null;
+        mcc$villages = null;
+        mcc$siege = null;
+        mcc$entityList = null;
+        mcc$tileList = null;
+        mcc$chunkManager = null;
+        mcc$lastView = null;
+        mcc$chunkProvider = null;
+        mcc$weatherEffects = null;
+    }
+
+    @Override
+    public LevelAccessor mcc$standsOn() {
+        return mcc$level == null ? null : mcc$level.get();
     }
 
     /** A world a mod builds itself (a fake world for rendering or simulation): it has no level behind it, so every query sees empty space. */
