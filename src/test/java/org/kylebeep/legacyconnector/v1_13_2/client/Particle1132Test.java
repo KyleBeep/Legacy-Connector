@@ -7,6 +7,34 @@ import org.junit.jupiter.api.Test;
 
 /** The cells of 1.13's sheet of particles by their pictures (compared pixel by pixel with 1.14.4's files). */
 class Particle1132Test {
+    private static final class Smoke extends Particle1132 {
+        private net.minecraft.client.renderer.texture.TextureAtlasSprite given;
+
+        private Smoke() {
+            super(null, 0, 0, 0);
+        }
+
+        @Override
+        public void func_187117_a(net.minecraft.client.renderer.texture.TextureAtlasSprite texture) {
+            given = texture;
+            super.func_187117_a(texture);
+        }
+
+        private net.minecraft.client.renderer.texture.TextureAtlasSprite drawn() {
+            return sprite;
+        }
+    }
+
+    /** {@code setParticleTexture} called on any {@code Particle} goes to the helper: the particle itself must get the sprite, or it draws the plain dot. */
+    @Test
+    void theHelperHandsTheSpriteToTheParticle() throws Exception {
+        Smoke smoke = org.kylebeep.legacyconnector.Allocated.of(Smoke.class);
+        var sprite = org.kylebeep.legacyconnector.Allocated.of(net.minecraft.client.renderer.texture.TextureAtlasSprite.class);
+        org.kylebeep.legacyconnector.v1_13_2.migrate.Particles1132.setSprite(smoke, sprite);
+        org.junit.jupiter.api.Assertions.assertSame(sprite, smoke.given);
+        org.junit.jupiter.api.Assertions.assertSame(sprite, smoke.drawn());
+    }
+
     /** The two constructors with the type a translated mod class calls them with (the later stages narrow the level only for the game's own class). */
     @Test
     void theConstructorsTakeAnyLevel() throws NoSuchMethodException {
