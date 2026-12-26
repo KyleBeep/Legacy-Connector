@@ -1005,6 +1005,15 @@ public class LegacyMobHost extends PathfinderMob implements LegacyLivingHost, or
         return super.tickHeadTurn(yaw, movement);
     }
 
+    /** 1.7.10 {@code func_146067_o(damage)}: more than 4 is the big fall. A mod's null is silence. */
+    @Override
+    public Fallsounds getFallSounds() {
+        EntityLivingBase l = living();
+        if (l == null) return super.getFallSounds();
+        SoundEvent small = SoundBridge.soundOrSilence(l.mcc$fallSound(4)), big = SoundBridge.soundOrSilence(l.mcc$fallSound(5));
+        return new Fallsounds(small == null ? net.minecraft.sounds.SoundEvents.EMPTY : small, big == null ? net.minecraft.sounds.SoundEvents.EMPTY : big);
+    }
+
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
         EntityLivingBase l = living();

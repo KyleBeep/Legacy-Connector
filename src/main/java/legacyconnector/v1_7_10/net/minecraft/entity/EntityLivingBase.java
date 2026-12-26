@@ -917,6 +917,13 @@ public abstract class EntityLivingBase extends Entity {
         return false;
     }
 
+    /** The task AI's step; {@code EntityLiving} fills it. */
+    protected void updateAITasks() {
+    }
+
+    protected void updateAITick() {
+    }
+
     @Override
     public boolean canBeCollidedWith() {
         return mcc$hosted() ? isEntityAlive() : super.canBeCollidedWith();
@@ -1119,6 +1126,15 @@ public abstract class EntityLivingBase extends Entity {
     protected float getSoundPitch() {
         float base = isChild() ? 1.5F : 1.0F;
         return (getRNG().nextFloat() - getRNG().nextFloat()) * 0.2F + base;
+    }
+
+    /** The sound of a fall that hurts this much: more than 4 is the big one. */
+    protected String func_146067_o(int damage) {
+        return damage > 4 ? "game.neutral.hurt.fall.big" : "game.neutral.hurt.fall.small";
+    }
+
+    public final String mcc$fallSound(int damage) {
+        return func_146067_o(damage);
     }
 
     public final String mcc$hurtSound() {

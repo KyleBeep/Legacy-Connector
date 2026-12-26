@@ -161,7 +161,9 @@ public final class Minecraft1122 {
         org.kylebeep.legacyconnector.v1_12_2.bridge.GeneratorOptions1122.forNextWorld(folder,
                 type == null ? "default" : type.getName(), settings.getGeneratorOptions());
         org.kylebeep.legacyconnector.core.client.LegacyWorldCreation.create(folder, name, settings.getGameType().getName(), settings.getHardcoreEnabled(),
-                settings.areCommandsAllowed(), settings.getSeed(), settings.isMapFeaturesEnabled(), settings.isBonusChestEnabled(), preset);
+                settings.areCommandsAllowed(), settings.getSeed(), settings.isMapFeaturesEnabled(), settings.isBonusChestEnabled(), preset,
+                type == legacyconnector.v1_12_2.net.minecraft.world.WorldType.FLAT
+                        ? org.kylebeep.legacyconnector.v1_12_2.bridge.FlatWorld1122.settings(settings.getGeneratorOptions()) : null);
     }
 
     public static float tickLength() {

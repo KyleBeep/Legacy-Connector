@@ -741,6 +741,11 @@ public final class ItemStack {
         return mcc$stack.isEnchanted() || (list != null && list.tagCount() > 0);
     }
 
+    /** Whether the item lets an adventure mode player change blocks. */
+    public boolean canEditBlocks() {
+        return getItem().canItemEditBlocks();
+    }
+
     public boolean isItemEnchantable() {
         return mcc$stack.isEnchantable();
     }

@@ -18,6 +18,10 @@ public final class GenerationWaits {
     static long laterNanos = TimeUnit.SECONDS.toNanos(2);
     static volatile boolean gaveUp;
 
+    static {
+        org.kylebeep.legacyconnector.core.WorldStateReset.onServerStopped(() -> gaveUp = false); // the next world gets the long limit again
+    }
+
     private GenerationWaits() {}
 
     public static ChunkAccess chunk(CompletableFuture<ChunkResult<ChunkAccess>> chunk, int x, int z) {

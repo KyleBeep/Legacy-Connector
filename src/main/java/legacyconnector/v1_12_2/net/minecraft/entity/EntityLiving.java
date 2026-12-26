@@ -53,6 +53,7 @@ public abstract class EntityLiving extends EntityLivingBase {
     protected EntityLookHelper lookHelper;
     protected EntityMoveHelper moveHelper;
     protected EntityJumpHelper jumpHelper;
+    private EntityBodyHelper bodyHelper;
     protected PathNavigate navigator;
     public final EntityAITasks tasks;
     public final EntityAITasks targetTasks;
@@ -73,6 +74,7 @@ public abstract class EntityLiving extends EntityLivingBase {
         this.lookHelper = new EntityLookHelper(this);
         this.moveHelper = new EntityMoveHelper(this);
         this.jumpHelper = new EntityJumpHelper(this);
+        mcc$bodyHelper();
         this.senses = new EntitySenses(this);
         java.util.Arrays.fill(inventoryHandsDropChances, 0.085F);
         java.util.Arrays.fill(inventoryArmorDropChances, 0.085F);
@@ -115,6 +117,30 @@ public abstract class EntityLiving extends EntityLivingBase {
     }
 
     protected void initEntityAI() {
+    }
+
+    /** What turns the mob's body after its head; mods return their own (a body that never turns, a slow one). */
+    protected EntityBodyHelper createBodyHelper() {
+        return new EntityBodyHelper(this);
+    }
+
+    private EntityBodyHelper mcc$bodyHelper() {
+        if (bodyHelper == null) {
+            try {
+                bodyHelper = createBodyHelper();
+            } catch (RuntimeException | LinkageError e) {
+                org.slf4j.LoggerFactory.getLogger("LegacyConnector/Entities").warn("createBodyHelper of {} failed: {}", getClass().getName(), e.toString());
+            }
+            if (bodyHelper == null) bodyHelper = new EntityBodyHelper(this);
+        }
+        return bodyHelper;
+    }
+
+    /** A mob's body follows its helper; the easing of {@link EntityLivingBase#updateDistance} is for the others. */
+    @Override
+    protected float updateDistance(float yaw, float distance) {
+        mcc$bodyHelper().updateRenderAngles();
+        return distance;
     }
 
     public static legacyconnector.v1_12_2.net.minecraft.util.NonNullList<ItemStack> mcc$get$inventoryArmor(EntityLiving e) {

@@ -561,8 +561,12 @@ public class Minecraft {
                     : type == legacyconnector.v1_7_10.net.minecraft.world.WorldType.LARGE_BIOMES ? net.minecraft.world.level.levelgen.presets.WorldPresets.LARGE_BIOMES
                     : type == null || type.mcc$owner == null ? net.minecraft.world.level.levelgen.presets.WorldPresets.NORMAL
                     : net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.WORLD_PRESET, type.mcc$presetId());
+            org.kylebeep.legacyconnector.v1_12_2.bridge.GeneratorOptions1122.forNextWorld(folder,
+                    type == null ? "default" : type.getWorldTypeName(), settings.func_82749_j());
             org.kylebeep.legacyconnector.core.client.LegacyWorldCreation.create(folder, worldName, settings.getGameType().getName(), settings.getHardcoreEnabled(),
-                    settings.areCommandsAllowed(), settings.getSeed(), settings.isMapFeaturesEnabled(), settings.isBonusChestEnabled(), preset);
+                    settings.areCommandsAllowed(), settings.getSeed(), settings.isMapFeaturesEnabled(), settings.isBonusChestEnabled(), preset,
+                    type == legacyconnector.v1_7_10.net.minecraft.world.WorldType.FLAT
+                            ? org.kylebeep.legacyconnector.v1_7_10.bridge.FlatPresets1710.world(settings.func_82749_j()) : null);
         } else {
             net.minecraft.client.gui.screens.worldselection.CreateWorldScreen.openFresh(mc, mc.screen);
         }
