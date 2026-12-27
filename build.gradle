@@ -1677,3 +1677,10 @@ tasks.register('codecCensus1201', JavaExec) {
             (project.findProperty('censusOut') ?: layout.buildDirectory.dir('devtools/census1201').get().asFile.absolutePath).toString()] +
             (project.findProperty('censusLimit') ? [project.findProperty('censusLimit').toString()] : []) } as CommandLineArgumentProvider)
 }
+
+// MEASURING ONLY (not for master)
+tasks.register('recognise', JavaExec) {
+    classpath = configurations.loaderTools + sourceSets.main.runtimeClasspath
+    mainClass = 'org.kylebeep.legacyconnector.loader.Recognise'
+    args project.findProperty('jarList').toString()
+}

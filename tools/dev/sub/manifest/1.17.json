@@ -1,0 +1,96 @@
+{
+ "version": "1.17",
+ "lineRelease": "1.17.1",
+ "projects": 1052,
+ "only": 0,
+ "only121": 0,
+ "sample": [
+  {
+   "slug": "nmpr",
+   "kind": "own-build",
+   "file": "NMPR-1.17.1-1.0.jar",
+   "url": "https://cdn.modrinth.com/data/6UbQDdoj/versions/HcPCj3Xq/NMPR-1.17.1-1.0.jar",
+   "sha1": "245e012f8fa69199cac89d45640fc55f5c216a56",
+   "sha512": "bbb0fa767b140add0513d3b3f7f9b5a6fe6c589d0ace2d55f836df55e534ce0af72782a70841bbedeb5f579f8e3e6d12f840bc0e555b2d2c03ecc803fd9b32a5",
+   "size": 2588,
+   "version": "HcPCj3Xq",
+   "game": [
+    "1.17"
+   ]
+  },
+  {
+   "slug": "bamboo-everything",
+   "kind": "own-build",
+   "file": "bambooeverything-1.1.1-build.4+mc1.17.1.jar",
+   "url": "https://cdn.modrinth.com/data/cpRkny9R/versions/sBK39Ax0/bambooeverything-1.1.1-build.4%2Bmc1.17.1.jar",
+   "sha1": "4cd9f6dae2e9e9edaf7b27e359bc61312d932f40",
+   "sha512": "0ede289857049abe3a8588e9bd370a7793daf8bd372057405e7f5dacce4b22266885a323d76377fc933e074ef68c6a134328fb052e3a5f7e7aa85724ceed8b3b",
+   "size": 69430,
+   "version": "sBK39Ax0",
+   "game": [
+    "1.17"
+   ]
+  },
+  {
+   "slug": "immersive-infinity",
+   "kind": "own-build",
+   "file": "Immersive Infinity 0.6-FF.jar",
+   "url": "https://cdn.modrinth.com/data/coW2sWIo/versions/lfeVcfs1/Immersive%20Infinity%200.6-FF.jar",
+   "sha1": "aa2ce69f58c6c2c1c35a36715da3f62bb512f8fc",
+   "sha512": "89347640aa2c4fdbecca3d81d33a801da0c2f46c74b67d109709e68789b4113716d79ebdb5539c2ac15cd788c76bdecd55e0ab288fb7237edee6c5a4cabb90db",
+   "size": 68569,
+   "version": "lfeVcfs1",
+   "game": [
+    "1.16.4",
+    "1.17",
+    "1.18.2",
+    "1.19.4",
+    "1.20.4",
+    "1.20.6",
+    "1.21",
+    "1.21.1"
+   ]
+  },
+  {
+   "slug": "minecraft-sync",
+   "kind": "own-build",
+   "file": "mc-sync-forge-1.16.5-2.2.33.jar",
+   "url": "https://cdn.modrinth.com/data/noKcRQOR/versions/R2Y9EfAP/mc-sync-forge-1.16.5-2.2.33.jar",
+   "sha1": "7fa4bea238a99df1501c3ecd7ec983d21cf5465f",
+   "sha512": "a5b3e1d93b32a3a5a6ec3b5829f5fbc377b74560fc54d1e59d2ca554447cec1b0b7c937e69294bc7ef799f24eb606368ce6f006bdcb88a42723cd7faeebd94d9",
+   "size": 13458900,
+   "version": "R2Y9EfAP",
+   "game": [
+    "1.16.5",
+    "1.17"
+   ]
+  },
+  {
+   "slug": "bncci",
+   "kind": "own-build",
+   "file": "brutalnightmarecci-4.0-SNAPSHOT.jar",
+   "url": "https://cdn.modrinth.com/data/tQO8Q6Lf/versions/RkfoZyCX/brutalnightmarecci-4.0-SNAPSHOT.jar",
+   "sha1": "c4018612375e01b9f7356d628769f5a863b17e64",
+   "sha512": "0ee8195210dfb5d9ffc5724666a996d691d586a8afe96277d19f26a8b8df824ea57e1e646b6ede74f301b141b1f17ca50eaea928711283db29fe3181b21c3c4f",
+   "size": 19567,
+   "version": "RkfoZyCX",
+   "game": [
+    "1.17"
+   ]
+  },
+  {
+   "slug": "9s6osm5g",
+   "kind": "dependency",
+   "file": "cloth-config-forge-5.3.63.jar",
+   "url": "https://cdn.modrinth.com/data/9s6osm5g/versions/5.3.63%2Bforge/cloth-config-forge-5.3.63.jar",
+   "sha1": "1a8c592dfcfd691c326525288e3bcc275f8118d9",
+   "sha512": "67d588a6daaeacc8fe13e137b5d3804337766edbc2c29d174377a6885564d6c0c4e6c9b4a8051e10ffbb65ffc31f5ed492e5600fbebfbd7df150bd9786e4dded",
+   "size": 1112166,
+   "version": "GH6kNTCk",
+   "game": [
+    "1.17",
+    "1.17.1"
+   ]
+  }
+ ]
+}

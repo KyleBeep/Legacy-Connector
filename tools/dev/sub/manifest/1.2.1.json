@@ -1,0 +1,24 @@
+{
+ "version": "1.2.1",
+ "lineRelease": "1.2.5",
+ "projects": 20,
+ "only": 0,
+ "only121": 0,
+ "sample": [
+  {
+   "slug": "font-fixer",
+   "kind": "own-build",
+   "file": "FontFixer-1.2.3-2.zip",
+   "url": "https://cdn.modrinth.com/data/uXRLUJiN/versions/lXqR6bsd/FontFixer-1.2.3-2.zip",
+   "sha1": "c208b24cc64e5c184a5e216b67b95b999b72e778",
+   "sha512": "5df0d4d194d6fb098b15cb0c36b174ff9c4ef585e4e87fc52da3490c06e518dbaa2473d8b7658a77120fbd86d1bd986c00e66fd442a8f83e41e80dd41a3b09f9",
+   "size": 9785,
+   "version": "lXqR6bsd",
+   "game": [
+    "1.2.1",
+    "1.2.2",
+    "1.2.3"
+   ]
+  }
+ ]
+}

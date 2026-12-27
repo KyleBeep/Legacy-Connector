@@ -1,0 +1,24 @@
+{
+ "version": "1.8.2",
+ "lineRelease": "1.8.9",
+ "projects": 76,
+ "only": 0,
+ "only121": 0,
+ "sample": [
+  {
+   "slug": "v-tweaks",
+   "kind": "own-build",
+   "file": "VTweaks-1.8.x-1.4.5.1.jar",
+   "url": "https://cdn.modrinth.com/data/Bmda4Rq4/versions/WcBxsROm/VTweaks-1.8.x-1.4.5.1.jar",
+   "sha1": "8d7c194a2d8478bf449dd3dd2d11a6a50a7cfe28",
+   "sha512": "1ce35df23288e24a11fae0dfb79134c9b6d0e70316559a178338de45d0bf95246c4d6d4e6cc85b55808f29afd0e03a49a9ead3f6dd3c2e8bc8486fbb30702de4",
+   "size": 74421,
+   "version": "WcBxsROm",
+   "game": [
+    "1.8",
+    "1.8.1",
+    "1.8.2"
+   ]
+  }
+ ]
+}

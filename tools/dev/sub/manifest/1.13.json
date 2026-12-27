@@ -1,0 +1,81 @@
+{
+ "version": "1.13",
+ "lineRelease": "1.13.2",
+ "projects": 338,
+ "only": 0,
+ "only121": 0,
+ "sample": [
+  {
+   "slug": "controlling",
+   "kind": "own-build",
+   "file": "Controlling-4.0.0.jar",
+   "url": "https://cdn.modrinth.com/data/xv94TkTM/versions/k2b7FM8l/Controlling-4.0.0.jar",
+   "sha1": "684bbe07205d5b41c2f5af260bf906a3aefe2283",
+   "sha512": "c245701ed541ae164aa7ea5a6701bd7a7af719e300eba336a958fa7cf41ffd2ea5617685d66e27de19f66dde8a7ed3b04961d0b2adcb7e74941a8def9fdbe66a",
+   "size": 35040,
+   "version": "k2b7FM8l",
+   "game": [
+    "1.13"
+   ]
+  },
+  {
+   "slug": "minecraft-sync",
+   "kind": "own-build",
+   "file": "mc-sync-forge-1.12.2-2.2.33.jar",
+   "url": "https://cdn.modrinth.com/data/noKcRQOR/versions/janX49xG/mc-sync-forge-1.12.2-2.2.33.jar",
+   "sha1": "56d8a63f4ac5b7742a9c5fdda8eb042eb2abb74c",
+   "sha512": "d37c1359dd303f4a606e580ca35ef817257cc85be48022840af00ffe01fdc0df70f0ca067aa847370c541c39d43be88b0aec275225c50a04ade0b29869feb5dc",
+   "size": 13452228,
+   "version": "janX49xG",
+   "game": [
+    "1.12.2",
+    "1.13",
+    "1.13.1"
+   ]
+  },
+  {
+   "slug": "android-audio-shim",
+   "kind": "own-build",
+   "file": "audio-shim.jar",
+   "url": "https://cdn.modrinth.com/data/QJdtFX0C/versions/nmHMf3eC/audio-shim.jar",
+   "sha1": "cf5dfcb60a4d560b898af2281cc9bb90af79f5e2",
+   "sha512": "3ee9165cad6497ab53ae695452585efc05d6848d6994c38be30a05109fc0a4693196f802b44e12f748f1b99b3ec57a9383df3e4729dea88a4f93e24afc2b2ba4",
+   "size": 17440,
+   "version": "nmHMf3eC",
+   "game": [
+    "1.12.2",
+    "1.13",
+    "1.14",
+    "1.15",
+    "1.16",
+    "1.17",
+    "1.18",
+    "1.19",
+    "1.20",
+    "1.21"
+   ]
+  },
+  {
+   "slug": "escfix",
+   "kind": "own-build",
+   "file": "escfix.jar",
+   "url": "https://cdn.modrinth.com/data/LH5Sao2S/versions/XYA9jWgk/escfix.jar",
+   "sha1": "07533f2093bbe21e0d4ea23a17b0754b018272bd",
+   "sha512": "e842953419eee479f440c5296209495d7d9221d140ca9c2fd5a73bbaea31599c5dbc2623be833442d4c37596c1ce5880506986282eb5ce150a5e153e6b94407f",
+   "size": 2871,
+   "version": "XYA9jWgk",
+   "game": [
+    "1.12.2",
+    "1.13",
+    "1.14",
+    "1.15",
+    "1.16",
+    "1.17",
+    "1.18",
+    "1.19",
+    "1.20",
+    "1.21"
+   ]
+  }
+ ]
+}
