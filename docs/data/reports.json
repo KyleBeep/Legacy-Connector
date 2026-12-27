@@ -3391,7 +3391,8 @@
    "neoforge": "21.1.265",
    "link": "https://www.feed-the-beast.com/modpacks/70-direwolf20-147/mods",
    "date": "2026-12-22",
-   "open": true
+   "open": true,
+   "awaiting_retest": true
   },
   {
    "issue": 722,
@@ -3717,7 +3718,8 @@
    "neoforge": "21.1.265",
    "link": "https://www.feed-the-beast.com/modpacks/76-ftb-ultimate/mods",
    "date": "2026-12-26",
-   "open": true
+   "open": true,
+   "awaiting_retest": true
   },
   {
    "issue": 768,
