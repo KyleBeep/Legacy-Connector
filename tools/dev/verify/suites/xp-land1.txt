@@ -1,3 +1,5 @@
 # Measuring only.
-# launches: 1
+# launches: 4
+# fresh-world: yes
 # script: xp-land 36000 40
+1.12.2 Traverse-1.12.2
