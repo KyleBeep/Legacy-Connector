@@ -68,7 +68,7 @@ public class DecorateBiomeEvent extends Event {
     }
 
     @HasResult
-    public static class Decorate extends DecorateBiomeEvent {
+    public static class Decorate extends DecorateBiomeEvent implements org.kylebeep.legacyconnector.core.event.SomeListeners {
         private final EventType type;
         private final BlockPos placementPos;
 
@@ -85,6 +85,19 @@ public class DecorateBiomeEvent extends Event {
 
         public EventType getType() {
             return type;
+        }
+
+        /** Bridge helper: the biome's class asks for a kind its decorator asks for too. */
+        public boolean mcc$again;
+
+        /** Forge of 1.10 was the first to ask in the biomes' classes: a mod for 1.8 or 1.9 heard its decorator's question only. */
+        @Override
+        public boolean mcc$reaches(Class<?> listener) {
+            return !mcc$again || mcc$askedAgain(org.kylebeep.legacyconnector.util.LegacyCallers.sourceVersion(listener));
+        }
+
+        static boolean mcc$askedAgain(String sourceVersion) {
+            return !(sourceVersion + ".").startsWith("1.8.") && !(sourceVersion + ".").startsWith("1.9.");
         }
 
         /** How many times the decoration runs, as a listener set it (-1: the decorator's own count). */

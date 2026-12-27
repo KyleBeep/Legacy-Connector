@@ -217,7 +217,7 @@ public final class TerrainEvents1122 {
         if (biome == Biomes.REDWOOD_TAIGA || biome == Biomes.REDWOOD_TAIGA_HILLS || biome == Biomes.MUTATED_REDWOOD_TAIGA
                 || biome == Biomes.MUTATED_REDWOOD_TAIGA_HILLS) decorate(world, rand, chunk, DecorateBiomeEvent.Decorate.EventType.ROCK, asked);
         if (biome == Biomes.ROOFED_FOREST || biome == Biomes.MUTATED_ROOFED_FOREST) roof(world, rand, chunk);
-        for (var type : before(biome, corner)) TerrainGen.decorate(world, rand, chunk, type);
+        for (var type : before(biome, corner)) again(world, rand, chunk, null, type);
         MinecraftForge.EVENT_BUS.post(new DecorateBiomeEvent.Pre(world, rand, chunk));
         ores(world, rand, chunkX, chunkZ);
         for (var type : DECORATIONS) decorate(world, rand, chunk, type, asked);
@@ -227,8 +227,8 @@ public final class TerrainEvents1122 {
         if (biome instanceof BiomeJungle) { // its melon and its vines
             int x = rand.nextInt(16) + 8, z = rand.nextInt(16) + 8;
             BlockPos at = corner.add(x, rand.nextInt(Math.max(1, world.getHeight(corner.add(x, 0, z)).getY() * 2)), z);
-            TerrainGen.decorate(world, rand, chunk, at, DecorateBiomeEvent.Decorate.EventType.PUMPKIN);
-            TerrainGen.decorate(world, rand, chunk, DecorateBiomeEvent.Decorate.EventType.GRASS);
+            again(world, rand, chunk, at, DecorateBiomeEvent.Decorate.EventType.PUMPKIN);
+            again(world, rand, chunk, null, DecorateBiomeEvent.Decorate.EventType.GRASS);
         }
         boolean desert = biome == Biomes.DESERT || biome == Biomes.DESERT_HILLS || biome == Biomes.MUTATED_DESERT;
         if (desert) decorate(world, rand, chunk, DecorateBiomeEvent.Decorate.EventType.DESERT_WELL, asked);
@@ -261,10 +261,18 @@ public final class TerrainEvents1122 {
             for (int j = 0; j < 4; j++) {
                 int x = i * 4 + 9 + rand.nextInt(3), z = j * 4 + 9 + rand.nextInt(3);
                 BlockPos at = world.getHeight(corner.add(x, 0, z));
-                if (rand.nextInt(20) == 0 && TerrainGen.decorate(world, rand, chunk, at, DecorateBiomeEvent.Decorate.EventType.BIG_SHROOM)) continue;
-                TerrainGen.decorate(world, rand, chunk, at, DecorateBiomeEvent.Decorate.EventType.TREE);
+                if (rand.nextInt(20) == 0 && again(world, rand, chunk, at, DecorateBiomeEvent.Decorate.EventType.BIG_SHROOM)) continue;
+                again(world, rand, chunk, at, DecorateBiomeEvent.Decorate.EventType.TREE);
             }
         }
+    }
+
+    /** A question of the biome's own class, besides its decorator's: mods for 1.8 and 1.9 do not hear it ({@code Decorate.mcc$reaches}). */
+    private static boolean again(World world, Random rand, ChunkPos chunk, BlockPos at, DecorateBiomeEvent.Decorate.EventType type) {
+        var event = new DecorateBiomeEvent.Decorate(world, rand, chunk, at, type);
+        event.mcc$again = true;
+        MinecraftForge.TERRAIN_GEN_BUS.post(event);
+        return event.getResult() != Event.Result.DENY;
     }
 
     private static void decorate(World world, Random rand, ChunkPos chunk, DecorateBiomeEvent.Decorate.EventType type,
