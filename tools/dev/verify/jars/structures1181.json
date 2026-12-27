@@ -1,0 +1,6 @@
+{"suite": "structures1181",
+ "jars": [
+  {"line": ["1.18.1", "DungeonCrawl-1.18.1-2.3.7.jar"], "file": "DungeonCrawl-1.18.1-2.3.7.jar", "project": "q0rRg4lH", "version": "JtRm28GC", "size": 771734, "sha1": "8cbf439d207b2f9ec03f2e89341e8a764aa04148", "sha512": "eb930480a960ee9ef533814e85d2565bc2f5c5e2954d085f72e3866acf46716be1c2aa63cae043b3d974b6ff49d6a6933bb304b97e44a2c9566260b8b2d16bd8", "url": "https://cdn.modrinth.com/data/q0rRg4lH/versions/JtRm28GC/DungeonCrawl-1.18.1-2.3.7.jar"},
+  {"line": ["1.18.1", "bygonenether-1.1.2-1.18.1.jar"], "file": "bygonenether-1.1.2-1.18.1.jar", "project": "kt3BLgXB", "version": "dSBM9Cj0", "size": 7944896, "sha1": "a6c57ea6578805b7305e6fdfc24abc4d721776c4", "sha512": "86010a657faea741583df90e5efd1247b04be89a4674891c660e244e1bb9175cd9851a95eb7617a3feab342d70c85c6ade47b217a8eb27200997e28d826a2658", "url": "https://cdn.modrinth.com/data/kt3BLgXB/versions/1.1.2-1.18.1/bygonenether-1.1.2-1.18.1.jar"}
+ ],
+ "missing": []}

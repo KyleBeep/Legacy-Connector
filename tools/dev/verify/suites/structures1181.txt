@@ -1,0 +1,5 @@
+# Minecraft 1.18.1 structure mods that give their spacing in code (StructureSettings): every structure is built once by the server script,
+# whose "STRUCTURES:" lines say which have a structure set and a start. Jars from Modrinth (jars/structures1181.json).
+# script: structures-build-all 3000 100
+1.18.1 DungeonCrawl-1.18.1-2.3.7.jar
+1.18.1 bygonenether-1.1.2-1.18.1.jar

@@ -2,6 +2,7 @@
 # Copy tools/dev/server-scripts/structures-build-all.js into an empty directory and run
 #   SEARCH_EXTRA=test-mods-structs/1.17.1 GRADLE_EXTRA="-PserverDevScript=<that directory>" tools/dev/verify.sh structures1171
 # then read the "STRUCTURES" lines of run-verify/structures1171/logs/latest.log
+# script: structures-build-all 3000 100
 1.17.1 DungeonCrawl-1.17.1-2.3.12.jar
 1.17.1 Kobolds-1.6.3.jar
 1.17.1 awesomedungeonocean-forge-1.17.1-3.3.0.jar
