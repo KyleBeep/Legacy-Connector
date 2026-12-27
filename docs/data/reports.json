@@ -4071,6 +4071,20 @@
    "date": "2026-12-26",
    "open": true,
    "awaiting_retest": true
+  },
+  {
+   "issue": 838,
+   "mod": "Moar Tinkers",
+   "reported_as": "Moar Tinkers 0.6.0 (1.12.2)",
+   "mc": "1.12.2",
+   "status": "partial",
+   "basis": "label",
+   "details": "The addon for Tinkers' Construct loads, and adds additional materials to TConstruct, for this example: Refined Obsidian. However, it does not recognize modern versions of these materials for use in TConstruct. Using Mekanism 1.21.1-10.7.20.86, Refined Obsidian cannot be melted in the Smeltery, and the Moar Tinkers version cannot be recast into Mekanism ingots/blocks. Moar Tinkers tool parts canno…",
+   "lc": "",
+   "neoforge": "21.1.265",
+   "link": "https://www.curseforge.com/minecraft/mc-mods/moar-tinkers/files/2579934",
+   "date": "2026-12-27",
+   "open": true
   }
  ]
 }
