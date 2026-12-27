@@ -205,16 +205,50 @@ public final class OldGround {
     /**
      * One of the three functions the game's land is made of, with the old ground in it; {@code offset} and {@code factor}: the game's own; {@code alone}: {@link #forLookups};
      * {@code blend}: the game's blend_alpha, which a chunk replaces by its own. The context cannot be asked for it: the flat cache fills itself without a blender.
+     *
+     * <p>The game rebuilds a router's functions for every chunk and for every height it is asked for, and looks each one up by its content, all of it. The land's
+     * splines stand in the router many times over and three times in here, so a rebuild puts one in for all ({@link #mapped}) and the content's hash is kept.
      */
-    private record Mixed(DensityFunction own, DensityFunction offset, DensityFunction factor, Part part, OldGround ground, boolean alone, DensityFunction blend) implements DensityFunction {
+    private static final class Mixed implements DensityFunction {
+        private final DensityFunction own, offset, factor, blend;
+        private final Part part;
+        private final OldGround ground;
+        private final boolean alone;
+        /** 0: not worked out yet. */
+        private int hash;
+
+        Mixed(DensityFunction own, DensityFunction offset, DensityFunction factor, Part part, OldGround ground, boolean alone, DensityFunction blend) {
+            this.own = own;
+            this.offset = offset;
+            this.factor = factor;
+            this.part = part;
+            this.ground = ground;
+            this.alone = alone;
+            this.blend = blend;
+        }
+
+        @Override
+        public int hashCode() {
+            if (hash == 0) {
+                int h = java.util.Objects.hash(own, offset, factor, blend, part, System.identityHashCode(ground), alone);
+                hash = h == 0 ? 1 : h;
+            }
+            return hash;
+        }
+
+        @Override
+        public boolean equals(Object o) {
+            return o == this || o instanceof Mixed m && hashCode() == m.hashCode() && part == m.part && ground == m.ground && alone == m.alone && blend.equals(m.blend)
+                    && own.equals(m.own) && offset.equals(m.offset) && factor.equals(m.factor);
+        }
+
         @Override
         public double compute(FunctionContext at) {
             int x = at.blockX() >> 2, z = at.blockZ() >> 2;
             Cell cell = alone ? ground.alone(x, z) : ground.at(x, z);
-            double part = cell == null ? 0 : ground.explored.part(x, z);
-            if (part == 0) return own.compute(at);
-            Land land = cell.land != null ? cell.land : cell.with(offset.compute(at), factor.compute(at));
-            double mine = own.compute(at);
+            double part = cell == null ? 0 : ground.explored.part(x, z), mine = own.compute(at);
+            if (part == 0) return mine;
+            Land land = cell.land != null ? cell.land : cell.with(offset == own ? mine : offset.compute(at), factor == own ? mine : factor.compute(at));
             // beside chunks of a world from before 1.18 the game leads its land over to theirs
             double alpha = blend.compute(at);
             return Mth.lerp(alpha * part, mine, switch (this.part) {
@@ -231,7 +265,11 @@ public final class OldGround {
 
         @Override
         public DensityFunction mapAll(Visitor visitor) {
-            return visitor.apply(new Mixed(own.mapAll(visitor), offset.mapAll(visitor), factor.mapAll(visitor), part, ground, alone, blend.mapAll(visitor)));
+            return mapped(this, visitor, () -> visitor.apply(new Mixed(part(own, visitor), part(offset, visitor), part(factor, visitor), part, ground, alone, blend.mapAll(visitor))));
+        }
+
+        private static DensityFunction part(DensityFunction f, Visitor visitor) {
+            return mapped(f, visitor, () -> f.mapAll(visitor));
         }
 
         @Override
@@ -248,6 +286,21 @@ public final class OldGround {
         public KeyDispatchDataCodec<? extends DensityFunction> codec() {
             return own.codec();
         }
+    }
+
+    /** What one visitor made of the functions of {@link Mixed}, by the very object. */
+    private record Mapping(DensityFunction.Visitor by, Map<DensityFunction, DensityFunction> made) {}
+
+    /** The rebuild this thread is at. Weak: what was made holds a whole chunk's noise; when it is gone too early the functions are made once more, equal to the first. */
+    private static final ThreadLocal<java.lang.ref.WeakReference<Mapping>> MAPPING = new ThreadLocal<>();
+
+    private static DensityFunction mapped(DensityFunction f, DensityFunction.Visitor by, java.util.function.Supplier<DensityFunction> make) {
+        var last = MAPPING.get();
+        Mapping mapping = last == null ? null : last.get();
+        if (mapping == null || mapping.by != by) MAPPING.set(new java.lang.ref.WeakReference<>(mapping = new Mapping(by, new java.util.IdentityHashMap<>())));
+        DensityFunction made = mapping.made.get(f);
+        if (made == null) mapping.made.put(f, made = make.get());
+        return made;
     }
 
     /** Whether the settings' land is the amplified one, which the old game had too. */
@@ -271,6 +324,8 @@ public final class OldGround {
     private static final class Wiring implements DensityFunction.Visitor {
         final java.util.Set<Part> found = java.util.EnumSet.noneOf(Part.class);
         private final Map<DensityFunction, Part> parts = new HashMap<>();
+        /** One object for a part, wherever the router names it: {@link #mapped} goes by the object. */
+        private final Map<Part, DensityFunction> mixed = new java.util.EnumMap<>(Part.class);
         private final OldGround ground;
 
         Wiring(HolderGetter<DensityFunction> functions, String land, OldGround ground) {
@@ -302,8 +357,8 @@ public final class OldGround {
             Part part = parts.get(holder.function().value());
             if (part == null) return f;
             found.add(part);
-            return ground == null ? f : DensityFunctions.flatCache(DensityFunctions.cache2d(new Mixed(holder.function().value(), of(Part.OFFSET), of(Part.FACTOR), part, ground, false,
-                    DensityFunctions.blendAlpha())));
+            return ground == null ? f : mixed.computeIfAbsent(part, p -> DensityFunctions.flatCache(DensityFunctions.cache2d(new Mixed(of(p), of(Part.OFFSET), of(Part.FACTOR), p,
+                    ground, false, DensityFunctions.blendAlpha()))));
         }
     }
 }

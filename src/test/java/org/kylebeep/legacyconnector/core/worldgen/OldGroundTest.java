@@ -194,4 +194,42 @@ class OldGroundTest {
             }
         };
     }
+
+    /** The game rebuilds all functions of the land for every chunk and every height it is asked for: with the old ground in them that must not be a multiple of the work. */
+    @Test
+    void theOldGroundIsNoBurdenWhenTheFunctionsAreRebuilt() {
+        var own = game.lookupOrThrow(Registries.NOISE_SETTINGS).getOrThrow(NoiseGeneratorSettings.OVERWORLD).value();
+        var noises = game.lookupOrThrow(Registries.NOISE);
+        var shaped = OldGround.wire(own, game.lookupOrThrow(Registries.DENSITY_FUNCTION), ground(HILLS));
+        int before = rebuilt(RandomState.create(own, noises, 1)), after = rebuilt(RandomState.create(shaped, noises, 1));
+        assertTrue(after <= before, after + " functions rebuilt, without the old ground " + before);
+    }
+
+    private static int rebuilt(RandomState state) {
+        int[] count = {0};
+        DensityFunction.Visitor visitor = f -> {
+            count[0]++;
+            return f;
+        };
+        state.router().mapAll(visitor);
+        return count[0];
+    }
+
+    /** One rebuilt function is as good as the other: equal ones are one key in a chunk's own table, which is what its caches go by. */
+    @Test
+    void rebuiltFunctionsAreEqual() {
+        var own = game.lookupOrThrow(Registries.NOISE_SETTINGS).getOrThrow(NoiseGeneratorSettings.OVERWORLD).value();
+        var shaped = OldGround.wire(own, game.lookupOrThrow(Registries.DENSITY_FUNCTION), ground(HILLS));
+        var depth = RandomState.create(shaped, game.lookupOrThrow(Registries.NOISE), 1).router().depth();
+        var one = depth.mapAll(f -> f);
+        var two = depth.mapAll(f -> f);
+        assertEquals(one, two);
+        assertEquals(one.hashCode(), two.hashCode());
+        org.junit.jupiter.api.Assertions.assertNotEquals(one, OldGround.forLookups(one));
+        for (int x : new int[] {-4000, -3, 0, 1, 4000}) {
+            var at = new DensityFunction.SinglePointContext(x, 64, 0);
+            assertEquals(depth.compute(at), one.compute(at));
+            assertEquals(depth.compute(at), two.compute(at));
+        }
+    }
 }
