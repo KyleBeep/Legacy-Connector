@@ -1139,7 +1139,7 @@
    "mod": "RedPower 2 (Core, Base, Mechanical, Digital, Compat)",
    "reported_as": "RedPower 2 (Core, Base, Mechanical, Digital, Compat) 1.4.7",
    "mc": "1.4.7",
-   "status": "partial",
+   "status": "works",
    "basis": "label",
    "details": "As requested in the original compatibility results The Rubbertrees are spawning in Jungle Biomes <img width=\"1920\" height=\"1009\" alt=\"2026-11-17_17 17 22\" src=\"https://github.com/user-attachments/assets/8a4e4a24-8e7c-4e01-a597-0970f1a31a8f\" /> <img width=\"1920\" height=\"1009\" alt=\"2026-11-17_17 17 32\" src=\"https://github.com/user-attachments/assets/3d4fb733-004b-4408-87c1-af5e95465b85\" /> Currentl…",
    "lc": "",
@@ -3553,15 +3553,14 @@
    "mod": "Lucraft: Core",
    "reported_as": "lucraft mods 2.4.17 1.12.2",
    "mc": "1.12.2",
-   "status": "partial",
+   "status": "works",
    "basis": "label",
    "details": "structures dont spawn for ANY lucraft thing",
    "lc": "",
    "neoforge": "21.1.268",
    "link": "https://www.curseforge.com/minecraft/mc-mods/lucraft-core",
-   "date": "2026-12-24",
-   "open": false,
-   "awaiting_retest": true
+   "date": "2026-12-27",
+   "open": false
   },
   {
    "issue": 741,
@@ -3611,13 +3610,13 @@
    "mod": "scapecraft",
    "reported_as": "scapecraft (1.6.4)",
    "mc": "1.6.4",
-   "status": "partial",
+   "status": "works",
    "basis": "label",
    "details": "Not all the mobs are present, the name of item does not generate correctly and the structures doesn t spawn",
    "lc": "",
    "neoforge": "21.1.268",
    "link": "",
-   "date": "2026-12-24",
+   "date": "2026-12-27",
    "open": false
   },
   {
