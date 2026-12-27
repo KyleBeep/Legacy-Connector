@@ -14,7 +14,7 @@ if (typeof XE === "undefined") {
   if (full < (2 * R + 1) * (2 * R + 1)) return;
   var ground = function (x, z) {
     var c = cs.getChunkNow(x >> 4, z >> 4), y = c.getHeight(HM.OCEAN_FLOOR, x & 15, z & 15), at = new BP.MutableBlockPos();
-    for (; y > -60; y--) { var s = c.getBlockState(at.set(x, y, z)); if (s.blocksMotion() && !s.is(Tags.LOGS) && !s.is(Tags.LEAVES)) return y; }
+    for (; y > -60; y--) { var s = c.getBlockState(at.set(new BP(x | 0, y | 0, z | 0))); if (s.blocksMotion() && !s.is(Tags.LOGS) && !s.is(Tags.LEAVES)) return y; }
     return y;
   };
   var biome = function (x, z) { return String(l.getNoiseBiome(x >> 2, 16, z >> 2).unwrapKey().get().location()); };
