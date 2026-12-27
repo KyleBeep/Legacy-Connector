@@ -47,7 +47,7 @@ jobs:
         run: |
           chmod +x gradlew
           read -r -a versions <<< "$VERSIONS"
-          python3 tools/dev/sub/measure.py "${versions[@]}"
+          python3 tools/dev/sub/alone.py "${versions[@]}"
 
       - name: Upload the results (no jars)
         if: always()
