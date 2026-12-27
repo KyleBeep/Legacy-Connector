@@ -26,6 +26,7 @@ expect ^DOOR oak_door :: server.submit(new (Java.type('java.util.function.Suppli
 cmd /tp @s 2.0 149.0 -1.5 0 10
 wait 30
 shot closed
+expect ^SPRITES.*forestry.*forestry :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var lv=mc.level,D=Java.type('net.minecraft.core.Direction'),R=Java.type('net.minecraft.util.RandomSource'),E=Java.type('net.neoforged.neoforge.client.model.data.ModelData').EMPTY,out='SPRITES';[149,150].forEach(function(y){var pos=new (Java.type('net.minecraft.core.BlockPos'))(0,y,2),st=lv.getBlockState(pos),m=mc.getBlockRenderer().getBlockModel(st),d=m.getModelData(lv,pos,st,E),names={};[null].concat(Java.from(D.values())).forEach(function(f){m.getQuads(st,f,R.create(1),d,null).forEach(function(q){names[''+q.getSprite().contents().name()]=1;});});out+=' | '+y+' '+m.getClass().getSimpleName()+' '+Object.keys(names).join(',');});return out;}catch(e){return 'ERR '+e;}}})).get()
 expect ^empty$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel(),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries'),BP=Java.type('net.minecraft.core.BlockPos'),H=Java.type('net.minecraft.world.InteractionHand');p.setItemInHand(H.MAIN_HAND,Java.type('net.minecraft.world.item.ItemStack').EMPTY);return 'empty'}catch(e){return 'ERR '+e;}}})).get()
 cmd /tp @s 0.5 149 0.5 0 15
 wait 20
