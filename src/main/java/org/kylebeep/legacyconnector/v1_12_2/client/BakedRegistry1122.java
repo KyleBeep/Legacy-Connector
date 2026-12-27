@@ -222,23 +222,55 @@ public final class BakedRegistry1122 extends legacyconnector.v1_12_2.net.minecra
         try {
             var block = org.kylebeep.legacyconnector.v1_12_2.bridge.Registries1122.BLOCKS.find(
                     new legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation(key.getNamespace(), key.getPath()));
-            if (block == null || !(block.mcc$modern instanceof org.kylebeep.legacyconnector.v1_12_2.adapter.Legacy1122Block)) return List.of();
-            var byName = named.get(block);
-            if (byName == null) {
-                byName = new java.util.HashMap<>();
-                var mapper = legacyconnector.v1_12_2.net.minecraftforge.client.model.ModelLoader.mcc$stateMapper(block);
-                if (mapper == null) mapper = new legacyconnector.v1_12_2.net.minecraft.client.renderer.block.statemap.DefaultStateMapper();
-                for (var e : mapper.putStateModelLocations(block).entrySet()) {
-                    byName.computeIfAbsent(e.getValue().toString(), k -> new ArrayList<>()).add(e.getKey());
-                }
-                // an empty answer (a mapper that names nothing yet) is not kept: it may name the states later in the event
-                if (!byName.isEmpty()) named.put(block, byName);
+            if (block != null && block.mcc$modern instanceof org.kylebeep.legacyconnector.v1_12_2.adapter.Legacy1122Block) {
+                var states = namedBy(block).get(key.toString());
+                if (states != null) return states;
             }
-            return byName.getOrDefault(key.toString(), List.of());
+            return mappedElsewhere().getOrDefault(key.toString(), List.of());
         } catch (RuntimeException | LinkageError e) {
             return List.of();
         }
     }
+
+    /** The block's state mapper's variant names and their states. */
+    private Map<String, List<legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState>> namedBy(legacyconnector.v1_12_2.net.minecraft.block.Block block) {
+        var byName = named.get(block);
+        if (byName != null) return byName;
+        byName = new java.util.HashMap<>();
+        var mapper = legacyconnector.v1_12_2.net.minecraftforge.client.model.ModelLoader.mcc$stateMapper(block);
+        if (mapper == null) mapper = new legacyconnector.v1_12_2.net.minecraft.client.renderer.block.statemap.DefaultStateMapper();
+        for (var e : mapper.putStateModelLocations(block).entrySet()) {
+            byName.computeIfAbsent(e.getValue().toString(), k -> new ArrayList<>()).add(e.getKey());
+        }
+        // an empty answer (a mapper that names nothing yet) is not kept: it may name the states later in the event
+        if (!byName.isEmpty()) named.put(block, byName);
+        return byName;
+    }
+
+    /**
+     * The variant names a block's own state mapper gives under another name than the block's (Forestry's doors: one location per wood type,
+     * not the block's), with their states. A mod that bakes and puts a model for each of them (doors, whose upper half takes its facing from the
+     * lower one) puts it under such a name. Collected once, from the blocks that registered a mapper.
+     */
+    private Map<String, List<legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState>> mappedElsewhere() {
+        if (elsewhere != null) return elsewhere;
+        Map<String, List<legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState>> all = new java.util.HashMap<>();
+        for (var block : org.kylebeep.legacyconnector.v1_12_2.bridge.Registries1122.BLOCKS.getValues()) {
+            try {
+                if (!(block.mcc$modern instanceof org.kylebeep.legacyconnector.v1_12_2.adapter.Legacy1122Block)
+                        || legacyconnector.v1_12_2.net.minecraftforge.client.model.ModelLoader.mcc$stateMapper(block) == null) continue;
+                var own = String.valueOf(block.getRegistryName()) + "#";
+                for (var e : namedBy(block).entrySet()) {
+                    if (!e.getKey().startsWith(own)) all.computeIfAbsent(e.getKey(), k -> new ArrayList<>()).addAll(e.getValue());
+                }
+            } catch (RuntimeException | LinkageError e) {
+                // a mapper that cannot answer: its block has no other names
+            }
+        }
+        return elsewhere = all;
+    }
+
+    private Map<String, List<legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState>> elsewhere;
 
     @Override
     public Set<ModelResourceLocation> getKeys() {

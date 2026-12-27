@@ -42,13 +42,13 @@ cmd /tp @s 2.0 149.0 -1.5 0 10
 wait 30
 shot open
 expect ^empty$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel(),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries'),BP=Java.type('net.minecraft.core.BlockPos'),H=Java.type('net.minecraft.world.InteractionHand');p.setItemInHand(H.MAIN_HAND,Java.type('net.minecraft.world.item.ItemStack').EMPTY);return 'empty'}catch(e){return 'ERR '+e;}}})).get()
-cmd /tp @s 0.5 149 0.5 0 15
+cmd /tp @s 0.9 149 0.5 0 15
 wait 20
 use
 wait 20
 expect ^DOOR doors :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel(),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries'),BP=Java.type('net.minecraft.core.BlockPos'),H=Java.type('net.minecraft.world.InteractionHand');var d=function(y){var s=l.getBlockState(new BP(0,y,2));return BR.BLOCK.getKey(s.getBlock()).getPath()+String(s).replace(/^[^\[]*/,'');};return 'DOOR '+d(149)+' / '+d(150)}catch(e){return 'ERR '+e;}}})).get()
 expect ^empty$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel(),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries'),BP=Java.type('net.minecraft.core.BlockPos'),H=Java.type('net.minecraft.world.InteractionHand');p.setItemInHand(H.MAIN_HAND,Java.type('net.minecraft.world.item.ItemStack').EMPTY);return 'empty'}catch(e){return 'ERR '+e;}}})).get()
-cmd /tp @s 3.5 149 0.5 0 15
+cmd /tp @s 3.9 149 0.5 0 15
 wait 20
 use
 wait 20
