@@ -4,7 +4,7 @@ if (typeof XP === "undefined") {
   var HM = Java.type("net.minecraft.world.level.levelgen.Heightmap").Types, LV = Java.type("net.minecraft.world.level.Level");
   var Arr = Java.type("java.util.Arrays"), STATES = Java.type("net.minecraft.world.level.block.Block").BLOCK_STATE_REGISTRY;
   var STRAT = Java.type("net.minecraft.world.level.chunk.PalettedContainer$Strategy").SECTION_STATES;
-  XP = { step: 0, row: 0, ids: {}, names: [], n: 0, R: 10, i: -1, cur: null, stopped: false, pairs: { gg: [], oo: [], og: [], far: [] }, t: 0, hs: 0 };
+  XP = { olds: [], step: 0, row: 0, ids: {}, names: [], n: 0, R: 10, i: -1, cur: null, stopped: false, pairs: { gg: [], oo: [], og: [], far: [] }, t: 0, hs: 0 };
   XP.say = function (s) { log.info("SERVERSCRIPT XP " + s); };
   var L = server.overworld(), CS = L.getChunkSource(), G = CS.getGenerator(), RS = CS.randomState(), SA = RS.sampler(), BS = G.getBiomeSource();
   XP.biome = function (x, z) { return String(BS.getNoiseBiome(x >> 2, 16, z >> 2, SA).unwrapKey().get().location()); };
@@ -12,6 +12,14 @@ if (typeof XP === "undefined") {
   XP.code = function (id) { if (XP.ids[id] === undefined) { XP.ids[id] = XP.n; XP.names.push(id); XP.n++; } var c = XP.ids[id]; return String.fromCharCode(65 + Math.floor(c / 26)) + String.fromCharCode(65 + c % 26); };
   XP.old = function (id) { return id.indexOf("minecraft:") != 0 && id.indexOf("terralith:") != 0; };
   XP.q = function (a) { a.sort(function (x, y) { return x - y; }); var f = function (p) { return a[Math.min(a.length - 1, Math.floor(a.length * p))]; }; return a.length ? "n=" + a.length + " p50=" + f(.5) + " p90=" + f(.9) + " p99=" + f(.99) + " max=" + a[a.length - 1] : "n=0"; };
+  XP.near = function () {
+    // areas 2 and 3: round the two old places, far from each other, with the most old ones beside them
+    var best = [];
+    XP.olds.forEach(function (o) { var n = 0; XP.olds.forEach(function (q) { if (Math.abs(q[0] - o[0]) <= 160 && Math.abs(q[1] - o[1]) <= 160) n++; }); best.push([n, o]); });
+    best.sort(function (a, b) { return b[0] - a[0]; });
+    var a = best[0], b = best.filter(function (q) { return Math.abs(q[1][0] - a[1][0]) > 700 || Math.abs(q[1][1] - a[1][1]) > 700; })[0];
+    [a, b].forEach(function (q, k) { if (!q) return; var e = XP.areas[5 + 2 * k]; e.x = q[1][0] >> 4; e.z = q[1][1] >> 4; });
+  };
   XP.areas = [];
   for (var k = 0; k < 5; k++) { XP.areas.push({ l: server.getLevel(LV.NETHER), x: 200 + 60 * k, z: 200, name: "nether" + k }); if (k < 4) XP.areas.push({ l: L, x: [300, -300, 500, -500][k], z: [300, 300, -500, -500][k], name: "over" + k }); }
 }
@@ -20,15 +28,15 @@ if (typeof XP === "undefined") {
   if (XP.step == 0) {
     for (var r = 0; r < 8 && XP.row < 256; r++, XP.row++) {
       var z = (XP.row >> 1) * 64 - 4096 + 8, s = "";
-      for (var i = 0; i < 64; i++) s += XP.code(XP.biome((i + (XP.row & 1) * 64) * 64 - 4096 + 8, z));
+      for (var i = 0; i < 64; i++) { var bx = (i + (XP.row & 1) * 64) * 64 - 4096 + 8, id = XP.biome(bx, z); s += XP.code(id); if (XP.old(id)) XP.olds.push([bx, z]); }
       XP.say("B " + XP.row + " " + s);
     }
-    if (XP.row >= 256) { XP.step = 1; XP.row = 0; for (var i = 0; i < XP.names.length; i++) XP.say("ID " + i + " " + XP.names[i]); }
+    if (XP.row >= 256) { XP.step = 1; XP.row = 0; for (var i = 0; i < XP.names.length; i++) XP.say("ID " + i + " " + XP.names[i]); XP.say("OLD points " + XP.olds.length + " of 16384"); XP.near(); }
     return;
   }
   if (XP.step == 1) {
     var t0 = Sys.nanoTime();
-    var z = XP.row * 200 - 4000, x0 = (XP.row * 977) % 6000 - 3000, hs = [], bs = [];
+    var z = XP.row * 200 - 4000, x0 = (XP.row * 977) % 6000 - 3000, o = XP.olds[Math.floor(XP.row * XP.olds.length / 20)]; if (XP.row < 20 && o) { x0 = o[0] - 320; z = o[1]; } var hs = [], bs = [];
     for (var i = 0; i < 160; i++) { hs.push(XP.height(x0 + i * 4, z)); bs.push(XP.old(XP.biome(x0 + i * 4, z))); }
     XP.t += Sys.nanoTime() - t0; XP.hs += 160;
     for (var i = 1; i < 160; i++) {
@@ -55,7 +63,8 @@ if (typeof XP === "undefined") {
   each(a, function (p, x, z) { if (a.l.getChunkSource().getChunkNow(x, z) != null) full++; });
   if (full < 441 && Sys.nanoTime() - a.t < 200e9) return;
   XP.say("GEN " + a.name + " chunks=" + full + " ms/chunk=" + ((Sys.nanoTime() - a.t) / 1e6 / full).toFixed(3));
-  if (a.name == "over0") {
+  if (a.l == server.overworld()) { var od = 0; each(a, function (p, x, z) { if (XP.old(XP.biome(x * 16 + 8, z * 16 + 8))) od++; }); XP.say("OLD chunks in " + a.name + ": " + od); }
+  if (a.name == "never") {
     var line = [], old = 0;
     each(a, function (p, x, z) {
       var c = a.l.getChunkSource().getChunkNow(x, z), h = 1; if (c == null) return;
