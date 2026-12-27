@@ -199,7 +199,7 @@ public final class LegacyB173Animal extends PathfinderMob implements B173LivingH
         // change made by Beta code (a placement orientation, an aim) must reach them. Unchanged values leave native turning alone.
         if(Float.compare(syncedHeadYaw,legacy.yaw)!=0){syncedHeadYaw=legacy.yaw;setYHeadRot(legacy.yaw);}
         if(Float.compare(syncedBodyYaw,legacy.bodyYaw)!=0){syncedBodyYaw=legacy.bodyYaw;yBodyRot=legacy.bodyYaw;}
-        setDeltaMovement(legacy.velocityX,legacy.velocityY,legacy.velocityZ);
+        PlayerMotionB173.velocity(this,legacy.velocityX,legacy.velocityY,legacy.velocityZ);
         if(legacy.health>getMaxHealth())getAttribute(Attributes.MAX_HEALTH).setBaseValue(legacy.health);
         noPhysics=legacy.noClip;fallDistance=legacy.mcc$fallDistance();
         var step=getAttribute(Attributes.STEP_HEIGHT);if(step!=null&&Float.isFinite(legacy.stepHeight))step.setBaseValue(Math.max(0,legacy.stepHeight));

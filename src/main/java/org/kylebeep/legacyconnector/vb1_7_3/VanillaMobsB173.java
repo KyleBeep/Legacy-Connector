@@ -73,7 +73,7 @@ public final class VanillaMobsB173 {
             }
             // the native mob's own health, unless original code chose one
             if(healthSet)mob.setHealth(health);
-            mob.setDeltaMovement(legacy.velocityX,legacy.velocityY,legacy.velocityZ);
+            PlayerMotionB173.velocity(mob,legacy.velocityX,legacy.velocityY,legacy.velocityZ);
             if(legacy.fireTicks>0)mob.setRemainingFireTicks(legacy.fireTicks);
             legacy.mcc$modern=mob;
             added=World.mcc$wrap(level).mcc$spawnNative(mob);

@@ -67,7 +67,7 @@ public final class LegacyB173Arrow extends Arrow {
     private void sync() {
         entityData.set(TEXTURE,ProjectileTexturesB173.of(legacy.getClass()).toString());
         setPos(legacy.x,legacy.y,legacy.z);
-        setDeltaMovement(legacy.velocityX,legacy.velocityY,legacy.velocityZ);
+        PlayerMotionB173.velocity(this,legacy.velocityX,legacy.velocityY,legacy.velocityZ);
         setYRot(legacy.yaw); setXRot(legacy.pitch);
         setRemainingFireTicks(legacy.fireTicks);
     }

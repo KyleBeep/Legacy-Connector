@@ -975,7 +975,7 @@ public class World implements BlockView {
             var stack=StacksB173.toModern(item.stack);
             if(stack.isEmpty())return false;
             var host=new net.minecraft.world.entity.item.ItemEntity(mcc$level,item.x,item.y-item.standingEyeHeight,item.z,stack);
-            host.setPickUpDelay(item.pickupDelay);host.setDeltaMovement(item.velocityX,item.velocityY,item.velocityZ);
+            host.setPickUpDelay(item.pickupDelay);org.kylebeep.legacyconnector.vb1_7_3.PlayerMotionB173.velocity(host,item.velocityX,item.velocityY,item.velocityZ);
             host.setYRot(item.yaw);host.setXRot(item.pitch);item.mcc$modern=host;
             boolean added=false;
             try {added=mcc$spawnNative(host);if(added)org.kylebeep.legacyconnector.vb1_7_3.EntityViewsB173.spawned(host,item);return added;}
@@ -985,7 +985,7 @@ public class World implements BlockView {
             if(mcc$level.isClientSide||entity.mcc$modern!=null)return false;
             var arrow=(legacyconnector.vb1_7_3.net.minecraft.entity.projectile.ArrowEntity)entity;
             var host=new org.kylebeep.legacyconnector.vb1_7_3.LegacyB173VanillaArrow(mcc$level);
-            host.setPos(entity.x,entity.y,entity.z);host.setYRot(entity.yaw);host.setXRot(entity.pitch);host.setDeltaMovement(entity.velocityX,entity.velocityY,entity.velocityZ);
+            host.setPos(entity.x,entity.y,entity.z);host.setYRot(entity.yaw);host.setXRot(entity.pitch);org.kylebeep.legacyconnector.vb1_7_3.PlayerMotionB173.velocity(host,entity.velocityX,entity.velocityY,entity.velocityZ);
             if(arrow.owner!=null)host.setOwner(arrow.owner.mcc$modern);
             entity.mcc$modern=host;boolean added=false;
             try{added=mcc$spawnNative(host);if(added)org.kylebeep.legacyconnector.vb1_7_3.EntityViewsB173.spawned(host,entity);return added;}

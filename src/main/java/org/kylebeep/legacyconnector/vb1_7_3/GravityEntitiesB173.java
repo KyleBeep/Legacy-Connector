@@ -69,7 +69,7 @@ public final class GravityEntitiesB173 {
         host.yo = host.getY();
         host.zo = host.getZ();
         if (host instanceof net.minecraft.world.entity.item.FallingBlockEntity block) block.setStartPos(block.blockPosition());
-        host.setDeltaMovement(legacy.velocityX, legacy.velocityY, legacy.velocityZ);
+        PlayerMotionB173.velocity(host, legacy.velocityX, legacy.velocityY, legacy.velocityZ);
         host.setYRot(legacy.yaw);
         host.setXRot(legacy.pitch);
         if (legacy.fireTicks > 0) host.setRemainingFireTicks(legacy.fireTicks);

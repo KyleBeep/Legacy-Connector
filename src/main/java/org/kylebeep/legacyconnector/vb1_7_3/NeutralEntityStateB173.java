@@ -45,7 +45,7 @@ final class NeutralEntityStateB173 {
         double rawX=original.x,rawY=original.y-original.standingEyeHeight,rawZ=original.z;
         nativeEntity.setPos(original.x,original.y-original.standingEyeHeight,original.z);
         nativeEntity.setYRot(original.yaw);nativeEntity.setXRot(original.pitch);
-        nativeEntity.setDeltaMovement(original.velocityX,original.velocityY,original.velocityZ);
+        PlayerMotionB173.velocity(nativeEntity,original.velocityX,original.velocityY,original.velocityZ);
         NativeGroundB173.commit(nativeEntity,original.onGround);nativeEntity.setRemainingFireTicks(original.fireTicks);
         nativeEntity.setAirSupply(original.air);nativeEntity.fallDistance=original.mcc$fallDistance();nativeEntity.noPhysics=original.noClip;nativeEntity.blocksBuilding=original.blocksSameBlockSpawning;
         if(original instanceof ItemEntity item&&nativeEntity instanceof net.minecraft.world.entity.item.ItemEntity nativeItem){

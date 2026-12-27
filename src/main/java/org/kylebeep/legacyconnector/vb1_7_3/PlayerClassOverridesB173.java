@@ -116,7 +116,7 @@ public final class PlayerClassOverridesB173 {
             try (var context = legacyconnector.vb1_7_3.net.minecraft.client.Minecraft.mcc$context(World.mcc$wrap(modern.level()), donor)) {
                 bind(donor, modern, view);
                 action.accept(donor);
-                if (writeBackMotion) modern.setDeltaMovement(donor.velocityX, donor.velocityY, donor.velocityZ);
+                if (writeBackMotion) PlayerMotionB173.velocity(modern, donor.velocityX, donor.velocityY, donor.velocityZ);
                 if (writeBackState) {
                     // the subclass's own changes (damage through its callbacks, air, fall distance) belong to the native player
                     if (donor.mcc$fallDistance() != modern.fallDistance) modern.fallDistance = donor.mcc$fallDistance();

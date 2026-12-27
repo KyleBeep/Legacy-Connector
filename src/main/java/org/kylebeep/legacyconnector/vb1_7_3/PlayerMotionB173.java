@@ -92,4 +92,8 @@ public final class PlayerMotionB173 {
                     : merge(player.getDeltaMovement(), mask, vx, vy, vz));
         });
     }
+    /** An original entity's velocity for its game entity. One that is not a number (a mod divided 0 by 0) is not given: the game would move the entity to nowhere. */
+    public static void velocity(net.minecraft.world.entity.Entity host, double x, double y, double z) {
+        if (Double.isFinite(x + y + z)) host.setDeltaMovement(x, y, z);
+    }
 }
