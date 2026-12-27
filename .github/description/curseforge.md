@@ -35,7 +35,7 @@ Maturity differs per version (table below), so back up your worlds before you tr
 | --- | --- | --- | --- |
 | **Forge 1.20 – 1.20.1** | `mods/1.20.1/` | 🧪 Alpha (remapped in place) | An ATM9 pack reached a world in a real client; the pinned migration set still needs a gameplay smoke test |
 | 1.19.2 | `mods/1.19.2/` | 🧪 Alpha | Forge 1.19.2 mods translated onto the 1.20.1 pipeline (registries, creative tabs, GUIs, loot, recipes, worldgen, mixins); server-tested on ATM 8 subsets |
-| 1.18.2 | `mods/1.18.2/` | 🧪 Alpha | Forge 1.18.2 mods translated stage by stage up to 1.20.1; server-tested on ATM 7 subsets |
+| 1.18.2 | `mods/1.18.2/` | 🧪 Alpha | Forge 1.18.2 mods translated stage by stage up to 1.20.1; server-tested on ATM 7 subsets. Many 1.18 and 1.18.1 mods load here too |
 | 1.17.x | `mods/1.17.1/` | 🧪 Alpha | Forge 1.17.1 mods translated stage by stage up to 1.20.1; offline link-checked |
 | 1.16.5 | `mods/1.16.5/` (also for 1.16.2 to 1.16.4) | 🧪 Alpha | Forge 1.16.5 mods translated stage by stage up to 1.20.1; a dedicated server with 133 ATM 6 jars starts and generates the world |
 | 1.15.x | `mods/1.15.2/` (also for 1.15 and 1.15.1) | 🧪 Alpha (started) | Five small mods load on a test server |
