@@ -1,0 +1,7 @@
+{"suite": "srparasites1122-hit-colour-iris",
+ "jars": [
+  {"line": ["1.12.2", "SRParasites-1.10.9"], "file": "SRParasites-1.10.9.jar", "project": "MJX7HTHx", "version": "GqXT1zbV", "size": 116798138, "sha1": "5d5ce93c51cbd91b048e25d97463583e83709789", "sha512": "09e13c8da73c4226f885ac0e08becd00115eb4ec9f664feab761f2ce32f2f576049717c67b31c653c9203e361ead1916919d9ba33875b178c986dcc72e3b2e5a", "url": "https://cdn.modrinth.com/data/MJX7HTHx/versions/GqXT1zbV/SRParasites-1.10.9.jar"},
+  {"line": [".", "sodium-neoforge-0.8.13"], "file": "sodium-neoforge-0.8.13+mc1.21.1.jar", "project": "AANobbMI", "version": "uMOpc5uV", "size": 1292934, "sha1": "1757289be21ed18db5b0d90703fa3db1b2de5693", "sha512": "4f537696af95411e9daf15795fb5fcbc49913d488a96fa912fa8f1d7db408710995e8a1461190f3cd0f8217bf9e35e9539176592428ed587ca2d7aa84450a390", "url": "https://cdn.modrinth.com/data/AANobbMI/versions/uMOpc5uV/sodium-neoforge-0.8.13%2Bmc1.21.1.jar"},
+  {"line": [".", "iris-neoforge-1.8.14"], "file": "iris-neoforge-1.8.14-beta.1+mc1.21.1.jar", "project": "YL57xq9U", "version": "KduFYu4t", "size": 2540723, "sha1": "1bd129cf7bce65d6b1c0543045f0620c98a0f885", "sha512": "33fddb430e16222902eac75b8b3d57c381b0f3cc729f3b56c4628df12ca108f23a0b11e2feb167923d6d14d1fc7e8ee1a977ec421b19d1951bdca74c4092b9c5", "url": "https://cdn.modrinth.com/data/YL57xq9U/versions/KduFYu4t/iris-neoforge-1.8.14-beta.1%2Bmc1.21.1.jar"}
+ ],
+ "missing": []}

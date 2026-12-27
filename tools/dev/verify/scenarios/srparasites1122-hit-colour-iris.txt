@@ -1,0 +1,79 @@
+# A mod renderer's own hit colour (Scape and Run: Parasites blinks green while a parasite adapts to a weapon, purple once it did) is drawn through a texel
+# of the overlay texture rows vanilla never reads (HitTint). The same hits without a renderer mod, with Sodium, and with Sodium and Iris (no shader pack).
+# judge: hit-1 .. hit-14 show the parasite a few ticks after a hit: red at first at most, then green or purple blinks, the same colour in all three variants; never black, white or untinted.
+mods: 1.12.2 SRParasites-1.10.9
+mods: . sodium-neoforge-0.8.13
+mods: . iris-neoforge-1.8.14
+world: minecraft:flat
+expect ^sodium true iris true$ :: 'sodium '+Java.type('net.neoforged.fml.ModList').get().isLoaded('sodium')+' iris '+Java.type('net.neoforged.fml.ModList').get().isLoaded('iris')
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set 6000
+cmd /weather clear
+cmd /difficulty normal
+cmd /fill -4 148 -4 4 148 6 minecraft:stone
+cmd /fill -4 149 -4 4 153 6 minecraft:air
+cmd /gamemode creative @s
+cmd /tp @s 0.5 149 -1.5 0 10
+wait 40
+cmd /summon srparasites:pri_longarms 0.5 149 1.0 {NoAI:1b,Tags:["fresh"]}
+cmd /item replace entity @s weapon.mainhand with minecraft:netherite_sword
+wait 40
+shot srparasites1122-hit-colour-iris-before
+expect ^took :: (function(){var o="no mob";server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);server.overworld().getAllEntities().forEach(function(e){if(!e.getTags().contains("fresh"))return;e.setHealth(e.getMaxHealth());var h=e.getHealth();p.attack(e);o="took "+(h-e.getHealth());});}catch(x){o="error "+x;}});return o;})()
+wait 3
+shot srparasites1122-hit-colour-iris-hit-1
+wait 30
+expect ^took :: (function(){var o="no mob";server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);server.overworld().getAllEntities().forEach(function(e){if(!e.getTags().contains("fresh"))return;e.setHealth(e.getMaxHealth());var h=e.getHealth();p.attack(e);o="took "+(h-e.getHealth());});}catch(x){o="error "+x;}});return o;})()
+wait 3
+shot srparasites1122-hit-colour-iris-hit-2
+wait 30
+expect ^took :: (function(){var o="no mob";server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);server.overworld().getAllEntities().forEach(function(e){if(!e.getTags().contains("fresh"))return;e.setHealth(e.getMaxHealth());var h=e.getHealth();p.attack(e);o="took "+(h-e.getHealth());});}catch(x){o="error "+x;}});return o;})()
+wait 3
+shot srparasites1122-hit-colour-iris-hit-3
+wait 30
+expect ^took :: (function(){var o="no mob";server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);server.overworld().getAllEntities().forEach(function(e){if(!e.getTags().contains("fresh"))return;e.setHealth(e.getMaxHealth());var h=e.getHealth();p.attack(e);o="took "+(h-e.getHealth());});}catch(x){o="error "+x;}});return o;})()
+wait 3
+shot srparasites1122-hit-colour-iris-hit-4
+wait 30
+expect ^took :: (function(){var o="no mob";server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);server.overworld().getAllEntities().forEach(function(e){if(!e.getTags().contains("fresh"))return;e.setHealth(e.getMaxHealth());var h=e.getHealth();p.attack(e);o="took "+(h-e.getHealth());});}catch(x){o="error "+x;}});return o;})()
+wait 3
+shot srparasites1122-hit-colour-iris-hit-5
+wait 30
+expect ^took :: (function(){var o="no mob";server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);server.overworld().getAllEntities().forEach(function(e){if(!e.getTags().contains("fresh"))return;e.setHealth(e.getMaxHealth());var h=e.getHealth();p.attack(e);o="took "+(h-e.getHealth());});}catch(x){o="error "+x;}});return o;})()
+wait 3
+shot srparasites1122-hit-colour-iris-hit-6
+wait 30
+expect ^took :: (function(){var o="no mob";server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);server.overworld().getAllEntities().forEach(function(e){if(!e.getTags().contains("fresh"))return;e.setHealth(e.getMaxHealth());var h=e.getHealth();p.attack(e);o="took "+(h-e.getHealth());});}catch(x){o="error "+x;}});return o;})()
+wait 3
+shot srparasites1122-hit-colour-iris-hit-7
+wait 30
+expect ^took :: (function(){var o="no mob";server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);server.overworld().getAllEntities().forEach(function(e){if(!e.getTags().contains("fresh"))return;e.setHealth(e.getMaxHealth());var h=e.getHealth();p.attack(e);o="took "+(h-e.getHealth());});}catch(x){o="error "+x;}});return o;})()
+wait 3
+shot srparasites1122-hit-colour-iris-hit-8
+wait 30
+expect ^took :: (function(){var o="no mob";server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);server.overworld().getAllEntities().forEach(function(e){if(!e.getTags().contains("fresh"))return;e.setHealth(e.getMaxHealth());var h=e.getHealth();p.attack(e);o="took "+(h-e.getHealth());});}catch(x){o="error "+x;}});return o;})()
+wait 3
+shot srparasites1122-hit-colour-iris-hit-9
+wait 30
+expect ^took :: (function(){var o="no mob";server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);server.overworld().getAllEntities().forEach(function(e){if(!e.getTags().contains("fresh"))return;e.setHealth(e.getMaxHealth());var h=e.getHealth();p.attack(e);o="took "+(h-e.getHealth());});}catch(x){o="error "+x;}});return o;})()
+wait 3
+shot srparasites1122-hit-colour-iris-hit-10
+wait 30
+expect ^took :: (function(){var o="no mob";server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);server.overworld().getAllEntities().forEach(function(e){if(!e.getTags().contains("fresh"))return;e.setHealth(e.getMaxHealth());var h=e.getHealth();p.attack(e);o="took "+(h-e.getHealth());});}catch(x){o="error "+x;}});return o;})()
+wait 3
+shot srparasites1122-hit-colour-iris-hit-11
+wait 30
+expect ^took :: (function(){var o="no mob";server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);server.overworld().getAllEntities().forEach(function(e){if(!e.getTags().contains("fresh"))return;e.setHealth(e.getMaxHealth());var h=e.getHealth();p.attack(e);o="took "+(h-e.getHealth());});}catch(x){o="error "+x;}});return o;})()
+wait 3
+shot srparasites1122-hit-colour-iris-hit-12
+wait 30
+expect ^took :: (function(){var o="no mob";server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);server.overworld().getAllEntities().forEach(function(e){if(!e.getTags().contains("fresh"))return;e.setHealth(e.getMaxHealth());var h=e.getHealth();p.attack(e);o="took "+(h-e.getHealth());});}catch(x){o="error "+x;}});return o;})()
+wait 3
+shot srparasites1122-hit-colour-iris-hit-13
+wait 30
+expect ^took :: (function(){var o="no mob";server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);server.overworld().getAllEntities().forEach(function(e){if(!e.getTags().contains("fresh"))return;e.setHealth(e.getMaxHealth());var h=e.getHealth();p.attack(e);o="took "+(h-e.getHealth());});}catch(x){o="error "+x;}});return o;})()
+wait 3
+shot srparasites1122-hit-colour-iris-hit-14
+wait 30
+expect ^own colour texel true$ :: (function(){try{var p=mc.gameRenderer.overlayTexture().legacyconnector$texture().getPixels();return "own colour texel "+(p.getPixelRGBA(0,0)!=p.getPixelRGBA(15,0));}catch(x){return "error "+x;}})()

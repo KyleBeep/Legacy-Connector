@@ -1,0 +1,6 @@
+{"suite": "srparasites1122-hit-colour-sodium",
+ "jars": [
+  {"line": ["1.12.2", "SRParasites-1.10.9"], "file": "SRParasites-1.10.9.jar", "project": "MJX7HTHx", "version": "GqXT1zbV", "size": 116798138, "sha1": "5d5ce93c51cbd91b048e25d97463583e83709789", "sha512": "09e13c8da73c4226f885ac0e08becd00115eb4ec9f664feab761f2ce32f2f576049717c67b31c653c9203e361ead1916919d9ba33875b178c986dcc72e3b2e5a", "url": "https://cdn.modrinth.com/data/MJX7HTHx/versions/GqXT1zbV/SRParasites-1.10.9.jar"},
+  {"line": [".", "sodium-neoforge-0.8.15"], "file": "sodium-neoforge-0.8.15+mc1.21.1.jar", "project": "AANobbMI", "version": "npJ9iftz", "size": 1298426, "sha1": "68c5a80d9b4d9a11ff585862cc2ad4b5d44f1d2e", "sha512": "6908e26136de93527135ac8985e2db6908a44f4d6177caae384a435a9cc1ca5f8f9bea8caa074ccee683284c5ee3512d30129011ae990eebacdab7a5ef8715a4", "url": "https://cdn.modrinth.com/data/AANobbMI/versions/npJ9iftz/sodium-neoforge-0.8.15%2Bmc1.21.1.jar"}
+ ],
+ "missing": []}
