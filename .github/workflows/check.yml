@@ -1,146 +1,55 @@
 name: Check
-
-# The merge gate in CI (tools/dev/gate.sh): compile, shim index, and `check` (the unit tests of the runtime and the loader, the shim
-# member check, the mod-specific code check) on every pull request and every push to master. The regression suites
-# (tools/dev/verify.sh) need mod jars that cannot be redistributed, so they stay a local step.
+# TEMPORARY, measuring branch only, never merged: the copy survey over the Modrinth mods. Uploads names and counts, no jar and no code.
 on:
-  pull_request:
-  push:
-    branches: [master]
-    paths-ignore:
-      - "docs/**"
-      - "**.md"
-      - ".github/description/**"
-      - ".github/ISSUE_TEMPLATE/**"
-      - "tools/compat/**"
   workflow_dispatch:
-
 permissions:
   contents: read
-
-concurrency:
-  group: check-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
-  check:
+  survey:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { mc: "1.12.2", sha: 0f275bc1547d01fa5f56ba34bdc87d981ee12daf, forge: 1.12.2-14.23.5.2847 }
+          - { mc: "1.7.10", sha: e80d9b3bf5085002218d4be59e668bac718abbc6, forge: 1.7.10-10.13.4.1614-1.7.10 }
+    env:
+      MC: ${{ matrix.mc }}
     steps:
       - uses: actions/checkout@v7
-        with:
-          fetch-depth: 2   # the commit before: the pull request's base, or master before a push of one commit
-
-      # What the gate below would reject after minutes, in the first one. A push to master is only told (a warning), never failed by it.
-      - name: Quick check
-        continue-on-error: ${{ github.event_name != 'pull_request' }}
-        env:
-          BEFORE: ${{ github.event.before }}
-        run: |
-          base=
-          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
-            base=$(git rev-parse -q --verify 'HEAD^1') || base=
-          elif [ -n "$BEFORE" ] && git fetch -q --depth=1 origin "$BEFORE"; then
-            base=$BEFORE
-          fi
-          python3 tools/dev/quick_check.py $base
-
       - uses: actions/setup-java@v6
-        with:
-          distribution: temurin
-          java-version: 21
-
+        with: { distribution: temurin, java-version: 21 }
       - uses: gradle/actions/setup-gradle@v6
-
-      - name: Gate (compile, shim index, check)
+      - name: Build and tests of the survey
         run: |
           chmod +x gradlew
-          JAVA_HOME_21="$JAVA_HOME" bash tools/dev/gate.sh
-
-      # tools/dev/shim-members.txt.gz written anew from this build's index, for a commit that takes or moves members on purpose
-      - name: Shim member list of this build
-        if: always()
+          ./gradlew -q createMinecraftArtifacts compileJava generateShimIndex
+          ./gradlew -q :loader:test --tests '*copysurvey*'
+          python3 -m unittest tools/compat/test_copy_survey.py
+      - name: Old game
         run: |
-          index=build/generated/shimIndex/legacyconnector/shim-index.txt
-          if [ -f "$index" ]; then python3 tools/dev/check_shim_members.py --update --snapshot build/devtools/shim-members.txt.gz; fi
-
-      - name: Upload the shim member list
+          curl -sSfo "$RUNNER_TEMP/client.jar" "https://piston-data.mojang.com/v1/objects/${{ matrix.sha }}/client.jar"
+          echo "${{ matrix.sha }}  $RUNNER_TEMP/client.jar" | sha1sum -c -
+          curl -sSfo "$RUNNER_TEMP/forge.jar" "https://maven.minecraftforge.net/net/minecraftforge/forge/${{ matrix.forge }}/forge-${{ matrix.forge }}-universal.jar"
+      - name: Mods and records
+        run: |
+          mkdir -p out
+          python3 tools/compat/fetch_probe_mods.py "$MC" "$RUNNER_TEMP/jars" --limit 700 | tail -3
+          python3 tools/compat/probe.py "$RUNNER_TEMP/jars" --mc "$MC" --source measure --no-native --dry-run --json out/records.json > out/probe.log 2>&1 || tail -30 out/probe.log
+          ls -la out
+      - name: Survey
+        run: |
+          L=build/generated/shimIndex/legacyconnector/shim-liveness.txt
+          C="python3 tools/compat/copy_survey.py --mc $MC out/records.json --client $RUNNER_TEMP/client.jar --forge $RUNNER_TEMP/forge.jar"
+          $C --tsv out/missing.tsv --out out/missing.md
+          $C --stubs $L --tsv out/stubs.tsv --out out/stubs.md
+          V="legacyconnector/v$(echo "$MC" | tr . _)/net/minecraft/"
+          grep -E '^K (E|T|C:)' $L | grep -F " $V" | grep -vF 'mcc$' | sed -E 's/^K [^ ]+ /=/' > all.txt
+          ./gradlew -q copySurvey -PsurveyMc="$MC" -PsurveyClient="$RUNNER_TEMP/client.jar" -PsurveyForge="$RUNNER_TEMP/forge.jar" -PsurveyMembers="$PWD/all.txt" -PsurveyOut="$PWD/out/allstubs.tsv" | tee out/allstubs.log
+          cp $L out/; head -40 out/missing.md out/stubs.md
+      - uses: actions/upload-artifact@v4
         if: always()
-        uses: actions/upload-artifact@v4
         with:
-          name: shim-members
-          path: build/devtools/shim-members.txt.gz
-          if-no-files-found: ignore
-
-      - name: Upload the gate log and test reports
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: gate-reports
-          path: |
-            build/devtools/gate.log
-            build/reports/tests
-            loader/build/reports/tests
-          if-no-files-found: ignore
-
-  server-smoke:
-    name: NeoForge Server Smoke Test
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-
-      - uses: actions/setup-java@v6
-        with:
-          distribution: temurin
-          java-version: 21
-
-      - uses: gradle/actions/setup-gradle@v6
-
-      - name: Start, tick, and stop the headless server
-        env:
-          MINECRAFT_EULA: 'true'
-        run: bash tools/dev/server-smoke.sh
-
-      - name: Upload server logs and crash reports
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: server-smoke-reports
-          path: |
-            build/devtools/server-smoke/*/gradle.log
-            build/devtools/server-smoke/*/logs/latest.log
-            build/devtools/server-smoke/*/crash-reports/
-          if-no-files-found: ignore
-
-  # the jar players get, in a NeoForge server set up by the official installer: the other jobs run from the build folders
-  packaged-smoke:
-    name: Packaged Jar Smoke Test
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-
-      - uses: actions/setup-java@v6
-        with:
-          distribution: temurin
-          java-version: 21
-
-      - uses: gradle/actions/setup-gradle@v6
-
-      - name: Build the jar, start and stop the server three times
-        env:
-          MINECRAFT_EULA: 'true'
-        run: bash tools/dev/packaged-smoke.sh
-
-      - name: Upload server logs and crash reports
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: packaged-smoke-reports
-          path: build/devtools/packaged-smoke/*/reports/
-          if-no-files-found: ignore
+          name: survey-${{ matrix.mc }}
+          path: out
