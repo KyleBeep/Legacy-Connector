@@ -19,6 +19,7 @@ public final class WorldLocal<T> extends ThreadLocal<T> {
         return box;
     });
     private final Supplier<? extends T> initial;
+    private volatile long generation;
 
     public WorldLocal() {
         this(null);
@@ -39,7 +40,16 @@ public final class WorldLocal<T> extends ThreadLocal<T> {
     public T get() {
         AtomicReference<T> box = local.get();
         T value = box.get();
-        if (value == null && initial != null) box.set(value = initial.get());
+        if (value == null && initial != null) {
+            long started = generation;
+            T made = initial.get();
+            synchronized (boxes) {
+                // Do not republish a value made by a supplier that was already running at shutdown.
+                if (started != generation) return made; // usable by the already-running call, never by its successor
+                box.compareAndSet(null, made);
+                value = box.get();
+            }
+        }
         return value;
     }
 
@@ -56,6 +66,7 @@ public final class WorldLocal<T> extends ThreadLocal<T> {
     /** Empties every thread's value; the stopped server's workers have finished its chunks. */
     public void dropAll() {
         synchronized (boxes) {
+            generation++;
             boxes.values().forEach(box -> box.set(null));
         }
     }
