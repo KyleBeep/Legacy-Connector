@@ -1145,8 +1145,8 @@
    "lc": "",
    "neoforge": "21.1.265",
    "link": "https://www.feed-the-beast.com/modpacks/70-direwolf20-147/mods",
-   "date": "2026-12-26",
-   "open": true
+   "date": "2026-12-27",
+   "open": false
   },
   {
    "issue": 312,
@@ -3560,7 +3560,7 @@
    "neoforge": "21.1.268",
    "link": "https://www.curseforge.com/minecraft/mc-mods/lucraft-core",
    "date": "2026-12-24",
-   "open": true,
+   "open": false,
    "awaiting_retest": true
   },
   {
@@ -3618,7 +3618,7 @@
    "neoforge": "21.1.268",
    "link": "",
    "date": "2026-12-24",
-   "open": true
+   "open": false
   },
   {
    "issue": 749,
@@ -3632,7 +3632,8 @@
    "neoforge": "21.1.265",
    "link": "https://www.curseforge.com/minecraft/mc-mods/scape-and-run-parasites/files/8787918",
    "date": "2026-12-25",
-   "open": true
+   "open": true,
+   "awaiting_retest": true
   },
   {
    "issue": 758,
@@ -4028,12 +4029,12 @@
    "reported_as": "Scorched Guns Extra 4.1.0 (1.20.1)",
    "mc": "1.20.1",
    "status": "crashes",
-   "basis": "form",
+   "basis": "label",
    "details": "The mod bridges mostly okay with the Neoforge unofficial port of Scorched Guns 2, the armors seem to work Linked here: https://www.curseforge.com/minecraft/mc-mods/scorched-guns-2-0-5-5-unofficial-port However attempting to use the weapons added in by SCG: Extra, and trying to hit a monster leads to a client crash <img width=\"1920\" height=\"1057\" alt=\"scorched guns extra armor working\" src=\"https:…",
-   "lc": "0.6.3-Nightly.788",
+   "lc": "",
    "neoforge": "21.1.268",
    "link": "https://www.curseforge.com/minecraft/mc-mods/scorched-guns-scg-extra",
-   "date": "2026-12-26",
+   "date": "2026-12-27",
    "open": true,
    "crash": "gameplay"
   },
@@ -4043,12 +4044,12 @@
    "reported_as": "Spongebob Mod (1.7.10)",
    "mc": "1.7.10",
    "status": "partial",
-   "basis": "form",
+   "basis": "label",
    "details": "a few mobs are glitched and some items are missing textures and main menu buttons are not retextured <img width=\"1920\" height=\"1080\" alt=\"2026-12-26_21 31 13\" src=\"https://github.com/user-attachments/assets/2d7c7696-b0de-4d97-baa2-5860cd76d42f\" /> <img width=\"1920\" height=\"1080\" alt=\"2026-12-26_21 30 51\" src=\"https://github.com/user-attachments/assets/4c89fb39-b719-4bf6-b00e-fb209f160e2a\" /> <img…",
-   "lc": "0.6.3-nightly.792.1a2b624",
+   "lc": "",
    "neoforge": "21.1.268",
    "link": "https://www.planetminecraft.com/mod/minecraft-spongebob-mod-2018-new/",
-   "date": "2026-12-26",
+   "date": "2026-12-27",
    "open": true
   },
   {
