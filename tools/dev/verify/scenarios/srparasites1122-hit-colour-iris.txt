@@ -20,74 +20,123 @@ cmd /summon srparasites:ada_longarms 0.5 149 1.0 {NoAI:1b,Tags:["fresh"]}
 cmd /item replace entity @s weapon.mainhand with minecraft:netherite_sword
 wait 40
 shot srparasites1122-hit-colour-iris-before
+cmd /summon minecraft:zombie 3 149 3 {NoAI:1b,Tags:["control"]}
+wait 40
+expect ^took :: (function(){var o="no mob";server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);server.overworld().getAllEntities().forEach(function(e){if(!e.getTags().contains("control"))return;e.setHealth(e.getMaxHealth());var h=e.getHealth();p.attack(e);o="took "+(h-e.getHealth());});}catch(x){o="error "+x;}});return o;})()
+wait 2
+expect ^client :: (function(){var o="no mob";var i=mc.level.entitiesForRendering().iterator();while(i.hasNext()){var e=i.next();if(String(e.getType().getDescriptionId()).indexOf("minecraft.zombie")>=0){o="client zombie hurt "+e.hurtTime;}}return o;})()
+cmd /kill @e[type=minecraft:zombie]
+wait 40
 expect ^took :: (function(){var o="no mob";server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);server.overworld().getAllEntities().forEach(function(e){if(!e.getTags().contains("fresh"))return;e.setHealth(e.getMaxHealth());var h=e.getHealth();p.attack(e);o="took "+(h-e.getHealth());});}catch(x){o="error "+x;}});return o;})()
 wait 2
 expect ^client :: (function(){var o="no mob";var i=mc.level.entitiesForRendering().iterator();while(i.hasNext()){var e=i.next();if(String(e.getType().getDescriptionId()).indexOf("srparasites")>=0)o="client hurt "+e.hurtTime;}return o;})()
+expect ^forced :: (function(){var o="no mob";var i=mc.level.entitiesForRendering().iterator();while(i.hasNext()){var e=i.next();if(String(e.getType().getDescriptionId()).indexOf("srparasites")>=0){e.hurtDuration=10;e.hurtTime=100000;o="forced hurt";}}return o;})()
+wait 2
 shot srparasites1122-hit-colour-iris-hit-1
+expect ^rested :: (function(){var o="no mob";var i=mc.level.entitiesForRendering().iterator();while(i.hasNext()){var e=i.next();if(String(e.getType().getDescriptionId()).indexOf("srparasites")>=0){e.hurtTime=0;o="rested";}}return o;})()
 wait 30
 expect ^took :: (function(){var o="no mob";server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);server.overworld().getAllEntities().forEach(function(e){if(!e.getTags().contains("fresh"))return;e.setHealth(e.getMaxHealth());var h=e.getHealth();p.attack(e);o="took "+(h-e.getHealth());});}catch(x){o="error "+x;}});return o;})()
 wait 2
 expect ^client :: (function(){var o="no mob";var i=mc.level.entitiesForRendering().iterator();while(i.hasNext()){var e=i.next();if(String(e.getType().getDescriptionId()).indexOf("srparasites")>=0)o="client hurt "+e.hurtTime;}return o;})()
+expect ^forced :: (function(){var o="no mob";var i=mc.level.entitiesForRendering().iterator();while(i.hasNext()){var e=i.next();if(String(e.getType().getDescriptionId()).indexOf("srparasites")>=0){e.hurtDuration=10;e.hurtTime=100000;o="forced hurt";}}return o;})()
+wait 2
 shot srparasites1122-hit-colour-iris-hit-2
+expect ^rested :: (function(){var o="no mob";var i=mc.level.entitiesForRendering().iterator();while(i.hasNext()){var e=i.next();if(String(e.getType().getDescriptionId()).indexOf("srparasites")>=0){e.hurtTime=0;o="rested";}}return o;})()
 wait 30
 expect ^took :: (function(){var o="no mob";server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);server.overworld().getAllEntities().forEach(function(e){if(!e.getTags().contains("fresh"))return;e.setHealth(e.getMaxHealth());var h=e.getHealth();p.attack(e);o="took "+(h-e.getHealth());});}catch(x){o="error "+x;}});return o;})()
 wait 2
 expect ^client :: (function(){var o="no mob";var i=mc.level.entitiesForRendering().iterator();while(i.hasNext()){var e=i.next();if(String(e.getType().getDescriptionId()).indexOf("srparasites")>=0)o="client hurt "+e.hurtTime;}return o;})()
+expect ^forced :: (function(){var o="no mob";var i=mc.level.entitiesForRendering().iterator();while(i.hasNext()){var e=i.next();if(String(e.getType().getDescriptionId()).indexOf("srparasites")>=0){e.hurtDuration=10;e.hurtTime=100000;o="forced hurt";}}return o;})()
+wait 2
 shot srparasites1122-hit-colour-iris-hit-3
+expect ^rested :: (function(){var o="no mob";var i=mc.level.entitiesForRendering().iterator();while(i.hasNext()){var e=i.next();if(String(e.getType().getDescriptionId()).indexOf("srparasites")>=0){e.hurtTime=0;o="rested";}}return o;})()
 wait 30
 expect ^took :: (function(){var o="no mob";server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);server.overworld().getAllEntities().forEach(function(e){if(!e.getTags().contains("fresh"))return;e.setHealth(e.getMaxHealth());var h=e.getHealth();p.attack(e);o="took "+(h-e.getHealth());});}catch(x){o="error "+x;}});return o;})()
 wait 2
 expect ^client :: (function(){var o="no mob";var i=mc.level.entitiesForRendering().iterator();while(i.hasNext()){var e=i.next();if(String(e.getType().getDescriptionId()).indexOf("srparasites")>=0)o="client hurt "+e.hurtTime;}return o;})()
+expect ^forced :: (function(){var o="no mob";var i=mc.level.entitiesForRendering().iterator();while(i.hasNext()){var e=i.next();if(String(e.getType().getDescriptionId()).indexOf("srparasites")>=0){e.hurtDuration=10;e.hurtTime=100000;o="forced hurt";}}return o;})()
+wait 2
 shot srparasites1122-hit-colour-iris-hit-4
+expect ^rested :: (function(){var o="no mob";var i=mc.level.entitiesForRendering().iterator();while(i.hasNext()){var e=i.next();if(String(e.getType().getDescriptionId()).indexOf("srparasites")>=0){e.hurtTime=0;o="rested";}}return o;})()
 wait 30
 expect ^took :: (function(){var o="no mob";server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);server.overworld().getAllEntities().forEach(function(e){if(!e.getTags().contains("fresh"))return;e.setHealth(e.getMaxHealth());var h=e.getHealth();p.attack(e);o="took "+(h-e.getHealth());});}catch(x){o="error "+x;}});return o;})()
 wait 2
 expect ^client :: (function(){var o="no mob";var i=mc.level.entitiesForRendering().iterator();while(i.hasNext()){var e=i.next();if(String(e.getType().getDescriptionId()).indexOf("srparasites")>=0)o="client hurt "+e.hurtTime;}return o;})()
+expect ^forced :: (function(){var o="no mob";var i=mc.level.entitiesForRendering().iterator();while(i.hasNext()){var e=i.next();if(String(e.getType().getDescriptionId()).indexOf("srparasites")>=0){e.hurtDuration=10;e.hurtTime=100000;o="forced hurt";}}return o;})()
+wait 2
 shot srparasites1122-hit-colour-iris-hit-5
+expect ^rested :: (function(){var o="no mob";var i=mc.level.entitiesForRendering().iterator();while(i.hasNext()){var e=i.next();if(String(e.getType().getDescriptionId()).indexOf("srparasites")>=0){e.hurtTime=0;o="rested";}}return o;})()
 wait 30
 expect ^took :: (function(){var o="no mob";server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);server.overworld().getAllEntities().forEach(function(e){if(!e.getTags().contains("fresh"))return;e.setHealth(e.getMaxHealth());var h=e.getHealth();p.attack(e);o="took "+(h-e.getHealth());});}catch(x){o="error "+x;}});return o;})()
 wait 2
 expect ^client :: (function(){var o="no mob";var i=mc.level.entitiesForRendering().iterator();while(i.hasNext()){var e=i.next();if(String(e.getType().getDescriptionId()).indexOf("srparasites")>=0)o="client hurt "+e.hurtTime;}return o;})()
+expect ^forced :: (function(){var o="no mob";var i=mc.level.entitiesForRendering().iterator();while(i.hasNext()){var e=i.next();if(String(e.getType().getDescriptionId()).indexOf("srparasites")>=0){e.hurtDuration=10;e.hurtTime=100000;o="forced hurt";}}return o;})()
+wait 2
 shot srparasites1122-hit-colour-iris-hit-6
+expect ^rested :: (function(){var o="no mob";var i=mc.level.entitiesForRendering().iterator();while(i.hasNext()){var e=i.next();if(String(e.getType().getDescriptionId()).indexOf("srparasites")>=0){e.hurtTime=0;o="rested";}}return o;})()
 wait 30
 expect ^took :: (function(){var o="no mob";server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);server.overworld().getAllEntities().forEach(function(e){if(!e.getTags().contains("fresh"))return;e.setHealth(e.getMaxHealth());var h=e.getHealth();p.attack(e);o="took "+(h-e.getHealth());});}catch(x){o="error "+x;}});return o;})()
 wait 2
 expect ^client :: (function(){var o="no mob";var i=mc.level.entitiesForRendering().iterator();while(i.hasNext()){var e=i.next();if(String(e.getType().getDescriptionId()).indexOf("srparasites")>=0)o="client hurt "+e.hurtTime;}return o;})()
+expect ^forced :: (function(){var o="no mob";var i=mc.level.entitiesForRendering().iterator();while(i.hasNext()){var e=i.next();if(String(e.getType().getDescriptionId()).indexOf("srparasites")>=0){e.hurtDuration=10;e.hurtTime=100000;o="forced hurt";}}return o;})()
+wait 2
 shot srparasites1122-hit-colour-iris-hit-7
+expect ^rested :: (function(){var o="no mob";var i=mc.level.entitiesForRendering().iterator();while(i.hasNext()){var e=i.next();if(String(e.getType().getDescriptionId()).indexOf("srparasites")>=0){e.hurtTime=0;o="rested";}}return o;})()
 wait 30
 expect ^took :: (function(){var o="no mob";server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);server.overworld().getAllEntities().forEach(function(e){if(!e.getTags().contains("fresh"))return;e.setHealth(e.getMaxHealth());var h=e.getHealth();p.attack(e);o="took "+(h-e.getHealth());});}catch(x){o="error "+x;}});return o;})()
 wait 2
 expect ^client :: (function(){var o="no mob";var i=mc.level.entitiesForRendering().iterator();while(i.hasNext()){var e=i.next();if(String(e.getType().getDescriptionId()).indexOf("srparasites")>=0)o="client hurt "+e.hurtTime;}return o;})()
+expect ^forced :: (function(){var o="no mob";var i=mc.level.entitiesForRendering().iterator();while(i.hasNext()){var e=i.next();if(String(e.getType().getDescriptionId()).indexOf("srparasites")>=0){e.hurtDuration=10;e.hurtTime=100000;o="forced hurt";}}return o;})()
+wait 2
 shot srparasites1122-hit-colour-iris-hit-8
+expect ^rested :: (function(){var o="no mob";var i=mc.level.entitiesForRendering().iterator();while(i.hasNext()){var e=i.next();if(String(e.getType().getDescriptionId()).indexOf("srparasites")>=0){e.hurtTime=0;o="rested";}}return o;})()
 wait 30
 expect ^took :: (function(){var o="no mob";server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);server.overworld().getAllEntities().forEach(function(e){if(!e.getTags().contains("fresh"))return;e.setHealth(e.getMaxHealth());var h=e.getHealth();p.attack(e);o="took "+(h-e.getHealth());});}catch(x){o="error "+x;}});return o;})()
 wait 2
 expect ^client :: (function(){var o="no mob";var i=mc.level.entitiesForRendering().iterator();while(i.hasNext()){var e=i.next();if(String(e.getType().getDescriptionId()).indexOf("srparasites")>=0)o="client hurt "+e.hurtTime;}return o;})()
+expect ^forced :: (function(){var o="no mob";var i=mc.level.entitiesForRendering().iterator();while(i.hasNext()){var e=i.next();if(String(e.getType().getDescriptionId()).indexOf("srparasites")>=0){e.hurtDuration=10;e.hurtTime=100000;o="forced hurt";}}return o;})()
+wait 2
 shot srparasites1122-hit-colour-iris-hit-9
+expect ^rested :: (function(){var o="no mob";var i=mc.level.entitiesForRendering().iterator();while(i.hasNext()){var e=i.next();if(String(e.getType().getDescriptionId()).indexOf("srparasites")>=0){e.hurtTime=0;o="rested";}}return o;})()
 wait 30
 expect ^took :: (function(){var o="no mob";server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);server.overworld().getAllEntities().forEach(function(e){if(!e.getTags().contains("fresh"))return;e.setHealth(e.getMaxHealth());var h=e.getHealth();p.attack(e);o="took "+(h-e.getHealth());});}catch(x){o="error "+x;}});return o;})()
 wait 2
 expect ^client :: (function(){var o="no mob";var i=mc.level.entitiesForRendering().iterator();while(i.hasNext()){var e=i.next();if(String(e.getType().getDescriptionId()).indexOf("srparasites")>=0)o="client hurt "+e.hurtTime;}return o;})()
+expect ^forced :: (function(){var o="no mob";var i=mc.level.entitiesForRendering().iterator();while(i.hasNext()){var e=i.next();if(String(e.getType().getDescriptionId()).indexOf("srparasites")>=0){e.hurtDuration=10;e.hurtTime=100000;o="forced hurt";}}return o;})()
+wait 2
 shot srparasites1122-hit-colour-iris-hit-10
+expect ^rested :: (function(){var o="no mob";var i=mc.level.entitiesForRendering().iterator();while(i.hasNext()){var e=i.next();if(String(e.getType().getDescriptionId()).indexOf("srparasites")>=0){e.hurtTime=0;o="rested";}}return o;})()
 wait 30
 expect ^took :: (function(){var o="no mob";server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);server.overworld().getAllEntities().forEach(function(e){if(!e.getTags().contains("fresh"))return;e.setHealth(e.getMaxHealth());var h=e.getHealth();p.attack(e);o="took "+(h-e.getHealth());});}catch(x){o="error "+x;}});return o;})()
 wait 2
 expect ^client :: (function(){var o="no mob";var i=mc.level.entitiesForRendering().iterator();while(i.hasNext()){var e=i.next();if(String(e.getType().getDescriptionId()).indexOf("srparasites")>=0)o="client hurt "+e.hurtTime;}return o;})()
+expect ^forced :: (function(){var o="no mob";var i=mc.level.entitiesForRendering().iterator();while(i.hasNext()){var e=i.next();if(String(e.getType().getDescriptionId()).indexOf("srparasites")>=0){e.hurtDuration=10;e.hurtTime=100000;o="forced hurt";}}return o;})()
+wait 2
 shot srparasites1122-hit-colour-iris-hit-11
+expect ^rested :: (function(){var o="no mob";var i=mc.level.entitiesForRendering().iterator();while(i.hasNext()){var e=i.next();if(String(e.getType().getDescriptionId()).indexOf("srparasites")>=0){e.hurtTime=0;o="rested";}}return o;})()
 wait 30
 expect ^took :: (function(){var o="no mob";server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);server.overworld().getAllEntities().forEach(function(e){if(!e.getTags().contains("fresh"))return;e.setHealth(e.getMaxHealth());var h=e.getHealth();p.attack(e);o="took "+(h-e.getHealth());});}catch(x){o="error "+x;}});return o;})()
 wait 2
 expect ^client :: (function(){var o="no mob";var i=mc.level.entitiesForRendering().iterator();while(i.hasNext()){var e=i.next();if(String(e.getType().getDescriptionId()).indexOf("srparasites")>=0)o="client hurt "+e.hurtTime;}return o;})()
+expect ^forced :: (function(){var o="no mob";var i=mc.level.entitiesForRendering().iterator();while(i.hasNext()){var e=i.next();if(String(e.getType().getDescriptionId()).indexOf("srparasites")>=0){e.hurtDuration=10;e.hurtTime=100000;o="forced hurt";}}return o;})()
+wait 2
 shot srparasites1122-hit-colour-iris-hit-12
+expect ^rested :: (function(){var o="no mob";var i=mc.level.entitiesForRendering().iterator();while(i.hasNext()){var e=i.next();if(String(e.getType().getDescriptionId()).indexOf("srparasites")>=0){e.hurtTime=0;o="rested";}}return o;})()
 wait 30
 expect ^took :: (function(){var o="no mob";server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);server.overworld().getAllEntities().forEach(function(e){if(!e.getTags().contains("fresh"))return;e.setHealth(e.getMaxHealth());var h=e.getHealth();p.attack(e);o="took "+(h-e.getHealth());});}catch(x){o="error "+x;}});return o;})()
 wait 2
 expect ^client :: (function(){var o="no mob";var i=mc.level.entitiesForRendering().iterator();while(i.hasNext()){var e=i.next();if(String(e.getType().getDescriptionId()).indexOf("srparasites")>=0)o="client hurt "+e.hurtTime;}return o;})()
+expect ^forced :: (function(){var o="no mob";var i=mc.level.entitiesForRendering().iterator();while(i.hasNext()){var e=i.next();if(String(e.getType().getDescriptionId()).indexOf("srparasites")>=0){e.hurtDuration=10;e.hurtTime=100000;o="forced hurt";}}return o;})()
+wait 2
 shot srparasites1122-hit-colour-iris-hit-13
+expect ^rested :: (function(){var o="no mob";var i=mc.level.entitiesForRendering().iterator();while(i.hasNext()){var e=i.next();if(String(e.getType().getDescriptionId()).indexOf("srparasites")>=0){e.hurtTime=0;o="rested";}}return o;})()
 wait 30
 expect ^took :: (function(){var o="no mob";server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);server.overworld().getAllEntities().forEach(function(e){if(!e.getTags().contains("fresh"))return;e.setHealth(e.getMaxHealth());var h=e.getHealth();p.attack(e);o="took "+(h-e.getHealth());});}catch(x){o="error "+x;}});return o;})()
 wait 2
 expect ^client :: (function(){var o="no mob";var i=mc.level.entitiesForRendering().iterator();while(i.hasNext()){var e=i.next();if(String(e.getType().getDescriptionId()).indexOf("srparasites")>=0)o="client hurt "+e.hurtTime;}return o;})()
+expect ^forced :: (function(){var o="no mob";var i=mc.level.entitiesForRendering().iterator();while(i.hasNext()){var e=i.next();if(String(e.getType().getDescriptionId()).indexOf("srparasites")>=0){e.hurtDuration=10;e.hurtTime=100000;o="forced hurt";}}return o;})()
+wait 2
 shot srparasites1122-hit-colour-iris-hit-14
+expect ^rested :: (function(){var o="no mob";var i=mc.level.entitiesForRendering().iterator();while(i.hasNext()){var e=i.next();if(String(e.getType().getDescriptionId()).indexOf("srparasites")>=0){e.hurtTime=0;o="rested";}}return o;})()
 wait 30
 expect ^own colour texel true$ :: (function(){try{var p=mc.gameRenderer.overlayTexture().legacyconnector$texture().getPixels();return "own colour texel "+(p.getPixelRGBA(0,0)!=p.getPixelRGBA(15,0));}catch(x){return "error "+x;}})()
