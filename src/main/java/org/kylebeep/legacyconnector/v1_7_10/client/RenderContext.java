@@ -2484,7 +2484,8 @@ public final class RenderContext {
         // glShadeModel(GL_FLAT): the primitive's provoking vertex colours all of it (taken before a texgen grid cuts the quad up)
         if (s.flat && !s.texGenSub) s.flatColor = color(s, s.provoking == 0 ? v0 : s.provoking == 1 ? v1 : s.provoking == 2 ? v2 : v3);
         // projective texture coordinates divided per fragment by the fixed-function programs, as GL does: the corners keep their own UVs
-        boolean gpuTex = !s.texGenSub && s.capture == null && projectiveTexture(s) && !depthOnlyMask(s)
+        // (a list being recorded for a mesh leaves a plain texture matrix to the draw as well: s.bakeProj)
+        boolean gpuTex = !s.texGenSub && s.capture == null && (projectiveTexture(s) || s.bakeProj != null && movedTexture(s)) && !depthOnlyMask(s)
                 && LegacyFixedFunction.projectiveAvailable(gui(s) == null);
         if (!gpuTex && s.texture2d && s.texGenMask != 0 && s.texGenOn[3] && !s.texGenSub) {
             // GL divides the generated coordinates per pixel; here it happens per vertex, so a big quad is cut into a grid first
@@ -3142,10 +3143,12 @@ public final class RenderContext {
 
         private final org.joml.Matrix4f startPose;
         private final org.joml.Matrix3f startNormal;
+        private final org.joml.Matrix4f textureMatrix;
 
         private BakeRun(State s, PoseStack pose, Frame frame) {
             this.startPose = new org.joml.Matrix4f(pose.last().pose());
             this.startNormal = new org.joml.Matrix3f(pose.last().normal());
+            this.textureMatrix = s.textureMatrix == null ? null : new org.joml.Matrix4f(s.textureMatrix);
             this.s = s;
             this.pose = pose;
             this.frame = frame;
@@ -3195,10 +3198,16 @@ public final class RenderContext {
 
     /**
      * Whether the draws of a world frame now take projective texture coordinates that the fixed-function program works out ({@link #texProj}): a baked list then
-     * leaves them to the draw, which hands the program the projection of that call. A mask projected from the camera is another one in every frame.
+     * leaves them to the draw, which hands the program the projection of that call. A mask projected from the camera is another one in every frame. So is a
+     * plain texture matrix that moves (an enchantment glint, a drifting mask): written out it goes into the corners, a mesh takes it the same way.
      */
     private static boolean projected(State s) {
-        return projectiveTexture(s) && s.capture == null && LegacyFixedFunction.projectiveAvailable(true);
+        return (projectiveTexture(s) || movedTexture(s)) && s.capture == null && LegacyFixedFunction.projectiveAvailable(true);
+    }
+
+    /** Whether a texture matrix moves the corners' own coordinates and nothing is generated. */
+    private static boolean movedTexture(State s) {
+        return s.texture2d && s.textureMatrix != null && s.texGenMask == 0;
     }
 
     /**
@@ -3303,6 +3312,7 @@ public final class RenderContext {
         s.bakeColor = 0;
         s.bakeLights = null;
         s.bakeProj = null;
+        s.textureMatrix = run.textureMatrix;
         s.texture = before.texture();
         s.sheet = before.sheet();
         s.texture2d = before.texture2d();

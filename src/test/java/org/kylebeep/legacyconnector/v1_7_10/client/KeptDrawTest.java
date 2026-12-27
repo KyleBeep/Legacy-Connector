@@ -21,7 +21,12 @@ class KeptDrawTest {
         @Override
         public String make(String state) {
             made.add(state);
-            return can ? state : null;
+            return can && !state.startsWith("moved ") ? state : null;
+        }
+
+        @Override
+        public boolean apart(String state) {
+            return state.startsWith("moved ");
         }
 
         @Override
@@ -47,6 +52,18 @@ class KeptDrawTest {
         assertEquals("stencil", store.get("stencil"));
         store.release();
         assertEquals(List.of("colour", "stencil"), released);
+    }
+
+    /** A buffer drawn plain and once more under a texture matrix it cannot be kept for. */
+    @Test
+    void aStateApartThatCannotBeKeptLeavesTheOthers() {
+        for (int frame = 0; frame < 100; frame++) {
+            store.get("plain");
+            assertNull(store.get("moved " + frame));
+        }
+        assertEquals("plain", store.get("plain"));
+        assertEquals(1, made.stream().filter(s -> s.startsWith("moved ")).count());
+        assertEquals(List.of(), released);
     }
 
     @Test

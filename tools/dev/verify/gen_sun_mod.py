@@ -91,6 +91,29 @@ public class LcSky extends net.minecraftforge.client.IRenderHandler {
         GL11.glMatrixMode(5888);
         if (!on) GL11.glDisable(3553);
     }
+    /** The stripes with a picture on them that the texture matrix moves, as The Betweenlands' rift mask and overlay; the matrix is another one at every call. */
+    public static volatile boolean moved; public static volatile float shift; private int pictures;
+    private void move(net.minecraft.client.Minecraft mc, int stripe) {
+        if (pictures == 0) {
+            pictures = GL11.glGenLists(1);
+            GL11.glNewList(pictures, 4864);
+            GL11.glBegin(7);
+            for (int i = 0; i < 6; i++) {
+                GL11.glTexCoord2f(0, 1); GL11.glVertex3f(0, 5 + 5 * i, 50); GL11.glTexCoord2f(1, 1); GL11.glVertex3f(5, 5 + 5 * i, 50);
+                GL11.glTexCoord2f(1, 0); GL11.glVertex3f(5, 10 + 5 * i, 50); GL11.glTexCoord2f(0, 0); GL11.glVertex3f(0, 10 + 5 * i, 50);
+            }
+            GL11.glEnd();
+            GL11.glEndList();
+        }
+        GL11.glEnable(3553);
+        mc.field_71446_o.func_110577_a(new net.minecraft.util.ResourceLocation("textures/gui/advancements/backgrounds/stone.png"));
+        GL11.glMatrixMode(5890);
+        GL11.glPushMatrix(); GL11.glTranslatef(shift + 0.05F * stripe, shift, 0); GL11.glScalef(0.5F, 0.5F, 1);
+        GL11.glMatrixMode(5888);
+        GL11.glCallList(pictures);
+        GL11.glMatrixMode(5890); GL11.glPopMatrix(); GL11.glMatrixMode(5888);
+        GL11.glDisable(3553);
+    }
     @Override public void render(float partial, net.minecraft.client.multiplayer.WorldClient world, net.minecraft.client.Minecraft mc) {
         if (clouds) { GL11.glPushMatrix(); clouds(mc); GL11.glPopMatrix(); return; }
         if (list == 0) {
@@ -109,7 +132,7 @@ public class LcSky extends net.minecraftforge.client.IRenderHandler {
             GL11.glColor4f(i & 1, i >> 1 & 1, i >> 2 & 1, 0.4F + 0.04F * i);
             GL11.glPushMatrix();
             GL11.glTranslatef(-36 + 6 * i, 0, 0);
-            GL11.glCallList(list);
+            if (moved) move(mc, i); else GL11.glCallList(list);
             GL11.glPopMatrix();
         }
         if (projected) project(mc, false);
@@ -159,7 +182,7 @@ VERSIONS = [
                   " net.minecraft.client.Minecraft mc);", "abstract class"),
              stub("org/lwjgl/opengl/GL11", "".join("public static native %s;" % m for m in (
                  "int glGenLists(int n)", "void glNewList(int l, int m)", "void glEndList()", "void glCallList(int l)", "void glBegin(int m)", "void glEnd()",
-                 "void glVertex3f(float x, float y, float z)", "void glDisable(int c)", "void glEnable(int c)", "void glBlendFunc(int s, int d)",
+                 "void glTexCoord2f(float u, float v)", "void glVertex3f(float x, float y, float z)", "void glDisable(int c)", "void glEnable(int c)", "void glBlendFunc(int s, int d)",
                  "void glDepthMask(boolean on)", "void glColor4f(float r, float g, float b, float a)", "void glPushMatrix()", "void glPopMatrix()",
                  "void glTranslatef(float x, float y, float z)", "void glScalef(float x, float y, float z)", "void glMatrixMode(int m)", "void glLoadIdentity()",
                  "void glMultMatrix(java.nio.FloatBuffer b)", "void glGetFloat(int p, java.nio.FloatBuffer b)", "void glTexGeni(int c, int p, int v)",

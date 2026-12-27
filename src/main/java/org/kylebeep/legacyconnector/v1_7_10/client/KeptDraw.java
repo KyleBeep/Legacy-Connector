@@ -39,6 +39,11 @@ public final class KeptDraw {
         /** The copy for the state, or null when the draw cannot be kept. */
         C make(K state);
 
+        /** Whether a copy that cannot be made for this state says nothing about the others. */
+        default boolean apart(K state) {
+            return false;
+        }
+
         void release(C copy);
     }
 
@@ -51,6 +56,8 @@ public final class KeptDraw {
         /** The draws of the data as it is now. */
         private int sinceChange;
         private boolean off, changed;
+        /** No copy could be made for a state that is {@link Copies#apart}. */
+        private boolean apartOff;
         /** Given up because of the states, not because a copy cannot be made; and the draws since. */
         private boolean states;
         private int sinceOff;
@@ -68,6 +75,7 @@ public final class KeptDraw {
         /** The copy for this draw, or null when it has to be written out: the first draw of the data, and once copies turn out useless. */
         C get(K state) {
             sinceChange++;
+            if (apartOff && copies.apart(state)) return null;
             if (off) {
                 sinceOff++;
                 if (!(changed && sinceChange >= RETRY || states && sinceOff >= RETRY_STATE)) return null;
@@ -89,8 +97,9 @@ public final class KeptDraw {
             if (kept.size() >= MAX_COPIES) copies.release(kept.remove(0));
             bakes++;
             C made = copies.make(state);
-            if (made == null) giveUp(false);
-            else kept.add(made);
+            if (made != null) kept.add(made);
+            else if (copies.apart(state)) apartOff = true;
+            else giveUp(false);
             return made;
         }
 
@@ -107,6 +116,7 @@ public final class KeptDraw {
             release();
             sinceChange = 0;
             changed = true;
+            apartOff = false;
         }
 
         void release() {

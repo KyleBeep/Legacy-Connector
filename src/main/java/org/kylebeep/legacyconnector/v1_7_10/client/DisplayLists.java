@@ -47,6 +47,8 @@ public final class DisplayLists {
         /** Bakes made so far, and whether baking this list is given up (not bakeable, or its calls never agree with a bake). */
         int bakes;
         volatile boolean off;
+        /** Not bakeable under a texture matrix (it draws with one of its own, or model boxes); its other calls still are. */
+        volatile boolean matrixOff;
         /** Its copies for items in slots ({@link BakedLists#drawInSlot}), null while it was not called there. */
         volatile KeptDraw.Store<RenderContext.SlotState, Entry> slots;
         /** Such a copy: what it was made under. */

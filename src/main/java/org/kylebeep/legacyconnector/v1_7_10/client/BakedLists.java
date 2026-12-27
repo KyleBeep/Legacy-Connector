@@ -37,8 +37,9 @@ import org.slf4j.LoggerFactory;
  * its call: its calls then have no effect beyond their geometry). The geometry depends on the emulated state at the call (texture,
  * blending, colour, light, polygon mode ...: {@link RenderContext.BakeState}); a call under another state bakes again, and a list
  * whose calls rarely agree with a bake goes back to replay for good. Everything else replays as before: calls in screens, captures,
- * the shadow pass, under a legacy projection or texture matrix (but for a projective texture, whose projection the draw hands to the program), nested calls, lists with translucent (sorted) render types, and lists
- * over the memory cap.</p>
+ * the shadow pass, under a legacy projection, nested calls, lists with translucent (sorted) render types, and lists
+ * over the memory cap. A texture matrix or projection of the caller is no part of the geometry: the draw hands it to the program, so one that moves in every
+ * frame needs no new mesh (under a shader pack, which has its own programs, such a call replays).</p>
  *
  * <p>One mesh is enough for most lists. A list called under several states in a frame (a sky dome drawn with one texture after the other) gets a copy
  * per state, like a vertex buffer ({@link KeptDraw}).</p>
@@ -158,6 +159,7 @@ final class BakedLists {
             }
             return drawInSlot(slots);
         }
+        if (e.matrixOff && now.projected()) return false;
         int calls = ++e.calls;
         Baked b = (Baked) e.baked;
         if (b == null || !b.matches(now)) {
@@ -186,6 +188,11 @@ final class BakedLists {
     /** The copies of a {@link KeptDraw} (a list of its one action) or of a list, per state; {@code unsorted}: see {@link #bake}. */
     static KeptDraw.Copies<RenderContext.BakeState, DisplayLists.Entry> keeping(Runnable[] actions, boolean unsorted) {
         return new KeptDraw.Copies<>() {
+            @Override
+            public boolean apart(RenderContext.BakeState state) {
+                return state.projected();
+            }
+
             @Override
             public boolean matches(DisplayLists.Entry copy, RenderContext.BakeState state) {
                 return copy.baked instanceof Baked b && b.matches(state); // none after a resource reload
@@ -306,7 +313,8 @@ final class BakedLists {
         }
         if (why != null) {
             rec.close();
-            e.off = true;
+            if (now.projected()) e.matrixOff = true; // a list drawn plain and once more under a moving glint keeps the mesh of its plain calls
+            else e.off = true;
             REFUSED.incrementAndGet();
             REASONS.merge(why.replaceAll("[0-9a-fA-F]{6,}|@\\w+", "#"), 1, Integer::sum);
             if (REFUSED.get() <= 5) LOG.info("display list not baked: {}", why);
@@ -488,6 +496,7 @@ final class BakedLists {
         for (DisplayLists.Entry e : LIVE) {
             release(e);
             e.off = false;
+            e.matrixOff = false;
             e.bakes = 0;
         }
     }

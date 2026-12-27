@@ -28,6 +28,18 @@ class ListProjectionTest {
         }
     }
 
+    /** A plain texture matrix (scale and shift) gives the program what the corners got when they were written out. */
+    @Test
+    void aMovedTextureIsTheSameFromAnyPlace() {
+        var matrix = new Matrix4f().translation(0.3F, -0.6F, 0).scale(2, 0.5F, 1);
+        var written = new LegacyFixedFunction.TexProj(matrix, new Matrix4f().zero());
+        var uv = new Vector4f(0.2F, 0.7F, 0, 1);
+        var expected = matrix.transform(new Vector4f(uv));
+        var kept = coordinates(written.under(new Matrix4f().translation(3, -2, -9).rotateY(0.8F)), uv, new Vector4f(5, 1, -3, 1));
+        for (int i = 0; i < 4; i++) assertEquals(expected.get(i), kept.get(i), 1.0E-5F);
+        assertEquals(1.0F, kept.w, 1.0E-6F, "nothing to divide by");
+    }
+
     @Test
     void anIdentityIsNoTextureMatrix() {
         assertNull(RenderContext.unlessIdentity(new Matrix4f()));
