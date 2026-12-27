@@ -3061,7 +3061,8 @@
    "neoforge": "21.1.268",
    "link": "https://www.curseforge.com/minecraft/mc-mods/billund-67503",
    "date": "2026-12-20",
-   "open": true
+   "open": true,
+   "awaiting_retest": true
   },
   {
    "issue": 681,
@@ -3963,7 +3964,8 @@
    "neoforge": "21.1.268",
    "link": "https://www.curseforge.com/minecraft/mc-mods/exploration-expansion/files/all?page=1&pageSize=20&showAlphaFiles=show",
    "date": "2026-12-26",
-   "open": true
+   "open": true,
+   "awaiting_retest": true
   },
   {
    "issue": 790,
@@ -3977,7 +3979,8 @@
    "neoforge": "21.1.268",
    "link": "https://www.curseforge.com/minecraft/mc-mods/ancient-realms/files/all?page=1&pageSize=20&showAlphaFiles=show",
    "date": "2026-12-26",
-   "open": true
+   "open": true,
+   "awaiting_retest": true
   },
   {
    "issue": 792,
@@ -3991,7 +3994,8 @@
    "neoforge": "21.1.268",
    "link": "https://eu2.contabostorage.com/f9f5ea7cee6e4089be6fd576f7af4a70:mcmodarchive/Mods/C/car%20mod/1.5.2/1.5.1%20Car%20mod%20v3.0.zip\n\n[1.5.1 Car mod v3.0.zip](https://github.com/user-attachments/files/36876073/1.5.1.Car.mod.v3.0.zip)",
    "date": "2026-12-26",
-   "open": true
+   "open": true,
+   "awaiting_retest": true
   },
   {
    "issue": 793,
