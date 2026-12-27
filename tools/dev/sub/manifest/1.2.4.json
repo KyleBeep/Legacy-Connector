@@ -1,0 +1,87 @@
+{
+ "version": "1.2.4",
+ "lineRelease": "1.2.5",
+ "projects": 29,
+ "only": 0,
+ "only121": 0,
+ "sample": [
+  {
+   "slug": "ee2",
+   "kind": "own-build",
+   "file": "EE2ClientV1.4.2.0.zip",
+   "url": "https://cdn.modrinth.com/data/B7nASDS6/versions/WdJajoPK/EE2ClientV1.4.2.0.zip",
+   "sha1": "18b480335b0dcce7d72fbc76b35c6878c847d05b",
+   "sha512": "5a074b101fbb91ee214adc9db5e2951f93ffe7193631a7a69afb801aa0e56ed267b47527c2a3907405224eac6adb9ab80bc5748ade4d12f9853a449e36ddd6e3",
+   "size": 970064,
+   "version": "WdJajoPK",
+   "game": [
+    "1.2.4"
+   ]
+  },
+  {
+   "slug": "anti-chest-esp-donut-smp",
+   "kind": "own-build",
+   "file": "DonutAntiESP-Forge-1.2.4.jar",
+   "url": "https://cdn.modrinth.com/data/HkLGQxsU/versions/T9z0tDjE/DonutAntiESP-Forge-1.2.4.jar",
+   "sha1": "238e1ce7702427a3e40b9a96fd7bcbec9918ab4c",
+   "sha512": "8089cb1fe8585f2273af5dd3ca90b47c23a2a4721a7c33cbe4381ccde0fba240516d00d6e871b4a7b13e2d3fc2b27a84e2c322246f5ae50fbc17e46f86787793",
+   "size": 142377,
+   "version": "T9z0tDjE",
+   "game": [
+    "1.2.4"
+   ]
+  },
+  {
+   "slug": "dragon-mounts",
+   "kind": "own-build",
+   "file": "dragonmount_v0.8pre2_mc1.2.4.jar",
+   "url": "https://cdn.modrinth.com/data/Yd8aqaKC/versions/gUlfqOlv/dragonmount_v0.8pre2_mc1.2.4.jar",
+   "sha1": "7c561f4760f789749747b2b12d608d886c18b53b",
+   "sha512": "f5ee9c69fe7559f2a75e83d767bf9b0e32e0805b0853913898489153374d22f57f04e30fa6f0bedd9cedfcf2fdcc9b97d1b30b8d5f46cd752247d49646664a29",
+   "size": 134962,
+   "version": "gUlfqOlv",
+   "game": [
+    "1.2.4"
+   ]
+  },
+  {
+   "slug": "optimized-object-pool-memory-leak-fix",
+   "kind": "own-build",
+   "file": "cache_fix_mc1.2.4.zip",
+   "url": "https://cdn.modrinth.com/data/xDAYRUdX/versions/bKXggWBr/cache_fix_mc1.2.4.zip",
+   "sha1": "25358d633893a16626c6d359683009666ce5ae67",
+   "sha512": "69e1b65844cf4e5f0fbdccc84a06eca57c204c2222aedae0e5bf2a6e270457a25c77dd93f4946d3796276f1160e708463b232c528de101f93f237c60fe4b5daa",
+   "size": 5426,
+   "version": "bKXggWBr",
+   "game": [
+    "1.2.4"
+   ]
+  },
+  {
+   "slug": "skeleton-model-fix",
+   "kind": "own-build",
+   "file": "skeleton_model_fix_mc1.2.4.zip",
+   "url": "https://cdn.modrinth.com/data/geQSQl6y/versions/SyPYXaPD/skeleton_model_fix_mc1.2.4.zip",
+   "sha1": "a906b621bf99cc857962500f78bbd81c8745821d",
+   "sha512": "def252011f472f03db12bca2a371a9e2054ee3266c36ea1928007fea6ff977266c244cc1402bacaeb6823df070d5e333690d3cdedc3e4b3c5dcb3ba26928842f",
+   "size": 1528,
+   "version": "SyPYXaPD",
+   "game": [
+    "1.2.4"
+   ]
+  },
+  {
+   "slug": "pincushion-fix",
+   "kind": "own-build",
+   "file": "pincushion_fix_mc1.2.4.zip",
+   "url": "https://cdn.modrinth.com/data/2ZRgk8eE/versions/QwPHXpxM/pincushion_fix_mc1.2.4.zip",
+   "sha1": "b13aea18557e230633bab17e7522ba683b8a8338",
+   "sha512": "e4193f1c51ca71bf56c2a89dc7a515fe2007a6adbc9098ec9aefee8242b1604647a36534b3dfd88261cdb09968bb73a51ab20491b038a6877acb9a4b14743f3c",
+   "size": 5482,
+   "version": "QwPHXpxM",
+   "game": [
+    "1.2.4"
+   ]
+  }
+ ]
+}

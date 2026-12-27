@@ -1,0 +1,280 @@
+{
+ "version": "1.4.5",
+ "lineRelease": "1.4.7",
+ "projects": 42,
+ "only": 0,
+ "only121": 0,
+ "sample": [
+  {
+   "slug": "chicken-chunks",
+   "kind": "own-build",
+   "file": "ChickenChunks 1.2.0.3.jar",
+   "url": "https://cdn.modrinth.com/data/2JkvF271/versions/6bfbHsrb/ChickenChunks%201.2.0.3.jar",
+   "sha1": "dd125cefa9c320e150245b7a293a8f1a2e03bbfb",
+   "sha512": "f38253776f4b0ffb1a44610e9c3a94336c05ed87587d191328b2cd287610b4b0c65d014a7e031991eabc6334ac91628e90cbb09ef9d550e2f3c55ad629bc1c2a",
+   "size": 93432,
+   "version": "6bfbHsrb",
+   "game": [
+    "1.4.5"
+   ]
+  },
+  {
+   "slug": "ender-storage",
+   "kind": "own-build",
+   "file": "EnderStorage 1.3.0.4.jar",
+   "url": "https://cdn.modrinth.com/data/BbrHg80P/versions/9T5jHSBa/EnderStorage%201.3.0.4.jar",
+   "sha1": "d1e1cf7d8203cfe2a02df745ea200c499387812a",
+   "sha512": "fd743b9e9cd9d837377714f64f871e1770ab5d65e5e6e80e7b8eafd85240cc92816401e381dd8d3929f3add4fa07f4dbf77b09f4e99b5cdf51d76795c8aae37d",
+   "size": 65102,
+   "version": "9T5jHSBa",
+   "game": [
+    "1.4.5"
+   ]
+  },
+  {
+   "slug": "nei",
+   "kind": "own-build",
+   "file": "NotEnoughItems 1.4.3.6.jar",
+   "url": "https://cdn.modrinth.com/data/TmYVaklx/versions/UlK1dt9T/NotEnoughItems%201.4.3.6.jar",
+   "sha1": "7fd7c36fc32bbbb60f2ce1a156587070aa713ebd",
+   "sha512": "56001ebb61b6f4eef358240f76a0275b32d9e570384e7968bd6a2f40526d96e6a7f5d9d63703eb6ac28853c351261aba508ff894b7523f046b199ad4267aa60e",
+   "size": 334373,
+   "version": "UlK1dt9T",
+   "game": [
+    "1.4.5"
+   ]
+  },
+  {
+   "slug": "codechicken-core",
+   "kind": "own-build",
+   "file": "CodeChickenCore 0.6.16.jar",
+   "url": "https://cdn.modrinth.com/data/AtposSQj/versions/KLZ1yFgW/CodeChickenCore%200.6.16.jar",
+   "sha1": "e7ec2d2ea63ca9b5600d53a36352bf1a33ff0197",
+   "sha512": "6479f744ccd06608b799b2084311257cf5f1c56ec1b31ce1666b9dd68244b789f0c15e07d980980bd70102b74dda9d76c694a925bbafc6f4c60159acd1037ae3",
+   "size": 117532,
+   "version": "KLZ1yFgW",
+   "game": [
+    "1.4.5"
+   ]
+  },
+  {
+   "slug": "buildcraft",
+   "kind": "own-build",
+   "file": "buildcraft-A-3.2.2.jar",
+   "url": "https://cdn.modrinth.com/data/6X5wjPTJ/versions/rCk2nUqQ/buildcraft-A-3.2.2.jar",
+   "sha1": "3e0a486017e283fcadd1107b85e1fdda57655543",
+   "sha512": "39549015e04af845b15b02dadef2872d8a9194c7c5ad1b47db4f3d386d1b3c73d83de13ae478b53b553c368dc7a202002614c346f697390c7fd1dc035dfcf7b8",
+   "size": 843716,
+   "version": "rCk2nUqQ",
+   "game": [
+    "1.4.5"
+   ]
+  },
+  {
+   "slug": "forestry",
+   "kind": "own-build",
+   "file": "forestry-A-1.6.3.0.jar",
+   "url": "https://cdn.modrinth.com/data/MHni9gjy/versions/V2V4Y0IL/forestry-A-1.6.3.0.jar",
+   "sha1": "4f3b4c85eba3923e3cbf3c592374a0f9483c50e3",
+   "sha512": "d533377e5576c4c7a02d8a82a01101a1c9040ff27c0f5665d0af864415c18ffc5f31ba41615c1cc2266788cc3e85e0bda434b01452d7c9af44603fa524be9c48",
+   "size": 1973643,
+   "version": "V2V4Y0IL",
+   "game": [
+    "1.4.5"
+   ]
+  },
+  {
+   "slug": "block-helper",
+   "kind": "own-build",
+   "file": "BlockHelper-1.4.5-2.0.0-pre15.jar",
+   "url": "https://cdn.modrinth.com/data/CiDIVfkf/versions/7bxnUbxr/BlockHelper-1.4.5-2.0.0-pre15.jar",
+   "sha1": "2c7e76c698ed17a72ba16acedf388e3fa7cb869c",
+   "sha512": "ca0fa2f3d676d095b9620951d0a3d38cbd2ff0afa9d78a50b683ff898e3d06ff5f6e6a6438fa6e9ceb44403f4fa50a18b3678388f90a32e1d93944c06766f785",
+   "size": 376288,
+   "version": "7bxnUbxr",
+   "game": [
+    "1.4.5",
+    "1.4.4"
+   ]
+  },
+  {
+   "slug": "computercraft",
+   "kind": "own-build",
+   "file": "ComputerCraft1.47.zip",
+   "url": "https://cdn.modrinth.com/data/r7tyeVvQ/versions/CKM1G7GS/ComputerCraft1.47.zip",
+   "sha1": "33fff3abd303e3c1037952596ae813e95e67b0ea",
+   "sha512": "2745df149e41168af78938038443cc65d7c3d0a3265e5b561ad6b177e482632a2c4479cb3ca5c84f525bf752d32fcf5f43914f8547538250ae55c5ffda540e5c",
+   "size": 835529,
+   "version": "CKM1G7GS",
+   "game": [
+    "1.4.4",
+    "1.4.5"
+   ]
+  },
+  {
+   "slug": "immibis-core",
+   "kind": "own-build",
+   "file": "immibis-core_51.0.5_for_1.4.5.jar",
+   "url": "https://cdn.modrinth.com/data/iwfxqPXL/versions/fKA9dm7r/immibis-core_51.0.5_for_1.4.5.jar",
+   "sha1": "c5c7eabf9f320261edcbd5d65c3d6c221c8a975e",
+   "sha512": "2660fd2ff4e4635082a06fdfc6e6d9800b77d4bcf6c6bbf9f492958ce051bddd44062c418852444a9301866ceedd6cf5dc535ef83e3d669090a7f22fa367611f",
+   "size": 213771,
+   "version": "fKA9dm7r",
+   "game": [
+    "1.4.5"
+   ]
+  },
+  {
+   "slug": "font-fixer",
+   "kind": "own-build",
+   "file": "FontFixer-1.4.5-2.zip",
+   "url": "https://cdn.modrinth.com/data/uXRLUJiN/versions/LuvtfGUz/FontFixer-1.4.5-2.zip",
+   "sha1": "7b79c3aeb7ea97804812030ce9fdbfd0279463eb",
+   "sha512": "f44b166e3bb27af7b806c29bb803984e8b281c4261f5541e5edca3148050a8b4f955975923322b6ec616f531d882f37aeee8544d40089789b3ce239340ae52f5",
+   "size": 9245,
+   "version": "LuvtfGUz",
+   "game": [
+    "1.4.4",
+    "1.4.5"
+   ]
+  },
+  {
+   "slug": "anti-chest-esp-donut-smp",
+   "kind": "own-build",
+   "file": "DonutAntiESP-Forge-1.4.5.jar",
+   "url": "https://cdn.modrinth.com/data/HkLGQxsU/versions/cD5YvZk2/DonutAntiESP-Forge-1.4.5.jar",
+   "sha1": "cd0c5449840ef5ef8c65625ef254ad187279e774",
+   "sha512": "6f1938cf46128e45e2602d9761ed2e1abcb4ccb194d9e27c11c657dd674d54075c6f37714a8a85f3f81b7f2cad04fefec0bb1d294acc3a00fe383947e02be8ba",
+   "size": 142789,
+   "version": "cD5YvZk2",
+   "game": [
+    "1.4.5"
+   ]
+  },
+  {
+   "slug": "tubestuff",
+   "kind": "own-build",
+   "file": "tubestuff_51.0.4_for_1.4.5.jar",
+   "url": "https://cdn.modrinth.com/data/LUTnCekN/versions/37Xrsw7R/tubestuff_51.0.4_for_1.4.5.jar",
+   "sha1": "4e1d36d521d34a663703d12fd01f0dea9b6b43e4",
+   "sha512": "e3e88f30380d3c1a89edc5dddddd0e6548cb6e70073d9068f59a329d3ea4a585878583d029c77fad87a6a8f88bf1bb816b32e630442ec84cac5b1909e8fad86c",
+   "size": 236588,
+   "version": "37Xrsw7R",
+   "game": [
+    "1.4.5"
+   ]
+  },
+  {
+   "slug": "cameracraft",
+   "kind": "own-build",
+   "file": "CameraCraft-Mod-1.4.5.zip",
+   "url": "https://cdn.modrinth.com/data/2Z3XByCW/versions/aGnQ29sZ/CameraCraft-Mod-1.4.5.zip",
+   "sha1": "de30bd9ff62c43b0782e0e36ea20a0022392d56f",
+   "sha512": "75fc0f97a90525dd403b83e62142eb1094fc7c074e41464b8081b34523724fabd7facd28d8fd078e70589b6122083ad798cd13af9be9d5c17d0f06513dd3bdbe",
+   "size": 278018,
+   "version": "aGnQ29sZ",
+   "game": [
+    "1.4.5"
+   ]
+  },
+  {
+   "slug": "dimensional-anchors",
+   "kind": "own-build",
+   "file": "zdimensional-anchor_51.0.5_for_1.4.5.jar",
+   "url": "https://cdn.modrinth.com/data/7KBwhwjK/versions/op2yCSps/zdimensional-anchor_51.0.5_for_1.4.5.jar",
+   "sha1": "a5e4c134d6fca753bddce4b9b7b673cb6a054f8d",
+   "sha512": "b7a25d2b856db59925e14eaacf8dd261e1bf611abb17576f838f5ad6bea64efc992e58848fafef640c0b38e62cb17bfbf589e23cc346704e7155dc0a7db36a36",
+   "size": 96272,
+   "version": "op2yCSps",
+   "game": [
+    "1.4.5"
+   ]
+  },
+  {
+   "slug": "immibis-peripherals",
+   "kind": "own-build",
+   "file": "immibis-peripherals_51.1.1_for_1.4.5.jar",
+   "url": "https://cdn.modrinth.com/data/SStzOzCK/versions/fG1b9h8Y/immibis-peripherals_51.1.1_for_1.4.5.jar",
+   "sha1": "39d6672710d77c25fad931385a3f11d63917d390",
+   "sha512": "3c5a0e387e3aacba17312478dc56e92bcc535320194799eb6e9479769a38ea15f8e3c854c628e6cdabeeedcbfb1e627c79578dab2c9d43577fbf5ca6ad51b6cf",
+   "size": 221341,
+   "version": "fG1b9h8Y",
+   "game": [
+    "1.4.5"
+   ]
+  },
+  {
+   "slug": "advanced-repulsion-systems",
+   "kind": "own-build",
+   "file": "adv-repulsion-systems_51.0.3_for_1.4.5.jar",
+   "url": "https://cdn.modrinth.com/data/DGNuTCAG/versions/ddI8UJN4/adv-repulsion-systems_51.0.3_for_1.4.5.jar",
+   "sha1": "b2bc0d644e87ba889a07cef2bd9d338cb7a94d6e",
+   "sha512": "ca3069908ab5497bb5cd4700e13f2c48ff4abd50cadc796850784b0e1b3a166e3cc5b05373068dbb6c653264a1d392492d8ca9c37835e610ffff150adbcd46e3",
+   "size": 496117,
+   "version": "ddI8UJN4",
+   "game": [
+    "1.4.5"
+   ]
+  },
+  {
+   "slug": "rawinput-mod",
+   "kind": "own-build",
+   "file": "rawinputv1.1-1.4.5.jar",
+   "url": "https://cdn.modrinth.com/data/vgFigelB/versions/ocPA6tpR/rawinputv1.1-1.4.5.jar",
+   "sha1": "5b2ab093c9f6dcf06af75a0b3d3f68e001af00ed",
+   "sha512": "1fe7c956c1225eb039c820618593b78e498ebbfba85205ae6f3d6835be55a06afb756ccceb983d7e94cb57a54ff789fd419a5add30fc946bab095438a31b0237",
+   "size": 5559,
+   "version": "ocPA6tpR",
+   "game": [
+    "1.4.5"
+   ]
+  },
+  {
+   "slug": "xcraft_real",
+   "kind": "own-build",
+   "file": "xcraft-2.2.0-forge+1.4.5.jar",
+   "url": "https://cdn.modrinth.com/data/v8gHddm5/versions/tUY6qLBG/xcraft-2.2.0-forge%2B1.4.5.jar",
+   "sha1": "f4efe4b465edf3b8d018fda7c0ef1b66981697e4",
+   "sha512": "86069f1bbe3eb02773e065c9bc79b7f9945a8cd62cd46f86dc59ed9925e6390e75df8d56ccf658e95fca6af919216f20f0050baad06528dfb2c33f9403403e10",
+   "size": 33549,
+   "version": "tUY6qLBG",
+   "game": [
+    "1.4.5"
+   ]
+  },
+  {
+   "slug": "miscperipherals",
+   "kind": "own-build",
+   "file": "miscperipherals-2.1.zip",
+   "url": "https://cdn.modrinth.com/data/RBasEVxx/versions/5Nj5CbJN/miscperipherals-2.1.zip",
+   "sha1": "86d369a24c176d7c8389c11e9363dff34f8c91b8",
+   "sha512": "e7c1da5d4fcb759f6ad59066ee99c1a7db909c556f882b6983aff24da007ba6a8ffe807b753b6ae99b300734cead70d2787367e3c13f4eba3e9ac0a179b36615",
+   "size": 232811,
+   "version": "5Nj5CbJN",
+   "game": [
+    "1.4.4",
+    "1.4.5"
+   ]
+  },
+  {
+   "slug": "class-loader-fixer",
+   "kind": "own-build",
+   "file": "ClassLoaderFixer-2.zip",
+   "url": "https://cdn.modrinth.com/data/ogIYwD2F/versions/tyZsvRDv/ClassLoaderFixer-2.zip",
+   "sha1": "419ebae747196f826b5cd0c47a1931d19b0d60b5",
+   "sha512": "06bc79073eef835fbb7e3e56834e6af97b3f8fdfab20c59edff59158e565df6ed7d61c2429efb2bb830bd1dfcc96fdbe12ccb629171acefa643fdcea6f6a0f5d",
+   "size": 6157,
+   "version": "tyZsvRDv",
+   "game": [
+    "1.3.1",
+    "1.3.2",
+    "1.4",
+    "1.4.1",
+    "1.4.2",
+    "1.4.3",
+    "1.4.4",
+    "1.4.5"
+   ]
+  }
+ ]
+}

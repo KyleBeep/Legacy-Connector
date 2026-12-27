@@ -1,0 +1,52 @@
+{
+ "version": "1.11.1",
+ "lineRelease": "1.11.2",
+ "projects": 114,
+ "only": 0,
+ "only121": 0,
+ "sample": [
+  {
+   "slug": "minecraft-sync",
+   "kind": "own-build",
+   "file": "mc-sync-forge-1.10.2-2.2.33.jar",
+   "url": "https://cdn.modrinth.com/data/noKcRQOR/versions/TkSY5CnU/mc-sync-forge-1.10.2-2.2.33.jar",
+   "sha1": "d03071389736870862919a378f86f0edd9d5775b",
+   "sha512": "70d84dac4a86886664853273b7d133dd950b3759ac24dfae830d5b6ecd47153fcce15403bf5565f494d27dfba294ae3bec036b09c42d23b8d8a11fd288151af9",
+   "size": 13450941,
+   "version": "TkSY5CnU",
+   "game": [
+    "1.10.2",
+    "1.11",
+    "1.11.1"
+   ]
+  },
+  {
+   "slug": "teletubbies",
+   "kind": "own-build",
+   "file": "Teletubbies-1.11-3.0.0.jar",
+   "url": "https://cdn.modrinth.com/data/rAexXkf4/versions/qDJh4Xr1/Teletubbies-1.11-3.0.0.jar",
+   "sha1": "1b1f79c9bd05e081bcebd1f1f471a3adf6ab4209",
+   "sha512": "0484c465ce299120d2e938d2b81877c8d2798cd1a63a1ee590152b16c10771d95ba6c1b5766403b2366a3b2063571f4b48bb75be23276f2d38cb3be42ecc45f2",
+   "size": 889176,
+   "version": "qDJh4Xr1",
+   "game": [
+    "1.11",
+    "1.11.1"
+   ]
+  },
+  {
+   "slug": "bed-spawnpoint",
+   "kind": "own-build",
+   "file": "BedSpawnPoint-1.11-1.0.2.jar",
+   "url": "https://cdn.modrinth.com/data/SBsvCOq0/versions/qnwJPo0a/BedSpawnPoint-1.11-1.0.2.jar",
+   "sha1": "9bd83f2ec73907c2f660b6806c174d827981d58d",
+   "sha512": "5b9b0944a94dbe9ade5abdaca1e2b76b91de6019e11a8321bec61e70e9c10d450216f41da34ed913c3b4cee39db7ff47feb99bd1aa2756050a6547dee1292a15",
+   "size": 3064,
+   "version": "qnwJPo0a",
+   "game": [
+    "1.11",
+    "1.11.1"
+   ]
+  }
+ ]
+}

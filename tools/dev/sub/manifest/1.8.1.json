@@ -1,0 +1,37 @@
+{
+ "version": "1.8.1",
+ "lineRelease": "1.8.9",
+ "projects": 77,
+ "only": 1,
+ "only121": 1,
+ "sample": [
+  {
+   "slug": "prismatics",
+   "kind": "only",
+   "file": "prismatics-1.8-0.0.3.3.jar",
+   "url": "https://cdn.modrinth.com/data/DljHeDIW/versions/0.0.3.3/prismatics-1.8-0.0.3.3.jar",
+   "sha1": "e8bb0efa3dcc3845cad040dc4021e0fd53533ffe",
+   "sha512": "0a42e4bc83461aacb5c5f0bc09ee076f9b3fe210e0b82bde58cea1e77813971efcb99184ec5fb64c2cb3d649b8018713dbf21f09bae1e6db3980da1c2f59b542",
+   "size": 51294,
+   "version": "QNcRvkNh",
+   "game": [
+    "1.8.1"
+   ]
+  },
+  {
+   "slug": "v-tweaks",
+   "kind": "own-build",
+   "file": "VTweaks-1.8.x-1.4.5.1.jar",
+   "url": "https://cdn.modrinth.com/data/Bmda4Rq4/versions/WcBxsROm/VTweaks-1.8.x-1.4.5.1.jar",
+   "sha1": "8d7c194a2d8478bf449dd3dd2d11a6a50a7cfe28",
+   "sha512": "1ce35df23288e24a11fae0dfb79134c9b6d0e70316559a178338de45d0bf95246c4d6d4e6cc85b55808f29afd0e03a49a9ead3f6dd3c2e8bc8486fbb30702de4",
+   "size": 74421,
+   "version": "WcBxsROm",
+   "game": [
+    "1.8",
+    "1.8.1",
+    "1.8.2"
+   ]
+  }
+ ]
+}
