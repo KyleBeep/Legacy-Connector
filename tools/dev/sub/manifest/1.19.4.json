@@ -1,0 +1,858 @@
+{
+ "version": "1.19.4",
+ "lineRelease": "1.19.2",
+ "projects": 5804,
+ "only": 163,
+ "only121": 161,
+ "sample": [
+  {
+   "slug": "narutocraft",
+   "kind": "only",
+   "file": "narutocraft-1.0.5+1.19.4.jar",
+   "url": "https://cdn.modrinth.com/data/F8CwY9YI/versions/6PNNVoGf/narutocraft-1.0.5%2B1.19.4.jar",
+   "sha1": "b10eaa63f6a8b6e4dde00fe741cbe50a4fb2d599",
+   "sha512": "00f6ddb4bbfb74e1f7f6a18bc703d40b8606155ad98c336752cc3ee5db7c93e7709e2e64472df6a7461879c5863b4c98c0adf0a02b8e5ab0e25f471b7cb91089",
+   "size": 2976192,
+   "version": "6PNNVoGf",
+   "game": [
+    "1.19.4"
+   ]
+  },
+  {
+   "slug": "ametrin",
+   "kind": "only",
+   "file": "ametrin-1.19.4-0.0.39.jar",
+   "url": "https://cdn.modrinth.com/data/MDff90bf/versions/Ju2g4Maf/ametrin-1.19.4-0.0.39.jar",
+   "sha1": "a7e22070decd83b71ed579c5a462fbb47f79393a",
+   "sha512": "41b4c1707258957a5b6540f8ac25fba51f3674042d719f5880e7eb27b62df29410c6bea4b382596875461f7061000e4fe784961456466b104b63d99fd0781f93",
+   "size": 189291,
+   "version": "Ju2g4Maf",
+   "game": [
+    "1.19.4"
+   ]
+  },
+  {
+   "slug": "mario-mania",
+   "kind": "only",
+   "file": "mario_mania_2.0.jar",
+   "url": "https://cdn.modrinth.com/data/asctKocH/versions/QwofY6aA/mario_mania_2.0.jar",
+   "sha1": "ab436499a77b73b27be1e461f275320f28819b0b",
+   "sha512": "a98975507790853f939e3b256edc72d58017723d4d4a4753a67878cdec19592ee5e58373ebc1ff619b4d7a1bea21a6f4c0a36fa7975906552db64d621062b22a",
+   "size": 69819459,
+   "version": "QwofY6aA",
+   "game": [
+    "1.19.4"
+   ]
+  },
+  {
+   "slug": "8BmcQJ2H",
+   "kind": "dependency",
+   "file": "geckolib-forge-1.19.4-4.2.jar",
+   "url": "https://cdn.modrinth.com/data/8BmcQJ2H/versions/ApKEGN4z/geckolib-forge-1.19.4-4.2.jar",
+   "sha1": "d858847fb1303c353485ccf6d97a20961aaaf389",
+   "sha512": "91b9bf59268a32249dbfb6211de39b0e5e53a5aa74a12a526e5591b721d1b6ed62ae10733aa8f5d1476498db9cc98a8f43aee5618fc60695f72bb504ad52ff3c",
+   "size": 1154734,
+   "version": "ApKEGN4z",
+   "game": [
+    "1.19.4"
+   ]
+  },
+  {
+   "slug": "gedNE4y2",
+   "kind": "dependency",
+   "file": "player-animation-lib-forge-1.0.2+1.19.4.jar",
+   "url": "https://cdn.modrinth.com/data/gedNE4y2/versions/Gy1IkfP0/player-animation-lib-forge-1.0.2%2B1.19.4.jar",
+   "sha1": "8a4630d073d65098de61a02f94c2c1162dff2cce",
+   "sha512": "a1a26b1cd026bf4bfb5f9630e22e813d2f2bc7e3dd4a633ba336c83ecff6b3cb3781329615a4a20bc25aa5bc72e10f6edae4fc43d8e439f6cc47e199654c3c69",
+   "size": 181427,
+   "version": "Gy1IkfP0",
+   "game": [
+    "1.19.4"
+   ]
+  },
+  {
+   "slug": "rail-optimization",
+   "kind": "only",
+   "file": "RailOptimization-1.1+1.19.4-forge.jar",
+   "url": "https://cdn.modrinth.com/data/htPoettw/versions/QCh9p9j9/RailOptimization-1.1%2B1.19.4-forge.jar",
+   "sha1": "e59c12b975db30b8003346325cf821e6640904b5",
+   "sha512": "f1c77f8c079dcfbb9664920cba2d6a1f800885953e44f4c4890c595f85ff0e2dd40200c12abe9810b6cfbd7e9595f5430c431b1bdd9861976c7f287499186ffc",
+   "size": 38206,
+   "version": "QCh9p9j9",
+   "game": [
+    "1.19.3",
+    "1.19.4"
+   ]
+  },
+  {
+   "slug": "super-powerful-tnt",
+   "kind": "only",
+   "file": "Super TNT v1.4.jar",
+   "url": "https://cdn.modrinth.com/data/jHUe3eqc/versions/mc188HXP/Super%20TNT%20v1.4.jar",
+   "sha1": "0417cbe7392d406071c206a00c5277d6e6b0f584",
+   "sha512": "3f678242e629b2a520bfefff87ba422b5a37d96249a53cac5ba36f928a9a27596dc8ffd26cb4476c859f71623fd55de051b4b981907194c840ce844e7a8ff3f9",
+   "size": 153229,
+   "version": "mc188HXP",
+   "game": [
+    "1.19.4"
+   ]
+  },
+  {
+   "slug": "oldschool-netherite",
+   "kind": "only",
+   "file": "oldschool-netherite-1.3.jar",
+   "url": "https://cdn.modrinth.com/data/rtAWsPEI/versions/NWEH3Xl5/oldschool-netherite-1.3.jar",
+   "sha1": "7e6f7bef18d5387e608fea8f4cb3acdc72c0b53f",
+   "sha512": "33bd972329541ece15a33b7cb2820629797efacf98e098c87a062052f2aaa51db102c83ab7fd2a71a8fef2412312d82c59634dbc852c914d8ea41892ae6184f4",
+   "size": 11699,
+   "version": "NWEH3Xl5",
+   "game": [
+    "1.19.4"
+   ]
+  },
+  {
+   "slug": "florcraft",
+   "kind": "only",
+   "file": "florcraft-v2.8.jar",
+   "url": "https://cdn.modrinth.com/data/bzE7dXi7/versions/QCruHuc0/florcraft-v2.8.jar",
+   "sha1": "feeb549a589481c233e418f361e10109bad0f46f",
+   "sha512": "04c3097e9a5a2c95475bd9705648023668ddd81aa087a6a02e51231426d63d347ced232f98e47e5123f4d2845ecf2ee4e5a99b01ab85880b5e1e57cb449083cf",
+   "size": 5354566,
+   "version": "QCruHuc0",
+   "game": [
+    "1.19.4"
+   ]
+  },
+  {
+   "slug": "grave",
+   "kind": "only",
+   "file": "grave-1.0.jar",
+   "url": "https://cdn.modrinth.com/data/B5WupBYZ/versions/PypVmWVm/grave-1.0.jar",
+   "sha1": "999b7842b60dc76182798b7f993d2cc62f0b8c14",
+   "sha512": "5d53991b77390d98d484dcf05e777934151864011243713c2cd95f245a65e9de4a97add72dffeed5752c65006aa8a26458dbecf4fc802098c68072a8ce833c36",
+   "size": 102877,
+   "version": "PypVmWVm",
+   "game": [
+    "1.19.4",
+    "1.20"
+   ]
+  },
+  {
+   "slug": "miraclecraft",
+   "kind": "only",
+   "file": "MiracleCraft Power_and_Akuma Update.jar",
+   "url": "https://cdn.modrinth.com/data/oZzLKHEc/versions/Fei0XON2/MiracleCraft%20Power_and_Akuma%20Update.jar",
+   "sha1": "0683d04b31ddbbb183f3fd814673e3ce14ee7f9a",
+   "sha512": "fbf60552873aef3b38175437e3ff3862738a64b2906f77b91e646cbad4b90715dbd9b57ad91dee7cc8771459fc508b7796eb9d55812abae29db5eb3a4a349408",
+   "size": 32959326,
+   "version": "Fei0XON2",
+   "game": [
+    "1.19.4"
+   ]
+  },
+  {
+   "slug": "t5W7Jfwy",
+   "kind": "dependency",
+   "file": "Pehkui-3.8.2+1.19.4-forge.jar",
+   "url": "https://cdn.modrinth.com/data/t5W7Jfwy/versions/eYCa9MGH/Pehkui-3.8.2%2B1.19.4-forge.jar",
+   "sha1": "e2baaf3e83581318f9e3ba28211eedfb69e14b67",
+   "sha512": "93c41dc8d34969cdbb6e41dac0fe9afb92b42b4860092a8fbf6c7990ad828fa00851a24d0fe8c9d52cc3e8bf0688afdad1877405b63ecf5bbf5988eea2d08766",
+   "size": 671560,
+   "version": "eYCa9MGH",
+   "game": [
+    "1.19.4"
+   ]
+  },
+  {
+   "slug": "vvuO3ImH",
+   "kind": "dependency",
+   "file": "curios-forge-1.19.4-5.1.5.4.jar",
+   "url": "https://cdn.modrinth.com/data/vvuO3ImH/versions/NI17MAnS/curios-forge-1.19.4-5.1.5.4.jar",
+   "sha1": "1a029545439e355956ae9b0bfdfb7f2eef761f49",
+   "sha512": "cc6285b1d87ca22e0f69ff4ffcb6e19aa8879df1136492755d9c6f2e5ec1b86e47bde34b3fd6d97fd5d2ca08eaef0154ffb96c8e485fff8dd514590c12e7d935",
+   "size": 273218,
+   "version": "NI17MAnS",
+   "game": [
+    "1.19.4"
+   ]
+  },
+  {
+   "slug": "rubidium-aether-chunk-fix-1.19.4",
+   "kind": "only",
+   "file": "rubidium-0.6.4-AETHERFIX.jar",
+   "url": "https://cdn.modrinth.com/data/PVqZdvSW/versions/LD71jqi1/rubidium-0.6.4-AETHERFIX.jar",
+   "sha1": "931876cf7f5e2f22a1dfcb38f2bfc3bbc2ea5635",
+   "sha512": "3b6ad293b10856cb54b2f455315cc1db79cc0cac73a921460504dd4f2f994740f047dfd34efb92c24beba860407f96caa3780a6765a69b06abc04653cdcf13ca",
+   "size": 608590,
+   "version": "LD71jqi1",
+   "game": [
+    "1.19.4"
+   ]
+  },
+  {
+   "slug": "skibidi-toilet-mayhem",
+   "kind": "only",
+   "file": "skibidi toilet 12.jar",
+   "url": "https://cdn.modrinth.com/data/ze4ChUPC/versions/lCxHwQwG/skibidi%20toilet%2012.jar",
+   "sha1": "bfc7c07eb7b41ab4c3dbdb9360afd765768a5449",
+   "sha512": "f3f77279b7f8ce75802f582bfad0cfb8fe14530c4f778d61ee1bdff1c049ad31121df4961d743ccfd8d5689d441d10e630b4878153b360c55ef090cdcdd453ca",
+   "size": 307412,
+   "version": "lCxHwQwG",
+   "game": [
+    "1.19.4"
+   ]
+  },
+  {
+   "slug": "real-time-link",
+   "kind": "only",
+   "file": "real-time-link-1.2.jar",
+   "url": "https://cdn.modrinth.com/data/OzkJbr8U/versions/Zh0DWbw3/real-time-link-1.2.jar",
+   "sha1": "5c12e68ca82d46533146b888d26207a5b19bd036",
+   "sha512": "6dbf5713e8fa23783036a8a0af1d76bb3674e5f0703eed9c46ccc6b04caa6d7201929cb5ba1e7ac5adbc6a2832ede9a2f8bef62694ae20ccc20269359f7b3c2a",
+   "size": 19457,
+   "version": "Zh0DWbw3",
+   "game": [
+    "1.19.4"
+   ]
+  },
+  {
+   "slug": "story-mod",
+   "kind": "only",
+   "file": "storymod-1.19.4-0.2-all.jar",
+   "url": "https://cdn.modrinth.com/data/WARwMXAZ/versions/m0rSG5Um/storymod-1.19.4-0.2-all.jar",
+   "sha1": "f9470035a4ed947bea5d659dfde07de72efa491c",
+   "sha512": "14028ba1f2a367490f7ba231de4813e6d239b329affabb50e2b59b8713301e50224721019a5f7fda7959384f93220f6016bc6fad98f933258fe5390e55115b7b",
+   "size": 4314190,
+   "version": "m0rSG5Um",
+   "game": [
+    "1.19.4"
+   ]
+  },
+  {
+   "slug": "trinketsforge",
+   "kind": "only",
+   "file": "trinketsforge-1.19.4-3.6.0.b1.jar",
+   "url": "https://cdn.modrinth.com/data/KlgvMflX/versions/LYDCslsN/trinketsforge-1.19.4-3.6.0.b1.jar",
+   "sha1": "bf1ccc7117420c0513cfba9e5012f195b745028f",
+   "sha512": "9d332faa590fb45268b3a864d0034f08222214c6125464b0b1e4759086c2639bf1ec9bf9e069080b40857d421d6aecb7b4f9cc30f85e32d1b930a30832945d71",
+   "size": 151355,
+   "version": "LYDCslsN",
+   "game": [
+    "1.19.4"
+   ]
+  },
+  {
+   "slug": "free-farming",
+   "kind": "only",
+   "file": "FreeFarming.jar",
+   "url": "https://cdn.modrinth.com/data/ieTbNKqv/versions/Tl9lnyNM/FreeFarming.jar",
+   "sha1": "3f2171b742e3c6fc070aaf3a4900f7680cc1e982",
+   "sha512": "844ed0b14d6c05f33c8b5fa60069e42cb7225394d8cfb86476ed177e622452996f2cebb1bf53a7a2b049c33d5382e3cd498f944e9c0bc13c318239995ff24dc1",
+   "size": 408841,
+   "version": "Tl9lnyNM",
+   "game": [
+    "1.19.4"
+   ]
+  },
+  {
+   "slug": "spinjitzucraft",
+   "kind": "only",
+   "file": "SpinjitzuCraft.jar",
+   "url": "https://cdn.modrinth.com/data/SZBOl7Mo/versions/RiYOjqih/SpinjitzuCraft.jar",
+   "sha1": "db5e7c4c4e142253bff221f08e1e0ab939db0b77",
+   "sha512": "ba8e25cf03d925be46df1f25f2cc132e05de9b7e917e8b9039f6e05ef943eaa18d85c4296ed3376d024614d6c819e8a3101e909cb74acbc570ba5fafee4ad3b0",
+   "size": 302545,
+   "version": "RiYOjqih",
+   "game": [
+    "1.19.4"
+   ]
+  },
+  {
+   "slug": "stones-of-the-ancients",
+   "kind": "only",
+   "file": "sota-0.1.10.jar",
+   "url": "https://cdn.modrinth.com/data/GN6atRQw/versions/j9yeMSNK/sota-0.1.10.jar",
+   "sha1": "5f8656b1ad3a3e5a6680265954f22c4093e4f75d",
+   "sha512": "306751d1c28160024acc95671a34d5505d63cde0a70912730155a67c7afe87cdfaf8e8ecdc154be8b546e111d2192722105ea75ce1d9de0756755b2b1ecdbadd",
+   "size": 453563,
+   "version": "j9yeMSNK",
+   "game": [
+    "1.19.4"
+   ]
+  },
+  {
+   "slug": "streives-weapons",
+   "kind": "only",
+   "file": "streives_weapons-1.0.4.jar",
+   "url": "https://cdn.modrinth.com/data/XNk0KNnY/versions/kXEZQvc1/streives_weapons-1.0.4.jar",
+   "sha1": "d57fcd5548654a2ab99210f00c84c4281b22a0d5",
+   "sha512": "17b86b98763679024e161df7fa5455cc4307e84e2ba4d263cc9767325cdf9d86a1e7256219ef52a4dc68674a7669f25e06a9d1dbfa05cd1c2f7a76c0ab9e73c2",
+   "size": 118912,
+   "version": "kXEZQvc1",
+   "game": [
+    "1.19.4"
+   ]
+  },
+  {
+   "slug": "ccaforge",
+   "kind": "only",
+   "file": "ccaforge-1.19.4-5.1.0.r5.jar",
+   "url": "https://cdn.modrinth.com/data/f5np5atu/versions/pUayRW6v/ccaforge-1.19.4-5.1.0.r5.jar",
+   "sha1": "b388ae9fe093eee9b36d5bfd7eb21f81ead24a9c",
+   "sha512": "9e9fc9dac2b3713ed362200a2838d92e4b1f3c886112353d3e4c006b0e85154a3463c585977c473bc1f18ba81cca2f09c62e675717cdfd72640fa9be7f1b583e",
+   "size": 108756,
+   "version": "pUayRW6v",
+   "game": [
+    "1.19.4"
+   ]
+  },
+  {
+   "slug": "more-mod",
+   "kind": "only",
+   "file": "more V0.6.jar",
+   "url": "https://cdn.modrinth.com/data/IzP1jEnQ/versions/aci6NdsI/more%20V0.6.jar",
+   "sha1": "77847e48b631f5c851cca1d9ecfbf408ef1e8310",
+   "sha512": "43d2ef8076ea4b9205e356d517a20180c1761772ed45c5c97a408f02f0c52b448032969fbf889d1495b67d59f4d8e83c0b86bca4f5843426752244fc938b24ea",
+   "size": 2050610,
+   "version": "aci6NdsI",
+   "game": [
+    "1.19.4"
+   ]
+  },
+  {
+   "slug": "unobtainable-elytra",
+   "kind": "only",
+   "file": "unobtainable-elytra-1.0.0.jar",
+   "url": "https://cdn.modrinth.com/data/SEAbJ9qS/versions/oEaEnFsp/unobtainable-elytra-1.0.0.jar",
+   "sha1": "912aa659530f3bd0d7b463a1312bc60b8f54a77e",
+   "sha512": "c218f705a29275ab29a0906dc723997b7e0e96054e4835d823a96c644c0bee466cd8890aa9054dfd1951633c489959c82333f5a6f43a00240f11d37216961b02",
+   "size": 30492,
+   "version": "oEaEnFsp",
+   "game": [
+    "1.19.4"
+   ]
+  },
+  {
+   "slug": "custom-splashes",
+   "kind": "only",
+   "file": "custom_splash_text-1.0.0.jar",
+   "url": "https://cdn.modrinth.com/data/AfqRs7ai/versions/HtcrmkNs/custom_splash_text-1.0.0.jar",
+   "sha1": "8e28fb8861f5cfa91d7ff3a41aa15e684887d672",
+   "sha512": "ea2f59b15b39f6abbe4e6a305a69c9cb3bc907e07ac4bc2449720cdf3f3630f034f0360915cad0956de3f1a14a3be07d7286659460fe417c4cbef08a9fd57873",
+   "size": 12253,
+   "version": "HtcrmkNs",
+   "game": [
+    "1.19.4"
+   ]
+  },
+  {
+   "slug": "beta-days",
+   "kind": "only",
+   "file": "beta_days-1.19.4-1.3.1.jar",
+   "url": "https://cdn.modrinth.com/data/CmNKyeNu/versions/cmk6E8SM/beta_days-1.19.4-1.3.1.jar",
+   "sha1": "ab646908f976a822d0f53cb2b910f3d70f67642c",
+   "sha512": "ce767f3b9158f998d6a9e34280e64a5e265f81553be53d9c5d5adcf03400c7453d8714b672e33b21dc33535b27d3ec1e0749cf9bb0446d933157943380e9644c",
+   "size": 34666,
+   "version": "cmk6E8SM",
+   "game": [
+    "1.19.4"
+   ]
+  },
+  {
+   "slug": "endercraft",
+   "kind": "only",
+   "file": "endercraft0.15.0betaFORGE-1.19.4.jar",
+   "url": "https://cdn.modrinth.com/data/YDaGPPas/versions/DC7kY5yo/endercraft0.15.0betaFORGE-1.19.4.jar",
+   "sha1": "e4f6a9cc8b771f79721945d0161e3b4a48064be9",
+   "sha512": "c809ea06d4997fdb3087217cad311d0ef034f07788314f9533d80c34bcfb6e509e1ddef4689d4b20968271ca64d3a23a49f8045221ff0834850df909635d4701",
+   "size": 996170,
+   "version": "DC7kY5yo",
+   "game": [
+    "1.19.4"
+   ]
+  },
+  {
+   "slug": "bossbar-stack",
+   "kind": "only",
+   "file": "bossbar-stack-1.0.1.jar",
+   "url": "https://cdn.modrinth.com/data/zK8DU8XR/versions/bJS4kv0a/bossbar-stack-1.0.1.jar",
+   "sha1": "c4f3661c9001856c9533d1960e9a2aa9ed663241",
+   "sha512": "d146b3224abe6ea7db55d47233a9411fade70f692b276eecd2019e73dbdb367c2ddbe53bcddfa1466914dc7fd0f0c190eb64d5f171fce992f155ac32db3cd572",
+   "size": 8228,
+   "version": "bJS4kv0a",
+   "game": [
+    "1.19.4"
+   ]
+  },
+  {
+   "slug": "psihosiz",
+   "kind": "only",
+   "file": "psihosiz-1.8.jar",
+   "url": "https://cdn.modrinth.com/data/yu9IKKZA/versions/Of47IuhH/psihosiz-1.8.jar",
+   "sha1": "0d2b7acfadc1d3da25cc477b4265ac18e7b20160",
+   "sha512": "bfe06e6968197db655bb2b7972e6fc8b31da34ee7f4955382d000d2a3cf4f1b301344b3c15b523cb413c4070a11d8ed06846e4800a51ebf985fc318961635f7f",
+   "size": 2993194,
+   "version": "Of47IuhH",
+   "game": [
+    "1.19.4"
+   ]
+  },
+  {
+   "slug": "jewish-mod",
+   "kind": "only",
+   "file": "jewish_mod-1.19.4.jar",
+   "url": "https://cdn.modrinth.com/data/j1CKh5Qu/versions/fsvAQDRX/jewish_mod-1.19.4.jar",
+   "sha1": "0255f27ac79f30c4e81b88056ae90584f2a76f33",
+   "sha512": "da546d123fe74fcfb6ba832d441fc7b4eda194ce39d5756e52d3d09d3ac0d66dc559413e074bbffb989802cb47c49b92e69fa40dcb9ee63c9e63347ec30442dc",
+   "size": 322221,
+   "version": "fsvAQDRX",
+   "game": [
+    "1.19.4"
+   ]
+  },
+  {
+   "slug": "all-things-possible",
+   "kind": "only",
+   "file": "TodaS CoiSaS pOsS\u00edVEiS - Forge 1.19.4.jar",
+   "url": "https://cdn.modrinth.com/data/78ZhiIuf/versions/SkcR3nmd/TodaS%20CoiSaS%20pOsS%C3%ADVEiS%20-%20Forge%201.19.4.jar",
+   "sha1": "33fb665ceea6c1f062c094abc703c46e9466c426",
+   "sha512": "3edc8c93f401a37ccb1e8d0de267a2783dc1f47b7873b93556685d822872e49dc80aa5661dedd1159f7d20cee15272c8d3315f92ea264be793587def9795aa2f",
+   "size": 14977339,
+   "version": "SkcR3nmd",
+   "game": [
+    "1.19.4"
+   ]
+  },
+  {
+   "slug": "mclangsplit",
+   "kind": "only",
+   "file": "mclangsplit-2.1.0.jar",
+   "url": "https://cdn.modrinth.com/data/XbnKzsfm/versions/aVRN8CC4/mclangsplit-2.1.0.jar",
+   "sha1": "ebeca3fb511cf3e89bbf0afc942065e7251ed710",
+   "sha512": "40ae5fd03b076006c731beec9451ec1ba85855fdac91a099291081ae49bf1fd1683d9f0c75a0ab029d46185c1aead221ac530e52fc1b8685f5f3a685a59f808f",
+   "size": 1050381,
+   "version": "aVRN8CC4",
+   "game": [
+    "1.19.4"
+   ]
+  },
+  {
+   "slug": "premium-wood",
+   "kind": "only",
+   "file": "premium_wood-1.19.4-1.5.0.jar",
+   "url": "https://cdn.modrinth.com/data/sTqfznK6/versions/65iwI87G/premium_wood-1.19.4-1.5.0.jar",
+   "sha1": "c85a764768f9643026076a2822acede644549396",
+   "sha512": "d2a33c29e7a719964e2428408ee2006bb014ace4a57f703a1767a3104e708544707aec9c18d04dec44f6562138c2ff2fffb1267b2c878db29e28a3f195360e9a",
+   "size": 1554781,
+   "version": "65iwI87G",
+   "game": [
+    "1.19.4"
+   ]
+  },
+  {
+   "slug": "core-craft",
+   "kind": "only",
+   "file": "core_craft-1.3.0.1.jar",
+   "url": "https://cdn.modrinth.com/data/dPjruXcc/versions/6sER4BmK/core_craft-1.3.0.1.jar",
+   "sha1": "85133b5270d678a97a16e77e0939b015dae094c6",
+   "sha512": "4390f7cbe1a225e458fcd50a2ce93cd653dc4e7dd378224b055ce976a4480304f9cfd5663ddf52b32a2e6e5ba4beda79d0949cff0898d4e27ee71ca336456875",
+   "size": 9340071,
+   "version": "6sER4BmK",
+   "game": [
+    "1.19.4"
+   ]
+  },
+  {
+   "slug": "featurosity",
+   "kind": "only",
+   "file": "featurosity-1.4.jar",
+   "url": "https://cdn.modrinth.com/data/eLa3KqYW/versions/vF9xxo6l/featurosity-1.4.jar",
+   "sha1": "471982f378f6f1e7bab6b27d94595d73179e90ec",
+   "sha512": "5cfb8150ef65833f34ba90cdf46e1774b8e5258d38c8b3f3010f4409e50e9f7645d1a9f778cdad1e8a47e22b368f0be196456a58223b401b57a386f21d3d0186",
+   "size": 956099,
+   "version": "vF9xxo6l",
+   "game": [
+    "1.19.3",
+    "1.19.4"
+   ]
+  },
+  {
+   "slug": "golems-plus-plus",
+   "kind": "only",
+   "file": "golemsplusplus-forge-1.0.0+1.19.3.jar",
+   "url": "https://cdn.modrinth.com/data/umkRhSil/versions/d1TB032S/golemsplusplus-forge-1.0.0%2B1.19.3.jar",
+   "sha1": "30fc6c7b95f1fd69e46f5d7f4e8e94942e1462f3",
+   "sha512": "bc1ae7090014b65853d5883a2195576684c6efc223d74ca3cda61dfe31ce4f30c9b617361f26b7448ef851164ac745f56f8a49b6c22531609a3a376aa2eccc64",
+   "size": 29854,
+   "version": "d1TB032S",
+   "game": [
+    "1.19.3",
+    "1.19.4"
+   ]
+  },
+  {
+   "slug": "vinyl-revival",
+   "kind": "only",
+   "file": "vinyl_revival-0.3-forge-1.19.4.jar",
+   "url": "https://cdn.modrinth.com/data/qIP4YwOy/versions/1JV8eYZY/vinyl_revival-0.3-forge-1.19.4.jar",
+   "sha1": "2d590c862a630077bd5be8f41126300640d90da9",
+   "sha512": "f7b2bd2fd308911288c1c3fbe2a855205844cae5024731c26b0e8a17f0a8bc898dd44c9ddfbf3b8359d517ba1a379390c399e309a1de9268375e40c99aae9dff",
+   "size": 4409781,
+   "version": "1JV8eYZY",
+   "game": [
+    "1.19.4"
+   ]
+  },
+  {
+   "slug": "vlcvideoapi-pol",
+   "kind": "only",
+   "file": "vlcvideoapi-2.1.0-forge.jar",
+   "url": "https://cdn.modrinth.com/data/bBkexGe1/versions/NC1SNnZs/vlcvideoapi-2.1.0-forge.jar",
+   "sha1": "e1fa8965a41ad6c3cc8c5ccb61adc63ed740ad79",
+   "sha512": "a341f0505e1318693e53c3c3e6df6294b609840c3cf9c4d16afb12dc2af3f11cd5e8c38fd1895e03cfb62e125cae6e9022a62283af99e6016a95c968270c305f",
+   "size": 19676351,
+   "version": "NC1SNnZs",
+   "game": [
+    "1.19.4"
+   ]
+  },
+  {
+   "slug": "symlink-check",
+   "kind": "only",
+   "file": "symlink-check-forge-2.0.3.jar",
+   "url": "https://cdn.modrinth.com/data/kk7LPBvk/versions/IZDBtZVX/symlink-check-forge-2.0.3.jar",
+   "sha1": "1e4c84d586a52cceb0862b2242e4bf5f8bec5ae0",
+   "sha512": "f6a2abaf17f5e1c866e8265d5d3a894afd77a7a137adc351c4b653c3ed6e944732c3bbf6cfe086d5b038541e965a6f9c3609d34af92d66ec0d3d5a781e9c66c2",
+   "size": 58778,
+   "version": "IZDBtZVX",
+   "game": [
+    "1.19.4"
+   ]
+  },
+  {
+   "slug": "expansive-evolutions",
+   "kind": "only",
+   "file": "expansive-evolutions-0.5.9.jar",
+   "url": "https://cdn.modrinth.com/data/1poulwzI/versions/xwDRIg2w/expansive-evolutions-0.5.9.jar",
+   "sha1": "ba0244e120a82ad7497eadc5330d3ff6673630a5",
+   "sha512": "13678decd38e6875b6e48d4769905adf2e4ba9edac831e4d37fa370641b6d6750a41fbf0f9bbade90ffbac55c4b9aa38de9eac286d79b4c0eed566bec308c4c5",
+   "size": 1474500,
+   "version": "xwDRIg2w",
+   "game": [
+    "1.19.4"
+   ]
+  },
+  {
+   "slug": "whispers-of-horror",
+   "kind": "only",
+   "file": "horror-mod-forge-1.19.4-v2.jar",
+   "url": "https://cdn.modrinth.com/data/JqX5m4pX/versions/a3Kxduce/horror-mod-forge-1.19.4-v2.jar",
+   "sha1": "17e8370d16c3080bc44ec13ca96507ce23137883",
+   "sha512": "c621604a24841b791f20c9f875c97b4dbcb1c3246c5dd9708b5f5db3e0c71eb13f4991801609709f83146a9b2325d0b923098e0389db0c9a5d869f27094aafe8",
+   "size": 276099,
+   "version": "a3Kxduce",
+   "game": [
+    "1.19.4"
+   ]
+  },
+  {
+   "slug": "jacks-better-minecraft",
+   "kind": "only",
+   "file": "forge-1.19.4-45.1.2-installer.jar",
+   "url": "https://cdn.modrinth.com/data/JpQ0O57A/versions/R48b5qdm/forge-1.19.4-45.1.2-installer.jar",
+   "sha1": "3fa491de04b2fd0198c0466540458f77c876a9e6",
+   "sha512": "10f2f874e85c053fe8bbdb73eb5cda5559ba867618352584e9bedce4bf3a24cb0433bd043663de94585d53997f757dd35d2e143b2fa4d0f533c864e0559d0fe6",
+   "size": 7077485,
+   "version": "R48b5qdm",
+   "game": [
+    "1.19.4"
+   ]
+  },
+  {
+   "slug": "lock-and-key",
+   "kind": "only",
+   "file": "lock_and_key-1.19.4-1.2.0.jar",
+   "url": "https://cdn.modrinth.com/data/bLD04agG/versions/sStM7C8L/lock_and_key-1.19.4-1.2.0.jar",
+   "sha1": "e00939ffcdbec22d10d10c7c562c991ab98d4d3d",
+   "sha512": "5d35ca9929239bd9f4e84172073c3a4f7f2cbccd18668a5c907a6cdaaebed0d4fec1129192ab5e743875c9761169c29cd04cc8fbd38f8a449bf3f75af894ba2b",
+   "size": 20852,
+   "version": "sStM7C8L",
+   "game": [
+    "1.19.4"
+   ]
+  },
+  {
+   "slug": "boiled-witchcraft",
+   "kind": "only",
+   "file": "boiled_witchcraft-0.3-alpha.jar",
+   "url": "https://cdn.modrinth.com/data/EqqeZako/versions/euCmtKk9/boiled_witchcraft-0.3-alpha.jar",
+   "sha1": "196a25d6a79792f86c257377fc3f8910366a5a7d",
+   "sha512": "a6bbca2e78d0bdf109c69e2b443f5e75f029698beb9b19fe347ef0190e5d6174f206db47ddc8ff304ebf4ce2224875203e2628fdf5eb2910e4c261642780d3b2",
+   "size": 107635,
+   "version": "euCmtKk9",
+   "game": [
+    "1.19.4"
+   ]
+  },
+  {
+   "slug": "madnesscubedmod",
+   "kind": "only",
+   "file": "Madnesscubedbeta 5.4.0..jar",
+   "url": "https://cdn.modrinth.com/data/cuMCfrKh/versions/b5k1gvNv/Madnesscubedbeta%205.4.0..jar",
+   "sha1": "8cfc98d592228042c10b90fa38c5041ef46fa86c",
+   "sha512": "c69da49db20bad1af6c563b786566388622f51b933febade85f322469fda17765b5bb43d52100466151d9083d5ff3ecd19ccee69082b9c06971eb02a00acdaa0",
+   "size": 63900723,
+   "version": "b5k1gvNv",
+   "game": [
+    "1.19.4"
+   ]
+  },
+  {
+   "slug": "roman-armor",
+   "kind": "only",
+   "file": "RomanArmor-1.19.4-1.2.1.jar",
+   "url": "https://cdn.modrinth.com/data/GVYTxtui/versions/prrX2TxN/RomanArmor-1.19.4-1.2.1.jar",
+   "sha1": "895a2116c5eb1fd906e3ec0050af9f54a3a05023",
+   "sha512": "482b4482f979b743a6c9ce2c1bc6fefe290b0b53592634f2174141c2e137c66624aa3bca2afe15370126dd9efad2b864ecc37e134fe33d4d3945572389c46faf",
+   "size": 412397,
+   "version": "prrX2TxN",
+   "game": [
+    "1.19.4"
+   ]
+  },
+  {
+   "slug": "irisium",
+   "kind": "only",
+   "file": "IrisNPC-1.19.4(FORGE)-4.0.0.jar",
+   "url": "https://cdn.modrinth.com/data/aBuF1yS0/versions/12v0sC7L/IrisNPC-1.19.4%28FORGE%29-4.0.0.jar",
+   "sha1": "c9bb40ccedcee719b8c5f29b1ff00230a7cd740c",
+   "sha512": "d17f1d573b52903e3b4c0e81b567410989f8f2d25b56e344b227adb28e377c5d15781c368fb9b1a8fe97dbf81a3f1b6de8bb4b760e90936d119c120568af653e",
+   "size": 511398,
+   "version": "12v0sC7L",
+   "game": [
+    "1.19.4"
+   ]
+  },
+  {
+   "slug": "brokecraft-the-mod",
+   "kind": "only",
+   "file": "brokecraftthemod.jar",
+   "url": "https://cdn.modrinth.com/data/HzcU6jTp/versions/hOuyz2oD/brokecraftthemod.jar",
+   "sha1": "c6a799de8002ec70bb60efa99dfb2f44cbaa8513",
+   "sha512": "0fd88fef6775200a072fddd60647170b8da5d3b684eba89a56a854519d89d1061bb0bf89b3e78ca417cec68a3dd71d9e14d209ba1c823413231770c9629dd754",
+   "size": 9531268,
+   "version": "hOuyz2oD",
+   "game": [
+    "1.19.4"
+   ]
+  },
+  {
+   "slug": "kfc",
+   "kind": "only",
+   "file": "kfc-1.0.0.jar",
+   "url": "https://cdn.modrinth.com/data/YqOyIrYQ/versions/qa8o6SOA/kfc-1.0.0.jar",
+   "sha1": "146ee2c296dced9442419b11daac9a5061b48a9d",
+   "sha512": "98fa85deb58bc87cc3c0684f9c2ea6cf364e9ef6b7cf9760d7596aa6524121ac1cdfec0a5e1cf4381940e89aaf2ce03eacb74018ae5f2d558ab6898848fb6bb4",
+   "size": 2433505,
+   "version": "qa8o6SOA",
+   "game": [
+    "1.19.4"
+   ]
+  },
+  {
+   "slug": "expandi-craft",
+   "kind": "only",
+   "file": "Expandi-craft Experimental A. 1.5 4.jar",
+   "url": "https://cdn.modrinth.com/data/BxQQ5G5A/versions/zOaF1BZe/Expandi-craft%20Experimental%20A.%201.5%204.jar",
+   "sha1": "f5800da984f0d63316dad4ff76b5ffbf26962dbe",
+   "sha512": "1ae1996f073efbf88b4798a498c94ecc7a1a770f92841136331b4a3bace528722777e058ca73c5fcb92bbf48d0f4194f545f409c84657f70cae9b08da7f4d77c",
+   "size": 14374510,
+   "version": "zOaF1BZe",
+   "game": [
+    "1.19.4"
+   ]
+  },
+  {
+   "slug": "khanpachis-swords",
+   "kind": "only",
+   "file": "khanpachiswords-1.19.4-1.1.4.jar",
+   "url": "https://cdn.modrinth.com/data/stpwpTt4/versions/na7jakEp/khanpachiswords-1.19.4-1.1.4.jar",
+   "sha1": "b5e553b353daf5f26a48c608aafee4bb0adf852d",
+   "sha512": "9031649409b6f0873a882f8702517d3ec56090d0621f023bf0fc223b6e0c13e2187799d840691bcbaefe8fb5d7d4ab9bf4419b1b1281297fe20af0870bd621b8",
+   "size": 27358,
+   "version": "na7jakEp",
+   "game": [
+    "1.19.4"
+   ]
+  },
+  {
+   "slug": "surrounding-indicators",
+   "kind": "only",
+   "file": "surrounding_indicators-1.19.4-1.2.2.jar",
+   "url": "https://cdn.modrinth.com/data/NfdKNJhn/versions/RNqo0nJs/surrounding_indicators-1.19.4-1.2.2.jar",
+   "sha1": "7ee83e99e9d541541c8a0b25eb4e85ba5c3b0fb3",
+   "sha512": "cecaf2f87382c6b26a59d6de0b1bcfc96448fda8e41b5becf743dccfd0bd64a28ba26f7176fc927fb266973bdc1481cde3e3c5bbd2840c8cd20ddcfa388b6a36",
+   "size": 145497,
+   "version": "RNqo0nJs",
+   "game": [
+    "1.19.4"
+   ]
+  },
+  {
+   "slug": "watermelon-play-simulator-2",
+   "kind": "only",
+   "file": "[\u897f\u74dcplay\u6a21\u62df\u56682]watermelon play simulator 2-1.19.4-0.4.2.jar",
+   "url": "https://cdn.modrinth.com/data/X7DmabYG/versions/6o57x7G1/%5B%E8%A5%BF%E7%93%9Cplay%E6%A8%A1%E6%8B%9F%E5%99%A82%5Dwatermelon%20play%20simulator%202-1.19.4-0.4.2.jar",
+   "sha1": "4cbf363de21d97def7410254b8a87676c346cb7f",
+   "sha512": "bb718e1953db8c5a6bb4746753e2903707d1f586e17544e38b06420586977dad644d118d84f13ebe5c4c8ddfe1c9d795273c761f7e4fa5243fb949e341c5b6e1",
+   "size": 12130265,
+   "version": "6o57x7G1",
+   "game": [
+    "1.19.4"
+   ]
+  },
+  {
+   "slug": "achievements-plus-plus",
+   "kind": "only",
+   "file": "Achievements++ 1.19.4 v1.jar",
+   "url": "https://cdn.modrinth.com/data/OfJaGgPI/versions/qnnX4611/Achievements%2B%2B%201.19.4%20v1.jar",
+   "sha1": "410c4960c731cc536be5a48eff1fe1f4e6d2f714",
+   "sha512": "c83df98d0fafdcb0100218b61afbd5a71819b6c6126fc87d2764d1b5f4fba246e10a64718e1fc8aa7d721ed5f1c3c037767970c0e81102f8ba2c5546e524ff91",
+   "size": 25143,
+   "version": "qnnX4611",
+   "game": [
+    "1.19.4"
+   ]
+  },
+  {
+   "slug": "betterstoneage",
+   "kind": "only",
+   "file": "BetterStoneAgeV1.1.jar",
+   "url": "https://cdn.modrinth.com/data/CsD6d31G/versions/tMKzsrh5/BetterStoneAgeV1.1.jar",
+   "sha1": "eb6c7b0d367c3f2ecefa73cc293c886f427d01c4",
+   "sha512": "0802505213563e38e76ce8529e399c601ca204cad142214d8aead0e9813c47d4381932cab89e3749f312b39f059060988775ec4ba4c62083bc82e42d4d277e55",
+   "size": 363246,
+   "version": "tMKzsrh5",
+   "game": [
+    "1.19.4"
+   ]
+  },
+  {
+   "slug": "the-ethereal-john-aether-addon",
+   "kind": "only",
+   "file": "The Ethereal John Mod_1.0.0_mc1.19.4.jar",
+   "url": "https://cdn.modrinth.com/data/ChN1GIej/versions/HISqE0Rl/The%20Ethereal%20John%20Mod_1.0.0_mc1.19.4.jar",
+   "sha1": "003b6a006aede97eade6d0f73801aaedd88d7c23",
+   "sha512": "55965af69535713150eb3f91c11de261d1ea6ca4d5fbf864a080c4f452d2c6210b209ab14d1c918b656c4b5dca9af7d2b709a01f73ab58efedacb7bfe72c3e8b",
+   "size": 4361529,
+   "version": "HISqE0Rl",
+   "game": [
+    "1.19.4"
+   ]
+  },
+  {
+   "slug": "YhmgMVyu",
+   "kind": "dependency",
+   "file": "aether-1.19.4-1.5.1-forge.jar",
+   "url": "https://cdn.modrinth.com/data/YhmgMVyu/versions/n02lF3gK/aether-1.19.4-1.5.1-forge.jar",
+   "sha1": "f64221655955201529f8a82068be485665b8c028",
+   "sha512": "9b904a5ad9d9eab3f707703a2f02180487d614a32919a80ac0b992b7e4833f3e3fce3ea30895462f6de678c11ac139eeca5df799c696166afe152657402de36f",
+   "size": 39741964,
+   "version": "n02lF3gK",
+   "game": [
+    "1.19.4"
+   ]
+  },
+  {
+   "slug": "mad-floo",
+   "kind": "only",
+   "file": "mad_floo-5.0.0.jar",
+   "url": "https://cdn.modrinth.com/data/RopHAnqV/versions/BShi7PXg/mad_floo-5.0.0.jar",
+   "sha1": "1b0af9cf65898743a7fc3667685527a747a5d850",
+   "sha512": "b526c7b1d5ae61a854c300c6f008f98398b25d8aee4a7736edd77b2787df90906f80213fe20271e65dccdbafd56db3128a2eaf8e2234200e19255712685743af",
+   "size": 2117378,
+   "version": "BShi7PXg",
+   "game": [
+    "1.19.4"
+   ]
+  },
+  {
+   "slug": "arcane-heart",
+   "kind": "only",
+   "file": "Arcane Heart Alpha 0.030.1.jar",
+   "url": "https://cdn.modrinth.com/data/dEMUwL4B/versions/dANQQAXq/Arcane%20Heart%20Alpha%200.030.1.jar",
+   "sha1": "fa0c4f27245ef7c8bb093941236091f4b95a0154",
+   "sha512": "9cfa7c7cf120c0a0c916145ef0f2f4966ca5236f038c3e104e98e45a012a653896981c70591bb4c041e9ff88a1e43974740601435360b719579f66122778e387",
+   "size": 16663271,
+   "version": "dANQQAXq",
+   "game": [
+    "1.19.4"
+   ]
+  },
+  {
+   "slug": "medieval-weapons-pack",
+   "kind": "only",
+   "file": "Medieval_weapons_1.19.4.jar",
+   "url": "https://cdn.modrinth.com/data/7Qdw9NER/versions/y02FyMD5/Medieval_weapons_1.19.4.jar",
+   "sha1": "7d4d06b7ec8cd19c77104adb78c70f822ea9a66a",
+   "sha512": "ebfe46be292fbc5ad266004bbfe2453e089ca47d182ff49c5946eb90a0ac421aac736bf8aa26046e7b505343315d6750411cdb13e5bfc73f42fa82ef62d47e95",
+   "size": 338383,
+   "version": "y02FyMD5",
+   "game": [
+    "1.19.4"
+   ]
+  },
+  {
+   "slug": "memes",
+   "kind": "only",
+   "file": "memes1.1.5.jar",
+   "url": "https://cdn.modrinth.com/data/JkZ524XM/versions/G6dotcbF/memes1.1.5.jar",
+   "sha1": "cbd0eb7747acb73366837b194aa0f77cd6df9fc9",
+   "sha512": "e2db76f708519e3440f4a75c3619b1e5545c4c27d680d30ec6f72788976131ff3d9d3c626953b34eb011d85e1b3bb5bcb8915b36d3c57dd74726eeb420cafd5d",
+   "size": 184794,
+   "version": "G6dotcbF",
+   "game": [
+    "1.19.4"
+   ]
+  },
+  {
+   "slug": "administrator-tools",
+   "kind": "only",
+   "file": "admin tools 1.19.4.jar",
+   "url": "https://cdn.modrinth.com/data/7HvUBJBg/versions/4lPcW3qo/admin%20tools%201.19.4.jar",
+   "sha1": "fcd73b4aa37c531d062d5ef1c01e3983c5926a29",
+   "sha512": "94eb092d90edbebfc896e2e36cb4df673a7bf8e415659785cfa01e2d57d6dda9c96d00f51487bc67574322852095150585c8b7bb55a2830048b3fe8da6a114fb",
+   "size": 94229,
+   "version": "4lPcW3qo",
+   "game": [
+    "1.19.4"
+   ]
+  },
+  {
+   "slug": "huskot",
+   "kind": "only",
+   "file": "1.4.0.jar",
+   "url": "https://cdn.modrinth.com/data/oRgbi5p0/versions/7MrocLDS/1.4.0.jar",
+   "sha1": "176056f4a4b6d51124152517945ff820495d4e47",
+   "sha512": "d9738b57acb90318d315e73daeb86ffaa42183ab1cf02066a04c4ad625c4006259a0f2ecf2bab026a5328078477ea6c4c7e9c334831c80a240c9a4fcbfab5f9a",
+   "size": 148008,
+   "version": "7MrocLDS",
+   "game": [
+    "1.19.4"
+   ]
+  },
+  {
+   "slug": "happy-birthday",
+   "kind": "only",
+   "file": "happy_birthday-1.0.0.jar",
+   "url": "https://cdn.modrinth.com/data/CAb3NoQs/versions/BJ0YVTeS/happy_birthday-1.0.0.jar",
+   "sha1": "b34a31754341e9eae7a92eb011a83d91f2a6540c",
+   "sha512": "0ad0ceef9ccd717e09f854f1c071ab1879e0f239ad9c1add2029ec5554d7b045c1124aa859be6f8dfb7902679f2ecc4192cf76d6640f4395e27529984450ff64",
+   "size": 23237,
+   "version": "BJ0YVTeS",
+   "game": [
+    "1.19.4"
+   ]
+  }
+ ]
+}

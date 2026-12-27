@@ -1,0 +1,56 @@
+{
+ "version": "1.10.1",
+ "lineRelease": "1.10.2",
+ "projects": 119,
+ "only": 0,
+ "only121": 0,
+ "sample": [
+  {
+   "slug": "minecraft-sync",
+   "kind": "own-build",
+   "file": "mc-sync-forge-1.9.4-2.2.33.jar",
+   "url": "https://cdn.modrinth.com/data/noKcRQOR/versions/ptXm24hS/mc-sync-forge-1.9.4-2.2.33.jar",
+   "sha1": "81719f53237c6cbdf8e99c351a2852ffeb716d41",
+   "sha512": "fc03a83c7e0649e4ee3aab4d545b75a5414dc7d3c7b7743023d781681e357bf1125c0b464fa67fce5200406b1512f1f8e473cfc1d5e6f3a13c08f10afe4ff0c7",
+   "size": 13450945,
+   "version": "ptXm24hS",
+   "game": [
+    "1.9.4",
+    "1.10",
+    "1.10.1"
+   ]
+  },
+  {
+   "slug": "the-last-sword-you-will-ever-need-reboot",
+   "kind": "own-build",
+   "file": "tlsywen_r-1.0(1).jar",
+   "url": "https://cdn.modrinth.com/data/cjfVcB1p/versions/ch3RbRQ8/tlsywen_r-1.0%281%29.jar",
+   "sha1": "ed91f5e5b48e0f13acd9b44f6e85ff35fa928ad9",
+   "sha512": "54631c814e37055d525a26e706e749310064987bb57dcd4f63b49cb77e7ba3ace44582c8297f07f3173444f17f1d4f3ffbf5e51220cd31c5c4155d2d59fc223c",
+   "size": 15768,
+   "version": "ch3RbRQ8",
+   "game": [
+    "1.10.1"
+   ]
+  },
+  {
+   "slug": "raw-input-legacy",
+   "kind": "own-build",
+   "file": "rawinput-1.6.2.jar",
+   "url": "https://cdn.modrinth.com/data/BRDUP17b/versions/RyOIT5i1/rawinput-1.6.2.jar",
+   "sha1": "757062743d9ba9d0f342f0766abbc5ad936f1325",
+   "sha512": "d7bdc7c7f0d7f74429fde271fd74c0988cef004b5043d0729586a340f00d2ec044d1023ff298783fbf22e83c18c60a8a9887165f2451927e8c9906fc2220f479",
+   "size": 10543,
+   "version": "RyOIT5i1",
+   "game": [
+    "1.10",
+    "1.10.1",
+    "1.9",
+    "1.9.1",
+    "1.9.2",
+    "1.9.3",
+    "1.9.4"
+   ]
+  }
+ ]
+}

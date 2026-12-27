@@ -1,0 +1,55 @@
+{
+ "version": "1.14.1",
+ "lineRelease": "1.14.4",
+ "projects": 547,
+ "only": 0,
+ "only121": 0,
+ "sample": [
+  {
+   "slug": "dungeoncrawl",
+   "kind": "own-build",
+   "file": "DungeonCrawl-1.14.3-1.1.0.jar",
+   "url": "https://cdn.modrinth.com/data/q0rRg4lH/versions/vNs64gtO/DungeonCrawl-1.14.3-1.1.0.jar",
+   "sha1": "e1274fa2869d24fc0c0d5f1d0730f370c383b19c",
+   "sha512": "de3d422f30049978294ab053a58a19e2558f27505ccba28070061a279eae5485b1377bc126a3443b36d6dfac9aa50f74e5eafd6ef0c53742d32b9cfb5743466e",
+   "size": 117481,
+   "version": "vNs64gtO",
+   "game": [
+    "1.14",
+    "1.14.1",
+    "1.14.2",
+    "1.14.3"
+   ]
+  },
+  {
+   "slug": "hwyla",
+   "kind": "own-build",
+   "file": "Hwyla-fabric-1.14-1.9.16-60.jar",
+   "url": "https://cdn.modrinth.com/data/kr1RaEqy/versions/qkf1OM5Y/Hwyla-fabric-1.14-1.9.16-60.jar",
+   "sha1": "9680a307a2c466b7bd7418df837cfe53eb5990c4",
+   "sha512": "6a00aaecf4e9267a58fa38e3525115cbcee4b64fb34fb45d138e9685955c30e5e690aa462c2438ac1bb162ca91b0614e787c5d25fb8f616fff133b9ac4815574",
+   "size": 235064,
+   "version": "qkf1OM5Y",
+   "game": [
+    "1.14",
+    "1.14-pre5",
+    "1.14.1",
+    "1.14.2",
+    "1.14.3"
+   ]
+  },
+  {
+   "slug": "the-one-probe",
+   "kind": "own-build",
+   "file": "theoneprobe-1.14-1.4.29.beta.jar",
+   "url": "https://cdn.modrinth.com/data/Eyw0UxEx/versions/dc2DvlCp/theoneprobe-1.14-1.4.29.beta.jar",
+   "sha1": "2f4a73898c137f0899a4c574f0b58daf9e74dac0",
+   "sha512": "3ad50dc7a0aa690f850656ab7f3299a63650f33fd364e0066e4c5f7226d3ea9be5f589df0f65c53219db7eb8b69acf07368bc9ce9e641c012c3de2afcf803eba",
+   "size": 277589,
+   "version": "dc2DvlCp",
+   "game": [
+    "1.14.1"
+   ]
+  }
+ ]
+}

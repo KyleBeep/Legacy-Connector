@@ -1,0 +1,77 @@
+{
+ "version": "1.14",
+ "lineRelease": "1.14.4",
+ "projects": 546,
+ "only": 0,
+ "only121": 0,
+ "sample": [
+  {
+   "slug": "dungeoncrawl",
+   "kind": "own-build",
+   "file": "DungeonCrawl-1.14.3-1.1.0.jar",
+   "url": "https://cdn.modrinth.com/data/q0rRg4lH/versions/vNs64gtO/DungeonCrawl-1.14.3-1.1.0.jar",
+   "sha1": "e1274fa2869d24fc0c0d5f1d0730f370c383b19c",
+   "sha512": "de3d422f30049978294ab053a58a19e2558f27505ccba28070061a279eae5485b1377bc126a3443b36d6dfac9aa50f74e5eafd6ef0c53742d32b9cfb5743466e",
+   "size": 117481,
+   "version": "vNs64gtO",
+   "game": [
+    "1.14",
+    "1.14.1",
+    "1.14.2",
+    "1.14.3"
+   ]
+  },
+  {
+   "slug": "hwyla",
+   "kind": "own-build",
+   "file": "Hwyla-fabric-1.14-1.9.16-60.jar",
+   "url": "https://cdn.modrinth.com/data/kr1RaEqy/versions/qkf1OM5Y/Hwyla-fabric-1.14-1.9.16-60.jar",
+   "sha1": "9680a307a2c466b7bd7418df837cfe53eb5990c4",
+   "sha512": "6a00aaecf4e9267a58fa38e3525115cbcee4b64fb34fb45d138e9685955c30e5e690aa462c2438ac1bb162ca91b0614e787c5d25fb8f616fff133b9ac4815574",
+   "size": 235064,
+   "version": "qkf1OM5Y",
+   "game": [
+    "1.14",
+    "1.14-pre5",
+    "1.14.1",
+    "1.14.2",
+    "1.14.3"
+   ]
+  },
+  {
+   "slug": "embellishcraft",
+   "kind": "own-build",
+   "file": "embellishcraft-1.14.4-1.1.0.jar",
+   "url": "https://cdn.modrinth.com/data/OYTC1n5i/versions/3Y1zf9YM/embellishcraft-1.14.4-1.1.0.jar",
+   "sha1": "428886c895c0a381b8a18586b8ab4247ff10f742",
+   "sha512": "37803d769ea16a9971c3aa49e31c89d53a7f10624f677151034fefd38675d8ba79407981f3160e9c8c07b90a80d9ec9be616d9b6a3e8fdac557a75dfa8584e4c",
+   "size": 1293486,
+   "version": "3Y1zf9YM",
+   "game": [
+    "1.14"
+   ]
+  },
+  {
+   "slug": "android-audio-shim",
+   "kind": "own-build",
+   "file": "audio-shim.jar",
+   "url": "https://cdn.modrinth.com/data/QJdtFX0C/versions/nmHMf3eC/audio-shim.jar",
+   "sha1": "cf5dfcb60a4d560b898af2281cc9bb90af79f5e2",
+   "sha512": "3ee9165cad6497ab53ae695452585efc05d6848d6994c38be30a05109fc0a4693196f802b44e12f748f1b99b3ec57a9383df3e4729dea88a4f93e24afc2b2ba4",
+   "size": 17440,
+   "version": "nmHMf3eC",
+   "game": [
+    "1.12.2",
+    "1.13",
+    "1.14",
+    "1.15",
+    "1.16",
+    "1.17",
+    "1.18",
+    "1.19",
+    "1.20",
+    "1.21"
+   ]
+  }
+ ]
+}

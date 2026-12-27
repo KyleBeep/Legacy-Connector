@@ -1,0 +1,245 @@
+{
+ "version": "1.2.3",
+ "lineRelease": "1.2.5",
+ "projects": 38,
+ "only": 0,
+ "only121": 0,
+ "sample": [
+  {
+   "slug": "forestry",
+   "kind": "own-build",
+   "file": "forestry-client-A-1.4.0.4_bc2.2.jar",
+   "url": "https://cdn.modrinth.com/data/MHni9gjy/versions/PL9O3Naa/forestry-client-A-1.4.0.4_bc2.2.jar",
+   "sha1": "57341bae00bc5a538073bb0b1f6d3fd17f8c2bf8",
+   "sha512": "0d97c286f4f484397a0eb1d23c3def41350ef0bec195d697df5ecdf4a817fe475f0d832d1c40c1b9d3a199efb389827297b3fcfdd80e87a924c7f6ef967634a9",
+   "size": 964824,
+   "version": "PL9O3Naa",
+   "game": [
+    "1.2.3"
+   ]
+  },
+  {
+   "slug": "block-helper",
+   "kind": "own-build",
+   "file": "BlockHelper-1.2.3-2.0.0-pre15-client.jar",
+   "url": "https://cdn.modrinth.com/data/CiDIVfkf/versions/seFJOtwD/BlockHelper-1.2.3-2.0.0-pre15-client.jar",
+   "sha1": "c3069522d8c5a42fbcf16ad4028ab17a54111690",
+   "sha512": "6734a9e9f5785bfeba97718e28aa4d61c1182bd18572ee709a6d943cb19efa6e2308079734886ee7c4db64e06941aa5a11cd4b00ca8106d0b9471401a9f4c1b8",
+   "size": 372863,
+   "version": "seFJOtwD",
+   "game": [
+    "1.2.3"
+   ]
+  },
+  {
+   "slug": "immibis-core",
+   "kind": "own-build",
+   "file": "immibis-core_48.2.1_for_1.2.3-client.jar",
+   "url": "https://cdn.modrinth.com/data/iwfxqPXL/versions/RCIoc62n/immibis-core_48.2.1_for_1.2.3-client.jar",
+   "sha1": "8bbc98023e3211ccd3314b5be9478d863e92a994",
+   "sha512": "42a07e129005dd8a9758a0ff55a61ea2477e43da0a90b65e825e801abf6fb262f030790975319e8ffc315481f210e745b613d07f67150243b764f657daa8f76c",
+   "size": 77745,
+   "version": "RCIoc62n",
+   "game": [
+    "1.2.3"
+   ]
+  },
+  {
+   "slug": "font-fixer",
+   "kind": "own-build",
+   "file": "FontFixer-1.2.3-2.zip",
+   "url": "https://cdn.modrinth.com/data/uXRLUJiN/versions/lXqR6bsd/FontFixer-1.2.3-2.zip",
+   "sha1": "c208b24cc64e5c184a5e216b67b95b999b72e778",
+   "sha512": "5df0d4d194d6fb098b15cb0c36b174ff9c4ef585e4e87fc52da3490c06e518dbaa2473d8b7658a77120fbd86d1bd986c00e66fd442a8f83e41e80dd41a3b09f9",
+   "size": 9785,
+   "version": "lXqR6bsd",
+   "game": [
+    "1.2.1",
+    "1.2.2",
+    "1.2.3"
+   ]
+  },
+  {
+   "slug": "ee2",
+   "kind": "own-build",
+   "file": "EE2ClientV1.4.1.5.zip",
+   "url": "https://cdn.modrinth.com/data/B7nASDS6/versions/7jmAu1xJ/EE2ClientV1.4.1.5.zip",
+   "sha1": "5d923b29f1fb892049f4e3ab1dcf542fc85db0ef",
+   "sha512": "2edfb573aa69702d1bc092989398a5c62f5bbdd468aa765aa23cdd1dd17d55149ebab23728cd5cbd3a2e0bebdc4379daecd33d05fb10849ea5a77bec697d7104",
+   "size": 970085,
+   "version": "7jmAu1xJ",
+   "game": [
+    "1.2.3"
+   ]
+  },
+  {
+   "slug": "anti-chest-esp-donut-smp",
+   "kind": "own-build",
+   "file": "DonutAntiESP-Forge-1.2.3.jar",
+   "url": "https://cdn.modrinth.com/data/HkLGQxsU/versions/NPkemiEr/DonutAntiESP-Forge-1.2.3.jar",
+   "sha1": "d987a33d8d5f300b74560f08ff9f629f159a33b1",
+   "sha512": "3be7f3115bcfe9e5116016c2132bfca23c5ef1792be7f43be902ecd8760c896e6813a4645f7bcd03d4f2cfd82b62a3c03eed78356f72da9e9812fed4b66f572a",
+   "size": 142377,
+   "version": "NPkemiEr",
+   "game": [
+    "1.2.3"
+   ]
+  },
+  {
+   "slug": "tubestuff",
+   "kind": "own-build",
+   "file": "tubestuff_48.2.1_for_1.2.3-client.jar",
+   "url": "https://cdn.modrinth.com/data/LUTnCekN/versions/vqpyerj1/tubestuff_48.2.1_for_1.2.3-client.jar",
+   "sha1": "58e4f5042c99603b9687ad9e64e44495be5b9b7c",
+   "sha512": "8ecf813fee98e656fe35cabce26ee8ce2fd6f28de8ec843979adf920d788dfc35b3b36544b1c7dcff671cdd9ffd6f788f5477ffeeb5be7b468076a343806a729",
+   "size": 71380,
+   "version": "vqpyerj1",
+   "game": [
+    "1.2.3"
+   ]
+  },
+  {
+   "slug": "redpower2-core",
+   "kind": "own-build",
+   "file": "RedPowerCore-2.0pr4e.zip",
+   "url": "https://cdn.modrinth.com/data/MOPtsKHD/versions/2.0pr4e/RedPowerCore-2.0pr4e.zip",
+   "sha1": "0c7b12deafbf8b07e9cf0cf3c88e5ad6afb84b5d",
+   "sha512": "11dd44fd351b5084b54d73a11081c87571f21b95f09dad2a9837e0eb3e2690f05691e8dbbebcd27652e5670b07fd1a3a194c1cfaec9c226914be637354f61200",
+   "size": 209349,
+   "version": "q5prA2qd",
+   "game": [
+    "1.2.3"
+   ]
+  },
+  {
+   "slug": "redpower2-world",
+   "kind": "own-build",
+   "file": "RedPowerWorld-2.0pr4e.zip",
+   "url": "https://cdn.modrinth.com/data/3QhbRV3Y/versions/2.0pr4e/RedPowerWorld-2.0pr4e.zip",
+   "sha1": "7e89d99e0139251ed3a3934e25d7f0a633853b4a",
+   "sha512": "d3d4e5460100d6bfa24c2e6f2ab80942219b3bb5b0680300bca96872cfb5cbb78faa8bf793d36627ae042f3370693ba9d3861d7d8c3c265096241fe655473c09",
+   "size": 66348,
+   "version": "MXrMNo5I",
+   "game": [
+    "1.2.3"
+   ]
+  },
+  {
+   "slug": "redpower2-wiring",
+   "kind": "own-build",
+   "file": "RedPowerWiring-2.0pr4e.zip",
+   "url": "https://cdn.modrinth.com/data/suyT5PA6/versions/2.0pr4e/RedPowerWiring-2.0pr4e.zip",
+   "sha1": "21124efa010325c2ed0afbd955ddad17a79a9c41",
+   "sha512": "df42a765871e928ee6b35049e0950cf0e0feaccc209e504351d55e2cc507d563f8b7a436c0c848d53159cd8108ae63194e83bd18a1a673fbb5978bb352a47ef3",
+   "size": 43106,
+   "version": "6VUpL2HN",
+   "game": [
+    "1.2.3"
+   ]
+  },
+  {
+   "slug": "redpower2-machine",
+   "kind": "own-build",
+   "file": "RedPowerMachine-2.0pr4e.zip",
+   "url": "https://cdn.modrinth.com/data/9UjIHiNY/versions/2.0pr4e/RedPowerMachine-2.0pr4e.zip",
+   "sha1": "2feb315c857bc4092f826a3badd0c053a272d7a9",
+   "sha512": "cd6771303fe26f2616de33cbe9d189f84a24229b3a5e4789ff60c16c4383d14fcf85e9304957d05a7ef671aa853f49e53840821aa79f01ce79c32ad0a59c34b8",
+   "size": 209557,
+   "version": "3NH0YRMZ",
+   "game": [
+    "1.2.3"
+   ]
+  },
+  {
+   "slug": "redpower2-logic",
+   "kind": "own-build",
+   "file": "RedPowerLogic-2.0pr4e.zip",
+   "url": "https://cdn.modrinth.com/data/gZ5BXQmu/versions/2.0pr4e/RedPowerLogic-2.0pr4e.zip",
+   "sha1": "358f7db9238ffb88657613e70fc85079dc2acdf3",
+   "sha512": "afe94d911c92b6bb38066aa8bae0c6ec7eb2acc9a86901f1c56e504344e4ab9604d186d0c9c441b664485ba1b36f02c7dda04d6c51b0fa83b2aa8624bdc2fc8e",
+   "size": 86173,
+   "version": "3HsjjkOw",
+   "game": [
+    "1.2.3"
+   ]
+  },
+  {
+   "slug": "redpower2-lighting",
+   "kind": "own-build",
+   "file": "RedPowerLighting-2.0pr4e.zip",
+   "url": "https://cdn.modrinth.com/data/5WfAV8yL/versions/2.0pr4e/RedPowerLighting-2.0pr4e.zip",
+   "sha1": "310fabab4ee3467e5f81ae77e783bb618ec43583",
+   "sha512": "98393cee874b79a5ecfcf32d66ed8cc07db41738a94227b18bc98c390e12911ced403003689a73455a56dda2c86a5314b33a51410edfd6465f5a8d45dade1a67",
+   "size": 12720,
+   "version": "hHsEFJAc",
+   "game": [
+    "1.2.3"
+   ]
+  },
+  {
+   "slug": "pstone-recipes",
+   "kind": "own-build",
+   "file": "pstone-recipes_48.1.0_for_1.2.3-client.jar",
+   "url": "https://cdn.modrinth.com/data/W9LX5WjF/versions/NIQaStjq/pstone-recipes_48.1.0_for_1.2.3-client.jar",
+   "sha1": "a2d04feadbe83a424685559c834b423adb7128ec",
+   "sha512": "2d27507ee1558d8fd4e4a55a5cebe5f089df6a9743c83a163514dc034960764625b4d69f395e16e146c8ce4a2252e185ecfa56a23b20d7a98b45fce556a53bed",
+   "size": 8303,
+   "version": "NIQaStjq",
+   "game": [
+    "1.2.3"
+   ]
+  },
+  {
+   "slug": "redpower2-array",
+   "kind": "own-build",
+   "file": "RedPowerArray-2.0pr4e.zip",
+   "url": "https://cdn.modrinth.com/data/O2tmw5Ev/versions/2.0pr4e/RedPowerArray-2.0pr4e.zip",
+   "sha1": "38e03bc668de768c7ca7cc24515c5067a630c524",
+   "sha512": "cdb097c6717e4a360860ab0d5a16a0e99edbc7a3162b21d7d2774b98af4161761cc3720611cd013f990577e6dac16573f2f6a96331e96a23b68d239a4ca04091",
+   "size": 16963,
+   "version": "IGd3fmUF",
+   "game": [
+    "1.2.3"
+   ]
+  },
+  {
+   "slug": "optimized-object-pool-memory-leak-fix",
+   "kind": "own-build",
+   "file": "cache_fix_mc1.2.3.zip",
+   "url": "https://cdn.modrinth.com/data/xDAYRUdX/versions/dmZaomSQ/cache_fix_mc1.2.3.zip",
+   "sha1": "ce4eff356a3bc579971ebc81a5e7eeb2788a3d86",
+   "sha512": "ed1e52a040ab1ff540b5e860f2e13b3bf709c2df988c6b4278aa60051795a0edf04f444910509e37b6453e9b66892719223f33380d574ae24379fee704746b99",
+   "size": 5426,
+   "version": "dmZaomSQ",
+   "game": [
+    "1.2.3"
+   ]
+  },
+  {
+   "slug": "skeleton-model-fix",
+   "kind": "own-build",
+   "file": "skeleton_model_fix_mc1.2.3.zip",
+   "url": "https://cdn.modrinth.com/data/geQSQl6y/versions/UNoOtwm6/skeleton_model_fix_mc1.2.3.zip",
+   "sha1": "15f571b750b5b01562e87fc0e3e8afe837664cc9",
+   "sha512": "d222d0359b1e79e765d1e9212706be5c5901e4ebef09150eb6dcdd85180fa291386441eb2ef0390faae02707d9a13ad07ef3dbac9d2bafdd26a94fb4fdd16da5",
+   "size": 1529,
+   "version": "UNoOtwm6",
+   "game": [
+    "1.2.3"
+   ]
+  },
+  {
+   "slug": "pincushion-fix",
+   "kind": "own-build",
+   "file": "pincushion_fix_mc1.2.3.zip",
+   "url": "https://cdn.modrinth.com/data/2ZRgk8eE/versions/W5kayu0T/pincushion_fix_mc1.2.3.zip",
+   "sha1": "337d0558c79216287c7a464b3c4265c113227574",
+   "sha512": "dd388c850df7c63819f2c3f314f87a17804a0bd4b0d5fd82f44d9429bf4bbd10b1cc6a681c18a509debba99481c9edd0c51efbf817c0beacce003c85820e7c79",
+   "size": 5482,
+   "version": "W5kayu0T",
+   "game": [
+    "1.2.3"
+   ]
+  }
+ ]
+}
