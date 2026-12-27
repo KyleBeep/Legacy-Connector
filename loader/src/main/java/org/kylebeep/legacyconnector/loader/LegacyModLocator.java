@@ -1173,7 +1173,7 @@ public final class LegacyModLocator implements IModFileCandidateLocator {
             // a coremod's mod container listed as a mod (CoreModContainers): a legacy @Mod or a modern mod of the same id wins
             CoreModContainers.resolve(legacy.stream().filter(j -> skipReason(j) == null && LibraryBridges.replacing(j, bridges) == null && LibraryBridges.obsoleteReason(j) == null).toList(),
                     LibraryBridges.installedModernIds());
-            LegacyModDecl.setFmlIds(fmlIdRenames(loading, legacy, withNeighbours(modsDir, modsDir.resolve("1.4.7"), modsDir.resolve("1.5.2"), modsDir.resolve("1.6.4"), modsDir.resolve(Mc172Jars.FOLDER), modsDir.resolve("1.7.10"), modsDir.resolve("1.12.2"))));
+            LegacyModDecl.setFmlIds(fmlIdRenames(cacheDir.resolve(ModernAsks.FILE), loading, legacy, withNeighbours(modsDir, modsDir.resolve("1.4.7"), modsDir.resolve("1.5.2"), modsDir.resolve("1.6.4"), modsDir.resolve(Mc172Jars.FOLDER), modsDir.resolve("1.7.10"), modsDir.resolve("1.12.2"))));
             if (!LegacyModDecl.fmlIds().isEmpty()) LOG.info("Legacy Connector: mod ids a modern mod also uses; the legacy mods load as {}", LegacyModDecl.fmlIds());
             org.kylebeep.legacyconnector.loader.meta.ModMetadataGenerator.setLoadedMods(legacy.stream()
                     .filter(j -> skipReason(j) == null && LibraryBridges.replacing(j, bridges) == null && LibraryBridges.obsoleteReason(j) == null)
@@ -1899,7 +1899,7 @@ public final class LegacyModLocator implements IModFileCandidateLocator {
         return name.endsWith(".jar") || name.endsWith(".zip");
     }
 
-    private static Map<String, String> fmlIdRenames(List<LegacyJar> loading, List<LegacyJar> allLegacy, List<Path> dirs) {
+    private static Map<String, String> fmlIdRenames(Path asksFile, List<LegacyJar> loading, List<LegacyJar> allLegacy, List<Path> dirs) {
         Set<String> legacyIds = new HashSet<>();
         for (LegacyJar j : loading) for (LegacyModDecl m : j.mods) legacyIds.add(m.modernId());
         if (legacyIds.isEmpty()) return Map.of();
@@ -1909,7 +1909,8 @@ public final class LegacyModLocator implements IModFileCandidateLocator {
             legacyPaths.add(j.existing().toAbsolutePath().normalize());
         }
         Set<String> mentioned = new HashSet<>();
-        Set<String> asked = new HashSet<>();
+        Map<Path, Set<String>> asking = new java.util.LinkedHashMap<>();
+        ModernAsks asks = new ModernAsks(asksFile);
         // a mod translated in place is a modern mod itself: only the ids of the mods hosted on a shim are looked for in modern code
         Set<String> hosted = new HashSet<>();
         for (LegacyJar j : loading) if (j.version != null && j.version.family() != LegacyVersion.V1_20_1) for (LegacyModDecl m : j.mods) hosted.add(m.modernId());
@@ -1926,7 +1927,8 @@ public final class LegacyModLocator implements IModFileCandidateLocator {
                         ids.addAll(ModsToml.allModIds(toml));
                         if (ids.contains(org.kylebeep.legacyconnector.loader.meta.ModMetadataGenerator.RUNTIME_MOD_ID)) continue;
                         mentioned.addAll(ids);
-                        asked.addAll(askedIds(zip, hosted));
+                        Set<String> questions = asks.asked(p, hosted);
+                        if (!questions.isEmpty()) asking.put(p, questions);
                     } catch (IOException | RuntimeException e) {
                         LOG.debug("Legacy Connector: could not read the mod ids of {}", p, e);
                     }
@@ -1935,7 +1937,8 @@ public final class LegacyModLocator implements IModFileCandidateLocator {
                 LOG.debug("Legacy Connector: could not list {}", dir, e);
             }
         }
-        asked.removeAll(mentioned);
+        asks.save();
+        Set<String> asked = builtAgainstAnother(asking, loading, mentioned);
         LegacyModDecl.setOnlyAsked(asked);
         Map<String, String> out = new java.util.TreeMap<>();
         for (String id : legacyIds) {
@@ -1947,26 +1950,41 @@ public final class LegacyModLocator implements IModFileCandidateLocator {
         return out;
     }
 
-    /**
-     * The ids of {@code legacyIds} a modern jar's code asks the mod list about without its mods.toml naming them: a class that uses {@code ModList},
-     * {@code isModLoaded} or {@code isLoaded} and holds the id as a constant. Such a mod would take the legacy build for the modern one it knows and
-     * reach for its classes.
-     */
-    static Set<String> askedIds(java.util.zip.ZipFile zip, Set<String> legacyIds) {
-        if (legacyIds.isEmpty()) return Set.of();
-        Map<String, String> constants = new HashMap<>();
-        // a CONSTANT_Utf8 entry: tag 1, two bytes of length, the text
-        for (String id : legacyIds) constants.put(id, "" + (char) 1 + (char) (id.length() >> 8) + (char) (id.length() & 255) + id);
-        return zip.stream().parallel().filter(e -> e.getName().endsWith(".class")).flatMap(e -> {
-            String text;
-            try (var in = zip.getInputStream(e)) {
-                text = new String(in.readAllBytes(), StandardCharsets.ISO_8859_1);
-            } catch (IOException ex) {
-                return Stream.<String>empty();
+    /** Of the ids modern jars only ask about, those of which an asking jar also uses classes no hosted build has ({@link ModernAsks}). */
+    private static Set<String> builtAgainstAnother(Map<Path, Set<String>> asking, List<LegacyJar> loading, Set<String> mentioned) {
+        Map<String, String> roots = new HashMap<>();
+        Set<String> wanted = new HashSet<>();
+        asking.values().forEach(wanted::addAll);
+        wanted.removeAll(mentioned);
+        if (wanted.isEmpty()) return Set.of();
+        for (LegacyJar j : loading) {
+            for (LegacyModDecl m : j.mods) {
+                String root = wanted.contains(m.modernId()) ? ModernAsks.root(m.mainClass, m.modernId()) : null;
+                if (root != null) roots.put(m.modernId(), root);
             }
-            if (!text.contains("ModList") && !text.contains("isModLoaded") && !text.contains("isLoaded")) return Stream.<String>empty();
-            return constants.entrySet().stream().filter(c -> text.contains(c.getValue())).map(Map.Entry::getKey);
-        }).collect(java.util.stream.Collectors.toSet());
+        }
+        if (roots.isEmpty()) return Set.of();
+        Set<String> hosted = new HashSet<>();
+        for (LegacyJar j : loading) {
+            try (java.util.zip.ZipFile zip = new java.util.zip.ZipFile(j.existing().toFile())) {
+                hosted.addAll(ModernAsks.classNames(zip));
+            } catch (IOException e) {
+                LOG.debug("Legacy Connector: could not list the classes of {}", j.fileName(), e);
+            }
+        }
+        Set<String> out = new HashSet<>();
+        asking.forEach((jar, ids) -> {
+            for (String id : ids) {
+                String root = roots.get(id);
+                if (root == null || out.contains(id)) continue;
+                try {
+                    if (ModernAsks.usesAnotherBuild(jar, List.of(root), hosted)) out.add(id);
+                } catch (IOException e) {
+                    LOG.debug("Legacy Connector: could not read {}", jar, e);
+                }
+            }
+        });
+        return out;
     }
 
     /**
@@ -2286,7 +2304,8 @@ public final class LegacyModLocator implements IModFileCandidateLocator {
     static void pruneCache(Path cacheDir, Set<Path> keep) {
         try (Stream<Path> files = Files.list(cacheDir)) {
             for (Path p : files.toList()) {
-                if (keep.contains(p) || !Files.isRegularFile(p) || p.getFileName().toString().equals(RUNTIME_READS)) continue;
+                if (keep.contains(p) || !Files.isRegularFile(p) || p.getFileName().toString().equals(RUNTIME_READS)
+                        || p.getFileName().toString().equals(ModernAsks.FILE)) continue;
                 try {
                     Files.delete(p);
                 } catch (IOException e) {

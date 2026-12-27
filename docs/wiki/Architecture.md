@@ -65,6 +65,11 @@ and isolated (today: the DragonAPI crafting/smelting hooks in `CoremodHooks`).
 - A legacy mod whose modern id a modern mod of the pack also uses (declares, or names as a dependency) loads under `<id>_legacy`
   (legacy Witchery is `witchery_legacy` next to mods that integrate with Witchery: Resurrected); its registry namespace stays
   `<id>`, so items, textures and saves are unchanged.
+- A modern mod that only asks `ModList` about the id in its code is answered truthfully (add-ons for the legacy mod do), unless the same jar also uses
+  classes under the mod's package that no hosted jar and not the jar itself has: it is built against another build and would reach for classes that are not
+  there, so the legacy mod loads under `<id>_legacy` (its dimensions keep the namespace `<id>`). Data conditions (`neoforge:mod_loaded`) and KubeJS then
+  answer `false` for `<id>` too, and a world played before lists the old id. The jars' questions are kept in `.legacyconnector/cache/modern-asks.tsv`, so
+  only new and changed jars are read (measured: 8 s for the first reading of 380 jars with 139,000 classes, 40-60 ms after).
 - Legacy `Loader.isModLoaded` only counts legacy mods and bridged libraries, never a modern mod of the same id: legacy
   integrations call the legacy API (ChromatiCraft registered its Forestry bee frame for the modern Forestry and failed).
 - A legacy event handler that fails 1,000 times in a row without one success is unregistered with one log line (handlers of a
