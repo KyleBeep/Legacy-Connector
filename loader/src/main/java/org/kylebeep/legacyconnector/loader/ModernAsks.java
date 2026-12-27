@@ -69,6 +69,7 @@ final class ModernAsks {
                 entry = new Entry(size, time, searched, scan(zip, searched));
             }
             read++;
+            known.put(key, entry);
         }
         seen.put(key, entry);
         return entry.found.stream().filter(hosted::contains).collect(Collectors.toSet());
