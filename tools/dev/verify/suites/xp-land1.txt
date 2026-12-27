@@ -1,0 +1,5 @@
+# Measuring only.
+# launches: 1
+# fresh-world: yes
+# script: xp-land 200000 40
+1.7.10 BiomesOPlenty-1.7.10
