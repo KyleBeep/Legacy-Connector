@@ -4028,7 +4028,7 @@
    "mod": "Scorched Guns Extra",
    "reported_as": "Scorched Guns Extra 4.1.0 (1.20.1)",
    "mc": "1.20.1",
-   "status": "crashes",
+   "status": "partial",
    "basis": "label",
    "details": "The mod bridges mostly okay with the Neoforge unofficial port of Scorched Guns 2, the armors seem to work Linked here: https://www.curseforge.com/minecraft/mc-mods/scorched-guns-2-0-5-5-unofficial-port However attempting to use the weapons added in by SCG: Extra, and trying to hit a monster leads to a client crash <img width=\"1920\" height=\"1057\" alt=\"scorched guns extra armor working\" src=\"https:…",
    "lc": "",
@@ -4036,7 +4036,7 @@
    "link": "https://www.curseforge.com/minecraft/mc-mods/scorched-guns-scg-extra",
    "date": "2026-12-27",
    "open": true,
-   "crash": "gameplay"
+   "awaiting_retest": true
   },
   {
    "issue": 797,
