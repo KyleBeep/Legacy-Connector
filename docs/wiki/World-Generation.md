@@ -165,7 +165,8 @@ up for, so new chunks go on with the explored land as before. A world without a 
 - Explored chunks stay as they are; only new ones change.
 - Beside explored land the ground goes over from the game's land to the biome's own within 7 chunks. A step can still remain at the edge where the two differ much
   (up to 29 blocks were measured).
-- The biome map changes with it, so a biome can end or begin in a straight line at the edge of the explored land.
+- The biome map changes with it, so a biome can end or begin in a straight line. That line lies about three chunks outside the land you see as explored: the game had
+  already begun the chunks there and given them their biomes.
 - The world keeps the list of the chunks from before, in the same file. Chunks deleted with a tool are made anew, with the old ground.
 
 Set back to `new`, such a world goes on without the old ground, as it has no mark; to `false`, a marked one does too. Beside chunks that were made with the old ground there is
