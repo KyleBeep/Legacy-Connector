@@ -4100,6 +4100,20 @@
    "date": "2026-12-27",
    "open": true,
    "crash": "gameplay"
+  },
+  {
+   "issue": 841,
+   "mod": "Mrcrayfish Bush",
+   "reported_as": "Mrcrayfish Bush Mod (1.0.0)",
+   "mc": "1.0",
+   "status": "partial",
+   "basis": "label",
+   "details": "broken graphics, cherry bush plants don't have textures for different stages rendering correctly, bowl has wrong texture, items/blocks missing lang <img width=\"1920\" height=\"1080\" alt=\"2026-12-27_22 34 35\" src=\"https://github.com/user-attachments/assets/f6ec84f1-ee4d-4185-9660-65ec7b7fc672\" /> <img width=\"1920\" height=\"1080\" alt=\"2026-12-27_22 34 26\" src=\"https://github.com/user-attachments/asset…",
+   "lc": "",
+   "neoforge": "21.1.268",
+   "link": "https://www.planetminecraft.com/mod/100-bush-mod/\n\n[BushModv01.zip](https://github.com/user-attachments/files/36902732/BushModv01.zip)",
+   "date": "2026-12-27",
+   "open": true
   }
  ]
 }
