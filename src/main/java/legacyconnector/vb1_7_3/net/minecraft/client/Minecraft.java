@@ -187,6 +187,12 @@ public class Minecraft {
     public volatile boolean paused;
     public TextureManager textureManager = TextureManager.mcc$instance();
     public legacyconnector.vb1_7_3.net.minecraft.client.particle.ParticleManager particleManager=new legacyconnector.vb1_7_3.net.minecraft.client.particle.ParticleManager();
+    static {
+        org.kylebeep.legacyconnector.core.WorldStateReset.onClientLogout(() -> {
+            var particles = mcc$instance().particleManager;
+            if (particles != null) particles.setWorld(null);
+        });
+    }
     public TextRenderer textRenderer = TextRenderer.mcc$instance();
     public legacyconnector.vb1_7_3.net.minecraft.client.sound.SoundManager soundManager = new legacyconnector.vb1_7_3.net.minecraft.client.sound.SoundManager();
     /** The legacy screen shown, if any. */
