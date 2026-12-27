@@ -1,0 +1,24 @@
+{
+ "version": "1.13.1",
+ "lineRelease": "1.13.2",
+ "projects": 338,
+ "only": 0,
+ "only121": 0,
+ "sample": [
+  {
+   "slug": "minecraft-sync",
+   "kind": "own-build",
+   "file": "mc-sync-forge-1.12.2-2.2.33.jar",
+   "url": "https://cdn.modrinth.com/data/noKcRQOR/versions/janX49xG/mc-sync-forge-1.12.2-2.2.33.jar",
+   "sha1": "56d8a63f4ac5b7742a9c5fdda8eb042eb2abb74c",
+   "sha512": "d37c1359dd303f4a606e580ca35ef817257cc85be48022840af00ffe01fdc0df70f0ca067aa847370c541c39d43be88b0aec275225c50a04ade0b29869feb5dc",
+   "size": 13452228,
+   "version": "janX49xG",
+   "game": [
+    "1.12.2",
+    "1.13",
+    "1.13.1"
+   ]
+  }
+ ]
+}
