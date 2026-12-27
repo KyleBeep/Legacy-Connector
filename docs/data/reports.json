@@ -3582,15 +3582,14 @@
    "mod": "HBM's Nuclear Tech Mod",
    "reported_as": "HBM NTM 1.0.27_X5911 (1.7.10)",
    "mc": "1.7.10",
-   "status": "partial",
+   "status": "works",
    "basis": "label",
    "details": "Some armor in HBM have special step sound effect (metal clanking) but with legacy connector its bugs out and this sound played nonstop on repeat, even if im standing as it clearly demonstrated in this video (video on google drive, because github free doesnt allow large files). https://drive.google.com/file/d/10YQlJtlq3h-B8J607SukJQfkxah7y50O/view?usp=sharing",
    "lc": "",
    "neoforge": "21.1.265",
    "link": "https://github.com/HbmMods/Hbm-s-Nuclear-Tech-GIT/releases",
-   "date": "2026-12-24",
-   "open": false,
-   "awaiting_retest": true
+   "date": "2026-12-27",
+   "open": false
   },
   {
    "issue": 746,
@@ -3740,15 +3739,14 @@
    "mod": "SRPMixins",
    "reported_as": "SRPMixins 3.0.0 (1.12.2)",
    "mc": "1.12.2",
-   "status": "partial",
+   "status": "works",
    "basis": "label",
    "details": "I'm honestly not sure what is up with it, but however it is loading or operating is preventing Scape and Run Parasites from loading completely, according to the log. Before updating to the latest nightly not even SRPMixins or FermiumBooter were loading properly, but this time it didn't immediately tell me anything was wrong beyond SRP itself not loading completely. SRP loads fine on its own, but …",
    "lc": "",
    "neoforge": "21.1.265",
    "link": "https://www.curseforge.com/minecraft/mc-mods/srpmixins/files/10526585",
-   "date": "2026-12-26",
-   "open": true,
-   "awaiting_retest": true
+   "date": "2026-12-27",
+   "open": true
   },
   {
    "issue": 771,
