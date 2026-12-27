@@ -1403,9 +1403,12 @@ levels and anything caching a result computed from them are world-dependent. Do 
 
 - `core/WorldStateReset`: `onServerStopped(Runnable)`, `onClientLogout(Runnable)`, `onWorldLeft(Runnable)` (both); register from the owner's static
   initializer; actions run on the thread that fires the event, one failing action does not stop the others.
-- A per-thread value that holds world state is a `core/WorldLocal`, whose values are dropped for every thread when the server stops (`dropAll()` at
-  logout too, see `MigrateContext`; `new WorldLocal<>(initial, true)` also clears the client thread's own value at logout). A generation counter beside a plain `ThreadLocal` is not enough: it ignores the old value, but an idle worker
-  thread still holds it and with it the whole left world.
+- A per-thread value that holds world state is a `core/WorldLocal`, whose values are dropped for every thread when the server stops.
+  `new WorldLocal<>(initial, true)` also empties every thread's slot on client logout. This option is for values that may retain client
+  world state; server-only slots can wait for server stop. A generation counter beside a plain `ThreadLocal` is not enough: it ignores
+  the old value, but an idle worker still holds it. For a computation or nested scope that can cross reset, capture `generation()`
+  before reading world state and use `setIfCurrent` to publish or restore the value. Plain `set()` cannot distinguish an old task;
+  a task queued before reset must carry the generation from the point where it obtained its world state, not capture a fresh one when it resumes.
 - A generator or biome source that holds its level is a `core/worldgen/LevelBoundGenerator`: it lets the level go when that is unloaded or the server
   has stopped (not when the levels of a stopping server unload: their chunks may still be finished then).
 - Loading-time `MapGenStructure` registrations (1.7.10 and 1.12.2) also outlive a server. At server stop the bridges clear the shim's world, saved

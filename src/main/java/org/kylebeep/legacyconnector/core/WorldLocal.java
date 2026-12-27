@@ -25,10 +25,10 @@ public final class WorldLocal<T> extends ThreadLocal<T> {
         this(null);
     }
 
-    /** {@code atLogout}: the client's thread drops its value too when the player leaves a world, which may be another server's. */
+    /** {@code atLogout}: also drop all slots on logout, including slots on client workers that outlive a remote connection. */
     public WorldLocal(Supplier<? extends T> initial, boolean atLogout) {
         this(initial);
-        if (atLogout) WorldStateReset.onClientLogout(this::remove);
+        if (atLogout) WorldStateReset.onClientLogout(this::dropAll);
     }
 
     public WorldLocal(Supplier<? extends T> initial) {
@@ -58,12 +58,24 @@ public final class WorldLocal<T> extends ThreadLocal<T> {
         local.get().set(value);
     }
 
+    /** Capture before reading world state, starting a computation, or saving a value for a nested scope to restore. */
+    public long generation() {
+        return generation;
+    }
+
+    /** Publish only if this work still belongs to the current generation. Does not cancel the caller's computation. */
+    public void setIfCurrent(long started, T value) {
+        synchronized (boxes) {
+            if (started == generation) local.get().set(value);
+        }
+    }
+
     @Override
     public void remove() {
         local.get().set(null);
     }
 
-    /** Empties every thread's value; the stopped server's workers have finished its chunks. */
+    /** Empties every thread's value and invalidates outstanding generation tokens. */
     public void dropAll() {
         synchronized (boxes) {
             generation++;

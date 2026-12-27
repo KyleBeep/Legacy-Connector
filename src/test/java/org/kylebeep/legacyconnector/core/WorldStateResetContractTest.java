@@ -1,10 +1,12 @@
 package org.kylebeep.legacyconnector.core;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CountDownLatch;
@@ -65,6 +67,54 @@ class WorldStateResetContractTest {
         local.get().append("old world");
         WorldStateReset.clientLoggedOut();
         assertEquals("", local.get().toString());
+    }
+
+    @Test
+    void logoutReleasesTheValueOfAnIdleWorkerWithoutWakingIt() throws Exception {
+        WorldLocal<Object> local = new WorldLocal<>(null, true);
+        try (var worker = Executors.newSingleThreadExecutor()) {
+            var ref = worker.submit(() -> {
+                Object value = new Object();
+                local.set(value);
+                return new WeakReference<>(value);
+            }).get(10, TimeUnit.SECONDS);
+            System.gc();
+            assertNotNull(ref.get(), "the worker held its last value before logout");
+            WorldStateReset.clientLoggedOut();
+            for (int i = 0; i < 50 && !ref.refersTo(null); i++) {
+                System.gc();
+                Thread.sleep(20);
+            }
+            assertTrue(ref.refersTo(null), "the worker must release the value even if it never calls get again");
+        }
+    }
+
+    @Test
+    void workStartedBeforeLogoutCannotWriteIntoTheNextGeneration() throws Exception {
+        var local = new WorldLocal<String>(null, true);
+        var started = new CountDownLatch(1);
+        var resume = new CountDownLatch(1);
+        try (var worker = Executors.newSingleThreadExecutor()) {
+            var stale = worker.submit(() -> {
+                long generation = local.generation();
+                local.set("previous world");
+                started.countDown();
+                assertTrue(resume.await(10, TimeUnit.SECONDS));
+                local.setIfCurrent(generation, "late result");
+                return local.get();
+            });
+            try {
+                assertTrue(started.await(10, TimeUnit.SECONDS));
+                WorldStateReset.clientLoggedOut();
+            } finally {
+                resume.countDown();
+            }
+            assertNull(stale.get(10, TimeUnit.SECONDS));
+            assertEquals("next world", worker.submit(() -> {
+                local.setIfCurrent(local.generation(), "next world");
+                return local.get();
+            }).get(10, TimeUnit.SECONDS));
+        }
     }
 
     @Test
