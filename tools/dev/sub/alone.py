@@ -9,6 +9,8 @@ import measure
 API = "https://api.modrinth.com/v2"
 GAMES = ["1.18.1", "1.18", "1.18.2"]
 BUILT_IN = {"forge", "minecraft", "fml", "java"}
+# mod ids whose Modrinth project is named otherwise
+SLUGS = {"selene": "moonlight", "alexsmobs": "alexs-mobs", "biomesoplenty": "biomes-o-plenty", "no_null_processors": "no-null-processors", "cloth_config": "cloth-config"}
 
 
 def get(url):
@@ -91,7 +93,7 @@ def dependencies(entry, game, dest):
         if not missing:
             break
         for mid in missing:
-            for slug in dict.fromkeys((mid, mid.replace("_", "-"), mid.replace("_", ""))):
+            for slug in dict.fromkeys((SLUGS.get(mid, mid), mid, mid.replace("_", "-"), mid.replace("_", ""))):
                 version = newest(slug, game)
                 if version:
                     name = fetch(version, dest)
@@ -110,7 +112,7 @@ def main():
     build = measure.gradle("createMinecraftArtifacts", "compileJava")
     if build.returncode:
         sys.exit(build.stdout[-6000:])
-    sample = [e for e in json.loads((measure.HERE / "manifest" / (game + ".json")).read_text(encoding="utf-8"))["sample"] if e["kind"] != "dependency"]
+    sample = [e for e in json.loads((measure.HERE / "manifest" / (game + ".json")).read_text(encoding="utf-8"))["sample"] if e["kind"] != "dependency" and e["file"].lower().endswith(".jar")]
     source = measure.download(game)
     results = []
     for n, entry in enumerate(sample):
