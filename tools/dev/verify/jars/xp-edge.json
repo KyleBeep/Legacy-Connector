@@ -1,0 +1,19 @@
+{
+ "suite": "xp-edge",
+ "jars": [
+  {
+   "line": [
+    "1.12.2",
+    "Traverse-1.12.2"
+   ],
+   "file": "Traverse-1.12.2-1.6.0-69.jar",
+   "project": "Kgt52DeK",
+   "version": "r2bXEJiV",
+   "size": 270133,
+   "sha1": "b16aaff09a6e77ba193e42f88f5d5bb8a85e063a",
+   "sha512": "ddefff2c4f4cf1985cfccf9119aae3c4a16f94ed5b97e6e97b004a40034f87d441c27475efa49a09db0527a9741069f8450ad5f4324d25bee5dff39fa5d2c0e6",
+   "url": "https://cdn.modrinth.com/data/Kgt52DeK/versions/1.6.0%2Bbuild.69/Traverse-1.12.2-1.6.0-69.jar"
+  }
+ ],
+ "missing": []
+}

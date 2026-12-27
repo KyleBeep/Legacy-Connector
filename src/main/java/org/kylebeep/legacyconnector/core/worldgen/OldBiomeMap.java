@@ -547,7 +547,15 @@ public final class OldBiomeMap {
             // a new world has no spawn yet; a lost level.dat over land that is there does not make one
             boolean created = setting != LegacyConfig.OldBiomeGround.OFF && !server.getWorldData().overworldData().isInitialized()
                     && ExploredLand.scan(net.minecraft.world.level.dimension.DimensionType.getStorageFolder(net.minecraft.world.level.Level.OVERWORLD, world(server))).isEmpty();
+            // measuring only: launches 1 and 5 the new way, 2 and 4 the way before, 3 and 6 a world without a mark; the edge suite starts with one without
+            var count = java.nio.file.Path.of("xp-launch.txt");
+            int launch = java.nio.file.Files.exists(count) ? Integer.parseInt(java.nio.file.Files.readString(count).trim()) + 1 : 1;
+            java.nio.file.Files.writeString(count, "" + launch);
+            boolean edge = System.getenv("LC_XP_EDGE") != null;
+            OldGround.plain = !edge && (launch == 2 || launch == 4);
+            created &= !edge && launch % 3 != 0;
             begun = ExploredLand.begunWithIt(world(server), created);
+            LOG.info("SERVERSCRIPT XP LAUNCH {} setting {} mark {} plain {}", launch, setting, begun, OldGround.plain);
         } catch (java.io.IOException | RuntimeException e) {
             LOG.error("Whether the world was created with the old biomes' ground could not be read or noted; it counts as one from before", e);
         }

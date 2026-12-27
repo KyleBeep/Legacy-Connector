@@ -229,7 +229,7 @@ public final class OldGround {
 
         @Override
         public int hashCode() {
-            if (hash == 0) {
+            if (plain || hash == 0) {
                 int h = java.util.Objects.hash(own, offset, factor, blend, part, System.identityHashCode(ground), alone);
                 hash = h == 0 ? 1 : h;
             }
@@ -294,7 +294,11 @@ public final class OldGround {
     /** The rebuild this thread is at. Weak: what was made holds a whole chunk's noise; when it is gone too early the functions are made once more, equal to the first. */
     private static final ThreadLocal<java.lang.ref.WeakReference<Mapping>> MAPPING = new ThreadLocal<>();
 
+    /** Measuring only: the way before. */
+    public static volatile boolean plain;
+
     private static DensityFunction mapped(DensityFunction f, DensityFunction.Visitor by, java.util.function.Supplier<DensityFunction> make) {
+        if (plain) return make.get();
         var last = MAPPING.get();
         Mapping mapping = last == null ? null : last.get();
         if (mapping == null || mapping.by != by) MAPPING.set(new java.lang.ref.WeakReference<>(mapping = new Mapping(by, new java.util.IdentityHashMap<>())));
@@ -357,6 +361,7 @@ public final class OldGround {
             Part part = parts.get(holder.function().value());
             if (part == null) return f;
             found.add(part);
+            if (plain) mixed.clear();
             return ground == null ? f : mixed.computeIfAbsent(part, p -> DensityFunctions.flatCache(DensityFunctions.cache2d(new Mixed(of(p), of(Part.OFFSET), of(Part.FACTOR), p,
                     ground, false, DensityFunctions.blendAlpha()))));
         }

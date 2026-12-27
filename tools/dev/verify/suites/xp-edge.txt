@@ -1,0 +1,5 @@
+# Measuring only.
+# launches: 2
+# env: LC_XP_EDGE=1
+# script: xp-edge 36000 40
+1.12.2 Traverse-1.12.2
