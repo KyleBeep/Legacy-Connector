@@ -4200,6 +4200,21 @@
    "link": "https://www.curseforge.com/minecraft/mc-mods/the-midnight/files/all?page=1&pageSize=20&showAlphaFiles=hide",
    "date": "2026-12-28",
    "open": true
+  },
+  {
+   "issue": 866,
+   "mod": "The Aether Redux",
+   "reported_as": "The Aether: Redux 2.0.19 (1.20.1)",
+   "mc": "1.20.1",
+   "status": "crashes",
+   "basis": "label",
+   "details": "hey i really like the aether if you couldn't tell. The game crashes when you go to the create world screen. This was tested by itself and with other mods.",
+   "lc": "",
+   "neoforge": "21.1.169",
+   "link": "https://www.curseforge.com/minecraft/mc-mods/aether-redux/files/all?page=1&pageSize=20&showAlphaFiles=hide",
+   "date": "2026-12-28",
+   "open": true,
+   "crash": "gameplay"
   }
  ]
 }
