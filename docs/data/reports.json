@@ -4142,6 +4142,36 @@
    "link": "https://www.curseforge.com/minecraft/mc-mods/magic-crusade-rpg-mod/files/all?page=1&pageSize=20&showAlphaFiles=show",
    "date": "2026-12-28",
    "open": true
+  },
+  {
+   "issue": 850,
+   "mod": "shimmer",
+   "reported_as": "shimmer 0.3.0 (0.6.3)",
+   "mc": "1.20.1",
+   "status": "crashes",
+   "basis": "label",
+   "details": "cant start the game",
+   "lc": "",
+   "neoforge": "21.1269",
+   "link": "https://modrinth.com/mod/shimmer",
+   "date": "2026-12-28",
+   "open": true,
+   "crash": "startup"
+  },
+  {
+   "issue": 851,
+   "mod": "deepspace",
+   "reported_as": "deepspace 1.8.1 (1.19.2)",
+   "mc": "1.19.2",
+   "status": "crashes",
+   "basis": "label",
+   "details": "the game crashe on the creative tab of this mod because he doesn t use the good geckolib version(there is multiple geckolib since there was different mod on different versions [crash-2026-12-28_15.24.55-client.txt](https://github.com/user-attachments/files/36933485/crash-2026-12-28_15.24.55-client.txt)",
+   "lc": "",
+   "neoforge": "21.1.268",
+   "link": "https://www.curseforge.com/minecraft/mc-mods/deepspace/files/all?page=1&pageSize=20&showAlphaFiles=show",
+   "date": "2026-12-28",
+   "open": true,
+   "crash": "gameplay"
   }
  ]
 }
