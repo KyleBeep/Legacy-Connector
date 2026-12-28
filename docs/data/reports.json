@@ -4142,50 +4142,6 @@
    "link": "https://www.curseforge.com/minecraft/mc-mods/magic-crusade-rpg-mod/files/all?page=1&pageSize=20&showAlphaFiles=show",
    "date": "2026-12-28",
    "open": true
-  },
-  {
-   "issue": 850,
-   "mod": "shimmer",
-   "reported_as": "shimmer 0.3.0 (0.6.3)",
-   "mc": "1.20.1",
-   "status": "crashes",
-   "basis": "label",
-   "details": "cant start the game",
-   "lc": "",
-   "neoforge": "21.1269",
-   "link": "https://modrinth.com/mod/shimmer",
-   "date": "2026-12-28",
-   "open": true,
-   "crash": "startup"
-  },
-  {
-   "issue": 851,
-   "mod": "deepspace",
-   "reported_as": "deepspace 1.8.1 (1.19.2)",
-   "mc": "1.19.2",
-   "status": "crashes",
-   "basis": "label",
-   "details": "the game crashe on the creative tab of this mod because he doesn t use the good geckolib version(there is multiple geckolib since there was different mod on different versions [crash-2026-12-28_15.24.55-client.txt](https://github.com/user-attachments/files/36933485/crash-2026-12-28_15.24.55-client.txt)",
-   "lc": "",
-   "neoforge": "21.1.268",
-   "link": "https://www.curseforge.com/minecraft/mc-mods/deepspace/files/all?page=1&pageSize=20&showAlphaFiles=show",
-   "date": "2026-12-28",
-   "open": true,
-   "crash": "gameplay"
-  },
-  {
-   "issue": 852,
-   "mod": "End's Phantasm 1",
-   "reported_as": "End's Phantasm 1-1.4 (1.20.1)",
-   "mc": "1.20.1",
-   "status": "partial",
-   "basis": "label",
-   "details": "Even though this mod already exists for 1.21, I have noted a compatibility glitch while running several End-altering mods which break the Challenge Rune functionality, hence why I've reverted to running the 1.20 version of the mod. The mod runs almost perfectly, except for one game-breaking bug: When you make an end portal, the game immediately displays the end game poem, and once it finishes, th…",
-   "lc": "",
-   "neoforge": "21.1.268",
-   "link": "https://www.curseforge.com/minecraft/mc-mods/phantasm/download/8457540",
-   "date": "2026-12-28",
-   "open": true
   }
  ]
 }
