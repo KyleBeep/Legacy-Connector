@@ -4114,6 +4114,20 @@
    "link": "https://www.planetminecraft.com/mod/100-bush-mod/\n\n[BushModv01.zip](https://github.com/user-attachments/files/36902732/BushModv01.zip)",
    "date": "2026-12-27",
    "open": true
+  },
+  {
+   "issue": 847,
+   "mod": "polkz",
+   "reported_as": "polkz mod (1.6.4)",
+   "mc": "1.6.4",
+   "status": "partial",
+   "basis": "label",
+   "details": "the structures and biomes doesn t seems to generate, the boss have to health bar, the wand doesn t seem to work",
+   "lc": "",
+   "neoforge": "21.1.268",
+   "link": "https://www.minecraftforum.net/forums/mapping-and-modding-java-edition/minecraft-mods/1292319-1-6-4-polkzmod-adds-bosses-biomes-mobs-structures",
+   "date": "2026-12-28",
+   "open": true
   }
  ]
 }
