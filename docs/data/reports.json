@@ -4128,6 +4128,20 @@
    "link": "https://www.minecraftforum.net/forums/mapping-and-modding-java-edition/minecraft-mods/1292319-1-6-4-polkzmod-adds-bosses-biomes-mobs-structures",
    "date": "2026-12-28",
    "open": true
+  },
+  {
+   "issue": 848,
+   "mod": "Magic crusade RPG latest magiccrusade",
+   "reported_as": "Magic crusade RPG latest_magiccrusade-1.0.jar (1.7.10)",
+   "mc": "1.7.10",
+   "status": "fails",
+   "basis": "label",
+   "details": "mod fail to load",
+   "lc": "",
+   "neoforge": "21.1.268",
+   "link": "https://www.curseforge.com/minecraft/mc-mods/magic-crusade-rpg-mod/files/all?page=1&pageSize=20&showAlphaFiles=show",
+   "date": "2026-12-28",
+   "open": true
   }
  ]
 }
