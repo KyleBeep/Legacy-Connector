@@ -4142,6 +4142,21 @@
    "link": "https://www.curseforge.com/minecraft/mc-mods/magic-crusade-rpg-mod/files/all?page=1&pageSize=20&showAlphaFiles=show",
    "date": "2026-12-28",
    "open": true
+  },
+  {
+   "issue": 850,
+   "mod": "shimmer",
+   "reported_as": "shimmer 0.3.0 (0.6.3)",
+   "mc": "1.20.1",
+   "status": "crashes",
+   "basis": "label",
+   "details": "cant start the game",
+   "lc": "",
+   "neoforge": "21.1269",
+   "link": "https://modrinth.com/mod/shimmer",
+   "date": "2026-12-28",
+   "open": true,
+   "crash": "startup"
   }
  ]
 }
