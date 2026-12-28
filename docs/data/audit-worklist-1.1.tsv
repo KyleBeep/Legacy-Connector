@@ -15,10 +15,10 @@ override-never-called	v1_7_10:net/minecraft/client/renderer/entity/RenderPlayer.
 override-never-called	v1_7_10:net/minecraft/client/renderer/entity/RenderPlayer.rotatePlayer(Lnet/minecraft/entity/player/EntityPlayer;FFF)V	2	2	mod_SmartMoving, mod_SmartMovingMp	legacyconnector_extra/mod_smartmoving/net/minecraft/move/RenderPlayer.rotatePlayer, legacyconnector_extra/mod_smartmovingmp/net/minecraft/move/RenderPlayer.rotatePlayer
 override-never-called	v1_7_10:net/minecraft/block/Block.getBlockBrightness(Lnet/minecraft/world/IBlockAccess;III)F	1	1	mod_IC2	ic2/common/BlockLuminatorOLD.getBlockBrightness
 override-never-called	v1_7_10:net/minecraft/block/BlockBush.canThisPlantGrowOnThisBlockID(I)Z	1	1	mod_BuildCraftZFP	forestry/cultivation/BlockFirSapling.canThisPlantGrowOnThisBlockID
+override-never-called	v1_7_10:net/minecraft/entity/Entity.performHurtAnimation()V	1	1	mod_PlasticCraft	plasticcraft/EntityPlasticBoat.performHurtAnimation
 override-never-called	v1_7_10:net/minecraft/entity/Entity.setPositionAndRotation(DDDFF)V	1	1	mod_SdkFps	legacyconnector_extra/mod_sdkfps/root/SdkEntityBulletCasing.setPositionAndRotation
 override-never-called	v1_7_10:net/minecraft/entity/player/InventoryPlayer.dropAllItems()V	1	1	mod_SdkFps	legacyconnector_extra/mod_sdkfps/root/SdkInventoryPlayer.dropAllItems
 field-read-never-updated	v1_6_4:net/minecraft/client/renderer/texturefx/TextureFX.anaglyphEnabled:Z	2	2	mod_BuildCraftZFP, mod_PlasticCraft	plasticcraft/TextureFrameAnimFX.onTick, forestry/TextureLiquidsFX.onTick
-vfield-read-never-updated	v1_7_10:net/minecraft/world/World.mcc$get$mcc125$lastSaveTime(Lnet/minecraft/world/World;)I	1	1	mod_SAPI	legacyconnector_extra/mod_sapi/root/mod_SAPI.onTickInGame
 field-write-never-read	v1_7_10:net/minecraft/entity/Entity.ySize:F	2	6	mod_SmartMoving, mod_SmartMovingMp	legacyconnector_extra/mod_smartmoving/net/minecraft/move/SmartMoving.beforeMoveEntity, legacyconnector_extra/mod_smartmovingmp/net/minecraft/move/SmartMoving.beforeMoveEntity
 field-write-never-read	v1_7_10:net/minecraft/entity/Entity.riddenByEntity:Lnet/minecraft/entity/Entity;	2	2	mod_PlasticCraft, mod_SdkFps	plasticcraft/EntityPlasticBoat.onUpdate, legacyconnector_extra/mod_sdkfps/root/SdkEntityLandVehicle.onUpdate
 field-write-never-read	v1_7_10:net/minecraft/entity/player/InventoryPlayer.mainInventory:[Lnet/minecraft/item/ItemStack;	2	2	mod_InvTweaks, mod_SdkFps	legacyconnector_extra/mod_invtweaks/root/InvTweaksObfuscation.setMainInventory, legacyconnector_extra/mod_sdkfps/root/SdkInventoryPlayer.<init>
@@ -28,16 +28,11 @@ field-write-never-read	v1_7_10:net/minecraft/entity/player/InventoryPlayer.armor
 field-write-never-read	v1_7_10:net/minecraft/world/World.chunkProvider:Lnet/minecraft/world/chunk/IChunkProvider;	1	1	mod_SAPI	legacyconnector_extra/mod_sapi/root/DimensionBase.changeWorld
 call-to-stub	v1_6_4:net/minecraft/src/forge/MinecraftForgeClient.preloadTexture(Ljava/lang/String;)V  [empty body]	7	29	mod_BuildCraftZFP, mod_CCTurtle, mod_EE	legacyconnector_extra/mod_ccturtle/root/mod_CCTurtle.load, legacyconnector_extra/mod_logisticspipes/root/core_LogisticsPipes.load
 call-to-stub	v1_6_4:net/minecraft/src/forge/MinecraftForge.versionDetect(Ljava/lang/String;III)V  [empty body]	3	3	mod_BuildCraftZFP, mod_IC2, mod_PlasticCraft	plasticcraft/PlasticCraftCore.init, forestry/ForestryCore.<clinit>
-call-to-stub	v1_7_10:net/minecraft/entity/EntityLivingBase.damageArmor(F)V  [empty body]	1	1	mod_TooManyItems	legacyconnector_extra/mod_toomanyitems/root/TMIUtils.setPlayerHealth
 call-to-stub	v1_7_10:org/lwjgl/input/Keyboard.create()V  [empty body]	1	1	mod_InvTweaks	legacyconnector_extra/mod_invtweaks/root/InvTweaks.unlockKeysIfNecessary
 call-to-stub	v1_7_10:org/lwjgl/input/Keyboard.destroy()V  [empty body]	1	1	mod_InvTweaks	legacyconnector_extra/mod_invtweaks/root/InvTweaks.unlockKeysIfNecessary
 call-to-stub	v1_7_10:org/lwjgl/input/Mouse.create()V  [empty body]	1	1	mod_InvTweaks	legacyconnector_extra/mod_invtweaks/root/InvTweaksHandlerShortcuts.handleShortcut
 call-to-stub	v1_7_10:org/lwjgl/input/Mouse.destroy()V  [empty body]	1	1	mod_InvTweaks	legacyconnector_extra/mod_invtweaks/root/InvTweaksHandlerShortcuts.handleShortcut
-call-to-stub	v1_7_10:org/lwjgl/openal/AL.create()V  [empty body]	1	1	mod_IC2	ic2/platform/AudioManager.initialize
-call-to-stub	v1_7_10:org/lwjgl/openal/AL.destroy()V  [empty body]	1	1	mod_IC2	ic2/platform/AudioManager.initialize
 call-to-stub	v1_7_10:paulscode/sound/SoundSystem.flush(Ljava/lang/String;)V  [empty body]	1	1	mod_IC2	ic2/platform/AudioSource.flush
-call-to-constant-stub	v1_7_10:net/minecraft/client/model/ModelBlaze.func_78104_a()I  [returns constant 8]	1	2	mod_HeroesGuild	legacyconnector_extra/mod_heroesguild/root/RenderSlash.<init>
-call-to-constant-stub	v1_7_10:net/minecraft/world/ColorizerFoliage.getFoliageColorBirch()I  [returns constant 8431445]	1	2	mod_IC2	ic2/common/BlockRubLeaves.getRenderColor
 call-to-constant-stub	v1_7_10:org/lwjgl/input/Keyboard.isCreated()Z  [returns constant 1]	1	1	mod_InvTweaks	legacyconnector_extra/mod_invtweaks/root/InvTweaks.unlockKeysIfNecessary
 call-to-constant-stub	v1_7_10:org/lwjgl/input/Mouse.isInsideWindow()Z  [returns constant 1]	1	1	mod_InvTweaks	legacyconnector_extra/mod_invtweaks/root/InvTweaks.unlockKeysIfNecessary
 override-shim-only	v1_6_4:net/minecraft/src/forge/IOreHandler.registerOre(Ljava/lang/String;Llegacyconnector/v1_7_10/net/minecraft/item/ItemStack;)V	3	3	mod_BuildCraftZFP, mod_IC2, mod_PlasticCraft	plasticcraft/core/HandlerOre.registerOre, forestry/config/OreHandler.registerOre
