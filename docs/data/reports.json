@@ -4145,7 +4145,7 @@
   {
    "issue": 850,
    "mod": "shimmer",
-   "reported_as": "shimmer 0.3.0 (0.6.3)",
+   "reported_as": "shimmer 0.3.0 (1.20.1)",
    "mc": "1.20.1",
    "status": "crashes",
    "basis": "label",
