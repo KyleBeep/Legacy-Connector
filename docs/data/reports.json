@@ -4228,6 +4228,21 @@
    "link": "",
    "date": "2026-12-30",
    "open": true
+  },
+  {
+   "issue": 888,
+   "mod": "Beyblade Metal Fight",
+   "reported_as": "Beyblade Metal Fight 2.14.0-R24 (1.20.1)",
+   "mc": "1.20.1",
+   "status": "crashes",
+   "basis": "label",
+   "details": "Items show up in the creative tab, and the beyblades can be used, however attempting to recall the beyblade leads to a ticking crash. <img width=\"1920\" height=\"1057\" alt=\"beyblade test\" src=\"https://github.com/user-attachments/assets/ff3fa444-80eb-4bab-96bd-5b1dc6e2bb12\" />",
+   "lc": "",
+   "neoforge": "21.1.268",
+   "link": "https://www.curseforge.com/minecraft/mc-mods/beyblade-metal-fight",
+   "date": "2026-12-30",
+   "open": true,
+   "crash": "gameplay"
   }
  ]
 }
