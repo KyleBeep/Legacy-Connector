@@ -4286,6 +4286,20 @@
    "link": "https://www.curseforge.com/minecraft/mc-mods/better-dungeons/files/2254978",
    "date": "2026-12-30",
    "open": true
+  },
+  {
+   "issue": 893,
+   "mod": "Cotesia Glomerata",
+   "reported_as": "Cotesia Glomerata (1.12.2)",
+   "mc": "1.12.2",
+   "status": "fails",
+   "basis": "label",
+   "details": "- Failed to load the mod while worlds are still available for playing <img width=\"855\" height=\"511\" alt=\"20261230212850\" src=\"https://github.com/user-attachments/assets/dd553459-c901-4158-9af4-6193ad74c83a\" />",
+   "lc": "",
+   "neoforge": "21.1.268",
+   "link": "https://www.curseforge.com/minecraft/mc-mods/srp-addon-cotesia-glomerata",
+   "date": "2026-12-30",
+   "open": true
   }
  ]
 }
