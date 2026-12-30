@@ -4258,6 +4258,20 @@
    "date": "2026-12-30",
    "open": true,
    "crash": "gameplay"
+  },
+  {
+   "issue": 890,
+   "mod": "IndustrialCraft 2 Classic",
+   "reported_as": "IC2Classic 1.19.2-2.1.3.5 (1.19.2)",
+   "mc": "1.19.2",
+   "status": "partial",
+   "basis": "label",
+   "details": "What have problems: 1. Recipes with ingots/ores don't work or don't show in JEI. Some recipes involving ingots and ores seem to not exist at all — they don't work in-game and are missing from JEI. Probably the related item tags are not mapped. The log confirms a tag failure: `Couldn't load tag ic2:coal_and_charcoal as it is missing following references`. 2. Windmill rotor is invisible. When a rot…",
+   "lc": "",
+   "neoforge": "21.1.269",
+   "link": "https://modrinth.com/mod/ic2classic",
+   "date": "2026-12-30",
+   "open": true
   }
  ]
 }
