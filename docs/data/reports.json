@@ -4343,6 +4343,21 @@
    "date": "2026-12-30",
    "open": true,
    "crash": "startup"
+  },
+  {
+   "issue": 903,
+   "mod": "spelunkery",
+   "reported_as": "spelunkery 0.3.16 (1.20.1)",
+   "mc": "1.20.1",
+   "status": "crashes",
+   "basis": "label",
+   "details": "- <img width=\"4032\" height=\"2268\" alt=\"20261230_223648\" src=\"https://github.com/user-attachments/assets/8100b07c-769c-472c-a412-6c843df86e46\" />",
+   "lc": "",
+   "neoforge": "21.1.268",
+   "link": "https://www.curseforge.com/minecraft/mc-mods/spelunkery/files/all?page=1&pageSize=20&showAlphaFiles=show",
+   "date": "2026-12-30",
+   "open": true,
+   "crash": "startup"
   }
  ]
 }
