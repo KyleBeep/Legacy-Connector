@@ -4154,7 +4154,7 @@
    "neoforge": "21.1269",
    "link": "https://modrinth.com/mod/shimmer",
    "date": "2026-12-28",
-   "open": true,
+   "open": false,
    "crash": "startup"
   },
   {
@@ -4184,7 +4184,7 @@
    "neoforge": "21.1.268",
    "link": "https://www.curseforge.com/minecraft/mc-mods/phantasm/download/8457540",
    "date": "2026-12-28",
-   "open": true
+   "open": false
   },
   {
    "issue": 853,
