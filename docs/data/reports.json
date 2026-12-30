@@ -4214,6 +4214,20 @@
    "date": "2026-12-28",
    "open": true,
    "crash": "gameplay"
+  },
+  {
+   "issue": 886,
+   "mod": "Whisperwoods",
+   "reported_as": "Whisperwoods 1.20.1-2.1.2 (0.6.3)",
+   "mc": "1.20.1",
+   "status": "fails",
+   "basis": "label",
+   "details": "<img width=\"1431\" height=\"987\" alt=\"Screenshot 2026-12-29 215133\" src=\"https://github.com/user-attachments/assets/f6cf090c-537f-4513-9ddb-b0e48169543b\" />",
+   "lc": "",
+   "neoforge": "21.1.269",
+   "link": "",
+   "date": "2026-12-30",
+   "open": true
   }
  ]
 }
