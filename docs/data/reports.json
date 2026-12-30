@@ -4243,6 +4243,21 @@
    "date": "2026-12-30",
    "open": true,
    "crash": "gameplay"
+  },
+  {
+   "issue": 889,
+   "mod": "RedPower Frame Motor not work Wooden Wind Turbine crash",
+   "reported_as": "RedPower 2.0pr6 (1.4.7) Frame Motor not work. Wooden Wind Turbine crash.",
+   "mc": "1.4.7",
+   "status": "crashes",
+   "basis": "label",
+   "details": "1. Frame Motor — no movement. First the Frame Motor is given power, then a redstone signal is applied to it: its texture animation plays (so the motor is detected and powered), but the attached frames don't move at all — a Support Frame stays exactly where it is. The motor just play animates. 2. Wind Turbine — client crash. A Kinetic Generator was placed with a Wooden Wind Turbine in it; the turb…",
+   "lc": "",
+   "neoforge": "21.1.269",
+   "link": "https://modrinth.com/mod/redpower2-core",
+   "date": "2026-12-30",
+   "open": true,
+   "crash": "gameplay"
   }
  ]
 }
