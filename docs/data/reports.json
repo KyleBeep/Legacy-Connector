@@ -4300,6 +4300,20 @@
    "link": "https://www.curseforge.com/minecraft/mc-mods/srp-addon-cotesia-glomerata",
    "date": "2026-12-30",
    "open": false
+  },
+  {
+   "issue": 898,
+   "mod": "YWZJ RVP ywzj rvp",
+   "reported_as": "YWZJ RVP (ywzj_rvp) 0.1.3_1.0.0 (1.20.1)",
+   "mc": "1.20.1",
+   "status": "partial",
+   "basis": "label",
+   "details": "## Context & Setup **YWZJ RVP (`ywzj_rvp`)** is a **1.20.1** addon for **Limitless Vehicle (`ywzj_vehicle`)**, which has versions for `1.20.1`, `1.21.1`, and `26.3`. Running RVP on Minecraft `1.21.1` NeoForge via Legacy Connector requires **both** mods to be their **1.20.1 Forge** versions. Mixing RVP `1.20.1` with the native `1.21.1` NeoForge build of Limitless Vehicle crashes on startup (`Illeg…",
+   "lc": "",
+   "neoforge": "21.1.269",
+   "link": "https://www.curseforge.com/minecraft/mc-mods/limitless-vehicle-rvp",
+   "date": "2026-12-30",
+   "open": true
   }
  ]
 }
