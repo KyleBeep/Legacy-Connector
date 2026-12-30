@@ -4272,6 +4272,20 @@
    "link": "https://modrinth.com/mod/ic2classic",
    "date": "2026-12-30",
    "open": true
+  },
+  {
+   "issue": 891,
+   "mod": "Chocolate Quest/Better Dungeons",
+   "reported_as": "Chocolate Quest/Better Dungeons 1.1d (1.7.10)",
+   "mc": "1.7.10",
+   "status": "partial",
+   "basis": "label",
+   "details": "- Structures don't seem to generate at all (as far as I remember it uses some non-standard way of doing it originally) - Hookshot/longshot/manualhook/spiderhook don't work",
+   "lc": "",
+   "neoforge": "21.1.269",
+   "link": "https://www.curseforge.com/minecraft/mc-mods/better-dungeons/files/2254978",
+   "date": "2026-12-30",
+   "open": true
   }
  ]
 }
