@@ -4373,6 +4373,21 @@
    "date": "2026-12-31",
    "open": true,
    "crash": "gameplay"
+  },
+  {
+   "issue": 908,
+   "mod": "Danny's Expansion",
+   "reported_as": "Danny's Expansion 1.0.9.1 (1.16.5)",
+   "mc": "1.16.5",
+   "status": "crashes",
+   "basis": "label",
+   "details": "- Scorpion sword, frozen bow, test pistol, test heavy pistol, test shotgun items don't have textures - Scrolling mod's creative tab down crashes the game - Sets interface size to 2 after every restart",
+   "lc": "",
+   "neoforge": "21.1.269",
+   "link": "https://www.curseforge.com/minecraft/mc-mods/dannys-expansion/files/3341828",
+   "date": "2026-12-31",
+   "open": true,
+   "crash": "gameplay"
   }
  ]
 }
