@@ -4388,6 +4388,20 @@
    "date": "2026-12-31",
    "open": true,
    "crash": "gameplay"
+  },
+  {
+   "issue": 910,
+   "mod": "Rival Rebels",
+   "reported_as": "Rival Rebels 1.7.10Z1 (1.7.10)",
+   "mc": "1.7.10",
+   "status": "partial",
+   "basis": "label",
+   "details": "When controlling the Rhodes bot, the UI overlay screen is repeatedly flashing.",
+   "lc": "",
+   "neoforge": "21.1.268",
+   "link": "https://rivalrebels.blogspot.com/p/rival-rebels-mod-1_21.html",
+   "date": "2026-12-31",
+   "open": true
   }
  ]
 }
