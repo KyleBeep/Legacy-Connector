@@ -42,6 +42,9 @@ public class Enchantment {
     public static final Enchantment luckOfTheSea = vanilla(61, 2, EnumEnchantmentType.fishing_rod, "lootBonusFishing", 3, 15, 9, OPEN);
     public static final Enchantment lure = vanilla(62, 2, EnumEnchantmentType.fishing_rod, "fishingSpeed", 3, 15, 9, OPEN);
 
+    // The shim widener exposes this field. Keep its descriptor and allow direct legacy writes.
+    private static final List<Enchantment> BOOK_LIST = new ArrayList<>();
+
     static {
         List<Enchantment> list = new ArrayList<>();
         for (Enchantment e : enchantmentsList) if (e != null) list.add(e);

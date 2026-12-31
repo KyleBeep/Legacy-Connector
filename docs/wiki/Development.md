@@ -1426,8 +1426,9 @@ levels and anything caching a result computed from them are world-dependent. Do 
 
 **Removal (RFC 2.3).** Check the readers before adding a reset. For example, the 1.7.10 shim's private `Enchantment.BOOK_LIST`
 only accumulated `addToBookList` arguments. It was not the public `enchantmentsBookList` used by villager trades: that array is built
-from `enchantmentsList` at class initialization. The extra list was removed. The method remains a compatibility no-op, not a second
-registration path. `VanillaEnchantmentsTest` checks repeated calls and the public snapshot.
+from `enchantmentsList` at class initialization. The shim widener exposes `BOOK_LIST`, so its mutable `List` field must still link. Remove the
+automatic retention instead: the method remains a compatibility no-op. `VanillaEnchantmentsTest` checks that repeated calls
+leave both the compatibility list and the public snapshot unchanged.
 
 **Thread inventory (RFC 2.5).** Run both checks from the repository root with JDK 21:
 

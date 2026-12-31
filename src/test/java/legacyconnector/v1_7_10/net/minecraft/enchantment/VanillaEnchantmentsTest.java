@@ -37,13 +37,17 @@ class VanillaEnchantmentsTest {
             """;
 
     @Test
-    void repeatedBookRegistrationDoesNotKeepASecondList() {
+    void repeatedBookRegistrationDoesNotAccumulateReferences() throws ReflectiveOperationException {
+        var field = Enchantment.class.getDeclaredField("BOOK_LIST");
+        assertEquals(List.class, field.getType());
+        field.setAccessible(true);
+        var compatibilityList = (List<?>) field.get(null);
+        var before = new ArrayList<>(compatibilityList);
         var books = Enchantment.enchantmentsBookList.clone();
         Enchantment.addToBookList(Enchantment.sharpness);
         Enchantment.addToBookList(Enchantment.sharpness);
         org.junit.jupiter.api.Assertions.assertArrayEquals(books, Enchantment.enchantmentsBookList);
-        org.junit.jupiter.api.Assertions.assertThrows(NoSuchFieldException.class,
-                () -> Enchantment.class.getDeclaredField("BOOK_LIST"));
+        assertEquals(before, field.get(null));
     }
 
     @Test
