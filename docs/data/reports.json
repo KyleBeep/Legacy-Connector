@@ -4358,6 +4358,21 @@
    "date": "2026-12-30",
    "open": true,
    "crash": "startup"
+  },
+  {
+   "issue": 905,
+   "mod": "Doctor Who Regeneration",
+   "reported_as": "Doctor Who: Regeneration 42.1.1 (1.20.1)",
+   "mc": "1.20.1",
+   "status": "crashes",
+   "basis": "label",
+   "details": "- Items properly show in the creative menu. - Becoming a Time Lord with a Fob Watch works. - Graceful Hum sound pre-regeneration works. - Saxons England sound pre-regeneration works. - Delaying a regeneration works. - \"Watcher\" style regeneration works with no apparent bugs. - \"Ender-Dragon\" style regeneration works with no apparent bugs. - \"Tristis Ignis\" style regeneration works with no apparen…",
+   "lc": "",
+   "neoforge": "21.1.269",
+   "link": "https://www.curseforge.com/minecraft/mc-mods/regeneration/files/6129837",
+   "date": "2026-12-31",
+   "open": true,
+   "crash": "gameplay"
   }
  ]
 }
