@@ -37,6 +37,16 @@ class VanillaEnchantmentsTest {
             """;
 
     @Test
+    void repeatedBookRegistrationDoesNotKeepASecondList() {
+        var books = Enchantment.enchantmentsBookList.clone();
+        Enchantment.addToBookList(Enchantment.sharpness);
+        Enchantment.addToBookList(Enchantment.sharpness);
+        org.junit.jupiter.api.Assertions.assertArrayEquals(books, Enchantment.enchantmentsBookList);
+        org.junit.jupiter.api.Assertions.assertThrows(NoSuchFieldException.class,
+                () -> Enchantment.class.getDeclaredField("BOOK_LIST"));
+    }
+
+    @Test
     void allAnswerWhatTheGameDid() {
         for (String line : GAME.lines().toList()) {
             int id = Integer.parseInt(line.substring(0, line.indexOf(' ')));
