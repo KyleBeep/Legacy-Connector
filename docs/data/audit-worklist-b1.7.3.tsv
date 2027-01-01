@@ -26,7 +26,6 @@ field-write-never-read	vb1_7_3:net/minecraft/entity/player/PlayerEntity.lastScre
 field-write-never-read	vb1_7_3:net/minecraft/entity/player/PlayerEntity.portalCooldown:I	1	1	betamoon	betamoon/teleport/NativeTeleportClient.mcc$actor$0$switchWorld
 field-write-never-read	vb1_7_3:net/minecraft/entity/player/PlayerEntity.screenDistortion:F	1	1	betamoon	betamoon/dimension/DimensionPlayerState.mcc$actor$1$clearPortalCharge
 call-to-stub	vb1_7_3:net/minecraft/src/forge/MinecraftForgeClient.preloadTexture(Ljava/lang/String;)V  [empty body]	3	5	Better Coal Client+Patch+SRC, FCBetterThanWolves, NetherStorage	legacyconnector_b173/fcbetterthanwolves/mod_FCBetterThanWolves.PreloadTextures, legacyconnector_b173/bettercoal/mod_BetterCoal.<init>
-call-to-stub	vb1_7_3:net/minecraft/world/World.setBlocksDirty(IIIIII)V  [empty body]	2	32	FCBetterThanWolves, betamoon	legacyconnector_b173/fcbetterthanwolves/FCBlockAnvil.Rotate, betamoon/fluid/block/FluidSimulation.settle
 call-to-stub	vb1_7_3:org/lwjgl/opengl/GL11.glTexParameteri(III)V  [empty body]	1	10	betamoon	betamoon/client/atmosphere/AtmosphereRuntime.configureTone
 call-to-stub	vb1_7_3:org/lwjgl/opengl/GL11.glPopClientAttrib()V  [empty body]	1	8	betamoon	betamoon/client/particles/ParticleRenderer.mcc$actor$0$render
 call-to-stub	vb1_7_3:org/lwjgl/opengl/GL11.glFogf(IF)V  [empty body]	1	4	betamoon	betamoon/client/atmosphere/AtmosphereRuntime.fog
@@ -36,10 +35,10 @@ call-to-stub	vb1_7_3:org/lwjgl/opengl/GL11.glClearColor(FFFF)V  [empty body]	1	2
 call-to-stub	vb1_7_3:org/lwjgl/opengl/GL11.glFog(ILjava/nio/FloatBuffer;)V  [empty body]	1	2	betamoon	betamoon/client/atmosphere/AtmosphereRuntime.fog
 call-to-stub	vb1_7_3:org/lwjgl/opengl/GL11.glPushClientAttrib(I)V  [empty body]	1	2	betamoon	betamoon/client/particles/ParticleRenderer.mcc$actor$0$render
 call-to-stub	vb1_7_3:net/minecraft/block/Block.applyVelocity(Lnet/minecraft/world/World;IIILnet/minecraft/entity/Entity;Lnet/minecraft/util/math/Vec3d;)V  [empty body]	1	1	betamoon	betamoon/fluid/contact/FluidContactRuntime.mcc$actor$3$addCurrent
+call-to-stub	vb1_7_3:net/minecraft/client/InteractionManager.preparePlayerRespawn(Lnet/minecraft/entity/player/PlayerEntity;)V  [empty body]	1	1	betamoon	betamoon/teleport/NativeTeleportClient.mcc$actor$2$switchRespawnPlayer
 call-to-stub	vb1_7_3:net/minecraft/client/gui/screen/Screen.renderBackground(I)V  [empty body]	1	1	NetherStorage	legacyconnector_b173/netherstorage/R2GuiNetherLabel.render
 call-to-stub	vb1_7_3:net/minecraft/client/gui/screen/Screen.renderBackgroundTexture(I)V  [empty body]	1	1	betamoon	betamoon/gui/GuiTeleportProgress.render
 call-to-stub	vb1_7_3:net/minecraft/client/option/GameOptions.load()V  [empty body]	1	1	betamoon	betamoon/client/control/input/ClientHotkeys$ModLoaderBackend.publishLateBinding
-call-to-stub	vb1_7_3:net/minecraft/client/texture/TextureManager.delete(I)V  [empty body]	1	1	betamoon	betamoon/resources/LuaTextureResources.removeMinecraftTexture
 call-to-stub	vb1_7_3:net/minecraft/client/texture/TextureManager.reload()V  [empty body]	1	1	betamoon	betamoon/client/assets/ClientAssets.poll
 call-to-stub	vb1_7_3:net/minecraft/src/forge/MinecraftForge.versionDetectStrict(Ljava/lang/String;III)V  [empty body]	1	1	FCBetterThanWolves	legacyconnector_b173/fcbetterthanwolves/mod_FCBetterThanWolves.<init>
 call-to-constant-stub	vb1_7_3:org/lwjgl/input/Keyboard.isCreated()Z  [returns constant 1]	1	2	betamoon	betamoon/BetaMoonEventHandler.publishKeyInputEvents
