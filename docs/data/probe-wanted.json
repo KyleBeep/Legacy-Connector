@@ -1,6 +1,17 @@
 {
  "_comment": "Mods and libraries the automated check found missing: the next probe downloads them first (tools/compat/gap_origin.py).",
  "versions": {
+  "1.5.2": [
+   {
+    "id": "IC2",
+    "neededBy": [
+     "Advanced Machines",
+     "Advanced Repulsion Systems"
+    ],
+    "firstSeen": "2027-01-01",
+    "tried": 1
+   }
+  ],
   "1.6.4": [
    {
     "id": "CCTurtle",
