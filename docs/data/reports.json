@@ -3631,7 +3631,8 @@
    "neoforge": "21.1.265",
    "link": "https://www.curseforge.com/minecraft/mc-mods/scape-and-run-parasites/files/8787918",
    "date": "2026-12-27",
-   "open": true
+   "open": true,
+   "awaiting_retest": true
   },
   {
    "issue": 758,
@@ -4085,15 +4086,15 @@
    "mod": "SoniCraft Frontiers",
    "reported_as": "SoniCraft Frontiers 0.1.0-Beta (1.18.2)",
    "mc": "1.18.2",
-   "status": "crashes",
+   "status": "loads",
    "basis": "label",
    "details": "The mod bridges to SoniCraft 1.10.1 (1.20.1) fine Portal to dimension causes a rendering player crash when activated. <img width=\"1920\" height=\"1057\" alt=\"Portal\" src=\"https://github.com/user-attachments/assets/dbad0b00-38aa-49ed-9005-6091367f388e\" />",
    "lc": "",
    "neoforge": "21.1.268",
    "link": "https://enderpreston.wixsite.com/sonicraft/frontiers",
-   "date": "2026-12-27",
+   "date": "2027-01-01",
    "open": true,
-   "crash": "gameplay"
+   "awaiting_retest": true
   },
   {
    "issue": 841,
@@ -4107,7 +4108,8 @@
    "neoforge": "21.1.268",
    "link": "https://www.planetminecraft.com/mod/100-bush-mod/\n\n[BushModv01.zip](https://github.com/user-attachments/files/36902732/BushModv01.zip)",
    "date": "2026-12-27",
-   "open": true
+   "open": true,
+   "awaiting_retest": true
   },
   {
    "issue": 847,
@@ -4128,14 +4130,15 @@
    "mod": "Magic crusade RPG latest magiccrusade",
    "reported_as": "Magic crusade RPG latest_magiccrusade-1.0.jar (1.7.10)",
    "mc": "1.7.10",
-   "status": "fails",
+   "status": "loads",
    "basis": "label",
    "details": "mod fail to load",
    "lc": "",
    "neoforge": "21.1.268",
    "link": "https://www.curseforge.com/minecraft/mc-mods/magic-crusade-rpg-mod/files/all?page=1&pageSize=20&showAlphaFiles=show",
-   "date": "2026-12-28",
-   "open": true
+   "date": "2027-01-01",
+   "open": true,
+   "awaiting_retest": true
   },
   {
    "issue": 850,
@@ -4231,15 +4234,15 @@
    "mod": "Beyblade Metal Fight",
    "reported_as": "Beyblade Metal Fight 2.14.0-R24 (1.20.1)",
    "mc": "1.20.1",
-   "status": "crashes",
+   "status": "partial",
    "basis": "label",
    "details": "Items show up in the creative tab, and the beyblades can be used, however attempting to recall the beyblade leads to a ticking crash. <img width=\"1920\" height=\"1057\" alt=\"beyblade test\" src=\"https://github.com/user-attachments/assets/ff3fa444-80eb-4bab-96bd-5b1dc6e2bb12\" />",
    "lc": "",
    "neoforge": "21.1.268",
    "link": "https://www.curseforge.com/minecraft/mc-mods/beyblade-metal-fight",
-   "date": "2026-12-30",
+   "date": "2027-01-01",
    "open": true,
-   "crash": "gameplay"
+   "awaiting_retest": true
   },
   {
    "issue": 889,
@@ -4282,7 +4285,8 @@
    "neoforge": "21.1.269",
    "link": "https://www.curseforge.com/minecraft/mc-mods/better-dungeons/files/2254978",
    "date": "2026-12-30",
-   "open": true
+   "open": true,
+   "awaiting_retest": true
   },
   {
    "issue": 893,
@@ -4310,7 +4314,8 @@
    "neoforge": "21.1.269",
    "link": "https://www.curseforge.com/minecraft/mc-mods/limitless-vehicle-rvp",
    "date": "2026-12-30",
-   "open": true
+   "open": true,
+   "awaiting_retest": true
   },
   {
    "issue": 901,
