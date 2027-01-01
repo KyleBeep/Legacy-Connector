@@ -836,7 +836,7 @@
   },
   {
    "issue": 271,
-   "mod": "CoFH Core",
+   "mod": "COFH Core",
    "reported_as": "COFH Core 1.20.1-11.0.2.56 (0.4.14-nightly.13.ea09a52)",
    "mc": "1.20.1",
    "status": "works",
@@ -1160,7 +1160,8 @@
    "neoforge": "21.1265",
    "link": "https://www.curseforge.com/minecraft/modpacks/full-retro/files/all?page=1&pageSize=20&showAlphaFiles=show",
    "date": "2027-01-01",
-   "open": true
+   "open": true,
+   "awaiting_retest": true
   },
   {
    "issue": 314,
@@ -1582,7 +1583,7 @@
   },
   {
    "issue": 376,
-   "mod": "tetra",
+   "mod": "Tetra",
    "reported_as": "Tetra 6.17.0",
    "mc": "1.20.1",
    "status": "loads",
@@ -1686,7 +1687,7 @@
   },
   {
    "issue": 383,
-   "mod": "Thermal Expansion",
+   "mod": "thermal expansion",
    "reported_as": "thermal expansion",
    "mc": "1.20.1",
    "status": "partial",
@@ -3201,8 +3202,7 @@
    "neoforge": "21.1.268",
    "link": "https://www.mrcrayfish.com/mods/cfm/download/00b7d829a53cfd3c5ab70d2669f3bdc9185cdee8",
    "date": "2026-12-22",
-   "open": true,
-   "awaiting_retest": true
+   "open": true
   },
   {
    "issue": 706,
@@ -3507,7 +3507,7 @@
   },
   {
    "issue": 736,
-   "mod": "Lethality",
+   "mod": "lethality",
    "reported_as": "lethality 0.4.1 (1.20.1)",
    "mc": "1.20.1",
    "status": "partial",
@@ -4086,15 +4086,14 @@
    "mod": "SoniCraft Frontiers",
    "reported_as": "SoniCraft Frontiers 0.1.0-Beta (1.18.2)",
    "mc": "1.18.2",
-   "status": "loads",
+   "status": "partial",
    "basis": "label",
    "details": "The mod bridges to SoniCraft 1.10.1 (1.20.1) fine Portal to dimension causes a rendering player crash when activated. <img width=\"1920\" height=\"1057\" alt=\"Portal\" src=\"https://github.com/user-attachments/assets/dbad0b00-38aa-49ed-9005-6091367f388e\" />",
    "lc": "",
    "neoforge": "21.1.268",
    "link": "https://enderpreston.wixsite.com/sonicraft/frontiers",
    "date": "2027-01-01",
-   "open": true,
-   "awaiting_retest": true
+   "open": true
   },
   {
    "issue": 841,
@@ -4130,14 +4129,15 @@
    "mod": "Magic crusade RPG latest magiccrusade",
    "reported_as": "Magic crusade RPG latest_magiccrusade-1.0.jar (1.7.10)",
    "mc": "1.7.10",
-   "status": "loads",
+   "status": "partial",
    "basis": "label",
    "details": "mod fail to load",
    "lc": "",
    "neoforge": "21.1.268",
    "link": "https://www.curseforge.com/minecraft/mc-mods/magic-crusade-rpg-mod/files/all?page=1&pageSize=20&showAlphaFiles=show",
    "date": "2027-01-01",
-   "open": true
+   "open": true,
+   "awaiting_retest": true
   },
   {
    "issue": 850,
@@ -4233,15 +4233,14 @@
    "mod": "Beyblade Metal Fight",
    "reported_as": "Beyblade Metal Fight 2.14.0-R24 (1.20.1)",
    "mc": "1.20.1",
-   "status": "partial",
+   "status": "works",
    "basis": "label",
    "details": "Items show up in the creative tab, and the beyblades can be used, however attempting to recall the beyblade leads to a ticking crash. <img width=\"1920\" height=\"1057\" alt=\"beyblade test\" src=\"https://github.com/user-attachments/assets/ff3fa444-80eb-4bab-96bd-5b1dc6e2bb12\" />",
    "lc": "",
    "neoforge": "21.1.268",
    "link": "https://www.curseforge.com/minecraft/mc-mods/beyblade-metal-fight",
    "date": "2027-01-01",
-   "open": true,
-   "awaiting_retest": true
+   "open": false
   },
   {
    "issue": 889,
@@ -4448,7 +4447,8 @@
    "neoforge": "21.1.268",
    "link": "https://www.curseforge.com/minecraft/mc-mods/uh_oh_spagettios-legendary-swords",
    "date": "2027-01-01",
-   "open": true
+   "open": true,
+   "awaiting_retest": true
   }
  ]
 }
