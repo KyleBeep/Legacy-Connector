@@ -1,6 +1,57 @@
 {
  "_comment": "Mods and libraries the automated check found missing: the next probe downloads them first (tools/compat/gap_origin.py).",
  "versions": {
+  "1.6.4": [
+   {
+    "id": "CCTurtle",
+    "neededBy": [
+     "MiscPeripherals"
+    ],
+    "firstSeen": "2027-01-01",
+    "tried": 1
+   },
+   {
+    "id": "IC2",
+    "neededBy": [
+     "Advanced Machines",
+     "Advanced Repulsion Systems"
+    ],
+    "firstSeen": "2027-01-01",
+    "tried": 1
+   },
+   {
+    "id": "MineTweaker",
+    "neededBy": [
+     "ModTweaker"
+    ],
+    "firstSeen": "2027-01-01",
+    "tried": 1
+   },
+   {
+    "id": "Thaumcraft",
+    "neededBy": [
+     "Thaumic Tinkerer"
+    ],
+    "firstSeen": "2027-01-01",
+    "tried": 1
+   },
+   {
+    "id": "customnpcs",
+    "neededBy": [
+     "CustomNPCs Crafting View"
+    ],
+    "firstSeen": "2027-01-01",
+    "tried": 1
+   },
+   {
+    "id": "flenixcities",
+    "neededBy": [
+     "FlenixRoads"
+    ],
+    "firstSeen": "2027-01-01",
+    "tried": 1
+   }
+  ],
   "1.7.10": [
    {
     "id": "AnimationAPI",
