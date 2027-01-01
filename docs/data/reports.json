@@ -4431,6 +4431,20 @@
    "open": true,
    "crash": "startup",
    "awaiting_retest": true
+  },
+  {
+   "issue": 934,
+   "mod": "Uh Oh Spagettios Legendary Swords",
+   "reported_as": "Uh_Oh_Spagettios' Legendary Swords",
+   "mc": "?",
+   "status": "partial",
+   "basis": "label",
+   "details": "- Crafting swords using the crafting table works (tested with The Apple Bonker) - Upgrading swords using the smithing table works, however, the slots are misplaced (tested with The Sword of Minecraft and a Netherite Sword): <img width=\"1920\" height=\"1080\" alt=\"2027-01-01_16 39 33\" src=\"https://github.com/user-attachments/assets/414705c6-8d09-4a2e-8c51-94711bd0dfde\" />",
+   "lc": "",
+   "neoforge": "21.1.268",
+   "link": "https://www.curseforge.com/minecraft/mc-mods/uh_oh_spagettios-legendary-swords",
+   "date": "2027-01-01",
+   "open": true
   }
  ]
 }
