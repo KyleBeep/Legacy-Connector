@@ -72,8 +72,7 @@
    "neoforge": "21.1.265",
    "link": "https://www.curseforge.com/minecraft/mc-mods/the-legends-mod/files/4361818",
    "date": "2026-12-11",
-   "open": true,
-   "awaiting_retest": true
+   "open": true
   },
   {
    "issue": 105,
@@ -4233,15 +4232,14 @@
    "mod": "Beyblade Metal Fight",
    "reported_as": "Beyblade Metal Fight 2.14.0-R24 (1.20.1)",
    "mc": "1.20.1",
-   "status": "partial",
+   "status": "works",
    "basis": "label",
    "details": "Items show up in the creative tab, and the beyblades can be used, however attempting to recall the beyblade leads to a ticking crash. <img width=\"1920\" height=\"1057\" alt=\"beyblade test\" src=\"https://github.com/user-attachments/assets/ff3fa444-80eb-4bab-96bd-5b1dc6e2bb12\" />",
    "lc": "",
    "neoforge": "21.1.268",
    "link": "https://www.curseforge.com/minecraft/mc-mods/beyblade-metal-fight",
    "date": "2027-01-01",
-   "open": true,
-   "awaiting_retest": true
+   "open": false
   },
   {
    "issue": 889,
