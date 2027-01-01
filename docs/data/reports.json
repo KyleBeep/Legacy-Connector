@@ -3187,7 +3187,7 @@
    "lc": "",
    "neoforge": "21.1.268",
    "link": "https://www.planetminecraft.com/mod/181710-mrcrayfishs-skateboarding-mod-in-development/\n\nhere is the mod and its required dependency\n[Render-Player-API-Core-1.9.4.zip](https://github.com/user-attachments/files/36659289/Render-Player-API-Core-1.9.4.zip)\n[Skateboarding-Mod-1.9.4.zip](https://github.com/user-attachments/files/36659290/Skateboarding-Mod-1.9.4.zip)",
-   "date": "2026-12-25",
+   "date": "2027-01-01",
    "open": true,
    "awaiting_retest": true
   },
@@ -3918,7 +3918,7 @@
    "lc": "",
    "neoforge": "21.1.268",
    "link": "https://forum.civa.jp/viewtopic.php?f=3&t=35",
-   "date": "2026-12-26",
+   "date": "2027-01-01",
    "open": true,
    "awaiting_retest": true
   },
@@ -4045,15 +4045,14 @@
    "mod": "Spongebob",
    "reported_as": "Spongebob Mod (1.7.10)",
    "mc": "1.7.10",
-   "status": "partial",
+   "status": "works",
    "basis": "label",
    "details": "a few mobs are glitched and some items are missing textures and main menu buttons are not retextured <img width=\"1920\" height=\"1080\" alt=\"2026-12-26_21 31 13\" src=\"https://github.com/user-attachments/assets/2d7c7696-b0de-4d97-baa2-5860cd76d42f\" /> <img width=\"1920\" height=\"1080\" alt=\"2026-12-26_21 30 51\" src=\"https://github.com/user-attachments/assets/4c89fb39-b719-4bf6-b00e-fb209f160e2a\" /> <img…",
    "lc": "",
    "neoforge": "21.1.268",
    "link": "https://www.planetminecraft.com/mod/minecraft-spongebob-mod-2018-new/",
-   "date": "2026-12-27",
-   "open": true,
-   "awaiting_retest": true
+   "date": "2027-01-01",
+   "open": true
   },
   {
    "issue": 799,
@@ -4416,7 +4415,8 @@
    "neoforge": "21.1.268",
    "link": "https://modrinth.com/mod/tinkers-compatibility/",
    "date": "2027-01-01",
-   "open": true
+   "open": true,
+   "awaiting_retest": true
   },
   {
    "issue": 919,
