@@ -4416,6 +4416,21 @@
    "link": "https://modrinth.com/mod/tinkers-compatibility/",
    "date": "2027-01-01",
    "open": true
+  },
+  {
+   "issue": 919,
+   "mod": "GregTech",
+   "reported_as": "GregTech 4 4.17.56 (1.7.10)",
+   "mc": "1.7.10",
+   "status": "crashes",
+   "basis": "label",
+   "details": "Last time I tried it on stable it would get stuck at some point during loading and spam the log endlessly, causing it to grow to many gigabytes in size. But on nightly doesn't seem to happen anymore. Now it just crashes on startup without crash report.",
+   "lc": "",
+   "neoforge": "21.1.269",
+   "link": "https://www.curseforge.com/minecraft/mc-mods/gregtech-4/files/4685300",
+   "date": "2027-01-01",
+   "open": true,
+   "crash": "startup"
   }
  ]
 }
