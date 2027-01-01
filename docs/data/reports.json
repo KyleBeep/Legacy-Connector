@@ -2305,15 +2305,14 @@
    "mod": "IndustrialCraft 2",
    "reported_as": "IndustrialCraft 2 2.8.221-ex112 (1.12.2)",
    "mc": "1.12.2",
-   "status": "loads",
+   "status": "works",
    "basis": "label",
    "details": "The compatibility list shows IC2 1.12.2 as \"loads\" from an automated offline check (game not started). On a real dedicated server it fails during preInit and is disabled, so none of its content registers. BuildCraft 7.99.24.8, Additional Pipes, Energy Converters and CodeChickenLib in the same `mods/1.12.2/` folder load fine. ``` [modloading-sync-worker/ERROR,Legacy Connector/]: Legacy mod ic2 (1.…",
    "lc": "",
    "neoforge": "21.1.264 (Arclight …",
    "link": "https://www.curseforge.com/minecraft/mc-mods/industrial-craft",
-   "date": "2026-12-11",
-   "open": true,
-   "awaiting_retest": true
+   "date": "2027-01-01",
+   "open": false
   },
   {
    "issue": 505,
@@ -3843,14 +3842,14 @@
    "mod": "Risugami's Shelf",
    "reported_as": "Risugami's Shelf Mod (1.2.5)",
    "mc": "1.2.5",
-   "status": "partial",
+   "status": "works",
    "basis": "label",
    "details": "everything works its gui,recipes,block rendering,etc the only think that does not work is the items on the shelf don't render <img width=\"1920\" height=\"1080\" alt=\"2026-12-26_14 52 37\" src=\"https://github.com/user-attachments/assets/a1dd1894-e1d8-4acf-9696-1d64a67e5495\" /> <img width=\"1920\" height=\"1080\" alt=\"2026-12-26_14 52 34\" src=\"https://github.com/user-attachments/assets/beb42a77-e7c1-4583-9…",
    "lc": "",
    "neoforge": "21.1.268",
    "link": "https://www.minecraftforum.net/forums/mapping-and-modding-java-edition/minecraft-mods/1272333-risugamis-mods-updated\nhttps://eu2.contabostorage.com/f9f5ea7cee6e4089be6fd576f7af4a70:mcmodarchive/Mods/S/shelf/1.2.5/Client/Shelf%201.2.5.zip\n[Shelf 1.2.5.zip](https://github.com/user-attachments/files/36868986/Shelf.1.2.5.zip)",
-   "date": "2026-12-26",
-   "open": true
+   "date": "2027-01-01",
+   "open": false
   },
   {
    "issue": 780,
@@ -4061,15 +4060,14 @@
    "mod": "Lucraft: Core",
    "reported_as": "lucrafts mods/tinkersconstruct",
    "mc": "1.12.2",
-   "status": "partial",
+   "status": "works",
    "basis": "label",
    "details": "lucraft mods have built in tinkers compatibility but modern foundry or 1.20.1 legacy tinkers dont show the recipe to make the stuff and only 1.12.2 tinkers works",
    "lc": "",
    "neoforge": "21.1.268",
    "link": "https://www.curseforge.com/minecraft/mc-mods/lucraft-core/",
-   "date": "2026-12-26",
-   "open": true,
-   "awaiting_retest": true
+   "date": "2027-01-01",
+   "open": false
   },
   {
    "issue": 838,
