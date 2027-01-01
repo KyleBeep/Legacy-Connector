@@ -2260,15 +2260,14 @@
    "mod": "Sync",
    "reported_as": "Sync 7.1.0 (1.12.2)",
    "mc": "1.12.2",
-   "status": "partial",
+   "status": "works",
    "basis": "label",
    "details": "Sync 7.1.0 loads successfully on Legacy Connector 0.5.6. **Working features:** - Game startup - Items are registered successfully - Blocks can be placed in the world **Issues:** - Sync machines render incorrectly when placed in the world. - An earlier compatibility report listed 19 synthesized API classes and 118 stubbed API members for iChunUtil. - iChunUtil also reported a missing texture: `min…",
    "lc": "",
    "neoforge": "21.1.268",
    "link": "https://www.curseforge.com/minecraft/mc-mods/sync/files/2682824",
-   "date": "2026-12-12",
-   "open": true,
-   "awaiting_retest": true
+   "date": "2027-01-01",
+   "open": false
   },
   {
    "issue": 502,
