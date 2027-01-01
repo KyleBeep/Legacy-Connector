@@ -4402,6 +4402,20 @@
    "link": "https://rivalrebels.blogspot.com/p/rival-rebels-mod-1_21.html",
    "date": "2026-12-31",
    "open": true
+  },
+  {
+   "issue": 916,
+   "mod": "Tinkers Compatibility",
+   "reported_as": "Tinkers' Compatibility 2.1.0 (1.20.1)",
+   "mc": "1.20.1",
+   "status": "partial",
+   "basis": "label",
+   "details": "Cross compatibility items with Tinkers 1.21.1 is working, and it even bridges Ice and Fire The arclight console however starts logging a lot randomly.",
+   "lc": "",
+   "neoforge": "21.1.268",
+   "link": "https://modrinth.com/mod/tinkers-compatibility/",
+   "date": "2027-01-01",
+   "open": true
   }
  ]
 }
