@@ -1,0 +1,290 @@
+{
+ "_comment": "Mods and libraries the automated check found missing: the next probe downloads them first (tools/compat/gap_origin.py).",
+ "versions": {
+  "1.7.10": [
+   {
+    "id": "AnimationAPI",
+    "neededBy": [
+     "Ars Magica 2"
+    ],
+    "firstSeen": "2027-01-01",
+    "tried": 1
+   },
+   {
+    "id": "Aroma1997sDimension",
+    "neededBy": [
+     "Aroma1997DimensionFix"
+    ],
+    "firstSeen": "2027-01-01",
+    "tried": 1
+   },
+   {
+    "id": "CoFHCore",
+    "neededBy": [
+     "Ars Magica 2",
+     "IronMan",
+     "RFDrills"
+    ],
+    "firstSeen": "2027-01-01",
+    "tried": 1
+   },
+   {
+    "id": "ElecCore",
+    "neededBy": [
+     "DeepResonance"
+    ],
+    "firstSeen": "2027-01-01",
+    "tried": 1
+   },
+   {
+    "id": "ForbiddenMagic",
+    "neededBy": [
+     "Thaumic Concilium"
+    ],
+    "firstSeen": "2027-01-01",
+    "tried": 1
+   },
+   {
+    "id": "GalacticraftCore",
+    "neededBy": [
+     "Extra Planets",
+     "More Planets"
+    ],
+    "firstSeen": "2027-01-01",
+    "tried": 1
+   },
+   {
+    "id": "GalacticraftMars",
+    "neededBy": [
+     "Extra Planets",
+     "More Planets"
+    ],
+    "firstSeen": "2027-01-01",
+    "tried": 1
+   },
+   {
+    "id": "ImmersiveEngineering",
+    "neededBy": [
+     "Immersive Engineering Blueprint Tweaker"
+    ],
+    "firstSeen": "2027-01-01",
+    "tried": 1
+   },
+   {
+    "id": "Micdoodlecore",
+    "neededBy": [
+     "More Planets"
+    ],
+    "firstSeen": "2027-01-01",
+    "tried": 1
+   },
+   {
+    "id": "PowerConverters3",
+    "neededBy": [
+     "PC Compat"
+    ],
+    "firstSeen": "2027-01-01",
+    "tried": 1
+   },
+   {
+    "id": "ProjectE",
+    "neededBy": [
+     "ProjectE Team"
+    ],
+    "firstSeen": "2027-01-01",
+    "tried": 1
+   },
+   {
+    "id": "Thaumcraft",
+    "neededBy": [
+     "Forgotten Relics",
+     "Magia Naturalis",
+     "NemexLib",
+     "Salis Arcana",
+     "TC4 Tweak",
+     "Thaumcraft 4 : Patched",
+     "Thaumic Additions",
+     "Thaumic Boots",
+     "Thaumic Concilium",
+     "Thaumic Industries 2 : Core",
+     "Thaumic Insurgence",
+     "Thaumic Renaissance",
+     "ThaumicHorizons",
+     "ThaumicThermae"
+    ],
+    "firstSeen": "2027-01-01",
+    "tried": 1
+   },
+   {
+    "id": "ThaumicTinkerer",
+    "neededBy": [
+     "Thaumic Concilium"
+    ],
+    "firstSeen": "2027-01-01",
+    "tried": 1
+   },
+   {
+    "id": "appliedenergistics2",
+    "neededBy": [
+     "AE2 Fluid Crafting",
+     "AE2 Probability Pattern",
+     "AE2 Web Integration",
+     "Advanced Memory Card",
+     "Neo ECO AE Extension"
+    ],
+    "firstSeen": "2027-01-01",
+    "tried": 1
+   },
+   {
+    "id": "chisel",
+    "neededBy": [
+     "ModernMarkings"
+    ],
+    "firstSeen": "2027-01-01",
+    "tried": 1
+   },
+   {
+    "id": "fusion",
+    "neededBy": [
+     "Aesthetics",
+     "Classical Alchemy",
+     "Golden Glitter",
+     "Hadite Coal",
+     "Simple Arsenic and Old Lace",
+     "Simple Cobalt",
+     "Simple Cthon",
+     "Simple Tungsten",
+     "Sterling and Black",
+     "akkamaddi's Addenda to Netherrocks"
+    ],
+    "firstSeen": "2027-01-01",
+    "tried": 1
+   },
+   {
+    "id": "gadomancy",
+    "neededBy": [
+     "ThaumicThermae"
+    ],
+    "firstSeen": "2027-01-01",
+    "tried": 1
+   },
+   {
+    "id": "gregtech",
+    "neededBy": [
+     "JAOPCAGT5",
+     "kTFRUAddon"
+    ],
+    "firstSeen": "2027-01-01",
+    "tried": 1
+   },
+   {
+    "id": "jinryuubetterrenderaddon",
+    "neededBy": [
+     "DCS Recipes"
+    ],
+    "firstSeen": "2027-01-01",
+    "tried": 1
+   },
+   {
+    "id": "jinryuudragonblockc",
+    "neededBy": [
+     "CustomNPC+ DBC Addon",
+     "DCS Recipes",
+     "HavenCore Custom Transformations Public Distribution"
+    ],
+    "firstSeen": "2027-01-01",
+    "tried": 1
+   },
+   {
+    "id": "jinryuujrmcore",
+    "neededBy": [
+     "CustomNPC+ DBC Addon",
+     "DCS Recipes",
+     "Dragon Block Apollo Bridge",
+     "Dragon Block Apollo Client"
+    ],
+    "firstSeen": "2027-01-01",
+    "tried": 1
+   },
+   {
+    "id": "particlelib",
+    "neededBy": [
+     "Thaumic Additions"
+    ],
+    "firstSeen": "2027-01-01",
+    "tried": 1
+   },
+   {
+    "id": "simplecore",
+    "neededBy": [
+     "Aesthetics",
+     "Classical Alchemy",
+     "Golden Glitter",
+     "Hadite Coal",
+     "Machines",
+     "Netherrocks",
+     "Simple Arsenic and Old Lace",
+     "Simple Cobalt",
+     "Simple Cthon",
+     "Simple Tungsten",
+     "SimpleOres 2",
+     "Sterling and Black",
+     "akkamaddi's Core API"
+    ],
+    "firstSeen": "2027-01-01",
+    "tried": 1
+   },
+   {
+    "id": "skinport",
+    "neededBy": [
+     "Skin3DLayers"
+    ],
+    "firstSeen": "2027-01-01",
+    "tried": 1
+   },
+   {
+    "id": "starwarsmod",
+    "neededBy": [
+     "PSWM-Fix (Deprecated, please remove)"
+    ],
+    "firstSeen": "2027-01-01",
+    "tried": 1
+   },
+   {
+    "id": "structurelib",
+    "neededBy": [
+     "Neo ECO AE Extension"
+    ],
+    "firstSeen": "2027-01-01",
+    "tried": 1
+   },
+   {
+    "id": "terrafirmacraftplus",
+    "neededBy": [
+     "TFC+ Aesthetics",
+     "TFC+ Tweaker",
+     "Telomerase Addon"
+    ],
+    "firstSeen": "2027-01-01",
+    "tried": 1
+   },
+   {
+    "id": "thaumcraftneiplugin",
+    "neededBy": [
+     "Thaumcraft NEI Plugin : Patched"
+    ],
+    "firstSeen": "2027-01-01",
+    "tried": 1
+   },
+   {
+    "id": "witchery",
+    "neededBy": [
+     "Deathly Hallows",
+     "WitcheryPatch"
+    ],
+    "firstSeen": "2027-01-01",
+    "tried": 1
+   }
+  ]
+ }
+}

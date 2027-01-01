@@ -1160,8 +1160,7 @@
    "neoforge": "21.1265",
    "link": "https://www.curseforge.com/minecraft/modpacks/full-retro/files/all?page=1&pageSize=20&showAlphaFiles=show",
    "date": "2027-01-01",
-   "open": true,
-   "awaiting_retest": true
+   "open": true
   },
   {
    "issue": 314,
@@ -3202,7 +3201,8 @@
    "neoforge": "21.1.268",
    "link": "https://www.mrcrayfish.com/mods/cfm/download/00b7d829a53cfd3c5ab70d2669f3bdc9185cdee8",
    "date": "2026-12-22",
-   "open": true
+   "open": true,
+   "awaiting_retest": true
   },
   {
    "issue": 706,
@@ -4130,15 +4130,14 @@
    "mod": "Magic crusade RPG latest magiccrusade",
    "reported_as": "Magic crusade RPG latest_magiccrusade-1.0.jar (1.7.10)",
    "mc": "1.7.10",
-   "status": "partial",
+   "status": "loads",
    "basis": "label",
    "details": "mod fail to load",
    "lc": "",
    "neoforge": "21.1.268",
    "link": "https://www.curseforge.com/minecraft/mc-mods/magic-crusade-rpg-mod/files/all?page=1&pageSize=20&showAlphaFiles=show",
    "date": "2027-01-01",
-   "open": true,
-   "awaiting_retest": true
+   "open": true
   },
   {
    "issue": 850,
@@ -4234,14 +4233,15 @@
    "mod": "Beyblade Metal Fight",
    "reported_as": "Beyblade Metal Fight 2.14.0-R24 (1.20.1)",
    "mc": "1.20.1",
-   "status": "works",
+   "status": "partial",
    "basis": "label",
    "details": "Items show up in the creative tab, and the beyblades can be used, however attempting to recall the beyblade leads to a ticking crash. <img width=\"1920\" height=\"1057\" alt=\"beyblade test\" src=\"https://github.com/user-attachments/assets/ff3fa444-80eb-4bab-96bd-5b1dc6e2bb12\" />",
    "lc": "",
    "neoforge": "21.1.268",
    "link": "https://www.curseforge.com/minecraft/mc-mods/beyblade-metal-fight",
    "date": "2027-01-01",
-   "open": false
+   "open": true,
+   "awaiting_retest": true
   },
   {
    "issue": 889,
@@ -4448,8 +4448,7 @@
    "neoforge": "21.1.268",
    "link": "https://www.curseforge.com/minecraft/mc-mods/uh_oh_spagettios-legendary-swords",
    "date": "2027-01-01",
-   "open": true,
-   "awaiting_retest": true
+   "open": true
   }
  ]
 }
