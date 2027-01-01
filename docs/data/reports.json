@@ -4341,7 +4341,7 @@
    "neoforge": "21.1.269",
    "link": "https://www.curseforge.com/minecraft/mc-mods/newspawn-orespawn-extended-edition",
    "date": "2026-12-30",
-   "open": true,
+   "open": false,
    "crash": "startup"
   },
   {
