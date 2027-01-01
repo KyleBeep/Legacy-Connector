@@ -1355,7 +1355,8 @@
    "neoforge": "21.1.265",
    "link": "https://www.feed-the-beast.com/modpacks/70-direwolf20-147/mods",
    "date": "2026-12-11",
-   "open": true
+   "open": true,
+   "awaiting_retest": true
   },
   {
    "issue": 329,
@@ -3180,14 +3181,15 @@
    "mod": "MrCrayfish's Skateboarding",
    "reported_as": "MrCrayfish's Skateboarding Mod (1.9.4)",
    "mc": "1.9.4",
-   "status": "works",
+   "status": "partial",
    "basis": "label",
    "details": "crashes when loading a world the mod uses RenderPlayerAPI",
    "lc": "",
    "neoforge": "21.1.268",
    "link": "https://www.planetminecraft.com/mod/181710-mrcrayfishs-skateboarding-mod-in-development/\n\nhere is the mod and its required dependency\n[Render-Player-API-Core-1.9.4.zip](https://github.com/user-attachments/files/36659289/Render-Player-API-Core-1.9.4.zip)\n[Skateboarding-Mod-1.9.4.zip](https://github.com/user-attachments/files/36659290/Skateboarding-Mod-1.9.4.zip)",
-   "date": "2027-01-01",
-   "open": false
+   "date": "2026-12-25",
+   "open": true,
+   "awaiting_retest": true
   },
   {
    "issue": 705,
@@ -3630,8 +3632,7 @@
    "neoforge": "21.1.265",
    "link": "https://www.curseforge.com/minecraft/mc-mods/scape-and-run-parasites/files/8787918",
    "date": "2026-12-27",
-   "open": true,
-   "awaiting_retest": true
+   "open": true
   },
   {
    "issue": 758,
@@ -3911,14 +3912,15 @@
    "mod": "GVCReversion2 α.10.2",
    "reported_as": "GVCReversion2 α.10.2 (1.12.2)",
    "mc": "1.12.2",
-   "status": "works",
+   "status": "partial",
    "basis": "label",
    "details": "None of the mobs or items (firearms) from GVCReversion2 are working at all. - Items are displayed in the creative menu. - Even if a firearm is used, no bullet is fired, and it fails to function as intended. - Mobs do not spawn when spawn items are used, and they also fail to spawn when you approach a naturally generated spawner block—instead, the block simply disappears.",
    "lc": "",
    "neoforge": "21.1.268",
    "link": "https://forum.civa.jp/viewtopic.php?f=3&t=35",
-   "date": "2027-01-01",
-   "open": true
+   "date": "2026-12-26",
+   "open": true,
+   "awaiting_retest": true
   },
   {
    "issue": 786,
@@ -4043,14 +4045,15 @@
    "mod": "Spongebob",
    "reported_as": "Spongebob Mod (1.7.10)",
    "mc": "1.7.10",
-   "status": "works",
+   "status": "partial",
    "basis": "label",
    "details": "a few mobs are glitched and some items are missing textures and main menu buttons are not retextured <img width=\"1920\" height=\"1080\" alt=\"2026-12-26_21 31 13\" src=\"https://github.com/user-attachments/assets/2d7c7696-b0de-4d97-baa2-5860cd76d42f\" /> <img width=\"1920\" height=\"1080\" alt=\"2026-12-26_21 30 51\" src=\"https://github.com/user-attachments/assets/4c89fb39-b719-4bf6-b00e-fb209f160e2a\" /> <img…",
    "lc": "",
    "neoforge": "21.1.268",
    "link": "https://www.planetminecraft.com/mod/minecraft-spongebob-mod-2018-new/",
-   "date": "2027-01-01",
-   "open": false
+   "date": "2026-12-27",
+   "open": true,
+   "awaiting_retest": true
   },
   {
    "issue": 799,
@@ -4085,15 +4088,15 @@
    "mod": "SoniCraft Frontiers",
    "reported_as": "SoniCraft Frontiers 0.1.0-Beta (1.18.2)",
    "mc": "1.18.2",
-   "status": "loads",
+   "status": "crashes",
    "basis": "label",
    "details": "The mod bridges to SoniCraft 1.10.1 (1.20.1) fine Portal to dimension causes a rendering player crash when activated. <img width=\"1920\" height=\"1057\" alt=\"Portal\" src=\"https://github.com/user-attachments/assets/dbad0b00-38aa-49ed-9005-6091367f388e\" />",
    "lc": "",
    "neoforge": "21.1.268",
    "link": "https://enderpreston.wixsite.com/sonicraft/frontiers",
-   "date": "2027-01-01",
+   "date": "2026-12-27",
    "open": true,
-   "awaiting_retest": true
+   "crash": "gameplay"
   },
   {
    "issue": 841,
@@ -4107,8 +4110,7 @@
    "neoforge": "21.1.268",
    "link": "https://www.planetminecraft.com/mod/100-bush-mod/\n\n[BushModv01.zip](https://github.com/user-attachments/files/36902732/BushModv01.zip)",
    "date": "2026-12-27",
-   "open": true,
-   "awaiting_retest": true
+   "open": true
   },
   {
    "issue": 847,
@@ -4129,15 +4131,14 @@
    "mod": "Magic crusade RPG latest magiccrusade",
    "reported_as": "Magic crusade RPG latest_magiccrusade-1.0.jar (1.7.10)",
    "mc": "1.7.10",
-   "status": "loads",
+   "status": "fails",
    "basis": "label",
    "details": "mod fail to load",
    "lc": "",
    "neoforge": "21.1.268",
    "link": "https://www.curseforge.com/minecraft/mc-mods/magic-crusade-rpg-mod/files/all?page=1&pageSize=20&showAlphaFiles=show",
-   "date": "2027-01-01",
-   "open": true,
-   "awaiting_retest": true
+   "date": "2026-12-28",
+   "open": true
   },
   {
    "issue": 850,
@@ -4233,15 +4234,15 @@
    "mod": "Beyblade Metal Fight",
    "reported_as": "Beyblade Metal Fight 2.14.0-R24 (1.20.1)",
    "mc": "1.20.1",
-   "status": "partial",
+   "status": "crashes",
    "basis": "label",
    "details": "Items show up in the creative tab, and the beyblades can be used, however attempting to recall the beyblade leads to a ticking crash. <img width=\"1920\" height=\"1057\" alt=\"beyblade test\" src=\"https://github.com/user-attachments/assets/ff3fa444-80eb-4bab-96bd-5b1dc6e2bb12\" />",
    "lc": "",
    "neoforge": "21.1.268",
    "link": "https://www.curseforge.com/minecraft/mc-mods/beyblade-metal-fight",
-   "date": "2027-01-01",
+   "date": "2026-12-30",
    "open": true,
-   "awaiting_retest": true
+   "crash": "gameplay"
   },
   {
    "issue": 889,
@@ -4270,8 +4271,7 @@
    "neoforge": "21.1.269",
    "link": "https://modrinth.com/mod/ic2classic",
    "date": "2026-12-30",
-   "open": true,
-   "awaiting_retest": true
+   "open": true
   },
   {
    "issue": 891,
@@ -4285,8 +4285,7 @@
    "neoforge": "21.1.269",
    "link": "https://www.curseforge.com/minecraft/mc-mods/better-dungeons/files/2254978",
    "date": "2026-12-30",
-   "open": true,
-   "awaiting_retest": true
+   "open": true
   },
   {
    "issue": 893,
@@ -4314,8 +4313,7 @@
    "neoforge": "21.1.269",
    "link": "https://www.curseforge.com/minecraft/mc-mods/limitless-vehicle-rvp",
    "date": "2026-12-30",
-   "open": true,
-   "awaiting_retest": true
+   "open": true
   },
   {
    "issue": 901,
