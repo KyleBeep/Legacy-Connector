@@ -1948,7 +1948,7 @@
    "neoforge": "21.1.268 (default c…",
    "link": "https://www.curseforge.com/minecraft/mc-mods/scape-and-run-parasites/files/5370258",
    "date": "2026-12-11",
-   "open": true,
+   "open": false,
    "awaiting_retest": true
   },
   {
@@ -3717,7 +3717,7 @@
    "neoforge": "21.1.265",
    "link": "https://www.feed-the-beast.com/modpacks/76-ftb-ultimate/mods",
    "date": "2027-01-01",
-   "open": true,
+   "open": false,
    "awaiting_retest": true
   },
   {
