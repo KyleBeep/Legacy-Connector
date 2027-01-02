@@ -32,8 +32,22 @@ public final class MenuPlayers1165 {
 
     /** The game gave the menu its listener and its synchronizer: the player joins, as in 1.16.5. */
     public static void opened(ServerPlayer player, AbstractContainerMenu menu) {
-        if (LISTENS.get(menu.getClass()) && player instanceof ContainerListener listener) menu.addSlotListener(listener);
+        if (!LISTENS.get(menu.getClass()) || !((Object) player instanceof ContainerListener listener)) return;
+        boolean before = JOINING.get();
+        JOINING.set(true);
+        try {
+            menu.addSlotListener(listener);
+        } finally {
+            JOINING.set(before);
+        }
     }
+
+    /** Whether the layer itself is adding the player to a menu's listeners (any other such call is a mod opening its menu by hand). */
+    public static boolean joining() {
+        return JOINING.get();
+    }
+
+    private static final ThreadLocal<Boolean> JOINING = ThreadLocal.withInitial(() -> false);
 
     /** A mod's {@code listener.slotChanged(menu, slot, stack)} (Forge 36: {@code sendSlotContents}). */
     public static void slotChanged(ContainerListener listener, AbstractContainerMenu menu, int slot, ItemStack stack) {
