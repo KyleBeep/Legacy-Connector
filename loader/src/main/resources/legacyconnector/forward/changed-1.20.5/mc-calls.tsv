@@ -61,3 +61,5 @@ net/minecraft/server/packs/repository/Pack$Metadata	<init>	(Lnet/minecraft/netwo
 net/minecraft/server/packs/metadata/pack/PackMetadataSection	packFormat	(Lnet/minecraft/server/packs/PackType;)I	Later120Packs	packFormat	-
 # the settings list of 20.3 and 20.4: a top and no bottom
 net/minecraft/client/gui/components/OptionsList	<init>	(Lnet/minecraft/client/Minecraft;IIII)V	org/kylebeep/legacyconnector/v1_19_2/migrate/OptionsLists1192	createAt	(Lnet/minecraft/client/Minecraft;IIII)Lnet/minecraft/client/gui/components/OptionsList;
+# the stew effects written to a stack by 20.2 to 20.4
+net/minecraft/world/item/SuspiciousStewItem	saveMobEffects	(Lnet/minecraft/world/item/ItemStack;Ljava/util/List;)V	RemovedAfter1204	saveStewEffects	-

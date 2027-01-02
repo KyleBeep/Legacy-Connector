@@ -99,6 +99,17 @@ public final class RemovedAfter1204 {
         return net.minecraft.world.level.storage.loot.predicates.LootItemCondition.DIRECT_CODEC;
     }
 
+    /** {@code SuspiciousEffectHolder.EffectEntry.LIST_CODEC} of 20.2 to 20.4. */
+    public static com.mojang.serialization.Codec<?> stewEntries() {
+        return net.minecraft.world.item.component.SuspiciousStewEffects.Entry.CODEC.listOf();
+    }
+
+    /** {@code SuspiciousStewItem.saveMobEffects(stack, effects)} of 20.2 to 20.4. */
+    public static void saveStewEffects(net.minecraft.world.item.ItemStack stack,
+            java.util.List<net.minecraft.world.item.component.SuspiciousStewEffects.Entry> effects) {
+        stack.set(net.minecraft.core.component.DataComponents.SUSPICIOUS_STEW_EFFECTS, new net.minecraft.world.item.component.SuspiciousStewEffects(effects));
+    }
+
     /** {@code ItemPredicate.fromJson(json)} of 20.2. */
     public static java.util.Optional<net.minecraft.advancements.critereon.ItemPredicate> itemPredicate(com.google.gson.JsonElement json) {
         return java.util.Optional.ofNullable(CritCompat.decodeOld("item", net.minecraft.advancements.critereon.ItemPredicate.CODEC, json));
