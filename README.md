@@ -52,7 +52,7 @@ Old **Fabric** mods of 1.20.1, 1.19.2, 1.18.2 and 1.16.5 are an experimental add
 
 | Minecraft | Folder | Maturity | Examples |
 |---|---|---|---|
-| 1.20.x | `mods/1.20.1/`, and `mods/1.20.2/` to `mods/1.20.6/` (or `mods/`) | Alpha | Forge 1.20 to 1.20.6 and NeoForge 1.20.2 to 1.20.6. An ATM 9 pack reached a world in a real client. In the automatic tests: Mekanism, Immersive Engineering, Farmer's Delight and Iron Furnaces ([evidence](docs/wiki/Compatibility-and-Status.md#recent-evidence), [1.20.2 to 1.20.6](docs/wiki/Legacy-1.20.2-to-1.20.6-Estimate.md)) |
+| 1.20.x | `mods/1.20.1/`, and `mods/1.20.2/` to `mods/1.20.6/` (or `mods/`) | **Beta** (1.20.2 to 1.20.6: alpha) | Forge 1.20 to 1.20.6 and NeoForge 1.20.2 to 1.20.6. An ATM 9 pack reached a world in a real client. In the automatic tests: Mekanism, Immersive Engineering, Farmer's Delight and Iron Furnaces ([evidence](docs/wiki/Compatibility-and-Status.md#recent-evidence), [1.20.2 to 1.20.6](docs/wiki/Legacy-1.20.2-to-1.20.6-Estimate.md)) |
 | 1.19.x | `mods/1.19.2/` (also for 1.19 to 1.19.4) | Alpha | Parts of the ATM 8 pack on a dedicated server. In the automatic tests: Tinkers' Construct, Tetra, Mystical Agriculture, Industrial Foregoing, Alex's Mobs ([status](docs/wiki/Legacy-1.19.2.md)) |
 | 1.18.x | `mods/1.18.2/` (also for 1.18 and 1.18.1) | Alpha | Parts of the ATM 7 pack on a server. In the automatic tests: Create, Botania, Immersive Engineering, Integrated Dynamics, Alex's Mobs ([status](docs/wiki/Legacy-1.18.2.md)) |
 | 1.17.x | `mods/1.17.1/` (also for 1.17) | Alpha | Takes the same way as 1.18.x with one step more. Nearly all checked mods find everything they use ([results](https://kylebeep.github.io/Legacy-Connector/#/automated/1.17.1)) |
