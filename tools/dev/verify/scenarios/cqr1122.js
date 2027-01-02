@@ -34,12 +34,15 @@ var C = (function () {
     /** Dirt and grass from 20 above the ground up in the same square: a support hill that stands as walls around the building shows here. */
     function dirtAbove(x0, y0, z0) {
         return R.onServer(function (p) {
-            var l = p.serverLevel(), at = new BP.MutableBlockPos(), n = 0;
+            var l = p.serverLevel(), at = new BP.MutableBlockPos(), n = 0, top = y0, out = 0;
             for (var x = x0 - 80; x < x0 + 80; x++) for (var z = z0 - 80; z < z0 + 80; z++) for (var y = y0 + 20; y < y0 + 150; y++) {
                 var s = String(l.getBlockState(at.set(x | 0, y | 0, z | 0)).getBlock());
-                if (s === "Block{minecraft:dirt}" || s === "Block{minecraft:grass_block}") n++;
+                if (s !== "Block{minecraft:dirt}" && s !== "Block{minecraft:grass_block}") continue;
+                n++;
+                top = Math.max(top, y);
+                out = Math.max(out, Math.abs(x - x0), Math.abs(z - z0));
             }
-            return "DIRTABOVE " + n + " ";
+            return "DIRTABOVE " + n + " HIGHEST " + (top - y0) + " OUTERMOST " + out + " ";
         });
     }
     /**
