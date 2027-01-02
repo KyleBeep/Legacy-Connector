@@ -90,6 +90,7 @@
     "ServerLevelOwnTime1152Mixin",
     "TagLoaderLegacyTags1165Mixin",
     "BlocksReplacedRegistrationMixin",
+    "BlocksStateMapColorMixin",
     "MappedRegistryUnregisteredReportMixin",
     "CrashReportTrimMixin",
     "CommandsValidateDeferMixin",
