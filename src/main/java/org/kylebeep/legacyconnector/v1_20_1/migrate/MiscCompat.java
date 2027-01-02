@@ -1378,6 +1378,22 @@ public final class MiscCompat {
 
     /** {@code StructureType.register(name, codec)} (private in vanilla; mods open it with an access transformer): the codec becomes the type's MapCodec. */
     @SuppressWarnings({"unchecked", "rawtypes"})
+    /** {@code StructureType.codec()} answered the codec itself, which is a map codec's today. */
+    public static com.mojang.serialization.Codec<?> structureCodec(net.minecraft.world.level.levelgen.structure.StructureType<?> type) {
+        return type.codec().codec();
+    }
+
+    /** {@code RecipeProvider.has(item)}: a recipe advancement's "has this in the inventory" trigger, which recipe builders of libraries call at run time. */
+    public static net.minecraft.advancements.critereon.InventoryChangeTrigger.TriggerInstance hasItem(net.minecraft.world.level.ItemLike item) {
+        return Round6Compat.hasItems(new net.minecraft.world.level.ItemLike[] {item});
+    }
+
+    /** {@code RecipeProvider.has(tag)}, as {@link #hasItem}. */
+    public static net.minecraft.advancements.critereon.InventoryChangeTrigger.TriggerInstance hasTag(net.minecraft.tags.TagKey<net.minecraft.world.item.Item> tag) {
+        return Round6Compat.hasItems(new net.minecraft.advancements.critereon.ItemPredicate[] {
+                net.minecraft.advancements.critereon.ItemPredicate.Builder.item().of(tag).build()});
+    }
+
     public static net.minecraft.world.level.levelgen.structure.StructureType registerStructureType(String name, com.mojang.serialization.Codec codec) {
         net.minecraft.world.level.levelgen.structure.StructureType type = () -> EntityCompat.toMapCodec(codec);
         return registerLate((net.minecraft.core.Registry) net.minecraft.core.registries.BuiltInRegistries.STRUCTURE_TYPE, name, type);
