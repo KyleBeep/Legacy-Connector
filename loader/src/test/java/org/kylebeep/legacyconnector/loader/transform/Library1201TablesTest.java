@@ -34,6 +34,24 @@ class Library1201TablesTest implements Opcodes {
     }
 
     @Test
+    void anArchitecturyRespawnListenerClassGetsTheNewShape() {
+        // a class (not a lambda) implementing PlayerEvent.PlayerRespawn: 13.x added the removal reason
+        ClassNode n = new ClassNode();
+        n.version = V17;
+        n.access = ACC_PUBLIC;
+        n.name = "mod/OnRespawn";
+        n.superName = "java/lang/Object";
+        n.interfaces.add("dev/architectury/event/events/common/PlayerEvent$PlayerRespawn");
+        MethodNode m = new MethodNode(ACC_PUBLIC, "respawn", "(Lnet/minecraft/server/level/ServerPlayer;Z)V", null, null);
+        m.instructions.add(new InsnNode(org.objectweb.asm.Opcodes.RETURN));
+        m.maxLocals = 3;
+        n.methods.add(m);
+        Mc1201Migration.apply(n, new Mc1201Hierarchy());
+        assertTrue(n.methods.stream().anyMatch(x -> x.name.equals("respawn")
+                && x.desc.equals("(Lnet/minecraft/server/level/ServerPlayer;ZLnet/minecraft/world/entity/Entity$RemovalReason;)V")));
+    }
+
+    @Test
     void curiosApiCallGoesToTheHelper() {
         ClassNode n = new ClassNode();
         n.version = V17;
