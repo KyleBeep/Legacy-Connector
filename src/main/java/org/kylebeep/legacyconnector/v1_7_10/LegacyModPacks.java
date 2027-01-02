@@ -286,12 +286,22 @@ public final class LegacyModPacks extends AbstractPackResources {
     @Override
     public IoSupplier<InputStream> getResource(PackType type, ResourceLocation location) {
         if (type != PackType.CLIENT_RESOURCES) return null;
-        var legacy = new legacyconnector.v1_7_10.net.minecraft.util.ResourceLocation(location.getNamespace(), location.getPath());
         List<IResourcePack> added = kind.added();
         if (!added.isEmpty()) {
             IoSupplier<InputStream> words = words(added, location);
             if (words != null) return words;
         }
+        IoSupplier<InputStream> found = named(location, location.getPath());
+        if (found != null) return found;
+        // the pack's own name of the file, where the game asks for a clean one
+        String original = LegacyPackNames.original(location.getNamespace(), location.getPath());
+        return original == null ? null : named(location, original);
+    }
+
+    /** What the packs have under {@code path}, served as {@code location}. */
+    private IoSupplier<InputStream> named(ResourceLocation location, String path) {
+        var legacy = new legacyconnector.v1_7_10.net.minecraft.util.ResourceLocation(location.getNamespace(), path);
+        List<IResourcePack> added = kind.added();
         for (int i = added.size() - 1; i >= 0; i--) { // the newest wins
             try {
                 if (added.get(i).resourceExists(legacy)) return serve(added.get(i), legacy, location);
@@ -300,8 +310,10 @@ public final class LegacyModPacks extends AbstractPackResources {
             }
         }
         if (kind != Kind.CONTAINERS) return null;
-        IoSupplier<InputStream> file = added(addedFiles(), location);
-        if (file != null) return file;
+        if (path.equals(location.getPath())) {
+            IoSupplier<InputStream> file = added(addedFiles(), location);
+            if (file != null) return file;
+        }
         for (IResourcePack[] pair : packs()) {
             try {
                 if (!serves(pair, legacy)) continue;
@@ -338,13 +350,13 @@ public final class LegacyModPacks extends AbstractPackResources {
     }
 
     private static IoSupplier<InputStream> serve(IResourcePack pack, legacyconnector.v1_7_10.net.minecraft.util.ResourceLocation legacy, ResourceLocation location) {
-        boolean sounds = location.getPath().equals("sounds.json");
+        boolean sounds = location.getPath().equals("sounds.json"), meta = location.getPath().endsWith(".mcmeta");
         return () -> {
             InputStream in = pack.getInputStream(legacy);
             if (in == null) throw new IOException("No " + location);
-            if (!sounds) return in;
+            if (!sounds && !meta) return in;
             try (in) {
-                return new ByteArrayInputStream(convertSounds(in.readAllBytes(), location.getNamespace()));
+                return new ByteArrayInputStream(sounds ? convertSounds(in.readAllBytes(), location.getNamespace()) : LegacyPackNames.mcmeta(in.readAllBytes()));
             }
         };
     }
@@ -380,8 +392,10 @@ public final class LegacyModPacks extends AbstractPackResources {
 
     private static String withDomain(String name, String namespace) {
         int colon = name.indexOf(':');
-        String path = org.kylebeep.legacyconnector.core.Ids.normalizePath(name.substring(colon + 1));
-        return (colon < 0 ? namespace : org.kylebeep.legacyconnector.core.Ids.normalizePath(name.substring(0, colon))) + ":" + path;
+        String written = name.substring(colon + 1), path = org.kylebeep.legacyconnector.core.Ids.normalizePath(written);
+        String domain = colon < 0 ? namespace : org.kylebeep.legacyconnector.core.Ids.normalizePath(name.substring(0, colon));
+        LegacyPackNames.remember(domain, "sounds/" + path + ".ogg", "sounds/" + written + ".ogg");
+        return domain + ":" + path;
     }
 
     /**
@@ -429,11 +443,13 @@ public final class LegacyModPacks extends AbstractPackResources {
 
     private void listIcons(PackType type, String namespace, String path, ResourceOutput output) {
         Set<String> listed = new HashSet<>();
-        for (String id : legacyconnector.v1_7_10.net.minecraft.client.renderer.texture.TextureMap.mcc$spriteIds()) {
+        for (var sprite : legacyconnector.v1_7_10.net.minecraft.client.renderer.texture.TextureMap.mcc$spriteFiles().entrySet()) {
+            String id = sprite.getKey();
             int colon = id.indexOf(':');
             if (!id.substring(0, colon).equals(namespace)) continue;
             ResourceLocation file = ResourceLocation.tryBuild(namespace, "textures/" + id.substring(colon + 1) + ".png");
             if (file == null || !file.getPath().startsWith(path + "/") || !listed.add(file.getPath())) continue;
+            LegacyPackNames.remember(namespace, file.getPath(), sprite.getValue());
             IoSupplier<InputStream> data = getResource(type, file);
             if (data == null) continue;
             output.accept(file, data);
