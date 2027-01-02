@@ -8,10 +8,14 @@ cmd /tp @s 0.5 201 0.5 0 0
 cmd /fill -4 200 -4 4 200 40 minecraft:sand
 cmd /fill -4 199 -4 4 199 40 minecraft:stone
 cmd /tp @s 0.5 201 0.5 0 0
+# a player in creative mode flew over the sand without a step
+cmd /gamemode survival @s
 wait 200
-expect ^listening :: (function(){ var System=Java.type('java.lang.System'); System.setProperty('lc.steps','0'); mc.getSoundManager().addListener(new (Java.type('net.minecraft.client.sounds.SoundEventListener'))({ onPlaySound: function(s,e,r){ if (s.getLocation().getNamespace()=='mobeffects') System.setProperty('lc.steps', ''+(parseInt(System.getProperty('lc.steps'))+1)); } })); return 'listening'; })()
-walk forward 100
+expect ^on the ground true, flying false$ :: 'on the ground ' + mc.player.onGround() + ', flying ' + mc.player.getAbilities().flying
+expect ^listening :: (function(){ var System=Java.type('java.lang.System'); System.setProperty('lc.steps','0'); mc.getSoundManager().addListener(new (Java.type('net.minecraft.client.sounds.SoundEventListener'))({ onPlaySound: function(s,e,r){ if (/step|foot/.test(''+s.getLocation())) System.setProperty('lc.stepnames', System.getProperty('lc.stepnames','')+' '+s.getLocation()); if (s.getLocation().getNamespace()=='mobeffects') System.setProperty('lc.steps', ''+(parseInt(System.getProperty('lc.steps'))+1)); } })); return 'listening'; })()
+walk forward 120
 wait 40
+js 'step sounds:' + Java.type('java.lang.System').getProperty('lc.stepnames','') + ' at z ' + mc.player.getZ()
 expect ^steps [1-9] :: 'steps ' + Java.type('java.lang.System').getProperty('lc.steps')
 shot footprints
 logabsent Unknown sound category
