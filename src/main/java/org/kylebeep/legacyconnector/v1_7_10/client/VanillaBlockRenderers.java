@@ -71,14 +71,14 @@ public final class VanillaBlockRenderers {
     }
 
     /**
-     * Whether a non-cube block of render type 0 takes its box from {@code setBlockBoundsBasedOnState(world, x, y, z)}, overridden by a mod
-     * class or inherited from a class of the game that looks at the neighbours (a portal: 1.5.2's portal and its mod copies turn the thin slab by the
+     * Whether a block of render type 0 that is no solid cube takes its box from {@code setBlockBoundsBasedOnState(world, x, y, z)}, overridden
+     * by a mod class (whatever its {@code renderAsNormalBlock} answers: a thin rod may answer true) or inherited from a class of the game that looks at the neighbours (a portal: 1.5.2's portal and its mod copies turn the thin slab by the
      * neighbouring portal blocks). 1.7.10 asked it before drawing every block; one static model of the block's bounds showed a full block instead.
      * An inherited box that follows the metadata alone (a trapdoor) is in the generated models: {@link StateShapes1710}.
      */
     static boolean worldBounds(Block block) {
         try {
-            if (block.renderAsNormalBlock()) return false;
+            if (block.renderAsNormalBlock() && block.isOpaqueCube()) return false;
         } catch (RuntimeException | LinkageError e) {
             return false;
         }

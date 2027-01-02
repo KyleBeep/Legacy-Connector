@@ -65,6 +65,7 @@ class IdConstructorsTest implements Opcodes {
         if (texture) {
             fBlock.methods.put("mcc$claimTexture(L" + block + ";I)V", ACC_PUBLIC | ACC_STATIC);
             fBlock.methods.put("mcc$claimFluidTexture(L" + block + ";L" + material + ";)V", ACC_PUBLIC | ACC_STATIC);
+            fBlock.methods.put("mcc$claimDefaultTexture(L" + block + ";)V", ACC_PUBLIC | ACC_STATIC);
             fItem.methods.put("mcc$claimItemTexture(L" + item + ";)V", ACC_PUBLIC | ACC_STATIC);
         }
         shim.put(fBlock.name, fBlock);
@@ -221,6 +222,19 @@ class IdConstructorsTest implements Opcodes {
         assertNotNull(r.result());
         String f = h.version().shimPrefix() + "facade/net/minecraft/block/Block";
         assertTrue(calls(r.method()).contains(f + ".mcc$claimTexture(L" + link(h, "block/Block") + ";I)V"), calls(r.method()).toString());
+    }
+
+    @Test
+    void blockOf147BuiltWithoutATileGetsTileZero() {
+        Hierarchy h = hierarchy(LegacyVersion.V1_4_7, true);
+        String mat = link(h, "block/material/Material");
+        String block = link(h, "block/Block");
+        Run r = run(h, block, "(IL" + mat + ";)V");
+        assertNotNull(r.result());
+        String f = h.version().shimPrefix() + "facade/net/minecraft/block/Block";
+        assertTrue(calls(r.method()).contains(f + ".mcc$claimDefaultTexture(L" + block + ";)V"), calls(r.method()).toString());
+        Run later = run(hierarchy(LegacyVersion.V1_6_4, true), block, "(IL" + mat + ";)V");
+        assertTrue(calls(later.method()).stream().noneMatch(c -> c.contains("claimDefaultTexture")), calls(later.method()).toString());
     }
 
     @Test

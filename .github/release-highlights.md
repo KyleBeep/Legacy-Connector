@@ -41,4 +41,6 @@
 - **Dynamic Surroundings** (1.16.5): its parts find each other again, so footsteps and background sounds have what they need, and the game starts minutes faster with it.
 - **Mekanism** (1.16.5): opening the window of an empty fluid tank no longer ends the game. The same goes for other 1.13.2 to 1.20.1 mods with empty fluid gauges.
 - **Mods for 1.20.2 and 1.20.3:** more of them start, and they can look up recipes again.
-- **ComputerCraft turtles** (1.4.7) and other old machines that check the height work below zero.
+- **Portal Gun** (1.12.2): looking into a portal shows what is on the other side.
+- **Long piston arms and other thin blocks** of 1.7.10 and older mods are drawn at their own size instead of as full blocks, for example in More Pistons.
+- **Animania** (1.12.2): its manual opens, and the settings of its add-ons are read.
