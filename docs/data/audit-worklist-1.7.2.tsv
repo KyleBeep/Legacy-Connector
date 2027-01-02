@@ -1,16 +1,8 @@
 kind	member	mods	sites	example mods	example sites
-override-never-called	v1_7_10:net/minecraft/world/Explosion.doExplosionA()V	2	14	Improving Minecraft, Super TNT	imc/common/MiningExplosion.doExplosionA, MoreTNT/ExplosionCaca2.doExplosionA
-override-never-called	v1_7_10:net/minecraft/world/Explosion.doExplosionB(Z)V	2	14	Improving Minecraft, Super TNT	imc/common/MiningExplosion.doExplosionB, MoreTNT/ExplosionCaca2.doExplosionB
 override-never-called	v1_7_10:minetweaker/IUndoableAction.getOverrideKey()Ljava/lang/Object;	1	37	Mod Tweaker 2	modtweaker2/util/BaseListAddition.getOverrideKey
 override-never-called	v1_7_10:net/minecraft/world/Explosion.func_77277_b()Ljava/util/Map;	1	13	Super TNT	MoreTNT/ExplosionCaca2.func_77277_b
-override-never-called	v1_7_10:net/minecraft/block/Block.getValidRotations(Lnet/minecraft/world/World;III)[Lnet/minecraftforge/common/util/ForgeDirection;	1	1	Factorization Miscellaneous Nonsense	factorization/shared/BlockFactorization.getValidRotations
 override-never-called	v1_7_10:net/minecraft/client/renderer/Tessellator.reset()V	1	1	Factorization Miscellaneous Nonsense	factorization/misc/WireframeTessellator.reset
 override-never-called	v1_7_10:net/minecraft/command/CommandBase.compareTo(Lnet/minecraft/command/ICommand;)I	1	1	Factorization Miscellaneous Nonsense	factorization/notify/MutterCommand.compareTo
-override-never-called	v1_7_10:net/minecraft/inventory/Container.getSlotFromInventory(Lnet/minecraft/inventory/IInventory;I)Lnet/minecraft/inventory/Slot;	1	1	Mystcraft	com/xcompwiz/mystcraft/inventory/ContainerBook.getSlotFromInventory
-override-never-called	v1_7_10:net/minecraft/launchwrapper/ITweaker.getLaunchArguments()[Ljava/lang/String;	1	1	Clipper	ru/matter/visualizer/clipper/Bootstrap.getLaunchArguments
-override-never-called	v1_7_10:net/minecraft/launchwrapper/ITweaker.getLaunchTarget()Ljava/lang/String;	1	1	Clipper	ru/matter/visualizer/clipper/Bootstrap.getLaunchTarget
-override-never-called	v1_7_10:net/minecraft/world/WorldProvider.getDepartMessage()Ljava/lang/String;	1	1	Mystcraft	com/xcompwiz/mystcraft/world/WorldProviderMyst.getDepartMessage
-override-never-called	v1_7_10:net/minecraft/world/WorldProvider.getWelcomeMessage()Ljava/lang/String;	1	1	Mystcraft	com/xcompwiz/mystcraft/world/WorldProviderMyst.getWelcomeMessage
 override-never-called	v1_7_10:net/minecraft/world/chunk/Chunk.getBlockTileEntityInChunk(III)Lnet/minecraft/tileentity/TileEntity;	1	1	Factorization Miscellaneous Nonsense	factorization/docs/DocWorld$1.getBlockTileEntityInChunk
 override-never-called	v1_7_10:net/minecraft/world/chunk/Chunk.getTileEntityUnsafe(III)Lnet/minecraft/tileentity/TileEntity;	1	1	Factorization Miscellaneous Nonsense	factorization/docs/DocWorld$1.getTileEntityUnsafe
 override-never-called	v1_7_10:net/minecraft/world/storage/DerivedWorldInfo.incrementTotalWorldTime(J)V	1	1	Mystcraft	com/xcompwiz/mystcraft/world/storage/WorldInfoMyst.incrementTotalWorldTime
@@ -44,6 +36,5 @@ override-shim-only	v1_7_10:net/minecraft/inventory/Slot.isSlotInInventory(Lnet/m
 override-shim-only	v1_7_10:codechicken/lib/packet/PacketCustom$IClientPacketHandler.handlePacket(Lcodechicken/lib/packet/PacketCustom;Lnet/minecraft/client/Minecraft;Lnet/minecraft/network/play/INetHandlerPlayClient;)V	1	1	EnderStorage	codechicken/enderstorage/internal/EnderStorageCPH.handlePacket
 override-shim-only	v1_7_10:codechicken/lib/packet/PacketCustom$IServerPacketHandler.handlePacket(Lcodechicken/lib/packet/PacketCustom;Lnet/minecraft/entity/player/EntityPlayerMP;Lnet/minecraft/network/play/INetHandlerPlayServer;)V	1	1	EnderStorage	codechicken/enderstorage/internal/EnderStorageSPH.handlePacket
 override-shim-only	v1_7_10:cpw/mods/fml/common/eventhandler/Event.setResult(Lcpw/mods/fml/common/eventhandler/Event$Result;)V	1	1	Kingdom Keys	mods/battlegear2/api/PlayerEventChild.setResult
-override-shim-only	v1_7_10:net/minecraft/world/gen/structure/StructureVillagePieces$Village.getVillagerType(I)I	1	1	Mystcraft	com/xcompwiz/mystcraft/world/gen/structure/ComponentVillageArchivistHouse.getVillagerType
 override-shim-only	v1_7_10:net/minecraft/world/storage/DerivedWorldInfo.getVanillaDimension()I	1	1	Mystcraft	com/xcompwiz/mystcraft/world/storage/WorldInfoMyst.getVanillaDimension
 field-write-self-read	v1_7_10:net/minecraft/client/gui/GuiCreateWorld.field_146334_a:Ljava/lang/String;	1	1	Planetoid	tennox/planetoid/GuiCreatePlanetoidWorld.actionPerformed
