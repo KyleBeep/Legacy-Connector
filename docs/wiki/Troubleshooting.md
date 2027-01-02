@@ -168,3 +168,7 @@ Requests of legacy mods to a service that no longer exists fail as a download do
 same data, `RetiredServices` answers in the old format: eddb.io's Elite Dangerous commodity list comes from the Ardent API (current market averages).
 
 How to read the audit lines of the report and what the other diagnostic files hold: [Diagnostics](Diagnostics.md).
+
+## A mod is not loaded because of its own native code
+
+A few mods carry native code (`.dll`, `.so`, `.dylib`) that looks the old game's classes up by name. Those classes are not there on 1.21.1, and native code that does not find one ends the whole game. Legacy Connector does not load such a jar and says so in the log, in the report and in chat to an operator (Curvy Pipes is one). Native libraries that name no game class, such as database or input libraries, load as before.

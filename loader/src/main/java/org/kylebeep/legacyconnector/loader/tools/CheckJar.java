@@ -194,6 +194,11 @@ public final class CheckJar {
             records.add(record(j, "other-version", j.otherVersionReason, null, 0));
             it.remove();
         }
+        for (var e : org.kylebeep.legacyconnector.loader.NativeGameCode.refused(jars).entrySet()) {
+            System.out.println(e.getKey().fileName() + " [" + e.getKey().version.id() + "]: " + e.getValue());
+            records.add(record(e.getKey(), "native-code", e.getValue(), null, 0));
+            jars.remove(e.getKey());
+        }
         org.kylebeep.legacyconnector.loader.transform.Notch125To147.registerSet(jars);
         // As in a pack with Jade, JEI, Curios and Patchouli installed: bridged libraries are not translated, their API is relocated into the shim
         // (-Pbridges=false checks the legacy jars as plain mods instead).

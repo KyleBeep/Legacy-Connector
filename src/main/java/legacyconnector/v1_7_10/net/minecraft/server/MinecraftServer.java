@@ -304,8 +304,10 @@ public class MinecraftServer implements ICommandSender, Runnable {
         java.util.Hashtable<Integer, long[]> out = new java.util.Hashtable<>();
         if (s.mcc$server == null) return out;
         for (ServerLevel level : s.mcc$server.getAllLevels()) {
+            // 1.7.10 made the array when the world was loaded; the modern server has none until the level has been timed once, and mods read
+            // their world's from the first world tick on (a missing one threw there, UniversalModCore's TPS)
             long[] times = s.mcc$server.getTickTime(level.dimension());
-            if (times != null) out.put(legacyconnector.v1_7_10.net.minecraft.world.WorldProvider.dimensionId(level.dimension()), times);
+            out.put(legacyconnector.v1_7_10.net.minecraft.world.WorldProvider.dimensionId(level.dimension()), times == null ? new long[100] : times);
         }
         return out;
     }
