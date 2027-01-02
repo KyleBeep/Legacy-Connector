@@ -25,6 +25,8 @@ public final class GroupPacks1201 {
 
     /** {@code pack.open()}: the pack itself, or for a group pack its own files and its children's. */
     public static PackResources open(Pack pack) {
+        PackResources built = org.kylebeep.legacyconnector.core.pack.GeneratedPack.built(pack.getId());
+        if (built != null) return built;
         PackResources own = pack.open();
         List<Pack> children = pack.getChildren();
         if (children == null || children.isEmpty()) return own;
