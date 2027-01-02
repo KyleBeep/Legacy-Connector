@@ -2001,3 +2001,6 @@ A	net/minecraft/client/gui/screens/inventory/AbstractContainerScreen	renderBg	(L
 # 1.18.2-1.19.2 LiquidBlockRenderer drew a fluid's corners with double positions and no alpha; 1.21.1 hands floats and an alpha (NeoForge's), the same
 # calls in the same order (20). A @ModifyArgs/@Redirect of one sees the old call (Bumblezone and fluid render mods)
 W	net/minecraft/client/renderer/block/LiquidBlockRenderer	vertex	(Lcom/mojang/blaze3d/vertex/VertexConsumer;DDDFFFFFI)V	net/minecraft/client/renderer/block/LiquidBlockRenderer	vertex	(Lcom/mojang/blaze3d/vertex/VertexConsumer;FFFFFFFFFI)V	0,1,MixinTargetCompat.wide@2,MixinTargetCompat.wide@3,MixinTargetCompat.wide@4,5,6,7,9,10,11	-	arg1=MixinTargetCompat.narrow,arg2=MixinTargetCompat.narrow,arg3=MixinTargetCompat.narrow
+# 1.19.2 ItemRenderer.tryRenderGuiItem(entity, stack, x, y, seed[, z]) drew the item of every GUI slot: put back around GuiGraphics.renderItem
+E	net/minecraft/client/renderer/entity/ItemRenderer	tryRenderGuiItem	(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/item/ItemStack;III)V	private
+E	net/minecraft/client/renderer/entity/ItemRenderer	tryRenderGuiItem	(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/item/ItemStack;IIII)V	private

@@ -790,6 +790,8 @@
     "ClipContextRayPassedMixin", "ServerSneakBypass1122Mixin"
   ],
   "client": [
+    "ItemRendererTryGuiItemLegacy1192Mixin",
+    "GuiGraphicsTryGuiItemLegacy1192Mixin",
     "HumanoidPoseLeftoversMixin",
     "MinecraftModCursorMixin", "MouseHandlerModCursorMixin",
     "ClientLevelTellsMixin", "ClientSentSoundsMixin", "TextureAtlasNullNameMixin",

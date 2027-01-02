@@ -135,4 +135,14 @@ class Mixin1201SurveyTargets1192Test implements Opcodes {
         kept(n);
         assertTrue(n.methods.stream().anyMatch(m -> calls(m, "armorDraw") == 1), describe(n));
     }
+
+    @Test
+    void hooksOfTheSlotItemDrawStay() {
+        String stack = NM + "world/item/ItemStack;";
+        ClassNode items = mixin("m/ItemsMixin", "net/minecraft/client/renderer/entity/ItemRenderer");
+        String living = NM + "world/entity/LivingEntity;";
+        handler(items, "three", "(" + living + stack + "III" + CI + ")V", "tryRenderGuiItem(" + living + stack + "III)V");
+        handler(items, "four", "(" + living + stack + "IIII" + CI + ")V", "tryRenderGuiItem(" + living + stack + "IIII)V");
+        kept(items);
+    }
 }
