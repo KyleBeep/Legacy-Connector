@@ -296,6 +296,7 @@ public final class ScreenEvents1122 {
         // a replaced screen coming back after the replacement failed is not offered to be replaced again
         if (replaced.restoring(e.getNewScreen())) return;
         if (legacyHost(e.getNewScreen()) && !served || !wants(GuiOpenEvent.class)) return;
+        if (e.getNewScreen() instanceof net.minecraft.client.gui.screens.ReceivingLevelScreen && !org.kylebeep.legacyconnector.core.client.LoadingStandIn.arrives()) return;
         GuiScreen original = legacyOf(e.getNewScreen());
         GuiOpenEvent legacy = new GuiOpenEvent(original);
         boolean cancelled;
@@ -313,12 +314,14 @@ public final class ScreenEvents1122 {
         if (!cancelled && legacy.getGui() == original && original instanceof ModernScreens1122.CreateWorldView view) view.mcc$applySelection();
         if (cancelled) {
             // the mod cancelled to show a screen that failed before, and nothing took its place: the game's opens
-            if (!(announcement.refused() && net.minecraft.client.Minecraft.getInstance().screen == e.getCurrentScreen())) e.setCanceled(true);
+            if (!(announcement.refused() && net.minecraft.client.Minecraft.getInstance().screen == e.getCurrentScreen())
+                    && !org.kylebeep.legacyconnector.core.client.LoadingStandIn.withheld(e)) e.setCanceled(true);
         } else if (legacy.getGui() != original && !org.kylebeep.legacyconnector.v1_7_10.client.ScreenGuard.broken(legacy.getGui()) && !(original instanceof legacyconnector.v1_12_2.net.minecraft.client.gui.GuiWorldSelection
                 && legacy.getGui() instanceof legacyconnector.v1_12_2.net.minecraft.client.gui.GuiWorldSelection)) { // the modern world list stays
             Screen shown = legacy.getGui() == null ? null : inPlaceOf(meant, ClientGui1122.host(legacy.getGui()));
             replaced.replaces(shown, () -> meant);
             e.setNewScreen(shown);
+            org.kylebeep.legacyconnector.core.client.LoadingStandIn.answered(e, shown);
         }
     }
 

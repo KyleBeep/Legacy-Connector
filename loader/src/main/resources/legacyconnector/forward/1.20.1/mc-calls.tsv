@@ -1081,6 +1081,8 @@ net/minecraft/advancements/critereon/InventoryChangeTrigger$TriggerInstance	hasI
 net/minecraft/advancements/critereon/InventoryChangeTrigger$TriggerInstance	hasItems	([Lnet/minecraft/advancements/critereon/ItemPredicate;)Lnet/minecraft/advancements/critereon/InventoryChangeTrigger$TriggerInstance;	Round6Compat	hasItems	-
 net/minecraft/advancements/critereon/ItemUsedOnLocationTrigger$TriggerInstance	itemUsedOnBlock	(Lnet/minecraft/advancements/critereon/LocationPredicate$Builder;Lnet/minecraft/advancements/critereon/ItemPredicate$Builder;)Lnet/minecraft/advancements/critereon/ItemUsedOnLocationTrigger$TriggerInstance;	Round6Compat	itemUsedOnBlock	-
 net/minecraft/advancements/critereon/ConsumeItemTrigger$TriggerInstance	usedItem	(Lnet/minecraft/advancements/critereon/ItemPredicate;)Lnet/minecraft/advancements/critereon/ConsumeItemTrigger$TriggerInstance;	Round6Compat	usedItem	-
+# Criterion.getTrigger() (Criterion.triggerInstance() now): the condition keeps its trigger, which only the criterion knows, for getCriterion() below
+net/minecraft/advancements/Criterion	getTrigger	()Lnet/minecraft/advancements/CriterionTriggerInstance;	Round6Compat	criterionInstance	(Lnet/minecraft/advancements/Criterion;)Lnet/minecraft/advancements/CriterionTriggerInstance;
 net/minecraft/advancements/CriterionTriggerInstance	getCriterion	()Lnet/minecraft/resources/ResourceLocation;	Round6Compat	criterionId
 net/minecraft/world/item/alchemy/PotionBrewing	isBrewablePotion	(Lnet/minecraft/world/item/alchemy/Potion;)Z	LegacyBrewing	isBrewablePotion	-
 # static in 1.20.1, instance methods of the same name and descriptor in 1.21.1 ("Expected static method")
