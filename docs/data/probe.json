@@ -194358,194 +194358,7 @@
     "neoforge": "21.1.268",
     "shim": "175800cf2ca8"
    },
-   "mods": [
-    [
-     "Equivalent Exchange 2",
-     "v1.4.6.0",
-     "links",
-     ""
-    ],
-    [
-     "Equivalent Exchange 3",
-     "v1.0.0.0",
-     "links",
-     ""
-    ],
-    [
-     "mod_BeachFloatHandler",
-     "0.0.0-legacy",
-     "stubs",
-     "19 synthesized stub(s)"
-    ],
-    [
-     "mod_BucketCraft",
-     "0.0.0-legacy",
-     "links",
-     ""
-    ],
-    [
-     "mod_BuildCraftBuilders",
-     "0.0.0-legacy",
-     "links",
-     ""
-    ],
-    [
-     "mod_BuildCraftCore",
-     "0.0.0-legacy",
-     "links",
-     ""
-    ],
-    [
-     "mod_BuildCraftEnergy",
-     "0.0.0-legacy",
-     "links",
-     ""
-    ],
-    [
-     "mod_BuildCraftFactory",
-     "0.0.0-legacy",
-     "links",
-     ""
-    ],
-    [
-     "mod_BuildCraftSilicon",
-     "0.0.0-legacy",
-     "links",
-     ""
-    ],
-    [
-     "mod_BuildCraftTransport",
-     "0.0.0-legacy",
-     "links",
-     ""
-    ],
-    [
-     "mod_Chimney",
-     "0.0.0-legacy",
-     "links",
-     ""
-    ],
-    [
-     "mod_CraftableMobSpawners",
-     "0.0.0-legacy",
-     "links",
-     ""
-    ],
-    [
-     "mod_CustomRecipes",
-     "0.0.0-legacy",
-     "stubs",
-     "13 synthesized stub(s)"
-    ],
-    [
-     "mod_Gol",
-     "0.0.0-legacy",
-     "links",
-     ""
-    ],
-    [
-     "mod_HeroesGuild",
-     "0.0.0-legacy",
-     "links",
-     "1 synthesized stub(s)"
-    ],
-    [
-     "mod_IC2AdvancedMachines",
-     "0.0.0-legacy",
-     "links",
-     ""
-    ],
-    [
-     "mod_InvTweaks",
-     "0.0.0-legacy",
-     "links",
-     ""
-    ],
-    [
-     "mod_Melaphyre",
-     "0.0.0-legacy",
-     "links",
-     ""
-    ],
-    [
-     "mod_MorePistons",
-     "0.0.0-legacy",
-     "links",
-     ""
-    ],
-    [
-     "mod_obsidianhilt",
-     "0.0.0-legacy",
-     "links",
-     ""
-    ],
-    [
-     "mod_PortalGun",
-     "0.0.0-legacy",
-     "links",
-     "1 synthesized stub(s)"
-    ],
-    [
-     "mod_ReiMinimap",
-     "0.0.0-legacy",
-     "links",
-     ""
-    ],
-    [
-     "mod_SdkFps",
-     "0.0.0-legacy",
-     "links",
-     "1 synthesized stub(s)"
-    ],
-    [
-     "mod_SmartMoving",
-     "0.0.0-legacy",
-     "links",
-     "9 synthesized stub(s)"
-    ],
-    [
-     "mod_SneakyPipes",
-     "0.0.0-legacy",
-     "links",
-     ""
-    ],
-    [
-     "mod_Somnia",
-     "0.0.0-legacy",
-     "links",
-     ""
-    ],
-    [
-     "mod_sucker",
-     "0.0.0-legacy",
-     "links",
-     ""
-    ],
-    [
-     "mod_ThaumCraft",
-     "0.0.0-legacy",
-     "links",
-     "2 synthesized stub(s)"
-    ],
-    [
-     "mod_Timber",
-     "0.0.0-legacy",
-     "links",
-     ""
-    ],
-    [
-     "mod_TooManyItems",
-     "0.0.0-legacy",
-     "links",
-     ""
-    ],
-    [
-     "mod_Zeppelin",
-     "0.0.0-legacy",
-     "links",
-     "3 synthesized stub(s)"
-    ]
-   ],
+   "mods": [],
    "stubCounts": {
     "mod_CustomRecipes": 13,
     "mod_SmartMoving": 9,
@@ -196893,6 +196706,316 @@
    },
    "stubMembers": 76,
    "stubDistinct": 73,
+   "assets": {
+    "checked": 42,
+    "modsWithLayerProblems": 0,
+    "layerRefs": 0,
+    "modsWithOwnProblems": 0,
+    "ownRefs": 0
+   },
+   "source": "mcarchive",
+   "vs": {
+    "date": "2026-12-28",
+    "version": "0.6.3-nightly.61.47c93f0",
+    "regressed": [],
+    "fixed": [
+     [
+      "mod_BlockHelper",
+      "gap_mod",
+      "links"
+     ]
+    ],
+    "regressedCount": 0,
+    "fixedCount": 1
+   }
+  },
+  {
+   "mc": "1.2.5",
+   "date": "2027-01-02",
+   "version": "0.6.5-nightly.66.1dd41ff",
+   "counts": {
+    "links": 40,
+    "soft": 0,
+    "stubs": 1,
+    "gap_shim": 0,
+    "gap_mod": 1,
+    "gap_lib": 0,
+    "gap_version": 0,
+    "engine": 0
+   },
+   "env": {
+    "layer": "0.6.5-nightly.66.1dd41ff",
+    "jars": 70,
+    "minecraft": "1.21.1",
+    "neoforge": "21.1.268",
+    "shim": "0c2a37ad5248"
+   },
+   "mods": [
+    [
+     "Equivalent Exchange 2",
+     "v1.4.6.0",
+     "links",
+     ""
+    ],
+    [
+     "Equivalent Exchange 3",
+     "v1.0.0.0",
+     "links",
+     ""
+    ],
+    [
+     "Forestry for Minecraft",
+     "0.0.0-legacy",
+     "links",
+     ""
+    ],
+    [
+     "IndustrialCraft 2",
+     "1.100",
+     "gap_mod",
+     "buildcraft.api.liquids.LiquidData.<init>(Lbuildcraft.api.liquids.LiquidStack;Llegacyconnector.v1_7_10.net.minecraft.item.ItemStack;Llegacyconnector.v1_7_10.net.minecraft.item.ItemStack;)V"
+    ],
+    [
+     "mod_BeachFloatHandler",
+     "0.0.0-legacy",
+     "links",
+     "7 synthesized stub(s)"
+    ],
+    [
+     "mod_BlockHelper",
+     "0.0.0-legacy",
+     "links",
+     ""
+    ],
+    [
+     "mod_BucketCraft",
+     "0.0.0-legacy",
+     "links",
+     ""
+    ],
+    [
+     "mod_BuildCraftBuilders",
+     "0.0.0-legacy",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "mod_BuildCraftCore",
+     "0.0.0-legacy",
+     "links",
+     ""
+    ],
+    [
+     "mod_BuildCraftEnergy",
+     "0.0.0-legacy",
+     "links",
+     ""
+    ],
+    [
+     "mod_BuildCraftFactory",
+     "0.0.0-legacy",
+     "links",
+     ""
+    ],
+    [
+     "mod_BuildCraftSilicon",
+     "0.0.0-legacy",
+     "links",
+     ""
+    ],
+    [
+     "mod_BuildCraftTransport",
+     "0.0.0-legacy",
+     "links",
+     ""
+    ],
+    [
+     "mod_Chimney",
+     "0.0.0-legacy",
+     "links",
+     ""
+    ],
+    [
+     "mod_CraftableMobSpawners",
+     "0.0.0-legacy",
+     "links",
+     ""
+    ],
+    [
+     "mod_CustomRecipes",
+     "0.0.0-legacy",
+     "stubs",
+     "13 synthesized stub(s)"
+    ],
+    [
+     "mod_ElementalCreepers",
+     "0.0.0-legacy",
+     "links",
+     ""
+    ],
+    [
+     "mod_Gol",
+     "0.0.0-legacy",
+     "links",
+     ""
+    ],
+    [
+     "mod_HeroesGuild",
+     "0.0.0-legacy",
+     "links",
+     ""
+    ],
+    [
+     "mod_IC2AdvancedMachines",
+     "0.0.0-legacy",
+     "links",
+     ""
+    ],
+    [
+     "mod_InvTweaks",
+     "0.0.0-legacy",
+     "links",
+     ""
+    ],
+    [
+     "mod_MagicWands",
+     "0.0.0-legacy",
+     "links",
+     ""
+    ],
+    [
+     "mod_Melaphyre",
+     "0.0.0-legacy",
+     "links",
+     ""
+    ],
+    [
+     "mod_MineFactory",
+     "0.0.0-legacy",
+     "links",
+     ""
+    ],
+    [
+     "mod_MorePistons",
+     "0.0.0-legacy",
+     "links",
+     ""
+    ],
+    [
+     "mod_Mystcraft",
+     "0.0.0-legacy",
+     "links",
+     ""
+    ],
+    [
+     "mod_NEWTONge",
+     "0.0.0-legacy",
+     "links",
+     ""
+    ],
+    [
+     "mod_obsidianhilt",
+     "0.0.0-legacy",
+     "links",
+     ""
+    ],
+    [
+     "mod_PortalGun",
+     "0.0.0-legacy",
+     "links",
+     ""
+    ],
+    [
+     "mod_Railcraft",
+     "0.0.0-legacy",
+     "links",
+     ""
+    ],
+    [
+     "mod_ReiMinimap",
+     "0.0.0-legacy",
+     "links",
+     ""
+    ],
+    [
+     "mod_SdkFps",
+     "0.0.0-legacy",
+     "links",
+     ""
+    ],
+    [
+     "mod_SmartMovingMp",
+     "0.0.0-legacy",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "mod_SneakyPipes",
+     "0.0.0-legacy",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "mod_Somnia",
+     "0.0.0-legacy",
+     "links",
+     ""
+    ],
+    [
+     "mod_sucker",
+     "0.0.0-legacy",
+     "links",
+     ""
+    ],
+    [
+     "mod_ThaumCraft",
+     "0.0.0-legacy",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "mod_Timber",
+     "0.0.0-legacy",
+     "links",
+     ""
+    ],
+    [
+     "mod_TooManyItems",
+     "0.0.0-legacy",
+     "links",
+     ""
+    ],
+    [
+     "mod_TwilightForest",
+     "0.0.0-legacy",
+     "links",
+     "4 synthesized stub(s)"
+    ],
+    [
+     "mod_zAdvancedSolarPanel",
+     "0.0.0-legacy",
+     "links",
+     ""
+    ],
+    [
+     "mod_Zeppelin",
+     "0.0.0-legacy",
+     "links",
+     ""
+    ]
+   ],
+   "stubCounts": {
+    "mod_CustomRecipes": 13,
+    "Logistics Pipes": 48,
+    "mod_SmartMovingMp": 1,
+    "mod_SneakyPipes": 1,
+    "mod_ThaumCraft": 1,
+    "mod_BuildCraftBuilders": 1,
+    "mod_BeachFloatHandler": 7,
+    "mod_TwilightForest": 4
+   },
+   "stubMembers": 76,
+   "stubDistinct": 73,
    "stubTop": [
     [
      "legacyconnector.v1_7_10.net.minecraft.client.gui.inventory.GuiContainer.mcc125$was$b$d()V",
@@ -197144,18 +197267,12 @@
    },
    "source": "mcarchive",
    "vs": {
-    "date": "2026-12-28",
-    "version": "0.6.3-nightly.61.47c93f0",
+    "date": "2027-01-02",
+    "version": "0.6.4-nightly.65.c12663e",
     "regressed": [],
-    "fixed": [
-     [
-      "mod_BlockHelper",
-      "gap_mod",
-      "links"
-     ]
-    ],
+    "fixed": [],
     "regressedCount": 0,
-    "fixedCount": 1
+    "fixedCount": 0
    }
   },
   {

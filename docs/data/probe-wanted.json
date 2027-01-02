@@ -459,7 +459,7 @@
      "Logistics Pipes"
     ],
     "firstSeen": "2027-01-02",
-    "tried": 1,
+    "tried": 2,
     "members": [
      "legacyconnector_extra.mod_buildcraftbuilders.root.BuildCraftBuilders.fillerDestroy:Z"
     ]
@@ -470,7 +470,7 @@
      "Logistics Pipes"
     ],
     "firstSeen": "2027-01-02",
-    "tried": 1,
+    "tried": 2,
     "members": [
      "legacyconnector_extra.mod_buildcraftcore.root.BuildCraftBlockUtil.breakBlock(Llegacyconnector.v1_7_10.net.minecraft.world.World;III)V"
     ]
@@ -481,7 +481,7 @@
      "Logistics Pipes"
     ],
     "firstSeen": "2027-01-02",
-    "tried": 1,
+    "tried": 2,
     "members": [
      "legacyconnector_extra.mod_buildcrafttransport.root.BuildCraftTransport.pipeGateAutarchic:Llegacyconnector.v1_7_10.net.minecraft.item.Item;"
     ]
