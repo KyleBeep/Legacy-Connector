@@ -46,7 +46,7 @@ class RegisteredIconNames1710Test {
     void theAtlasIsBuiltFromTheModernNames() {
         var own = new TextureMap(7311, "textures/icontest_sheet");
         own.registerIcon("icontest:dot");
-        assertTrue(TextureMap.mcc$spriteIds().contains("icontest:icontest_sheet/dot"));
+        assertTrue(TextureMap.mcc$spriteFiles().containsKey("icontest:icontest_sheet/dot"));
     }
 
     @Test
