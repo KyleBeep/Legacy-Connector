@@ -206,6 +206,8 @@ java/util/UUID.fromString(Ljava/lang/String;)Ljava/util/UUID;	org/kylebeep/legac
 # Item.maxDamage / maxStackSize (default data components now) reached by reflection: the lookup answers a stand-in field (ComponentFields1201)
 java/lang/reflect/Field.getInt(Ljava/lang/Object;)I	Early.fieldGetInt
 java/lang/reflect/Field.setInt(Ljava/lang/Object;I)V	Early.fieldSetInt
+java/lang/reflect/Field.getFloat(Ljava/lang/Object;)F	Early.fieldGetFloat
+java/lang/reflect/Field.setFloat(Ljava/lang/Object;F)V	Early.fieldSetFloat
 # a reflective lookup of a Forge 1.20.1 member NeoForge lacks may be answered with a static stand-in taking the receiver first (ReflectiveAdapters1201)
 java/lang/reflect/Method.invoke(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;	Early.methodInvoke
 # reflection-only mods: a Minecraft constructor 1.21.1 made private; proxies of library interfaces (undeclared failures, attribute map keys)
@@ -431,3 +433,5 @@ com/google/common/collect/ImmutableBiMap$Builder.buildOrThrow()Lcom/google/commo
 net/minecraft/world/entity/EntityType.customClientSpawn(Llegacyconnector/v1_20_1/net/minecraftforge/network/PlayMessages$SpawnEntity;Lnet/minecraft/world/level/Level;)Lnet/minecraft/world/entity/Entity;	Tail.customClientSpawn
 # Java 21 has no Thread.stop(Throwable) (CodeChickenLib's watchdog over a long operation)
 java/lang/Thread.stop(Ljava/lang/Throwable;)V	org/kylebeep/legacyconnector/compat/jdk/ThreadCompat.stop
+# FML 1.21.1 dropped the lookup of a class's jar version
+net/neoforged/fml/loading/JarVersionLookupHandler.getImplementationVersion(Ljava/lang/Class;)Ljava/util/Optional;	org/kylebeep/legacyconnector/v1_20_1/migrate/JarVersion1201.getImplementationVersion

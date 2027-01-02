@@ -279,9 +279,36 @@ final class DriveStage {
         net.minecraft.world.level.block.entity.BlockEntity stays = level.getChunkAt(p).getBlockEntities().get(p);
         if (stays == null) return;
         var block = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(had.getBlock());
+        Class<?> own = ownRemoval(had.getBlock().getClass());
+        if (own != null) {
+            // up to 1.16 and since, the block's own removal is all that takes a block entity along: one that does not, left it in its game too
+            String line = report.setAside(block.getNamespace(), block.toString(), "removal",
+                    "the block entity " + stays.getClass().getName() + " stayed, " + own.getName() + " removes its block its own way");
+            if (line != null) Drive.LOG.warn(line);
+            level.removeBlockEntity(p);
+            return;
+        }
         failed(block.getNamespace(), block.toString(), "removal", new IllegalStateException(
                 "the block entity " + stays.getClass().getName() + " stayed after the block was replaced with " + level.getBlockState(p)));
         level.removeBlockEntity(p);
+    }
+
+    /**
+     * The class whose {@code onRemove} takes a block of {@code type} away, when it is not the game's default: a mod's, or a game block's that a mod
+     * extends. Null for the default and for the layer's own classes, which host an older game's removal and must take the block entity along.
+     */
+    static Class<?> ownRemoval(Class<?> type) {
+        for (Class<?> c = type; c != null && c != Block.class && c != net.minecraft.world.level.block.state.BlockBehaviour.class; c = c.getSuperclass()) {
+            try {
+                c.getDeclaredMethod("onRemove", BlockState.class, net.minecraft.world.level.Level.class, BlockPos.class, BlockState.class, boolean.class);
+            } catch (NoSuchMethodException e) {
+                continue;
+            } catch (LinkageError e) {
+                return null;
+            }
+            return c.getName().startsWith("org.kylebeep.") || c.getName().startsWith("legacyconnector.") ? null : c;
+        }
+        return null;
     }
 
     /** {@link #failed} for a step with a stack no player holds. */

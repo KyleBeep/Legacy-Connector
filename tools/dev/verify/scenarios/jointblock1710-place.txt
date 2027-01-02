@@ -1,7 +1,7 @@
 # KyleBeep/Legacy-Connector#787: JointBlock's standing craft is drawn out of place every few seconds. The real mod: a core, three joint blocks and a seat on the
 # superflat ground, placed with their items and built into a craft as the core's build button does it, then every tick of client and server (JBTRACE lines: only ticks
 # where something changed by more than 0.01, each message of the server, and frames in which the drawn point jumps), standing alone, with the
-# player beside it and ridden, and pictures around a message. JointBlock 0.6.2, the newest build with a fixed address (the report has 0.8.4).
+# player beside it and ridden (before the ride it must still be there with full health, 40 s after the build), and pictures around a message. JointBlock 0.6.2, the newest build with a fixed address (the report has 0.8.4).
 #   SEARCH_EXTRA=<test jars dir> tools/dev/verify-client.sh jointblock1710-place
 mods: 1.7.10 JointBlock1710-0.6.2
 world: minecraft:flat
@@ -25,6 +25,8 @@ cmd /tp @s 0.5 -60 3.5 0 10
 wait 40
 expect ^TRACING :: jbTrace('beside', 200, true)
 expect within 40 ^done$ :: (function(){return ''+java.lang.System.getProperty('lctest.jb.beside');})()
+wait 200
+expect ^WHOLE true :: (function() { var out = 'WHOLE false no craft'; server.executeBlocking(function() { var c = jbCraft(server.overworld()); if (c != null) out = 'WHOLE ' + (c.getHealth() == c.getMaxHealth() && c.tickCount >= 800) + ' health=' + c.getHealth() + '/' + c.getMaxHealth() + ' age=' + c.tickCount; }); log.info(out); return out; })()
 js jbRode = (function() { var out = 'RIDING false'; server.executeBlocking(function() { var c = jbCraft(server.overworld()); if (c == null) return; var p = server.getPlayerList().getPlayers().get(0); var seat = jbField(c.mcc$legacy(), 'entitySeatPart0'); Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge').wrap(p).mountEntity(seat); out = 'RIDING ' + p.isPassenger(); }); log.info(out); return out; })(); jbRode
 expect ^RIDING true :: jbRode
 wait 40

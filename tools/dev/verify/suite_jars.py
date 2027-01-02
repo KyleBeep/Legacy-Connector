@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The mod jars of the regression suites from their public source (Modrinth, else MCArchive, else CurseForge, else a GitHub release), for a machine without our gitignored jar folders (GitHub's runners).
+"""The mod jars of the regression suites from their public source (Modrinth, else MCArchive, else CurseForge, else a GitHub release or the mod's own Maven), for a machine without our gitignored jar folders (GitHub's runners).
 
   suite_jars.py pin <resolved.txt>   writes jars/<suite>.json from `tools/dev/verify.sh --list` output of a machine that has the jars
   suite_jars.py pin-client <list.txt>                the same for client scenarios (jars/client/<scenario>.json, ci_client.py), from lines
@@ -10,11 +10,12 @@
                                                      and left_out=<each other word or suite, and why>: the workflow runs the first and then fails for the last
   suite_jars.py fetch <suite> <dir>                  downloads the suite's jars to <dir>/<version>/, every one checked against size and SHA-512
 
-A manifest names a file by project, version id and hashes and holds nothing of the mod itself. Four sources, no other: Modrinth; for files it
+A manifest names a file by project, version id and hashes and holds nothing of the mod itself. Five sources, no other: Modrinth; for files it
 does not have MCArchive (mods of Beta to 1.6, which probe.yml reads as well), whose address holds the file's SHA-256; then CurseForge's download server, whose
 address holds the file's number there. CurseForge cannot be asked for a file by its hash without a key, so jars/curseforge.txt names the number of each such
 file (tools/compat/fetch_curseforge.py <slug> --mc <version> --list finds it) and `pin` compares the bytes. Last, a release asset on github.com, for a mod
-published nowhere else: jars/github.txt names repository and tag, `pin` compares the bytes. A jar whose exact bytes are on none is listed
+published nowhere else: jars/github.txt names repository and tag, `pin` compares the bytes; or a release of the mod's own Maven repository
+(jars/maven.txt, only the repositories MAVEN names). A jar whose exact bytes are on none is listed
 under "missing" and never fetched from elsewhere. Look into a jar before you pin it: classes and resources only, no installer, no script. A suite with less than half of its jars there gets no manifest: such a game says nothing about the suite. Pinned files only: nothing here asks for "the newest". Standard library only.
 """
 import hashlib
@@ -41,6 +42,11 @@ CURSE = "https://mediafilez.forgecdn.net/files/"
 CURSE_FILES = os.path.join(JARS, "curseforge.txt")
 GITHUB = "https://github.com/"
 GITHUB_FILES = os.path.join(JARS, "github.txt")
+# the mod authors' public Maven repositories that may be fetched from; a new one is a line here
+MAVEN = ("https://maven.blamejared.com/",)
+MAVEN_FILES = os.path.join(JARS, "maven.txt")
+# <group folders>/<artifact>/<version> in one of them, as a manifest's version names it
+ARTIFACT = re.compile(r"^(?:[A-Za-z0-9_][A-Za-z0-9_.-]{0,99}/){2,10}[A-Za-z0-9_][A-Za-z0-9_.+-]{0,99}$")
 # <owner>/<repo>/<tag> of a release, as a manifest's version names it
 RELEASE = re.compile(r"^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})/[A-Za-z0-9_][A-Za-z0-9_.-]{0,99}/[A-Za-z0-9_][A-Za-z0-9_.+-]{0,99}$")
 AGENT = {"User-Agent": "mod-suite-fetch/1.0"}
@@ -191,8 +197,32 @@ def githubbed(path, sha1, files):
     return {"file": name, "project": "github", "version": release, "size": os.path.getsize(path), "sha1": sha1, "sha512": h.hexdigest(), "url": url}
 
 
+def maven_url(artifact, name, repository=MAVEN[0]):
+    return repository + artifact + "/" + urllib.parse.quote(name)
+
+
+def mavened(path, sha1, files):
+    """The Maven release file of exactly these bytes, or None: the file jars/maven.txt names is downloaded once and compared."""
+    if sha1 not in files:
+        return None
+    artifact, name = files[sha1]
+    for repository in MAVEN:
+        url, h = maven_url(artifact, name, repository), hashlib.sha512()
+        try:
+            with request(url) as r:
+                for block in iter(lambda: r.read(1 << 20), b""):
+                    h.update(block)
+        except OSError:
+            continue
+        if h.hexdigest() == digest(path, "sha512"):
+            return {"file": name, "project": "maven", "version": artifact, "size": os.path.getsize(path), "sha1": sha1, "sha512": h.hexdigest(), "url": url}
+    return None
+
+
 def known_source(entry):
-    """Whether the address is a file of one of the four sources, and of the project and version the entry names."""
+    """Whether the address is a file of one of the five sources, and of the project and version the entry names."""
+    if entry["project"] == "maven":
+        return bool(ARTIFACT.match(entry["version"])) and entry["url"] in [maven_url(entry["version"], entry["file"], r) for r in MAVEN]
     if entry["project"] == "mcarchive":
         return bool(re.match(r"^[0-9a-f]{64}$", entry["version"])) and entry["url"] == ARCHIVE + entry["version"] + "/" + urllib.parse.quote(entry["file"])
     if entry["project"] == "github":
@@ -210,19 +240,19 @@ def pin(listing, folder=JARS):
                 hashes[path] = digest(path, "sha1")
     found = lookup(sorted(set(hashes.values())))
     os.makedirs(folder, exist_ok=True)
-    written, numbers, releases = [], curse_files(), github_files()
+    written, numbers, releases, artifacts = [], curse_files(), github_files(), github_files(MAVEN_FILES)
     for suite, lines in sorted(rows.items()):
         jars, missing = [], []
         for status, ver, frag, path in lines:
             sha1 = hashes.get(path) if status == "ok" else None
             version = found.get(sha1)
             entry = next((f for f in version["files"] if f["hashes"]["sha1"] == sha1), None) if version else None
-            other = (archived(path) or cursed(path, sha1, numbers) or githubbed(path, sha1, releases)) if sha1 and not entry else None
+            other = (archived(path) or cursed(path, sha1, numbers) or githubbed(path, sha1, releases) or mavened(path, sha1, artifacts)) if sha1 and not entry else None
             if other:
                 jars.append({"line": [ver, frag], **other})
                 continue
             if not entry:
-                why = "not on Modrinth or MCArchive, and neither jars/curseforge.txt nor jars/github.txt names it" if sha1 else "not on the machine that wrote this"
+                why = "not on Modrinth or MCArchive, and no jars/curseforge.txt, jars/github.txt or jars/maven.txt names it" if sha1 else "not on the machine that wrote this"
                 missing.append({"line": [ver, frag], "file": os.path.basename(path) if sha1 else "", "why": why})
                 continue
             # some files are listed with two slashes in front of data/

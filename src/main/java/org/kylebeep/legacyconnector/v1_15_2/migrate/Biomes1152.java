@@ -1,5 +1,16 @@
 package org.kylebeep.legacyconnector.v1_15_2.migrate;
 
+import java.util.Random;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
+import net.minecraft.world.level.levelgen.feature.configurations.RandomPatchConfiguration;
+import net.minecraft.world.level.levelgen.feature.configurations.SimpleBlockConfiguration;
+import org.kylebeep.legacyconnector.v1_17_1.world.AbstractFlowerFeature1171;
 import com.mojang.logging.LogUtils;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -248,9 +259,68 @@ public final class Biomes1152 {
         return out;
     }
 
-    /** 1.15's {@code biome.getFlowerFeatures()}. */
+    /**
+     * 1.15's {@code biome.getFlowerFeatures()}: each entry a decorated feature around a flower feature, which is how bone meal on a mod's own grass reads
+     * it ({@code ((DecoratedFeatureConfig) entry.config).feature.feature}, cast to {@code FlowersFeature}).
+     */
     public static List<ConfiguredFeature<?, ?>> getFlowerFeatures(Biome biome) {
-        return inWorld(biome).getGenerationSettings().getFlowerFeatures();
+        List<ConfiguredFeature<?, ?>> out = new java.util.ArrayList<>();
+        for (ConfiguredFeature<?, ?> flowers : inWorld(biome).getGenerationSettings().getFlowerFeatures()) out.add(decoratedFlowers(flowers));
+        return out;
+    }
+
+    /** 1.16.5's and 1.17's {@code settings.getFlowerFeatures()}: each entry's own feature is the flower feature (no decoration around it). */
+    public static List<ConfiguredFeature<?, ?>> flowerFeatures1165(net.minecraft.world.level.biome.BiomeGenerationSettings settings) {
+        List<ConfiguredFeature<?, ?>> out = new java.util.ArrayList<>();
+        for (ConfiguredFeature<?, ?> flowers : settings.getFlowerFeatures()) out.add(flowerFeature(flowers));
+        return out;
+    }
+
+    /** A 1.21.1 flower patch with a flower feature as its feature; any other feature as it is. */
+    private static ConfiguredFeature<?, ?> flowerFeature(ConfiguredFeature<?, ?> flowers) {
+        return flowers.config() instanceof RandomPatchConfiguration patch ? new ConfiguredFeature<>(new PatchFlowers(flowers), patch) : flowers;
+    }
+
+    /** A 1.21.1 flower patch in 1.15's shape; any other feature as it is. */
+    static ConfiguredFeature<?, ?> decoratedFlowers(ConfiguredFeature<?, ?> flowers) {
+        ConfiguredFeature<?, ?> inner = flowerFeature(flowers);
+        if (inner == flowers) return flowers;
+        return new ConfiguredFeature<>(DecoratedFeature1171.INSTANCE, new DecoratedFeature1171.Config(Holder.direct(inner), List.of()));
+    }
+
+    private static final class PatchFlowers extends AbstractFlowerFeature1171<RandomPatchConfiguration> {
+        private final ConfiguredFeature<?, ?> flowers;
+
+        PatchFlowers(ConfiguredFeature<?, ?> flowers) {
+            super(RandomPatchConfiguration.CODEC);
+            this.flowers = flowers;
+        }
+
+        @Override
+        public boolean place(FeaturePlaceContext<RandomPatchConfiguration> context) {
+            return flowers.place(context.level(), context.chunkGenerator(), context.random(), context.origin());
+        }
+
+        @Override
+        public BlockState getRandomFlower(Random random, BlockPos pos, RandomPatchConfiguration patch) {
+            return patch.feature().value().feature().value().config() instanceof SimpleBlockConfiguration simple
+                    ? simple.toPlace().getState(RandomSource.create(random.nextLong()), pos) : Blocks.AIR.defaultBlockState();
+        }
+
+        @Override
+        public boolean isValid(LevelAccessor level, BlockPos pos, RandomPatchConfiguration patch) {
+            return true;
+        }
+
+        @Override
+        public int getCount(RandomPatchConfiguration patch) {
+            return patch.tries();
+        }
+
+        @Override
+        public BlockPos getPos(Random random, BlockPos pos, RandomPatchConfiguration patch) {
+            return pos;
+        }
     }
 
     /** 1.15's {@code biome.getSurfaceBuilder()}. */

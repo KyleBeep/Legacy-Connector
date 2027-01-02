@@ -1699,6 +1699,15 @@ net/minecraft/client/Camera	rotation	()Lorg/joml/Quaternionf;	Round10ClientCompa
 net/minecraft/client/Camera	setAnglesInternal	(FF)V	Round10ClientCompat	cameraSetAnglesInternal
 net/minecraft/client/renderer/entity/EntityRenderDispatcher	cameraOrientation	()Lorg/joml/Quaternionf;	Round10ClientCompat	cameraOrientation
 net/minecraft/client/renderer/entity/EntityRenderDispatcher	overrideCameraOrientation	(Lorg/joml/Quaternionf;)V	Round10ClientCompat	overrideCameraOrientation
+# the same quaternion read or written as a field: half a turn apart too; and the angles, which turned the view by themselves (OldCameraFrame)
+net/minecraft/client/Camera	$get$rotation	()Lorg/joml/Quaternionf;	org/kylebeep/legacyconnector/core/client/OldCameraFrame	rotation
+net/minecraft/client/Camera	$set$rotation	(Lorg/joml/Quaternionf;)V	org/kylebeep/legacyconnector/core/client/OldCameraFrame	setRotation
+net/minecraft/client/Camera	$get$xRot	()F	org/kylebeep/legacyconnector/core/client/OldCameraFrame	xRot
+net/minecraft/client/Camera	$set$xRot	(F)V	org/kylebeep/legacyconnector/core/client/OldCameraFrame	setXRot
+net/minecraft/client/Camera	$get$yRot	()F	org/kylebeep/legacyconnector/core/client/OldCameraFrame	yRot
+net/minecraft/client/Camera	$set$yRot	(F)V	org/kylebeep/legacyconnector/core/client/OldCameraFrame	setYRot
+net/minecraft/client/renderer/entity/EntityRenderDispatcher	$get$cameraOrientation	()Lorg/joml/Quaternionf;	Round10ClientCompat	cameraOrientation
+net/minecraft/client/renderer/entity/EntityRenderDispatcher	$set$cameraOrientation	(Lorg/joml/Quaternionf;)V	Round10ClientCompat	overrideCameraOrientation
 # Create/Destroy gap round: record accessor renamed
 net/minecraft/network/protocol/game/ServerboundSetCreativeModeSlotPacket	getSlotNum	()I	=	slotNum	()S
 com/mojang/serialization/Codec	unit	(Ljava/util/function/Supplier;)Lcom/mojang/serialization/Codec;	Round17Compat	codecUnit
@@ -2571,6 +2580,7 @@ net/minecraft/world/level/block/state/StateDefinition$Builder	add	([Lnet/minecra
 net/minecraft/client/renderer/Sheets	addWoodType	(Lnet/minecraft/world/level/block/state/properties/WoodType;)V	Sheets1201	addWoodType	-
 # a reflected field the layer stands in (ReflectedFields1165: Forge's item model locations, capNBT...): the getter handle reads the stand-in
 java/lang/invoke/MethodHandles$Lookup	unreflectGetter	(Ljava/lang/reflect/Field;)Ljava/lang/invoke/MethodHandle;	org/kylebeep/legacyconnector/v1_16_5/migrate/ReflectedFields1165	unreflectGetter	-
+java/lang/invoke/MethodHandles$Lookup	unreflectSetter	(Ljava/lang/reflect/Field;)Ljava/lang/invoke/MethodHandle;	org/kylebeep/legacyconnector/v1_16_5/migrate/ReflectedFields1165	unreflectSetter	-
 # A mod's ReloadableResourceManager.registerReloadListener off the render thread (client setup runs on reload workers): handed to the game thread
 net/minecraft/server/packs/resources/ReloadableResourceManager	registerReloadListener	(Lnet/minecraft/server/packs/resources/PreparableReloadListener;)V	ReloadListeners1201	register	-
 # 1.20.1 FilePackResources.file (1.21.1: in the pack's SharedZipFileAccess): a mixin's shadow of it reads the pack's zip file
@@ -3741,3 +3751,12 @@ net/minecraft/client/particle/FireworkParticles$Starter	createParticleShape	(D[[
 net/minecraft/client/particle/FireworkParticles$Starter	createParticleBall	(DI[I[IZZ)V	=args	0,1,RemovedAfter1204.intList@2,RemovedAfter1204.intList@3,4,5	(DILit/unimi/dsi/fastutil/ints/IntList;Lit/unimi/dsi/fastutil/ints/IntList;ZZ)V
 net/minecraft/client/particle/FireworkParticles$Starter	createParticleBurst	([I[IZZ)V	=args	RemovedAfter1204.intList@0,RemovedAfter1204.intList@1,2,3	(Lit/unimi/dsi/fastutil/ints/IntList;Lit/unimi/dsi/fastutil/ints/IntList;ZZ)V
 net/minecraft/nbt/CompoundTag	builder	()Llegacyconnector/v1_20_1/net/minecraftforge/common/util/INBTBuilder$Builder;	RemovedAfter1204	nbtBuilder	-
+# members a mod opens with an access widener, which 1.21.1 reshaped or dropped
+net/minecraft/world/level/storage/loot/LootPool	<init>	([Lnet/minecraft/world/level/storage/loot/entries/LootPoolEntryContainer;[Lnet/minecraft/world/level/storage/loot/predicates/LootItemCondition;[Lnet/minecraft/world/level/storage/loot/functions/LootItemFunction;Lnet/minecraft/world/level/storage/loot/providers/number/NumberProvider;Lnet/minecraft/world/level/storage/loot/providers/number/NumberProvider;)V	Round11Compat	newPool	-
+net/minecraft/advancements/Advancement$Builder	<init>	(Z)V	AdvancementCompat	newBuilder	-
+net/minecraft/world/level/levelgen/structure/StructureType	codec	()Lcom/mojang/serialization/Codec;	MiscCompat	structureCodec	(Lnet/minecraft/world/level/levelgen/structure/StructureType;)Lcom/mojang/serialization/Codec;
+net/minecraft/data/recipes/RecipeProvider	has	(Lnet/minecraft/world/level/ItemLike;)Lnet/minecraft/advancements/critereon/InventoryChangeTrigger$TriggerInstance;	MiscCompat	hasItem	-
+net/minecraft/data/recipes/RecipeProvider	has	(Lnet/minecraft/tags/TagKey;)Lnet/minecraft/advancements/critereon/InventoryChangeTrigger$TriggerInstance;	MiscCompat	hasTag	-
+net/minecraft/client/gui/screens/worldselection/EditWorldScreen	makeBackupAndShowToast	(Lnet/minecraft/world/level/storage/LevelStorageSource;Ljava/lang/String;)V	ClientCompat	backupWorld	-
+# IOWorker(Path, sync, name): a library makes its own region storage through a constructor invoker
+net/minecraft/world/level/chunk/storage/IOWorker	<init>	(Ljava/nio/file/Path;ZLjava/lang/String;)V	MiscCompat	newIOWorker	-

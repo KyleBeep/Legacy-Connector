@@ -725,3 +725,12 @@ net/minecraft/world/entity/monster/Evoker	<init>	(Lnet/minecraft/world/level/Lev
 net/minecraft/world/entity/monster/Shulker	<init>	(Lnet/minecraft/world/level/Level;)V	=args	org/kylebeep/legacyconnector/v1_13_2/migrate/MobTypes1132.shulker@,0	(Lnet/minecraft/world/entity/EntityType;Lnet/minecraft/world/level/Level;)V
 net/minecraft/world/entity/monster/Giant	<init>	(Lnet/minecraft/world/level/Level;)V	=args	org/kylebeep/legacyconnector/v1_13_2/migrate/MobTypes1132.giant@,0	(Lnet/minecraft/world/entity/EntityType;Lnet/minecraft/world/level/Level;)V
 net/minecraft/world/entity/monster/Illusioner	<init>	(Lnet/minecraft/world/level/Level;)V	=args	org/kylebeep/legacyconnector/v1_13_2/migrate/MobTypes1132.illusioner@,0	(Lnet/minecraft/world/entity/EntityType;Lnet/minecraft/world/level/Level;)V
+# 1.13 client and loot members 1.14 dropped (a full-texture sprite, a mod's own framebuffer and overlay projection, a loot table entry)
+net/minecraft/client/renderer/texture/TextureAtlasSprite	func_110971_a	(IIIIZ)V	org/kylebeep/legacyconnector/v1_14_4/migrate/Textures1144	init	(Lnet/minecraft/client/renderer/texture/TextureAtlasSprite;IIIIZ)V
+com/mojang/blaze3d/platform/GLX	func_148822_b	()Z	org/kylebeep/legacyconnector/v1_14_4/migrate/Gl1144	yes	()Z
+com/mojang/blaze3d/platform/Window	func_198094_a	()V	org/kylebeep/legacyconnector/v1_14_4/migrate/Renderers1144	setupOverlayRendering	(Lcom/mojang/blaze3d/platform/Window;)V
+com/mojang/blaze3d/pipeline/RenderTarget	<init>	(IIZ)V	org/kylebeep/legacyconnector/v1_14_4/migrate/Probed1144	newRenderTarget	-
+com/mojang/blaze3d/pipeline/RenderTarget	func_147613_a	(II)V	org/kylebeep/legacyconnector/v1_14_4/migrate/Probed1144	createBindFramebuffer	(Lcom/mojang/blaze3d/pipeline/RenderTarget;II)V
+net/minecraft/world/level/storage/loot/entries/NestedLootTable	<init>	(Lnet/minecraft/resources/ResourceLocation;II[Lnet/minecraft/world/level/storage/loot/predicates/LootItemCondition;Ljava/lang/String;)V	org/kylebeep/legacyconnector/v1_14_4/migrate/Loot1144	tableEntry	-
+# the same light write on the level a generator holds
+net/minecraft/world/level/LevelAccessor	func_175653_a	(Lnet/minecraft/world/level/LightLayer;Lnet/minecraft/core/BlockPos;I)V	org/kylebeep/legacyconnector/v1_13_2/migrate/Gaps1132	setLight	-

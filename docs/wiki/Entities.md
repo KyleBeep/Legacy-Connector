@@ -175,6 +175,9 @@ touched: their `moveSpeed` was 0.7 and drove the old AI as it is.
   (`LegacyEntitySpawns.presentWeight`); animals, the Nether and the End kept their numbers.
 - **Melee damage.** 1.0 to 1.2.5 had the field `EntityMob.attackStrength`, 1.3.2 to 1.5.2 the method `getAttackStrength(Entity)`. The shim's `EntityMob` asks both before a hit
   and puts the answer into the attack damage attribute; a mob that states neither keeps its attribute.
+- **Members the player had too.** Up to 1.5.2 `EntityLiving` was the player's class as well. A call of a member only the 1.7.10 `EntityLiving` has is cast
+  to it (`LivingCasts152`), which throws for a player. What the facade answers for every living entity is not cast: `faceEntity` (a mod turns the player for a
+  moment to ask what it sees), the attack target, the move helper, the senses and the home position. Add a member there when a mod calls it on a player.
 
 ## Fake players of old mods
 

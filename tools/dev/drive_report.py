@@ -19,7 +19,7 @@ VERSIONS = {"mc125": "1.2.5", "mc1710": "1.7.10", "mc172": "1.7.2", "mc189": "1.
             "mc1201": "1.20.1", "mc1201b": "1.20.1", "mc1204": "1.20.4", "mc1206": "1.20.6", "fabric1165": "Fabric 1.16.5", "fabric1182": "Fabric 1.18.2",
             "fabric1192": "Fabric 1.19.2", "fabric1201": "Fabric 1.20.1", "b173": "Beta 1.7.3",
             # the client scenes (scenarios/drive-client-*): what is only seen in a client
-            "client-mc1710": "1.7.10 client", "client-mc1122": "1.12.2 client", "client-mc1165": "1.16.5 client", "client-mc1201": "1.20.1 client",
+            "client-mc1710": "1.7.10 client", "client-mc1122": "1.12.2 client", "client-mc1122b": "1.12.2 client", "client-mc1165": "1.16.5 client", "client-mc1201": "1.20.1 client",
             "client-fabric1201": "Fabric 1.20.1 client"}
 LOG_NAMES = ("legacyconnector-drive.txt", "latest.log", "log.txt")
 PREFIX = re.compile(r"^\[[^\]]*\].*?\]: ")

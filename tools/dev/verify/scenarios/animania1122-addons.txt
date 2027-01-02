@@ -1,0 +1,66 @@
+# #378: the add-ons of Animania 1.12.2 in a client. The reporter saw no content of Cats & Dogs and asked about the "guide" (the Animania manual). The add-on
+# jars have no mod of their own: everything they register has the id animania, their files are under assets/<addon>/animania/ and reach the game through
+# resource packs the base mod installs itself, and their @Config classes name the base's id. Checked: items, blocks, entities, recipes and configs of all
+# three add-ons, the item models, a cat and a dog with their renderer and texture, and the manual with the add-ons' pages.
+# judge: the first picture shows a ragdoll tom and a husky with their textures; the second a cat bed, a dog house, a pet bowl and a cat tower; the third an
+# open book with text and pictures of cats (no raw "manual." keys, no missing-texture squares).
+failures: all
+mods: 1.12.2 animania-1.12.2-base
+mods: 1.12.2 animania-1.12.2-farm
+mods: 1.12.2 animania-1.12.2-extra
+mods: 1.12.2 animania-1.12.2-catsdogs
+mods: 1.12.2 CraftStudioAPI
+wait 60
+cmd /gamemode creative
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set noon
+cmd /weather clear
+cmd /fill -6 148 -6 6 148 8 minecraft:stone
+cmd /fill -6 149 -6 6 156 8 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 20
+cmd /kill @e[type=!minecraft:player]
+wait 20
+js var anR=Java.type('net.minecraft.core.registries.BuiltInRegistries'),anRL=Java.type('net.minecraft.resources.ResourceLocation');function anId(s){return anRL.parse(s);}function anMissing(reg,names){var out=[];for(var i=0;i<names.length;i++)if(!reg.containsKey(anId('animania:'+names[i])))out.push(names[i]);return out.join(' ');}"registry"
+# one thing of the base and of each add-on is enough to name the add-on that is missing; Cats & Dogs in full breadth
+expect ^items missing: $ :: 'items missing: '+anMissing(anR.ITEM,['animania_manual','entity_egg_cat_random','entity_egg_dog_random','cat_bed_1','cat_bed_2','cat_tower','dog_house','dog_pillow','litter_box','pet_bowl','block_hive','cheese_mold','block_hamster_wheel','block_trough'])
+expect ^blocks missing: $ :: 'blocks missing: '+anMissing(anR.BLOCK,['cat_bed_1','cat_bed_2','cat_tower','dog_house','dog_pillow','litter_box','pet_bowl','block_hive','cheese_mold','block_hamster_wheel'])
+expect ^entities missing: $ :: 'entities missing: '+anMissing(anR.ENTITY_TYPE,['tom_ragdoll','queen_tabby','kitten_siamese','male_husky','female_corgi','puppy_pug','mare_draft','piglet_yorkshire','hamster','hedgehog'])
+expect ^configs [4-9] :: (function(){try{var c=Java.type('legacyconnector.v1_12_2.net.minecraftforge.common.config.ConfigManager').getModConfigClasses('animania'),n=[];for(var i=0;i<c.length;i++)n.push(c[i].getSimpleName());return 'configs '+c.length+' '+n.sort().join(' ');}catch(e){return 'ERR '+e;}})()
+expect ^recipes true true true$ :: (function(){try{var seen={},it=server.getRecipeManager().getRecipes().iterator();while(it.hasNext())seen[String(anR.ITEM.getKey(it.next().value().getResultItem(server.registryAccess()).getItem()))]=true;return 'recipes '+!!seen['animania:cat_bed_1']+' '+!!seen['animania:dog_house']+' '+!!seen['animania:pet_bowl'];}catch(e){return 'ERR '+e;}})()
+expect ^names Cat Bed, Dog House, Pet Bowl, Cat Tower$ :: (function(){var S=Java.type('net.minecraft.world.item.ItemStack');return 'names '+['cat_bed_1','dog_house','pet_bowl','cat_tower'].map(function(n){return String(new S(anR.ITEM.get(anId('animania:'+n))).getHoverName().getString());}).join(', ');})()
+expect ^models missing: $ :: (function(){try{var S=Java.type('net.minecraft.world.item.ItemStack'),none=mc.getModelManager().getMissingModel(),out=[];['animania_manual','entity_egg_cat_random','entity_egg_dog_random','cat_bed_1','cat_bed_2','cat_tower','dog_house','dog_pillow','litter_box','pet_bowl'].forEach(function(n){var m=mc.getItemRenderer().getModel(new S(anR.ITEM.get(anId('animania:'+n))),mc.level,null,0);if(m===none||String(m.getParticleIcon().contents().name().getPath())=='missingno')out.push(n);});return 'models missing: '+out.join(' ');}catch(e){return 'ERR '+e;}})()
+cmd /summon animania:tom_ragdoll -1.0 149 4.0 {NoAI:1b,PersistenceRequired:1b,Rotation:[150f,0f]}
+cmd /summon animania:male_husky 2.0 149 4.0 {NoAI:1b,PersistenceRequired:1b,Rotation:[210f,0f]}
+wait 60
+# the hosted renderer of each and the texture it names, which has to be a file the game finds
+js function anDrawn(id){var it=mc.level.entitiesForRendering().iterator();while(it.hasNext()){var e=it.next();if(String(anR.ENTITY_TYPE.getKey(e.getType()))!=id)continue;var w=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122').wrap(e),r=Java.type('legacyconnector.v1_12_2.net.minecraft.client.renderer.entity.RenderManager').mcc$instance().getEntityRenderObject(w),c=r.getClass(),m=null;while(c!=null&&m==null){var ms=c.getDeclaredMethods();for(var i=0;i<ms.length;i++)if(ms[i].getName()=='getEntityTexture'&&!ms[i].isBridge()){m=ms[i];break;}c=c.getSuperclass();}m.setAccessible(true);var t=String(m.invoke(r,w));return r.getClass().getName()+' '+t+' found '+mc.getResourceManager().getResource(anId(t)).isPresent();}return 'not in the client';}"drawn"
+expect ^com\.animania\.addons\.catsdogs\..* animania:textures/entity/cats/.*\.png found true$ :: (function(){try{return anDrawn('animania:tom_ragdoll');}catch(e){return 'ERR '+e;}})()
+expect ^com\.animania\.addons\.catsdogs\..* animania:textures/entity/dogs/.*\.png found true$ :: (function(){try{return anDrawn('animania:male_husky');}catch(e){return 'ERR '+e;}})()
+shot animania1122-addons-animals
+cmd /kill @e[type=!minecraft:player]
+cmd /setblock -2 149 3 animania:cat_bed_1
+cmd /setblock -1 149 4 animania:dog_house
+cmd /setblock 1 149 3 animania:pet_bowl
+cmd /setblock 2 149 4 animania:cat_tower
+cmd /tp @s 0.5 150 0.0 0 30
+wait 40
+shot animania1122-addons-blocks
+# the manual: a right click opens it; it holds the pages of the base and of each add-on, and a topic of Cats & Dogs with more than one page is turned
+cmd /item replace entity @s hotbar.0 with animania:animania_manual
+slot 0
+wait 20
+useitem
+wait 30
+js var anG=Java.type('com.animania.manual.gui.GuiManual').INSTANCE;function anTopics(){var out=[],it=anG.manualContent.entrySet().iterator();while(it.hasNext()){var e=it.next();out.push([String(e.getKey()),e.getValue()]);}return out.sort(function(a,b){return a[0]<b[0]?-1:1;});}"manual"
+expect ^manual open true, errored false$ :: 'manual open '+(mc.screen!=null&&String(anG.currentTopic.getId())=='animania:manual/startpage.json')+', errored '+Java.type('com.animania.manual.resources.ManualResourceLoader').errored
+expect ^topics true, farm true extra true catsdogs true :: (function(){try{var t=anTopics(),has=function(p){return t.some(function(x){return x[0].indexOf('animania:manual/'+p+'/')==0;});};return 'topics '+(t.length>50)+', farm '+has('farm')+' extra '+has('extra')+' catsdogs '+has('catsdogs')+', '+t.length;}catch(e){return 'ERR '+e;}})()
+expect ^pages [2-9] animania:manual/catsdogs/ :: (function(){try{var best=anTopics().filter(function(x){return x[0].indexOf('animania:manual/catsdogs/entities/cats/')==0;}).sort(function(a,b){return b[1].getPages().size()-a[1].getPages().size();})[0];mc.executeBlocking(function(){anG.currentTopic=best[1];anG.pageIndex=0;anG.initComponents();anG.updateButtons();});return 'pages '+best[1].getPages().size()+' '+best[0];}catch(e){return 'ERR '+e;}})()
+wait 20
+shot animania1122-addons-manual
+js mc.executeBlocking(function(){anG.pageIndex=1;anG.initComponents();anG.updateButtons();});"turned"
+wait 20
+shot animania1122-addons-manual-2
+logabsent Error while building the book|Failed to get addon (path|file)
+logabsent Error rendering entity|Rendering entity in world
+logabsent com[/.]animania[/.].*(NoSuchMethodError|NoClassDefFoundError|AbstractMethodError|NoSuchFieldError)|(NoSuchMethodError|NoClassDefFoundError|AbstractMethodError|NoSuchFieldError).*com[/.]animania

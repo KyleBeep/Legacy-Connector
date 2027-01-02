@@ -2782,6 +2782,8 @@ final class Mixin1201 {
         int n = 0;
         for (ClassNode c : nodes) {
             if (types.contains(c.name)) continue;
+            // a class that implements one (a mixin of Ingredient that "implements MatchingStackAccessor") would load it with its target
+            if (c.interfaces != null && c.interfaces.removeIf(types::contains)) n++;
             for (org.objectweb.asm.tree.FieldNode f : c.fields) {
                 String d = retype(f.desc, types);
                 if (!d.equals(f.desc)) { f.desc = d; n++; }
@@ -2874,7 +2876,8 @@ final class Mixin1201 {
      * Fields whose erased type 1.21.1 kept while the type arguments changed: Forge 1.20.1 patched the colour handler maps to be keyed by registry delegates
      * ({@code Map<Holder.Reference<Block>, BlockColor>}), NeoForge 1.21.1 keys them by the block or item; {@code TrackedEntity.seenBy} held players until
      * 1.16 and holds their connections since; the recipe book's {@code RecipeCollection} held recipes until 1.20.1 and
-     * holds their holders since, and so does {@code RecipeManager.byName}. {@code DimensionSpecialEffects.EFFECTS} is kept and unread. Their accessors and shadows go to the {@code $get$} / {@code $set$} rows like a retyped field's (a converting view); a jar
+     * holds their holders since, and so does {@code RecipeManager.byName}. {@code Camera.rotation} (and the renderers' {@code cameraOrientation}) is in a frame
+     * half a turn from the old one, and the camera's angles no longer turn the view by themselves ({@code OldCameraFrame}). {@code DimensionSpecialEffects.EFFECTS} is kept and unread. Their accessors and shadows go to the {@code $get$} / {@code $set$} rows like a retyped field's (a converting view); a jar
      * of a version without such a row keeps the field.
      */
     static final java.util.Set<String> REKEYED_FIELDS = java.util.Set.of("net/minecraft/client/color/block/BlockColors.blockColors",
@@ -2884,6 +2887,8 @@ final class Mixin1201 {
             "net/minecraft/client/gui/screens/recipebook/RecipeCollection.fitsDimensions",
             "net/minecraft/client/gui/screens/recipebook/RecipeCollection.known",
             "net/minecraft/client/renderer/DimensionSpecialEffects.EFFECTS",
+            "net/minecraft/client/Camera.rotation", "net/minecraft/client/Camera.xRot", "net/minecraft/client/Camera.yRot",
+            "net/minecraft/client/renderer/entity/EntityRenderDispatcher.cameraOrientation",
             "net/minecraft/world/item/crafting/RecipeManager.byName");
 
     /** The same for methods: descriptor unchanged, other elements expected. A mixin's own call of such a shadow takes the call row as in any other class. */
@@ -4867,21 +4872,44 @@ final class Mixin1201 {
         return descs == null ? null : descs.contains(key.substring(paren));
     }
 
+    /** Whether a library class, or one above it, declares the field {@code name:descriptor}; null when the loader cannot see the class. */
+    static Boolean libraryHasField(String owner, String key) {
+        Class<?> k = libraryClass(owner);
+        if (k == null) return null;
+        try {
+            java.util.ArrayDeque<Class<?>> todo = new java.util.ArrayDeque<>(java.util.List.of(k));
+            while (!todo.isEmpty()) {
+                Class<?> c = todo.pop();
+                for (java.lang.reflect.Field f : c.getDeclaredFields()) {
+                    if (key.equals(f.getName() + ":" + Type.getDescriptor(f.getType()))) return true;
+                }
+                if (c.getSuperclass() != null) todo.add(c.getSuperclass());
+                todo.addAll(java.util.List.of(c.getInterfaces()));
+            }
+            return false;
+        } catch (LinkageError e) {
+            return null;
+        }
+    }
+
+    private static Class<?> libraryClass(String owner) {
+        for (ClassLoader loader : new ClassLoader[] {Mixin1201.class.getClassLoader(), Thread.currentThread().getContextClassLoader()}) {
+            if (loader == null) continue;
+            try {
+                return Class.forName(owner.replace('/', '.'), false, loader);
+            } catch (ClassNotFoundException | LinkageError e) {
+                // try the next loader
+            }
+        }
+        return null;
+    }
+
     /**
      * The descriptors of the methods called {@code name} on a library class the index does not hold or on any class above it, by reflection without
      * initializing anything; null when the loader cannot see the class.
      */
     static List<String> libraryMethodsNamed(String owner, String name) {
-        Class<?> k = null;
-        for (ClassLoader loader : new ClassLoader[] {Mixin1201.class.getClassLoader(), Thread.currentThread().getContextClassLoader()}) {
-            if (loader == null) continue;
-            try {
-                k = Class.forName(owner.replace('/', '.'), false, loader);
-                break;
-            } catch (ClassNotFoundException | LinkageError e) {
-                // try the next loader
-            }
-        }
+        Class<?> k = libraryClass(owner);
         if (k == null) return null;
         try {
             List<String> out = new java.util.ArrayList<>();
@@ -4924,7 +4952,8 @@ final class Mixin1201 {
             if (method && owner.startsWith("java/")) return jdkHasMethod(owner, key);
             // a library class above the target (FriendlyByteBuf extends netty's ByteBuf): known by reflection when the loader sees the library
             if (method) return libraryHasMethod(owner, key);
-            return null;
+            // an interface of brigadier above the target (SlotArgument is an ArgumentType) made a gone field "unknown", and its accessor failed the apply
+            return libraryHasField(owner, key);
         }
         if ((method ? mm.methods() : mm.fields()).contains(key)) return true;
         if (!method && PUT_BACK_FIELDS.contains(owner + "." + key)) return true;

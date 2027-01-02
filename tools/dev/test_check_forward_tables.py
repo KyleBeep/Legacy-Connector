@@ -53,12 +53,28 @@ class ForwardTablesTest(unittest.TestCase):
         self.assertEqual(1, len([p for p in found if p.startswith("clientreceiver")]))
 
     def test_a_config_helper_in_a_class_that_names_the_game(self):
-        check._sources["org/kylebeep/Names"] = "public static void reload(net.minecraft.client.Minecraft mc) {}\n    public static Object format(Object spec) {}"
+        check._sources["org/kylebeep/Names"] = "public static void reload(net.minecraft.client.Minecraft mc) { mc.reload(); }\n    public static Object format(Object spec) {}"
         check._sources["org/kylebeep/Clean"] = "/** {@link net.minecraft.client.Minecraft} */\n    String s = \"net.minecraft.world.Level\"; // net.minecraft.X\n    public static java.util.Optional<java.util.function.Supplier<net.minecraft.client.Minecraft>> format(Object spec) {}"
         row = lambda cls: ["net/neoforged/neoforge/common/ModConfigSpec.configFormat()Lx/F;", f"org/kylebeep/{cls}.format"]
         for cls, count in (("Names", 1), ("Clean", 0)):
             found = self.scan_of("1.16.5", {"forge-call-rewrites.tsv": [row(cls)]})
             self.assertEqual(count, len([p for p in found if p.startswith("clientnamed")]), cls)
+
+    def test_a_helper_asked_before_mixins_are_prepared_names_a_game_class(self):
+        check._sources["org/kylebeep/Early"] = "import net.neoforged.neoforge.common.ModConfigSpec;\npublic final class Early extends Late { Object o = new ModConfigSpec.Builder(); }"
+        check._sources["org/kylebeep/Quiet"] = "import net.neoforged.fml.ModList;\npublic final class Quiet {}"
+        check._sources["org/kylebeep/Late"] = "public class Late {}"
+        declared = "import net.neoforged.neoforge.common.ModConfigSpec;\nimport net.minecraft.client.Minecraft;\npublic final class Typed {\n    static Object format(ModConfigSpec spec, net.minecraft.client.Minecraft mc) { return null; } }"
+        check._sources["org/kylebeep/Typed"] = declared   # neither parameter is dereferenced: the constant pool names neither class
+        check._sources["org/kylebeep/Used"] = declared.replace("return null", "return spec.save()")
+        call = lambda owner, name, cls: [owner, name, "()V", f"org/kylebeep/{cls}", name, "(Ljava/lang/Object;)V"]
+        for rows, count in (([call("java/lang/Object", "toString", "Early")], 1), ([call("net/neoforged/neoforgespi/language/IModInfo", "getVersion", "Early")], 1),
+                            ([call("java/lang/Object", "notify", "Early")], 0), ([call("java/lang/Object", "toString", "Quiet")], 0),
+                            ([call("java/lang/Object", "toString", "Typed")], 0), ([call("java/lang/Object", "toString", "Used")], 1)):
+            found = self.scan_of("1.20.1", {"mc-calls.tsv": rows})
+            self.assertEqual(count, len([p for p in found if p.startswith("earlynamed\t1.20.1")]), rows)
+        found = self.scan_of("1.20.1", {"forge-call-rewrites.tsv": [["net/neoforged/fml/ModList.get()V", "org/kylebeep/Early.get"]]})
+        self.assertEqual(1, len([p for p in found if p.startswith("earlynamed\t1.20.1")]))
 
 
 if __name__ == "__main__":

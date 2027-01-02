@@ -2656,6 +2656,14 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
 
     public boolean isEntityInsideOpaqueBlock() {
         World world = mcc$get$world(this);
+        if (world != null && mcc$hosted()) {
+            // 1.12's rule at 1.12's points; the host's isInWall asks here, so a mod's override decides
+            net.minecraft.world.level.BlockGetter level = world.mcc$access();
+            return mcc$sampleOpaque(mcc$get$noClip(this), mcc$get$posX(this), mcc$get$posY(this), mcc$get$posZ(this), mcc$get$width(this), getEyeHeight(), pos -> {
+                var at = new net.minecraft.core.BlockPos(pos.getX(), pos.getY(), pos.getZ());
+                return level.getBlockState(at).isSuffocating(level, at);
+            });
+        }
         if (world != null && world.mcc$access() instanceof net.minecraft.server.level.WorldGenRegion) {
             // 1.12 sampled the eight corners around the entity's eye through its World. Calling the
             // native host's isInWall here instead reads the real ServerLevel and waits for the chunk
