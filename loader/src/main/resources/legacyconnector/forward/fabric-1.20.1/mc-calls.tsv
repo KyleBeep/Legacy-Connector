@@ -194,3 +194,8 @@ net/minecraft/nbt/CompoundTag	put	(Lorg/kylebeep/legacyconnector/fabric/v1_20_1/
 net/minecraft/nbt/CompoundTag	has	(Lorg/kylebeep/legacyconnector/fabric/v1_20_1/LegacyOwoNbtKey;)Z	org/kylebeep/legacyconnector/fabric/v1_20_1/OwoNbtCarrier	has	-
 net/minecraft/nbt/CompoundTag	delete	(Lorg/kylebeep/legacyconnector/fabric/v1_20_1/LegacyOwoNbtKey;)V	org/kylebeep/legacyconnector/fabric/v1_20_1/OwoNbtCarrier	delete	-
 net/minecraft/nbt/CompoundTag	mutate	(Lorg/kylebeep/legacyconnector/fabric/v1_20_1/LegacyOwoNbtKey;Ljava/util/function/Function;)V	org/kylebeep/legacyconnector/fabric/v1_20_1/OwoNbtCarrier	mutate	-
+# --- owo-lib up to 0.11: one serializer registry for all channels, and the equipment slot of its item settings
+io/wispforest/owo/network/serialization/PacketBufSerializer	register	(Ljava/lang/Class;Lnet/minecraft/network/codec/StreamEncoder;Lnet/minecraft/network/codec/StreamDecoder;)V	OwoSerializers	register	-
+io/wispforest/owo/network/OwoNetChannel	create	(Lnet/minecraft/resources/ResourceLocation;)Lio/wispforest/owo/network/OwoNetChannel;	OwoSerializers	create	(Lnet/minecraft/resources/ResourceLocation;)Ljava/lang/Object;
+io/wispforest/owo/network/OwoNetChannel	createOptional	(Lnet/minecraft/resources/ResourceLocation;)Lio/wispforest/owo/network/OwoNetChannel;	OwoSerializers	createOptional	(Lnet/minecraft/resources/ResourceLocation;)Ljava/lang/Object;
+io/wispforest/owo/itemgroup/OwoItemSettings	equipmentSlot	(Lnet/fabricmc/fabric/api/item/v1/EquipmentSlotProvider;)Lio/wispforest/owo/itemgroup/OwoItemSettings;	OwoItemSettingsCompat	equipmentSlot	(Lnet/minecraft/world/item/Item$Properties;Lnet/fabricmc/fabric/api/item/v1/EquipmentSlotProvider;)Lnet/minecraft/world/item/Item$Properties;
