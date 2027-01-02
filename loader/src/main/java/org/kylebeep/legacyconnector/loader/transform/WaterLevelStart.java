@@ -51,7 +51,7 @@ final class WaterLevelStart {
     private static boolean raised(MethodNode m, FieldInsnNode field) {
         boolean read = false, max = false;
         for (AbstractInsnNode in = field.getNext(); in != null; in = in.getNext()) {
-            if (!(in instanceof FieldInsnNode f) || !f.name.equals(field.name) || !f.desc.equals("D")) continue;
+            if (!(in instanceof FieldInsnNode f) || !f.owner.equals(field.owner) || !f.name.equals(field.name) || !f.desc.equals(field.desc)) continue;
             if (f.getOpcode() == Opcodes.GETFIELD) read = true;
             if (f.getOpcode() == Opcodes.PUTFIELD && previous(f) instanceof MethodInsnNode c && c.owner.equals("java/lang/Math")
                     && c.name.equals("max") && c.desc.equals("(DD)D")) max = true;

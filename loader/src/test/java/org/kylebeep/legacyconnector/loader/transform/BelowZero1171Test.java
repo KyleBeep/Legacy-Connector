@@ -18,6 +18,7 @@ import org.objectweb.asm.tree.ClassNode;
 public class BelowZero1171Test {
     public static class Box {
         public double minY;
+        public double largest;
     }
 
     /** The search of Minecraft's boat up to 1.17.1, as mods copied it: the water of each column is given by its height. */
@@ -47,6 +48,12 @@ public class BelowZero1171Test {
         public double plain(Box box) {
             this.largest = Double.MIN_VALUE;
             return this.largest + box.minY;
+        }
+
+        public double separateFields(Box box) {
+            this.largest = Double.MIN_VALUE;
+            box.largest = Math.max(box.minY, box.largest);
+            return this.largest;
         }
     }
 
@@ -187,6 +194,7 @@ public class BelowZero1171Test {
         Object s = ship.getConstructor().newInstance();
         assertEquals(Double.MIN_VALUE, ship.getMethod("strongest", double[].class).invoke(s, (Object) new double[] {-3}));
         assertEquals(Double.MIN_VALUE, ship.getMethod("plain", Box.class).invoke(s, new Box()));
+        assertEquals(Double.MIN_VALUE, ship.getMethod("separateFields", Box.class).invoke(s, new Box()), "only the other class's field is raised");
     }
 
     @Test
