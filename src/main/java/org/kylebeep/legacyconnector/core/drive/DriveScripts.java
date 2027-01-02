@@ -105,6 +105,7 @@ final class DriveScripts {
     private static final long SEED = 20270102L;
     private static final int MENU_SLOTS = 100;
     private static final int COMMANDS_PER_ROOT = 6;
+    private static final int COMPLETED_PER_ROOT = 16;
 
     private final DriveStage stage;
     private final Set<String> mods;
@@ -1348,11 +1349,25 @@ final class DriveScripts {
         }
     }
 
+    private List<String> completions(String typed) {
+        try {
+            var source = stage.player.createCommandSourceStack().withPermission(4);
+            var offered = dispatcher().getCompletionSuggestions(dispatcher().parse(typed, source)).getNow(null);
+            return offered == null ? List.of() : offered.getList().stream().map(s -> s.getText()).toList();
+        } catch (RuntimeException | LinkageError e) {
+            return List.of(); // a command that completes nothing
+        }
+    }
+
     private void command(Script script, int place, String name) {
         CommandNode<CommandSourceStack> root = dispatcher().getRoot().getChild(name);
         if (root == null) return;
         Map<String, Boolean> lines = new java.util.LinkedHashMap<>();
         lines(root, name, 0, lines);
+        // the sub-commands of a command that takes its arguments as one: what it completes
+        if (root.getChild("args") != null) {
+            for (String line : DriveReport.completionLines(name, typed -> completions(typed), COMPLETED_PER_ROOT)) lines.put(line, true);
+        }
         for (String line : lines.keySet()) {
             script.add(player(place, "/" + line, 1, () -> {
                 try {
