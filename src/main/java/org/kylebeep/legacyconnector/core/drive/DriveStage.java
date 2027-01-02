@@ -122,7 +122,11 @@ final class DriveStage {
         enter();
     }
 
+    /** Whether the player now on the stage has logged out. */
+    private boolean left;
+
     private void enter() {
+        left = false;
         player = new DrivePlayer(server, level);
         Vec3 at = Vec3.atBottomCenterOf(corner(0).offset(1, 0, 1));
         player.moveTo(at.x, at.y, at.z, 0, 0);
@@ -131,12 +135,20 @@ final class DriveStage {
         guarded("player", "logs in", () -> EventHooks.firePlayerLoggedIn(player));
     }
 
+    /** What happens when play ends, while it still counts: the world is saved, as every few minutes it is, and the player logs out. */
+    void leave() {
+        guarded("world", "save", () -> server.saveAllChunks(true, false, true));
+        if (player == null || left) return;
+        left = true;
+        guarded("player", "logs out", () -> {
+            player.closeContainer();
+            EventHooks.firePlayerLoggedOut(player);
+        });
+    }
+
     void close() {
         if (player != null) {
-            guarded("player", "logs out", () -> {
-                player.closeContainer();
-                EventHooks.firePlayerLoggedOut(player);
-            });
+            if (!left) leave();
             player.serverLevel().removePlayerImmediately(player, Entity.RemovalReason.DISCARDED);
             player = null;
         }

@@ -29,8 +29,9 @@ js function items(make) { var bad = []; NAMES.forEach(function (n) { var r; try 
 expect ^PAINTED ITEMS 0 ?$ :: (function () { var b = items(painted); return "PAINTED ITEMS " + b.length + " " + b.join("; "); })()
 # as the original: unpainted ones draw the missing sprite
 expect ^UNPAINTED ITEMS [1-9] :: (function () { var b = items(plain); return "UNPAINTED ITEMS " + b.length + " " + b.join("; "); })()
-# the painted fused quartz items take the unpainted glass's item model (ICustomItemResourceLocation): a model, not none
-expect ^QUARTZ 0 ?$ :: (function () { var bad = [], I = Java.type("net.minecraft.core.registries.BuiltInRegistries").ITEM, R = Java.type("net.minecraft.resources.ResourceLocation"); ["", "1", "2"].forEach(function (s) { var k = R.parse("enderio:block_painted_fused_quartz" + s); if (!I.containsKey(k)) return; if (itemMissing(new (Java.type("net.minecraft.world.item.ItemStack"))(I.get(k))) === "no model") bad.push("quartz" + s); }); return "QUARTZ " + bad.length + " " + bad.join("; "); })()
+# painted fused quartz: unpainted it is the missing model, as in the original (BlockPaintedFusedQuartz$1 maps nothing, so EnderItemOverrideList
+# returns ModelManager.getMissingModel()); painted it shows the paint
+expect ^QUARTZ fine, no model$ :: (function () { return "QUARTZ " + itemMissing(painted("fused_quartz")) + ", " + itemMissing(plain("fused_quartz")); })()
 js function put(make, z) { var bad = []; NAMES.forEach(function (n, i) { var x = i - 9 + (i > 8 ? 1 : 0), r = L751.use(make(n), x, 149, z, 0); if (/minecraft:air|^error/.test(r)) bad.push(n + " " + r); }); return "PUT " + (NAMES.length - bad.length) + " OF " + NAMES.length + " " + bad.join("; "); } "ok"
 expect ^PUT 18 OF 18 ?$ :: put(painted, 2)
 expect ^PUT 18 OF 18 ?$ :: put(plain, 6)
