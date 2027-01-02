@@ -225787,6 +225787,390 @@
    }
   },
   {
+   "mc": "1.3.2",
+   "date": "2027-01-02",
+   "version": "0.6.4-nightly.65.c12663e",
+   "counts": {
+    "links": 21,
+    "soft": 0,
+    "stubs": 1,
+    "gap_shim": 0,
+    "gap_mod": 0,
+    "gap_lib": 0,
+    "gap_version": 0,
+    "engine": 0
+   },
+   "env": {
+    "layer": "0.6.4-nightly.65.c12663e",
+    "jars": 39,
+    "minecraft": "1.21.1",
+    "neoforge": "21.1.268",
+    "shim": "86d632177b67"
+   },
+   "mods": [
+    [
+     "Advanced Machinse",
+     "v1.6b",
+     "links",
+     ""
+    ],
+    [
+     "Advanced Solar Panels",
+     "3.1.0",
+     "links",
+     ""
+    ],
+    [
+     "BC Builders",
+     "3.2.0pre9",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "ElementalCreepers",
+     "2.5",
+     "links",
+     ""
+    ],
+    [
+     "Friendsss",
+     "0.0.1",
+     "links",
+     ""
+    ],
+    [
+     "IndustrialCraft 2",
+     "1.106",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "Logistics Pipes",
+     "0.5.1.pre12",
+     "links",
+     "3 synthesized stub(s)"
+    ],
+    [
+     "MFR Grass Fertilizer Addon",
+     "1.3.2R1.5.4",
+     "links",
+     ""
+    ],
+    [
+     "mod_Allocator",
+     "0.0.0-legacy",
+     "links",
+     ""
+    ],
+    [
+     "mod_BiomesOPlenty",
+     "0.0.0-legacy",
+     "stubs",
+     "32 synthesized stub(s)"
+    ],
+    [
+     "mod_ElementalCreepers",
+     "0.0.0-legacy",
+     "links",
+     ""
+    ],
+    [
+     "mod_GlowstoneSeeds",
+     "0.0.0-legacy",
+     "links",
+     "2 synthesized stub(s)"
+    ],
+    [
+     "mod_InvTweaks",
+     "0.0.0-legacy",
+     "links",
+     ""
+    ],
+    [
+     "mod_SmartMoving",
+     "0.0.0-legacy",
+     "links",
+     "2 synthesized stub(s)"
+    ],
+    [
+     "mod_Timber",
+     "0.0.0-legacy",
+     "links",
+     ""
+    ],
+    [
+     "mod_TooManyItems",
+     "0.0.0-legacy",
+     "links",
+     ""
+    ],
+    [
+     "More Pistons",
+     "1.0.1 for [1.3.2]",
+     "links",
+     ""
+    ],
+    [
+     "Mystcraft",
+     "0.9.2.00",
+     "links",
+     ""
+    ],
+    [
+     "PortalGun",
+     "1.3.2.1",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "Rei's Minimap",
+     "0.0.0-legacy",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "The Twilight Forest",
+     "1.11.11",
+     "links",
+     "6 synthesized stub(s)"
+    ],
+    [
+     "Thermal Expansion",
+     "1.0.7.0",
+     "links",
+     "1 synthesized stub(s)"
+    ]
+   ],
+   "stubCounts": {
+    "mod_BiomesOPlenty": 32,
+    "Logistics Pipes": 3,
+    "mod_SmartMoving": 2,
+    "Thermal Expansion": 1,
+    "Rei's Minimap": 1,
+    "BC Builders": 1,
+    "mod_GlowstoneSeeds": 2,
+    "IndustrialCraft 2": 1,
+    "PortalGun": 1,
+    "The Twilight Forest": 6
+   },
+   "stubMembers": 50,
+   "stubDistinct": 49,
+   "stubTop": [
+    [
+     "legacyconnector.v1_7_10.net.minecraft.client.gui.inventory.GuiContainer.mcc125$was$b$g()V",
+     2
+    ],
+    [
+     "legacyconnector.v1_6_4.net.minecraft.src.RenderPlayerBase.drawFirstPersonHand()V",
+     1
+    ],
+    [
+     "legacyconnector.v1_7_10.codechicken.nei.recipe.TemplateRecipeHandler$RecipeTransferRect.<init>(Llegacyconnector.v1_7_10.codechicken.nei.recipe.TemplateRecipeHandler;Ljava.awt.Rectangle;Ljava.lang.String;[Ljava.lang.Object;)V -> (Ljava.awt.Rectangle;Ljava.lang.String;[Ljava.lang.Object;)V",
+     1
+    ],
+    [
+     "legacyconnector.v1_7_10.forestry.api.apiculture.IBeeRoot.getApiaristTracker(Llegacyconnector.v1_7_10.net.minecraft.world.World;)Llegacyconnector.v1_7_10.forestry.api.apiculture.IApiaristTracker;",
+     1
+    ],
+    [
+     "legacyconnector.v1_7_10.net.minecraft.client.entity.EntityClientPlayerMP.mcc125$swingArmTicks:I",
+     1
+    ],
+    [
+     "legacyconnector.v1_7_10.net.minecraft.client.multiplayer.WorldClient.<init>(Llegacyconnector.v1_7_10.net.minecraft.client.network.NetHandlerPlayClient;Llegacyconnector.v1_7_10.net.minecraft.world.WorldSettings;IILlegacyconnector.v1_7_10.net.minecraft.profiler.Profiler;)V -> (Llegacyconnector.v1_7_10.net.minecraft.client.network.NetHandlerPlayClient;Llegacyconnector.v1_7_10.net.minecraft.world.WorldSettings;ILlegacyconnector.v1_7_10.net.minecraft.world.EnumDifficulty;Llegacyconnector.v1_7_10.net.minecraft.profiler.Profiler;)V",
+     1
+    ],
+    [
+     "legacyconnector.v1_7_10.net.minecraft.client.renderer.entity.RenderPlayer.a()V",
+     1
+    ],
+    [
+     "legacyconnector.v1_7_10.net.minecraft.client.settings.GameSettings.ofRenderDistanceFine:I",
+     1
+    ],
+    [
+     "legacyconnector.v1_7_10.net.minecraft.entity.boss.EntityDragonPart.<init>(Llegacyconnector.v1_6_4.net.minecraft.src.EntityDragonBase;Ljava.lang.String;FF)V -> (Llegacyconnector.v1_7_10.net.minecraft.entity.IEntityMultiPart;Ljava.lang.String;FF)V",
+     1
+    ],
+    [
+     "legacyconnector.v1_7_10.net.minecraft.item.ItemBlock.placeBlockAt(Llegacyconnector.v1_7_10.net.minecraft.item.ItemStack;Llegacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayer;Llegacyconnector.v1_7_10.net.minecraft.world.World;IIIIFFF)Z",
+     1
+    ],
+    [
+     "legacyconnector.v1_7_10.net.minecraft.world.MinecraftException.<init>()V -> (Ljava.lang.String;)V",
+     1
+    ],
+    [
+     "legacyconnector.v1_7_10.net.minecraft.world.MinecraftException.a(Llegacyconnector.v1_7_10.net.minecraft.world.World;Ljava.util.Random;III)Z",
+     1
+    ],
+    [
+     "legacyconnector.v1_7_10.net.minecraft.world.Teleporter.<init>()V -> (Llegacyconnector.v1_7_10.net.minecraft.world.WorldServer;)V",
+     1
+    ],
+    [
+     "legacyconnector.v1_7_10.net.minecraft.world.biome.BiomeDecorator.blueFlowersPerChunk:I",
+     1
+    ],
+    [
+     "legacyconnector.v1_7_10.net.minecraft.world.biome.BiomeDecorator.bouldersPerChunk:I",
+     1
+    ],
+    [
+     "legacyconnector.v1_7_10.net.minecraft.world.biome.BiomeDecorator.cattailsPerChunk:I",
+     1
+    ],
+    [
+     "legacyconnector.v1_7_10.net.minecraft.world.biome.BiomeDecorator.cropsPerChunk:I",
+     1
+    ],
+    [
+     "legacyconnector.v1_7_10.net.minecraft.world.biome.BiomeDecorator.deadGrassPerChunk:I",
+     1
+    ],
+    [
+     "legacyconnector.v1_7_10.net.minecraft.world.biome.BiomeDecorator.desertCactiPerChunk:I",
+     1
+    ],
+    [
+     "legacyconnector.v1_7_10.net.minecraft.world.biome.BiomeDecorator.desertGrassPerChunk:I",
+     1
+    ],
+    [
+     "legacyconnector.v1_7_10.net.minecraft.world.biome.BiomeDecorator.generateAsh:Z",
+     1
+    ],
+    [
+     "legacyconnector.v1_7_10.net.minecraft.world.biome.BiomeDecorator.generateClayInStone:Z",
+     1
+    ],
+    [
+     "legacyconnector.v1_7_10.net.minecraft.world.biome.BiomeDecorator.generateDriedDirtInSand:Z",
+     1
+    ],
+    [
+     "legacyconnector.v1_7_10.net.minecraft.world.biome.BiomeDecorator.generateGrass:Z",
+     1
+    ],
+    [
+     "legacyconnector.v1_7_10.net.minecraft.world.biome.BiomeDecorator.generateMycelium:Z",
+     1
+    ],
+    [
+     "legacyconnector.v1_7_10.net.minecraft.world.biome.BiomeDecorator.generateParasite:Z",
+     1
+    ],
+    [
+     "legacyconnector.v1_7_10.net.minecraft.world.biome.BiomeDecorator.generateSand:Z",
+     1
+    ],
+    [
+     "legacyconnector.v1_7_10.net.minecraft.world.biome.BiomeDecorator.generateSandInGrass:Z",
+     1
+    ],
+    [
+     "legacyconnector.v1_7_10.net.minecraft.world.biome.BiomeDecorator.generateSandInStone:Z",
+     1
+    ],
+    [
+     "legacyconnector.v1_7_10.net.minecraft.world.biome.BiomeDecorator.generateSponge:Z",
+     1
+    ],
+    [
+     "legacyconnector.v1_7_10.net.minecraft.world.biome.BiomeDecorator.generateStoneInGrass:Z",
+     1
+    ],
+    [
+     "legacyconnector.v1_7_10.net.minecraft.world.biome.BiomeDecorator.glowFlowersPerChunk:I",
+     1
+    ],
+    [
+     "legacyconnector.v1_7_10.net.minecraft.world.biome.BiomeDecorator.melonsPerChunk:I",
+     1
+    ],
+    [
+     "legacyconnector.v1_7_10.net.minecraft.world.biome.BiomeDecorator.mudPerChunk2:I",
+     1
+    ],
+    [
+     "legacyconnector.v1_7_10.net.minecraft.world.biome.BiomeDecorator.mudPerChunk:I",
+     1
+    ],
+    [
+     "legacyconnector.v1_7_10.net.minecraft.world.biome.BiomeDecorator.oasesPerChunk2:I",
+     1
+    ],
+    [
+     "legacyconnector.v1_7_10.net.minecraft.world.biome.BiomeDecorator.oasesPerChunk:I",
+     1
+    ],
+    [
+     "legacyconnector.v1_7_10.net.minecraft.world.biome.BiomeDecorator.orangeFlowersPerChunk:I",
+     1
+    ],
+    [
+     "legacyconnector.v1_7_10.net.minecraft.world.biome.BiomeDecorator.pondsPerChunk:I",
+     1
+    ],
+    [
+     "legacyconnector.v1_7_10.net.minecraft.world.biome.BiomeDecorator.purpleFlowersPerChunk:I",
+     1
+    ],
+    [
+     "legacyconnector.v1_7_10.net.minecraft.world.biome.BiomeDecorator.rosesPerChunk:I",
+     1
+    ],
+    [
+     "legacyconnector.v1_7_10.net.minecraft.world.biome.BiomeDecorator.thornsPerChunk:I",
+     1
+    ],
+    [
+     "legacyconnector.v1_7_10.net.minecraft.world.biome.BiomeDecorator.tinyFlowersPerChunk:I",
+     1
+    ],
+    [
+     "legacyconnector.v1_7_10.net.minecraft.world.biome.BiomeDecorator.toadstoolsPerChunk:I",
+     1
+    ],
+    [
+     "legacyconnector.v1_7_10.net.minecraft.world.biome.BiomeDecorator.whiteFlowersPerChunk:I",
+     1
+    ],
+    [
+     "legacyconnector.v1_7_10.net.minecraft.world.chunk.storage.ExtendedBlockStorage.<init>(I)V -> (IZ)V",
+     1
+    ],
+    [
+     "legacyconnector.v1_7_10.net.minecraft.world.storage.MapData.mcc125$c:I",
+     1
+    ],
+    [
+     "legacyconnector.v1_7_10.net.minecraft.world.storage.MapData.mcc125$ticks:I",
+     1
+    ],
+    [
+     "legacyconnector_synth.v1_4_7.cpw.mods.fml.client.SpriteHelper.registerSpriteMapForFile(Ljava.lang.String;Ljava.lang.String;)V",
+     1
+    ]
+   ],
+   "assets": {
+    "checked": 22,
+    "modsWithLayerProblems": 0,
+    "layerRefs": 0,
+    "modsWithOwnProblems": 0,
+    "ownRefs": 0
+   },
+   "source": "mcarchive",
+   "vs": {
+    "date": "2026-12-28",
+    "version": "0.6.3-nightly.61.47c93f0",
+    "regressed": [],
+    "fixed": [],
+    "regressedCount": 0,
+    "fixedCount": 0
+   }
+  },
+  {
    "mc": "1.4.7",
    "date": "2026-11-15",
    "version": "0.4.14",
