@@ -292,12 +292,62 @@ public final class BridgeHelpers {
         return input(container);
     }
 
+    /**
+     * The input for a lookup in {@code manager}: a mod's own recipe type may hold vanilla-based recipes (an altar of cooking recipes), which cast their
+     * input to that class, so the type's recipes say what it takes.
+     */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    public static RecipeInput input(net.minecraft.world.item.crafting.RecipeManager manager, net.minecraft.world.item.crafting.RecipeType<?> type,
+            Container container) {
+        if (type == null || container instanceof GridContainer || vanillaType(type)) return input(type, container);
+        // remembered until the recipes are replaced (a new map of names then): the list of a type's recipes is a copy, too dear per lookup
+        TypeSample sample = TYPE_SAMPLES.get(type);
+        if (sample == null || sample.names() != (Object) manager.byName) {
+            var all = manager.getAllRecipesFor((net.minecraft.world.item.crafting.RecipeType) type);
+            sample = new TypeSample(manager.byName, all.isEmpty() ? null : ((net.minecraft.world.item.crafting.RecipeHolder<?>) all.get(0)).value());
+            TYPE_SAMPLES.put(type, sample);
+        }
+        net.minecraft.world.item.crafting.Recipe<?> recipe = sample.first();
+        if (castsToCraftingInput(recipe) && !(container instanceof CraftingContainer)) return square(container);
+        if (recipe instanceof net.minecraft.world.item.crafting.AbstractCookingRecipe || recipe instanceof net.minecraft.world.item.crafting.SingleItemRecipe
+                || recipe instanceof net.minecraft.world.item.crafting.SmithingRecipe) {
+            return input(recipe, container);
+        }
+        return input(type, container);
+    }
+
+    private record TypeSample(Object names, net.minecraft.world.item.crafting.Recipe<?> first) {}
+
+    private static final java.util.Map<net.minecraft.world.item.crafting.RecipeType<?>, TypeSample> TYPE_SAMPLES = new java.util.concurrent.ConcurrentHashMap<>();
+    private static boolean vanillaType(net.minecraft.world.item.crafting.RecipeType<?> type) {
+        return type == net.minecraft.world.item.crafting.RecipeType.CRAFTING || type == net.minecraft.world.item.crafting.RecipeType.SMELTING
+                || type == net.minecraft.world.item.crafting.RecipeType.BLASTING || type == net.minecraft.world.item.crafting.RecipeType.SMOKING
+                || type == net.minecraft.world.item.crafting.RecipeType.CAMPFIRE_COOKING || type == net.minecraft.world.item.crafting.RecipeType.STONECUTTING
+                || type == net.minecraft.world.item.crafting.RecipeType.SMITHING;
+    }
+
+    /** Vanilla's crafting recipe classes (and a mod's subclasses of them) take a crafting input only; a mod's own recipe class takes what it is given. */
+    private static boolean castsToCraftingInput(net.minecraft.world.item.crafting.Recipe<?> recipe) {
+        return recipe instanceof net.minecraft.world.item.crafting.ShapedRecipe || recipe instanceof net.minecraft.world.item.crafting.ShapelessRecipe
+                || recipe instanceof net.minecraft.world.item.crafting.CustomRecipe;
+    }
+
+    /** A plain container as the smallest square crafting grid that holds it, for a crafting recipe asked without a grid. */
+    private static CraftingInput square(Container container) {
+        int size = container.getContainerSize();
+        int side = Math.max(1, (int) Math.ceil(Math.sqrt(size)));
+        var stacks = new java.util.ArrayList<ItemStack>(side * side);
+        for (int i = 0; i < side * side; i++) stacks.add(i < size ? container.getItem(i) : ItemStack.EMPTY);
+        return CraftingInput.of(side, side, stacks);
+    }
+
     /** {@link #input(net.minecraft.world.item.crafting.RecipeType, Container)} for the input class this recipe's own 1.21.1 class takes. */
     public static RecipeInput input(net.minecraft.world.item.crafting.Recipe<?> recipe, Container container) {
         if (recipe instanceof net.minecraft.world.item.crafting.AbstractCookingRecipe || recipe instanceof net.minecraft.world.item.crafting.SingleItemRecipe) {
             return input(net.minecraft.world.item.crafting.RecipeType.SMELTING, container);
         }
         if (recipe instanceof net.minecraft.world.item.crafting.SmithingRecipe) return input(net.minecraft.world.item.crafting.RecipeType.SMITHING, container);
+        if (castsToCraftingInput(recipe) && !(container instanceof CraftingContainer) && !(container instanceof GridContainer)) return square(container);
         if (container instanceof CraftingContainer && !(container instanceof GridContainer) && !(recipe instanceof net.minecraft.world.item.crafting.CraftingRecipe)) {
             return new ContainerInput(container);
         }

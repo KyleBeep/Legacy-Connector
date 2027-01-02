@@ -1,0 +1,5 @@
+# FML's annotation enum values became records with NeoForge 20.6 (owner TAB name TAB descriptor TAB new name)
+net/neoforged/fml/loading/moddiscovery/ModAnnotation$EnumHolder	getValue	()Ljava/lang/String;	value
+net/neoforged/fml/loading/moddiscovery/ModAnnotation$EnumHolder	getDesc	()Ljava/lang/String;	desc
+net/neoforged/fml/loading/modscan/ModAnnotation$EnumHolder	getValue	()Ljava/lang/String;	value
+net/neoforged/fml/loading/modscan/ModAnnotation$EnumHolder	getDesc	()Ljava/lang/String;	desc

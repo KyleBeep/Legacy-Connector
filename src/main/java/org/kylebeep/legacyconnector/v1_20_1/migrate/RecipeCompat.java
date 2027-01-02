@@ -96,12 +96,12 @@ public final class RecipeCompat {
     }
 
     public static Optional getRecipeFor(RecipeManager manager, RecipeType type, Container container, Level level) {
-        Optional<RecipeHolder> found = manager.getRecipeFor(type, BridgeHelpers.input(type, container), level);
+        Optional<RecipeHolder> found = manager.getRecipeFor(type, BridgeHelpers.input(manager, type, container), level);
         return found.map(RecipeCompat::unwrap);
     }
 
     public static List getRecipesFor(RecipeManager manager, RecipeType type, Container container, Level level) {
-        List<RecipeHolder> found = manager.getRecipesFor(type, BridgeHelpers.input(type, container), level);
+        List<RecipeHolder> found = manager.getRecipesFor(type, BridgeHelpers.input(manager, type, container), level);
         return found.stream().map(RecipeCompat::unwrap).collect(java.util.stream.Collectors.toCollection(java.util.ArrayList::new));
     }
 

@@ -26,6 +26,9 @@ class RecipeRows120xTest {
             assertFalse(calls.contains(gone), gone);
         }
         assertTrue(calls.contains(MANAGER + "\tgetRecipeFor\t"));
+        // the maps read by reflection: holders too
+        assertTrue(calls.contains("LaterRecipes202\tgetPrivateValue"));
+        assertFalse(calls.contains("ReflectiveFields1201\tgetPrivateValue"));
         var bridges = Mc1201Tables.load(stage).bridges.stream().filter(b -> b.oldName().equals("getRecipeFor")).toList();
         assertFalse(bridges.isEmpty());
         assertFalse(bridges.toString().contains("recipeHolderOptional"), bridges.toString());

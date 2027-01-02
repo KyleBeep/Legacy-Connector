@@ -405,6 +405,10 @@ public final class Round6Compat {
             for (Object e : ((java.util.Map<ResourceLocation, net.minecraft.world.item.crafting.Recipe<?>>) byId).entrySet()) {
                 java.util.Map.Entry<ResourceLocation, net.minecraft.world.item.crafting.Recipe<?>> entry = (java.util.Map.Entry) e;
                 ResourceLocation id = entry.getKey();
+                if ((Object) entry.getValue() instanceof net.minecraft.world.item.crafting.RecipeHolder<?> held) {
+                    holders.add(held); // a 20.2+ mod's map holds holders
+                    continue;
+                }
                 net.minecraft.world.item.crafting.Recipe<?> recipe = entry.getValue();
                 if (id == null && recipe != null) id = RecipeCompat.getId(recipe);
                 if (id == null || id == RecipeCompat.UNKNOWN_ID || recipe == null) {

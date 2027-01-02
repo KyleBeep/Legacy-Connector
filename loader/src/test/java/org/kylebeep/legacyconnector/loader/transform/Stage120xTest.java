@@ -49,6 +49,14 @@ class Stage120xTest {
     }
 
     @Test
+    void neoForge205StillHadTheEventResults() {
+        var tables = Mc1201Tables.load(ForwardStage.G_1205);
+        assertEquals("legacyconnector/v1_20_1/net/minecraftforge/eventbus/api/Event$Result", tables.classes.get("net/neoforged/bus/api/Event$Result"));
+        // NeoForge 20.6 has TriState already
+        assertFalse(Mc1201Tables.load(ForwardStage.G_1206).classes.containsKey("net/neoforged/bus/api/Event$Result"));
+    }
+
+    @Test
     void aFlowersListOfStewEffectsIsTheRecordOfIt() {
         var tables = Mc1201Tables.load(ForwardStage.G_1204);
         assertEquals("net/minecraft/world/item/component/SuspiciousStewEffects$Entry", tables.classes.get("net/minecraft/world/level/block/SuspiciousEffectHolder$EffectEntry"));

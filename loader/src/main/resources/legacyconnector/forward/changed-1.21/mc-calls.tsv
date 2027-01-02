@@ -31,3 +31,4 @@ net/minecraft/world/item/crafting/RecipeManager$CachedCheck	getRecipeFor	(Lnet/m
 net/minecraft/world/item/crafting/RecipeManager	byType	(Lnet/minecraft/world/item/crafting/RecipeType;)Ljava/util/Map;	LaterRecipes202	byType	-
 net/minecraft/world/item/crafting/RecipeManager	$get$recipes	()Ljava/util/Map;	LaterRecipes202	recipes	-
 net/minecraft/world/item/crafting/RecipeManager	$set$recipes	(Ljava/util/Map;)V	LaterRecipes202	setRecipes	-
+net/neoforged/fml/util/ObfuscationReflectionHelper	getPrivateValue	(Ljava/lang/Class;Ljava/lang/Object;Ljava/lang/String;)Ljava/lang/Object;	LaterRecipes202	getPrivateValue	-

@@ -93,7 +93,7 @@ public final class Round13Compat {
      */
     @SuppressWarnings({"rawtypes", "unchecked"})
     public static Optional getRecipeFor(RecipeManager manager, RecipeType type, Container container, Level level, ResourceLocation last) {
-        Optional<RecipeHolder> found = manager.getRecipeFor(type, BridgeHelpers.input(type, container), level, last);
+        Optional<RecipeHolder> found = manager.getRecipeFor(type, BridgeHelpers.input(manager, type, container), level, last);
         return found.map(h -> com.mojang.datafixers.util.Pair.of(h.id(), h.value()));
     }
 
