@@ -371,7 +371,8 @@ public final class LegacyRemapper extends Remapper {
      * @param peers the classes of the other jars of the set (empty in the peer scan)
      */
     public SelfCallCollisions.Result reachOverrides(java.util.Map<String, byte[]> classes, java.util.Map<String, ClassInfo> peers) {
-        boolean followPeers = peers.values().stream().anyMatch(p -> !p.selfCallRenamed.isEmpty());
+        // asked as one question of the set: walking its classes would tie the cached translation to the whole set
+        boolean followPeers = SetView.of(peers).renames();
         java.util.Map<String, String[]> supers = new HashMap<>();
         boolean pair = false;
         for (byte[] data : classes.values()) {
