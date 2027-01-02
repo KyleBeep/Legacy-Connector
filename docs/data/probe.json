@@ -225521,6 +225521,1183 @@
    }
   },
   {
+   "mc": "1.20.4",
+   "date": "2027-01-02",
+   "version": "0.6.4-nightly.65.c12663e",
+   "counts": {
+    "links": 106,
+    "soft": 38,
+    "stubs": 0,
+    "gap_shim": 44,
+    "gap_mod": 4,
+    "gap_lib": 0,
+    "gap_version": 0,
+    "engine": 0
+   },
+   "env": {
+    "layer": "0.6.4-nightly.65.c12663e",
+    "jars": 234,
+    "minecraft": "1.21.1",
+    "neoforge": "21.1.268",
+    "shim": "86d632177b67"
+   },
+   "mods": [
+    [
+     "Ad Astra",
+     "1.16.5",
+     "gap_shim",
+     "net.minecraft.world.entity.Entity.getMyRidingOffset"
+    ],
+    [
+     "Additional Structures",
+     "5.0.2",
+     "links",
+     ""
+    ],
+    [
+     "AdoraBuild: Structures",
+     "2.6.0",
+     "gap_shim",
+     "net.minecraft.world.level.levelgen.structure.pools.JigsawPlacement.addPieces"
+    ],
+    [
+     "AdvancedLootInfo",
+     "1.8.2",
+     "soft",
+     "soft: only optional integrations off"
+    ],
+    [
+     "Ageing Spawners",
+     "4.0.0",
+     "soft",
+     "soft: only optional integrations off"
+    ],
+    [
+     "Amendments",
+     "1.20-1.0.6",
+     "gap_mod",
+     "needs Moonlight Library in another version; none found"
+    ],
+    [
+     "Animal Feeding Trough",
+     "1.0.3+1.20.4-neoforge",
+     "links",
+     ""
+    ],
+    [
+     "Applied Energistics 2",
+     "17.13.0-beta",
+     "gap_shim",
+     "net.minecraft.network.FriendlyByteBuf.readComponentTrusted"
+    ],
+    [
+     "Artifacts",
+     "10.0.12",
+     "gap_shim",
+     "net.minecraft.world.RandomizableContainer.setBlockEntityLootTable"
+    ],
+    [
+     "Athena",
+     "3.3.2",
+     "links",
+     ""
+    ],
+    [
+     "Bartering Station",
+     "20.4.1",
+     "links",
+     ""
+    ],
+    [
+     "Better Archeology",
+     "1.1.7-1.20.4",
+     "gap_shim",
+     "net.minecraft.world.level.levelgen.structure.pools.JigsawPlacement.addPieces"
+    ],
+    [
+     "Better Compatibility Checker",
+     "5.1.2",
+     "soft",
+     "soft: only optional integrations off"
+    ],
+    [
+     "Better Nether Map",
+     "1.2-1.20.1",
+     "links",
+     ""
+    ],
+    [
+     "Better Tridents",
+     "20.4.0",
+     "links",
+     ""
+    ],
+    [
+     "BetterDays",
+     "1.20.4-3.1.0.6-NEOFORGE",
+     "soft",
+     "soft: only optional integrations off"
+    ],
+    [
+     "BetterThanMending",
+     "2.0.0",
+     "links",
+     ""
+    ],
+    [
+     "Biome Replacer",
+     "3.1-hippo",
+     "links",
+     ""
+    ],
+    [
+     "Biomes O' Plenty",
+     "19.0.0.90",
+     "links",
+     ""
+    ],
+    [
+     "Boat Break Fix",
+     "1.0.2",
+     "links",
+     ""
+    ],
+    [
+     "Bosses of Mass Destruction",
+     "1.2.0",
+     "gap_shim",
+     "net.minecraft.world.RandomizableContainer.setBlockEntityLootTable"
+    ],
+    [
+     "Botarium",
+     "3.2.1",
+     "gap_shim",
+     "net.neoforged.fml.javafmlmod.FMLJavaModLoadingContext"
+    ],
+    [
+     "Bountiful",
+     "7.0.3",
+     "soft",
+     "soft: only optional integrations off"
+    ],
+    [
+     "Carry On",
+     "2.1.3",
+     "soft",
+     "soft: only optional integrations off"
+    ],
+    [
+     "CC: Tweaked",
+     "1.110.2",
+     "gap_shim",
+     "net.minecraft.world.entity.player.Player.getPickRange"
+    ],
+    [
+     "Charm of Undying",
+     "7.1.2+1.20.4",
+     "gap_mod",
+     "needs The Aether in another version; none found"
+    ],
+    [
+     "Chipped",
+     "3.1.5",
+     "links",
+     ""
+    ],
+    [
+     "ChoiceTheorem's Overhauled Village",
+     "3.4.10",
+     "gap_shim",
+     "net.neoforged.fml.javafmlmod.FMLJavaModLoadingContext"
+    ],
+    [
+     "ClientSort",
+     "0.9.0",
+     "soft",
+     "soft: only optional integrations off"
+    ],
+    [
+     "Cluttered",
+     "3.0.3-1.20.1",
+     "links",
+     ""
+    ],
+    [
+     "Collective",
+     "7.64",
+     "soft",
+     "soft: only optional integrations off"
+    ],
+    [
+     "Comforts",
+     "7.2.2+1.20.4",
+     "soft",
+     "soft: only optional integrations off"
+    ],
+    [
+     "Common Networking",
+     "1.0.11-beta.1-1.20.4",
+     "gap_shim",
+     "net.minecraft.server.network.ServerGamePacketListenerImpl.isConnected"
+    ],
+    [
+     "Controlify",
+     "2.1.2+1.20.4-neoforge",
+     "gap_shim",
+     "net.minecraft.server.packs.repository.BuiltInPackSource.fromName"
+    ],
+    [
+     "CoroUtil",
+     "1.20.4-1.3.7",
+     "links",
+     ""
+    ],
+    [
+     "Corpse",
+     "1.20.4-1.0.12",
+     "links",
+     ""
+    ],
+    [
+     "Crafting Tweaks",
+     "20.0.3",
+     "soft",
+     "soft: only optional integrations off"
+    ],
+    [
+     "CreativeCore",
+     "2.11.26",
+     "gap_shim",
+     "net.minecraft.network.ConnectionProtocol$CodecData"
+    ],
+    [
+     "Cristel Lib",
+     "1.2.2",
+     "links",
+     ""
+    ],
+    [
+     "Custom Villager Trades",
+     "20.25.0",
+     "links",
+     ""
+    ],
+    [
+     "Decorative Blocks",
+     "5.0.2",
+     "soft",
+     "soft: only optional integrations off"
+    ],
+    [
+     "Diagonal Fences",
+     "20.4.1",
+     "links",
+     ""
+    ],
+    [
+     "Diagonal Walls",
+     "20.4.1",
+     "links",
+     ""
+    ],
+    [
+     "Diagonal Windows",
+     "20.4.1",
+     "links",
+     ""
+    ],
+    [
+     "Difficulty Lock",
+     "4.5",
+     "soft",
+     "soft: only optional integrations off"
+    ],
+    [
+     "Do a Barrel Roll",
+     "3.6.0+1.20.4",
+     "soft",
+     "soft: only optional integrations off"
+    ],
+    [
+     "Double Doors",
+     "5.8",
+     "soft",
+     "soft: only optional integrations off"
+    ],
+    [
+     "Dramatic Doors",
+     "1.20.4-3.2.0",
+     "gap_shim",
+     "net.minecraft.world.flag.FeatureFlags.UPDATE_1_21"
+    ],
+    [
+     "Dungeons and Taverns",
+     "3.1.1",
+     "links",
+     ""
+    ],
+    [
+     "Easy Anvils",
+     "20.4.6",
+     "links",
+     ""
+    ],
+    [
+     "Easy Magic",
+     "20.4.0",
+     "links",
+     ""
+    ],
+    [
+     "Easy Shulker Boxes",
+     "20.4.6",
+     "links",
+     ""
+    ],
+    [
+     "Elytra Slot",
+     "7.0.0+1.20.4",
+     "gap_mod",
+     "needs The Aether in another version; none found"
+    ],
+    [
+     "Elytra Trims",
+     "3.4.4",
+     "soft",
+     "soft: only optional integrations off"
+    ],
+    [
+     "Enchanting Infuser",
+     "20.4.1",
+     "links",
+     ""
+    ],
+    [
+     "EnchantmentDescriptions",
+     "20.1.8",
+     "soft",
+     "soft: only optional integrations off"
+    ],
+    [
+     "End Remastered",
+     "5.3.3-R-1.20.1",
+     "links",
+     ""
+    ],
+    [
+     "Enderman Overhaul",
+     "1.1.8",
+     "links",
+     ""
+    ],
+    [
+     "EnhancedVisuals",
+     "1.7.1",
+     "links",
+     ""
+    ],
+    [
+     "Explorations+",
+     "1.20.4-1.6.5",
+     "gap_shim",
+     "net.minecraft.world.level.levelgen.structure.pools.JigsawPlacement.addPieces"
+    ],
+    [
+     "Explorer's Compass",
+     "1.20.4-3.0.0-neoforge",
+     "links",
+     ""
+    ],
+    [
+     "Extreme Sound Muffler",
+     "3.45.1",
+     "soft",
+     "soft: only optional integrations off"
+    ],
+    [
+     "FallingTree",
+     "1.20.4.4",
+     "soft",
+     "soft: only optional integrations off"
+    ],
+    [
+     "Forgiving Void",
+     "12.0.1",
+     "soft",
+     "soft: only optional integrations off"
+    ],
+    [
+     "Formations",
+     "1.0.4",
+     "gap_shim",
+     "net.minecraft.world.level.levelgen.structure.pools.JigsawPlacement.addPieces"
+    ],
+    [
+     "Formations Nether",
+     "1.0.5",
+     "links",
+     ""
+    ],
+    [
+     "Formations Overworld",
+     "1.0.5",
+     "links",
+     ""
+    ],
+    [
+     "From The Fog",
+     "1.9.3",
+     "links",
+     ""
+    ],
+    [
+     "Fusion",
+     "1.3.20",
+     "soft",
+     "soft: only optional integrations off"
+    ],
+    [
+     "Gd656killicon",
+     "1.0.0RC2-1.20.4-forge",
+     "links",
+     ""
+    ],
+    [
+     "GlitchCore",
+     "1.0.0.59",
+     "gap_shim",
+     "net.neoforged.neoforge.network.handling.ConfigurationPayloadContext"
+    ],
+    [
+     "Global Packs",
+     "20.3.0",
+     "gap_shim",
+     "net.minecraft.server.packs.FilePackResources$FileResourcesSupplier.<init>"
+    ],
+    [
+     "Global Server Config",
+     "1.0",
+     "links",
+     ""
+    ],
+    [
+     "Gravestone Mod",
+     "1.20.4-1.0.15",
+     "gap_shim",
+     "net.neoforged.neoforge.event.entity.player.PlayerEvent$Clone.getResult"
+    ],
+    [
+     "Guard Villagers",
+     "2.1.0-1.20.4",
+     "gap_shim",
+     "net.minecraft.world.item.BowItem.customArrow"
+    ],
+    [
+     "Handcrafted",
+     "3.2.1",
+     "gap_shim",
+     "net.minecraft.world.entity.Entity.getPassengerAttachmentPoint"
+    ],
+    [
+     "Hardcore Revival",
+     "14.0.2",
+     "soft",
+     "soft: only optional integrations off"
+    ],
+    [
+     "Icarus",
+     "3.1.0",
+     "gap_shim",
+     "net.neoforged.neoforge.client.ConfigScreenHandler$ConfigScreenFactory"
+    ],
+    [
+     "Illager Invasion",
+     "20.4.3",
+     "gap_shim",
+     "net.minecraft.world.item.armortrim.ArmorTrim.getTrim"
+    ],
+    [
+     "IMBlocker",
+     "5.6.3",
+     "links",
+     ""
+    ],
+    [
+     "Incendium",
+     "5.3.5",
+     "links",
+     ""
+    ],
+    [
+     "Iron Furnaces",
+     "4.1.8",
+     "links",
+     ""
+    ],
+    [
+     "JamLib",
+     "1.0.9+1.20.4",
+     "links",
+     ""
+    ],
+    [
+     "Just Enough Professions (JEP)",
+     "3.2.0",
+     "gap_shim",
+     "net.minecraft.world.entity.LivingEntity.getMyRidingOffset"
+    ],
+    [
+     "Kambrik",
+     "7.0.0",
+     "links",
+     ""
+    ],
+    [
+     "KleeSlabs",
+     "16.0.1",
+     "soft",
+     "soft: only optional integrations off"
+    ],
+    [
+     "LAN World Plug-n-Play",
+     "1.7.6",
+     "links",
+     ""
+    ],
+    [
+     "Lithostitched",
+     "1.1.8",
+     "links",
+     ""
+    ],
+    [
+     "Log Begone",
+     "1.0.0",
+     "links",
+     ""
+    ],
+    [
+     "Lootr",
+     "0.8.31.74",
+     "gap_shim",
+     "net.neoforged.neoforge.client.model.data.ModelDataManager$Active"
+    ],
+    [
+     "Macaw's Bridges",
+     "3.1.2",
+     "links",
+     ""
+    ],
+    [
+     "Macaw's Doors",
+     "1.1.5",
+     "links",
+     ""
+    ],
+    [
+     "Macaw's Fences and Walls",
+     "1.2.1",
+     "links",
+     ""
+    ],
+    [
+     "Macaw's Furniture",
+     "3.4.1",
+     "links",
+     ""
+    ],
+    [
+     "Macaw's Holidays",
+     "1.1.2",
+     "links",
+     ""
+    ],
+    [
+     "Macaw's Lights and Lamps",
+     "1.1.5",
+     "links",
+     ""
+    ],
+    [
+     "Macaw's Paintings",
+     "1.1.0",
+     "links",
+     ""
+    ],
+    [
+     "Macaw's Paths and Pavings",
+     "1.1.1",
+     "links",
+     ""
+    ],
+    [
+     "Macaw's Roofs",
+     "2.3.2",
+     "links",
+     ""
+    ],
+    [
+     "Macaw's Stairs and Balconies",
+     "1.0.2",
+     "links",
+     ""
+    ],
+    [
+     "Macaw's Trapdoors",
+     "1.1.5",
+     "links",
+     ""
+    ],
+    [
+     "Macaw's Windows",
+     "2.4.2",
+     "links",
+     ""
+    ],
+    [
+     "Magnum Torch",
+     "20.4.0",
+     "links",
+     ""
+    ],
+    [
+     "Medieval Buildings",
+     "1.1.3",
+     "links",
+     ""
+    ],
+    [
+     "Modpack Update Checker",
+     "0.15.6",
+     "gap_shim",
+     "com.jab125.mpuc.Hooks"
+    ],
+    [
+     "Moog's Structure Lib",
+     "4.1.2",
+     "links",
+     ""
+    ],
+    [
+     "MoogsEndStructures",
+     "2.2.0",
+     "links",
+     ""
+    ],
+    [
+     "MoogsNetherStructures",
+     "3.2.0",
+     "links",
+     ""
+    ],
+    [
+     "MoogsVoyagerStructures",
+     "5.2.0",
+     "links",
+     ""
+    ],
+    [
+     "More Mob Variants",
+     "1.3.0.1",
+     "links",
+     ""
+    ],
+    [
+     "Mutant Monsters",
+     "20.4.1",
+     "gap_shim",
+     "net.minecraft.world.entity.Entity.ridingOffset"
+    ],
+    [
+     "My Nether's Delight",
+     "1.20.1-1.7.5",
+     "links",
+     ""
+    ],
+    [
+     "Nature's Compass",
+     "1.20.4-3.0.0-neoforge",
+     "links",
+     ""
+    ],
+    [
+     "Neruina",
+     "2.1.1",
+     "links",
+     ""
+    ],
+    [
+     "Nether Chested",
+     "20.4.1",
+     "links",
+     ""
+    ],
+    [
+     "Not Enough Crashes",
+     "4.4.7+1.20.4",
+     "gap_shim",
+     "net.minecraft.client.Minecraft.m_306708_"
+    ],
+    [
+     "Nullscape",
+     "1.2.8",
+     "links",
+     ""
+    ],
+    [
+     "Nyf's Spiders",
+     "2.2.0",
+     "links",
+     ""
+    ],
+    [
+     "Paxi",
+     "1.20.4-NeoForge-4.4.1",
+     "gap_shim",
+     "net.minecraft.server.packs.FilePackResources$FileResourcesSupplier.<init>"
+    ],
+    [
+     "Pick Up Notifier",
+     "20.4.2",
+     "soft",
+     "soft: only optional integrations off"
+    ],
+    [
+     "Ping Wheel",
+     "1.12.1",
+     "gap_shim",
+     "net.minecraft.client.gui.components.OptionsList.<init>"
+    ],
+    [
+     "Plasmo Voice",
+     "2.1.17",
+     "gap_shim",
+     "net.minecraft.network.chat.contents.PlainTextContents$LiteralContents.m_305315_"
+    ],
+    [
+     "PlayerRevive",
+     "2.0.25",
+     "soft",
+     "soft: only optional integrations off"
+    ],
+    [
+     "Polymorph",
+     "0.51.0+1.20.4",
+     "gap_shim",
+     "net.minecraft.world.item.ItemStack.getData"
+    ],
+    [
+     "Pufferfish's Skills",
+     "0.18.3",
+     "links",
+     ""
+    ],
+    [
+     "Rechiseled",
+     "1.3.0",
+     "soft",
+     "soft: only optional integrations off (Curios)"
+    ],
+    [
+     "Regions Unexplored",
+     "0.5.6",
+     "links",
+     ""
+    ],
+    [
+     "Repurposed Structures",
+     "7.3.5+1.20.4-neoforge",
+     "gap_shim",
+     "net.minecraft.world.RandomizableContainer.setBlockEntityLootTable"
+    ],
+    [
+     "Right Click Harvest",
+     "4.2.0+1.20.4",
+     "links",
+     ""
+    ],
+    [
+     "SecurityCraft",
+     "1.10.1",
+     "gap_shim",
+     "net.minecraft.world.entity.player.Player.getPickRange"
+    ],
+    [
+     "Serene Seasons",
+     "9.3.0.25",
+     "links",
+     ""
+    ],
+    [
+     "ShulkerBoxTooltip",
+     "4.1.0+1.20.4",
+     "gap_shim",
+     "net.minecraft.client.gui.GuiGraphics.m_292816_"
+    ],
+    [
+     "Simple Voice Chat",
+     "1.20.4-2.5.22",
+     "gap_shim",
+     "net.minecraft.server.packs.repository.Pack.create"
+    ],
+    [
+     "SimpleHats",
+     "1.20.4-0.3.2",
+     "soft",
+     "soft: only optional integrations off"
+    ],
+    [
+     "Sit",
+     "1.3.5",
+     "links",
+     ""
+    ],
+    [
+     "Small Ships",
+     "2.0.0-b1.4",
+     "links",
+     ""
+    ],
+    [
+     "Snowy Spirit",
+     "1.20.4-2.3.4",
+     "gap_shim",
+     "net.minecraft.world.entity.Entity.getMyRidingOffset"
+    ],
+    [
+     "Sound Physics Remastered",
+     "1.20.4-1.4.5",
+     "soft",
+     "soft: only optional integrations off"
+    ],
+    [
+     "SparseStructures",
+     "2.2.0",
+     "links",
+     ""
+    ],
+    [
+     "Starter Kit",
+     "7.0",
+     "soft",
+     "soft: only optional integrations off"
+    ],
+    [
+     "Stoneworks",
+     "20.4.0",
+     "links",
+     ""
+    ],
+    [
+     "Storage Drawers",
+     "12.2.2",
+     "links",
+     ""
+    ],
+    [
+     "Structory",
+     "1.3.5",
+     "links",
+     ""
+    ],
+    [
+     "Structory: Towers",
+     "1.0.7",
+     "links",
+     ""
+    ],
+    [
+     "Structure Gel API",
+     "2.19.1",
+     "gap_shim",
+     "net.minecraft.client.gui.components.Tooltip.refreshTooltipForNextRenderPass"
+    ],
+    [
+     "SuperMartijn642's Config Library",
+     "1.1.8.2",
+     "gap_shim",
+     "net.neoforged.fml.IExtensionPoint$DisplayTest"
+    ],
+    [
+     "SuperMartijn642's Core Lib",
+     "1.1.30",
+     "links",
+     ""
+    ],
+    [
+     "TACZ-addon",
+     "1.1.3",
+     "links",
+     ""
+    ],
+    [
+     "Tectonic",
+     "2.3.4",
+     "links",
+     ""
+    ],
+    [
+     "Terralith",
+     "2.5.4",
+     "links",
+     ""
+    ],
+    [
+     "TES",
+     "1.5.1",
+     "links",
+     ""
+    ],
+    [
+     "The Aether",
+     "1.20.4-1.5.1-neoforge",
+     "gap_shim",
+     "net.minecraft.client.gui.screens.worldselection.WorldOpenFlows.checkForBackupAndLoad"
+    ],
+    [
+     "The Bumblezone",
+     "7.5.3+1.20.4-neoforge",
+     "gap_shim",
+     "net.minecraft.network.protocol.game.CommonPlayerSpawnInfo.<init>"
+    ],
+    [
+     "Tips",
+     "15.0.4",
+     "soft",
+     "soft: only optional integrations off"
+    ],
+    [
+     "Tom's Simple Storage Mod",
+     "1.6.13",
+     "gap_mod",
+     "needs The Aether in another version; none found"
+    ],
+    [
+     "ToolStats",
+     "19.0.6",
+     "soft",
+     "soft: only optional integrations off"
+    ],
+    [
+     "Towers of the Wild Modded",
+     "1.0.5",
+     "links",
+     ""
+    ],
+    [
+     "Towns and Towers",
+     "1.12.1",
+     "links",
+     ""
+    ],
+    [
+     "Trade Cycling",
+     "1.20.4-1.0.11",
+     "links",
+     ""
+    ],
+    [
+     "Trading Post",
+     "20.4.2",
+     "links",
+     ""
+    ],
+    [
+     "TrashSlot",
+     "16.0.1",
+     "soft",
+     "soft: only optional integrations off"
+    ],
+    [
+     "Traveler's Backpack",
+     "9.4.4",
+     "gap_shim",
+     "net.minecraft.world.item.ItemStack.areAttachmentsCompatible"
+    ],
+    [
+     "Tree Harvester",
+     "8.7",
+     "soft",
+     "soft: only optional integrations off"
+    ],
+    [
+     "Trek",
+     "1-B0.6.2",
+     "links",
+     ""
+    ],
+    [
+     "True Ending: Ender Dragon Overhaul",
+     "1-v1.1.0c",
+     "links",
+     ""
+    ],
+    [
+     "Universal Bone Meal",
+     "20.4.2",
+     "links",
+     ""
+    ],
+    [
+     "Universal Sawmill",
+     "1.20.4-1.3.1",
+     "gap_shim",
+     "net.minecraft.world.item.ItemStack.RESULT_CODEC"
+    ],
+    [
+     "Vein Mining",
+     "3.1.1+1.20.4",
+     "links",
+     ""
+    ],
+    [
+     "Veinminer",
+     "1.2.1",
+     "links",
+     ""
+    ],
+    [
+     "Villager Names",
+     "7.3",
+     "soft",
+     "soft: only optional integrations off"
+    ],
+    [
+     "Villages & Pillages",
+     "1.0.2",
+     "links",
+     ""
+    ],
+    [
+     "Visual Workbench",
+     "20.4.2",
+     "links",
+     ""
+    ],
+    [
+     "Waystones",
+     "16.0.5",
+     "soft",
+     "soft: only optional integrations off"
+    ],
+    [
+     "What Are They Up To",
+     "1.20.4-1.1.3",
+     "links",
+     ""
+    ],
+    [
+     "When Dungeons Arise",
+     "2.1.58-1.20.x",
+     "links",
+     ""
+    ],
+    [
+     "Winterly",
+     "0.10.1+1.20.4",
+     "soft",
+     "soft: only optional integrations off"
+    ],
+    [
+     "Xaero's World Map",
+     "1.47.0",
+     "gap_shim",
+     "net.neoforged.fml.IExtensionPoint$DisplayTest"
+    ],
+    [
+     "XaeroPlus",
+     "2.37.4",
+     "soft",
+     "soft: only optional integrations off"
+    ],
+    [
+     "YDM's Weapon Master",
+     "4.2.3",
+     "soft",
+     "soft: only optional integrations off"
+    ],
+    [
+     "YUNG's API",
+     "1.20.4-NeoForge-4.4.3",
+     "gap_shim",
+     "net.neoforged.neoforge.common.NeoForgeMod.ENTITY_GRAVITY"
+    ],
+    [
+     "YUNG's Better Desert Temples",
+     "1.20.4-NeoForge-3.4.4",
+     "links",
+     ""
+    ],
+    [
+     "YUNG's Better Dungeons",
+     "1.20.4-NeoForge-4.4.4",
+     "links",
+     ""
+    ],
+    [
+     "YUNG's Better End Island",
+     "1.20.4-NeoForge-2.4.3",
+     "links",
+     ""
+    ],
+    [
+     "YUNG's Better Jungle Temples",
+     "1.20.4-NeoForge-2.4.4",
+     "links",
+     ""
+    ],
+    [
+     "YUNG's Better Mineshafts",
+     "1.20.4-NeoForge-4.4.2",
+     "links",
+     ""
+    ],
+    [
+     "YUNG's Better Nether Fortresses",
+     "1.20.4-NeoForge-2.4.4",
+     "links",
+     ""
+    ],
+    [
+     "YUNG's Better Ocean Monuments",
+     "1.20.4-NeoForge-3.4.3",
+     "links",
+     ""
+    ],
+    [
+     "YUNG's Better Strongholds",
+     "1.20.4-NeoForge-4.4.3",
+     "links",
+     ""
+    ],
+    [
+     "YUNG's Better Witch Huts",
+     "1.20.4-NeoForge-3.4.3",
+     "links",
+     ""
+    ],
+    [
+     "YUNG's Bridges",
+     "1.20.4-NeoForge-4.4.2",
+     "links",
+     ""
+    ],
+    [
+     "YUNG's Extras",
+     "1.20.4-NeoForge-4.4.2",
+     "links",
+     ""
+    ],
+    [
+     "Yuushya",
+     "2.2.3",
+     "soft",
+     "soft: only optional integrations off"
+    ]
+   ],
+   "source": "modrinth"
+  },
+  {
    "mc": "1.3.2",
    "date": "2026-12-22",
    "version": "0.6.2-nightly.654.8e72a72",
