@@ -1374,6 +1374,7 @@ public final class ForgeApi1201 {
     /** RegisterEvent also accepts legacy codecs for host registries whose entries became map codecs. */
     @SuppressWarnings({"unchecked", "rawtypes"})
     public static void registerEventValue(RegisterEvent event, net.minecraft.resources.ResourceKey key, ResourceLocation id, Supplier supplier) {
+        key = ForgeApiTail1201.registrationKey(key); // Registries.ENCHANTMENT: NeoForge posts the event of the legacy registry only
         if (!event.getRegistryKey().equals(key)) return; // NeoForge's register does nothing for the other registries either (the supplier is not called)
         if (org.kylebeep.legacyconnector.v1_20_1.migrate.DataDrivenEntries1201.EVENT_KEYS.contains(key)) {
             org.kylebeep.legacyconnector.v1_20_1.migrate.DataDrivenEntries1201.record(key, id, com.google.common.base.Suppliers.memoize(supplier::get)); // one object, as Forge asked once
@@ -1398,7 +1399,8 @@ public final class ForgeApi1201 {
      * registers the fluids then, as on Forge.
      */
     @SuppressWarnings({"unchecked", "rawtypes"})
-    public static void registerEventHelper(RegisterEvent event, net.minecraft.resources.ResourceKey key, java.util.function.Consumer consumer) {
+    public static void registerEventHelper(RegisterEvent event, net.minecraft.resources.ResourceKey named, java.util.function.Consumer consumer) {
+        net.minecraft.resources.ResourceKey key = ForgeApiTail1201.registrationKey(named); // as in registerEventValue
         if (org.kylebeep.legacyconnector.v1_20_1.migrate.DataDrivenEntries1201.EVENT_KEYS.contains(key)) {
             RegisterEvent.RegisterHelper recording = (id, value) -> org.kylebeep.legacyconnector.v1_20_1.migrate.DataDrivenEntries1201.record(key, (ResourceLocation) id, () -> value);
             if (event.getRegistryKey().equals(key)) consumer.accept(recording);

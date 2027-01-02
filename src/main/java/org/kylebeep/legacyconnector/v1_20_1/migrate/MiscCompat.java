@@ -1141,11 +1141,32 @@ public final class MiscCompat {
 
     /** {@code Registry.registerForHolder(registry, id, value)}: the same two of 1.21.1, with a codec as the map codec the registry holds now. */
     public static <T> net.minecraft.core.Holder.Reference<T> registerForHolder(net.minecraft.core.Registry<T> registry, ResourceLocation id, T value) {
+        if (registry != null && !(registry instanceof net.minecraft.core.WritableRegistry)) {
+            return viewHolder(registry, net.minecraft.resources.ResourceKey.create(registry.key(), id), value);
+        }
         return net.minecraft.core.Registry.registerForHolder(registry, id, legacyconnector.v1_20_1.ForgeApi1201.registryEntry(registry, value));
     }
 
     public static <T> net.minecraft.core.Holder.Reference<T> registerForHolder(net.minecraft.core.Registry<T> registry, net.minecraft.resources.ResourceKey<T> key, T value) {
+        if (registry != null && !(registry instanceof net.minecraft.core.WritableRegistry)) return viewHolder(registry, key, value);
         return net.minecraft.core.Registry.registerForHolder(registry, key, legacyconnector.v1_20_1.ForgeApi1201.registryEntry(registry, value));
+    }
+
+    /** {@code registerForHolder} into a view ({@link #writableOf}): the legacy registry for an enchantment, else the data entry and a holder of its value. */
+    @SuppressWarnings("unchecked")
+    private static <T> net.minecraft.core.Holder.Reference<T> viewHolder(net.minecraft.core.Registry<T> view, net.minecraft.resources.ResourceKey<T> key, T value) {
+        net.minecraft.core.Registry<T> real = writableOf(view, value);
+        if (real != null) return net.minecraft.core.Registry.registerForHolder(real, key, value);
+        DataDrivenEntries1201.record(view.key(), key.location(), () -> value);
+        var holder = net.minecraft.core.Holder.Reference.createStandAlone(new net.minecraft.core.HolderOwner<T>() {}, key);
+        try {
+            java.lang.reflect.Field bound = net.minecraft.core.Holder.Reference.class.getDeclaredField("value");
+            bound.setAccessible(true);
+            bound.set(holder, value);
+        } catch (ReflectiveOperationException | RuntimeException unbound) {
+            // the holder still names the entry
+        }
+        return holder;
     }
 
     /**
