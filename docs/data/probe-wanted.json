@@ -196,6 +196,24 @@
     "tried": 1
    }
   ],
+  "1.14.4": [
+   {
+    "id": "materialmaster",
+    "neededBy": [
+     "Sword Blocking Combat"
+    ],
+    "firstSeen": "2027-01-02",
+    "tried": 1
+   },
+   {
+    "id": "projecte",
+    "neededBy": [
+     "Project Expansion"
+    ],
+    "firstSeen": "2027-01-02",
+    "tried": 1
+   }
+  ],
   "1.15.2": [
    {
     "id": "appliedenergistics2",
