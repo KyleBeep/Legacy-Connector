@@ -9,6 +9,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.BiPredicate;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import org.kylebeep.legacyconnector.loader.shim.ClassInfo;
@@ -69,6 +70,8 @@ public final class SelfCallCollisions {
         }
     }
 
+    private static final int SYNTHETIC = org.objectweb.asm.Opcodes.ACC_SYNTHETIC | org.objectweb.asm.Opcodes.ACC_STATIC | org.objectweb.asm.Opcodes.ACC_PRIVATE;
+
     private static final Result NONE = new Result(Set.of(), Set.of(), Set.of());
 
     /** {@link #apply(Map, Function, Predicate, Function)} without a mod set (the jar alone). */
@@ -83,10 +86,27 @@ public final class SelfCallCollisions {
      * @param peers    the classes of the other jars of the set by name (null: none), with what their own pass renamed
      */
     public static Result apply(Map<String, byte[]> classes, Function<String, String> srgName, Predicate<String> gameType, Function<String, ClassInfo> peers) {
+        return run(classes, srgName, gameType, peers, null);
+    }
+
+    /**
+     * The pass of the shimmed lanes (1.12.2 and older), which handle a call by SRG id themselves: only a class that declares the override by id beside
+     * its own method of that name and descriptor, where the host calls the override. Left alone, the override keeps its id and is never reached, and
+     * the mod's own method answers the host in its place.
+     *
+     * @param hostCalls whether the host calls this override (given the jar's class and its SRG-named method)
+     */
+    public static Result applyOverrides(Map<String, byte[]> classes, Function<String, String> srgName, Predicate<String> gameType,
+            Function<String, ClassInfo> peers, BiPredicate<ClassNode, MethodNode> hostCalls) {
+        return run(classes, srgName, gameType, peers, hostCalls);
+    }
+
+    private static Result run(Map<String, byte[]> classes, Function<String, String> srgName, Predicate<String> gameType, Function<String, ClassInfo> peers,
+            BiPredicate<ClassNode, MethodNode> hostCalls) {
         Map<String, ClassNode> nodes = new HashMap<>();
         for (var e : classes.entrySet()) {
             // only the structure of a class without SRG ids or lambdas is needed, unless the set may have renamed something it calls
-            boolean code = peers != null || mentionsSrg(e.getValue()) || contains(e.getValue(), "LambdaMetafactory");
+            boolean code = peers != null || hostCalls == null && mentionsSrg(e.getValue()) || contains(e.getValue(), "LambdaMetafactory");
             ClassNode n = new ClassNode();
             try {
                 new ClassReader(e.getValue()).accept(n, (code ? 0 : ClassReader.SKIP_CODE) | ClassReader.SKIP_DEBUG | ClassReader.SKIP_FRAMES);
@@ -101,6 +121,7 @@ public final class SelfCallCollisions {
         // 1. a call through an SRG id whose Mojang name the receiver's jar class (or a jar ancestor) declares itself, with the same descriptor
         Set<String> found = new LinkedHashSet<>();
         for (ClassNode n : nodes.values()) {
+            if (hostCalls != null) break;
             for (MethodNode m : n.methods) {
                 if (m.instructions == null) continue;
                 for (AbstractInsnNode insn = m.instructions.getFirst(); insn != null; insn = insn.getNext()) {
@@ -120,6 +141,11 @@ public final class SelfCallCollisions {
                 if (m.name.startsWith("<")) continue;
                 String mojang = srgName.apply(m.name);
                 if (mojang == null || mojang.equals(m.name)) continue;
+                if (hostCalls != null) {
+                    // only the pair in one class: a method of the mod's own interface with that name is meant to be the override
+                    if (index.declares(n.name, mojang, m.desc) && (m.access & SYNTHETIC) == 0 && hostCalls.test(n, m)) found.add(n.name + "." + mojang + m.desc);
+                    continue;
+                }
                 String above = index.declarer(n.name, mojang, m.desc);
                 if (above != null) found.add(above + "." + mojang + m.desc);
                 for (String below : index.under(Set.of(n.name))) if (index.declares(below, mojang, m.desc)) found.add(below + "." + mojang + m.desc);
@@ -156,6 +182,12 @@ public final class SelfCallCollisions {
             for (String member : asked) {
                 for (String a : index.outsideAncestors(member)) {
                     if (gameType.test(a) || a.equals("java/lang/Object")) continue;
+                    // the override mode changes a class that loads today: a type of another mod or library may declare the method, so it keeps its name
+                    // (the same answer in the peer scan, which has no other jars to ask)
+                    if (hostCalls != null && !a.startsWith("java/")) {
+                        outside = true;
+                        continue;
+                    }
                     if (!jdkDeclares(a, name, desc, true)) continue;
                     outside = true;
                 }

@@ -7,6 +7,7 @@ import org.kylebeep.legacyconnector.loader.mapping.ForwardMembers;
 import org.kylebeep.legacyconnector.loader.mapping.ForwardRenames;
 import org.kylebeep.legacyconnector.loader.mapping.NotchNames;
 import org.kylebeep.legacyconnector.loader.mapping.McpMappings;
+import org.kylebeep.legacyconnector.loader.shim.ClassInfo;
 import org.kylebeep.legacyconnector.loader.shim.ShimIndex;
 import org.kylebeep.legacyconnector.loader.synth.SynthDemand;
 import org.objectweb.asm.commons.Remapper;
@@ -360,6 +361,75 @@ public final class LegacyRemapper extends Remapper {
 
     public void crossVersion(CrossVersionPackages crossVersion) {
         this.crossVersion = crossVersion;
+    }
+
+    /**
+     * A mod's override of a game method ({@code func_150002_b}) beside its own method of the readable name ({@code getFullSlabName}) was a second method on
+     * Forge. {@link #preventCollisions} keeps the override's id, so the host never reached it and called the mod's own method instead. Where the host
+     * declares the method, the mod's own one is renamed, with its callers and the overrides in subclasses, as on the in-place lanes.
+     *
+     * @param peers the classes of the other jars of the set (empty in the peer scan)
+     */
+    public SelfCallCollisions.Result reachOverrides(java.util.Map<String, byte[]> classes, java.util.Map<String, ClassInfo> peers) {
+        boolean followPeers = peers.values().stream().anyMatch(p -> !p.selfCallRenamed.isEmpty());
+        java.util.Map<String, String[]> supers = new HashMap<>();
+        boolean pair = false;
+        for (byte[] data : classes.values()) {
+            try {
+                org.objectweb.asm.tree.ClassNode n = new org.objectweb.asm.tree.ClassNode();
+                org.objectweb.asm.ClassReader reader = new org.objectweb.asm.ClassReader(data);
+                reader.accept(n, org.objectweb.asm.ClassReader.SKIP_CODE | org.objectweb.asm.ClassReader.SKIP_DEBUG | org.objectweb.asm.ClassReader.SKIP_FRAMES);
+                String[] above = new String[1 + n.interfaces.size()];
+                above[0] = n.superName;
+                for (int i = 0; i < n.interfaces.size(); i++) above[i + 1] = n.interfaces.get(i);
+                supers.put(n.name, above);
+                if (pair) continue;
+                java.util.Set<String> declared = new java.util.HashSet<>();
+                for (var m : n.methods) declared.add(m.name + m.desc);
+                for (var m : n.methods) {
+                    if (m.name.startsWith("func_") && !mcp.method(m.name).equals(m.name) && declared.contains(mcp.method(m.name) + m.desc)) pair = true;
+                }
+            } catch (RuntimeException ignored) {
+                // unreadable classes are reported later
+            }
+        }
+        if (!pair && !followPeers) return new SelfCallCollisions.Result(java.util.Set.of(), java.util.Set.of(), java.util.Set.of());
+        return SelfCallCollisions.applyOverrides(classes, name -> name.startsWith("func_") ? mcp.method(name) : null, Forge1201Transformer::srgSideType,
+                followPeers ? peers::get : null, (owner, override) -> hostCalls(supers, owner.name, override.name, override.desc));
+    }
+
+    /** Whether a game class above {@code owner} declares, in the shim, the method the override's id names, open to an override. */
+    private boolean hostCalls(java.util.Map<String, String[]> supers, String owner, String srg, String desc) {
+        java.util.Deque<String> mod = new java.util.ArrayDeque<>(java.util.List.of(owner));
+        java.util.Set<String> seen = new java.util.HashSet<>();
+        while (!mod.isEmpty()) {
+            String c = mod.pop();
+            if (!seen.add(c)) continue;
+            String[] above = supers.get(c);
+            if (above != null) {
+                for (String s : above) if (s != null) mod.add(s);
+            } else if (Forge1201Transformer.srgSideType(c) && shimDeclares(map(c), mapMethodName(c, srg, desc) + mapMethodDesc(desc))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private boolean shimDeclares(String type, String method) {
+        java.util.Deque<String> todo = new java.util.ArrayDeque<>(java.util.List.of(type));
+        java.util.Set<String> seen = new java.util.HashSet<>();
+        int closed = org.objectweb.asm.Opcodes.ACC_PRIVATE | org.objectweb.asm.Opcodes.ACC_STATIC | org.objectweb.asm.Opcodes.ACC_FINAL;
+        while (!todo.isEmpty()) {
+            String c = todo.pop();
+            if (!seen.add(c)) continue;
+            ClassInfo info = shim.get(c) != null ? shim.get(c) : shim.parent(c);
+            if (info == null) continue;
+            Integer access = info.methods.get(method);
+            if (access != null) return (access & closed) == 0;
+            if (info.superName != null) todo.add(info.superName);
+            todo.addAll(info.interfaces);
+        }
+        return false;
     }
 
     /**
