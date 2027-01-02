@@ -28,6 +28,8 @@ net/minecraft/world/item/ItemStack	getEnchantmentLevel	(Lorg/kylebeep/legacyconn
 net/minecraft/world/item/Item	getMaxDamage	()I	MiscCompat	getMaxDamage	-
 net/minecraft/world/item/Item	isEdible	()Z	MiscCompat	isEdible	-
 net/minecraft/world/item/Item	getFoodProperties	()Lnet/minecraft/world/food/FoodProperties;	MiscCompat	getFoodProperties	-
+# up to 1.20.1 an atlas's sprites were a HashMap a mod put its own into (procedural textures after the stitch); 1.21.1 holds an immutable copy
+net/minecraft/client/renderer/texture/TextureAtlas	$get$texturesByName	()Ljava/util/Map;	org/kylebeep/legacyconnector/v1_20_1/migrate/AtlasSprites1201	texturesByName	-
 net/minecraft/world/item/Item	$get$foodProperties	()Lnet/minecraft/world/food/FoodProperties;	MiscCompat	getFoodProperties	-
 # TemptGoal.items was an Ingredient, a Predicate<ItemStack> now: read as an Ingredient (both descriptors: the field reference may already be retyped)
 net/minecraft/world/entity/ai/goal/TemptGoal	$get$items	()Lnet/minecraft/world/item/crafting/Ingredient;	MiscCompat	temptItems	(Lnet/minecraft/world/entity/ai/goal/TemptGoal;)Lnet/minecraft/world/item/crafting/Ingredient;
