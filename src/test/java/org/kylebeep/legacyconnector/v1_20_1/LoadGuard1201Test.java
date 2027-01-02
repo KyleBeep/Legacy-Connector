@@ -222,6 +222,11 @@ class LoadGuard1201Test {
 
     @Test
     void aSetupEventPostedAgainAfterARolledBackReloadReachesALegacyHandlerOnce() {
+        // the end of loading is contained even when the layer already said loading is done
+        LoadGuard1201.<Event>legacyListener("endmod", event -> {
+            throw new IllegalStateException("animania:lambLiving1");
+        }, true, () -> true, c -> false).accept(new net.neoforged.fml.event.lifecycle.FMLLoadCompleteEvent(null, null));
+
         int[] runs = {0};
         Consumer<Event> handler = LoadGuard1201.legacyListener("oncemod", event -> runs[0]++, true, () -> false, c -> false);
         handler.accept(new net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent(null, null));
