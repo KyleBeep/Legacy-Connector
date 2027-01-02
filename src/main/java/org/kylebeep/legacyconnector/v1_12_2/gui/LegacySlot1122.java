@@ -147,7 +147,7 @@ public final class LegacySlot1122 extends Slot {
 
     @Override
     protected void onSwapCraft(int amount) {
-        legacy.mcc$swapCraft(amount);
+        legacy().mcc$swapCraft(amount);
     }
 
     /** Writes a stack the modern code changed in place back into the legacy inventory before telling the legacy slot. */
