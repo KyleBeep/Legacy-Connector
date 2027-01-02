@@ -648,6 +648,15 @@ public final class EntityAi1165 {
                 .stream().map(e -> net.minecraft.world.phys.shapes.Shapes.create(e.getBoundingBox()));
     }
 
+    /**
+     * The same asked of a view that only reads blocks (a path's {@code PathNavigationRegion}, typed as {@code CollisionGetter} or {@code LevelReader}):
+     * 1.16's {@code ICollisionReader} answered none unless the view was a world with entities.
+     */
+    public static java.util.stream.Stream<net.minecraft.world.phys.shapes.VoxelShape> viewEntityCollisions(net.minecraft.world.level.CollisionGetter view,
+            Entity entity, net.minecraft.world.phys.AABB box, java.util.function.Predicate<Entity> filter) {
+        return view instanceof net.minecraft.world.level.LevelAccessor level ? entityCollisions(level, entity, box, filter) : java.util.stream.Stream.empty();
+    }
+
     /** {@code level.getCollisions(entity, box, filter)}: blocks, then the entities the filter accepts. */
     public static java.util.stream.Stream<net.minecraft.world.phys.shapes.VoxelShape> collisions(net.minecraft.world.level.LevelAccessor level,
             Entity entity, net.minecraft.world.phys.AABB box, java.util.function.Predicate<Entity> filter) {

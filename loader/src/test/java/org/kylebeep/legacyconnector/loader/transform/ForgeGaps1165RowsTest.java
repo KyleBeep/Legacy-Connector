@@ -25,4 +25,11 @@ class ForgeGaps1165RowsTest {
         calls("net/minecraft/client/model/PigModel.<init>(F)V", "net/minecraft/client/model/TridentModel.<init>()V",
                 "com/mojang/blaze3d/vertex/VertexConsumer.getVertexBuilder()Lcom/mojang/blaze3d/vertex/VertexConsumer;");
     }
+
+    @Test
+    void entityCollisionsOfABlockView() {
+        String query = ".getEntityCollisions(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/phys/AABB;Ljava/util/function/Predicate;)Ljava/util/stream/Stream;";
+        calls("net/minecraft/world/level/CollisionGetter" + query, "net/minecraft/world/level/LevelReader" + query,
+                "net/minecraft/world/level/PathNavigationRegion" + query);
+    }
 }
