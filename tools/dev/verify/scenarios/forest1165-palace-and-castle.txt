@@ -29,9 +29,6 @@ expect within 90 ^in the overworld, no screen$ :: mc.level!=null&&String(mc.leve
 expect ^seen .*LoadingScreenGui :: 'seen '+SEEN.join(' ')
 cmd /execute in twilightforest:twilightforest run tp @s 8 160 8
 expect within 90 ^in the forest, no screen$ :: mc.level!=null&&String(mc.level.dimension().location())=='twilightforest:twilightforest'&&mc.screen==null?'in the forest, no screen':'screen '+(mc.screen==null?'none':mc.screen.getClass().getSimpleName())
-cmd /execute in twilightforest:twilightforest run tp @s 8 160 8 0 50
-wait 100
-shot forest-entered
 expect within 400 ^made ([2-9]|[1-9][0-9]+),([2-9]|[1-9][0-9]+),([2-9]|[1-9][0-9]+)$ :: FIND('aurora','glacier',3)
 expect ^chunks [1-9] :: CHUNKS('aurora',null)
 expect ^asked$ :: ASK('aurora')
