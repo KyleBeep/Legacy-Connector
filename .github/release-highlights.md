@@ -37,7 +37,7 @@
 - **The Lord of the Rings Mod** (1.7.10): weapons swing at the air, spawner items know their kind, ores are animated, and its structures also appear in flat worlds. Holding a pike no longer gives your hand and every other item its long reach.
 - **Create for Fabric 1.19.2:** armor and moving parts are drawn.
 - **The Bumblezone** (1.18.2, Forge and Fabric): its dimension generates.
-- **Saving the world** no longer ends the game when an old mod moves its mobs while they are saved, for example Better Dungeons (1.7.10).
+- **Saving the world** no longer ends the game when an old mod moves its mobs while they are saved, for example Better Dungeons (1.7.10). The mobs of that mod should also hold their weapons again.
 - **Dynamic Surroundings** (1.16.5): its parts find each other again, so footsteps and background sounds have what they need, and the game starts minutes faster with it.
 - **Mekanism** (1.16.5): opening the window of an empty fluid tank no longer ends the game. The same goes for other 1.13.2 to 1.20.1 mods with empty fluid gauges.
 - **Mods for 1.20.2 and 1.20.3:** more of them start, and they can look up recipes again.
