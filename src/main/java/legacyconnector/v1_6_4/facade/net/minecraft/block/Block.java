@@ -17,6 +17,14 @@ public final class Block {
         self.blockIndexInTexture = index;
     }
 
+    /**
+     * 1.4.7's {@code Block(int id, Material)} and {@code BlockContainer(int id, Material)}: {@code blockIndexInTexture} stayed 0, so a block that names
+     * no tile draws the first one of its sheet (the shim keeps -1 for blocks that register icons, and drew an iron block, #948).
+     */
+    public static void mcc$claimDefaultTexture(legacyconnector.v1_7_10.net.minecraft.block.Block self) {
+        if (self.blockIndexInTexture < 0) self.blockIndexInTexture = 0;
+    }
+
     /** 1.4.7's {@code BlockFluid(int id, Material)}: tile 205 of the block's sheet for water-like fluids, 237 for lava-like ones (the sides draw the next tile). */
     public static void mcc$claimFluidTexture(legacyconnector.v1_7_10.net.minecraft.block.Block self, legacyconnector.v1_7_10.net.minecraft.block.material.Material material) {
         self.blockIndexInTexture = (material == legacyconnector.v1_7_10.net.minecraft.block.material.Material.lava ? 14 : 12) * 16 + 13;
