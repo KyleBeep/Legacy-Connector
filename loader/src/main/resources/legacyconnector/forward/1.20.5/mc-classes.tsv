@@ -1,4 +1,12 @@
 # NeoForge classes 20.5 still had and 1.21.1 does not: the rows of changed-1.20.5 for them (generated: tools/gen_neo202_classes.py)
+net/neoforged/bus/api/Event$HasResult	legacyconnector/v1_20_1/net/minecraftforge/eventbus/api/Event$HasResult
+net/neoforged/bus/api/Event$Result	legacyconnector/v1_20_1/net/minecraftforge/eventbus/api/Event$Result
+net/neoforged/bus/api/GenericEvent	legacyconnector/v1_20_1/net/minecraftforge/eventbus/api/GenericEvent
+net/neoforged/bus/api/IGenericEvent	legacyconnector/v1_20_1/net/minecraftforge/eventbus/api/IGenericEvent
+net/neoforged/fml/LoadingFailedException	net/neoforged/fml/ModLoadingException
+net/neoforged/fml/ModLoadingWarning	legacyconnector/v1_20_1/net/minecraftforge/fml/ModLoadingWarning
+net/neoforged/fml/loading/moddiscovery/ModAnnotation	net/neoforged/fml/loading/modscan/ModAnnotation
+net/neoforged/fml/loading/moddiscovery/ModAnnotation$EnumHolder	net/neoforged/fml/loading/modscan/ModAnnotation$EnumHolder
 net/neoforged/neoforge/common/util/NonNullConsumer	legacyconnector/v1_20_1/net/minecraftforge/common/util/NonNullConsumer
 net/neoforged/neoforge/common/util/NonNullFunction	legacyconnector/v1_20_1/net/minecraftforge/common/util/NonNullFunction
 net/neoforged/neoforge/common/util/NonNullLazy	legacyconnector/v1_20_1/net/minecraftforge/common/util/NonNullLazy
