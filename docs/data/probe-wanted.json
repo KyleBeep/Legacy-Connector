@@ -295,6 +295,41 @@
     "tried": 1
    }
   ],
+  "1.20.1 Fabric": [
+   {
+    "id": "ad_astra",
+    "neededBy": [
+     "Cable Fixes for Prom"
+    ],
+    "firstSeen": "2027-01-02",
+    "tried": 1
+   },
+   {
+    "id": "concrete_lib",
+    "neededBy": [
+     "Create: Testosterone"
+    ],
+    "firstSeen": "2027-01-02",
+    "tried": 1
+   },
+   {
+    "id": "openpartiesandclaims",
+    "neededBy": [
+     "OPAC Fixes"
+    ],
+    "firstSeen": "2027-01-02",
+    "tried": 1
+   },
+   {
+    "id": "transmog",
+    "neededBy": [
+     "Icarus-Transmog Compat",
+     "Traveler's Backpack Transmog Compat"
+    ],
+    "firstSeen": "2027-01-02",
+    "tried": 1
+   }
+  ],
   "1.4.7": [
    {
     "id": "IC2",
