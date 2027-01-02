@@ -250,6 +250,61 @@
     "tried": 1
    }
   ],
+  "1.19.2 Fabric": [
+   {
+    "id": "cloth-client-events-v0",
+    "neededBy": [
+     "'Slight' GUI Modifications"
+    ],
+    "firstSeen": "2027-01-02",
+    "tried": 1
+   },
+   {
+    "id": "extrakeybinds",
+    "neededBy": [
+     "Aspects"
+    ],
+    "firstSeen": "2027-01-02",
+    "tried": 1
+   },
+   {
+    "id": "fabricshieldlib",
+    "neededBy": [
+     "Basic Shields [Fabric]"
+    ],
+    "firstSeen": "2027-01-02",
+    "tried": 1
+   },
+   {
+    "id": "mtr",
+    "neededBy": [
+     "Metropolis"
+    ],
+    "firstSeen": "2027-01-02",
+    "tried": 1
+   },
+   {
+    "id": "wthit",
+    "neededBy": [
+     "megane"
+    ],
+    "firstSeen": "2027-01-02",
+    "tried": 1
+   },
+   {
+    "package": "com.github.crimsondawn45.fabricshieldlib",
+    "neededBy": [
+     "Basic Shields [Fabric]"
+    ],
+    "firstSeen": "2027-01-02",
+    "tried": 1,
+    "members": [
+     "com.github.crimsondawn45.fabricshieldlib.initializers.FabricShieldLibClient",
+     "com.github.crimsondawn45.fabricshieldlib.lib.event.ShieldBlockCallback",
+     "com.github.crimsondawn45.fabricshieldlib.lib.object.FabricBannerShieldItem"
+    ]
+   }
+  ],
   "1.2.5": [
    {
     "package": "legacyconnector_extra.mod_buildcraftbuilders",
