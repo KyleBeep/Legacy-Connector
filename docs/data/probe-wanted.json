@@ -250,6 +250,53 @@
     "tried": 1
    }
   ],
+  "1.18.2 Fabric": [
+   {
+    "id": "autoconfig1u",
+    "neededBy": [
+     "Dustrial Decor"
+    ],
+    "firstSeen": "2027-01-02",
+    "tried": 1
+   },
+   {
+    "id": "cloth-client-events-v0",
+    "neededBy": [
+     "'Slight' GUI Modifications"
+    ],
+    "firstSeen": "2027-01-02",
+    "tried": 1
+   },
+   {
+    "id": "croptopia",
+    "neededBy": [
+     "Croptopia's Chocolaterie"
+    ],
+    "firstSeen": "2027-01-02",
+    "tried": 1
+   },
+   {
+    "id": "extrakeybinds",
+    "neededBy": [
+     "Aspects"
+    ],
+    "firstSeen": "2027-01-02",
+    "tried": 1
+   },
+   {
+    "id": "geckolib3",
+    "neededBy": [
+     "Antique Beasts",
+     "Dark Waters",
+     "GuardiansGalore",
+     "Haema",
+     "NEEPMeat",
+     "Wildlife"
+    ],
+    "firstSeen": "2027-01-02",
+    "tried": 1
+   }
+  ],
   "1.19.2 Fabric": [
    {
     "id": "cloth-client-events-v0",
