@@ -7,7 +7,7 @@ mods: 1.20.1 notreepunching-forge-1.20-7.1.0
 mods: 1.20.1 latiaocraft2-forge-1.20.1-1.5.1
 mods: 1.20.1 Dungeon Now Loading-forge-1.20.1-2.2
 mods: 1.20.1 tarotcards-1.20-1.7.0
-mods: lib geckolib-neoforge-1.21.1-4.9.6
+mods: . geckolib-neoforge-1.21.1-4.9.6
 wait 100
 drive papercraft_magic_decoration,notreepunching,ltc2,dungeonnowloading,tarotcards 11 screens
 wait 20

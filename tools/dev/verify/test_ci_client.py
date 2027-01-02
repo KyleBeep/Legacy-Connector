@@ -210,6 +210,19 @@ class Pins(unittest.TestCase):
         finally:
             client.SEARCH = search
 
+    def test_the_check_says_when_a_line_cannot_take_its_pinned_jar(self):
+        sc = ci_client.load("drive-client-mc1201b")
+        self.assertEqual([], ci_client.not_taken("drive-client-mc1201b", sc))
+        lib = "geckolib-neoforge-1.21.1-4.9.6"
+        sc.mods = [("lib", f) if f == lib else (v, f) for v, f in sc.mods]
+        pinned = ci_client.manifest("drive-client-mc1201b")
+        pinned["jars"] = [dict(e, line=["lib", lib]) if e["line"][1] == lib else e for e in pinned["jars"]]
+        real, ci_client.manifest = ci_client.manifest, lambda name: pinned
+        try:
+            self.assertEqual(1, len(ci_client.not_taken("drive-client-mc1201b", sc)))
+        finally:
+            ci_client.manifest = real
+
     def test_a_property_reaches_the_game_and_keeps_the_client_alone(self):
         sc = client.parse_scenario("s", "mods: . a\nprop: legacyconnector.fabric1201=true\nwait 1\n")
         self.assertEqual("prop", client.solo_reason(sc))

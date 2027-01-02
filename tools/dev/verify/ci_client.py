@@ -16,7 +16,9 @@ SKIP, a timeout, no result, a crash report, a missing game log or an expect line
 no sound (quick-shots.sh sets OpenAL's null driver). Published in build/ci-client/: result.json, report.md, a trimmed log (a crash report's exception and stack at its top), whole crash reports in crash/, and in shots/ the
 scenarios' screenshots, heap-<scenario>.txt (who holds the old instances after a failed heap count; the dump itself is deleted here) (PNG files only; the workflow uploads them, for 3 days, only when its input 'screenshots' is ticked). Never a jar, a translated class or a full log.
 """
+import contextlib
 import glob
+import io
 import json
 import os
 import re
@@ -24,7 +26,9 @@ import shutil
 import subprocess
 import sys
 import threading
+import tempfile
 import time
+import zipfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -91,6 +95,27 @@ def problems(name, sc):
     out += ["%s:%d: this expect also takes the answer of a failed probe (WORD err ...): name the value that proves the fix" % (name, st.no)
             for st in sc.steps if takes_an_error(st)]
     return out
+
+
+def not_taken(name, sc):
+    """Why client.py would refuse the pinned jars of a `mods:` line, found without them: empty jars of the pinned names are picked as the run picks the
+    real ones. A library for the host (1.21.1) beside legacy mods is `mods: . <fragment>`; under another version column client.py does not take it."""
+    entries = manifest(name)["jars"]
+    want = {tuple(e["line"]): (e["line"][0], e["file"]) for e in entries}
+    if any(m not in want for m in map(tuple, sc.mods)):
+        return []  # problems() says the lines changed
+    search = client.SEARCH
+    try:
+        with tempfile.TemporaryDirectory() as d, contextlib.redirect_stdout(io.StringIO()):
+            for e in entries:
+                os.makedirs(os.path.join(d, e["line"][0]), exist_ok=True)
+                with zipfile.ZipFile(os.path.join(d, e["line"][0], e["file"]), "w") as z:
+                    z.writestr("fabric.mod.json" if e["line"][0].startswith("fabric-") else "a", "{}")
+            client.SEARCH = [d]
+            picked = {(ver, os.path.basename(path)) for ver, path in client.resolve(sc)[0]}
+    finally:
+        client.SEARCH = search
+    return ["%s: client.py would not take the pinned %s for `mods: %s %s`" % ((name, want[m][1]) + m) for m in map(tuple, sc.mods) if want[m] not in picked]
 
 
 def group(name):
@@ -356,6 +381,7 @@ def main(argv):
     scs = {n: load(n) for n in names}
     bad = [p for n in names for p in problems(n, scs[n])]
     if check:
+        bad += [p for n in names for p in not_taken(n, scs[n])]
         bad += ["%s.txt: %s" % (g, n) for g in GROUPS for n in group(g) if n not in known()]
         print("\n".join(bad) or "%d scenario(s) ok" % len(names))
         return 1 if bad else 0
