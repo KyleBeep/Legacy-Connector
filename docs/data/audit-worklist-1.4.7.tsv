@@ -1,6 +1,4 @@
 kind	member	mods	sites	example mods	example sites
-override-never-called	v1_7_10:net/minecraft/world/WorldProvider.getDepartMessage()Ljava/lang/String;	2	2	Factorization Miscellaneous Nonsense, Mystcraft	factorization/fzds/HammerWorldProvider.getDepartMessage, com/xcompwiz/mystcraft/world/WorldProviderMyst.getDepartMessage
-override-never-called	v1_7_10:net/minecraft/world/WorldProvider.getWelcomeMessage()Ljava/lang/String;	2	2	Factorization Miscellaneous Nonsense, Mystcraft	factorization/fzds/HammerWorldProvider.getWelcomeMessage, com/xcompwiz/mystcraft/world/WorldProviderMyst.getWelcomeMessage
 override-never-called	v1_6_4:net/minecraftforge/liquids/ILiquid.stillLiquidId()I	1	2	BC Builders	buildcraft/energy/BlockOilFlowing.stillLiquidId
 override-never-called	v1_6_4:net/minecraftforge/liquids/ILiquid.stillLiquidMeta()I	1	2	BC Builders	buildcraft/energy/BlockOilFlowing.stillLiquidMeta
 override-never-called	v1_7_10:net/minecraft/inventory/Container.setPlayerIsPresent(Lnet/minecraft/entity/player/EntityPlayer;Z)V	1	2	Applied Energistics	appeng/me/container/ContainerCraftingMonitor.setPlayerIsPresent
@@ -30,7 +28,6 @@ override-never-called	v1_7_10:net/minecraft/block/Block.getBlockBrightness(Lnet/
 override-never-called	v1_7_10:net/minecraft/client/renderer/ItemRenderer.renderOverlays(F)V	1	1	Tiny Items Resizer	lunix/tinyitems/client/HandRenderer.renderOverlays
 override-never-called	v1_7_10:net/minecraft/client/renderer/entity/RenderItem.renderItemIntoGUI(Lnet/minecraft/client/gui/FontRenderer;Lnet/minecraft/client/renderer/texture/TextureManager;Lnet/minecraft/item/ItemStack;II)V	1	1	Applied Energistics	appeng/common/AppEngRenderItem.renderItemIntoGUI
 override-never-called	v1_7_10:net/minecraft/client/renderer/entity/RenderPlayer.renderPlayer(Lnet/minecraft/entity/player/EntityPlayer;DDDFF)V	1	1	Classic Utilities	classic_utilities/forge/rendering/RenderPlayerModern.renderPlayer
-override-never-called	v1_7_10:net/minecraft/inventory/Container.getSlotFromInventory(Lnet/minecraft/inventory/IInventory;I)Lnet/minecraft/inventory/Slot;	1	1	Mystcraft	com/xcompwiz/mystcraft/inventory/ContainerBook.getSlotFromInventory
 override-never-called	v1_7_10:net/minecraft/util/MouseHelper.grabMouseCursor()V	1	1	RawInput Mod	com/ZXiao/rawinput/RawMouseHelper.grabMouseCursor
 override-never-called	v1_7_10:net/minecraft/util/MouseHelper.ungrabMouseCursor()V	1	1	RawInput Mod	com/ZXiao/rawinput/RawMouseHelper.ungrabMouseCursor
 override-never-called	v1_7_10:net/minecraft/world/chunk/storage/IChunkLoader.saveChunk(Lnet/minecraft/world/World;Lnet/minecraft/world/chunk/Chunk;)V	1	1	MiscPeripherals	miscperipherals/util/FakeWorld$1$2.saveChunk
@@ -38,6 +35,7 @@ override-never-called	v1_7_10:net/minecraft/world/chunk/storage/IChunkLoader.sav
 override-never-called	v1_7_10:net/minecraft/world/storage/IPlayerFileData.getAvailablePlayerDat()[Ljava/lang/String;	1	1	MiscPeripherals	miscperipherals/util/FakeWorld$1$1.getAvailablePlayerDat
 override-never-called	v1_7_10:net/minecraft/world/storage/IPlayerFileData.writePlayerData(Lnet/minecraft/entity/player/EntityPlayer;)V	1	1	MiscPeripherals	miscperipherals/util/FakeWorld$1$1.writePlayerData
 override-never-called	v1_7_10:net/minecraft/world/storage/ISaveHandler.checkSessionLock()V	1	1	MiscPeripherals	miscperipherals/util/FakeWorld$1.checkSessionLock
+override-never-called	v1_7_10:net/minecraft/world/storage/ISaveHandler.getChunkLoader(Lnet/minecraft/world/WorldProvider;)Lnet/minecraft/world/chunk/storage/IChunkLoader;	1	1	MiscPeripherals	miscperipherals/util/FakeWorld$1.getChunkLoader
 override-never-called	v1_7_10:net/minecraft/world/storage/ISaveHandler.getWorldDirectoryName()Ljava/lang/String;	1	1	MiscPeripherals	miscperipherals/util/FakeWorld$1.getWorldDirectoryName
 field-read-never-updated	v1_6_4:net/minecraft/client/renderer/texturefx/TextureFX.anaglyphEnabled:Z	3	5	BC Builders, Binnie Core, Mystcraft	buildcraft/energy/render/TextureOilFlowFX.onTick, binnie/extrabees/platform/TextureLiquidsFX.onTick
 field-read-never-updated	v1_7_10:net/minecraft/client/renderer/RenderBlocks.aoLightValueYNeg:F	1	4	Immibis's Microblocks (Check for incorrect installation)	immibis/microblocks/MicroblockRenderer.renderAABB
@@ -68,7 +66,6 @@ field-write-never-read	v1_7_10:net/minecraft/client/Minecraft.thePlayer:Lnet/min
 field-write-never-read	v1_7_10:net/minecraft/client/Minecraft.theWorld:Lnet/minecraft/client/multiplayer/WorldClient;	1	1	Factorization Miscellaneous Nonsense	factorization/fzds/HammerClientProxy.setWorldAndPlayer
 call-to-stub	v1_7_10:net/minecraftforge/client/MinecraftForgeClient.preloadTexture(Ljava/lang/String;)V  [empty body]	18	65	Applied Energistics, BC Builders, Binnie Core	de/take_weiland/CameraCraft/Client/CameraCraftClientProxy.registerClientStuff, dan200/computer/client/ComputerCraftProxyClient.load
 call-to-stub	v1_7_10:cpw/mods/fml/common/registry/LanguageRegistry.reloadLanguageTable()V  [empty body]	3	3	Block Helper, Sprintable, e4mc Retro	legacyconnector_extra/mod_blockhelper/root/mod_BlockHelper.load, link/e4mc/platform/E4mcModContainer.loadLocalizations
-call-to-stub	v1_7_10:org/lwjgl/input/Mouse.setGrabbed(Z)V  [empty body]	2	6	RawInput Mod, XInput Mod	com/attackishere/xinput/XInputGuiRenderer.tickEnd, com/ZXiao/rawinput/RawMouseHelper.grabMouseCursor
 call-to-stub	v1_6_4:cpw/mods/fml/relauncher/RelaunchClassLoader.registerTransformer(Ljava/lang/String;)V  [empty body]	2	2	Immibis Core, MiscPeripherals	immibis/core/ImmibisCore.<clinit>, miscperipherals/core/MiscPeripherals.onLoad
 call-to-stub	v1_7_10:net/minecraft/server/management/PlayerManager.removePlayer(Lnet/minecraft/entity/player/EntityPlayerMP;)V  [empty body]	2	2	Factorization Miscellaneous Nonsense, Mystcraft	factorization/fzds/PacketProxyingPlayer.endProxy, com/xcompwiz/mystcraft/linking/LinkController.teleportEntity
 call-to-stub	v1_7_10:mcp/mobius/waila/overlay/OverlayConfig.updateColors()V  [empty body]	1	2	Block Helper	legacyconnector_extra/mod_blockhelper/mcp/mobius/waila/gui/screens/config/ScreenHUDConfig$EventCanvas.onWidgetEvent
@@ -92,7 +89,6 @@ override-shim-only	v1_6_4:net/minecraftforge/client/IRenderContextHandler.before
 override-shim-only	v1_6_4:net/minecraft/network/INetworkManager.addToSendQueue(Llegacyconnector/v1_7_10/net/minecraft/network/Packet;)V	1	3	Factorization Miscellaneous Nonsense	factorization/fzds/InteractionProxyingPlayer.addToSendQueue
 override-shim-only	v1_6_4:net/minecraft/network/INetworkManager.getSocketAddress()Ljava/net/SocketAddress;	1	1	Factorization Miscellaneous Nonsense	factorization/fzds/GenericProxyPlayer.getSocketAddress
 override-shim-only	v1_7_10:net/minecraft/world/chunk/storage/IChunkLoader.saveExtraData()V	1	1	MiscPeripherals	miscperipherals/util/FakeWorld$1$2.saveExtraData
-override-shim-only	v1_7_10:net/minecraft/world/gen/structure/StructureVillagePieces$Village.getVillagerType(I)I	1	1	Mystcraft	com/xcompwiz/mystcraft/world/gen/structure/ComponentVillageArchivistHouse.getVillagerType
 override-shim-only	v1_7_10:net/minecraft/world/storage/ISaveHandler.getSaveHandler()Lnet/minecraft/world/storage/IPlayerFileData;	1	1	MiscPeripherals	miscperipherals/util/FakeWorld$1.getSaveHandler
 override-shim-only	v1_7_10:net/minecraft/world/storage/ISaveHandler.saveWorldInfo(Lnet/minecraft/world/storage/WorldInfo;)V	1	1	MiscPeripherals	miscperipherals/util/FakeWorld$1.saveWorldInfo
 field-write-self-read	v1_7_10:net/minecraft/entity/EntityLivingBase.skinUrl:Ljava/lang/String;	1	3	Classic Utilities	classic_utilities/forge/feature/SkinFixController.apply
