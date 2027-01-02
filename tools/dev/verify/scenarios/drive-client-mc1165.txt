@@ -8,7 +8,7 @@ mods: 1.16.5 curios-forge
 mods: 1.16.5 EnderStorage-1.16.5
 mods: 1.16.5 CodeChickenLib-1.16.5
 wait 100
-drive mekanism,immersiveengineering,enderstorage 7 screens
+drive mekanism,immersiveengineering,enderstorage 11 screens
 wait 20
 shot drive-client-mc1165-end
 # the driver put the player back, and ran to its end

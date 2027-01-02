@@ -9,7 +9,7 @@ mods: 1.12.2 EnderStorage-1.12.2-2.4.6.137-universal
 mods: 1.12.2 CodeChickenLib-1.12.2-3.2.3.358-universal.jar
 mods: 1.12.2 Baubles-1.12
 wait 100
-drive mekanism,mekanismgenerators,mekanismtools,enderstorage 7 screens
+drive mekanism,mekanismgenerators,mekanismtools,enderstorage 11 screens
 wait 20
 shot drive-client-mc1122-end
 # the driver put the player back, and ran to its end

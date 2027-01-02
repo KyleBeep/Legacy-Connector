@@ -10,6 +10,15 @@ import org.kylebeep.legacyconnector.core.drive.DrivePlan.Kind;
 import org.kylebeep.legacyconnector.core.drive.DrivePlan.Subject;
 
 class DrivePlanTest {
+    @Test
+    void oneOfEveryClassKeyStaysAndTheOthersComeLater() {
+        var subjects = new java.util.ArrayList<>(java.util.List.of(new DrivePlan.Subject("m", DrivePlan.Kind.BLOCK, "m:a", "Tank", 0),
+                new DrivePlan.Subject("m", DrivePlan.Kind.BLOCK, "m:a#1", "Tank", 0), new DrivePlan.Subject("m", DrivePlan.Kind.BLOCK, "m:b", "Press", 0)));
+        var repeats = DrivePlan.takeRepeats(subjects);
+        org.junit.jupiter.api.Assertions.assertEquals(java.util.List.of("m:a", "m:b"), subjects.stream().map(DrivePlan.Subject::id).toList());
+        org.junit.jupiter.api.Assertions.assertEquals(java.util.List.of("m:a#1"), repeats.stream().map(DrivePlan.Subject::id).toList());
+    }
+
     private static Subject block(String mod, String name, String cls, int untried) {
         return new Subject(mod, Kind.BLOCK, mod + ":" + name, cls, untried);
     }

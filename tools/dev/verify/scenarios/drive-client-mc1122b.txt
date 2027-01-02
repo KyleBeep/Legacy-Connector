@@ -7,7 +7,7 @@ mods: 1.12.2 EnderIO-1.12.2-5.3.72
 mods: 1.12.2 EnderCore-1.12.2-0.5.78.jar
 mods: 1.12.2 Baubles-1.12
 wait 100
-drive immersiveengineering,enderio 7 screens
+drive immersiveengineering,enderio 11 screens
 wait 20
 shot drive-client-mc1122b-end
 # the driver put the player back, and ran to its end
