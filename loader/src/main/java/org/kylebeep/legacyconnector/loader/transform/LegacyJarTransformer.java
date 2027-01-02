@@ -974,6 +974,7 @@ public final class LegacyJarTransformer {
         // A provider's own classes win over optional versioned compatibility shims. Use the same
         // ownership rule during the peer scan as during translation, or callers see a phantom shim.
         remapper.localClasses(c.classes.keySet(), ownedClasses);
+        SelfCallCollisions.Result overrides = remapper.reachOverrides(c.classes, Map.of());
         preventCollisions(c.classes, remapper);
         List<ClassInfo> out = new ArrayList<>();
         for (byte[] data : c.classes.values()) {
@@ -987,6 +988,7 @@ public final class LegacyJarTransformer {
                 info.originalSupers = new String[1 + ifaces.length];
                 info.originalSupers[0] = reader.getSuperName();
                 System.arraycopy(ifaces, 0, info.originalSupers, 1, ifaces.length);
+                info.selfCallRenamed.addAll(overrides.renamedIn(info.originalName));
                 out.add(info);
             } catch (RuntimeException ignored) {
                 // reported when the jar itself is translated
@@ -1221,6 +1223,12 @@ public final class LegacyJarTransformer {
         // another jar's default-package classes (ModLoader mods share a base mod: mod_bspkrsCore) moved into a package of theirs, as did those it has in the
         // game's or a library's packages: this jar names them by the old name
         for (String[] peer : set.moved()) if (!classes.containsKey(peer[0])) remapper.peerMoved(peer[0], peer[1]);
+        SelfCallCollisions.Result overrides = remapper.reachOverrides(classes, peers);
+        if (!overrides.renamed().isEmpty()) result.notes.add("Own methods renamed with " + SelfCallCollisions.SUFFIX + " because the class also overrides the"
+                + " game method of that name and descriptor by its SRG id (two methods on Forge; the override is the one the game calls): "
+                + new java.util.TreeSet<>(overrides.renamed()));
+        if (!overrides.reflected().isEmpty()) result.notes.add("String constants naming a method renamed with " + SelfCallCollisions.SUFFIX + " (reflection by"
+                + " that name now finds the game's method, not the mod's): " + new java.util.TreeSet<>(overrides.reflected()));
         preventCollisions(classes, remapper);
         if (result.droppedShimDuplicates > 0) {
             result.notes.add("Dropped " + result.droppedShimDuplicates + " bundled copies of Minecraft/Forge classes (the shim provides them)");
