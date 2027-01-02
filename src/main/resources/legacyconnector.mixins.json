@@ -792,7 +792,8 @@
   "client": [
     "HumanoidPoseLeftoversMixin",
     "MinecraftModCursorMixin", "MouseHandlerModCursorMixin",
-    "ClientLevelTellsMixin", "ClientSentSoundsMixin", "TextureAtlasNullNameMixin", "NullSoundClientMixin",
+    "ClientLevelTellsMixin", "ClientSentSoundsMixin", "TextureAtlasNullNameMixin",
+    "MutableEntityRenderersMixin", "NullSoundClientMixin",
     "ClientLevelOldRemove1165Mixin",
     "TextureAtlasParticleNamesMixin", "ExtendedButtonShortLabelMixin", "MaterialUnknownAtlasMixin",
     "ClientItemMinedMixin", "BlockFaceAsked1122Mixin",
