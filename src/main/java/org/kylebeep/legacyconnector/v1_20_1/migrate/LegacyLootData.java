@@ -55,11 +55,26 @@ public class LegacyLootData implements net.minecraft.server.packs.resources.Prep
 
     LegacyLootData(MinecraftServer server) {
         this.registries = server == null ? null : server::reloadableRegistries;
+        readPredicates();
     }
 
     /** The loot data of one data load ({@code ReloadableServerResources.fullRegistries()}). */
     LegacyLootData(ReloadableServerRegistries.Holder holder) {
         this.registries = holder == null ? null : () -> holder;
+        readPredicates();
+    }
+
+    /**
+     * {@code conditions} of 1.16 to 1.19.2's {@code LootPredicateManager} (it maps to this class): the data packs' predicates by id. Mods read the field
+     * by reflection and change the condition objects in place on a data load (Mekanism teaches shears predicates its own tools), so these are the
+     * registry's own.
+     */
+    private java.util.Map<ResourceLocation, net.minecraft.world.level.storage.loot.predicates.LootItemCondition> conditions = new java.util.HashMap<>();
+
+    private void readPredicates() {
+        ReloadableServerRegistries.Holder h = holder();
+        if (h == null) return;
+        h.get().registry(Registries.PREDICATE).ifPresent(r -> r.entrySet().forEach(e -> conditions.put(e.getKey().location(), e.getValue())));
     }
 
     /** A manager answering from a registry of loot tables (the ones a load just finished). */
