@@ -10,7 +10,18 @@ import net.minecraft.client.Minecraft;
  * returns drawing to the main target, as binding framebuffer 0 returned it to the window in 1.12.
  */
 public class Framebuffer {
-    private static Framebuffer main;
+    private static final org.kylebeep.legacyconnector.core.client.GamePlace<Framebuffer> mcc$place = new org.kylebeep.legacyconnector.core.client.GamePlace<>(
+            () -> new Framebuffer(Minecraft.getInstance().getMainRenderTarget(), true), new org.kylebeep.legacyconnector.core.client.GamePlace.Use<>() {
+                @Override
+                public void stand(Framebuffer framebuffer) {
+                    framebuffer.mcc$stand();
+                }
+
+                @Override
+                public void leave(Framebuffer framebuffer) {
+                    framebuffer.mcc$leave();
+                }
+            });
     public int framebufferTextureWidth;
     public int framebufferTextureHeight;
     public int framebufferWidth;
@@ -43,30 +54,59 @@ public class Framebuffer {
         mcc$sync();
     }
 
-    /** The game's main framebuffer ({@code Minecraft.getFramebuffer()}). */
-    public static synchronized Framebuffer mcc$main() {
-        RenderTarget target = Minecraft.getInstance().getMainRenderTarget();
-        if (main == null) main = new Framebuffer(target, true);
-        main.mcc$target = target;
-        main.mcc$sync();
-        return main;
+    /** The game's main framebuffer ({@code Minecraft.getFramebuffer()}), or the one a mod put in its place. */
+    public static Framebuffer mcc$main() {
+        synchronized (mcc$place) {
+            Framebuffer main = mcc$place.current();
+            if (mcc$place.isGames() || main.mcc$stands) {
+                main.mcc$target = Minecraft.getInstance().getMainRenderTarget();
+                main.mcc$sync();
+            }
+            return main;
+        }
     }
 
     /**
-     * A mod puts a framebuffer of its own in place of the game's ({@code Minecraft.framebuffer}). The game drew into that one from then on and {@code getFramebuffer}
-     * answered it; here the game keeps its target, and the mod's framebuffer stands for it. A mod that asks in every frame whether it is still there, and
-     * found the game's again, made one after the other until the memory was full.
+     * A mod writes {@code Minecraft.framebuffer}. The game drew into that one from then on and {@code getFramebuffer} answered it; here the game keeps its target,
+     * and the mod's framebuffer stands for it from the next frame on, until another one is written. A mod that asks in every frame whether its own is still
+     * there, and found the game's again, made one after the other until the memory was full.
      */
-    public static synchronized void mcc$replaceMain(Framebuffer value) {
-        if (value == null || value.mcc$isMain || !renderThread()) return;
-        value.deleteFramebuffer(); // the picture it had room for is the game's
-        value.mcc$isMain = value.mcc$isGameMain = true;
-        value.mcc$target = Minecraft.getInstance().getMainRenderTarget();
-        value.useDepth = value.mcc$target.useDepth;
-        value.mcc$target.bindWrite(false); // deleting left the window bound
-        main = value;
-        value.mcc$sync();
+    public static void mcc$replaceMain(Framebuffer value) {
+        if (value == null) return;
+        if (renderThread()) mcc$place.write(value);
+        else com.mojang.blaze3d.systems.RenderSystem.recordRenderCall(() -> mcc$place.write(value));
     }
+
+    /** In the game's place as a frame starts: this one is the screen. */
+    private void mcc$stand() {
+        if (mcc$isMain) return; // a view of a target that is not the mod's
+        mcc$ownDepth = useDepth;
+        mcc$ownWidth = mcc$target == null ? 0 : framebufferTextureWidth;
+        mcc$ownHeight = framebufferTextureHeight;
+        deleteFramebuffer(); // the picture it had room for is the game's
+        mcc$isMain = mcc$isGameMain = true;
+        mcc$stands = true;
+        mcc$target = Minecraft.getInstance().getMainRenderTarget();
+        useDepth = mcc$target.useDepth;
+        mcc$target.bindWrite(false); // deleting left the window bound
+        mcc$sync();
+    }
+
+    /** Out of the game's place: the mod's own again, with a target of the size it had or was last made with. */
+    private void mcc$leave() {
+        if (!mcc$stands) return;
+        mcc$stands = mcc$isMain = mcc$isGameMain = false;
+        if (mcc$bound == this) mcc$bound = null;
+        mcc$target = null;
+        useDepth = mcc$ownDepth;
+        framebufferObject = framebufferTexture = depthBuffer = -1;
+        if (mcc$ownWidth > 0) createBindFramebuffer(mcc$ownWidth, mcc$ownHeight);
+    }
+
+    private boolean mcc$stands;
+    private boolean mcc$ownDepth;
+    private int mcc$ownWidth;
+    private int mcc$ownHeight;
 
     /** A view of a target the shim does not own (a post chain's temporary target): never resized or deleted through it. */
     public static Framebuffer mcc$wrap(RenderTarget target) {
@@ -98,6 +138,10 @@ public class Framebuffer {
         if (org.kylebeep.legacyconnector.client.renderoracle.RenderTrace.on) org.kylebeep.legacyconnector.client.renderoracle.RenderTrace.op("FB12.createBindFramebuffer", this, width, height);
         framebufferWidth = framebufferTextureWidth = width;
         framebufferHeight = framebufferTextureHeight = height;
+        if (mcc$stands) {
+            mcc$ownWidth = width;
+            mcc$ownHeight = height;
+        }
         if (mcc$isMain || !renderThread() || width <= 0 || height <= 0) return;
         Minecraft mc = Minecraft.getInstance();
         if (mc == null || mc.getMainRenderTarget() == null) return;
@@ -120,6 +164,7 @@ public class Framebuffer {
 
     public void deleteFramebuffer() {
         if (org.kylebeep.legacyconnector.client.renderoracle.RenderTrace.on) org.kylebeep.legacyconnector.client.renderoracle.RenderTrace.op("FB12.deleteFramebuffer", this);
+        if (mcc$stands) mcc$ownWidth = 0;
         if (mcc$isMain || mcc$target == null || !renderThread()) return;
         org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.mcc$beforeTargetChange();
         org.kylebeep.legacyconnector.client.OwnedTarget.delete(mcc$target, framebufferObject, framebufferTexture, depthBuffer);
