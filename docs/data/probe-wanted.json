@@ -981,7 +981,7 @@
      "DeepResonance"
     ],
     "firstSeen": "2027-01-02",
-    "tried": 2
+    "tried": 1
    },
    {
     "id": "GalacticraftCore",
@@ -990,7 +990,7 @@
      "More Planets"
     ],
     "firstSeen": "2027-01-02",
-    "tried": 2
+    "tried": 1
    },
    {
     "id": "GalacticraftPlanets",
@@ -999,7 +999,7 @@
      "More Planets"
     ],
     "firstSeen": "2027-01-02",
-    "tried": 2
+    "tried": 1
    },
    {
     "id": "Micdoodlecore",
@@ -1007,7 +1007,7 @@
      "More Planets"
     ],
     "firstSeen": "2027-01-02",
-    "tried": 2
+    "tried": 1
    },
    {
     "id": "RenderPlayerAPI",
@@ -1015,7 +1015,7 @@
      "Kingdom Keys Re:Coded"
     ],
     "firstSeen": "2027-01-02",
-    "tried": 2
+    "tried": 1
    },
    {
     "id": "Thaumcraft",
@@ -1023,7 +1023,7 @@
      "Thaumic Additions"
     ],
     "firstSeen": "2027-01-02",
-    "tried": 2
+    "tried": 1
    },
    {
     "id": "flansmod",
@@ -1031,7 +1031,7 @@
      "MCBMods"
     ],
     "firstSeen": "2027-01-02",
-    "tried": 2
+    "tried": 1
    },
    {
     "id": "journeymap",
@@ -1039,7 +1039,7 @@
      "MCBMods"
     ],
     "firstSeen": "2027-01-02",
-    "tried": 2
+    "tried": 1
    },
    {
     "id": "mantle",
@@ -1047,7 +1047,7 @@
      "Tinkers' Addons"
     ],
     "firstSeen": "2027-01-02",
-    "tried": 2
+    "tried": 1
    },
    {
     "id": "mcbClient",
@@ -1055,7 +1055,7 @@
      "MCBMods"
     ],
     "firstSeen": "2027-01-02",
-    "tried": 2
+    "tried": 1
    },
    {
     "id": "mrdimkaraytracelib",
@@ -1063,7 +1063,7 @@
      "Thaumic Additions"
     ],
     "firstSeen": "2027-01-02",
-    "tried": 2
+    "tried": 1
    },
    {
     "id": "tconstruct",
@@ -1071,7 +1071,7 @@
      "Tinkers' Addons"
     ],
     "firstSeen": "2027-01-02",
-    "tried": 2
+    "tried": 1
    }
   ],
   "1.9.4": [
