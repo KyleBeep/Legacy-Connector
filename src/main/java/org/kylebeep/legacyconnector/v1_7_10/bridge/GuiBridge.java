@@ -105,7 +105,8 @@ public final class GuiBridge {
         if (element instanceof legacyconnector.v1_7_10.net.minecraft.client.gui.inventory.GuiContainer gc && gc.inventorySlots != null) element = gc.inventorySlots;
         if (element instanceof Container container) {
             openContainer(sp, container, record.legacyId, id, x, y, z);
-        } else {
+        } else if (org.kylebeep.legacyconnector.core.network.ServerGuiAnswer.of(element, Container.class)
+                == org.kylebeep.legacyconnector.core.network.ServerGuiAnswer.CLIENT) { // null: nothing, as FML
             flushVehiclePassengers(sp);
             ByteBuf buf = org.kylebeep.legacyconnector.core.network.LegacyBuffers.buffer();
             byte[] modId = record.legacyId.getBytes(StandardCharsets.UTF_8);
