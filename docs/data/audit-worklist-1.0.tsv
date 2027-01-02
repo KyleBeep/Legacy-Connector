@@ -34,7 +34,6 @@ call-to-stub	v1_7_10:paulscode/sound/SoundSystem.setListenerPosition(FFF)V  [emp
 call-to-stub	v1_6_4:net/minecraft/client/texturepacks/TexturePackList.updateAvaliableTexturePacks()V  [empty body]	1	2	mod_idchecker	legacyconnector_extra/mod_idchecker/root/GuiIDChecker.drawScreen
 call-to-stub	v1_7_10:net/minecraft/util/AxisAlignedBB.mcc125$resetPool()V  [empty body]	1	1	mod_Somnia	legacyconnector_extra/mod_somnia/root/mod_Somnia_GuiBed.tickWorld
 call-to-stub	v1_7_10:net/minecraft/util/Vec3.mcc125$resetPool()V  [empty body]	1	1	mod_Somnia	legacyconnector_extra/mod_somnia/root/mod_Somnia_GuiBed.tickWorld
-call-to-stub	v1_7_10:net/minecraft/world/storage/ISaveHandler.saveWorldInfo(Lnet/minecraft/world/storage/WorldInfo;)V  [empty body]	1	1	mod_Aether	legacyconnector_extra/mod_aether/root/adg.a
 call-to-stub	v1_7_10:paulscode/sound/SoundSystem.flush(Ljava/lang/String;)V  [empty body]	1	1	mod_IC2	ic2/platform/AudioSource.flush
 call-to-constant-stub	v1_6_4:forward/Forward152.no()Z  [returns constant 0]	1	1	mod_Aether	legacyconnector_extra/mod_aether/root/ContainerLore.<init>
 override-shim-only	v1_7_10:net/minecraft/block/BlockPortal.tryToCreatePortal(Lnet/minecraft/world/World;III)Z	1	1	mod_Aether	legacyconnector_extra/mod_aether/root/BlockAetherPortal.tryToCreatePortal
