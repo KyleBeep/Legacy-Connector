@@ -37,6 +37,18 @@ public final class RuntimeProviders1201 {
         index = set;
     }
 
+    /** {@link #setIndex} for a while: the index in force before, to put back. */
+    public static Supplier<Index> swapIndex(Supplier<Index> set) {
+        Supplier<Index> before = index;
+        index = set;
+        return before;
+    }
+
+    /** The index of a set from every jar's facts. */
+    public static Index index(Collection<List<String>> factsPerJar) {
+        return new Index(closure(factsPerJar), candidates(factsPerJar));
+    }
+
     /**
      * Whether a class of another jar is a shell in its own translation: a data generation class there that the mod set does not keep. For the kept-code
      * report only ({@link KeptCheck1201}); recorded all the same, the report is kept with the cached translation.
@@ -85,14 +97,15 @@ public final class RuntimeProviders1201 {
         return out;
     }
 
-    /** The classes to keep: every {@code N} class, and the supertypes reachable from it through the {@code S} facts of all jars. */
+    /** The classes to keep: every {@code N} class, every {@code U} class that is a data generation class of the set, and the supertypes reachable from it through the {@code S} facts of all jars. */
     public static Set<String> closure(Collection<List<String>> factsPerJar) {
         Map<String, List<String>> supers = new HashMap<>();
         ArrayDeque<String> todo = new ArrayDeque<>();
+        Set<String> data = candidates(factsPerJar);
         for (List<String> facts : factsPerJar) {
             for (String line : facts) {
                 String[] f = line.split(" ");
-                if (f.length >= 2 && f[0].equals("N")) todo.add(f[1]);
+                if (f.length >= 2 && (f[0].equals("N") || f[0].equals("U") && data.contains(f[1]))) todo.add(f[1]);
                 else if (f.length >= 2 && f[0].equals("S")) supers.computeIfAbsent(f[1], k -> new java.util.ArrayList<>()).addAll(List.of(f).subList(2, f.length));
             }
         }
