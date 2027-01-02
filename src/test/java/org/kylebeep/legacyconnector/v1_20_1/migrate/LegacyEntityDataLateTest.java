@@ -42,4 +42,12 @@ class LegacyEntityDataLateTest {
         assertFalse(LegacyEntityData.defineLate(data, a, 3), "an id the entity holds is set by the caller, not defined again");
         assertEquals(9, data.get(a));
     }
+
+    @Test
+    void aSlotThatOnlyFillsAGrownRangeTakesTheLaterDefine() {
+        EntityDataAccessor<Integer> a = new EntityDataAccessor<>(0, EntityDataSerializers.INT);
+        SynchedEntityData data = new SynchedEntityData(HOLDER, new SynchedEntityData.DataItem<?>[] {new LegacyEntityData.Placeholder(0)});
+        assertTrue(LegacyEntityData.defineLate(data, a, 5));
+        assertEquals(5, data.get(a));
+    }
 }
