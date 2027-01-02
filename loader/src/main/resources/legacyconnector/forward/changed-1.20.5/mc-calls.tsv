@@ -63,3 +63,5 @@ net/minecraft/server/packs/metadata/pack/PackMetadataSection	packFormat	(Lnet/mi
 net/minecraft/client/gui/components/OptionsList	<init>	(Lnet/minecraft/client/Minecraft;IIII)V	org/kylebeep/legacyconnector/v1_19_2/migrate/OptionsLists1192	createAt	(Lnet/minecraft/client/Minecraft;IIII)Lnet/minecraft/client/gui/components/OptionsList;
 # the stew effects written to a stack by 20.2 to 20.4
 net/minecraft/world/item/SuspiciousStewItem	saveMobEffects	(Lnet/minecraft/world/item/ItemStack;Ljava/util/List;)V	RemovedAfter1204	saveStewEffects	-
+# the mods' packs put into a repository of a mod's own (20.4)
+net/neoforged/neoforge/resource/ResourcePackLoader	loadResourcePacks	(Lnet/minecraft/server/packs/repository/PackRepository;Ljava/util/function/Function;)V	RemovedAfter1204	loadResourcePacks	-

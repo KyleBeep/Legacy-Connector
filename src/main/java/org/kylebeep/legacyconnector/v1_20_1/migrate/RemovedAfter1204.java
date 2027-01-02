@@ -110,6 +110,17 @@ public final class RemovedAfter1204 {
         stack.set(net.minecraft.core.component.DataComponents.SUSPICIOUS_STEW_EFFECTS, new net.minecraft.world.item.component.SuspiciousStewEffects(effects));
     }
 
+    /** {@code ResourcePackLoader.loadResourcePacks(repository, finder)} of 20.4: the finder makes the repository's source of the mods' packs. */
+    public static void loadResourcePacks(net.minecraft.server.packs.repository.PackRepository repository,
+            java.util.function.Function<java.util.Map<net.neoforged.neoforgespi.locating.IModFile, net.minecraft.server.packs.repository.Pack.ResourcesSupplier>,
+                    net.minecraft.server.packs.repository.RepositorySource> finder) {
+        var packs = new java.util.LinkedHashMap<net.neoforged.neoforgespi.locating.IModFile, net.minecraft.server.packs.repository.Pack.ResourcesSupplier>();
+        for (var info : net.neoforged.fml.ModList.get().getModFiles()) {
+            packs.put(info.getFile(), net.neoforged.neoforge.resource.ResourcePackLoader.createPackForMod(info));
+        }
+        repository.addPackFinder(finder.apply(packs));
+    }
+
     /** {@code ItemPredicate.fromJson(json)} of 20.2. */
     public static java.util.Optional<net.minecraft.advancements.critereon.ItemPredicate> itemPredicate(com.google.gson.JsonElement json) {
         return java.util.Optional.ofNullable(CritCompat.decodeOld("item", net.minecraft.advancements.critereon.ItemPredicate.CODEC, json));
