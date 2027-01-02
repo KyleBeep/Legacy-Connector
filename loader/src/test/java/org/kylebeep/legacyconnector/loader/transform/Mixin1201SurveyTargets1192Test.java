@@ -193,4 +193,12 @@ class Mixin1201SurveyTargets1192Test implements Opcodes {
                 .access |= ACC_STATIC;
         kept(shaped);
     }
+
+    @Test
+    void aHookOfTheCrossbowsShootingPowerStays() {
+        String stack = NM + "world/item/ItemStack;";
+        ClassNode bow = mixin("m/BowMixin", "net/minecraft/world/item/CrossbowItem");
+        handler(bow, "speed", "(" + stack + CIR + ")V", "getShootingPower(" + stack + ")F").access |= ACC_STATIC;
+        kept(bow);
+    }
 }

@@ -6,6 +6,7 @@
   "plugin": "org.kylebeep.legacyconnector.mixinplugin.LegacyMixinPlugin",
   "mixins": [
     "MobEffectDurationLegacy1192Mixin",
+    "CrossbowShootingPowerLegacy1192Mixin",
     "ShapedPatternLimitLegacy1192Mixin",
     "RecipeManagerPatternSizeLegacy1192Mixin",
     "IOUtilitiesGuardMixin", "EntitySaveWalkMixin", "EntitySaveWalkMoveMixin",

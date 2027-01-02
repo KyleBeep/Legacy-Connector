@@ -2013,3 +2013,6 @@ W	net/minecraft/client/gui/screens/TitleScreen	drawCenteredString	(Lcom/mojang/b
 W	net/minecraft/client/gui/GuiComponent	blit	(Lcom/mojang/blaze3d/vertex/PoseStack;IIFFIIII)V	net/minecraft/client/gui/GuiGraphics	blit	(Lnet/minecraft/resources/ResourceLocation;IIFFIIII)V	org/kylebeep/legacyconnector/v1_19_2/migrate/Gui1192.pose@0,2,3,4,5,6,7,8,9	-	oldStatic
 # ShapedRecipe.patternFromJson with its limit of three: put back for the hooks that raise it (ShapedPatternLimit1192 asks and applies the limit)
 E	net/minecraft/world/item/crafting/ShapedRecipe	patternFromJson	(Lcom/google/gson/JsonArray;)[Ljava/lang/String;	static	private source=package
+# 1.19.2 CrossbowItem.getShootingPower(stack) and containsChargedProjectile: put back by CrossbowShootingPowerLegacy1192Mixin, a player's shot asks it
+E	net/minecraft/world/item/CrossbowItem	getShootingPower	(Lnet/minecraft/world/item/ItemStack;)F	static	private
+E	net/minecraft/world/item/CrossbowItem	containsChargedProjectile	(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/Item;)Z	static	private source=public
