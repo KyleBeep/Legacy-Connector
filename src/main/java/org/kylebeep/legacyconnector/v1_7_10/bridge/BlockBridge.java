@@ -669,7 +669,7 @@ public final class BlockBridge {
             id = LegacyRegistrar.ownId(id);
         }
 
-        LegacyBlockAdapter adapter = (LegacyBlockAdapter) LegacyRegistrar.register(BuiltInRegistries.BLOCK, id, (net.minecraft.world.level.block.Block) LegacyBlockAdapter.create(block));
+        LegacyBlockAdapter adapter = (LegacyBlockAdapter) LegacyRegistrar.register(BuiltInRegistries.BLOCK, id, (net.minecraft.world.level.block.Block) LegacyBlockAdapter.create(block, org.kylebeep.legacyconnector.core.LegacyMods.wideBlockMetadata(id.getNamespace())));
         if (!id.equals(derivedId)) {
             aliasRenamed(BuiltInRegistries.BLOCK, derivedId, id);
             aliasRenamed(BuiltInRegistries.ITEM, derivedId, id); // its item block keeps the block's id
@@ -1133,7 +1133,7 @@ public final class BlockBridge {
 
     private static void registerDeepVariantUnchecked(Block block, LegacyBlockAdapter adapter, ResourceLocation id) {
         try {
-            LegacyBlockAdapter twin = LegacyBlockAdapter.create(block);
+            LegacyBlockAdapter twin = LegacyBlockAdapter.create(block, org.kylebeep.legacyconnector.core.LegacyMods.wideBlockMetadata(id.getNamespace()));
             ResourceLocation twinId = ResourceLocation.fromNamespaceAndPath(id.getNamespace(), id.getPath() + "_deepslate");
             LegacyRegistrar.register(BuiltInRegistries.BLOCK, twinId, (net.minecraft.world.level.block.Block) twin);
             org.kylebeep.legacyconnector.core.TwinNames.note("1.7.10", BuiltInRegistries.BLOCK, twinId, id);

@@ -6,18 +6,24 @@ import org.kylebeep.legacyconnector.core.LegacyMods;
  * The id limits of 1.7.10, raised where the pack has EndlessIDs (the loader's bridge of that name; its jar, all patches of the old engine, is not
  * loaded). Its limits, read from its constants: 65536 biomes, 32768 enchantments, 65536 data watcher slots, 16 bits of
  * block metadata. A pack without it keeps
- * the game's own: mods read the length of these tables, and look for free ids in them.
+ * the game's own: mods read the length of these tables, and look for free ids in them. A jar mod that itself widened block metadata to a byte raises that
+ * one limit to 255 ({@code LegacyMods.wideBlockMetadata}).
  */
 public final class WideIds1710 {
     private WideIds1710() {}
 
     public static final boolean ON = LegacyMods.isBridged("endlessids", "1.7.10");
 
-    public static final int BIOMES = biomes(ON), ENCHANTMENTS = enchantments(ON), LAST_WATCHED = lastWatched(ON), METADATA = metadata(ON);
+    public static final int BIOMES = biomes(ON), ENCHANTMENTS = enchantments(ON), LAST_WATCHED = lastWatched(ON);
 
     /** Block metadata as a chunk of the pack keeps it. */
     public static int meta(int written) {
-        return written & METADATA;
+        return written & metadataMask();
+    }
+
+    /** The highest block metadata the pack keeps. Asked at the time: the mods that widen it are known only once they are constructed. */
+    public static int metadataMask() {
+        return metadata(ON, LegacyMods.wideBlockMetadata());
     }
 
     /**
@@ -55,7 +61,11 @@ public final class WideIds1710 {
     }
 
     static int metadata(boolean wide) {
-        return wide ? 0xFFFF : 15;
+        return metadata(wide, false);
+    }
+
+    static int metadata(boolean wide, boolean byteInAJar) {
+        return wide ? 0xFFFF : byteInAJar ? 255 : 15;
     }
 
     static int lastWatched(boolean wide) {
