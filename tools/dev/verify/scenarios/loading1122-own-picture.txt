@@ -7,15 +7,19 @@ world: minecraft:normal
 js SEEN=[]; NAME=function(s){return s==null?'none':(typeof s.legacy=='function'&&s.legacy()!=null?String(s.legacy().getClass().getSimpleName()):String(s.getClass().getSimpleName()));}; NB=Java.type('net.neoforged.neoforge.common.NeoForge').EVENT_BUS; OP=Java.type('net.neoforged.neoforge.client.event.ScreenEvent$Opening'); NB.addListener(Java.type('net.neoforged.bus.api.EventPriority').LOWEST,true,OP.class,new (Java.extend(Java.type('java.util.function.Consumer')))({accept:function(e){SEEN.push(NAME(e.getNewScreen()));}})); 'listening'
 # the first frame drawn with the mod's picture is kept: a shot would come after it has gone
 js PIC=null; PICN=0; RF=Java.type('net.neoforged.neoforge.client.event.RenderFrameEvent$Post'); NB.addListener(Java.type('net.neoforged.bus.api.EventPriority').NORMAL,false,RF.class,new (Java.extend(Java.type('java.util.function.Consumer')))({accept:function(e){if(PIC==null||NAME(mc.screen)!='GuiTwilightForestLoading'||++PICN!=1)return;var i=Java.type('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget());i.writeToFile(new (Java.type('java.io.File'))('control/out/'+PIC+'.png'));i.close();PIC='kept';}})); 'watching'
-cmd /gamemode spectator @s
+# not as a spectator: for one the game takes the land for ready at once, and the picture can go before a frame is drawn
+cmd /gamemode creative @s
 wait 20
 js SEEN=[]; PIC='forest1122-picture'; PICN=0; 'from here'
 cmd /execute in twilightforest:twilight_forest run tp @s 8 80 8 0 60
 expect within 120 ^in its dimension, no screen$ :: mc.level!=null&&String(mc.level.dimension().location())=='twilightforest:twilight_forest'&&mc.screen==null?'in its dimension, no screen':'screen '+NAME(mc.screen)
 expect ^seen .*GuiTwilightForestLoading :: 'seen '+SEEN.join(' ')
 expect ^kept$ :: String(PIC)
+cmd /gamemode spectator @s
+cmd /tp @s 8 80 8 0 60
 wait 200
 shot forest1122-there
+cmd /gamemode creative @s
 js SEEN=[]; 'from here'
 cmd /execute in minecraft:overworld run tp @s 8 160 8
 expect within 120 ^in the overworld, no screen$ :: mc.level!=null&&String(mc.level.dimension().location())=='minecraft:overworld'&&mc.screen==null?'in the overworld, no screen':'screen '+NAME(mc.screen)
@@ -28,6 +32,8 @@ reload
 expect within 120 ^in its dimension, no screen$ :: mc.level!=null&&String(mc.level.dimension().location())=='twilightforest:twilight_forest'&&mc.screen==null?'in its dimension, no screen':'screen '+NAME(mc.screen)
 expect ^screens of the login: .*GuiTwilightForestLoading :: 'screens of the login: '+SEEN.join(' ')
 expect ^kept$ :: String(PIC)
+cmd /gamemode spectator @s
+cmd /tp @s 8 80 8 0 60
 wait 200
 shot forest1122-reopened
 logabsent (NoSuchMethodError|NoSuchFieldError|NoClassDefFoundError|AbstractMethodError|IllegalAccessError|ClassCastException|Reported exception thrown)
