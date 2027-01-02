@@ -1,5 +1,6 @@
 package org.kylebeep.legacyconnector.loader.transform;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
@@ -36,5 +37,13 @@ class ForgeGaps1165RowsTest {
     @Test
     void riptideSpinOfALivingEntity() {
         calls("net/minecraft/world/entity/LivingEntity.startAutoSpinAttack(I)V");
+    }
+
+    @Test
+    void theListenerOfTheBackupQuestion() {
+        String field = "net/minecraft/client/gui/screens/BackupConfirmScreen.listener:Lnet/minecraft/client/gui/screens/BackupConfirmScreen$Listener;";
+        for (String source : new String[] {"1.16.5", "1.15.2"}) {
+            assertEquals("onProceed", Mc1201Tables.loadChain(ForwardStage.chainFrom(source)).members.get(field), source);
+        }
     }
 }
