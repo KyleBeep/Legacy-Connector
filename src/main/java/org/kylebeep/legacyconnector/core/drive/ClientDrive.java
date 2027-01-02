@@ -109,6 +109,7 @@ public final class ClientDrive {
     private final Map<String, BlockState> variants = new HashMap<>();
     private final Set<String> opening = new HashSet<>();
     private int frames;
+    private List<String> notLoaded = List.of();
     private final Consumer<RenderFrameEvent.Post> frameCounter = e -> frames++;
     private DriveEngine engine;
     private Gaps.Result before;
@@ -171,6 +172,8 @@ public final class ClientDrive {
     private void begin() {
         before = GapEvents.result();
         NeoForge.EVENT_BUS.addListener(frameCounter);
+        notLoaded = NotLoaded.lines(mods);
+        notLoaded.forEach(l -> Drive.LOG.error("{}", l));
         List<Subject> first = new ArrayList<>(), second = new ArrayList<>(), last = new ArrayList<>();
         List<Item> items = new ArrayList<>();
         for (ResourceLocation id : BuiltInRegistries.ITEM.keySet().stream().sorted().toList()) {
@@ -659,6 +662,7 @@ public final class ClientDrive {
         out.add("DRIVE CLIENT DONE " + mod + ": " + screens.size() + " screens, " + left + " subjects and " + (batches.size() - batch)
                 + " inventories not reached, "
                 + report.failureCount() + " different failures, " + engine.ticks() + " ticks");
+        out.addAll(notLoaded);
         out.addAll(report.failureLines());
         out.addAll(report.setAsideLines());
         out.addAll(report.noEffectLines());
