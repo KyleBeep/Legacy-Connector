@@ -5,25 +5,30 @@ mods: 1.7.10 LOTRMod
 failures: all
 world: minecraft:normal
 js SEEN=[]; NAME=function(s){return s==null?'none':(typeof s.legacy=='function'&&s.legacy()!=null?String(s.legacy().getClass().getSimpleName()):String(s.getClass().getSimpleName()));}; NB=Java.type('net.neoforged.neoforge.common.NeoForge').EVENT_BUS; OP=Java.type('net.neoforged.neoforge.client.event.ScreenEvent$Opening'); NB.addListener(Java.type('net.neoforged.bus.api.EventPriority').LOWEST,true,OP.class,new (Java.extend(Java.type('java.util.function.Consumer')))({accept:function(e){SEEN.push(NAME(e.getNewScreen()));}})); 'listening'
+# the first frame drawn with the mod's picture is kept: a shot would come after it has gone
+js PIC=null; PICN=0; RF=Java.type('net.neoforged.neoforge.client.event.RenderFrameEvent$Post'); NB.addListener(Java.type('net.neoforged.bus.api.EventPriority').NORMAL,false,RF.class,new (Java.extend(Java.type('java.util.function.Consumer')))({accept:function(e){if(PIC==null||NAME(mc.screen)!='LOTRGuiDownloadTerrain'||++PICN!=1)return;var i=Java.type('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget());i.writeToFile(new (Java.type('java.io.File'))('control/out/'+PIC+'.png'));i.close();PIC='kept';}})); 'watching'
 cmd /gamemode spectator @s
 wait 20
-js SEEN=[]; 'from here'
-cmd /execute in lotr:middle_earth run tp @s 8 160 8
-wait 2
-shot middle-earth-going
+js SEEN=[]; PIC='middle-earth-picture'; PICN=0; 'from here'
+cmd /execute in lotr:middle_earth run tp @s 8 110 8 0 60
 expect within 120 ^in its dimension, no screen$ :: mc.level!=null&&String(mc.level.dimension().location())=='lotr:middle_earth'&&mc.screen==null?'in its dimension, no screen':'screen '+NAME(mc.screen)
 expect ^seen .*LOTRGuiDownloadTerrain :: 'seen '+SEEN.join(' ')
+expect ^kept$ :: String(PIC)
+wait 200
 shot middle-earth-there
 # out of its dimension the mod leaves the game's own
 js SEEN=[]; 'from here'
 cmd /execute in minecraft:overworld run tp @s 8 160 8
-wait 2
-shot middle-earth-leaving
 expect within 120 ^in the overworld, no screen$ :: mc.level!=null&&String(mc.level.dimension().location())=='minecraft:overworld'&&mc.screen==null?'in the overworld, no screen':'screen '+NAME(mc.screen)
 expect ^seen (?!.*LOTRGui) :: 'seen '+SEEN.join(' ')
 js SEEN=[]; 'from here'
+cmd /execute in lotr:middle_earth run tp @s 8 110 8 0 60
+expect within 120 ^in its dimension, no screen$ :: mc.level!=null&&String(mc.level.dimension().location())=='lotr:middle_earth'&&mc.screen==null?'in its dimension, no screen':'screen '+NAME(mc.screen)
+js SEEN=[]; PIC='middle-earth-picture-login'; PICN=0; 'from here'
 reload
 expect within 120 ^in its dimension, no screen$ :: mc.level!=null&&String(mc.level.dimension().location())=='lotr:middle_earth'&&mc.screen==null?'in its dimension, no screen':'screen '+NAME(mc.screen)
 expect ^screens of the login: .*LOTRGuiDownloadTerrain :: 'screens of the login: '+SEEN.join(' ')
+expect ^kept$ :: String(PIC)
+wait 200
 shot middle-earth-reopened
 logabsent (NoSuchMethodError|NoSuchFieldError|NoClassDefFoundError|AbstractMethodError|IllegalAccessError|ClassCastException|Reported exception thrown)
