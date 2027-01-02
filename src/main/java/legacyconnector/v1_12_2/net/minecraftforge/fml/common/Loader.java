@@ -419,6 +419,28 @@ public class Loader {
         return l;
     }
 
+    private java.util.Map<String, String> mcc$branding;
+
+    /** What an {@code fmlbranding.properties} on the mods' class path says, as FML read it (a pack names itself on the title screen with it). */
+    public java.util.Map<String, String> getFMLBrandingProperties() {
+        if (mcc$branding == null) mcc$branding = mcc$branding(getModClassLoader().getResourceAsStream("fmlbranding.properties"));
+        return mcc$branding;
+    }
+
+    static java.util.Map<String, String> mcc$branding(java.io.InputStream in) {
+        java.util.Properties properties = new java.util.Properties();
+        if (in != null) {
+            try (in) {
+                properties.load(in);
+            } catch (java.io.IOException | IllegalArgumentException e) {
+                org.slf4j.LoggerFactory.getLogger("LegacyConnector").warn("Could not read fmlbranding.properties: {}", e.toString());
+            }
+        }
+        java.util.Map<String, String> out = new java.util.LinkedHashMap<>();
+        for (String key : properties.stringPropertyNames()) out.put(key, properties.getProperty(key));
+        return java.util.Collections.unmodifiableMap(out);
+    }
+
     public String getMCVersionString() {
         return "Minecraft " + MC_VERSION;
     }

@@ -33,6 +33,13 @@ public class EntityPlayerSP extends AbstractClientPlayer {
         return mcc$recipeBook;
     }
 
+    /** Phantom: the recipe book field mods read through access transformers, as {@link #getRecipeBook()}. */
+    @Deprecated private legacyconnector.v1_12_2.net.minecraft.stats.RecipeBook recipeBook;
+
+    public static legacyconnector.v1_12_2.net.minecraft.stats.RecipeBook mcc$get$recipeBook(EntityPlayerSP player) {
+        return player.getRecipeBook();
+    }
+
     /** The statistics: the local player's (as the server last sent them), or the ones a mod-made player was given. */
     public legacyconnector.v1_12_2.net.minecraft.stats.StatisticsManager getStatFileWriter() {
         if (mcc$entity instanceof net.minecraft.client.player.LocalPlayer lp) return legacyconnector.v1_12_2.net.minecraft.stats.StatisticsManager.mcc$of(lp.getStats());
