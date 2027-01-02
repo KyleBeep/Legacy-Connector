@@ -209,6 +209,7 @@ marked methods are tried now and were before, the most frequent override names n
 
 Server suites: `drive-<version>` (`# property: legacyconnector.drive=true`, `# expect-log: DRIVE DONE`) for 1.7.10, 1.12.2, 1.13.2, 1.14.4, 1.15.2,
 1.16.5, 1.18.2, 1.19.2, 1.20 (`drive-mc120`), 1.20.1, 1.20.4, 1.20.6 and Fabric 1.16.5, 1.18.2, 1.19.2 and 1.20.1.
+Further 1.16.5 sets: `drive-mc1165b` (mobs, worlds, gear), `drive-mc1165c` (machines, food, utilities) and the client scene `drive-client-mc1165b`.
 
 The shim lanes (1.7.10, 1.12.2 and what runs on them, Beta) are driven like the others: their blocks, items and entities are registry entries, metadata
 subtypes are items of their own or, in Beta and for data variants, stacks the creative tabs list (each used or placed too, eight per item at most), and

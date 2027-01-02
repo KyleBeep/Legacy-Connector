@@ -1,0 +1,18 @@
+# The automatic driver in a client (docs/wiki/Diagnostics.md, "The driver"), second 1.16.5 set: mods with machines, screens and mobs that have no
+# official 1.21.1 build (Biomancy, Rats, Inspirations, Refined Pipes, Ender Mail). "screens": every window their things open is drawn,
+# hovered and clicked. The server part is in suites drive-mc1165b and drive-mc1165c. Findings are lines "DRIVE ..." in the log and in
+# logs/legacyconnector-drive.txt; a picture (drive-*.png) is kept only of what is flagged.
+mods: 1.16.5 biomancy-forge-1.16.5-1.1.4.0
+mods: 1.16.5 rats-7.2.0-1.16.5
+mods: 1.16.5 Inspirations-1.16.5-1.2.3.38
+mods: 1.16.5 refinedpipes-0.5.2
+mods: 1.16.5 EnderMail-1.16.5-1.2.2
+mods: 1.16.5 citadel-1.8.1-1.16.5
+mods: 1.16.5 Mantle-1.16.5-1.6.157
+wait 100
+drive biomancy,rats,inspirations,refinedpipes,endermail 11 screens
+wait 20
+shot drive-client-mc1165b-end
+# the driver put the player back, and ran to its end
+expect ^false$ :: String(mc.player.isSpectator())
+logabsent DRIVE FAILED: the
