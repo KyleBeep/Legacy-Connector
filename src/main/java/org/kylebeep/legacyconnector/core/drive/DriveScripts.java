@@ -93,6 +93,7 @@ import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.items.IItemHandler;
 import org.kylebeep.legacyconnector.core.CommandOwners;
 import org.kylebeep.legacyconnector.core.degraded.GapEvents;
+import org.kylebeep.legacyconnector.core.degraded.GapSubject;
 import org.kylebeep.legacyconnector.core.degraded.Gaps;
 import org.kylebeep.legacyconnector.core.drive.DriveEngine.Script;
 import org.kylebeep.legacyconnector.core.drive.DriveEngine.Step;
@@ -138,17 +139,23 @@ final class DriveScripts {
             if (!mods.contains(id.getNamespace())) continue;
             Block b = BuiltInRegistries.BLOCK.get(id);
             note(b.getClass(), id.getNamespace());
-            int n = untried(b.getClass());
+            // the legacy classes: one host class stands for thousands of them, and their marked methods are under their own names
+            Class<?> own = GapSubject.classOf(b);
+            note(own, id.getNamespace());
+            int n = untried(own);
             BlockEntity be = blockEntityOf(b);
-            if (be != null) n += untried(be.getClass());
-            out.add(new Subject(id.getNamespace(), Kind.BLOCK, id.toString(), b.getClass().getName() + (be == null ? "" : " " + be.getClass().getName()), n));
+            Class<?> ownEntity = be == null ? null : GapSubject.classOf(be);
+            if (ownEntity != null) n += untried(ownEntity);
+            out.add(new Subject(id.getNamespace(), Kind.BLOCK, id.toString(), own.getName() + (ownEntity == null ? "" : " " + ownEntity.getName()), n));
         }
         for (ResourceLocation id : BuiltInRegistries.ITEM.keySet()) {
             if (!mods.contains(id.getNamespace())) continue;
             Item item = BuiltInRegistries.ITEM.get(id);
             note(item.getClass(), id.getNamespace());
             if (item.getClass() == BlockItem.class) continue; // placing the block uses it
-            out.add(new Subject(id.getNamespace(), Kind.ITEM, id.toString(), item.getClass().getName(), untried(item.getClass())));
+            Class<?> own = GapSubject.classOf(item);
+            note(own, id.getNamespace());
+            out.add(new Subject(id.getNamespace(), Kind.ITEM, id.toString(), own.getName(), untried(own)));
         }
         variants(out);
         for (ResourceLocation id : BuiltInRegistries.ENTITY_TYPE.keySet()) {
@@ -157,7 +164,9 @@ final class DriveScripts {
                 Entity made = BuiltInRegistries.ENTITY_TYPE.get(id).create(stage.level);
                 if (made == null) continue;
                 note(made.getClass(), id.getNamespace());
-                out.add(new Subject(id.getNamespace(), Kind.ENTITY, id.toString(), made.getClass().getName(), untried(made.getClass())));
+                Class<?> own = GapSubject.classOf(made);
+                note(own, id.getNamespace());
+                out.add(new Subject(id.getNamespace(), Kind.ENTITY, id.toString(), own.getName(), untried(own)));
             } catch (RuntimeException | LinkageError e) {
                 stage.failed(id.getNamespace(), id.toString(), "constructed", e);
             }
@@ -226,7 +235,7 @@ final class DriveScripts {
             ResourceLocation id = BuiltInRegistries.ITEM.getKey(item);
             Kind kind = item instanceof BlockItem ? Kind.BLOCK : Kind.ITEM;
             ResourceLocation plain = item instanceof BlockItem block ? BuiltInRegistries.BLOCK.getKey(block.getBlock()) : id;
-            String cls = classes.getOrDefault(kind + " " + plain, item.getClass().getName());
+            String cls = classes.getOrDefault(kind + " " + plain, GapSubject.classOf(item).getName());
             // no player ever holds the bare item: mods read data of it that only their listed stacks have
             int untriedOfPlain = 0;
             if (!bare.contains(item)) neverBare.put(item, stacks.get(0));
