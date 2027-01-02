@@ -58,6 +58,11 @@ public final class Gaps1132 {
         level.getLightEngine().checkBlock(pos);
     }
 
+    /** The same on the level a generator holds: while a chunk is made its light is worked out when it is done. */
+    public static void setLight(net.minecraft.world.level.LevelAccessor level, LightLayer type, BlockPos pos, int value) {
+        if (level instanceof Level running) setLight(running, type, pos, value);
+    }
+
     // ---- members ------------------------------------------------------------------------------------------------------------------------------
 
     /** Forge's {@code EntityType.Builder.customSpawning(factory, velocityUpdates)}: the client builds the entity through the factory. */
