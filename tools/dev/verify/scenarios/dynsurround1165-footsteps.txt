@@ -5,8 +5,8 @@
 mods: 1.16.5 DynamicSurroundings-1.16.5
 cmd /gamemode creative @s
 cmd /tp @s 0.5 201 0.5 0 0
-cmd /fill -4 200 -4 4 200 40 minecraft:sand
 cmd /fill -4 199 -4 4 199 40 minecraft:stone
+cmd /fill -4 200 -4 4 200 40 minecraft:sand
 cmd /tp @s 0.5 201 0.5 0 0
 # a player in creative mode flew over the sand without a step
 cmd /gamemode survival @s

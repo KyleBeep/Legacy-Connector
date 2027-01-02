@@ -4,6 +4,7 @@ import java.util.Map;
 import legacyconnector.v1_12_2.net.minecraft.client.renderer.RenderGlobal;
 import legacyconnector.v1_12_2.net.minecraft.util.EnumFacing;
 import legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos;
+import org.kylebeep.legacyconnector.util.Declared;
 
 /**
  * Where a mod's second world view must be cut off. iChunUtil's world portals look out of the exit portal from a camera behind it, and keep what is
@@ -21,12 +22,12 @@ public final class SecondViewClips {
         if (!(renderGlobal instanceof RenderGlobal global) || !renderGlobal.getClass().getName().startsWith(PROXY_PACKAGE)) return null;
         try {
             // the proxy's view frustum of the moment is the one it bound for the exit portal
-            Map<?, ?> frustums = (Map<?, ?>) renderGlobal.getClass().getField("usedViewFrustums").get(renderGlobal);
+            Map<?, ?> frustums = (Map<?, ?>) Declared.publicField(renderGlobal.getClass(), "usedViewFrustums").get(renderGlobal);
             for (var entry : frustums.entrySet()) {
                 if (entry.getValue() != global.viewFrustum) continue;
                 Object portal = entry.getKey();
-                BlockPos at = (BlockPos) portal.getClass().getMethod("getPos").invoke(portal);
-                EnumFacing face = (EnumFacing) portal.getClass().getMethod("getFaceOn").invoke(portal);
+                BlockPos at = (BlockPos) Declared.publicMethod(portal.getClass(), "getPos").invoke(portal);
+                EnumFacing face = (EnumFacing) Declared.publicMethod(portal.getClass(), "getFaceOn").invoke(portal);
                 return plane(at.getX(), at.getY(), at.getZ(), face.getXOffset(), face.getYOffset(), face.getZOffset());
             }
         } catch (ReflectiveOperationException | RuntimeException e) {
