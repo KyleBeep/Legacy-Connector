@@ -80,7 +80,7 @@
      "Ars Magica 2"
     ],
     "firstSeen": "2027-01-01",
-    "tried": 2
+    "tried": 1
    },
    {
     "id": "Aroma1997sDimension",
@@ -88,7 +88,7 @@
      "Aroma1997DimensionFix"
     ],
     "firstSeen": "2027-01-01",
-    "tried": 2
+    "tried": 1
    },
    {
     "id": "CoFHCore",
@@ -98,7 +98,7 @@
      "RFDrills"
     ],
     "firstSeen": "2027-01-01",
-    "tried": 2
+    "tried": 1
    },
    {
     "id": "ElecCore",
@@ -106,7 +106,7 @@
      "DeepResonance"
     ],
     "firstSeen": "2027-01-01",
-    "tried": 2
+    "tried": 1
    },
    {
     "id": "ForbiddenMagic",
@@ -114,7 +114,7 @@
      "Thaumic Concilium"
     ],
     "firstSeen": "2027-01-01",
-    "tried": 2
+    "tried": 1
    },
    {
     "id": "GalacticraftCore",
@@ -123,7 +123,7 @@
      "More Planets"
     ],
     "firstSeen": "2027-01-01",
-    "tried": 2
+    "tried": 1
    },
    {
     "id": "GalacticraftMars",
@@ -132,7 +132,7 @@
      "More Planets"
     ],
     "firstSeen": "2027-01-01",
-    "tried": 2
+    "tried": 1
    },
    {
     "id": "ImmersiveEngineering",
@@ -140,7 +140,7 @@
      "Immersive Engineering Blueprint Tweaker"
     ],
     "firstSeen": "2027-01-01",
-    "tried": 2
+    "tried": 1
    },
    {
     "id": "Micdoodlecore",
@@ -148,7 +148,7 @@
      "More Planets"
     ],
     "firstSeen": "2027-01-01",
-    "tried": 2
+    "tried": 1
    },
    {
     "id": "PowerConverters3",
@@ -156,7 +156,7 @@
      "PC Compat"
     ],
     "firstSeen": "2027-01-01",
-    "tried": 2
+    "tried": 1
    },
    {
     "id": "ProjectE",
@@ -164,7 +164,7 @@
      "ProjectE Team"
     ],
     "firstSeen": "2027-01-01",
-    "tried": 2
+    "tried": 1
    },
    {
     "id": "Thaumcraft",
@@ -185,7 +185,7 @@
      "ThaumicThermae"
     ],
     "firstSeen": "2027-01-01",
-    "tried": 2
+    "tried": 1
    },
    {
     "id": "ThaumicTinkerer",
@@ -193,7 +193,7 @@
      "Thaumic Concilium"
     ],
     "firstSeen": "2027-01-01",
-    "tried": 2
+    "tried": 1
    },
    {
     "id": "appliedenergistics2",
@@ -205,7 +205,7 @@
      "Neo ECO AE Extension"
     ],
     "firstSeen": "2027-01-01",
-    "tried": 2
+    "tried": 1
    },
    {
     "id": "chisel",
@@ -213,7 +213,24 @@
      "ModernMarkings"
     ],
     "firstSeen": "2027-01-01",
-    "tried": 2
+    "tried": 1
+   },
+   {
+    "id": "fusion",
+    "neededBy": [
+     "Aesthetics",
+     "Classical Alchemy",
+     "Golden Glitter",
+     "Hadite Coal",
+     "Simple Arsenic and Old Lace",
+     "Simple Cobalt",
+     "Simple Cthon",
+     "Simple Tungsten",
+     "Sterling and Black",
+     "akkamaddi's Addenda to Netherrocks"
+    ],
+    "firstSeen": "2027-01-01",
+    "tried": 1
    },
    {
     "id": "gadomancy",
@@ -221,7 +238,7 @@
      "ThaumicThermae"
     ],
     "firstSeen": "2027-01-01",
-    "tried": 2
+    "tried": 1
    },
    {
     "id": "gregtech",
@@ -230,7 +247,7 @@
      "kTFRUAddon"
     ],
     "firstSeen": "2027-01-01",
-    "tried": 2
+    "tried": 1
    },
    {
     "id": "jinryuubetterrenderaddon",
@@ -238,7 +255,7 @@
      "DCS Recipes"
     ],
     "firstSeen": "2027-01-01",
-    "tried": 2
+    "tried": 1
    },
    {
     "id": "jinryuudragonblockc",
@@ -248,7 +265,7 @@
      "HavenCore Custom Transformations Public Distribution"
     ],
     "firstSeen": "2027-01-01",
-    "tried": 2
+    "tried": 1
    },
    {
     "id": "jinryuujrmcore",
@@ -259,7 +276,7 @@
      "Dragon Block Apollo Client"
     ],
     "firstSeen": "2027-01-01",
-    "tried": 2
+    "tried": 1
    },
    {
     "id": "particlelib",
@@ -267,7 +284,27 @@
      "Thaumic Additions"
     ],
     "firstSeen": "2027-01-01",
-    "tried": 2
+    "tried": 1
+   },
+   {
+    "id": "simplecore",
+    "neededBy": [
+     "Aesthetics",
+     "Classical Alchemy",
+     "Golden Glitter",
+     "Hadite Coal",
+     "Machines",
+     "Netherrocks",
+     "Simple Arsenic and Old Lace",
+     "Simple Cobalt",
+     "Simple Cthon",
+     "Simple Tungsten",
+     "SimpleOres 2",
+     "Sterling and Black",
+     "akkamaddi's Core API"
+    ],
+    "firstSeen": "2027-01-01",
+    "tried": 1
    },
    {
     "id": "skinport",
@@ -275,7 +312,7 @@
      "Skin3DLayers"
     ],
     "firstSeen": "2027-01-01",
-    "tried": 2
+    "tried": 1
    },
    {
     "id": "starwarsmod",
@@ -283,7 +320,7 @@
      "PSWM-Fix (Deprecated, please remove)"
     ],
     "firstSeen": "2027-01-01",
-    "tried": 2
+    "tried": 1
    },
    {
     "id": "structurelib",
@@ -291,7 +328,7 @@
      "Neo ECO AE Extension"
     ],
     "firstSeen": "2027-01-01",
-    "tried": 2
+    "tried": 1
    },
    {
     "id": "terrafirmacraftplus",
@@ -301,7 +338,7 @@
      "Telomerase Addon"
     ],
     "firstSeen": "2027-01-01",
-    "tried": 2
+    "tried": 1
    },
    {
     "id": "thaumcraftneiplugin",
@@ -309,7 +346,7 @@
      "Thaumcraft NEI Plugin : Patched"
     ],
     "firstSeen": "2027-01-01",
-    "tried": 2
+    "tried": 1
    },
    {
     "id": "witchery",
@@ -318,7 +355,7 @@
      "WitcheryPatch"
     ],
     "firstSeen": "2027-01-01",
-    "tried": 2
+    "tried": 1
    }
   ]
  }
