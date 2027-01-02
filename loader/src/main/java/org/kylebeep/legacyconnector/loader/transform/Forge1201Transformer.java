@@ -1881,6 +1881,8 @@ public final class Forge1201Transformer {
                     name -> ownSupers.values().stream().anyMatch(up -> java.util.Arrays.asList(up).contains(name)));
             // FluidStack.equals and hashCode, which NeoForge's class does not have
             viaCalls += FluidEquality1201.apply(node);
+            // fastutil's hash containers with a load factor of 1, which the host's fastutil refuses
+            viaCalls += FastutilLoadFactor.apply(node);
             // addGenericListener(filter, lambda): the lambda's event type, which Forge read with typetools (not in NeoForge 1.21.1)
             viaCalls += GenericListenerType1201.apply(node);
             // Forge's EventAccessTransformer: non-private @SubscribeEvent methods (and their class) were public at load, so its bus registered them
