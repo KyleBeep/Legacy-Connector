@@ -1,0 +1,5 @@
+{"suite": "galacticraft1122-space-glass",
+ "jars": [
+  {"line": ["1.12.2", "Galacticraft-1.12.2-4.0"], "file": "Galacticraft-1.12.2-4.0.5.jar", "project": "ZnmdXAk2", "version": "Vo88O0XF", "size": 15664316, "sha1": "276445c506dfe91044327b45c01506b61755dd94", "sha512": "838b0bd7aae8ad74f8d968ac3879debb115d62f3cc060ff92ddf98a6a05099de24fc1bae7d9c91565568a404e57a6c4d947fbd5db4bde3f72ecd0a1b03cc72de", "url": "https://cdn.modrinth.com/data/ZnmdXAk2/versions/Vo88O0XF/Galacticraft-1.12.2-4.0.5.jar"}
+ ],
+ "missing": []}

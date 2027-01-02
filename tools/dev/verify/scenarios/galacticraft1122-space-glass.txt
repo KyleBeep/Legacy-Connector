@@ -1,0 +1,55 @@
+# Galacticraft 1.12.2 space glass (#946): its blockstate is a forge:multi-layer model whose "base" (a vanilla glass cube) Forge never drew in the world;
+# we drew it around the thin panes and frames, so each block had an outer vanilla glass frame.
+# judge: no vanilla glass cube around any block: a frame around each group (white or, for tin, dark) with thin panes inside, the frames of neighbours
+#        joined (a row, a wall, a corner). All six glasses. Nothing magenta.
+#   SEARCH_EXTRA=<folder with the jar> tools/dev/verify-client.sh galacticraft1122-space-glass
+mods: 1.12.2 Galacticraft-1.12.2-4.0
+cmd /gamemode creative @s
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doMobSpawning false
+cmd /time set 6000
+cmd /weather clear
+cmd /forceload add -32 -16 48 16
+cmd /fill -20 148 -8 24 162 14 minecraft:air
+cmd /fill 28 148 -8 44 162 14 minecraft:air
+cmd /fill -20 148 -8 44 148 14 minecraft:grass_block
+cmd /tp @s 0.5 152 10.5 180 20
+wait 40
+cmd /setblock -2 149 0 galacticraftcore:space_glass_vanilla
+cmd /setblock -1 149 0 galacticraftcore:space_glass_vanilla
+cmd /setblock 0 149 0 galacticraftcore:space_glass_vanilla_tin
+cmd /setblock 1 149 0 galacticraftcore:space_glass_vanilla_tin
+cmd /fill -12 149 0 -10 151 0 galacticraftcore:space_glass_vanilla
+cmd /fill 9 149 0 11 151 0 galacticraftcore:space_glass_vanilla_tin
+cmd /fill -18 149 -2 -16 150 -2 galacticraftcore:space_glass_clear
+cmd /fill -18 149 -1 -18 150 2 galacticraftcore:space_glass_clear
+cmd /fill 16 149 -2 18 150 -2 galacticraftcore:space_glass_clear_tin
+cmd /fill 18 149 -1 18 150 2 galacticraftcore:space_glass_clear_tin
+cmd /fill 32 149 0 33 150 0 galacticraftcore:space_glass_strong
+cmd /fill 36 149 0 37 150 0 galacticraftcore:space_glass_strong_tin
+wait 100
+expect ^QUADS [1-9][0-9]* vanillaglass=0 missing=0$ :: (function(){var out='not run';mc.executeBlocking(function(){var J=Java.type,BP=J('net.minecraft.core.BlockPos'),D=J('net.minecraft.core.Direction'),MD=J('net.neoforged.neoforge.client.model.data.ModelData'),R=J('net.minecraft.util.RandomSource').create(),l=mc.level,n=0,glass=0,missing=0;[[-2,149,0],[-1,149,0],[0,149,0],[-11,150,0],[10,150,0],[-18,149,-2],[32,149,0]].forEach(function(at){var p=new BP(at[0],at[1],at[2]),s=l.getBlockState(p),m=mc.getBlockRenderer().getBlockModel(s),d=m.getModelData(l,p,s,MD.EMPTY),sides=[null].concat(Java.from(D.values()));sides.forEach(function(side){var q=m.getQuads(s,side,R,d,null);for(var i=0;i<q.size();i++){var t=String(q.get(i).getSprite().contents().name());n++;if(t=='minecraft:block/glass')glass++;if(t.indexOf('missingno')>=0)missing++;}});});out='QUADS '+n+' vanillaglass='+glass+' missing='+missing;});return out;})()
+cmd /tp @s 0 150 4.5 180 12
+wait 40
+shot galacticraft1122-space-glass-row-front
+cmd /tp @s 3.5 151 3.5 140 25
+wait 40
+shot galacticraft1122-space-glass-row-angle
+cmd /tp @s -10.5 150 6.5 180 5
+wait 40
+shot galacticraft1122-space-glass-wall-white
+cmd /tp @s 14.5 151 5.5 140 15
+wait 40
+shot galacticraft1122-space-glass-wall-tin-angle
+cmd /tp @s -14.5 153 5.5 145 35
+wait 40
+shot galacticraft1122-space-glass-corner-clear
+cmd /tp @s 14 153 5.5 -145 35
+wait 40
+shot galacticraft1122-space-glass-corner-clear-tin
+cmd /tp @s 35 150.5 5.5 180 10
+wait 40
+shot galacticraft1122-space-glass-strong
+cmd /tp @s 8 160 22 180 25
+wait 40
+shot galacticraft1122-space-glass-all
