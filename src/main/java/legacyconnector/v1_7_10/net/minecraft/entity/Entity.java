@@ -1668,6 +1668,17 @@ public abstract class Entity implements ICommandSender, org.kylebeep.legacyconne
         return e.mcc$uuid;
     }
 
+    /**
+     * A mod writes {@code entityUniqueID} to an entity it rebuilds or copies. The game keys a level's entities by it, so one that is in a level keeps
+     * its own there; before it is spawned, the written one is the entity's.
+     */
+    public static void mcc$set$entityUniqueID(Entity e, java.util.UUID v) {
+        if (v == null) return;
+        var m = e.mcc$entity;
+        if (m != null && !m.isAddedToLevel()) m.setUUID(v);
+        e.mcc$uuid = v;
+    }
+
     // ------------------------------------------------------------------ shim-internal accessors
 
     public double mcc$x() {

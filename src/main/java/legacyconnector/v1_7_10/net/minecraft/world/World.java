@@ -1158,7 +1158,10 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
     }
 
     public static void mcc$set$difficultySetting(World w, EnumDifficulty d) {
-        // the difficulty is a server setting; legacy code that sets it directly changes nothing
+        // 1.7.10 took the difficulty from this field until the server set it again: on a dedicated server at the next start (server.properties still
+        // does), in a single player world at once, from the player's options, so there it stays without effect
+        if (d == null || !(w.lvl() instanceof net.minecraft.server.level.ServerLevel level) || !level.getServer().isDedicatedServer()) return;
+        level.getServer().setDifficulty(net.minecraft.world.Difficulty.byId(d.ordinal()), false);
     }
 
     /** The level's players, as one list that stays with the world (see {@link org.kylebeep.legacyconnector.core.GameList}). */
