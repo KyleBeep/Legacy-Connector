@@ -325,6 +325,7 @@ public final class LegacyConnector {
         modBus.addListener(org.kylebeep.legacyconnector.core.LavaOnOldWater::onCommonSetup);
         modBus.addListener(org.kylebeep.legacyconnector.v1_16_5.migrate.CauldronWash1165::onCommonSetup);
         NeoForge.EVENT_BUS.addListener(org.kylebeep.legacyconnector.core.scripts.ScriptTooltips::onDatapackSync);
+        NeoForge.EVENT_BUS.addListener(org.kylebeep.legacyconnector.core.host.ServerReach::onLogin);
         // every legacy version: one recipe the network codec cannot write disconnected every joining player (was registered by the 1.7.10 platform only)
         org.kylebeep.legacyconnector.core.RecipeSyncGuard.register();
         if (FMLEnvironment.dist.isClient()) org.kylebeep.legacyconnector.core.client.ScriptTooltipsClient.register();
