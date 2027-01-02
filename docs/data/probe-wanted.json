@@ -250,6 +250,106 @@
     "tried": 1
    }
   ],
+  "1.16.5 Fabric": [
+   {
+    "id": "cloth-config",
+    "neededBy": [
+     "PlayerTracker"
+    ],
+    "firstSeen": "2027-01-02",
+    "tried": 1
+   },
+   {
+    "id": "fabricshieldlib",
+    "neededBy": [
+     "Basic Shields [Fabric]"
+    ],
+    "firstSeen": "2027-01-02",
+    "tried": 1
+   },
+   {
+    "id": "libraryferret",
+    "neededBy": [
+     "Medievial Entity"
+    ],
+    "firstSeen": "2027-01-02",
+    "tried": 1
+   },
+   {
+    "id": "micalibria",
+    "neededBy": [
+     "Full Slabs"
+    ],
+    "firstSeen": "2027-01-02",
+    "tried": 1
+   },
+   {
+    "id": "mtr",
+    "neededBy": [
+     "MAGIC"
+    ],
+    "firstSeen": "2027-01-02",
+    "tried": 1
+   },
+   {
+    "id": "rayon-core",
+    "neededBy": [
+     "Quadz"
+    ],
+    "firstSeen": "2027-01-02",
+    "tried": 1
+   },
+   {
+    "id": "rayon-entity",
+    "neededBy": [
+     "Quadz"
+    ],
+    "firstSeen": "2027-01-02",
+    "tried": 1
+   },
+   {
+    "id": "requiem",
+    "neededBy": [
+     "Memento Mori"
+    ],
+    "firstSeen": "2027-01-02",
+    "tried": 1
+   },
+   {
+    "id": "trinkets",
+    "neededBy": [
+     "Mubble"
+    ],
+    "firstSeen": "2027-01-02",
+    "tried": 1
+   },
+   {
+    "package": "com.github.crimsondawn45.fabricshieldlib",
+    "neededBy": [
+     "Basic Shields [Fabric]"
+    ],
+    "firstSeen": "2027-01-02",
+    "tried": 1,
+    "members": [
+     "com.github.crimsondawn45.fabricshieldlib.lib.event.ShieldBlockCallback",
+     "com.github.crimsondawn45.fabricshieldlib.lib.object.FabricBannerShieldItem"
+    ]
+   },
+   {
+    "package": "io.github.prospector.silk",
+    "neededBy": [
+     "Plant In A Jar"
+    ],
+    "firstSeen": "2027-01-02",
+    "tried": 1,
+    "members": [
+     "io.github.prospector.silk.fluid.FluidContainer",
+     "io.github.prospector.silk.fluid.FluidContainerProvider",
+     "io.github.prospector.silk.fluid.FluidInstance",
+     "io.github.prospector.silk.util.ActionType"
+    ]
+   }
+  ],
   "1.18.2 Fabric": [
    {
     "id": "autoconfig1u",
