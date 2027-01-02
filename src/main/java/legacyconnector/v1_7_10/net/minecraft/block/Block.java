@@ -141,7 +141,7 @@ public class Block {
         // without a namespace, as 1.7.10 set it: mods read the field and build names of their own with it ("deepslate_" + the ore's)
         this.textureName = org.kylebeep.legacyconnector.v1_7_10.bridge.VanillaObjects1710.texture(info.legacyName());
         BlockBridge.initVanilla(this, info);
-        this.blockIndexInTexture = mcc$vanillaTerrainIndex(info.legacyName(), this.textureName);
+        this.blockIndexInTexture = mcc$vanillaTerrainIndex(info.legacyId(), info.legacyName(), this.textureName);
         this.mcc$rowBounds("bounds");
         this.opaque = mcc$row != null ? mcc$row.flag("full", mcc$row.opaqueCube()) : this.isOpaqueCube();
         this.canBlockGrass = !blockMaterial.getCanBlockGrass();
@@ -214,9 +214,12 @@ public class Block {
 
     /**
      * 1.4.7 mods read {@code Block.blockIndexInTexture} of vanilla blocks as a field (a tank draws the liquid a stack holds from the tile of its block in
-     * {@code /terrain.png}; water read -1 and drew stone): the tile of the block's name where the sheet has one, else -1 (blocks with per-side tiles).
+     * {@code /terrain.png}; water read -1 and drew stone; a mod's chair and table draw the tiles of planks and sandstone): the number the block of that id
+     * had, and for a later block the tile of its name where the sheet has one, else -1.
      */
-    private static int mcc$vanillaTerrainIndex(String legacyName, String textureName) {
+    private static int mcc$vanillaTerrainIndex(int id, String legacyName, String textureName) {
+        int tile = org.kylebeep.legacyconnector.v1_6_4.bridge.SpriteSheets147.vanillaBlockTile(id);
+        if (tile >= 0) return tile;
         if (legacyName == null) return -1;
         String name = legacyName.startsWith("minecraft:") ? legacyName.substring(10) : legacyName;
         switch (name) {
@@ -1178,8 +1181,8 @@ public class Block {
 
     /** Minecraft 1.4.7: the sprite sheet index of a side for a metadata value. */
     public int getBlockTextureFromSideAndMetadata(int side, int meta) {
-        if (blockIndexInTexture < 0 && mcc$vanilla != null) {
-            // a vanilla block: its tile of /terrain.png (RedPower's covers draw the material's texture from that sheet)
+        if (mcc$vanilla != null) {
+            // a vanilla block, whose tile may differ by side and metadata: its tile of /terrain.png (RedPower's covers draw the material's texture from that sheet)
             try {
                 IIcon icon = mcc$icon147(side, meta);
                 int index = org.kylebeep.legacyconnector.v1_6_4.bridge.SpriteSheets147.terrainIndexOf(icon == null ? null : icon.getIconName());

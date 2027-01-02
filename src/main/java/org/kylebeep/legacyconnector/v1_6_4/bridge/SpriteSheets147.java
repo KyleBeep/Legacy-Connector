@@ -337,6 +337,27 @@ public final class SpriteSheets147 {
         }
     }
 
+    /**
+     * The tile {@code Block.blockIndexInTexture} of the game's own block held, by block id from 0 (-1: no such block), as the constructors of the 1.2.5
+     * client jar give it; 1.4.7 kept these numbers. The texture names of later releases do not give them: planks and sandstone are "planks" and "sandstone"
+     * there and "planks_oak" and "sandstone_normal" in the sheet, and blocks with other tiles on other sides have several.
+     */
+    private static final int[] VANILLA_BLOCK_TILES = {
+        -1, 1, 3, 2, 16, 4, 15, 17, 205, 205, 237, 237, 18, 19, 32, 33, // 0
+        34, 20, 52, 48, 49, 160, 144, 45, 192, 74, 134, 179, 195, 106, 11, 39, // 16
+        55, 107, 107, 64, -1, 13, 12, 29, 28, 23, 22, 5, 6, 7, 8, 35, // 32
+        36, 37, 80, 31, 65, 4, 26, 164, 50, 24, 59, 88, 87, 45, 45, 4, // 48
+        97, 83, 128, 16, 4, 96, 1, 98, 4, 51, 51, 115, 99, 1, 66, 67, // 64
+        66, 70, 72, 73, 74, 4, 102, 103, 104, 105, 14, 102, 121, 6, 6, 26, // 80
+        84, 1, 54, 142, 142, 85, 49, 136, 111, 111, 143, 4, 7, 54, 77, 76, // 96
+        224, 224, 224, 226, 166, 157, 154, 0, 159, 175, 167, 211, 212, // 112
+    };
+
+    /** The 1.4.7 tile of the game's block of that id, -1 for one the table does not hold (a later block). */
+    public static int vanillaBlockTile(int id) {
+        return id > 0 && id < VANILLA_BLOCK_TILES.length ? VANILLA_BLOCK_TILES[id] : -1;
+    }
+
     private static volatile Map<String, Integer> terrainIndex;
 
     /** The {@code /terrain.png} tile of a vanilla block texture by its 1.7.10 name ("cobblestone"), -1 when the sheet has no such tile. */
