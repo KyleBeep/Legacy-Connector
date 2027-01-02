@@ -239,9 +239,9 @@ mixin-dropped	class net/puffish/skillsmod/mixin/AbstractCriterionConditionsAcces
 mixin-dropped	class samebutdifferent/ecologics/mixin/AzaleaTreeGrowerMixin	1	1	Ecologics	target net/minecraft/world/level/block/grower/AzaleaTreeGrower
 mixin-dropped	class snownee/snow/mixin/AbstractMegaTreeGrowerMixin	1	1	Snow! Real Magic!	target org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyMegaTreeGrower
 mixin-dropped	class team/creative/creativecore/mixin/BufferBuilderAccessor	1	1	CreativeCore	target org/kylebeep/legacyconnector/v1_20_1/migrate/CompatBufferBuilder
-mixin-dropped	class team/creative/creativecore/mixin/ForgeModelBlockRendererAccessor	1	1	CreativeCore	target net/neoforged/neoforge/client/model/lighting/ForgeModelBlockRenderer
 mixin-dropped	class yesman/epicfight/mixin/client/MixinBufferBuilder	1	1	Epic Fight	target org/kylebeep/legacyconnector/v1_20_1/migrate/CompatBufferBuilder
 mixin-dropped	class yesman/epicfight/mixin/client/MixinBufferBuilderIris	1	1	Epic Fight	target org/kylebeep/legacyconnector/v1_20_1/migrate/CompatBufferBuilder
+mixin-dropped	com/mojang/blaze3d/platform/Lighting.setupLevel(Lorg/joml/Matrix4f;)V	1	1	Create Big Cannons	signature of setupLevel(Lorg/joml/Matrix4f;)V changed in 1.21.1 and is not the old one with parameters added Inject;
 facade-stub	v1_20_1:Early1201.isProduction()Z  [returns constant 1]	69	89	Accessories, Applied Energistics 2, Armor Model API	vazkii/botania/forge/xplat/ForgeXplatImpl.isDevEnvironment, corgitaco/corgilib/forge/platform/ForgePlatform.isDevelopmentEnvironment
 facade-stub	v1_20_1:net/minecraftforge/client/gui/widget/ForgeSlider.applyValue()V  [empty body]	2	2	Immersive Engineering, SecurityCraft	blusunrize/immersiveengineering/client/gui/elements/GuiSliderIE.applyValue, net/geforcemods/securitycraft/screen/components/CallbackSlider.applyValue
 facade-stub	v1_20_1:net/minecraftforge/fml/config/ConfigFileTypeHandler.unload(Ljava/nio/file/Path;Lnet/neoforged/fml/config/ModConfig;)V  [empty body]	1	1	Ars Nouveau	com/hollingsworth/arsnouveau/setup/config/ANModConfig$ANConfigFileTypeHandler.unload
