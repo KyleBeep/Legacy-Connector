@@ -561,6 +561,33 @@
     "tried": 2
    }
   ],
+  "1.7.2": [
+   {
+    "id": "IC2",
+    "neededBy": [
+     "Advanced Machines",
+     "Advanced Repulsion Systems"
+    ],
+    "firstSeen": "2027-01-02",
+    "tried": 1
+   },
+   {
+    "id": "Mantle",
+    "neededBy": [
+     "Tinkers' Mechworks"
+    ],
+    "firstSeen": "2027-01-02",
+    "tried": 1
+   },
+   {
+    "id": "TConstruct",
+    "neededBy": [
+     "Tinkers' Mechworks"
+    ],
+    "firstSeen": "2027-01-02",
+    "tried": 1
+   }
+  ],
   "1.8.9": [
    {
     "id": "ElecCore",
