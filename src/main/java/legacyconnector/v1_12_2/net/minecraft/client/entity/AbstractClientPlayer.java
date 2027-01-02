@@ -16,6 +16,72 @@ public abstract class AbstractClientPlayer extends legacyconnector.v1_12_2.net.m
                 "skins/" + legacyconnector.v1_12_2.net.minecraft.util.StringUtils.stripControlCodes(username));
     }
 
+    /**
+     * The skin of a player by name, registered under {@code location} and downloaded in the background (the default skin until then). 1.12.2 fetched
+     * skins.minecraft.net/MinecraftSkins/&lt;name&gt;.png, which is gone: the name is looked up as a profile and its skin taken from the texture server.
+     */
+    public static legacyconnector.v1_12_2.net.minecraft.client.renderer.ThreadDownloadImageData getDownloadImageSkin(
+            legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation location, String username) {
+        var textures = legacyconnector.v1_12_2.net.minecraft.client.Minecraft.getMinecraft().getTextureManager();
+        Object existing = textures.getTexture(location);
+        if (existing instanceof legacyconnector.v1_12_2.net.minecraft.client.renderer.ThreadDownloadImageData data) return data;
+        var data = new ByName(legacyconnector.v1_12_2.net.minecraft.util.StringUtils.stripControlCodes(username));
+        textures.loadTexture(location, data);
+        return data;
+    }
+
+    /** A skin downloaded by player name: the name is resolved to a profile, whose skin URL is downloaded. */
+    private static final class ByName extends legacyconnector.v1_12_2.net.minecraft.client.renderer.ThreadDownloadImageData {
+        private final String name;
+        private final legacyconnector.v1_12_2.net.minecraft.client.renderer.ImageBufferDownload buffer;
+        private boolean asked;
+
+        private ByName(String name) {
+            this(name, new legacyconnector.v1_12_2.net.minecraft.client.renderer.ImageBufferDownload());
+        }
+
+        private ByName(String name, legacyconnector.v1_12_2.net.minecraft.client.renderer.ImageBufferDownload buffer) {
+            super(null, null, legacyconnector.v1_12_2.net.minecraft.client.resources.DefaultPlayerSkin.getDefaultSkin(
+                    legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer.getOfflineUUID(name)), buffer);
+            this.name = name;
+            this.buffer = buffer;
+        }
+
+        @Override
+        protected void loadTextureFromServer() {
+            if (asked) return;
+            asked = true;
+            Thread thread = new Thread(this::mcc$fetch, "Texture Downloader " + name);
+            thread.setDaemon(true);
+            thread.start();
+        }
+
+        private void mcc$fetch() {
+            try {
+                var profile = net.minecraft.world.level.block.entity.SkullBlockEntity.fetchGameProfile(name)
+                        .get(30, java.util.concurrent.TimeUnit.SECONDS).orElse(null);
+                if (profile == null) return;
+                var minecraft = net.minecraft.client.Minecraft.getInstance();
+                var skin = minecraft.getMinecraftSessionService().getTextures(profile).skin();
+                if (skin == null) return;
+                var connection = (java.net.HttpURLConnection) java.net.URI.create(skin.getUrl()).toURL().openConnection(minecraft.getProxy());
+                try {
+                    connection.connect();
+                    if (connection.getResponseCode() / 100 != 2) return;
+                    java.awt.image.BufferedImage image;
+                    try (java.io.InputStream in = connection.getInputStream()) {
+                        image = javax.imageio.ImageIO.read(in);
+                    }
+                    if (image != null) setBufferedImage(buffer.parseUserSkin(image));
+                } finally {
+                    connection.disconnect();
+                }
+            } catch (Exception | LinkageError e) {
+                org.slf4j.LoggerFactory.getLogger("LegacyConnector/Download").warn("Couldn't download the skin of {}: {}", name, e.toString());
+            }
+        }
+    }
+
     /** Phantom: the elytra's x rotation of the player model (the modern client player's {@code elytraRotX}). */
     @Deprecated
     public float rotateElytraX;
