@@ -226698,6 +226698,859 @@
    "source": "modrinth"
   },
   {
+   "mc": "1.20.6",
+   "date": "2027-01-02",
+   "version": "0.6.4-nightly.65.c12663e",
+   "counts": {
+    "links": 89,
+    "soft": 10,
+    "stubs": 0,
+    "gap_shim": 38,
+    "gap_mod": 0,
+    "gap_lib": 1,
+    "gap_version": 0,
+    "engine": 0
+   },
+   "env": {
+    "layer": "0.6.4-nightly.65.c12663e",
+    "jars": 227,
+    "minecraft": "1.21.1",
+    "neoforge": "21.1.268",
+    "shim": "86d632177b67"
+   },
+   "mods": [
+    [
+     "Additional Structures",
+     "5.0.2",
+     "links",
+     ""
+    ],
+    [
+     "AddonsLib",
+     "1.20.6-1.10",
+     "links",
+     ""
+    ],
+    [
+     "AdoraBuild: Structures",
+     "2.6.1",
+     "gap_shim",
+     "net.minecraft.world.level.levelgen.structure.pools.JigsawPlacement.addPieces"
+    ],
+    [
+     "AdvancedLootInfo",
+     "1.8.2",
+     "soft",
+     "soft: only optional integrations off"
+    ],
+    [
+     "Ageing Spawners",
+     "5.1.0",
+     "links",
+     ""
+    ],
+    [
+     "Anvil Never Too Expensive",
+     "1.2",
+     "links",
+     ""
+    ],
+    [
+     "Anytag",
+     "1.0.1",
+     "links",
+     ""
+    ],
+    [
+     "Applied Energistics 2",
+     "18.1.3-alpha",
+     "gap_shim",
+     "com.mojang.blaze3d.vertex.VertexConsumer.normal"
+    ],
+    [
+     "Armor Stand Arms",
+     "1-v2.7.1+",
+     "links",
+     ""
+    ],
+    [
+     "Artifacts",
+     "11.0.3",
+     "gap_shim",
+     "net.minecraft.client.gui.LayeredDraw$Layer.render"
+    ],
+    [
+     "Axes Are Weapons",
+     "1.10.2",
+     "gap_shim",
+     "net.neoforged.neoforge.client.gui.IConfigScreenFactory.createScreen"
+    ],
+    [
+     "BetterDays",
+     "1.20.6-3.1.0.5-NEOFORGE",
+     "links",
+     ""
+    ],
+    [
+     "Boat Break Fix",
+     "1.0.2",
+     "links",
+     ""
+    ],
+    [
+     "Bow Infinity Fix",
+     "3.0.0",
+     "links",
+     ""
+    ],
+    [
+     "CalcMod",
+     "1.3.0",
+     "links",
+     ""
+    ],
+    [
+     "Carry On",
+     "2.1.4",
+     "gap_shim",
+     "net.minecraft.commands.arguments.item.ItemParser$ItemResult.components"
+    ],
+    [
+     "Charm of Undying",
+     "8.0.0+1.20.6",
+     "links",
+     ""
+    ],
+    [
+     "ChoiceTheorem's Overhauled Village",
+     "3.4.10",
+     "gap_shim",
+     "net.neoforged.fml.javafmlmod.FMLJavaModLoadingContext"
+    ],
+    [
+     "ClientSort",
+     "0.9.0",
+     "gap_shim",
+     "net.neoforged.neoforge.client.gui.IConfigScreenFactory.createScreen"
+    ],
+    [
+     "Cluttered",
+     "3.0.3-1.20.1",
+     "links",
+     ""
+    ],
+    [
+     "Collective",
+     "7.84",
+     "soft",
+     "soft: only optional integrations off"
+    ],
+    [
+     "Comforts",
+     "8.0.1+1.20.6",
+     "links",
+     ""
+    ],
+    [
+     "Connected Glass",
+     "1.1.15",
+     "links",
+     ""
+    ],
+    [
+     "Controlify",
+     "2.1.2+1.20.6-neoforge",
+     "gap_shim",
+     "net.neoforged.neoforge.client.gui.IConfigScreenFactory.createScreen"
+    ],
+    [
+     "CoroUtil",
+     "1.20.6-1.3.7",
+     "links",
+     ""
+    ],
+    [
+     "Corpse",
+     "1.20.6-1.0.13",
+     "soft",
+     "soft: only optional integrations off"
+    ],
+    [
+     "Crafting Tweaks",
+     "21.0.1",
+     "gap_shim",
+     "net.minecraft.world.item.crafting.CraftingRecipe.assemble"
+    ],
+    [
+     "Crate Delight",
+     "26.07.01-1.20.6-forge",
+     "links",
+     ""
+    ],
+    [
+     "CreativeCore",
+     "2.11.33",
+     "gap_shim",
+     "com.mojang.blaze3d.vertex.VertexConsumer.normal"
+    ],
+    [
+     "Customizable Player Models",
+     "0.6.28a",
+     "gap_shim",
+     "com.mojang.blaze3d.vertex.VertexConsumer.normal"
+    ],
+    [
+     "Day Counter (Original)",
+     "1",
+     "links",
+     ""
+    ],
+    [
+     "Difficulty Lock",
+     "4.6",
+     "links",
+     ""
+    ],
+    [
+     "Dismount Entity",
+     "3.5",
+     "links",
+     ""
+    ],
+    [
+     "Double Doors",
+     "5.9",
+     "links",
+     ""
+    ],
+    [
+     "Dramatic Doors",
+     "1.20.6-3.2.2",
+     "gap_shim",
+     "net.minecraft.world.entity.player.Player.m_322775_"
+    ],
+    [
+     "Dungeons and Taverns",
+     "3.2",
+     "links",
+     ""
+    ],
+    [
+     "Dungeons and Taverns Ancient City Overhaul",
+     "1-v1.2",
+     "links",
+     ""
+    ],
+    [
+     "Dungeons and Taverns Pillager Outpost Rework",
+     "1-v1.4",
+     "links",
+     ""
+    ],
+    [
+     "Dungeons and Taverns Stronghold Rework",
+     "1.2",
+     "links",
+     ""
+    ],
+    [
+     "Easy Elytra Takeoff",
+     "4.4",
+     "links",
+     ""
+    ],
+    [
+     "Elevator Mod",
+     "1.20.6-1.10.0",
+     "links",
+     ""
+    ],
+    [
+     "Elytra Slot",
+     "8.0.0+1.20.6",
+     "gap_shim",
+     "net.minecraft.world.entity.ai.attributes.AttributeModifier.id"
+    ],
+    [
+     "Elytra Trims",
+     "3.4.4",
+     "gap_shim",
+     "net.neoforged.neoforge.client.gui.IConfigScreenFactory.createScreen"
+    ],
+    [
+     "EnhancedVisuals",
+     "1.7.2",
+     "links",
+     ""
+    ],
+    [
+     "Explorations+",
+     "1.20.6-1.6.5",
+     "gap_shim",
+     "net.minecraft.world.level.levelgen.structure.pools.JigsawPlacement.addPieces"
+    ],
+    [
+     "Explorer's Compass",
+     "1.20.6-3.0.1-neoforge",
+     "links",
+     ""
+    ],
+    [
+     "Extreme Sound Muffler",
+     "3.45.1",
+     "links",
+     ""
+    ],
+    [
+     "FallingTree",
+     "1.20.6.9",
+     "gap_shim",
+     "net.neoforged.neoforge.client.gui.IConfigScreenFactory.createScreen"
+    ],
+    [
+     "Forgiving Void",
+     "13.0.1",
+     "links",
+     ""
+    ],
+    [
+     "Formations",
+     "1.0.4",
+     "gap_shim",
+     "net.minecraft.world.level.levelgen.structure.pools.JigsawPlacement.addPieces"
+    ],
+    [
+     "Formations Nether",
+     "1.0.5",
+     "links",
+     ""
+    ],
+    [
+     "Formations Overworld",
+     "1.0.5",
+     "links",
+     ""
+    ],
+    [
+     "From The Fog",
+     "1.9.3",
+     "links",
+     ""
+    ],
+    [
+     "Fusion",
+     "1.3.20",
+     "links",
+     ""
+    ],
+    [
+     "Gd656killicon",
+     "1.0.0RC2-1.20.6-forge",
+     "soft",
+     "soft: only optional integrations off"
+    ],
+    [
+     "Gravestone Mod",
+     "1.20.6-1.0.15",
+     "gap_shim",
+     "com.mojang.blaze3d.vertex.VertexConsumer.normal"
+    ],
+    [
+     "Guns++",
+     "4.5.3",
+     "links",
+     ""
+    ],
+    [
+     "Hardcore Revival",
+     "15.1.0",
+     "soft",
+     "soft: only optional integrations off"
+    ],
+    [
+     "Healing Campfire",
+     "6.1",
+     "links",
+     ""
+    ],
+    [
+     "ImmortalersDelight",
+     "1.20.1-forge-1.2.1",
+     "gap_shim",
+     "net.neoforged.neoforge.common.CommonHooks.dropXpForBlock"
+    ],
+    [
+     "Incendium",
+     "5.3.5",
+     "links",
+     ""
+    ],
+    [
+     "Infinite Trading",
+     "4.5",
+     "links",
+     ""
+    ],
+    [
+     "Inventory Essentials",
+     "11.0.3",
+     "links",
+     ""
+    ],
+    [
+     "Inventory Totem",
+     "3.3",
+     "links",
+     ""
+    ],
+    [
+     "Iron Furnaces",
+     "4.1.8",
+     "links",
+     ""
+    ],
+    [
+     "ItemPhysic",
+     "1.7.1",
+     "links",
+     ""
+    ],
+    [
+     "Just Enough Professions (JEP)",
+     "3.3.0",
+     "links",
+     ""
+    ],
+    [
+     "KleeSlabs",
+     "17.0.1",
+     "links",
+     ""
+    ],
+    [
+     "Lexiconfig",
+     "1.4.18",
+     "soft",
+     "soft: only optional integrations off"
+    ],
+    [
+     "Lithostitched",
+     "1.1.8",
+     "gap_shim",
+     "net.minecraft.world.level.levelgen.structure.structures.JigsawStructure.getPoolAliases"
+    ],
+    [
+     "Log Begone",
+     "1.0.1",
+     "links",
+     ""
+    ],
+    [
+     "LuckPerms",
+     "5.4.128",
+     "links",
+     ""
+    ],
+    [
+     "Macaw's Biomes O' Plenty",
+     "1.20.6-1.6",
+     "links",
+     ""
+    ],
+    [
+     "Mermod",
+     "3.2.1",
+     "links",
+     ""
+    ],
+    [
+     "Modpack Update Checker",
+     "0.15.6",
+     "gap_shim",
+     "com.jab125.mpuc.Hooks"
+    ],
+    [
+     "Moog's Structure Lib",
+     "4.1.1",
+     "gap_shim",
+     "net.neoforged.neoforge.client.gui.IConfigScreenFactory.createScreen"
+    ],
+    [
+     "MoogsEndStructures",
+     "2.2.0",
+     "links",
+     ""
+    ],
+    [
+     "MoogsNetherStructures",
+     "3.2.0",
+     "links",
+     ""
+    ],
+    [
+     "MoogsSoaringStructures",
+     "2.3.0",
+     "links",
+     ""
+    ],
+    [
+     "MoogsVoyagerStructures",
+     "5.2.0",
+     "links",
+     ""
+    ],
+    [
+     "Moving Elevators",
+     "1.4.14",
+     "gap_lib",
+     "com.mojang.blaze3d.vertex.VertexConsumer.normal"
+    ],
+    [
+     "My Nether's Delight",
+     "1.20.1-1.7.5",
+     "links",
+     ""
+    ],
+    [
+     "Nature's Compass",
+     "1.20.6-3.0.2-neoforge",
+     "links",
+     ""
+    ],
+    [
+     "Neruina",
+     "2.3.1-beta.1",
+     "links",
+     ""
+    ],
+    [
+     "Nullscape",
+     "1.2.8",
+     "links",
+     ""
+    ],
+    [
+     "OreExcavation",
+     "1.15.12",
+     "soft",
+     "soft: only optional integrations off"
+    ],
+    [
+     "Panda's Falling Trees",
+     "0.14.0",
+     "links",
+     ""
+    ],
+    [
+     "PandaLib",
+     "0.6.0",
+     "links",
+     ""
+    ],
+    [
+     "ParCool!",
+     "3.4.0.1",
+     "links",
+     ""
+    ],
+    [
+     "PatPat",
+     "1.4.0+1.20.6+neoforge",
+     "gap_shim",
+     "net.neoforged.neoforge.client.gui.IConfigScreenFactory.createScreen"
+    ],
+    [
+     "Ping Wheel",
+     "1.12.1",
+     "gap_shim",
+     "net.minecraft.client.gui.components.OptionsList.<init>"
+    ],
+    [
+     "PlayerRevive",
+     "2.0.25",
+     "soft",
+     "soft: only optional integrations off"
+    ],
+    [
+     "Polymorph",
+     "0.52.3+1.20.6",
+     "gap_shim",
+     "net.minecraft.world.item.crafting.CraftingRecipe.assemble"
+    ],
+    [
+     "Raised",
+     "6.0.3",
+     "gap_shim",
+     "net.neoforged.neoforge.client.gui.IConfigScreenFactory.createScreen"
+    ],
+    [
+     "Rechiseled",
+     "1.3.0",
+     "links",
+     ""
+    ],
+    [
+     "SeasonHUD",
+     "1.9.8",
+     "links",
+     ""
+    ],
+    [
+     "SecurityCraft",
+     "1.10.1",
+     "gap_shim",
+     "com.mojang.blaze3d.vertex.VertexConsumer.normal"
+    ],
+    [
+     "Selfexpression",
+     "2.14",
+     "links",
+     ""
+    ],
+    [
+     "Simple Voice Chat",
+     "1.20.6-2.5.22",
+     "gap_shim",
+     "com.mojang.blaze3d.vertex.VertexConsumer.normal"
+    ],
+    [
+     "Sit",
+     "1.3.5",
+     "links",
+     ""
+    ],
+    [
+     "SkinRestorer",
+     "2.2.1+1.20.5-neoforge",
+     "links",
+     ""
+    ],
+    [
+     "Snow Under Trees",
+     "1.4.9",
+     "links",
+     ""
+    ],
+    [
+     "Sound Physics Remastered",
+     "1.20.6-1.4.5",
+     "gap_shim",
+     "net.neoforged.neoforge.client.gui.IConfigScreenFactory.createScreen"
+    ],
+    [
+     "SparseStructures",
+     "2.2.0",
+     "links",
+     ""
+    ],
+    [
+     "Stack Refill",
+     "4.5",
+     "gap_shim",
+     "net.neoforged.neoforge.event.entity.player.PlayerDestroyItemEvent.getSlot"
+    ],
+    [
+     "Starter Kit",
+     "7.1",
+     "soft",
+     "soft: only optional integrations off"
+    ],
+    [
+     "Storage Delight",
+     "26.07.01-1.20.6-forge",
+     "links",
+     ""
+    ],
+    [
+     "Storage Drawers",
+     "12.3.1",
+     "gap_shim",
+     "com.mojang.blaze3d.vertex.VertexConsumer.normal"
+    ],
+    [
+     "Structory",
+     "1.3.5",
+     "links",
+     ""
+    ],
+    [
+     "Structory: Towers",
+     "1.0.7",
+     "links",
+     ""
+    ],
+    [
+     "Superflat World No Slimes",
+     "3.4",
+     "links",
+     ""
+    ],
+    [
+     "SuperMartijn642's Config Library",
+     "1.1.8.1",
+     "links",
+     ""
+    ],
+    [
+     "TACZ-addon",
+     "1.1.3",
+     "links",
+     ""
+    ],
+    [
+     "Tax Free Levels",
+     "1.4.23",
+     "gap_shim",
+     "net.neoforged.neoforge.client.gui.IConfigScreenFactory.createScreen"
+    ],
+    [
+     "Tectonic",
+     "2.3.5",
+     "links",
+     ""
+    ],
+    [
+     "Terralith",
+     "2.5.4",
+     "links",
+     ""
+    ],
+    [
+     "The Undergarden",
+     "0.8.18",
+     "gap_shim",
+     "net.minecraft.client.gui.LayeredDraw$Layer.render"
+    ],
+    [
+     "Tom's Simple Storage Mod",
+     "",
+     "gap_shim",
+     "com.mojang.blaze3d.vertex.VertexConsumer.normal"
+    ],
+    [
+     "Tom's Trading Network",
+     "",
+     "links",
+     ""
+    ],
+    [
+     "Towers of the Wild Modded",
+     "1.0.5",
+     "links",
+     ""
+    ],
+    [
+     "Trade Cycling",
+     "1.20.6-1.0.11",
+     "links",
+     ""
+    ],
+    [
+     "Transmog",
+     "1.4.1+1.20.6",
+     "gap_shim",
+     "net.minecraft.client.gui.components.OptionsList.<init>"
+    ],
+    [
+     "Trash Cans",
+     "1.1.3",
+     "links",
+     ""
+    ],
+    [
+     "TrashSlot",
+     "17.0.1",
+     "links",
+     ""
+    ],
+    [
+     "Traveler's Backpack",
+     "9.6.3",
+     "gap_shim",
+     "net.minecraft.client.gui.LayeredDraw$Layer.render"
+    ],
+    [
+     "Tree Harvester",
+     "9.1",
+     "links",
+     ""
+    ],
+    [
+     "Trek",
+     "1-B0.6.2",
+     "links",
+     ""
+    ],
+    [
+     "Vanilla Refresh",
+     "1.4.20b",
+     "links",
+     ""
+    ],
+    [
+     "Vein Mining",
+     "4.0.2+1.20.6",
+     "gap_shim",
+     "com.illusivesoulworks.veinmining.common.veinmining.enchantment.VeinMiningEnchantment.getSupportedItems"
+    ],
+    [
+     "Villager Names",
+     "8.1",
+     "links",
+     ""
+    ],
+    [
+     "Vintage Delight",
+     "0.1.6",
+     "links",
+     ""
+    ],
+    [
+     "Waystones",
+     "17.0.2",
+     "soft",
+     "soft: only optional integrations off"
+    ],
+    [
+     "What Are They Up To",
+     "1.20.6-1.1.3",
+     "links",
+     ""
+    ],
+    [
+     "When Dungeons Arise",
+     "2.1.58-1.20.x",
+     "links",
+     ""
+    ],
+    [
+     "William Wythers Overhauled Overworld",
+     "2.3.1",
+     "links",
+     ""
+    ],
+    [
+     "Xaero's World Map",
+     "1.39.12",
+     "gap_shim",
+     "net.neoforged.neoforge.client.gui.IConfigScreenFactory.createScreen"
+    ],
+    [
+     "XP Tome",
+     "2.4",
+     "links",
+     ""
+    ],
+    [
+     "YetAnotherConfigLib",
+     "3.6.6+1.20.6-neoforge",
+     "links",
+     ""
+    ]
+   ],
+   "source": "modrinth"
+  },
+  {
    "mc": "1.3.2",
    "date": "2026-12-22",
    "version": "0.6.2-nightly.654.8e72a72",
