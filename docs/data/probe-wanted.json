@@ -707,7 +707,7 @@
      "Ars Magica 2"
     ],
     "firstSeen": "2027-01-01",
-    "tried": 2
+    "tried": 3
    },
    {
     "id": "Aroma1997sDimension",
@@ -715,7 +715,7 @@
      "Aroma1997DimensionFix"
     ],
     "firstSeen": "2027-01-01",
-    "tried": 2
+    "tried": 3
    },
    {
     "id": "CoFHCore",
@@ -725,7 +725,7 @@
      "RFDrills"
     ],
     "firstSeen": "2027-01-01",
-    "tried": 2
+    "tried": 3
    },
    {
     "id": "ElecCore",
@@ -733,7 +733,7 @@
      "DeepResonance"
     ],
     "firstSeen": "2027-01-01",
-    "tried": 2
+    "tried": 3
    },
    {
     "id": "ForbiddenMagic",
@@ -741,7 +741,7 @@
      "Thaumic Concilium"
     ],
     "firstSeen": "2027-01-01",
-    "tried": 2
+    "tried": 3
    },
    {
     "id": "GalacticraftCore",
@@ -750,7 +750,7 @@
      "More Planets"
     ],
     "firstSeen": "2027-01-01",
-    "tried": 2
+    "tried": 3
    },
    {
     "id": "GalacticraftMars",
@@ -759,7 +759,7 @@
      "More Planets"
     ],
     "firstSeen": "2027-01-01",
-    "tried": 2
+    "tried": 3
    },
    {
     "id": "ImmersiveEngineering",
@@ -767,7 +767,7 @@
      "Immersive Engineering Blueprint Tweaker"
     ],
     "firstSeen": "2027-01-01",
-    "tried": 2
+    "tried": 3
    },
    {
     "id": "Micdoodlecore",
@@ -775,7 +775,7 @@
      "More Planets"
     ],
     "firstSeen": "2027-01-01",
-    "tried": 2
+    "tried": 3
    },
    {
     "id": "PowerConverters3",
@@ -783,7 +783,7 @@
      "PC Compat"
     ],
     "firstSeen": "2027-01-01",
-    "tried": 2
+    "tried": 3
    },
    {
     "id": "ProjectE",
@@ -791,7 +791,7 @@
      "ProjectE Team"
     ],
     "firstSeen": "2027-01-01",
-    "tried": 2
+    "tried": 3
    },
    {
     "id": "Thaumcraft",
@@ -805,14 +805,13 @@
      "Thaumic Additions",
      "Thaumic Boots",
      "Thaumic Concilium",
-     "Thaumic Industries 2 : Core",
      "Thaumic Insurgence",
      "Thaumic Renaissance",
      "ThaumicHorizons",
      "ThaumicThermae"
     ],
     "firstSeen": "2027-01-01",
-    "tried": 2
+    "tried": 3
    },
    {
     "id": "ThaumicTinkerer",
@@ -820,7 +819,7 @@
      "Thaumic Concilium"
     ],
     "firstSeen": "2027-01-01",
-    "tried": 2
+    "tried": 3
    },
    {
     "id": "appliedenergistics2",
@@ -832,7 +831,7 @@
      "Neo ECO AE Extension"
     ],
     "firstSeen": "2027-01-01",
-    "tried": 2
+    "tried": 3
    },
    {
     "id": "chisel",
@@ -840,7 +839,7 @@
      "ModernMarkings"
     ],
     "firstSeen": "2027-01-01",
-    "tried": 2
+    "tried": 3
    },
    {
     "id": "gadomancy",
@@ -848,7 +847,7 @@
      "ThaumicThermae"
     ],
     "firstSeen": "2027-01-01",
-    "tried": 2
+    "tried": 3
    },
    {
     "id": "gregtech",
@@ -857,7 +856,7 @@
      "kTFRUAddon"
     ],
     "firstSeen": "2027-01-01",
-    "tried": 2
+    "tried": 3
    },
    {
     "id": "jinryuubetterrenderaddon",
@@ -865,7 +864,7 @@
      "DCS Recipes"
     ],
     "firstSeen": "2027-01-01",
-    "tried": 2
+    "tried": 3
    },
    {
     "id": "jinryuudragonblockc",
@@ -875,7 +874,7 @@
      "HavenCore Custom Transformations Public Distribution"
     ],
     "firstSeen": "2027-01-01",
-    "tried": 2
+    "tried": 3
    },
    {
     "id": "jinryuujrmcore",
@@ -886,7 +885,7 @@
      "Dragon Block Apollo Client"
     ],
     "firstSeen": "2027-01-01",
-    "tried": 2
+    "tried": 3
    },
    {
     "id": "particlelib",
@@ -894,7 +893,7 @@
      "Thaumic Additions"
     ],
     "firstSeen": "2027-01-01",
-    "tried": 2
+    "tried": 3
    },
    {
     "id": "skinport",
@@ -902,7 +901,7 @@
      "Skin3DLayers"
     ],
     "firstSeen": "2027-01-01",
-    "tried": 2
+    "tried": 3
    },
    {
     "id": "starwarsmod",
@@ -910,7 +909,7 @@
      "PSWM-Fix (Deprecated, please remove)"
     ],
     "firstSeen": "2027-01-01",
-    "tried": 2
+    "tried": 3
    },
    {
     "id": "structurelib",
@@ -918,7 +917,7 @@
      "Neo ECO AE Extension"
     ],
     "firstSeen": "2027-01-01",
-    "tried": 2
+    "tried": 3
    },
    {
     "id": "terrafirmacraftplus",
@@ -928,7 +927,7 @@
      "Telomerase Addon"
     ],
     "firstSeen": "2027-01-01",
-    "tried": 2
+    "tried": 3
    },
    {
     "id": "thaumcraftneiplugin",
@@ -936,7 +935,7 @@
      "Thaumcraft NEI Plugin : Patched"
     ],
     "firstSeen": "2027-01-01",
-    "tried": 2
+    "tried": 3
    },
    {
     "id": "witchery",
@@ -945,7 +944,7 @@
      "WitcheryPatch"
     ],
     "firstSeen": "2027-01-01",
-    "tried": 2
+    "tried": 3
    }
   ],
   "1.7.2": [
