@@ -60,6 +60,27 @@ public class LoadController {
         return activeModList;
     }
 
+    /** FML's package-to-mod index (some libraries read it by reflection), and the mods it was built from. */
+    private final com.google.common.collect.ListMultimap<String, ModContainer> packageOwners =
+            com.google.common.collect.ArrayListMultimap.create();
+    private java.util.List<ModContainer> mcc$indexed = java.util.List.of();
+
+    /** FML's {@code findActiveContainerFromStack}: the owner of the nearest class on the stack that lies in a mod's package; null: none does. */
+    public synchronized ModContainer mcc$fromStack(java.util.List<ModContainer> mods) {
+        if (!mcc$same(mods, mcc$indexed)) {
+            packageOwners.clear();
+            for (ModContainer mod : mods) {
+                for (String name : mod.getOwnedPackages()) packageOwners.put(name, mod);
+            }
+            mcc$indexed = java.util.List.copyOf(mods);
+        }
+        if (packageOwners.isEmpty()) return null;
+        return StackWalker.getInstance().walk(frames -> frames.map(frame -> {
+            String name = frame.getClassName();
+            return packageOwners.get(name.substring(0, Math.max(0, name.lastIndexOf('.'))));
+        }).filter(owners -> !owners.isEmpty()).map(owners -> owners.get(0)).findFirst().orElse(null));
+    }
+
     private static java.util.Set<Object> mcc$identities(java.util.Collection<?> of) {
         java.util.Set<Object> out = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
         out.addAll(of);
