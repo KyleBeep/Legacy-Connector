@@ -32,4 +32,9 @@ class ForgeGaps1165RowsTest {
         calls("net/minecraft/world/level/CollisionGetter" + query, "net/minecraft/world/level/LevelReader" + query,
                 "net/minecraft/world/level/PathNavigationRegion" + query);
     }
+
+    @Test
+    void riptideSpinOfALivingEntity() {
+        calls("net/minecraft/world/entity/LivingEntity.startAutoSpinAttack(I)V");
+    }
 }

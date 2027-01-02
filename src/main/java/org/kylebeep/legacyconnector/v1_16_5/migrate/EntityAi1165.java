@@ -648,6 +648,13 @@ public final class EntityAi1165 {
                 .stream().map(e -> net.minecraft.world.phys.shapes.Shapes.create(e.getBoundingBox()));
     }
 
+    /** {@code LivingEntity.startSpinAttack(ticks)} (riptide): only a player spins since 1.21, with a trident's damage and the item in use. */
+    public static void startAutoSpinAttack(net.minecraft.world.entity.LivingEntity entity, int ticks) {
+        if (entity instanceof net.minecraft.world.entity.player.Player player) {
+            org.kylebeep.legacyconnector.v1_20_1.migrate.MiddleCompat.startAutoSpinAttack(player, ticks);
+        }
+    }
+
     /**
      * The same asked of a view that only reads blocks (a path's {@code PathNavigationRegion}, typed as {@code CollisionGetter} or {@code LevelReader}):
      * 1.16's {@code ICollisionReader} answered none unless the view was a world with entities.

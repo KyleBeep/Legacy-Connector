@@ -3299,3 +3299,4 @@ net/minecraft/server/MinecraftServer	$get$resources	()Lorg/kylebeep/legacyconnec
 com/mojang/blaze3d/vertex/VertexConsumer	getVertexBuilder	()Lcom/mojang/blaze3d/vertex/VertexConsumer;	org/kylebeep/legacyconnector/v1_15_2/migrate/Client1152	vertexBuilder	-
 net/minecraft/client/model/PigModel	<init>	(F)V	=args	org/kylebeep/legacyconnector/v1_16_5/migrate/ClientCalls1165.pigRoot@0	(Lnet/minecraft/client/model/geom/ModelPart;)V
 net/minecraft/client/model/TridentModel	<init>	()V	=args	org/kylebeep/legacyconnector/v1_16_5/migrate/ClientCalls1165.tridentRoot@	(Lnet/minecraft/client/model/geom/ModelPart;)V
+net/minecraft/world/entity/LivingEntity	startAutoSpinAttack	(I)V	org/kylebeep/legacyconnector/v1_16_5/migrate/EntityAi1165	startAutoSpinAttack	-
