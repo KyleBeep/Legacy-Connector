@@ -2120,15 +2120,7 @@ public final class MiscCompat {
     }
 
     static Object[] sendableArgs(Object[] args) {
-        if (args == null) return new Object[0];
-        Object[] out = null;
-        for (int i = 0; i < args.length; i++) {
-            Object a = args[i];
-            if (a instanceof net.minecraft.network.chat.Component || a instanceof Number || a instanceof Boolean || a instanceof String) continue;
-            if (out == null) out = java.util.Arrays.copyOf(args, args.length, Object[].class); // not the array's own type: a String goes in
-            out[i] = String.valueOf(a);
-        }
-        return out == null ? args : out;
+        return args == null ? new Object[0] : org.kylebeep.legacyconnector.core.TranslationArgs.sendable(args);
     }
 
     /**
