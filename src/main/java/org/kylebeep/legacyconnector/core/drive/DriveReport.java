@@ -109,6 +109,13 @@ public final class DriveReport {
         return setAsideTicks.putIfAbsent(object + root.getMessage(), line) == null ? line : null;
     }
 
+    /** Notes something that is the mod's own as in its game. The line to log, or null when the same one was noted before. */
+    public String setAside(String mod, String object, String step, String why) {
+        setAside++;
+        String line = "DRIVE set aside " + mod + " " + object + " " + step + ": " + why;
+        return setAsideTicks.putIfAbsent(object + why, line) == null ? line : null;
+    }
+
     public List<String> setAsideLines() {
         return new ArrayList<>(setAsideTicks.values());
     }
