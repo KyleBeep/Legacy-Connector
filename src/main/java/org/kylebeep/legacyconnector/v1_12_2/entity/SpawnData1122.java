@@ -26,7 +26,7 @@ public final class SpawnData1122 {
         buf.writeVarInt(throwerId(legacy));
         buf.writeNbt(legacy == null ? null : DataSync1122.encode(legacy));
         if (legacy instanceof IEntityAdditionalSpawnData data) {
-            var payload = io.netty.buffer.Unpooled.buffer();
+            var payload = new legacyconnector.v1_12_2.net.minecraft.network.PacketBuffer(io.netty.buffer.Unpooled.buffer());
             try {
                 data.writeSpawnData(payload);
             } catch (RuntimeException | LinkageError e) {
