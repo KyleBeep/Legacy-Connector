@@ -1,0 +1,23 @@
+# The automatic driver (docs/wiki/Diagnostics.md, "The driver") over 1.20.1, fourth set: food, decoration, furniture and workstations.
+# Popular mods without an official 1.21.1 build, and the libraries they require.
+# It uses everything they register and writes the log lines "DRIVE ..." (tools/dev/drive_report.py ranks them over several runs).
+# Jars pinned in jars/drive-mc1201d.json, never committed.
+# property: legacyconnector.drive=true
+# expect-log: DRIVE DONE
+# reject-log: DRIVE FAILED: the
+1.20.1 Paper_Kite_Manor-1.0.2-bugfix
+1.20.1 bbb-forge-2.0pre4
+1.20.1 cornucopia-0.2.1-beta
+1.20.1 collectorsreap-1.20.1-1.5.5
+1.20.1 cosmopolitan-1.20.1-1.5.4[FOR FD 1.3-]
+1.20.1 letsdo-brewery-forge-1.1.9
+1.20.1 letsdo-candlelight-forge-1.2.13
+1.20.1 notreepunching-forge-1.20-7.1.0
+1.20.1 bushierflowers-0.0.3-1.20.1
+1.20.1 verdantvibes-1.0.4-1.20.1
+1.20.1 BlazingBamboo-Forge-1.20.1-1.0.1
+1.20.1 JustOutdoorStuffs-1.20.1-forge-v1.0.2
+1.20.1 FarmersDelight-1.20.1-1.3.4
+1.20.1 blueprint-1.20.1-7.1.5
+1.20.1 letsdo-API-forge-1.2.15-forge
+lib architectury-13.0.12-neoforge
