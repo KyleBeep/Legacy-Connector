@@ -65,14 +65,14 @@
    "mod": "Legends Mod",
    "reported_as": "Legends Mod 8.6.2 (1.7.10)",
    "mc": "1.7.10",
-   "status": "works",
+   "status": "partial",
    "basis": "label",
    "details": "As of now - Generator block creates an effect that is extraordinarily uneasy on the eyes when powered. - Symbiote Chamber does not mutate anything inside of it. - When ejected, the Symbiote does not leave the chamber, and I do not get any legacies from it. - When using an admin command to max out my skills, game does not recognize I have a legacy, even though the Symbiote Chamber recognizes it wh…",
    "lc": "",
    "neoforge": "21.1.265",
    "link": "https://www.curseforge.com/minecraft/mc-mods/the-legends-mod/files/4361818",
-   "date": "2027-01-02",
-   "open": false
+   "date": "2026-12-11",
+   "open": true
   },
   {
    "issue": 105,
@@ -103,6 +103,21 @@
    "date": "2026-12-11",
    "open": true,
    "awaiting_retest": true
+  },
+  {
+   "issue": 110,
+   "mod": "Scape and Run Parasites",
+   "reported_as": "SRParasites-1.10.9",
+   "mc": "1.12.2",
+   "status": "works",
+   "basis": "closed",
+   "details": "First look at scape & run parasites and already noticing some issues. - Rupters seem to not attack any mobs except the player, and even then seem to take a few moments to do so. - Rendering issues with the medium incomplete form - call of the hive effect particles are blue & icon is missing textures - sounds of the mobs so far seem to be controlled by the friendly creatures volume slider instead …",
+   "lc": "",
+   "neoforge": "21.1.257",
+   "link": "https://www.curseforge.com/minecraft/mc-mods/scape-and-run-parasites/files/all?page=1&pageSize=20&showAlphaFiles=show",
+   "date": "2026-11-24",
+   "open": false,
+   "note": "closed as fixed"
   },
   {
    "issue": 111,
@@ -178,6 +193,21 @@
    "note": "closed as fixed"
   },
   {
+   "issue": 121,
+   "mod": "Scape and Spartan Parasitess",
+   "reported_as": "Scape and Spartan: Parasitess v5 (1.12.2)",
+   "mc": "1.12.2",
+   "status": "works",
+   "basis": "closed",
+   "details": "- Items lack their textures and recipes seem to not work. <img width=\"430\" height=\"293\" alt=\"Image\" src=\"https://github.com/user-attachments/assets/f6bfdf05-4917-4cae-ab5a-a36a914a8933\" /> <img width=\"422\" height=\"300\" alt=\"Image\" src=\"https://github.com/user-attachments/assets/9614d8f8-e035-4cab-93bb-434f24fa55cd\" />",
+   "lc": "",
+   "neoforge": "21.1.257",
+   "link": "https://www.curseforge.com/minecraft/mc-mods/scape-and-spartan-parasites",
+   "date": "2026-11-13",
+   "open": false,
+   "note": "closed as fixed"
+  },
+  {
    "issue": 124,
    "mod": "Roguelike Dungeons",
    "reported_as": "Roguelike dungeons 1.5.0 (1.7.10)",
@@ -217,7 +247,7 @@
    "lc": "",
    "neoforge": "21.1.264",
    "link": "",
-   "date": "2027-01-02",
+   "date": "2026-12-11",
    "open": true,
    "awaiting_retest": true
   },
@@ -416,6 +446,20 @@
    "note": "closed as fixed"
   },
   {
+   "issue": 158,
+   "mod": "Scape and Run Parasites",
+   "reported_as": "Scape and Run Parasites",
+   "mc": "1.12.2",
+   "status": "works",
+   "basis": "label",
+   "details": "Several issues with the relay scanner, including these weird blocks rendering when they are supposed to be invisible, the scanner report not showing anything other than being a normal paper, i've provided some images of comparison, top image being on 1.21.1 and bottom being on 1.12.2 <img width=\"1920\" height=\"1171\" alt=\"Image\" src=\"https://github.com/user-attachments/assets/6782b934-3fae-4ada-861…",
+   "lc": "",
+   "neoforge": "21.1.257",
+   "link": "",
+   "date": "2026-12-23",
+   "open": false
+  },
+  {
    "issue": 159,
    "mod": "Engender The Age of",
    "reported_as": "Engender - The Age of Minecraft, 0.7 - Pre Release 1, 1.12.2",
@@ -427,6 +471,21 @@
    "neoforge": "21.1.265",
    "link": "https://www.curseforge.com/minecraft/mc-mods/engender-mod",
    "date": "2026-11-06",
+   "open": false,
+   "note": "closed as fixed"
+  },
+  {
+   "issue": 161,
+   "mod": "Scape and Run Parasites",
+   "reported_as": "Scape and Run Parasites",
+   "mc": "1.12.2",
+   "status": "works",
+   "basis": "closed",
+   "details": "Eats whole RAM no matter how much I allow minecraft to use. As more RAM than longer it eats, but always eats it whole, then freeze the game, and at the end crashes it, and if I try to enter the world freezes instantly. I've played and it crushed, crushes imediatly when I try to enter this world again. I allowed minecraft to use 8GB of RAM as GPT reccomended me to do, it took 23 minutes of active …",
+   "lc": "",
+   "neoforge": "21.1256",
+   "link": "",
+   "date": "2026-11-08",
    "open": false,
    "note": "closed as fixed"
   },
@@ -457,6 +516,21 @@
    "neoforge": "21.1.265",
    "link": "",
    "date": "2026-12-10",
+   "open": false,
+   "note": "closed as fixed"
+  },
+  {
+   "issue": 182,
+   "mod": "Scape and Run Parasites",
+   "reported_as": "Scape and Run Parasites",
+   "mc": "1.12.2",
+   "status": "works",
+   "basis": "closed",
+   "details": "When runs SRP and Tensura:Reicarnated, all the mobs instead of moving kind of teleporing, all the blocks breaks in few seconds later than should. Too high MSPT and too low TPS. No problem if run each of the mods mods separate. Problem with blocks solves with some mods, but not the problem with mobs. https://spark.lucko.me/D7LIzik5fb",
+   "lc": "",
+   "neoforge": "21.1.256",
+   "link": "https://www.curseforge.com/minecraft/mc-mods/scape-and-run-parasites",
+   "date": "2026-11-07",
    "open": false,
    "note": "closed as fixed"
   },
@@ -701,6 +775,21 @@
    "awaiting_retest": true
   },
   {
+   "issue": 255,
+   "mod": "Scape and Run Parasites",
+   "reported_as": "Scape And Run Parasites 1.10.9 (1.12.2)",
+   "mc": "1.12.2",
+   "status": "works",
+   "basis": "closed",
+   "details": "<img width=\"2560\" height=\"1440\" alt=\"2026-11-12_13 15 53\" src=\"https://github.com/user-attachments/assets/3e9cec4e-ecac-4fb9-a399-81167aa29331\" /> <img width=\"2560\" height=\"1440\" alt=\"2026-11-12_13 15 59\" src=\"https://github.com/user-attachments/assets/ee203bb8-1678-4c0d-b515-7456542a01b4\" /> - Villagers initially spawn in as farmers before reverting to unemployed. - Villagers change profession t…",
+   "lc": "",
+   "neoforge": "21.1.265",
+   "link": "https://www.curseforge.com/minecraft/mc-mods/scape-and-run-parasites/files/8787918",
+   "date": "2026-11-13",
+   "open": false,
+   "note": "closed as fixed"
+  },
+  {
    "issue": 256,
    "mod": "ChromatiCraft",
    "reported_as": "ChromatiCraft 1.7.10 V33a",
@@ -747,7 +836,7 @@
   },
   {
    "issue": 271,
-   "mod": "COFH Core",
+   "mod": "CoFH Core",
    "reported_as": "COFH Core 1.20.1-11.0.2.56 (0.4.14-nightly.13.ea09a52)",
    "mc": "1.20.1",
    "status": "works",
@@ -1071,8 +1160,7 @@
    "neoforge": "21.1265",
    "link": "https://www.curseforge.com/minecraft/modpacks/full-retro/files/all?page=1&pageSize=20&showAlphaFiles=show",
    "date": "2027-01-01",
-   "open": true,
-   "awaiting_retest": true
+   "open": true
   },
   {
    "issue": 314,
@@ -1131,6 +1219,21 @@
    "neoforge": "21.1.265",
    "link": "https://modrinth.com/mod/techguns/version/2.2.0.1",
    "date": "2026-11-23",
+   "open": false,
+   "note": "closed as fixed"
+  },
+  {
+   "issue": 319,
+   "mod": "Scape and Run Parasites",
+   "reported_as": "Scape and Run: Parasites 1.10.9 (Minecraft 1.12.2)",
+   "mc": "1.12.2",
+   "status": "works",
+   "basis": "closed",
+   "details": "- Game crashes on start.",
+   "lc": "",
+   "neoforge": "21.1.267",
+   "link": "https://www.curseforge.com/minecraft/mc-mods/scape-and-run-parasites/files/8787918",
+   "date": "2026-11-20",
    "open": false,
    "note": "closed as fixed"
   },
@@ -1479,7 +1582,7 @@
   },
   {
    "issue": 376,
-   "mod": "Tetra",
+   "mod": "tetra",
    "reported_as": "Tetra 6.17.0",
    "mc": "1.20.1",
    "status": "loads",
@@ -1583,7 +1686,7 @@
   },
   {
    "issue": 383,
-   "mod": "thermal expansion",
+   "mod": "Thermal Expansion",
    "reported_as": "thermal expansion",
    "mc": "1.20.1",
    "status": "partial",
@@ -1834,6 +1937,21 @@
    "awaiting_retest": true
   },
   {
+   "issue": 466,
+   "mod": "Scape and Run Parasites",
+   "reported_as": "Scape and run: Parasites 1.9.21 (1.12.2)",
+   "mc": "1.12.2",
+   "status": "works",
+   "basis": "label",
+   "details": "Nodes do not work. They do appear, but there is no parasite biome spreading. Caution not to mistake it with all stages of beckons \"infesting\" terrain under itself, that feature works, im talking only about node that is placed by stage IV beckon or via command (i tested both, same result). Correctly working node (1.12.2 srparasites on 1.12.2): As we can see node immediately creates a small chunk o…",
+   "lc": "",
+   "neoforge": "21.1.268 (default c…",
+   "link": "https://www.curseforge.com/minecraft/mc-mods/scape-and-run-parasites/files/5370258",
+   "date": "2026-12-11",
+   "open": false,
+   "awaiting_retest": true
+  },
+  {
    "issue": 468,
    "mod": "Koushin-General-Mod",
    "reported_as": "Koushin-General-Mod-1.1.jar",
@@ -1844,6 +1962,20 @@
    "lc": "",
    "neoforge": "21.1.268",
    "link": "https://github.com/Koushinkyo-Minecraft-Department/Koushin-General-Mod/releases/tag/v1.1",
+   "date": "2026-12-16",
+   "open": false
+  },
+  {
+   "issue": 469,
+   "mod": "Scape and Run Parasites",
+   "reported_as": "scape and run parasite 1.10.9 (1.12.2)",
+   "mc": "1.12.2",
+   "status": "works",
+   "basis": "label",
+   "details": "i cant see due to crashes before game opens",
+   "lc": "",
+   "neoforge": "21.1.268",
+   "link": "https://www.curseforge.com/minecraft/mc-mods/scape-and-run-parasites",
    "date": "2026-12-16",
    "open": false
   },
@@ -2003,6 +2135,20 @@
    "neoforge": "21.1.268",
    "link": "https://www.curseforge.com/minecraft/mc-mods/shincolle-kai/files/10029875",
    "date": "2026-12-20",
+   "open": false
+  },
+  {
+   "issue": 487,
+   "mod": "Scape and Run Parasites",
+   "reported_as": "Scape and Run Parasites (1.12.2)",
+   "mc": "1.12.2",
+   "status": "works",
+   "basis": "label",
+   "details": "The following bugs exist: ・Changes in phase are not reflected in the game. (The types of enemies that appear do not change.) ・The inside of the Cyst cannot be opened. Please excuse any awkward phrasing, as this has been translated from Japanese.",
+   "lc": "",
+   "neoforge": "21.1.268",
+   "link": "https://www.curseforge.com/minecraft/mc-mods/scape-and-run-parasites/files/8787918",
+   "date": "2026-12-16",
    "open": false
   },
   {
@@ -3048,14 +3194,15 @@
    "mod": "MrCrayFish Furniture",
    "reported_as": "MrCrayFish Furniture Mod 4.0.1 (1.8.9)",
    "mc": "1.8.9",
-   "status": "works",
+   "status": "partial",
    "basis": "label",
    "details": "mod fails to load at preinit due to failed during preInit: java.lang.ClassCastException: class org.kylebeep.legacyconnector.v1_12_2.bridge.Vanilla1122$VanillaItem cannot be cast to class legacyconnector.v1_12_2.net.minecraft.item.ItemRecord",
    "lc": "",
    "neoforge": "21.1.268",
    "link": "https://www.mrcrayfish.com/mods/cfm/download/00b7d829a53cfd3c5ab70d2669f3bdc9185cdee8",
-   "date": "2027-01-01",
-   "open": false
+   "date": "2026-12-22",
+   "open": true,
+   "awaiting_retest": true
   },
   {
    "issue": 706,
@@ -3262,14 +3409,16 @@
    "mod": "SoniCraft",
    "reported_as": "SoniCraft 1.10.1 (1.20.1)",
    "mc": "1.20.1",
-   "status": "partial",
+   "status": "crashes",
    "basis": "label",
    "details": "SoniCraft portals are wonky, the teleportation happens instantaneously when entering and exiting, and it means the world sometimes doesnt load correctly and forces the player to rejoin on the clientside to fix the loading.",
    "lc": "",
    "neoforge": "21.1.268",
    "link": "https://modrinth.com/mod/sonicraft/",
-   "date": "2027-01-02",
-   "open": false
+   "date": "2026-12-27",
+   "open": true,
+   "crash": "gameplay",
+   "awaiting_retest": true
   },
   {
    "issue": 725,
@@ -3358,7 +3507,7 @@
   },
   {
    "issue": 736,
-   "mod": "lethality",
+   "mod": "Lethality",
    "reported_as": "lethality 0.4.1 (1.20.1)",
    "mc": "1.20.1",
    "status": "partial",
@@ -3471,6 +3620,21 @@
    "open": false
   },
   {
+   "issue": 749,
+   "mod": "Scape and Run Parasites",
+   "reported_as": "Scape and Run Parasites 1.10.9 (1.12.2)",
+   "mc": "1.12.2",
+   "status": "works",
+   "basis": "label",
+   "details": "Cannot fully generate a world and play. It seems the internal server hangs for some reason, no chunks are generated, and the player falls endlessly into the void. This also prevents the player from being able to close the game via the menus, and the instance must be killed. <img width=\"2533\" height=\"1364\" alt=\"image\" src=\"https://github.com/user-attachments/assets/a26b4ab2-786f-41ae-bb9f-b6e56c2c…",
+   "lc": "",
+   "neoforge": "21.1.265",
+   "link": "https://www.curseforge.com/minecraft/mc-mods/scape-and-run-parasites/files/8787918",
+   "date": "2026-12-27",
+   "open": true,
+   "awaiting_retest": true
+  },
+  {
    "issue": 758,
    "mod": "Dragon block C Latest",
    "reported_as": "Dragon block C Latest version (l1.7.10)",
@@ -3569,6 +3733,20 @@
    "link": "https://www.curseforge.com/minecraft/mc-mods/deep-aether/files/all?page=1&pageSize=20&version=1.20.1&showAlphaFiles=hide",
    "date": "2026-12-26",
    "open": false
+  },
+  {
+   "issue": 769,
+   "mod": "SRPMixins",
+   "reported_as": "SRPMixins 3.0.0 (1.12.2)",
+   "mc": "1.12.2",
+   "status": "works",
+   "basis": "label",
+   "details": "I'm honestly not sure what is up with it, but however it is loading or operating is preventing Scape and Run Parasites from loading completely, according to the log. Before updating to the latest nightly not even SRPMixins or FermiumBooter were loading properly, but this time it didn't immediately tell me anything was wrong beyond SRP itself not loading completely. SRP loads fine on its own, but …",
+   "lc": "",
+   "neoforge": "21.1.265",
+   "link": "https://www.curseforge.com/minecraft/mc-mods/srpmixins/files/10526585",
+   "date": "2026-12-27",
+   "open": true
   },
   {
    "issue": 771,
@@ -3908,14 +4086,15 @@
    "mod": "SoniCraft Frontiers",
    "reported_as": "SoniCraft Frontiers 0.1.0-Beta (1.18.2)",
    "mc": "1.18.2",
-   "status": "partial",
+   "status": "loads",
    "basis": "label",
    "details": "The mod bridges to SoniCraft 1.10.1 (1.20.1) fine Portal to dimension causes a rendering player crash when activated. <img width=\"1920\" height=\"1057\" alt=\"Portal\" src=\"https://github.com/user-attachments/assets/dbad0b00-38aa-49ed-9005-6091367f388e\" />",
    "lc": "",
    "neoforge": "21.1.268",
    "link": "https://enderpreston.wixsite.com/sonicraft/frontiers",
    "date": "2027-01-01",
-   "open": true
+   "open": true,
+   "awaiting_retest": true
   },
   {
    "issue": 841,
@@ -3951,15 +4130,14 @@
    "mod": "Magic crusade RPG latest magiccrusade",
    "reported_as": "Magic crusade RPG latest_magiccrusade-1.0.jar (1.7.10)",
    "mc": "1.7.10",
-   "status": "partial",
+   "status": "loads",
    "basis": "label",
    "details": "mod fail to load",
    "lc": "",
    "neoforge": "21.1.268",
    "link": "https://www.curseforge.com/minecraft/mc-mods/magic-crusade-rpg-mod/files/all?page=1&pageSize=20&showAlphaFiles=show",
    "date": "2027-01-01",
-   "open": true,
-   "awaiting_retest": true
+   "open": true
   },
   {
    "issue": 850,
@@ -4016,7 +4194,7 @@
    "lc": "",
    "neoforge": "21.1.268",
    "link": "https://www.curseforge.com/minecraft/mc-mods/the-midnight/files/all?page=1&pageSize=20&showAlphaFiles=hide",
-   "date": "2027-01-02",
+   "date": "2027-01-01",
    "open": true,
    "awaiting_retest": true
   },
@@ -4055,14 +4233,15 @@
    "mod": "Beyblade Metal Fight",
    "reported_as": "Beyblade Metal Fight 2.14.0-R24 (1.20.1)",
    "mc": "1.20.1",
-   "status": "works",
+   "status": "partial",
    "basis": "label",
    "details": "Items show up in the creative tab, and the beyblades can be used, however attempting to recall the beyblade leads to a ticking crash. <img width=\"1920\" height=\"1057\" alt=\"beyblade test\" src=\"https://github.com/user-attachments/assets/ff3fa444-80eb-4bab-96bd-5b1dc6e2bb12\" />",
    "lc": "",
    "neoforge": "21.1.268",
    "link": "https://www.curseforge.com/minecraft/mc-mods/beyblade-metal-fight",
    "date": "2027-01-01",
-   "open": false
+   "open": true,
+   "awaiting_retest": true
   },
   {
    "issue": 889,
@@ -4108,6 +4287,20 @@
    "date": "2026-12-30",
    "open": true,
    "awaiting_retest": true
+  },
+  {
+   "issue": 893,
+   "mod": "Cotesia Glomerata",
+   "reported_as": "Cotesia Glomerata (1.12.2)",
+   "mc": "1.12.2",
+   "status": "fails",
+   "basis": "label",
+   "details": "- Failed to load the mod while worlds are still available for playing <img width=\"855\" height=\"511\" alt=\"20261230212850\" src=\"https://github.com/user-attachments/assets/dd553459-c901-4158-9af4-6193ad74c83a\" />",
+   "lc": "",
+   "neoforge": "21.1.268",
+   "link": "https://www.curseforge.com/minecraft/mc-mods/srp-addon-cotesia-glomerata",
+   "date": "2026-12-30",
+   "open": false
   },
   {
    "issue": 898,
@@ -4248,98 +4441,13 @@
    "mod": "Uh Oh Spagettios Legendary Swords",
    "reported_as": "Uh_Oh_Spagettios' Legendary Swords",
    "mc": "?",
-   "status": "works",
+   "status": "partial",
    "basis": "label",
    "details": "- Crafting swords using the crafting table works (tested with The Apple Bonker) - Upgrading swords using the smithing table works, however, the slots are misplaced (tested with The Sword of Minecraft and a Netherite Sword): <img width=\"1920\" height=\"1080\" alt=\"2027-01-01_16 39 33\" src=\"https://github.com/user-attachments/assets/414705c6-8d09-4a2e-8c51-94711bd0dfde\" />",
    "lc": "",
    "neoforge": "21.1.268",
    "link": "https://www.curseforge.com/minecraft/mc-mods/uh_oh_spagettios-legendary-swords",
-   "date": "2027-01-02",
-   "open": false
-  },
-  {
-   "issue": 935,
-   "mod": "Tinker with Enchants",
-   "reported_as": "Tinker with Enchants 1.0.2 (1.20.1)",
-   "mc": "1.20.1",
-   "status": "works",
-   "basis": "label",
-   "details": "Copy and pasted from the Tinkers Enchant thread as it wasn't reopened: I found that Tinkers with Enchants doesn't bridge the mending enchantment with the stable version of Neo Tinkers' v42 (1.21.1) the sharpness, and unbreaking enchantments seem to work from my testing, I'm not sure if its an issue with the addon or if there is a missing function/library. Also the item doesnt have the enchantment…",
-   "lc": "",
-   "neoforge": "21.1.268",
-   "link": "https://www.curseforge.com/minecraft/mc-mods/tinkers-with-enchants",
-   "date": "2027-01-02",
-   "open": false
-  },
-  {
-   "issue": 937,
-   "mod": "Evil",
-   "reported_as": "Evil Minecraft 0.666 (1.2.5)",
-   "mc": "1.2.5",
-   "status": "partial",
-   "basis": "label",
-   "details": "Works: - Mobs and structures Problems: - All items use completely random textures - Player position in lava boat is broken, makes you sit extremely high",
-   "lc": "",
-   "neoforge": "21.1.269",
-   "link": "https://web.archive.org/web/20120605014147/http://dl.evil-minecraft.net/get.php?v=latest",
-   "date": "2027-01-02",
-   "open": true
-  },
-  {
-   "issue": 938,
-   "mod": "Chocolate Quest Repoured Mod",
-   "reported_as": "Chocolate Quest Repoured 2.8.0B (1.12.2)",
-   "mc": "1.12.2",
-   "status": "partial",
-   "basis": "label",
-   "details": "- Mobs always stay on place and don't walk to the player (but still attack if player approaches or if mob uses ranged weapon) - Some problems with structure generation <img width=\"1917\" height=\"1002\" alt=\"Снимок экрана 2027-01-02 173713\" src=\"https://github.com/user-attachments/assets/e6b72946-58f9-4685-a2ab-51e8f0c09d42\" /> <img width=\"1917\" height=\"1005\" alt=\"Снимок экрана 2027-01-02 173813\" sr…",
-   "lc": "",
-   "neoforge": "21.1.269",
-   "link": "https://www.curseforge.com/minecraft/mc-mods/cqrepoured/files/7237428",
-   "date": "2027-01-02",
-   "open": true
-  },
-  {
-   "issue": 939,
-   "mod": "Clay Soldiers",
-   "reported_as": "Clay Soldiers Mod 2.0.0-beta2 (1.7.10)",
-   "mc": "1.7.10",
-   "status": "works",
-   "basis": "label",
-   "details": "- Soldiers (and mounts) are way too fast, barely can attack each other with such speed. I specifically checked, on actual 1.7.10 client their speed is normal. Most other features seem to work fine",
-   "lc": "",
-   "neoforge": "21.1.269",
-   "link": "https://www.curseforge.com/minecraft/mc-mods/clay-soldiers-mod/files/2226264",
-   "date": "2027-01-02",
-   "open": true,
-   "awaiting_retest": true
-  },
-  {
-   "issue": 940,
-   "mod": "SCPCraft",
-   "reported_as": "SCPCraft 1.2 (1.4.6)",
-   "mc": "1.4.7",
-   "status": "partial",
-   "basis": "label",
-   "details": "- Smoke block doesn't emit smoke - Armor doesn't have textures on player (black and pink) - Pocket dimension block doesn't have a texture (black and pink) - Sliding door doesn't work (disappears on activation) - SCP-173 mechanics work, but it doesn't kill player - SCP-409 structure spawns made of granite (pretty sure it didn't exist on 1.4.6, so probably should be another block). - SCP-409 effect…",
-   "lc": "",
-   "neoforge": "21.1.269",
-   "link": "https://www.mediafire.com/file/rd9d529b9y36247/SCPCraft_v1.2_%255B1.4.6%255D.zip/file",
-   "date": "2027-01-02",
-   "open": true
-  },
-  {
-   "issue": 941,
-   "mod": "The Lord of the Rings Legacy",
-   "reported_as": "The Lord of the Rings Mod: Legacy 36.15 (1.7.10)",
-   "mc": "1.7.10",
-   "status": "partial",
-   "basis": "label",
-   "details": "Works: - Most items, blocks, armor, weapons, food, drinks, mobs, interface, invasions, etc. Problems: - Mithril ore and edhelvir ore textures are broken (but deepslate versions are fine for some reason) - Using instant build item, some structures spawn broken (e.g. Gondor Fortress, see screenshot) or don't spawn at all (any village/town/city structure) <img width=\"1917\" height=\"995\" alt=\"Снимок э…",
-   "lc": "",
-   "neoforge": "21.1.269",
-   "link": "https://www.curseforge.com/minecraft/mc-mods/the-lord-of-the-rings-mod-legacy/files/4091561",
-   "date": "2027-01-02",
+   "date": "2027-01-01",
    "open": true
   }
  ]
