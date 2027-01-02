@@ -203,7 +203,7 @@
      "Industrial Foregoing"
     ],
     "firstSeen": "2027-01-02",
-    "tried": 2
+    "tried": 3
    }
   ],
   "1.14.4": [
@@ -213,7 +213,7 @@
      "Sword Blocking Combat"
     ],
     "firstSeen": "2027-01-02",
-    "tried": 2
+    "tried": 3
    },
    {
     "id": "projecte",
@@ -221,7 +221,7 @@
      "Project Expansion"
     ],
     "firstSeen": "2027-01-02",
-    "tried": 2
+    "tried": 3
    }
   ],
   "1.15.2": [

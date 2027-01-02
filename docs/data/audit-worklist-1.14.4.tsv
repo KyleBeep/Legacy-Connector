@@ -236,10 +236,6 @@ soft-link	net/minecraft/class_2717  [throws]	1	3	Rare Ice	me/shedaniel/rareice/w
 soft-link	net/minecraft/class_2717.<init>(Lnet/minecraft/class_2248;)V  [throws]	1	3	Rare Ice	me/shedaniel/rareice/world/gen/feature/RareIceConfig.<init>
 soft-link	net/minecraft/class_3532.method_15374(F)F  [throws]	1	3	Rare Ice	me/shedaniel/rareice/world/gen/feature/RareIceFeature.generate
 soft-link	net/minecraft/class_3532.method_16436(DDD)D  [throws]	1	3	Rare Ice	me/shedaniel/rareice/world/gen/feature/RareIceFeature.generateVeinPart
-soft-link	com/alkeari/genesis/modtrix/locator/CurrentForgeProvider  [throws]	1	2	Genesis	com/alkeari/genesis/modtrix/locator/ForgeLocator.provider
-soft-link	com/alkeari/genesis/modtrix/locator/LegacyForgeFiles  [throws]	1	2	Genesis	com/alkeari/genesis/modtrix/locator/LegacyForgeFiles.scanMods
-soft-link	com/alkeari/genesis/modtrix/locator/LegacyForgeLocator.files()Lcom/alkeari/genesis/modtrix/locator/LegacyForgeFiles;  [throws; the mod's own class]	1	2	Genesis	com/alkeari/genesis/modtrix/locator/LegacyForgeLocator.scanMods
-soft-link	com/alkeari/genesis/modtrix/locator/NeoForgeLocator.legacy()Lcom/alkeari/genesis/modtrix/locator/LegacyNeoForgeProvider;  [throws; the mod's own class]	1	2	Genesis	com/alkeari/genesis/modtrix/locator/NeoForgeLocator.scanMods
 soft-link	com/supermartijn642/fusion/texture/FusionTextureAtlasSprite.getPixel(IIII)I  [throws; the mod's own class]	1	2	Fusion	com/supermartijn642/fusion/texture/FusionTextureAtlasSprite.uploadInterpolatedFrame
 soft-link	fabric/com/vulpeus/kyoyu/CompatibleUtils$KyoyuPlayer  [throws]	1	2	Kyoyu	fabric/com/vulpeus/kyoyu/mixins/PlayerListMixin.onPlayerConnect
 soft-link	fabric/com/vulpeus/kyoyu/CompatibleUtils$KyoyuPlayer.<init>(Lnet/minecraft/class_3222;)V  [throws; the mod's own class]	1	2	Kyoyu	fabric/com/vulpeus/kyoyu/mixins/PlayerListMixin.onPlayerConnect
@@ -280,24 +276,8 @@ soft-link	net/minecraft/class_3222.equals(Ljava/lang/Object;)Z  [throws]	1	2	Kyo
 soft-link	net/minecraft/class_3222.method_5667()Ljava/util/UUID;  [throws]	1	2	Kyoyu	fabric/com/vulpeus/kyoyu/mixins/PlayerListMixin.remove
 soft-link	net/minecraft/class_3532.method_15362(F)F  [throws]	1	2	Rare Ice	me/shedaniel/rareice/world/gen/feature/RareIceFeature.generate
 soft-link	net/minecraft/class_746.method_5477()Lnet/minecraft/class_2561;  [throws]	1	2	Kyoyu	fabric/com/vulpeus/kyoyu/client/gui/Explorer_WidgetListEntry.<init>
-soft-link	net/minecraft/server/packs/resources/ResourceManager.add(Lnet/minecraft/server/packs/PackResources;)V  [no-op]	1	2	ThreeCore	net/threetag/threecore/addonpacks/AddonPackManager.lambda$new$4
-soft-link	net/neoforged/fml/loading/moddiscovery/AbstractModProvider  [throws]	1	2	Genesis	com/alkeari/genesis/modtrix/locator/CurrentForgeProvider.load
 soft-link	net/neoforged/neoforgespi/locating/IModLocator$ModFileOrException.ex()Lnet/neoforged/neoforgespi/locating/ModFileLoadingException;  [throws]	1	2	Genesis	com/alkeari/genesis/modtrix/locator/LegacyNeoForgeProvider.load
-soft-link	com/alkeari/genesis/modtrix/locator/CurrentForgeProvider.<init>()V  [throws; the mod's own class]	1	1	Genesis	com/alkeari/genesis/modtrix/locator/ForgeLocator.provider
-soft-link	com/alkeari/genesis/modtrix/locator/LegacyForgeFiles.<init>()V  [throws; the mod's own class]	1	1	Genesis	com/alkeari/genesis/modtrix/locator/LegacyForgeLocator.files
-soft-link	com/alkeari/genesis/modtrix/locator/LegacyForgeFiles.baseScans()Z  [throws; the mod's own class]	1	1	Genesis	com/alkeari/genesis/modtrix/locator/LegacyForgeFiles.<clinit>
-soft-link	com/alkeari/genesis/modtrix/locator/LegacyForgeFiles.createMod([Ljava/nio/file/Path;)Ljava/util/Optional;  [throws; the mod's own class]	1	1	Genesis	com/alkeari/genesis/modtrix/locator/LegacyForgeFiles.lambda$scanMods$0
-soft-link	com/alkeari/genesis/modtrix/locator/LegacyForgeFiles.scanCandidates()Ljava/util/stream/Stream;  [throws; the mod's own class]	1	1	Genesis	com/alkeari/genesis/modtrix/locator/LegacyForgeFiles.scanMods
-soft-link	com/alkeari/genesis/modtrix/locator/LegacyForgeFiles.scanFile(Lnet/neoforged/neoforgespi/locating/IModFile;Ljava/util/function/Consumer;)V  [throws; the mod's own class]	1	1	Genesis	com/alkeari/genesis/modtrix/locator/LegacyForgeLocator.scanFile
-soft-link	com/alkeari/genesis/modtrix/locator/LegacyForgeFiles.scanMods()Ljava/util/List;  [throws; the mod's own class]	1	1	Genesis	com/alkeari/genesis/modtrix/locator/LegacyForgeLocator.scanMods
-soft-link	com/alkeari/genesis/modtrix/locator/LegacyForgeProvider  [throws]	1	1	Genesis	com/alkeari/genesis/modtrix/locator/ForgeLocator.provider
-soft-link	com/alkeari/genesis/modtrix/locator/LegacyForgeProvider.<init>()V  [throws; the mod's own class]	1	1	Genesis	com/alkeari/genesis/modtrix/locator/ForgeLocator.provider
-soft-link	com/alkeari/genesis/modtrix/locator/LegacyForgeProvider.createMod([Ljava/nio/file/Path;)Llegacyconnector/v1_20_1/net/minecraftforge/forgespi/locating/IModLocator$ModFileOrException;  [throws; the mod's own class]	1	1	Genesis	com/alkeari/genesis/modtrix/locator/LegacyForgeProvider.load
-soft-link	com/alkeari/genesis/modtrix/locator/LegacyNeoForgeProvider  [throws]	1	1	Genesis	com/alkeari/genesis/modtrix/locator/NeoForgeLocator.legacy
-soft-link	com/alkeari/genesis/modtrix/locator/LegacyNeoForgeProvider.<init>()V  [throws; the mod's own class]	1	1	Genesis	com/alkeari/genesis/modtrix/locator/NeoForgeLocator.legacy
 soft-link	com/alkeari/genesis/modtrix/locator/LegacyNeoForgeProvider.createMod([Ljava/nio/file/Path;)Lnet/neoforged/neoforgespi/locating/IModLocator$ModFileOrException;  [throws; the mod's own class]	1	1	Genesis	com/alkeari/genesis/modtrix/locator/LegacyNeoForgeProvider.load
-soft-link	com/alkeari/genesis/modtrix/locator/LegacyNeoForgeProvider.load(Ljava/nio/file/Path;)Ljava/util/List;  [throws; the mod's own class]	1	1	Genesis	com/alkeari/genesis/modtrix/locator/NeoForgeLocator.scanMods
-soft-link	com/alkeari/genesis/modtrix/locator/LegacyNeoForgeProvider.scanFile(Lnet/neoforged/neoforgespi/locating/IModFile;Ljava/util/function/Consumer;)V  [throws; the mod's own class]	1	1	Genesis	com/alkeari/genesis/modtrix/locator/NeoForgeLocator.scanFile
 soft-link	com/supermartijn642/tesseract/TesseractBlockEntityRenderer$PortalRenderer.init(Lnet/minecraft/client/renderer/blockentity/BlockEntityRenderDispatcher;)V  [no-op; the mod's own class]	1	1	Tesseract	com/supermartijn642/tesseract/TesseractBlockEntityRenderer.render
 soft-link	com/supermartijn642/tesseract/TesseractBlockEntityRenderer$PortalRenderer.render(Lnet/minecraft/world/level/block/entity/TheEndPortalBlockEntity;DDDFI)V  [no-op; the mod's own class]	1	1	Tesseract	com/supermartijn642/tesseract/TesseractBlockEntityRenderer.render
 soft-link	fabric/com/vulpeus/kyoyu/CompatibleUtils.identifier(Ljava/lang/String;Ljava/lang/String;)Lnet/minecraft/class_2960;  [throws; the mod's own class]	1	1	Kyoyu	fabric/com/vulpeus/kyoyu/net/KyoyuPacketPayload.<clinit>
@@ -322,7 +302,6 @@ soft-link	fi/dy/masa/litematica/schematic/placement/SubRegionPlacement.getMirror
 soft-link	fi/dy/masa/litematica/schematic/placement/SubRegionPlacement.getPos()Lnet/minecraft/class_2338;  [throws]	1	1	Kyoyu	fabric/com/vulpeus/kyoyu/client/mixins/litematica/SchematicPlacementMixin.lambda$kyoyu$toKyoyuPlacement$0
 soft-link	fi/dy/masa/litematica/schematic/placement/SubRegionPlacement.getRotation()Lnet/minecraft/class_2470;  [throws]	1	1	Kyoyu	fabric/com/vulpeus/kyoyu/client/mixins/litematica/SchematicPlacementMixin.lambda$kyoyu$toKyoyuPlacement$0
 soft-link	fi/dy/masa/malilib/gui/GuiBase.getParent()Lnet/minecraft/class_437;  [throws]	1	1	Kyoyu	fabric/com/vulpeus/kyoyu/client/KyoyuClient.openExplorer
-soft-link	java/lang/invoke/MethodHandle.invoke(Lcom/alkeari/genesis/modtrix/locator/CurrentForgeProvider;Lnet/neoforged/neoforgespi/locating/IModFile;Ljava/util/function/Consumer;)V  [throws]	1	1	Genesis	com/alkeari/genesis/modtrix/locator/CurrentForgeProvider.scanFile
 soft-link	lib/com/fasterxml/jackson/databind/JsonNode.values()Ljava/util/Iterator;  [default; the mod's own class]	1	1	Discord Integration	lib/net/dv8tion/jda/internal/utils/SerializationUtil.pruneOneLevel
 soft-link	me/shedaniel/rareice/ItemLocation.<init>(DDD)V  [throws; the mod's own class]	1	1	Rare Ice	me/shedaniel/rareice/blocks/entities/RareIceBlockEntity.addItem
 soft-link	me/shedaniel/rareice/ItemLocation.fromTag(Lnet/minecraft/class_2487;)Lme/shedaniel/rareice/ItemLocation;  [throws; the mod's own class]	1	1	Rare Ice	me/shedaniel/rareice/blocks/entities/RareIceBlockEntity.loadInitialChunkData
@@ -350,6 +329,27 @@ soft-link	me/shedaniel/rareice/world/gen/feature/RareIceFeature.generate(Lnet/mi
 soft-link	me/shedaniel/rareice/world/gen/feature/RareIceFeature.generateVeinPart(Lnet/minecraft/class_1936;Ljava/util/Random;Lme/shedaniel/rareice/world/gen/feature/RareIceConfig;DDDDDDIIIII)Z  [throws; the mod's own class]	1	1	Rare Ice	me/shedaniel/rareice/world/gen/feature/RareIceFeature.generate
 soft-link	net/fabricmc/fabric/api/block/FabricBlockSettings.breakByTool(Lnet/minecraft/class_3494;)Lnet/fabricmc/fabric/api/block/FabricBlockSettings;  [throws]	1	1	Rare Ice	me/shedaniel/rareice/RareIce.<clinit>
 soft-link	net/fabricmc/fabric/api/block/FabricBlockSettings.build()Lnet/minecraft/class_2248$class_2251;  [throws]	1	1	Rare Ice	me/shedaniel/rareice/RareIce.<clinit>
+soft-link	net/fabricmc/fabric/api/block/FabricBlockSettings.copy(Lnet/minecraft/class_2248;)Lnet/fabricmc/fabric/api/block/FabricBlockSettings;  [throws]	1	1	Rare Ice	me/shedaniel/rareice/RareIce.<clinit>
+soft-link	net/fabricmc/fabric/api/client/render/BlockEntityRendererRegistry.register(Ljava/lang/Class;Lnet/minecraft/class_827;)V  [throws]	1	1	Rare Ice	me/shedaniel/rareice/RareIceClient.onInitializeClient
+soft-link	net/fabricmc/fabric/api/event/registry/RegistryEntryAddedCallback.event(Lnet/minecraft/class_2378;)Lnet/fabricmc/fabric/api/event/Event;  [throws]	1	1	Rare Ice	me/shedaniel/rareice/RareIce.onInitialize
+soft-link	net/minecraft/class_1264.method_17349(Lnet/minecraft/class_1937;Lnet/minecraft/class_2338;Lnet/minecraft/class_2371;)V  [throws]	1	1	Rare Ice	me/shedaniel/rareice/blocks/RareIceBlock.method_9536
+soft-link	net/minecraft/class_1657  [throws]	1	1	Rare Ice	me/shedaniel/rareice/RareIce.onInitialize
+soft-link	net/minecraft/class_1657.method_5715()Z  [throws]	1	1	Rare Ice	me/shedaniel/rareice/RareIce.lambda$onInitialize$1
+soft-link	net/minecraft/class_1657.method_5783(Lnet/minecraft/class_3414;FF)V  [throws]	1	1	Rare Ice	me/shedaniel/rareice/blocks/entities/RareIceBlockEntity.addItem
+soft-link	net/minecraft/class_1657.method_5998(Lnet/minecraft/class_1268;)Lnet/minecraft/class_1799;  [throws]	1	1	Rare Ice	me/shedaniel/rareice/RareIce.lambda$onInitialize$1
+soft-link	net/minecraft/class_1747.<init>(Lnet/minecraft/class_2248;Lnet/minecraft/class_1792$class_1793;)V  [throws]	1	1	Rare Ice	me/shedaniel/rareice/RareIce.onInitialize
+soft-link	net/minecraft/class_1747.method_7711()Lnet/minecraft/class_2248;  [throws]	1	1	Rare Ice	me/shedaniel/rareice/blocks/entities/RareIceBlockEntity.addItem
+soft-link	net/minecraft/class_1792$class_1793  [throws]	1	1	Rare Ice	me/shedaniel/rareice/RareIce.onInitialize
+soft-link	net/minecraft/class_1792$class_1793.<init>()V  [throws]	1	1	Rare Ice	me/shedaniel/rareice/RareIce.onInitialize
+soft-link	net/minecraft/class_1799.<init>(Lnet/minecraft/class_1935;)V  [throws]	1	1	Rare Ice	me/shedaniel/rareice/blocks/RareIceBlock.method_9574
+soft-link	net/minecraft/class_1799.method_7915(Lnet/minecraft/class_2487;)Lnet/minecraft/class_1799;  [throws]	1	1	Rare Ice	me/shedaniel/rareice/blocks/entities/RareIceBlockEntity.loadInitialChunkData
+soft-link	net/minecraft/class_1799.method_7947()I  [throws]	1	1	Rare Ice	me/shedaniel/rareice/blocks/entities/RareIceBlockEntity.addItem
+soft-link	net/minecraft/class_1799.method_7953(Lnet/minecraft/class_2487;)Lnet/minecraft/class_2487;  [throws]	1	1	Rare Ice	me/shedaniel/rareice/blocks/entities/RareIceBlockEntity.saveInitialChunkData
+soft-link	net/minecraft/class_1799.method_7971(I)Lnet/minecraft/class_1799;  [throws]	1	1	Rare Ice	me/shedaniel/rareice/blocks/entities/RareIceBlockEntity.addItem
+soft-link	net/minecraft/class_1799.method_7972()Lnet/minecraft/class_1799;  [throws]	1	1	Rare Ice	me/shedaniel/rareice/RareIce.lambda$onInitialize$1
+soft-link	net/minecraft/class_1890.method_8225(Lnet/minecraft/class_1887;Lnet/minecraft/class_1799;)I  [throws]	1	1	Rare Ice	me/shedaniel/rareice/blocks/RareIceBlock.method_9556
+soft-link	net/minecraft/class_1936.method_8320(Lnet/minecraft/class_2338;)Lnet/minecraft/class_2680;  [throws]	1	1	Rare Ice	me/shedaniel/rareice/world/gen/feature/RareIceFeature.generateVeinPart
+soft-link	net/minecraft/class_1936.method_8321(Lnet/minecraft/class_2338;)Lnet/minecraft/class_2586;  [throws]	1	1	Rare Ice	me/shedaniel/rareice/world/gen/feature/RareIceFeature.generateVeinPart
 reflection-unresolved	bodyFront  [field_203761_a; no 1.21.1 member of that name]	1	1	Xaero's Minimap	xaero/common/minimap/render/radar/EntityIconDefinitions.getSecondaryModelPartsFields
 reflection-unresolved	findLightingTargetAround()  [func_175736_a; no 1.21.1 member of that name]	1	1	Crossroads	com/Da_Technomancer/crossroads/API/CRReflection.<clinit>
 reflection-unresolved	initName  [field_146330_J; no 1.21.1 member of that name]	1	1	Enigmatic Legacy	com/integral/enigmaticlegacy/helpers/ObfuscatedFields.extractClientFields
