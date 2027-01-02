@@ -17,7 +17,6 @@ import legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation;
 import legacyconnector.v1_12_2.net.minecraft.util.datafix.fixes.EntityId;
 import net.minecraft.commands.arguments.blocks.BlockStateParser;
 import net.minecraft.commands.arguments.item.ItemInput;
-import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -118,8 +117,6 @@ public final class OldCommands1122 {
             NBTTag data = parse(tag);
             if (data == null) return id + " " + tag;
             CompoundTag old = data.tag();
-            if (id.equals("minecraft:item_frame") && old.contains("Facing", 99)) // numbered as the horizontal ones then
-                old.putByte("Facing", (byte) Direction.from2DDataValue(old.getInt("Facing")).get3DDataValue());
             old.putString("id", id);
             CompoundTag now = PlacedData1122.entity(old);
             String found = now.getString("id");
