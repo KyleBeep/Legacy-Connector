@@ -250297,6 +250297,909 @@
    "source": "modrinth"
   },
   {
+   "mc": "1.20.5",
+   "date": "2027-01-02",
+   "version": "0.6.5-nightly.66.1dd41ff",
+   "counts": {
+    "links": 98,
+    "soft": 2,
+    "stubs": 0,
+    "gap_shim": 42,
+    "gap_mod": 0,
+    "gap_lib": 2,
+    "gap_version": 0,
+    "engine": 0
+   },
+   "env": {
+    "layer": "0.6.5-nightly.66.1dd41ff",
+    "jars": 217,
+    "minecraft": "1.21.1",
+    "neoforge": "21.1.268",
+    "shim": "b5e3492b224f"
+   },
+   "mods": [
+    [
+     "Additional Structures",
+     "5.0.2",
+     "links",
+     ""
+    ],
+    [
+     "AdoraBuild: Structures",
+     "2.6.1",
+     "gap_shim",
+     "net.minecraft.world.level.levelgen.structure.pools.JigsawPlacement.addPieces"
+    ],
+    [
+     "Ageing Spawners",
+     "5.0.0",
+     "links",
+     ""
+    ],
+    [
+     "Animated Doors",
+     "1.20.5",
+     "links",
+     ""
+    ],
+    [
+     "Anytag",
+     "1.0.1",
+     "links",
+     ""
+    ],
+    [
+     "Applied Energistics 2",
+     "18.0.1-alpha",
+     "gap_shim",
+     "com.mojang.blaze3d.vertex.VertexConsumer.normal"
+    ],
+    [
+     "Armor Stand Arms",
+     "1-v2.7.1+",
+     "links",
+     ""
+    ],
+    [
+     "Axes Are Weapons",
+     "1.10.2",
+     "gap_shim",
+     "net.neoforged.neoforge.client.gui.IConfigScreenFactory.createScreen"
+    ],
+    [
+     "Biome Spawn Point",
+     "2.2",
+     "links",
+     ""
+    ],
+    [
+     "Boat Break Fix",
+     "1.0.2",
+     "links",
+     ""
+    ],
+    [
+     "Bow Infinity Fix",
+     "3.0.0",
+     "links",
+     ""
+    ],
+    [
+     "CalcMod",
+     "1.3.0",
+     "links",
+     ""
+    ],
+    [
+     "Chisel Reborn",
+     "2.0.0+mc1.20.6",
+     "links",
+     ""
+    ],
+    [
+     "ChoiceTheorem's Overhauled Village",
+     "3.4.10",
+     "gap_shim",
+     "net.neoforged.fml.javafmlmod.FMLJavaModLoadingContext"
+    ],
+    [
+     "Chunk Loaders",
+     "1.3.0",
+     "links",
+     ""
+    ],
+    [
+     "Cluttered",
+     "3.0.3-1.20.1",
+     "links",
+     ""
+    ],
+    [
+     "Collective",
+     "7.54",
+     "gap_shim",
+     "net.minecraft.server.MinecraftServer.method_18858"
+    ],
+    [
+     "Compost",
+     "3.1.0",
+     "links",
+     ""
+    ],
+    [
+     "Connected Glass",
+     "1.1.14",
+     "links",
+     ""
+    ],
+    [
+     "Controlify",
+     "2.1.2+1.20.6-neoforge",
+     "gap_shim",
+     "net.neoforged.neoforge.client.gui.IConfigScreenFactory.createScreen"
+    ],
+    [
+     "Corpse",
+     "1.20.5-1.0.12",
+     "soft",
+     "soft: only optional integrations off"
+    ],
+    [
+     "Create Hypertube",
+     "0.4.0",
+     "links",
+     ""
+    ],
+    [
+     "Create: Radars",
+     "0.4.5",
+     "links",
+     ""
+    ],
+    [
+     "Create:Lazy Tick",
+     "1.0-alpha",
+     "links",
+     ""
+    ],
+    [
+     "Cryonic Config",
+     "1.0.1+mc1.20.6",
+     "links",
+     ""
+    ],
+    [
+     "Day Counter (Original)",
+     "1",
+     "links",
+     ""
+    ],
+    [
+     "Decocraft",
+     "3.0.4-1.20.1",
+     "links",
+     ""
+    ],
+    [
+     "Deimos",
+     "2.7",
+     "gap_shim",
+     "net.neoforged.neoforge.client.gui.IConfigScreenFactory.createScreen"
+    ],
+    [
+     "Delightful Creators",
+     "1.1.8",
+     "links",
+     ""
+    ],
+    [
+     "Difficulty Lock",
+     "4.2",
+     "gap_shim",
+     "net.neoforged.neoforge.client.gui.IConfigScreenFactory.createScreen"
+    ],
+    [
+     "Dimensional Dungeons",
+     "194",
+     "gap_shim",
+     "net.minecraft.world.RandomizableContainer.setBlockEntityLootTable"
+    ],
+    [
+     "Dismount Entity",
+     "3.2",
+     "links",
+     ""
+    ],
+    [
+     "Double Doors",
+     "5.5",
+     "gap_shim",
+     "net.neoforged.neoforge.client.gui.IConfigScreenFactory.createScreen"
+    ],
+    [
+     "Dragon Drops Elytra",
+     "3.3",
+     "links",
+     ""
+    ],
+    [
+     "Dungeons and Taverns",
+     "3.2",
+     "links",
+     ""
+    ],
+    [
+     "Dungeons and Taverns Ancient City Overhaul",
+     "1-v1.2",
+     "links",
+     ""
+    ],
+    [
+     "Dungeons and Taverns Pillager Outpost Rework",
+     "1-v1.4",
+     "links",
+     ""
+    ],
+    [
+     "Dungeons and Taverns Stronghold Rework",
+     "1.2",
+     "links",
+     ""
+    ],
+    [
+     "Dungeons and Taverns Swamp Hut Rework",
+     "1-v1.2",
+     "links",
+     ""
+    ],
+    [
+     "Dungeons+",
+     "1.8.4b",
+     "links",
+     ""
+    ],
+    [
+     "Easy Elytra Takeoff",
+     "4.3",
+     "links",
+     ""
+    ],
+    [
+     "Easy Villagers",
+     "1.20.5-1.1.4",
+     "gap_shim",
+     "com.mojang.blaze3d.vertex.VertexConsumer.normal"
+    ],
+    [
+     "Elevator Mod",
+     "1.20.5-1.9.9",
+     "links",
+     ""
+    ],
+    [
+     "Explorer's Compass",
+     "1.20.5-3.0.1-neoforge",
+     "links",
+     ""
+    ],
+    [
+     "Fish On The Line",
+     "3.3",
+     "gap_shim",
+     "net.neoforged.neoforge.client.gui.IConfigScreenFactory.createScreen"
+    ],
+    [
+     "Fog",
+     "1.5.3-1.20.6",
+     "gap_shim",
+     "net.neoforged.neoforge.client.gui.IConfigScreenFactory.createScreen"
+    ],
+    [
+     "Formations",
+     "1.0.4",
+     "gap_shim",
+     "net.minecraft.world.level.levelgen.structure.pools.JigsawPlacement.addPieces"
+    ],
+    [
+     "Formations Nether",
+     "1.0.5",
+     "links",
+     ""
+    ],
+    [
+     "Formations Overworld",
+     "1.0.5",
+     "links",
+     ""
+    ],
+    [
+     "From The Fog",
+     "1.9.3",
+     "links",
+     ""
+    ],
+    [
+     "Fusion",
+     "1.3.20",
+     "links",
+     ""
+    ],
+    [
+     "Geyser",
+     "2.3.2-SNAPSHOT",
+     "gap_lib",
+     "io.netty.handler.codec.ProtocolDetectionResult"
+    ],
+    [
+     "Grass Seeds",
+     "3.2",
+     "links",
+     ""
+    ],
+    [
+     "Gravestone Mod",
+     "1.20.5-1.0.15",
+     "gap_shim",
+     "com.mojang.blaze3d.vertex.VertexConsumer.normal"
+    ],
+    [
+     "Guard Villagers",
+     "2.1.1-1.20.5",
+     "gap_shim",
+     "net.minecraft.world.item.BowItem.customArrow"
+    ],
+    [
+     "Guns++",
+     "4.5.3",
+     "links",
+     ""
+    ],
+    [
+     "Habitat",
+     "1.3.1",
+     "links",
+     ""
+    ],
+    [
+     "Healing Campfire",
+     "5.4",
+     "gap_shim",
+     "net.neoforged.neoforge.client.gui.IConfigScreenFactory.createScreen"
+    ],
+    [
+     "Hidden Names",
+     "1.20.1-1.0.6",
+     "links",
+     ""
+    ],
+    [
+     "Immersive Structures",
+     "2.1.0",
+     "links",
+     ""
+    ],
+    [
+     "ImmortalersDelight",
+     "1.20.1-forge-1.2.1",
+     "gap_shim",
+     "net.neoforged.neoforge.common.CommonHooks.dropXpForBlock"
+    ],
+    [
+     "Incendium",
+     "5.3.5",
+     "links",
+     ""
+    ],
+    [
+     "Infinite Trading",
+     "4.3",
+     "gap_shim",
+     "net.neoforged.neoforge.client.gui.IConfigScreenFactory.createScreen"
+    ],
+    [
+     "Inventory Totem",
+     "3.2",
+     "links",
+     ""
+    ],
+    [
+     "Iron Furnaces",
+     "4.1.8",
+     "links",
+     ""
+    ],
+    [
+     "Just Mob Heads",
+     "7.7",
+     "gap_shim",
+     "net.neoforged.neoforge.client.gui.IConfigScreenFactory.createScreen"
+    ],
+    [
+     "Just Player Heads",
+     "4.0",
+     "gap_shim",
+     "net.neoforged.neoforge.client.gui.IConfigScreenFactory.createScreen"
+    ],
+    [
+     "Keep My Soil Tilled",
+     "2.2",
+     "links",
+     ""
+    ],
+    [
+     "Lexiconfig",
+     "1.4.18",
+     "soft",
+     "soft: only optional integrations off"
+    ],
+    [
+     "Lithostitched",
+     "1.1.8",
+     "gap_shim",
+     "net.minecraft.world.level.levelgen.structure.structures.JigsawStructure.getPoolAliases"
+    ],
+    [
+     "LuckPerms",
+     "5.4.128",
+     "links",
+     ""
+    ],
+    [
+     "MasterCutter",
+     "1.3+1.20.6",
+     "links",
+     ""
+    ],
+    [
+     "Modpack Update Checker",
+     "0.15.2",
+     "gap_shim",
+     "com.jab125.mpuc.Hooks"
+    ],
+    [
+     "Moog's Structure Lib",
+     "4.1.1",
+     "gap_shim",
+     "net.neoforged.neoforge.client.gui.IConfigScreenFactory.createScreen"
+    ],
+    [
+     "MoogsEndStructures",
+     "2.2.0",
+     "links",
+     ""
+    ],
+    [
+     "MoogsMissingVillages",
+     "2.3.0",
+     "links",
+     ""
+    ],
+    [
+     "MoogsNetherStructures",
+     "3.2.0",
+     "links",
+     ""
+    ],
+    [
+     "MoogsSoaringStructures",
+     "2.3.0",
+     "links",
+     ""
+    ],
+    [
+     "MoogsVoyagerStructures",
+     "5.2.0",
+     "links",
+     ""
+    ],
+    [
+     "More Chest Variants",
+     "1.5.8",
+     "links",
+     ""
+    ],
+    [
+     "More Music Discs",
+     "35",
+     "links",
+     ""
+    ],
+    [
+     "MoreTotems",
+     "2.18.0",
+     "links",
+     ""
+    ],
+    [
+     "MovesLikeMafuyu",
+     "1.2.1",
+     "links",
+     ""
+    ],
+    [
+     "Moving Elevators",
+     "1.4.14",
+     "gap_lib",
+     "com.mojang.blaze3d.vertex.VertexConsumer.normal"
+    ],
+    [
+     "Mutant More",
+     "1.0.0",
+     "gap_shim",
+     "org.kylebeep.legacyconnector.v1_20_1.migrate.LegacyMapDecorationType.byIcon"
+    ],
+    [
+     "My Nether's Delight",
+     "1.20.1-1.7.5",
+     "links",
+     ""
+    ],
+    [
+     "Nature's Compass",
+     "1.20.5-3.0.1-neoforge",
+     "links",
+     ""
+    ],
+    [
+     "Neruina",
+     "2.3.1-beta.1",
+     "links",
+     ""
+    ],
+    [
+     "Netherite Horse Armor",
+     "1.20.5+-beta-1.0.5a",
+     "links",
+     ""
+    ],
+    [
+     "No Animal Tempt Delay",
+     "1.1",
+     "links",
+     ""
+    ],
+    [
+     "Nullscape",
+     "1.2.8",
+     "links",
+     ""
+    ],
+    [
+     "Paladin's Furniture",
+     "1.5.0",
+     "gap_shim",
+     "net.minecraft.server.packs.repository.Pack.create"
+    ],
+    [
+     "Panda's Falling Trees",
+     "0.14.0",
+     "links",
+     ""
+    ],
+    [
+     "PandaLib",
+     "0.6.0",
+     "links",
+     ""
+    ],
+    [
+     "ParCool!",
+     "3.4.0.1",
+     "links",
+     ""
+    ],
+    [
+     "Passive Shield",
+     "3.4",
+     "gap_shim",
+     "net.neoforged.neoforge.client.gui.IConfigScreenFactory.createScreen"
+    ],
+    [
+     "Players Drop Heads",
+     "41.1",
+     "links",
+     ""
+    ],
+    [
+     "Portfolio",
+     "1.20.1-1.4.0-forge",
+     "links",
+     ""
+    ],
+    [
+     "qrafty's Jungle Villages",
+     "2.1",
+     "links",
+     ""
+    ],
+    [
+     "Quad",
+     "1.2.9",
+     "gap_shim",
+     "org.kylebeep.legacyconnector.v1_20_1.migrate.LegacyEnchantment.builtInRegistryHolder"
+    ],
+    [
+     "Raised",
+     "6.0.3",
+     "gap_shim",
+     "net.neoforged.neoforge.client.gui.IConfigScreenFactory.createScreen"
+    ],
+    [
+     "Realistic Bees",
+     "3.8",
+     "gap_shim",
+     "net.neoforged.neoforge.client.gui.IConfigScreenFactory.createScreen"
+    ],
+    [
+     "Rechiseled",
+     "1.3.0",
+     "links",
+     ""
+    ],
+    [
+     "Scaffolding Drops Nearby",
+     "3.2",
+     "links",
+     ""
+    ],
+    [
+     "Shingeki no Craft",
+     "2.2.1",
+     "links",
+     ""
+    ],
+    [
+     "Ships",
+     "3.0.3",
+     "links",
+     ""
+    ],
+    [
+     "Shulker Drops Two",
+     "3.3",
+     "gap_shim",
+     "net.neoforged.neoforge.client.gui.IConfigScreenFactory.createScreen"
+    ],
+    [
+     "Simple Voice Chat",
+     "1.20.5-2.5.12",
+     "gap_shim",
+     "com.mojang.blaze3d.vertex.VertexConsumer.normal"
+    ],
+    [
+     "Skeleton Horse Spawn",
+     "3.9",
+     "gap_shim",
+     "net.neoforged.neoforge.client.gui.IConfigScreenFactory.createScreen"
+    ],
+    [
+     "SkinRestorer",
+     "2.2.1+1.20.5-neoforge",
+     "links",
+     ""
+    ],
+    [
+     "SkyBlock - Standard",
+     "1.0.5",
+     "links",
+     ""
+    ],
+    [
+     "Sound Physics Remastered",
+     "1.20.4-1.3.1",
+     "gap_shim",
+     "net.neoforged.neoforge.client.gui.IConfigScreenFactory.createScreen"
+    ],
+    [
+     "SparseStructures",
+     "2.2.0",
+     "links",
+     ""
+    ],
+    [
+     "Stack Refill",
+     "4.3",
+     "links",
+     ""
+    ],
+    [
+     "Starter Kit",
+     "6.6",
+     "gap_shim",
+     "net.minecraft.server.MinecraftServer.method_3816"
+    ],
+    [
+     "StreamsReflowing",
+     "2.13.1",
+     "links",
+     ""
+    ],
+    [
+     "Structory",
+     "1.3.5",
+     "links",
+     ""
+    ],
+    [
+     "Structory: Towers",
+     "1.0.7",
+     "links",
+     ""
+    ],
+    [
+     "Superflat World No Slimes",
+     "3.3",
+     "links",
+     ""
+    ],
+    [
+     "SuperMartijn642's Config Library",
+     "1.1.8.1",
+     "links",
+     ""
+    ],
+    [
+     "TACZ-addon",
+     "1.1.3",
+     "links",
+     ""
+    ],
+    [
+     "Tax Free Levels",
+     "1.4.23",
+     "gap_shim",
+     "net.neoforged.neoforge.client.gui.IConfigScreenFactory.createScreen"
+    ],
+    [
+     "Tectonic",
+     "2.3.5",
+     "links",
+     ""
+    ],
+    [
+     "Terralith",
+     "2.5.4",
+     "links",
+     ""
+    ],
+    [
+     "Tom's Simple Storage Mod",
+     "",
+     "gap_shim",
+     "com.mojang.blaze3d.vertex.VertexConsumer.normal"
+    ],
+    [
+     "Tom's Trading Network",
+     "",
+     "links",
+     ""
+    ],
+    [
+     "Towers of the Wild Modded",
+     "1.0.5",
+     "links",
+     ""
+    ],
+    [
+     "Trade Cycling",
+     "1.20.5-1.0.11",
+     "links",
+     ""
+    ],
+    [
+     "Trash Cans",
+     "1.1.3",
+     "links",
+     ""
+    ],
+    [
+     "Tree Harvester",
+     "8.9",
+     "gap_shim",
+     "net.neoforged.neoforge.client.gui.IConfigScreenFactory.createScreen"
+    ],
+    [
+     "Trek",
+     "1-B0.6.2",
+     "links",
+     ""
+    ],
+    [
+     "Typewriter Daycounter",
+     "1.0",
+     "links",
+     ""
+    ],
+    [
+     "Vanilla Refresh",
+     "1.4.20b",
+     "links",
+     ""
+    ],
+    [
+     "Village Spawn Point",
+     "4.3",
+     "links",
+     ""
+    ],
+    [
+     "Villager Names",
+     "7.4",
+     "gap_shim",
+     "net.neoforged.neoforge.client.gui.IConfigScreenFactory.createScreen"
+    ],
+    [
+     "Villager Transportation",
+     "1.3.1",
+     "links",
+     ""
+    ],
+    [
+     "Vintage Delight",
+     "0.1.6",
+     "links",
+     ""
+    ],
+    [
+     "Wabi-Sabi Structures",
+     "2.2.0",
+     "links",
+     ""
+    ],
+    [
+     "Weaker Spiderwebs",
+     "3.6",
+     "gap_shim",
+     "net.neoforged.neoforge.client.gui.IConfigScreenFactory.createScreen"
+    ],
+    [
+     "When Dungeons Arise",
+     "2.1.58-1.20.x",
+     "links",
+     ""
+    ],
+    [
+     "William Wythers Overhauled Overworld",
+     "2.3.1",
+     "links",
+     ""
+    ],
+    [
+     "Xaero's World Map",
+     "1.38.8",
+     "gap_shim",
+     "net.neoforged.neoforge.client.gui.IConfigScreenFactory.createScreen"
+    ],
+    [
+     "YetAnotherConfigLib",
+     "3.6.6+1.20.6-neoforge",
+     "links",
+     ""
+    ],
+    [
+     "Zombie Horse Spawn",
+     "5.0",
+     "gap_shim",
+     "net.neoforged.neoforge.client.gui.IConfigScreenFactory.createScreen"
+    ]
+   ],
+   "source": "modrinth",
+   "vs": {
+    "date": "2027-01-02",
+    "version": "0.6.4-nightly.65.c12663e",
+    "regressed": [],
+    "fixed": [
+     [
+      "Ageing Spawners",
+      "soft",
+      "links"
+     ]
+    ],
+    "regressedCount": 0,
+    "fixedCount": 1
+   }
+  },
+  {
    "mc": "1.20.6",
    "date": "2027-01-02",
    "version": "0.6.4-nightly.65.c12663e",

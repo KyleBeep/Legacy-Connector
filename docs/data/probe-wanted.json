@@ -583,7 +583,7 @@
      "Aether Villages"
     ],
     "firstSeen": "2027-01-02",
-    "tried": 1
+    "tried": 2
    },
    {
     "id": "goety",
@@ -591,7 +591,7 @@
      "Goety Cataclysm"
     ],
     "firstSeen": "2027-01-02",
-    "tried": 1
+    "tried": 2
    },
    {
     "id": "mysterious_mountain_lib",
@@ -599,7 +599,7 @@
      "Corn Delight"
     ],
     "firstSeen": "2027-01-02",
-    "tried": 1
+    "tried": 2
    },
    {
     "id": "sereneseasons",
@@ -607,7 +607,7 @@
      "SeasonHUD"
     ],
     "firstSeen": "2027-01-02",
-    "tried": 1
+    "tried": 2
    },
    {
     "id": "tacz",
@@ -615,7 +615,7 @@
      "TaCZ x Guns Lights Addon"
     ],
     "firstSeen": "2027-01-02",
-    "tried": 1
+    "tried": 2
    }
   ],
   "1.20.6": [
