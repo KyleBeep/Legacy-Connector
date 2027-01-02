@@ -221,7 +221,11 @@ public final class Render1165 {
     /** {@code glRotatef(angle in degrees, axis)}; GL normalizes the axis, so the rotation does too. */
     public static void rotatef(float degrees, float x, float y, float z) {
         float length = (float) Math.sqrt(x * x + y * y + z * z);
-        if (length == 0.0F) return;
+        if (length == 0.0F) {
+            float c = org.kylebeep.legacyconnector.core.ZeroAxisRotation.scale(degrees);
+            scalef(c, c, c);
+            return;
+        }
         if (!modelView()) {
             if (projection()) Projection1165.mul(new Matrix4f().rotation((float) Math.toRadians(degrees), x / length, y / length, z / length));
             else if (texture() != null) texture().rotate((float) Math.toRadians(degrees), x / length, y / length, z / length);

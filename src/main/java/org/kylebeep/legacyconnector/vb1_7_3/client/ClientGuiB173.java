@@ -294,8 +294,10 @@ public final class ClientGuiB173 implements GuiDrawB173.Sink {
     }
 
     @Override public void rotate(float angle,float x,float y,float z) {
-        if(graphics!=null&&x*x+y*y+z*z>0)graphics.pose().mulPose(new org.joml.Quaternionf().rotationAxis(
+        if(graphics==null)return;
+        if(x*x+y*y+z*z>0)graphics.pose().mulPose(new org.joml.Quaternionf().rotationAxis(
                 (float)Math.toRadians(angle),new org.joml.Vector3f(x,y,z).normalize()));
+        else{float c=org.kylebeep.legacyconnector.core.ZeroAxisRotation.scale(angle);graphics.pose().scale(c,c,c);}
     }
     @Override public void lighting(boolean enabled) {
         if(graphics==null)return;

@@ -4303,7 +4303,11 @@ public final class RenderContext {
 
     public static void rotate(float degrees, float x, float y, float z) {
         float len = (float) Math.sqrt(x * x + y * y + z * z);
-        if (len == 0) return;
+        if (len == 0) {
+            float c = org.kylebeep.legacyconnector.core.ZeroAxisRotation.scale(degrees);
+            scale(c, c, c);
+            return;
+        }
         State s = st();
         if (s.matrixMode != GL_MODELVIEW && multMatrix(s, new org.joml.Matrix4f().rotation((float) Math.toRadians(degrees), x / len, y / len, z / len))) return;
         PoseStack p = pose(s);

@@ -1,9 +1,11 @@
 # Fossils and Archeology 8.0.6 (1.12.2, #315): the mammoth's trunk hangs swaying, and swings up when it trumpets.
 # Read in the mod: ModelMammoth waves nose2..nose4 with the age of the animal; EntityPrehistoric.playLivingSound sets SPEAK_ANIMATION on the server
 # and LLibrary tells the clients, whose ModelAnimator turns head, jaw and trunk.
+# The animals are aged with setAgeInDays and grow(0), as the mod's own spawning does: the age alone reaches the box only on the client, which scales
+# every tick (EntityPrehistoric.onUpdate); the server's box follows at the next grow, in 1.12.2 too.
 # judge: a brown mammoth with tusks and a trunk stands on the stone, whole, not dark, not in pieces. The last two pictures record the Dinopedia's left
-# page for the mammoth and for a tyrannosaurus. Upside down there is what the mod's matrix calls give where a rotation about the axis (0, 0, 0) does nothing (measured on an AMD driver;
-# Mesa's source says the same), which is how it is drawn here: note it, do not fail the scene for it.
+# page for the mammoth and for a tyrannosaurus (#955): the animal stands upright above the name and the figures, facing the reader. The mod turns it with a
+# rotation about the axis (0, 0, 0), which the layer answers as a driver computing the plain formula does (core/ZeroAxisRotation).
 mods: 1.12.2 fossilsarcheology-8.0.6
 mods: 1.12.2 llibrary-1.7.20-1.12.2
 world: minecraft:flat
@@ -18,7 +20,7 @@ cmd /gamemode creative @s
 cmd /tp @s 0.5 149 -1.5 0 0
 wait 20
 js lcE=Java.type("org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122"); lcSrv=function(f){var o="";server.executeBlocking(function(){try{o=String(f(server.overworld()));}catch(x){o="failed "+x;}});return o;}; lcName="mammoth"; lcIs=function(e){return String(Java.type("net.minecraft.core.registries.BuiltInRegistries").ENTITY_TYPE.getKey(e.getType())).indexOf(lcName)>=0;}; lcC=function(){var l=[];mc.level.entitiesForRendering().forEach(function(e){l.push(e);});for(var e of l)if(lcIs(e))return e;return null;}; lcS=function(w){var l=[];w.getAllEntities().forEach(function(e){l.push(e);});for(var e of l)if(lcIs(e))return e;return null;}; "x"
-expect ^spawned .*mammoth :: lcSrv(function(w){var R=Java.type("net.minecraft.core.registries.BuiltInRegistries").ENTITY_TYPE;for(var t of Java.from(R.stream().toArray())){var id=String(R.getKey(t));if(id.indexOf("mammoth")<0)continue;var e=t.create(w);if(e==null)continue;e.moveTo(0.5,149,8.5,180,0);e.setPersistenceRequired();e.setInvulnerable(true);w.addFreshEntity(e);lcE.wrap(e).setAgeInDays(20);return "spawned "+id;}return "no mammoth type";})
+expect ^spawned .*mammoth :: lcSrv(function(w){var R=Java.type("net.minecraft.core.registries.BuiltInRegistries").ENTITY_TYPE;for(var t of Java.from(R.stream().toArray())){var id=String(R.getKey(t));if(id.indexOf("mammoth")<0)continue;var e=t.create(w);if(e==null)continue;e.moveTo(0.5,149,8.5,180,0);e.setPersistenceRequired();e.setInvulnerable(true);w.addFreshEntity(e);var l=lcE.wrap(e);l.setAgeInDays(20);l.grow(0);return "spawned "+id;}return "no mammoth type";})
 wait 60
 cmd /tick freeze
 wait 5
@@ -35,6 +37,9 @@ logabsent NETWORK_WRAPPER.*null|Could not.*render.*mammoth
 cmd /clear @s
 cmd /give @s fossil:dinopedia
 slot 0
+# the pen is solid (a two-block-high outline fills it), and the click is made from inside it: it goes before the animals are looked at. With the
+# grown mammoth (3.67 x 2.14 at 0.5 149 9, front face z 7.16) the player stands at z 5.66, eye 150.62, and reaches the box 1.52 away.
+cmd /fill -4 149 4 4 150 12 minecraft:air
 js lcSrv(function(w){var e=lcS(w);e.setNoAi(true);e.moveTo(0.5,149,9,180,0);return "placed";})
 wait 20
 # the box a click finds on the client is the one the server has
@@ -49,11 +54,13 @@ holduse 1
 wait 30
 expect ^screen .*GuiPedia :: (function(){var s=mc.screen;return 'screen '+(s==null?'none':s.getClass().getName()+' '+(s.legacy?s.legacy().getClass().getSimpleName():''));})()
 shot fossils1122-dinopedia
+# upright: the model's dark pixels stand above the point the book draws it at (80 down the book), not hanging below it
+expect ^UPRIGHT true :: (function(){var s=mc.screen,g=mc.getWindow().getGuiScale(),i=Java.type('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget()),l=(s.width-390)/2,top=(s.height-245)/2;var n=function(y0,y1){var c=0;for(var y=Math.floor((top+y0)*g);y<(top+y1)*g;y++)for(var x=Math.floor((l+30)*g);x<(l+180)*g;x++){if(x<0||y<0||x>=i.getWidth()||y>=i.getHeight())continue;var p=i.getPixelRGBA(x,y);if((p&255)<90&&((p>>8)&255)<75&&((p>>16)&255)<65)c++;}return c;};var above=n(15,78),below=n(84,135);i.close();return 'UPRIGHT '+(above>200*g&&above>2*below)+' above '+above+' below '+below;})()
 js mc.setScreen(null); "closed"
 cmd /tick unfreeze
 js lcSrv(function(w){lcS(w).discard();return "gone";})
 wait 10
-expect ^spawned .*tyrannosaurus :: lcName="tyrannosaurus"; lcSrv(function(w){var R=Java.type("net.minecraft.core.registries.BuiltInRegistries").ENTITY_TYPE;for(var t of Java.from(R.stream().toArray())){var id=String(R.getKey(t));if(id.indexOf(lcName)<0)continue;var e=t.create(w);if(e==null)continue;e.moveTo(0.5,149,9,180,0);e.setPersistenceRequired();e.setInvulnerable(true);w.addFreshEntity(e);lcE.wrap(e).setAgeInDays(20);return "spawned "+id;}return "no type "+lcName;})
+expect ^spawned .*tyrannosaurus :: lcName="tyrannosaurus"; lcSrv(function(w){var R=Java.type("net.minecraft.core.registries.BuiltInRegistries").ENTITY_TYPE;for(var t of Java.from(R.stream().toArray())){var id=String(R.getKey(t));if(id.indexOf(lcName)<0)continue;var e=t.create(w);if(e==null)continue;e.moveTo(0.5,149,9,180,0);e.setPersistenceRequired();e.setInvulnerable(true);w.addFreshEntity(e);var l=lcE.wrap(e);l.setAgeInDays(20);l.grow(0);return "spawned "+id;}return "no type "+lcName;})
 wait 40
 js lcSrv(function(w){var e=lcS(w);e.setNoAi(true);e.moveTo(0.5,149,9,180,0);return "placed";})
 wait 20

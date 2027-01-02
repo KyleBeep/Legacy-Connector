@@ -398,7 +398,11 @@ final class RefGl {
 
     void rotate(double degrees, double x, double y, double z) {
         double len = Math.sqrt(x * x + y * y + z * z);
-        if (len == 0) return;
+        if (len == 0) {
+            double k = org.kylebeep.legacyconnector.core.ZeroAxisRotation.scale(degrees);
+            scale(k, k, k);
+            return;
+        }
         x /= len;
         y /= len;
         z /= len;
