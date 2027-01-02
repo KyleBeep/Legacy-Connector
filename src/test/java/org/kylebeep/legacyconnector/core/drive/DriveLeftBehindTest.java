@@ -28,6 +28,16 @@ class DriveLeftBehindTest {
     }
 
     @Test
+    void aBlockEntityOfAnotherBlockIsNotBlamedOnTheNextSubject() {
+        org.kylebeep.legacyconnector.GameForTests.boot();
+        var chest = new net.minecraft.world.level.block.entity.ChestBlockEntity(BlockPos.ZERO, net.minecraft.world.level.block.Blocks.CHEST.defaultBlockState());
+        BlockState slab = net.minecraft.world.level.block.Blocks.STONE_SLAB.defaultBlockState();
+        assertEquals(chest.getBlockState(), DriveStage.madeFor(chest, slab));
+        BlockState turned = net.minecraft.world.level.block.Blocks.CHEST.defaultBlockState().setValue(net.minecraft.world.level.block.ChestBlock.WATERLOGGED, true);
+        assertEquals(turned, DriveStage.madeFor(chest, turned));
+    }
+
+    @Test
     void onlyARemovalOfItsOwnCounts() {
         assertNull(DriveStage.ownRemoval(Plain.class));
         assertEquals(ObserverBlock.class, DriveStage.ownRemoval(ObserverBlock.class));

@@ -1,0 +1,28 @@
+# The automatic driver (docs/wiki/Diagnostics.md, "The driver") over 1.16.5, third set: machines, food, workstations and utilities.
+# Popular mods without an official 1.21.1 build, and the libraries they require.
+# It uses everything they register and writes the log lines "DRIVE ..." (tools/dev/drive_report.py ranks them over several runs).
+# Jars pinned in jars/drive-mc1165c.json, never committed.
+# property: legacyconnector.drive=true
+# expect-log: DRIVE DONE
+# reject-log: DRIVE FAILED: the
+1.16.5 thermal_cultivation-1.16.5-1.5.0.4
+1.16.5 thermal_innovation-1.16.5-1.5.0.4
+1.16.5 Inspirations-1.16.5-1.2.3.38
+1.16.5 PizzaCraft-1.16.5-3.0.9
+1.16.5 simplytea-1.16.5-2.4.0
+1.16.5 refinedpipes-0.5.2
+1.16.5 EnderMail-1.16.5-1.2.2
+1.16.5 Shipping Forge 1.16 v.1.2
+1.16.5 WirelessRedstone-1.16.5-1.1.4
+1.16.5 infinitybuttons-1.16.5-4.0.4
+1.16.5 roadstuff-1.16.5-4.3.0
+1.16.5 firstaid-1.9.8
+1.16.5 diet-forge-1.16.5-1.0.4.1
+1.16.5 miningmaster-1.16.5-3.0.6
+1.16.5 mcpaint-1.6.3
+1.16.5 thermal_foundation-1.16.5-1.5.2.30
+1.16.5 cofh_core-1.16.5-1.5.2.22
+1.16.5 Mantle-1.16.5-1.6.157
+1.16.5 mapperbase-1.16.5-2.4.0.0
+1.16.5 cloth-config-4.17.101-forge
+1.16.5 curios-forge-1.16.5-4.1.0.0

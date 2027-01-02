@@ -148,8 +148,17 @@ public final class Members1182 {
     /** {@code PoiType.getName()}: the type's name was its registry path (the vanilla types and Forge 40's registered ones alike). */
     public static String poiName(PoiType type) {
         if (type == null) return "unemployed"; // PoiTypes1182.none: UNEMPLOYED (a NITWIT cannot be told from it)
+        String made = Villagers1182.madeName(type);
+        if (made != null) return made;
         var id = BuiltInRegistries.POINT_OF_INTEREST_TYPE.getKey(type);
         return id == null ? "" : id.getPath();
+    }
+
+    /** {@code PoiType.toString()} up to 1.18.2: the name (1.19's record prints its fields). Mods build registry names from it. */
+    public static String poiToString(PoiType type) {
+        java.util.Objects.requireNonNull(type);
+        String name = poiName(type);
+        return name.isEmpty() ? type.toString() : name;
     }
 
     public static ImmutableSet<BlockState> poiBlockStates(PoiType type) {

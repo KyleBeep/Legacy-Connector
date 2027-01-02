@@ -32,18 +32,26 @@ public final class Villagers1182 {
      * type takes and keeps as its job site (1.16's FindJobTask, GatherPOITask and SwitchVillagerJobTask asked the profession's job type for it; 1.19
      * moved it to the profession's job site predicates, {@link #jobSite}). Kept by identity, never by the record's value equality.
      */
+    private static final java.util.Map<PoiType, String> NAMES = new com.google.common.collect.MapMaker().weakKeys().makeMap(); // by identity
     private static final java.util.Map<PoiType, java.util.function.Predicate<PoiType>> PREDICATES = new com.google.common.collect.MapMaker().weakKeys().makeMap();
 
     /** {@code new PoiType(name, states, maxTickets, validRange)}: the name comes from the registry entry since 1.19; the type takes only itself. */
     @SuppressWarnings({"unchecked", "rawtypes"})
     public static PoiType newPoiType(String name, Set states, int maxTickets, int validRange) {
-        return new PoiType(states, maxTickets, validRange);
+        PoiType type = new PoiType(states, maxTickets, validRange);
+        NAMES.put(type, name);
+        return type;
+    }
+
+    /** The name a constructed type was given, which 1.16's {@code toString()} answered before the type was registered; else null. */
+    static String madeName(PoiType type) {
+        return NAMES.get(type);
     }
 
     /** {@code new PoiType(name, states, maxTickets, predicate, validRange)}: the record of the states, tickets and range, its predicate kept beside it. */
     @SuppressWarnings({"unchecked", "rawtypes"})
     public static PoiType newPoiType(String name, Set states, int maxTickets, java.util.function.Predicate predicate, int validRange) {
-        PoiType type = new PoiType(states, maxTickets, validRange);
+        PoiType type = newPoiType(name, states, maxTickets, validRange);
         if (predicate != null) PREDICATES.put(type, predicate);
         return type;
     }

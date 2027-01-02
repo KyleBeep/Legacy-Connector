@@ -281,8 +281,9 @@ final class DriveStage {
     private void leftBehind(BlockState had, BlockPos p) {
         net.minecraft.world.level.block.entity.BlockEntity stays = level.getChunkAt(p).getBlockEntities().get(p);
         if (stays == null) return;
-        var block = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(had.getBlock());
-        Class<?> own = ownRemoval(had.getBlock().getClass());
+        BlockState of = madeFor(stays, had);
+        var block = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(of.getBlock());
+        Class<?> own = ownRemoval(of.getBlock().getClass());
         if (own != null) {
             // up to 1.16 and since, the block's own removal is all that takes a block entity along: one that does not, left it in its game too
             String line = report.setAside(block.getNamespace(), block.toString(), "removal",
@@ -294,6 +295,14 @@ final class DriveStage {
         failed(block.getNamespace(), block.toString(), "removal", new IllegalStateException(
                 "the block entity " + stays.getClass().getName() + " stayed after the block was replaced with " + level.getBlockState(p)));
         level.removeBlockEntity(p);
+    }
+
+    /**
+     * The state of the block a left block entity belongs to: the one just taken away, or, when its type is none of that block's (it stayed at a position
+     * that was air since and is another subject's now), the one it still holds.
+     */
+    static BlockState madeFor(net.minecraft.world.level.block.entity.BlockEntity stays, BlockState had) {
+        return stays.getType().isValid(had) ? had : stays.getBlockState();
     }
 
     /**

@@ -158,6 +158,9 @@ public final class LoadGuard1201 {
                 boolean contained = contain && (!loaded.getAsBoolean() || containedGameEvent(event.getClass()) || containedInGame(modId, t));
                 failGame(modId, event.getClass().getSimpleName(), t, contained);
                 if (!contained) sneaky(t);
+                if (event instanceof net.neoforged.neoforge.event.LootTableLoadEvent loot) {
+                    org.kylebeep.legacyconnector.v1_20_1.migrate.LateLootHandlers.failed(loot, () -> listener.accept(event));
+                }
                 skipAsForgeDid(event);
             } finally {
                 if (offThread) LegacyThreads.exit();
