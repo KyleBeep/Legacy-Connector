@@ -4134,7 +4134,8 @@ public final class Forge1201Transformer {
         String owner = mapClass(m.group(2).replace('.', '/'));
         String name = m.group(4);
         String desc = m.group(5);
-        String renamed = tables().renamedMember(owner, name, desc == null ? ":*" : desc);
+        // a field line names no type: "*" takes the field's row of any descriptor (Library.device is currentDevice, its row says :J)
+        String renamed = tables().renamedMember(owner, name, desc == null ? "*" : desc);
         return redescribedAtMember(m, hostClass(owner), renamed, hostDesc(desc));
     }
 
