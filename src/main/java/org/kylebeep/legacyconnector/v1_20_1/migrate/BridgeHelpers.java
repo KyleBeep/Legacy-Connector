@@ -299,7 +299,7 @@ public final class BridgeHelpers {
     @SuppressWarnings({"unchecked", "rawtypes"})
     public static RecipeInput input(net.minecraft.world.item.crafting.RecipeManager manager, net.minecraft.world.item.crafting.RecipeType<?> type,
             Container container) {
-        if (type == null || container instanceof GridContainer || VANILLA_TYPES.contains(type)) return input(type, container);
+        if (type == null || container instanceof GridContainer || vanillaType(type)) return input(type, container);
         // remembered until the recipes are replaced (a new map of names then): the list of a type's recipes is a copy, too dear per lookup
         TypeSample sample = TYPE_SAMPLES.get(type);
         if (sample == null || sample.names() != (Object) manager.byName) {
@@ -319,11 +319,12 @@ public final class BridgeHelpers {
     private record TypeSample(Object names, net.minecraft.world.item.crafting.Recipe<?> first) {}
 
     private static final java.util.Map<net.minecraft.world.item.crafting.RecipeType<?>, TypeSample> TYPE_SAMPLES = new java.util.concurrent.ConcurrentHashMap<>();
-    private static final java.util.Set<net.minecraft.world.item.crafting.RecipeType<?>> VANILLA_TYPES = java.util.Set.of(
-            net.minecraft.world.item.crafting.RecipeType.CRAFTING, net.minecraft.world.item.crafting.RecipeType.SMELTING,
-            net.minecraft.world.item.crafting.RecipeType.BLASTING, net.minecraft.world.item.crafting.RecipeType.SMOKING,
-            net.minecraft.world.item.crafting.RecipeType.CAMPFIRE_COOKING, net.minecraft.world.item.crafting.RecipeType.STONECUTTING,
-            net.minecraft.world.item.crafting.RecipeType.SMITHING);
+    private static boolean vanillaType(net.minecraft.world.item.crafting.RecipeType<?> type) {
+        return type == net.minecraft.world.item.crafting.RecipeType.CRAFTING || type == net.minecraft.world.item.crafting.RecipeType.SMELTING
+                || type == net.minecraft.world.item.crafting.RecipeType.BLASTING || type == net.minecraft.world.item.crafting.RecipeType.SMOKING
+                || type == net.minecraft.world.item.crafting.RecipeType.CAMPFIRE_COOKING || type == net.minecraft.world.item.crafting.RecipeType.STONECUTTING
+                || type == net.minecraft.world.item.crafting.RecipeType.SMITHING;
+    }
 
     /** Vanilla's crafting recipe classes (and a mod's subclasses of them) take a crafting input only; a mod's own recipe class takes what it is given. */
     private static boolean castsToCraftingInput(net.minecraft.world.item.crafting.Recipe<?> recipe) {
