@@ -794,6 +794,8 @@
     "ClipContextRayPassedMixin", "ServerSneakBypass1122Mixin"
   ],
   "client": [
+    "MultiPlayerGameModePickRangeLegacy1201Mixin",
+    "GameRendererPickRangeLegacy1201Mixin",
     "ItemRendererTryGuiItemLegacy1192Mixin",
     "GuiGraphicsTryGuiItemLegacy1192Mixin",
     "HumanoidPoseLeftoversMixin",
