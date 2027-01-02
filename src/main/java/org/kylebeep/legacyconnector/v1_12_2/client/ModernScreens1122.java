@@ -38,6 +38,7 @@ public final class ModernScreens1122 {
             if (screen instanceof net.minecraft.client.gui.screens.worldselection.SelectWorldScreen ws) return new WorldSelectionView(ws);
             if (screen instanceof net.minecraft.client.gui.screens.worldselection.CreateWorldScreen create) return createWorld(create);
             if (screen instanceof net.minecraft.client.gui.screens.options.SoundOptionsScreen) return new SoundOptionsView(screen);
+            if (screen instanceof net.minecraft.client.gui.screens.ReceivingLevelScreen) return new TerrainView(screen);
             if (screen instanceof net.minecraft.client.gui.screens.InBedChatScreen) return new SleepView(screen);
             if (screen instanceof net.minecraft.client.gui.screens.ChatScreen) return new ChatView(screen);
             if (screen instanceof CreativeModeInventoryScreen cs) return new CreativeView(cs);
@@ -322,6 +323,27 @@ public final class ModernScreens1122 {
             init(this, modern);
             // mods that decorate the chat read its input field: an empty one stands in
             inputField = new legacyconnector.v1_12_2.net.minecraft.client.gui.GuiTextField(0, fontRenderer, 4, modern.height - 12, modern.width - 4, 12);
+        }
+
+        @Override
+        public Screen mcc$modern() {
+            return modern;
+        }
+
+        @Override
+        public void mcc$sync() {
+            Screen s = modern;
+            if (s != null) setGuiSize(s.width, s.height);
+        }
+    }
+
+    /** "Downloading terrain". */
+    public static final class TerrainView extends legacyconnector.v1_12_2.net.minecraft.client.gui.GuiDownloadTerrain implements ScreenEvents1122.Modern {
+        private final Screen modern;
+
+        TerrainView(Screen modern) {
+            this.modern = modern;
+            init(this, modern);
         }
 
         @Override
