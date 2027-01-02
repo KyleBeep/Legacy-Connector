@@ -20,7 +20,7 @@ import org.kylebeep.legacyconnector.loader.shim.ClassInfo;
  */
 final class SetView {
     static final String NAME = "set-name", KNOWN = "set-known", BARE = "set-bare", MOVED = "set-moved", SUPERS = "set-supers",
-            DECLARES = "set-declares", ORIGINAL = "set-original";
+            DECLARES = "set-declares", ORIGINAL = "set-original", RENAMES = "set-renames";
 
     private final Map<String, ClassInfo> all;
     /** The classes' names in their own jars. */
@@ -140,6 +140,13 @@ final class SetView {
         return found;
     }
 
+    /** Whether a jar of the set renamed methods of its own that other jars must follow ({@link ClassInfo#selfCallRenamed}). */
+    boolean renames() {
+        String answer = answer(RENAMES, "");
+        TranslationDeps.record(RENAMES, "", () -> answer);
+        return !answer.equals("-");
+    }
+
     /** What this set answers; null for a kind that is not about its classes. */
     String answer(String kind, String question) {
         return switch (kind) {
@@ -149,6 +156,8 @@ final class SetView {
             case MOVED -> digest(moved.stream().map(p -> p[0] + ">" + p[1]).toList());
             case SUPERS -> supers.get(question) == null ? "-" : String.join(",", java.util.Arrays.stream(supers.get(question)).map(String::valueOf).toList());
             case ORIGINAL -> byOriginal.get(question) == null ? "-" : digest(byOriginal.get(question));
+            case RENAMES -> digests.computeIfAbsent(RENAMES, k -> digest(all.values().stream().filter(c -> !c.selfCallRenamed.isEmpty())
+                    .map(c -> c.name + " " + new java.util.TreeSet<>(c.selfCallRenamed)).sorted().toList()));
             case DECLARES -> digest(declarers(question).stream().map(c -> c.name).toList());
             case "peer" -> {
                 ClassInfo c = all.get(question);

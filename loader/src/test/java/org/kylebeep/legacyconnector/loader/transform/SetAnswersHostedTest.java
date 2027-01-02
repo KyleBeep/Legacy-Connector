@@ -98,6 +98,29 @@ class SetAnswersHostedTest {
         assertNull(TranslationDeps.mismatch(file, answers, new byte[] {2}), "the answers stay in the file");
     }
 
+    /** The pass that follows methods another jar renamed ({@code SelfCallCollisions}) asks about those alone, not for every class of the set. */
+    @Test
+    @SuppressWarnings("unchecked")
+    void methodsAnotherJarRenamedCount() throws Exception {
+        byte[] user = type("mod/User", "lib/Base", "run"), base = type("lib/Base", "java/lang/Object", "inherited"), other = type("other/Thing", "java/lang/Object", "x");
+        Map<String, ClassInfo>[] set = new Map[1];
+        LegacyJarTransformer first = transformer();
+        LegacyJar mod = jar("mod.jar", user);
+        var answers = launch(first, List.of(mod, jar("lib.jar", base), jar("other.jar", other)), set);
+        set[0].get("lib/Base").selfCallRenamed.add("inherited()V");
+        TranslationDeps deps = new TranslationDeps(answers);
+        Path out = dir.resolve("renamed.jar"), file = dir.resolve("renamed.jar.deps.txt");
+        deps.during(() -> first.transform(mod, out, deps.peers(set[0])));
+        assertFalse(deps.whole());
+        deps.write(file, new byte[] {1}, true);
+        assertNull(TranslationDeps.mismatch(file, answers, new byte[] {1}), "the set it was made in");
+        try (var in = new java.util.jar.JarFile(out.toFile())) {
+            byte[] written = in.getInputStream(in.getEntry("mod/User.class")).readAllBytes();
+            assertTrue(new String(written, java.nio.charset.StandardCharsets.ISO_8859_1).contains("inherited" + SelfCallCollisions.SUFFIX), "the call follows");
+        }
+        assertNotNull(changed(file, List.of(jar("mod.jar", user), jar("lib.jar", base), jar("other.jar", other))), "the library renamed nothing this time");
+    }
+
     @Test
     void whatTheSetDecidedAboutTheJarCounts() throws Exception {
         byte[] user = type("mod/User", "java/lang/Object", "run");
