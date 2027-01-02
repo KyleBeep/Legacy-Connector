@@ -32,3 +32,5 @@ net/minecraft/world/item/crafting/RecipeManager	byType	(Lnet/minecraft/world/ite
 net/minecraft/world/item/crafting/RecipeManager	$get$recipes	()Ljava/util/Map;	LaterRecipes202	recipes	-
 net/minecraft/world/item/crafting/RecipeManager	$set$recipes	(Ljava/util/Map;)V	LaterRecipes202	setRecipes	-
 net/neoforged/fml/util/ObfuscationReflectionHelper	getPrivateValue	(Ljava/lang/Class;Ljava/lang/Object;Ljava/lang/String;)Ljava/lang/Object;	LaterRecipes202	getPrivateValue	-
+# the settings list of 20.5 and 20.6: a height beside the screen
+net/minecraft/client/gui/components/OptionsList	<init>	(Lnet/minecraft/client/Minecraft;IILnet/minecraft/client/gui/screens/options/OptionsSubScreen;)V	org/kylebeep/legacyconnector/v1_19_2/migrate/OptionsLists1192	createFor	(Lnet/minecraft/client/Minecraft;IILnet/minecraft/client/gui/screens/options/OptionsSubScreen;)Lnet/minecraft/client/gui/components/OptionsList;
