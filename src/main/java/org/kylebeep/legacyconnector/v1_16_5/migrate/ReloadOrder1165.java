@@ -50,6 +50,8 @@ public final class ReloadOrder1165 {
 
     /** 1.16's six listeners in 1.16's order: tags, predicates, recipes, loot tables, advancements, functions (loot data is a registry now: listeners that do nothing). */
     private static final class Listeners extends ArrayList<PreparableReloadListener> {
+        /** The place of the loot tables among 1.16's listeners. */
+        private static final int LOOT_TABLES = 3;
         private final transient AddReloadListenerEvent event;
         private final transient List<PreparableReloadListener> games;
 
@@ -98,6 +100,7 @@ public final class ReloadOrder1165 {
             for (int i = index; i < size() && before == null; i++) if (at(games, get(i)) >= 0) before = get(i);
             super.add(Math.min(index, size()), listener);
             event.addListener(listener);
+            if (index <= LOOT_TABLES) org.kylebeep.legacyconnector.v1_20_1.migrate.LateLootHandlers.wanted();
             // the event wraps what it is given
             List<PreparableReloadListener> added = event.getListeners();
             if (before != null && !added.isEmpty()) BEFORE.put(added.get(added.size() - 1), before);
