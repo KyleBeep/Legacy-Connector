@@ -1,6 +1,5 @@
 kind	member	mods	sites	example mods	example sites
 override-never-called	v1_7_10:net/minecraft/client/renderer/entity/RenderPlayer.renderPlayer(Lnet/minecraft/entity/player/EntityPlayer;DDDFF)V	2	2	BackportCraft, Classic Utilities	net/newonold/RenderPlayerCustom.renderPlayer, classic_utilities/forge/rendering/RenderPlayerModern.renderPlayer
-override-never-called	v1_7_10:net/minecraft/inventory/Container.getSlotFromInventory(Lnet/minecraft/inventory/IInventory;I)Lnet/minecraft/inventory/Slot;	2	2	Applied Energistics, Mystcraft	appeng/gui/AppEngContainer.getSlotFromInventory, com/xcompwiz/mystcraft/inventory/ContainerBook.getSlotFromInventory
 override-never-called	v1_7_10:forestry/api/core/IIconProvider.getIcon(S)Lnet/minecraft/util/IIcon;	1	4	Binnie Core	binnie/extrabees/genetics/EnumExtraBeeSpecies.getIcon
 override-never-called	v1_7_10:forestry/api/genetics/IAlleleSpecies.getIconProvider()Lforestry/api/core/IIconProvider;	1	3	Binnie Core	binnie/extrabees/genetics/EnumExtraBeeSpecies.getIconProvider
 override-never-called	v1_7_10:forestry/api/genetics/IAlleleSpecies.getResearchSuitability(Lnet/minecraft/item/ItemStack;)F	1	3	Binnie Core	binnie/extrabees/genetics/EnumExtraBeeSpecies.getResearchSuitability
@@ -66,8 +65,6 @@ override-never-called	v1_7_10:net/minecraft/client/renderer/entity/RenderItem.ge
 override-never-called	v1_7_10:net/minecraft/client/renderer/entity/RenderPlayer.rotatePlayer(Lnet/minecraft/entity/player/EntityPlayer;FFF)V	1	1	BackportCraft	net/newonold/RenderPlayerCustom.rotatePlayer
 override-never-called	v1_7_10:net/minecraft/util/MouseHelper.grabMouseCursor()V	1	1	RawInput Mod	com/ZXiao/rawinput/RawMouseHelper.grabMouseCursor
 override-never-called	v1_7_10:net/minecraft/util/MouseHelper.ungrabMouseCursor()V	1	1	RawInput Mod	com/ZXiao/rawinput/RawMouseHelper.ungrabMouseCursor
-override-never-called	v1_7_10:net/minecraft/world/WorldProvider.getDepartMessage()Ljava/lang/String;	1	1	Mystcraft	com/xcompwiz/mystcraft/world/WorldProviderMyst.getDepartMessage
-override-never-called	v1_7_10:net/minecraft/world/WorldProvider.getWelcomeMessage()Ljava/lang/String;	1	1	Mystcraft	com/xcompwiz/mystcraft/world/WorldProviderMyst.getWelcomeMessage
 field-read-never-updated	v1_7_10:forestry/api/circuits/ChipsetManager.circuitRegistry:Lforestry/api/circuits/ICircuitRegistry;	1	4	Binnie Core	binnie/core/circuits/BinnieCircuit.<init>
 field-read-never-updated	v1_7_10:forestry/api/circuits/ChipsetManager.solderManager:Lforestry/api/circuits/ISolderManager;	1	1	Binnie Core	binnie/core/circuits/BinnieCircuit.<init>
 field-read-never-updated	v1_7_10:forestry/api/core/ForestryAPI.textureManager:Lforestry/api/core/ITextureManager;	1	1	Binnie Core	binnie/extratrees/proxy/ProxyClient.doInit
@@ -83,7 +80,6 @@ call-to-stub	v1_7_10:net/minecraft/client/renderer/texture/TextureManager.resetB
 call-to-stub	v1_7_10:net/minecraftforge/client/MinecraftForgeClient.preloadTexture(Ljava/lang/String;)V  [empty body]	3	6	ComputerCraft Turtles, Immibis Core, Resource Engineering	dan200/turtle/client/CCTurtleProxyClient.load, resourceengineering/client/core/ClientProxy.registerRenderInformation
 call-to-stub	v1_6_4:cpw/mods/fml/relauncher/RelaunchClassLoader.registerTransformer(Ljava/lang/String;)V  [empty body]	3	4	CodeChicken Core, Immibis Core, MiscPeripherals	codechicken/core/asm/MCPDeobfuscationTransformer.load, mods/immibis/core/ImmibisCore.<clinit>
 call-to-stub	v1_7_10:net/minecraft/world/gen/ChunkProviderServer.unloadChunksIfNotNearSpawn(II)V  [empty body]	3	3	ChickenChunks, Dimensional Anchors, Mystcraft	codechicken/chunkloader/ChunkLoaderManager.cleanChunks, mods/immibis/chunkloader/porting/ChunkLoadInterface132.removeChunk
-call-to-stub	v1_7_10:org/lwjgl/input/Mouse.setGrabbed(Z)V  [empty body]	1	2	RawInput Mod	com/ZXiao/rawinput/RawMouseHelper.grabMouseCursor
 call-to-stub	v1_7_10:codechicken/nei/api/API.addSetRange(Ljava/lang/String;Lcodechicken/nei/MultiItemRange;)V  [empty body]	1	1	Immibis's Microblocks (Checks for incorrect installation, ignore this)	mods/immibis/microblocks/crossmod/NEIMicroblocksConfig.loadConfig
 call-to-stub	v1_7_10:codechicken/nei/api/API.setMaxDamageException(II)V  [empty body]	1	1	Immibis's Microblocks (Checks for incorrect installation, ignore this)	mods/immibis/microblocks/crossmod/NEIMicroblocksConfig.loadConfig
 call-to-stub	v1_7_10:cpw/mods/fml/common/registry/LanguageRegistry.reloadLanguageTable()V  [empty body]	1	1	Sprintable	neko/shulker/sprintable/SprintableMod.preInit
@@ -112,6 +108,5 @@ override-shim-only	v1_7_10:forestry/api/apiculture/IBeeMutation.getRoot()Lforest
 override-shim-only	v1_7_10:forestry/api/arboriculture/ITreeMutation.getRoot()Lforestry/api/arboriculture/ITreeRoot;	1	1	Binnie Core	binnie/extratrees/genetics/ExtraTreeMutation.getRoot
 override-shim-only	v1_7_10:net/minecraft/util/IIcon.getSheetHeight()I	1	1	Applied Energistics	appeng/render/FullIcon.getSheetHeight
 override-shim-only	v1_7_10:net/minecraft/util/IIcon.getSheetWidth()I	1	1	Applied Energistics	appeng/render/FullIcon.getSheetWidth
-override-shim-only	v1_7_10:net/minecraft/world/gen/structure/StructureVillagePieces$Village.getVillagerType(I)I	1	1	Mystcraft	com/xcompwiz/mystcraft/world/gen/structure/ComponentVillageArchivistHouse.getVillagerType
 field-write-self-read	v1_7_10:net/minecraft/entity/Entity.ySize:F	1	6	BackportCraft	net/newonold/ElytraHandler.stopFlying
 field-write-self-read	v1_7_10:net/minecraft/entity/EntityLivingBase.skinUrl:Ljava/lang/String;	1	3	Classic Utilities	classic_utilities/forge/feature/SkinFixController.apply
