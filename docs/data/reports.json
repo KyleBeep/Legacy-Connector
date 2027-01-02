@@ -241,15 +241,14 @@
    "mod": "RedstoneControl",
    "reported_as": "RedstoneControl-1.12.2-0.3.1.3.jar (legacyconnector-0.4.14.jar)",
    "mc": "1.12.2",
-   "status": "partial",
+   "status": "works",
    "basis": "label",
    "details": "Legacy connector works by itself, but it doesn't work when I add the above mods alongside. This was proven in an isolation test.",
    "lc": "",
    "neoforge": "21.1.264",
    "link": "",
-   "date": "2026-12-11",
-   "open": true,
-   "awaiting_retest": true
+   "date": "2027-01-02",
+   "open": false
   },
   {
    "issue": 142,
