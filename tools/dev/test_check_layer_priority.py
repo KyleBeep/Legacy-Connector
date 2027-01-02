@@ -1,7 +1,7 @@
 import os, sys, unittest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from check_layer_priority import INJECTORS, OVERWRITE, inside_body, low_priority_problems, replaced, source_priority
+from check_layer_priority import INJECTORS, OVERWRITE, inside_body, low_priority_problems, replaced, source_inside_body, source_priority
 
 
 class SourcePriorityTest(unittest.TestCase):
@@ -15,6 +15,13 @@ class SourcePriorityTest(unittest.TestCase):
     def test_unknown(self):
         self.assertIsNone(source_priority("@Mixin(value = Level.class, priority = Order.LATE)", 1000))
         self.assertIsNone(source_priority("class A {}", 1000))
+
+
+class SourceInsideBodyTest(unittest.TestCase):
+    def test_places(self):
+        self.assertTrue(source_inside_body('@ModifyExpressionValue(method = "use", at = @At(value = "INVOKE", target = "La;b()V"))'))
+        self.assertTrue(source_inside_body('@Inject(method = "a", at = @At("FIELD"))'))
+        self.assertFalse(source_inside_body('/** {@code @At("INVOKE")} */ @Inject(method = "a", at = {@At("HEAD"), @At("RETURN")})'))
 
 
 class LowPriorityTest(unittest.TestCase):
