@@ -46,7 +46,7 @@ public class TileEntityRendererPiston extends TileEntitySpecialRenderer {
             // a piston that pulls its head in: the head moves, the base stays
             Blocks.piston_head.func_150086_a(base.getPistonExtensionTexture());
             field_147516_b.renderPistonExtensionAllFaces(Blocks.piston_head, bx, by, bz, progress < 0.5F);
-            Blocks.piston_head.clearHeadTexture();
+            Blocks.piston_head.func_150087_e();
             tessellator.setTranslation((float) x - bx, (float) y - by, (float) z - bz);
             field_147516_b.renderPistonBaseAllFaces(block, bx, by, bz);
         } else {

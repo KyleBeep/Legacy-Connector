@@ -24,16 +24,22 @@ public class BlockPistonExtension extends legacyconnector.v1_7_10.net.minecraft.
         return Math.min(meta & 7, 5);
     }
 
-    private legacyconnector.v1_7_10.net.minecraft.util.IIcon mcc$headTexture;
+    /** The head's face while a piston with a mod's head extends (private in 1.7.10, reached by access transformers), else null. */
+    public legacyconnector.v1_7_10.net.minecraft.util.IIcon field_150088_a;
 
-    /** {@code func_150086_a} (1.6.4: {@code setHeadTexture}): the icon of the head's face while a piston with a mod's head extends, until {@link #clearHeadTexture()}. */
+    /** {@code func_150086_a} (1.6.4: {@code setHeadTexture}): the icon of the head's face while a piston with a mod's head extends, until {@link #func_150087_e()}. */
     public void func_150086_a(legacyconnector.v1_7_10.net.minecraft.util.IIcon icon) {
-        this.mcc$headTexture = icon;
+        this.field_150088_a = icon;
     }
 
-    /** Goes back to the vanilla head icons. */
+    /** {@code func_150087_e}: goes back to the vanilla head icons. */
+    public void func_150087_e() {
+        this.field_150088_a = null;
+    }
+
+    /** The name 1.6.4 and older had for {@link #func_150087_e()}. */
     public void clearHeadTexture() {
-        this.mcc$headTexture = null;
+        func_150087_e();
     }
 
     /**
@@ -44,7 +50,7 @@ public class BlockPistonExtension extends legacyconnector.v1_7_10.net.minecraft.
     public legacyconnector.v1_7_10.net.minecraft.util.IIcon getIcon(int side, int meta) {
         int facing = getDirectionMeta(meta);
         if (side == facing) {
-            legacyconnector.v1_7_10.net.minecraft.util.IIcon override = mcc$headTexture;
+            legacyconnector.v1_7_10.net.minecraft.util.IIcon override = field_150088_a;
             if (override != null) return override;
             return BlockPistonBase.getPistonBaseIcon((meta & 8) != 0 ? "piston_top_sticky" : "piston_top_normal");
         }
