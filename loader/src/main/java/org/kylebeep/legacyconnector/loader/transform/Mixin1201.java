@@ -2782,6 +2782,8 @@ final class Mixin1201 {
         int n = 0;
         for (ClassNode c : nodes) {
             if (types.contains(c.name)) continue;
+            // a class that implements one (a mixin of Ingredient that "implements MatchingStackAccessor") would load it with its target
+            if (c.interfaces != null && c.interfaces.removeIf(types::contains)) n++;
             for (org.objectweb.asm.tree.FieldNode f : c.fields) {
                 String d = retype(f.desc, types);
                 if (!d.equals(f.desc)) { f.desc = d; n++; }
