@@ -656,7 +656,7 @@
      "MiscPeripherals"
     ],
     "firstSeen": "2027-01-01",
-    "tried": 2
+    "tried": 3
    },
    {
     "id": "IC2",
@@ -665,7 +665,7 @@
      "Advanced Repulsion Systems"
     ],
     "firstSeen": "2027-01-01",
-    "tried": 2
+    "tried": 3
    },
    {
     "id": "MineTweaker",
@@ -673,7 +673,7 @@
      "ModTweaker"
     ],
     "firstSeen": "2027-01-01",
-    "tried": 2
+    "tried": 3
    },
    {
     "id": "Thaumcraft",
@@ -681,7 +681,7 @@
      "Thaumic Tinkerer"
     ],
     "firstSeen": "2027-01-01",
-    "tried": 2
+    "tried": 3
    },
    {
     "id": "customnpcs",
@@ -689,7 +689,7 @@
      "CustomNPCs Crafting View"
     ],
     "firstSeen": "2027-01-01",
-    "tried": 2
+    "tried": 3
    },
    {
     "id": "flenixcities",
@@ -697,7 +697,7 @@
      "FlenixRoads"
     ],
     "firstSeen": "2027-01-01",
-    "tried": 2
+    "tried": 3
    }
   ],
   "1.7.10": [
