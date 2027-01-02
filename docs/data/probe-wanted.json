@@ -1,16 +1,6 @@
 {
  "_comment": "Mods and libraries the automated check found missing: the next probe downloads them first (tools/compat/gap_origin.py).",
  "versions": {
-  "1.20.1": [
-   {
-    "id": "ending_library",
-    "neededBy": [
-     "Goety: Revelation"
-    ],
-    "firstSeen": "2027-01-02",
-    "tried": 1
-   }
-  ],
   "1.4.7": [
    {
     "id": "IC2",
