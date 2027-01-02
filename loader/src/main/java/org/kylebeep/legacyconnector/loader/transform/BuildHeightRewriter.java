@@ -68,7 +68,7 @@ public final class BuildHeightRewriter {
                 if (m.instructions != null) entityHeights += floorPosY(m) + voidPosY(m, BuildHeightRewriter::readsEntityY, PosHeightChecks.HELPER_1122, "java/lang/Object")
                         + blockOfEntityY(m, BuildHeightRewriter::readsEntityY, PosHeightChecks.HELPER_1122, "java/lang/Object");
             }
-            return entityHeights;
+            return entityHeights + FlatSpawnDraw.apply(node, PosHeightChecks.HELPER_1122, false);
         }
         if (version.family() != LegacyVersion.V1_7_10) return 0;
         String world = version.linkPrefix() + "net/minecraft/world/World";
@@ -146,7 +146,7 @@ public final class BuildHeightRewriter {
                 rewritten += n;
             }
         }
-        return rewritten;
+        return rewritten + FlatSpawnDraw.apply(node, HELPER, false);
     }
 
     /** Whether the method counts some local down. */
@@ -280,7 +280,7 @@ public final class BuildHeightRewriter {
      * by the host's names.
      */
     static int scanModern(ClassNode node, java.util.function.Predicate<String> isWorld) {
-        int n = 0;
+        int n = FlatSpawnDraw.apply(node, PosHeightChecks.HELPER_1165, true);
         String field = null;
         for (MethodNode m : node.methods) {
             if (m.instructions == null || !scansDown(m)) continue;

@@ -1783,6 +1783,11 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
         return a instanceof Level || org.kylebeep.legacyconnector.core.worldgen.FlatGround.belowZero(a) ? a.getMinBuildHeight() : 0;
     }
 
+    /** A spawner's drawn height in this world (see {@code FlatGround.liftDraw}). */
+    public int mcc$liftDraw(int y) {
+        return org.kylebeep.legacyconnector.core.worldgen.FlatGround.liftDraw(y, acc());
+    }
+
     /** One above the highest y (see {@link #mcc$buildBottom}); 256 in generation views. */
     public int mcc$buildTop() {
         LevelAccessor a = acc();
