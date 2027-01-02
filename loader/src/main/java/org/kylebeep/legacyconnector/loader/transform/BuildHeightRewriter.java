@@ -72,7 +72,7 @@ public final class BuildHeightRewriter {
                         + blockOfEntityY(m, BuildHeightRewriter::readsEntityY, PosHeightChecks.HELPER_1122, "java/lang/Object");
             }
             entityHeights += HeightTested.apply(node, isWorld, HEIGHTS, PosHeightChecks.HELPER_1122, "(Ljava/lang/Object;)I");
-            return entityHeights + FlatSpawnDraw.apply(node, PosHeightChecks.HELPER_1122, false);
+            return entityHeights + FlatSpawnDraw.apply(node, PosHeightChecks.HELPER_1122, false) + NoGroundMark.apply(node);
         }
         if (version.family() != LegacyVersion.V1_7_10) return 0;
         String world = version.linkPrefix() + "net/minecraft/world/World";
@@ -82,7 +82,7 @@ public final class BuildHeightRewriter {
         Map<String, Boolean> worldLike = new HashMap<>();
         String worldField = null;
         Boolean worldGenerator = null;
-        int rewritten = 0;
+        int rewritten = NoGroundMark.apply(node);
         for (MethodNode m : node.methods) {
             if (m.instructions == null || m.instructions.size() == 0) continue;
             rewritten += floorPosY(m);
@@ -286,7 +286,7 @@ public final class BuildHeightRewriter {
      * by the host's names.
      */
     static int scanModern(ClassNode node, java.util.function.Predicate<String> isWorld) {
-        int n = FlatSpawnDraw.apply(node, PosHeightChecks.HELPER_1165, true);
+        int n = FlatSpawnDraw.apply(node, PosHeightChecks.HELPER_1165, true) + NoGroundMark.apply(node);
         n += HeightTested.apply(node, isWorld, java.util.Set.of("getMaxBuildHeight", "getHeight"), PosHeightChecks.HELPER_1165, "(Ljava/lang/Object;)I");
         String field = null;
         for (MethodNode m : node.methods) {
