@@ -198,7 +198,15 @@ public final class Common1192 {
         try {
             return registry.register(key, legacyconnector.v1_20_1.ForgeApi1201.registryEntry(registry, value), info);
         } catch (IllegalStateException e) {
-            if (registry != net.minecraft.core.registries.BuiltInRegistries.REGISTRY || !(value instanceof net.minecraft.core.Registry<?>)) throw e;
+            if (registry != net.minecraft.core.registries.BuiltInRegistries.REGISTRY || !(value instanceof net.minecraft.core.Registry<?>)) {
+                // 1.16 kept the data pack registries open: mods add dimension types and dimensions to them as the server loads its worlds
+                if (registry instanceof net.minecraft.core.MappedRegistry<T> data && data.frozen && ownsRegistries(Thread.currentThread())
+                        && !net.minecraft.core.registries.BuiltInRegistries.REGISTRY.containsKey(data.key().location())) {
+                    return org.kylebeep.legacyconnector.v1_20_1.migrate.LateRegistration1201.registerData(data, key,
+                            () -> data.register(key, value, info));
+                }
+                throw e;
+            }
             return registerLateRegistry(registry, key, value, info, e);
         }
     }

@@ -26,6 +26,25 @@ public final class LateRegistration1201 {
         return open(registry, key, vanilla);
     }
 
+    /**
+     * An entry a legacy mod adds to a frozen data pack registry while the server starts (1.16 dimension types and dimensions, written before the worlds
+     * are made). It gets no tags: data pack tags were bound before, and an entry with none bound would throw on the first tag question.
+     */
+    public static <T> Holder.Reference<T> registerData(MappedRegistry<T> registry, ResourceKey<T> key, Supplier<Holder.Reference<T>> vanilla) {
+        boolean fresh = !registry.containsKey(key);
+        Holder.Reference<T> holder = open(registry, key, vanilla);
+        if (fresh) {
+            try {
+                var bind = Holder.Reference.class.getDeclaredMethod("bindTags", java.util.Collection.class);
+                bind.setAccessible(true);
+                bind.invoke(holder, java.util.List.of());
+            } catch (ReflectiveOperationException e) {
+                throw new IllegalStateException("cannot give " + key.location() + " its tags", e);
+            }
+        }
+        return holder;
+    }
+
     static <T> Holder.Reference<T> open(MappedRegistry<T> registry, ResourceKey<T> key, Supplier<Holder.Reference<T>> vanilla) {
         synchronized (MiscCompat.LATE_REGISTRATION) {
             var present = registry.getHolder(key);
