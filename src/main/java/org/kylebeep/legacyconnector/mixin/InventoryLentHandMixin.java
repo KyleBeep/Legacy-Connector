@@ -12,6 +12,8 @@ import org.spongepowered.asm.mixin.Mixin;
 public abstract class InventoryLentHandMixin {
     @WrapMethod(method = "add(ILnet/minecraft/world/item/ItemStack;)Z")
     private boolean legacyconnector$addBesideHeld(int slot, ItemStack stack, Operation<Boolean> original) {
+        // no stack at all (a legacy arrow whose pick-up item is null, picked up): nothing is added, where the game would crash the server
+        if (stack == null) return false;
         // a slot the caller chose is that slot
         return slot >= 0 ? original.call(slot, stack) : LentHand.withHeld((Inventory) (Object) this, () -> original.call(slot, stack));
     }

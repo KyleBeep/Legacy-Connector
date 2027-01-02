@@ -762,6 +762,17 @@ class Forge1201ApiTest {
     }
 
     @Test
+    void deferredRegisterByRegistryNameGoesThroughTheLayer() {
+        // "enchantment" named by a ResourceLocation (a multiloader's registry helper) must reach the legacy enchantment registry
+        String descriptor = "(Lnet/minecraft/resources/ResourceLocation;Ljava/lang/String;)Lnet/neoforged/neoforge/registries/DeferredRegister;";
+        ClassNode node = with(new MethodInsnNode(Opcodes.INVOKESTATIC, "net/neoforged/neoforge/registries/DeferredRegister", "create", descriptor, false));
+
+        assertEquals(1, ForgeApiRewrites1201.apply(node));
+        assertEquals("legacyconnector/v1_20_1/ForgeApi1201", firstCall(node).owner);
+        assertEquals("createDeferredOptional", firstCall(node).name);
+    }
+
+    @Test
     void forgeModResourcePackFactoryCallUsesTheConcreteLegacyFacade() {
         String descriptor = "(Lnet/neoforged/neoforgespi/language/IModFileInfo;)"
                 + "Llegacyconnector/v1_20_1/net/minecraftforge/resource/PathPackResources;";
