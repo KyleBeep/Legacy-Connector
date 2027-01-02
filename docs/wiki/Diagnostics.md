@@ -252,8 +252,9 @@ picture `drive-*.png` kept, 24 at most). A window that opens and draws nothing i
 `logs/legacyconnector-drive.txt`, which the client workflow uploads and `drive_report.py` reads.
 
 Scenes (`screens`, 11 minutes each; a job of the client workflow plays up to three): `drive-client-mc1710`, `drive-client-mc1122`, `drive-client-mc1122b`, `drive-client-mc1165`, `drive-client-mc1201`,
-`drive-client-fabric1201`, `drive-client-mc1201b`; the older `drive1201-farmersdelight`.
-The server sets over 1.20.1 are `drive-mc1201`, `drive-mc1201b`, `drive-mc1201c` (weapons, mobs, dungeons) and `drive-mc1201d` (food, decoration,
+`drive-client-fabric1201`, `drive-client-mc1201b`, `drive-client-mc1122c`; the older `drive1201-farmersdelight`.
+The server sets over 1.12.2 are `drive-mc1122`, `drive-mc1122b`, `drive-mc1122c` (mobs, food, machines, trinkets) and `drive-mc1122d` (weapons,
+monsters, decoration, world generation). The server sets over 1.20.1 are `drive-mc1201`, `drive-mc1201b`, `drive-mc1201c` (weapons, mobs, dungeons) and `drive-mc1201d` (food, decoration,
 workstations).
 
 ## Runtime audits

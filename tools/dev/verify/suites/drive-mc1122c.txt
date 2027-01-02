@@ -1,0 +1,21 @@
+# The automatic driver (docs/wiki/Diagnostics.md, "The driver") over popular 1.12.2 mods no other suite holds: dimensions and mobs, tools,
+# food and machines, trees and biomes, carts, trinkets and backpacks. None has an official 1.21.1 build.
+# Jars pinned from Modrinth and CurseForge (jars/drive-mc1122c.json), never committed.
+# property: legacyconnector.drive=true
+# expect-log: DRIVE DONE
+# reject-log: DRIVE FAILED: the
+1.12.2 theaurorian-1.12.2-1.2.jar
+1.12.2 champions-1.12.2-1.0.11.10.jar
+1.12.2 simpleores-1.12.2-1.11.2.2.jar
+1.12.2 simplecore-1.12.2-1.7.3.4.jar
+1.12.2 simplytea-1.6.jar
+1.12.2 Sakura-1.0.7-1.12.2.jar
+1.12.2 MMLib-2.3.0.jar
+1.12.2 Traverse-1.12.2-1.6.0-69.jar
+1.12.2 RealisticTorches-1.12.2-2.1.2.jar
+1.12.2 trashcompactor-1.12.2-1.0.2.jar
+1.12.2 astikorcarts-1.12.2-0.1.2.8.jar
+1.12.2 consecration-1.12.2-1.0.6.1.jar
+1.12.2 RLArtifacts-1.1.2.jar
+1.12.2 WearableBackpacks-RLCraft-1.12.2-3.2.9.jar
+1.12.2 Baubles-1.12

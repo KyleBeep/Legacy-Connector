@@ -1,0 +1,22 @@
+# The automatic driver (docs/wiki/Diagnostics.md, "The driver") over popular 1.12.2 mods no other suite holds: guns, monsters and pets,
+# paintings and markings, world generation, weapons and explosives. None has an official 1.21.1 build.
+# Jars pinned from Modrinth and CurseForge (jars/drive-mc1122d.json), never committed.
+# property: legacyconnector.drive=true
+# expect-log: DRIVE DONE
+# reject-log: DRIVE FAILED: the
+1.12.2 Modern-Warfare-Cubed-0.1.9.jar
+1.12.2 !Red-Core-MC-1.8-1.12-0.7.1.jar
+1.12.2 !mixinbooter-12.8.jar
+1.12.2 SCP Lockdown-1.12.2-2.4.3-release.jar
+1.12.2 NotEnoughPets-1.12.2-2.4.1.jar
+1.12.2 JSON-Paintings-v1.5.0-mc1.12.2.jar
+1.12.2 Regrowth-1.12.2-0.0.1.1.jar
+1.12.2 overworldquartz-1.12-1.0.0.1.jar
+1.12.2 eternalwinter-1.0.3.jar
+1.12.2 MoreSwordsLegacy-1.12.2-1.0.7.jar
+1.12.2 Bookshelf-1.12.2-2.3.590.jar
+1.12.2 Trinkets and Baubles-Forge-1.12.2-0.33.4.jar
+1.12.2 Baubles-1.12
+1.12.2 AGS ModernMarkings Mod-0.4.1.jar
+1.12.2 ThrowableExplosives-1.12.2-1.2.0.jar
+1.12.2 MoreBows-1.0.10+1.12.2.jar
