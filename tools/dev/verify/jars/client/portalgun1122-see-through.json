@@ -1,0 +1,6 @@
+{"suite": "portalgun1122-see-through",
+ "jars": [
+  {"line": ["1.12.2", "iChunUtil-1.12.2-7.2.2"], "file": "iChunUtil-1.12.2-7.2.2.jar", "project": "curseforge", "version": "2801262", "size": 581963, "sha1": "2b53b0f9543c98adb0b89caa4da954a477259367", "sha512": "b15eddff4bb559977d240deca0049f9fe3fab0fb0fe68705d4fb7cae1c15d61df7172374f18b56074443d37e4fdffca9ff1ad8dbec0d6be075136eb43beefc31", "url": "https://mediafilez.forgecdn.net/files/2801/262/iChunUtil-1.12.2-7.2.2.jar"},
+  {"line": ["1.12.2", "PortalGun-1.12.2-7.1.0"], "file": "PortalGun-1.12.2-7.1.0.jar", "project": "mcarchive", "version": "167888d06f892853cb39890ceeb47f51c5345ea644b342c37a4fefebafcb8300", "size": 1717073, "sha1": "2796a6f3723be6fddfdc547a59cc4420a34d823d", "sha512": "95f3c938f4a8b9c742853b90f0e34ee4b30e548a8a25247a2ae27f7c19dd224f44e056b39da13ec12d7dfce50cb8386ea54658245975376b8771a5b9c9717de5", "url": "https://b2.mcarchive.net/file/mcarchive/167888d06f892853cb39890ceeb47f51c5345ea644b342c37a4fefebafcb8300/PortalGun-1.12.2-7.1.0.jar"}
+ ],
+ "missing": []}

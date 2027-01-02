@@ -1,0 +1,45 @@
+# #378: looking through a pair of portals (iChunUtil's world portals): both on one wall, as the reporter had them, and a wall of red wool behind the
+# player. The view out of the exit portal looks where the player's own view does not, from a camera behind the wall the portal is on.
+# judge: both ellipses of the first picture show the red wool wall (and the floor before it), not the stone wall they hang on; the second, from the
+# side, shows the same through them in perspective. The gun, rings and outlines draw as before.
+failures: all
+mods: 1.12.2 iChunUtil-1.12.2-7.2.2
+mods: 1.12.2 PortalGun-1.12.2-7.1.0
+world: minecraft:flat
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /gamerule sendCommandFeedback false
+cmd /time set 6000
+cmd /weather clear
+cmd /fill -8 148 -12 8 148 12 minecraft:stone
+cmd /fill -8 149 -12 8 156 12 minecraft:air
+cmd /fill -3 149 8 3 153 9 minecraft:smooth_stone
+cmd /fill -6 149 -7 6 155 -7 minecraft:red_wool
+cmd /gamemode creative @s
+cmd /tp @s 0.5 149 0.5 0 0
+wait 60
+js dReg=Java.type('net.minecraft.core.registries.BuiltInRegistries');dPos=Java.type('net.minecraft.core.BlockPos'); 'ready'
+js dPort=function(){var o=[];for(var x=-4;x<=4;x++)for(var y=148;y<=154;y++)for(var z=-10;z<=10;z++){var id=String(dReg.BLOCK.getKey(mc.level.getBlockState(new dPos(x,y,z)).getBlock()));if(id.indexOf('portalgun:')==0)o.push(x+','+y+','+z);}return 'BLOCKS '+o.length+' '+o.join(' ');}; 'ready'
+cmd /clear @s
+cmd /give @s portalgun:item_portalgun
+slot 0
+wait 20
+expect portalgun :: String(mc.player.getMainHandItem())
+look -9 5.5
+wait 10
+button 0 3
+wait 60
+look 9 5.5
+wait 10
+button 1 3
+wait 60
+expect ^BLOCKS [2-9] :: dPort()
+cmd /tp @s 0.5 149 3.5 0 5
+wait 40
+shot portal-see-through
+cmd /tp @s 3.5 149 3.5 35 5
+wait 40
+shot portal-see-through-side
+logabsent A portal view's cut could not be read|A legacy second world view could not
+logabsent (NoSuchMethodError|NoSuchFieldError|NoClassDefFoundError|AbstractMethodError|IllegalAccessError)

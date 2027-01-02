@@ -297,7 +297,8 @@ public class RenderGlobal implements legacyconnector.v1_12_2.net.minecraft.clien
      */
     public int renderBlockLayer(legacyconnector.v1_12_2.net.minecraft.util.BlockRenderLayer blockLayerIn, double partialTicks, int pass, Entity entityIn) {
         if (blockLayerIn == null || entityIn == null || !mcc$secondView()) return 0;
-        return org.kylebeep.legacyconnector.client.SecondWorldView.drawLayer(blockLayerIn.ordinal(), entityIn.mcc$entity, partialTicks);
+        return org.kylebeep.legacyconnector.client.SecondWorldView.drawLayer(blockLayerIn.ordinal(), entityIn.mcc$entity, partialTicks,
+                org.kylebeep.legacyconnector.compat.SecondViewClips.keep(this));
     }
 
     /**

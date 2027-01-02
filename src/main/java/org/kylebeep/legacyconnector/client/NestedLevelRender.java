@@ -207,7 +207,7 @@ public final class NestedLevelRender {
      * plane on, so everything in the view would count as nearer than the opening it is seen through, and what the mod draws on the opening next with
      * its own projection (a portal's rim, a mask) would fail the depth test. In the old game all of the view lay behind the opening, as far depth does.
      */
-    private static void farDepth() {
+    static void farDepth() {
         var shader = GameRenderer.getPositionShader();
         if (shader == null) return;
         LegacyGlState state = new LegacyGlState();
