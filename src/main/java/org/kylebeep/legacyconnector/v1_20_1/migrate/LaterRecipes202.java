@@ -21,21 +21,21 @@ public final class LaterRecipes202 {
     private LaterRecipes202() {}
 
     public static Optional getRecipeFor(RecipeManager manager, RecipeType type, Container container, Level level) {
-        return manager.getRecipeFor(type, BridgeHelpers.input(type, container), level);
+        return manager.getRecipeFor(type, BridgeHelpers.input(manager, type, container), level);
     }
 
     public static List getRecipesFor(RecipeManager manager, RecipeType type, Container container, Level level) {
-        return new java.util.ArrayList<>(manager.getRecipesFor(type, BridgeHelpers.input(type, container), level));
+        return new java.util.ArrayList<>(manager.getRecipesFor(type, BridgeHelpers.input(manager, type, container), level));
     }
 
     /** With the recipe that matched last time: the answer names the id beside the holder. */
     public static Optional getRecipeFor(RecipeManager manager, RecipeType type, Container container, Level level, ResourceLocation last) {
-        Optional<RecipeHolder> found = manager.getRecipeFor(type, BridgeHelpers.input(type, container), level, last);
+        Optional<RecipeHolder> found = manager.getRecipeFor(type, BridgeHelpers.input(manager, type, container), level, last);
         return found.map(holder -> Pair.of(holder.id(), holder));
     }
 
     public static Optional cachedGetRecipeFor(RecipeManager.CachedCheck check, Container container, Level level) {
-        return check.getRecipeFor(BridgeHelpers.input(RoundCompat.checkType(check), container), level);
+        return check.getRecipeFor(BridgeHelpers.input(level.getRecipeManager(), RoundCompat.checkType(check), container), level);
     }
 
     public static Map<ResourceLocation, RecipeHolder<?>> byType(RecipeManager manager, RecipeType type) {
