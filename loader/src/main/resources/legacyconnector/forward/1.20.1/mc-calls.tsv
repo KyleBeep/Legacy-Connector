@@ -3741,3 +3741,8 @@ net/minecraft/client/particle/FireworkParticles$Starter	createParticleShape	(D[[
 net/minecraft/client/particle/FireworkParticles$Starter	createParticleBall	(DI[I[IZZ)V	=args	0,1,RemovedAfter1204.intList@2,RemovedAfter1204.intList@3,4,5	(DILit/unimi/dsi/fastutil/ints/IntList;Lit/unimi/dsi/fastutil/ints/IntList;ZZ)V
 net/minecraft/client/particle/FireworkParticles$Starter	createParticleBurst	([I[IZZ)V	=args	RemovedAfter1204.intList@0,RemovedAfter1204.intList@1,2,3	(Lit/unimi/dsi/fastutil/ints/IntList;Lit/unimi/dsi/fastutil/ints/IntList;ZZ)V
 net/minecraft/nbt/CompoundTag	builder	()Llegacyconnector/v1_20_1/net/minecraftforge/common/util/INBTBuilder$Builder;	RemovedAfter1204	nbtBuilder	-
+# ExtraCodecs members 1.21.1 dropped
+net/minecraft/util/ExtraCodecs	adaptJsonSerializer	(Ljava/util/function/Function;Ljava/util/function/Function;)Lcom/mojang/serialization/Codec;	RemovedLoading204	adaptJsonSerializer	-
+net/minecraft/util/ExtraCodecs	either	(Lcom/mojang/serialization/Codec;Lcom/mojang/serialization/Codec;)Lcom/mojang/serialization/codecs/EitherCodec;	RemovedLoading204	either	-
+net/minecraft/util/ExtraCodecs	recursive	(Ljava/util/function/Function;)Lcom/mojang/serialization/Codec;	RemovedLoading204	recursive	-
+net/minecraft/util/ExtraCodecs	sizeLimitedString	(II)Lcom/mojang/serialization/Codec;	RemovedLoading204	sizeLimitedString	-
