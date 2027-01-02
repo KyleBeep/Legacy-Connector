@@ -866,6 +866,26 @@ class StateLooks1122Test {
         assertTrue(states > 2048);
     }
 
+    /** Forge's multi-layer {@code base} is no layer: a placed block draws its layers only, and takes the particle from the base. */
+    @Test
+    void theBaseOfAMultiLayerModelIsNotDrawnInTheWorld() throws Exception {
+        PropertyBool lit = PropertyBool.create("lit");
+        Fixture.of("pane", lit);
+        file("models/block/framing", "{'elements':[" + cube("[4,0,0]", "[12,2,16]", "#0", -1) + "]}");
+        file("blockstates/pane", "{'forge_marker':1,'defaults':{'model':'forge:multi-layer','textures':{'0':'@blocks/frame'},'custom':{'base':'@pane_parts#shell','Solid':'@pane_parts#frame',"
+                + "'Translucent':'@pane_parts#glass'}},'variants':{'lit':{'true':{},'false':{}}}}");
+        file("blockstates/pane_parts", "{'forge_marker':1,'variants':{'shell':[{'model':'cube_all','textures':{'all':'@blocks/shell'}}],'frame':[{'model':'@framing'}],'glass':[{'model':'@arm'}]}}");
+        var out = translate();
+        StringBuilder written = new StringBuilder();
+        for (var entry : out.entrySet()) {
+            if (entry.getKey().contains("pane")) written.append(new String(entry.getValue().get(), StandardCharsets.UTF_8));
+        }
+        String all = written.toString();
+        assertTrue(all.contains("framing") && all.contains("block/arm"), all);
+        assertFalse(all.contains("cube_all"), all);
+        assertTrue(all.contains("\"particle\":\"" + NS + ":blocks/shell\""), all);
+    }
+
     /** A wall whose post and arms are submodels, and no model of its own: the bare state of the metadata is drawn as one that shows something. */
     @Test
     void aBareStateOfSubmodelsIsNoCube() throws Exception {

@@ -1486,7 +1486,7 @@ public final class Assets1122 implements GeneratedPack.Contributor {
         if (m.equals("forge:multi-layer")) {
             // an item drawn by the layers of a multi-layer variant (Betweenlands' edge moss: its "inventory" variant takes the model from the
             // file's defaults, whose layers name variants of random alternatives): the solid layer's model is the item's
-            JsonObject layer = customLoader(alt, ResourceLocation.fromNamespaceAndPath(ns, path), 0);
+            JsonObject layer = customLoader(alt, ResourceLocation.fromNamespaceAndPath(ns, path), 0, false);
             JsonObject resolved = layer == null ? null : blockModels(layer, ResourceLocation.fromNamespaceAndPath(ns, path), "item_" + path, out);
             if (resolved == null || !resolved.has("model")) return null;
             JsonObject item = new JsonObject();
@@ -2542,7 +2542,7 @@ public final class Assets1122 implements GeneratedPack.Contributor {
                         JsonObject custom = value.getAsJsonObject();
                         if (custom.has("fluid")) texture(fluidParticle(custom));
                         // the layers of forge:multi-layer: variants of other files
-                        for (String layer : new String[] {"base", "Solid", "Cutout", "Cutout_Mipped", "Translucent"}) {
+                        for (String layer : ITEM_LAYERS) {
                             if (!custom.has(layer) || !custom.get(layer).isJsonPrimitive()) continue;
                             String ref = custom.get(layer).getAsString();
                             String file = ref.indexOf('#') < 0 ? ref : ref.substring(0, ref.indexOf('#'));
@@ -3065,7 +3065,7 @@ public final class Assets1122 implements GeneratedPack.Contributor {
         for (JsonObject a : acc.alts) {
             JsonObject forge = a;
             if (a.has("model") && a.get("model").isJsonPrimitive() && a.get("model").getAsString().toLowerCase(java.util.Locale.ROOT).startsWith("forge:")) {
-                forge = customLoader(a, id, 0);
+                forge = customLoader(a, id, 0, true);
                 if (forge == null) why = "custom loader " + a.get("model").getAsString();
             }
             JsonObject m = forge == null || !forge.has("model") ? null : blockModels(forge, id, key + (acc.alts.size() > 1 ? "_" + i : ""), out);
@@ -3481,9 +3481,44 @@ public final class Assets1122 implements GeneratedPack.Contributor {
         return switch (layer) {
             case "Translucent" -> "minecraft:translucent";
             case "Cutout" -> "minecraft:cutout";
-            case "Cutout_Mipped" -> "minecraft:cutout_mipped";
+            case "Mipped Cutout" -> "minecraft:cutout_mipped";
             default -> null;
         };
+    }
+
+    /** Forge's names of a multi-layer model's render layers ({@code BlockRenderLayer.toString()}). */
+    private static final String[] LAYERS = {"Solid", "Cutout", "Mipped Cutout", "Translucent"};
+    private static final String[] ITEM_LAYERS = {"base", "Solid", "Cutout", "Mipped Cutout", "Translucent"};
+
+    /**
+     * What a placed block's multi-layer model draws: its layers. Forge's {@code base} is no layer: it gave the particle and was drawn only where no
+     * render layer was set (the item), never in the world (a space glass showed a vanilla glass cube around its own thin panes). A variant with
+     * nothing but a base keeps it.
+     */
+    private static String[] worldLayers(JsonObject custom) {
+        for (String layer : LAYERS) {
+            if (custom.has(layer) && custom.get(layer).isJsonPrimitive()) return LAYERS;
+        }
+        return ITEM_LAYERS;
+    }
+
+    /** The particle of a multi-layer model's {@code base} (its {@code particle} texture, or a cube's {@code all}); null without one. */
+    private static String baseParticle(JsonObject custom, ResourceLocation id) {
+        if (!custom.has("base") || !custom.get("base").isJsonPrimitive()) return null;
+        String ref = custom.get("base").getAsString();
+        int hash = ref.indexOf('#');
+        String file = hash < 0 ? ref : ref.substring(0, hash);
+        int colon = file.indexOf(':');
+        JsonObject other = readOriginal(ResourceLocation.fromNamespaceAndPath(colon < 0 ? id.getNamespace() : UnitIds1122.namespace(file.substring(0, colon)),
+                Ids.normalizePath(colon < 0 ? file : file.substring(colon + 1))));
+        if (other == null) return null;
+        Acc acc = merge(other, new TreeMap<>(), List.of(hash < 0 ? "normal" : ref.substring(hash + 1)));
+        if (acc.alts.isEmpty() || !acc.alts.get(0).has("textures") || !acc.alts.get(0).get("textures").isJsonObject()) return null;
+        JsonObject textures = acc.alts.get(0).getAsJsonObject("textures");
+        for (String key : new String[] {"particle", "all"}) {
+            if (textures.has(key) && textures.get(key).isJsonPrimitive()) return textures.get(key).getAsString();
+        }
+        return null;
     }
 
     /** Marks a composite piece with the render type its layer draws in (see stateModelFile). */
@@ -3503,7 +3538,7 @@ public final class Assets1122 implements GeneratedPack.Contributor {
         pieces.add(m);
         java.util.Set<String> seen = new java.util.HashSet<>();
         boolean first = true;
-        for (String layer : new String[] {"base", "Solid", "Cutout", "Cutout_Mipped", "Translucent"}) {
+        for (String layer : worldLayers(custom)) {
             if (!custom.has(layer) || !custom.get(layer).isJsonPrimitive()) continue;
             String ref = custom.get(layer).getAsString();
             if (!seen.add(ref)) continue;
@@ -3553,7 +3588,7 @@ public final class Assets1122 implements GeneratedPack.Contributor {
         return combined;
     }
 
-    private static JsonObject customLoader(JsonObject a, ResourceLocation id, int depth) {
+    private static JsonObject customLoader(JsonObject a, ResourceLocation id, int depth, boolean placed) {
         String model = a.get("model").getAsString().toLowerCase(java.util.Locale.ROOT);
         JsonObject custom = a.has("custom") && a.get("custom").isJsonObject() ? a.getAsJsonObject("custom") : new JsonObject();
         if (model.equals("forge:fluid")) {
@@ -3567,7 +3602,7 @@ public final class Assets1122 implements GeneratedPack.Contributor {
             return m;
         }
         if (depth > 3 || !model.equals("forge:multi-layer")) return null;
-        for (String layer : new String[] {"base", "Solid", "Cutout", "Cutout_Mipped", "Translucent"}) {
+        for (String layer : placed ? worldLayers(custom) : ITEM_LAYERS) {
             if (!custom.has(layer) || !custom.get(layer).isJsonPrimitive()) continue;
             String ref = custom.get(layer).getAsString();
             int hash = ref.indexOf('#');
@@ -3582,7 +3617,7 @@ public final class Assets1122 implements GeneratedPack.Contributor {
             if (acc.alts.isEmpty() || !acc.alts.get(0).has("model")) continue;
             JsonObject b = acc.alts.get(0);
             if (b.get("model").getAsString().toLowerCase(java.util.Locale.ROOT).startsWith("forge:")) {
-                b = customLoader(b, id, depth + 1);
+                b = customLoader(b, id, depth + 1, placed);
                 if (b == null) continue;
             }
             // the rotation chosen by the state (facing) turns the layer's model
@@ -3593,6 +3628,12 @@ public final class Assets1122 implements GeneratedPack.Contributor {
             copyRotation(rot, a);
             for (var r : rot.entrySet()) if (!a.has(r.getKey())) addAngle(b, r.getKey(), r.getValue().getAsInt());
             if (a.has(ITEM_TRANSFORM) && !b.has(ITEM_TRANSFORM) && !b.has("transform")) b.add(ITEM_TRANSFORM, a.get(ITEM_TRANSFORM).deepCopy());
+            String particle = placed ? baseParticle(custom, id) : null;
+            if (particle != null) {
+                JsonObject textures = b.has("textures") && b.get("textures").isJsonObject() ? b.getAsJsonObject("textures").deepCopy() : new JsonObject();
+                if (!textures.has("particle")) textures.addProperty("particle", particle);
+                b.add("textures", textures);
+            }
             return b;
         }
         return null;
