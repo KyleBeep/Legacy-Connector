@@ -196,6 +196,32 @@
     "tried": 1
    }
   ],
+  "1.15.2": [
+   {
+    "id": "appliedenergistics2",
+    "neededBy": [
+     "AE2AO"
+    ],
+    "firstSeen": "2027-01-02",
+    "tried": 1
+   },
+   {
+    "id": "projecte",
+    "neededBy": [
+     "Project Expansion"
+    ],
+    "firstSeen": "2027-01-02",
+    "tried": 1
+   },
+   {
+    "id": "titanium",
+    "neededBy": [
+     "Industrial Foregoing"
+    ],
+    "firstSeen": "2027-01-02",
+    "tried": 1
+   }
+  ],
   "1.2.5": [
    {
     "package": "legacyconnector_extra.mod_buildcraftbuilders",
