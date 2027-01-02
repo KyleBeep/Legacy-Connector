@@ -26,3 +26,5 @@ dev/architectury/event/events/client/ClientGuiEvent$RenderHud	renderHud	(Lcom/mo
 net/minecraft/client/gui/components/Renderable	render	(Lcom/mojang/blaze3d/vertex/PoseStack;IIF)V	(Lnet/minecraft/client/gui/GuiGraphics;IIF)V	org/kylebeep/legacyconnector/v1_19_2/migrate/Gui1192.pose,-,-,-
 # a toast written as a lambda draws with the graphics object since 1.20
 net/minecraft/client/gui/components/toasts/Toast	render	(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/gui/components/toasts/ToastComponent;J)Lnet/minecraft/client/gui/components/toasts/Toast$Visibility;	(Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/client/gui/components/toasts/ToastComponent;J)Lnet/minecraft/client/gui/components/toasts/Toast$Visibility;	org/kylebeep/legacyconnector/v1_19_2/migrate/Gui1192.pose,-,-
+# 1.19.3 gave TooltipFlag isCreative: a mod's () -> false flag has to answer it too
+net/minecraft/world/item/TooltipFlag	isAdvanced	()Z	interface:org/kylebeep/legacyconnector/v1_19_2/migrate/TooltipFlag1192

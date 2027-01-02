@@ -1,0 +1,5 @@
+{"suite": "dynsurround1165-footsteps",
+ "jars": [
+  {"line": ["1.16.5", "DynamicSurroundings-1.16.5"], "file": "DynamicSurroundings-1.16.5-4.0.5.0.jar", "project": "curseforge", "version": "3502320", "size": 14746751, "sha1": "e36566f26398ac76847b912dcd165591170a088b", "sha512": "73fdcdc7804bd41b7c712bebee8e8cc4ec9ee799ccbb99c3247a6b296c903a754b5c4a28350c634d760a20154ee042e3625c39de352540c43bedbca34363ae42", "url": "https://mediafilez.forgecdn.net/files/3502/320/DynamicSurroundings-1.16.5-4.0.5.0.jar"}
+ ],
+ "missing": []}

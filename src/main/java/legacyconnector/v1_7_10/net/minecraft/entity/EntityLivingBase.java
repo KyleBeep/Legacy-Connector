@@ -605,7 +605,10 @@ public abstract class EntityLivingBase extends Entity {
 
     public ItemStack getEquipmentInSlot(int slot) {
         if (mcc$entity == null) return null;
-        return org.kylebeep.legacyconnector.v1_7_10.bridge.ModelHookArmor.seen(ItemStack.mcc$wrap(mcc$living().getItemBySlot(mcc$slot(slot))), slot - 1);
+        var living = mcc$living();
+        var stored = living instanceof org.kylebeep.legacyconnector.v1_7_10.entity.LegacyMobHost host
+                ? host.mcc$storedItem(mcc$slot(slot)) : living.getItemBySlot(mcc$slot(slot));
+        return org.kylebeep.legacyconnector.v1_7_10.bridge.ModelHookArmor.seen(ItemStack.mcc$wrap(stored), slot - 1);
     }
 
     /** {@code getCurrentArmor(slot)}, 0 the boots: 1.7.10 has it on EntityLiving, up to 1.5.2 every living thing had it. */
@@ -614,7 +617,9 @@ public abstract class EntityLivingBase extends Entity {
     }
 
     public void setCurrentItemOrArmor(int slot, ItemStack stack) {
-        if (mcc$entity != null) mcc$living().setItemSlot(mcc$slot(slot), ItemStack.mcc$toModern(stack));
+        if (mcc$entity == null) return;
+        if (mcc$living() instanceof org.kylebeep.legacyconnector.v1_7_10.entity.LegacyMobHost host) host.mcc$storeItem(mcc$slot(slot), ItemStack.mcc$toModern(stack));
+        else mcc$living().setItemSlot(mcc$slot(slot), ItemStack.mcc$toModern(stack));
     }
 
     /** A loaded stack: into the slot itself, as the original's reader did, past a mod's {@link #setCurrentItemOrArmor}. */
@@ -809,7 +814,9 @@ public abstract class EntityLivingBase extends Entity {
         // a mod's own class behind one of the game's entities (a machine's player) may refuse it; a host asks its mob by itself
         if (!mcc$hosted() && org.kylebeep.legacyconnector.v1_7_10.entity.LegacyHosts.overrides(getClass(), "isPotionApplicable",
                 legacyconnector.v1_7_10.net.minecraft.potion.PotionEffect.class) && !isPotionApplicable(effect)) return;
-        mcc$living().addEffect(effect.mcc$modern());
+        var modern = effect.mcc$modern();
+        mcc$living().addEffect(modern);
+        org.kylebeep.legacyconnector.core.ClientOnlyEffects.added(mcc$living(), modern.getEffect());
     }
 
     public boolean attackEntityAsMob(Entity target) {

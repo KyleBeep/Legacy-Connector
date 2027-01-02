@@ -394,7 +394,9 @@ public final class LoadGuard1201 {
                     return;
                 }
                 if (!containLoadFailures || !(event instanceof IModBusEvent)) sneaky(t);
-                else if (!loaded.getAsBoolean()) {
+                // the end of loading is still loading, though the layer's own listener of it may have run first: a mod reading every pack's files there
+                // (a sound library over all sounds.json) ended the start for a name another mod's file held
+                else if (!loaded.getAsBoolean() || event instanceof net.neoforged.fml.event.lifecycle.FMLLoadCompleteEvent) {
                     failedLoading.add(event.getClass());
                     fail(modId, event.getClass().getSimpleName(), t);
                 }

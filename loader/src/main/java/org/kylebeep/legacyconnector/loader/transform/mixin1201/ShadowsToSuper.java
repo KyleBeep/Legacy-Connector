@@ -141,7 +141,10 @@ public final class ShadowsToSuper {
         if (to.isEmpty()) return false;
         for (String t : to) {
             McMembers1201.Members m = McMembers1201.get(t);
-            if (m == null || !(method ? m.methods() : m.fields()).contains(member)) return false;
+            if (m != null && (method ? m.methods() : m.fields()).contains(member)) continue;
+            // a method the layer's own mixin puts back on the target (E row): applied before the mod's, so its shadow finds it
+            int desc = member.indexOf('(');
+            if (!method || desc < 0 || !TargetRemap.emulated(t, member.substring(0, desc)).contains(member.substring(desc))) return false;
         }
         return true;
     }

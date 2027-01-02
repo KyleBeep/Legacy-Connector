@@ -322,16 +322,21 @@ public abstract class EntityLiving extends EntityLivingBase {
     }
 
     public void faceEntity(Entity target, float maxYawChange, float maxPitchChange) {
-        double dx = target.mcc$x() - mcc$x();
-        double dz = target.mcc$z() - mcc$z();
+        mcc$face(this, target, maxYawChange, maxPitchChange);
+    }
+
+    /** {@link #faceEntity} for any living entity: up to 1.5.2 the player had it too. */
+    public static void mcc$face(EntityLivingBase self, Entity target, float maxYawChange, float maxPitchChange) {
+        double dx = target.mcc$x() - self.mcc$x();
+        double dz = target.mcc$z() - self.mcc$z();
         double dy = target instanceof EntityLivingBase l
-                ? l.mcc$y() + l.getEyeHeight() - (mcc$y() + getEyeHeight())
-                : mcc$middle(target) - (mcc$y() + getEyeHeight());
+                ? l.mcc$y() + l.getEyeHeight() - (self.mcc$y() + self.getEyeHeight())
+                : mcc$middle(target) - (self.mcc$y() + self.getEyeHeight());
         double dist = Math.sqrt(dx * dx + dz * dz);
         float yaw = (float) (Math.atan2(dz, dx) * 180.0 / Math.PI) - 90.0F;
         float pitch = (float) -(Math.atan2(dy, dist) * 180.0 / Math.PI);
-        mcc$set$rotationPitch(this, updateRotation(mcc$get$rotationPitch(this), pitch, maxPitchChange));
-        mcc$set$rotationYaw(this, updateRotation(mcc$get$rotationYaw(this), yaw, maxYawChange));
+        mcc$set$rotationPitch(self, mcc$turn(mcc$get$rotationPitch(self), pitch, maxPitchChange));
+        mcc$set$rotationYaw(self, mcc$turn(mcc$get$rotationYaw(self), yaw, maxYawChange));
     }
 
     /** Half way up the target's box: where a mob looks at something that is not living (an item, a boat). */
@@ -341,6 +346,10 @@ public abstract class EntityLiving extends EntityLivingBase {
     }
 
     private float updateRotation(float current, float target, float max) {
+        return mcc$turn(current, target, max);
+    }
+
+    private static float mcc$turn(float current, float target, float max) {
         float d = net.minecraft.util.Mth.wrapDegrees(target - current);
         if (d > max) d = max;
         if (d < -max) d = -max;

@@ -2782,6 +2782,8 @@ final class Mixin1201 {
         int n = 0;
         for (ClassNode c : nodes) {
             if (types.contains(c.name)) continue;
+            // a class that implements one (a mixin of Ingredient that "implements MatchingStackAccessor") would load it with its target
+            if (c.interfaces != null && c.interfaces.removeIf(types::contains)) n++;
             for (org.objectweb.asm.tree.FieldNode f : c.fields) {
                 String d = retype(f.desc, types);
                 if (!d.equals(f.desc)) { f.desc = d; n++; }
@@ -4870,21 +4872,24 @@ final class Mixin1201 {
         return descs == null ? null : descs.contains(key.substring(paren));
     }
 
+    private static Class<?> libraryClass(String owner) {
+        for (ClassLoader loader : new ClassLoader[] {Mixin1201.class.getClassLoader(), Thread.currentThread().getContextClassLoader()}) {
+            if (loader == null) continue;
+            try {
+                return Class.forName(owner.replace('/', '.'), false, loader);
+            } catch (ClassNotFoundException | LinkageError e) {
+                // try the next loader
+            }
+        }
+        return null;
+    }
+
     /**
      * The descriptors of the methods called {@code name} on a library class the index does not hold or on any class above it, by reflection without
      * initializing anything; null when the loader cannot see the class.
      */
     static List<String> libraryMethodsNamed(String owner, String name) {
-        Class<?> k = null;
-        for (ClassLoader loader : new ClassLoader[] {Mixin1201.class.getClassLoader(), Thread.currentThread().getContextClassLoader()}) {
-            if (loader == null) continue;
-            try {
-                k = Class.forName(owner.replace('/', '.'), false, loader);
-                break;
-            } catch (ClassNotFoundException | LinkageError e) {
-                // try the next loader
-            }
-        }
+        Class<?> k = libraryClass(owner);
         if (k == null) return null;
         try {
             List<String> out = new java.util.ArrayList<>();
@@ -4927,7 +4932,11 @@ final class Mixin1201 {
             if (method && owner.startsWith("java/")) return jdkHasMethod(owner, key);
             // a library class above the target (FriendlyByteBuf extends netty's ByteBuf): known by reflection when the loader sees the library
             if (method) return libraryHasMethod(owner, key);
-            return null;
+            // A library's type above a game class (SlotArgument is brigadier's ArgumentType) holds no field a mixin of the game class can reach, and counting
+            // it as "unknown" left the accessor of a gone field in place, which failed the apply. Not by reflection: whether the loader sees brigadier
+            // differs between a launch, a tool and the tests
+            boolean aboveAGameClass = seen.stream().anyMatch(n -> ofTheGame(n) || n.startsWith("net/neoforged/"));
+            return aboveAGameClass && !ofTheGame(owner) && !owner.startsWith("net/neoforged/") ? Boolean.FALSE : null;
         }
         if ((method ? mm.methods() : mm.fields()).contains(key)) return true;
         if (!method && PUT_BACK_FIELDS.contains(owner + "." + key)) return true;

@@ -2061,7 +2061,9 @@ public abstract class EntityLivingBase extends Entity {
         var l = mcc$living();
         if (l == null || effect == null) return;
         var modern = effect.mcc$toModern();
-        if (modern != null && (mcc$hosted() || mcc$takes(effect))) l.addEffect(modern);
+        if (modern == null || !(mcc$hosted() || mcc$takes(effect))) return;
+        l.addEffect(modern);
+        org.kylebeep.legacyconnector.core.ClientOnlyEffects.added(l, modern.getEffect());
     }
 
     /** {@link #isPotionApplicable} is being asked for an effect the game is about to add. */

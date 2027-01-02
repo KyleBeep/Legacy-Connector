@@ -382,13 +382,47 @@ public final class NeighbourUpdates {
      * stay the mod's. For a level that lives; a chunk being made is joined when it is finished.
      */
     public static BlockState drawn(BlockState written, LevelAccessor level, BlockPos pos) {
-        if (!WrittenKinds.joins(written) || level instanceof net.minecraft.server.level.WorldGenRegion) return written;
+        if (!joins(written) || level instanceof net.minecraft.server.level.WorldGenRegion) return written;
+        return join(written, level, pos, true);
+    }
+
+    /** Whether the state keeps what the old games drew from the blocks beside it ({@link #drawn}). */
+    public static boolean joins(BlockState state) {
+        return WrittenKinds.joins(state);
+    }
+
+    /**
+     * {@link #drawn} for blocks that stand in the world already, because they were written into chunk storage, which joins nothing: each of
+     * {@code written} that keeps such a shape is joined, and so is an arm, wall, stair or gate beside it (a fence written a tick before the post it
+     * stands at). Redstone beside a write is left as it is. {@code write} takes the changed states only.
+     */
+    public static void joinWritten(Iterable<BlockPos> written, LevelAccessor level, java.util.function.BiConsumer<BlockPos, BlockState> write) {
+        java.util.Set<BlockPos> done = new java.util.HashSet<>();
+        for (BlockPos pos : written) {
+            joinStanding(pos, level, write, done, false);
+            for (Direction side : Direction.Plane.HORIZONTAL) joinStanding(pos.relative(side), level, write, done, true);
+        }
+    }
+
+    private static void joinStanding(BlockPos pos, LevelAccessor level, java.util.function.BiConsumer<BlockPos, BlockState> write,
+            java.util.Set<BlockPos> done, boolean beside) {
+        if (!done.add(pos) || level instanceof ServerLevel server && server.getServer().isSameThread() && !readable(server, pos)) return;
+        BlockState state = level.getBlockState(pos);
+        if (!joins(state) || beside && state.getBlock() instanceof net.minecraft.world.level.block.RedStoneWireBlock) {
+            if (beside) done.remove(pos); // it may be one of the written ones, which are joined in full
+            return;
+        }
+        BlockState joined = join(state, level, pos, false);
+        if (joined != state) write.accept(pos, joined);
+    }
+
+    private static BlockState join(BlockState written, LevelAccessor level, BlockPos pos, boolean keepWire) {
         Block block = written.getBlock();
         boolean wire = block instanceof net.minecraft.world.level.block.RedStoneWireBlock, chorus = block instanceof net.minecraft.world.level.block.ChorusPlantBlock;
         if (wire) {
             BlockState stood = level.getBlockState(pos);
             var power = net.minecraft.world.level.block.RedStoneWireBlock.POWER;
-            if (stood.is(block)) return stood.setValue(power, written.getValue(power)); // its lines are there, and a player may have made it a dot
+            if (keepWire && stood.is(block)) return stood.setValue(power, written.getValue(power)); // its lines are there, and a player may have made it a dot
             // joined to nothing it gave power to all sides, as today's cross does and its dot does not
             for (var side : net.minecraft.world.level.block.RedStoneWireBlock.PROPERTY_BY_DIRECTION.values())
                 written = written.setValue(side, net.minecraft.world.level.block.state.properties.RedstoneSide.SIDE);

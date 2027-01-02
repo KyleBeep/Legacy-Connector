@@ -1976,7 +1976,7 @@ public final class ItemBridge {
         Item existing = BY_NAME.get(name);
         if (existing != null && !onlyTheBlocks(existing)) return existing;
         Item wrapper;
-        if (modern instanceof net.minecraft.world.item.BlockItem bi) {
+        if (modern instanceof net.minecraft.world.item.BlockItem bi && bi.getBlock() != null) { // null: the mod that registered it failed to load its block
             Block block = BlockBridge.legacyBlock(bi.getBlock().defaultBlockState());
             wrapper = new ItemBlock(new VanillaInfo(name, -1, modern), block);
             // the same item and block pair fromBlock makes, whichever is asked first

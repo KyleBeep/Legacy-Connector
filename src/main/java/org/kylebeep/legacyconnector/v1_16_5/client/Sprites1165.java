@@ -251,37 +251,43 @@ public final class Sprites1165 {
      * then ticks through {@link #legacyTicker} (a sprite that does not animate by itself gets a ticker that cycles it anyway: the mod asked for it).
      */
     public static List<TextureAtlasSprite> animatedTextures(TextureAtlas atlas) {
-        List<TextureAtlasSprite.Ticker> tickers = atlas.animatedTextures;
         return new AbstractList<>() {
             @Override
             public TextureAtlasSprite get(int index) {
-                return tickers.get(index) instanceof LegacyTicker t ? t.sprite() : null;
+                return atlas.animatedTextures.get(index) instanceof LegacyTicker t ? t.sprite() : null;
             }
 
             @Override
             public int size() {
-                return tickers.size();
+                return atlas.animatedTextures.size();
             }
 
             @Override
             public void add(int index, TextureAtlasSprite sprite) {
-                tickers.add(index, tickerOf(sprite));
+                writableTickers(atlas).add(index, tickerOf(sprite));
             }
 
             @Override
             public TextureAtlasSprite set(int index, TextureAtlasSprite sprite) {
                 TextureAtlasSprite before = get(index);
-                tickers.set(index, tickerOf(sprite));
+                writableTickers(atlas).set(index, tickerOf(sprite));
                 return before;
             }
 
             @Override
             public TextureAtlasSprite remove(int index) {
                 TextureAtlasSprite before = get(index);
-                tickers.remove(index);
+                writableTickers(atlas).remove(index);
                 return before;
             }
         };
+    }
+
+    /** The atlas's tickers as a list that takes changes: an upload leaves an immutable copy. */
+    private static List<TextureAtlasSprite.Ticker> writableTickers(TextureAtlas atlas) {
+        List<TextureAtlasSprite.Ticker> tickers = atlas.animatedTextures;
+        if (!(tickers instanceof java.util.ArrayList)) atlas.animatedTextures = tickers = new java.util.ArrayList<>(tickers);
+        return tickers;
     }
 
     private static TextureAtlasSprite.Ticker tickerOf(TextureAtlasSprite sprite) {

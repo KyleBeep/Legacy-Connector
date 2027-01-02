@@ -877,6 +877,7 @@ final class Datagen1201 {
             }
             external.addAll(seed.isEmpty() ? Set.of() : expandKept(seed, byName, candidates, external));
             for (String c : external) out.add("N " + c);
+            for (String c : calledRecipeClasses(nodes, candidates)) if (!byName.containsKey(c)) out.add("U " + c);
         } finally {
             VIEW.remove();
         }
@@ -888,6 +889,29 @@ final class Datagen1201 {
             out.add(sb.toString());
         }
         return out;
+    }
+
+    /**
+     * Recipe classes of other jars whose methods the jar's run-time code calls: a library's recipe builder is data generation by its name, but a mod that
+     * registers its recipes at run time through it needs it whole (BetterEnd with BCLib). The set keeps those that are data generation classes somewhere
+     * ({@link RuntimeProviders1201#closure}).
+     */
+    private static Set<String> calledRecipeClasses(List<ClassNode> nodes, Set<String> candidates) {
+        Set<String> out = new java.util.TreeSet<>();
+        for (ClassNode n : nodes) {
+            if (candidates.contains(n.name)) continue;
+            for (MethodNode m : n.methods) {
+                for (AbstractInsnNode in : m.instructions) {
+                    if (in instanceof MethodInsnNode call && call.owner.contains("Recipe") && !platform(call.owner)) out.add(call.owner);
+                }
+            }
+        }
+        return out;
+    }
+
+    private static boolean platform(String owner) {
+        for (String p : new String[] {"java/", "net/minecraft", "net/neoforged/", "net/fabricmc/", "com/mojang/"}) if (owner.startsWith(p)) return true;
+        return false;
     }
 
     /**

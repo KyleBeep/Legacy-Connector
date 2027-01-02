@@ -1,0 +1,21 @@
+# A 1.14.4 mod's own armour model (Vampirism's hunter hat, a BipedModel that overrides the old render(entity, ...)): the armour layer draws it through
+# 1.21.1's renderToBuffer, which the layer answers with the old render. The stand is invisible, so the hat is all that appears: CHANGED counts the pixels
+# that differ from the picture of the empty room. A mob drawn by a 1.14.4 model is checked by redpandas1144-renderer.
+# Run: tools/dev/verify-client.sh vampirism1144-hat-model with SEARCH_EXTRA=<test jars>. Picture -hunter-hat: the hat floats at head height.
+failures: all
+mods: 1.14.4 Vampirism-1.14.4
+cmd /gamemode creative @s
+cmd /difficulty peaceful
+cmd /fill -10 148 -10 10 160 10 minecraft:black_concrete hollow
+cmd /effect give @s minecraft:night_vision infinite 0 true
+cmd /tp @s 0.5 149 0.5 0 0
+cmd /item replace entity @s weapon.mainhand with minecraft:air
+js mc.options.hideGui = true; 'hidden'
+wait 60
+js (function(){mc.executeBlocking(function(){var im=Java.type('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget());Java.type('java.lang.System').getProperties().put('emptyRoom',im);});return 'kept';})()
+cmd /summon minecraft:armor_stand 0.5 149 2.5 {Invisible:1b,NoGravity:1b,Rotation:[180f,0f],ArmorItems:[{},{},{},{id:"vampirism:hunter_hat_head_0",count:1}]}
+wait 40
+expect ^CHANGED many$ :: (function(){var out='not run';mc.executeBlocking(function(){var im=Java.type('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget()),n=0,e=Java.type('java.lang.System').getProperties().get('emptyRoom');for(var y=0;y<im.getHeight();y++)for(var x=0;x<im.getWidth();x++){var c=im.getPixelRGBA(x,y),o=e.getPixelRGBA(x,y);if(Math.abs((c&255)-(o&255))+Math.abs(((c>>8)&255)-((o>>8)&255))+Math.abs(((c>>16)&255)-((o>>16)&255))>24)n++;}im.close();out='CHANGED '+(n>=200?'many':n);});return out;})()
+shot hunter-hat
+js mc.options.hideGui = false; 'shown'
+logabsent (NoSuchMethodError|NoSuchFieldError|NoClassDefFoundError|AbstractMethodError|ClassCastException|Reported exception thrown)

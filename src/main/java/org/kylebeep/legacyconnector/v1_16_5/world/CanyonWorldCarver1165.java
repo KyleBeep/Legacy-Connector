@@ -45,7 +45,13 @@ public class CanyonWorldCarver1165 extends WorldCarver1165 {
         return true;
     }
 
-    private void genCanyon(ChunkAccess chunk, Function<BlockPos, Biome> biomes, long seed, int seaLevel, int chunkX, int chunkZ, double x, double y,
+    /** 1.14.4's {@code genCanyon(...)}, without the biomes: a mod's own canyon calls it from its carve. */
+    protected void genCanyon(ChunkAccess chunk, long seed, int seaLevel, int chunkX, int chunkZ, double x, double y, double z, float thickness,
+            float yaw, float pitch, int step, int end, double yScale, BitSet carvingMask) {
+        genCanyon(chunk, biomesOf(chunk), seed, seaLevel, chunkX, chunkZ, x, y, z, thickness, yaw, pitch, step, end, yScale, carvingMask);
+    }
+
+    protected void genCanyon(ChunkAccess chunk, Function<BlockPos, Biome> biomes, long seed, int seaLevel, int chunkX, int chunkZ, double x, double y,
             double z, float thickness, float yaw, float pitch, int step, int end, double yScale, BitSet carvingMask) {
         Random random = new Random(seed);
         float width = 1.0F;

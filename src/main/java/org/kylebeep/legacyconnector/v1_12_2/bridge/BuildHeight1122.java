@@ -35,6 +35,11 @@ public final class BuildHeight1122 {
         return top(context) - 1;
     }
 
+    /** The height a spawner drew in {@code chunk} (the loader's {@code FlatSpawnDraw}). */
+    public static int lift(int y, Object chunk) {
+        return chunk instanceof legacyconnector.v1_12_2.net.minecraft.world.chunk.Chunk c ? c.mcc$liftDraw(y) : y;
+    }
+
     private static World worldOf(Object context) {
         if (context instanceof World w) return w;
         if (context instanceof ChunkCache c) return c.mcc$world();

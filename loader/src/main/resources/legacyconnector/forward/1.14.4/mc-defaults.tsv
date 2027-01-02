@@ -10,3 +10,6 @@ net/minecraft/world/level/LevelReader	getUncachedNoiseBiome	(III)Lnet/minecraft/
 # --- EntityModel's setupAnim and render did nothing in 1.14 and are abstract now: a model that wrote only one of them (setupAnim also keeps what render is given)
 net/minecraft/client/model/EntityModel	setupAnim	(Lnet/minecraft/world/entity/Entity;FFFFF)V	org/kylebeep/legacyconnector/v1_14_4/migrate/Model1144.setupAnim	-	-	none
 net/minecraft/client/model/EntityModel	renderToBuffer	(Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/mojang/blaze3d/vertex/VertexConsumer;III)V	org/kylebeep/legacyconnector/v1_14_4/migrate/Model1144.renderToBuffer	-	-	none
+# --- a model that is no entity model (a block entity renderer's, drawn through the mod's own methods and part.render): Model had no render in 1.14, and
+# renderToBuffer is abstract now; the helper draws nothing for one without the old render (EntityModel and below: the row above)
+net/minecraft/client/model/Model	renderToBuffer	(Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/mojang/blaze3d/vertex/VertexConsumer;III)V	org/kylebeep/legacyconnector/v1_14_4/migrate/Model1144.renderToBuffer	-	-	none	net/minecraft/client/model/EntityModel

@@ -353,7 +353,7 @@ public final class LegacyModPacks extends AbstractPackResources {
      * As the loader converts the sounds.json in mod jars: a sound named without a domain was the file's own domain's in
      * 1.7.10 (the modern game reads it as minecraft's), and "category" is gone. Names had capitals, which the modern game refuses.
      */
-    static byte[] convertSounds(byte[] data, String namespace) {
+    public static byte[] convertSounds(byte[] data, String namespace) {
         try {
             var root = com.google.gson.JsonParser.parseString(new String(data, StandardCharsets.UTF_8)).getAsJsonObject();
             for (var e : root.entrySet()) {
