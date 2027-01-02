@@ -703,7 +703,7 @@
     "ChunkMapSaveInvoker",
     "LevelBlockEntityJoinsMixin",
     "LevelChunkBeforeBlockGoesMixin",
-    "LevelChunkFelledTreeMixin",
+    "LevelChunkFelledTreeMixin", "BlockEntityRevivalMixin",
     "EntityOwnBoxStepMixin",
     "LevelChunkBlockEntityJoinsMixin",
     "LevelChunkPacketTagsMixin",
