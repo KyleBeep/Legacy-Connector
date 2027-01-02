@@ -74,7 +74,6 @@ mixin-dropped	class com/natamus/doubledoors_common_fabric/mixin/DoorBlockMixin	1
 mixin-dropped	class com/natamus/doubledoors_common_fabric/mixin/FenceGateBlockMixin	1	1	Double Doors	target net/minecraft/class_2349
 mixin-dropped	class com/natamus/doubledoors_common_fabric/mixin/TrapDoorBlockMixin	1	1	Double Doors	target net/minecraft/class_2533
 mixin-dropped	class com/natamus/villagernames_common_fabric/mixin/MerchantScreenMixin	1	1	Villager Names	target net/minecraft/class_492
-mixin-dropped	class com/yanny/ali/neoforge/mixin/MixinCanToolPerformAction	1	1	AdvancedLootInfo	target net/neoforged/neoforge/common/loot/CanToolPerformAction
 mixin-dropped	class dev/isxander/controlify/mixins/feature/screenop/vanilla/LanguageSelectionListEntryMixin	1	1	Controlify	target net/minecraft/client/gui/screens/LanguageSelectScreen$LanguageSelectionList$Entry
 mixin-dropped	class elocindev/boatbreakfix/fabric_quilt/mixin/BoatEntityMixin	1	1	Boat Break Fix	target net/minecraft/class_1690
 mixin-dropped	class fr/rakambda/fallingtree/fabric/mixin/AbstractBlockMixin	1	1	FallingTree	target net/minecraft/class_4970
