@@ -34,6 +34,18 @@ public final class LegacyMods {
 
     private LegacyMods() {}
 
+    /** Namespaces of the mods whose jar widened block metadata to a byte (the loader's {@code EditedBlockMetadata}). */
+    private static final Set<String> WIDE_METADATA = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
+    /** Whether any mod of the set keeps block metadata up to 255. */
+    public static boolean wideBlockMetadata() {
+        return !WIDE_METADATA.isEmpty();
+    }
+
+    public static boolean wideBlockMetadata(String namespace) {
+        return WIDE_METADATA.contains(namespace);
+    }
+
     /** Everything outside a shim's own loader that decides which mods its mod list holds: equal states give equal lists. */
     public record ListState(int added, int mods, int failed, long aliases, String present, String bridged, String crossVersion, String crossVersionMods) {}
 
@@ -105,6 +117,7 @@ public final class LegacyMods {
         added++;
         orderCache = null;
         families = null;
+        if (mod.metadata != null && mod.metadata.has("wideBlockMetadata")) WIDE_METADATA.add(mod.modernId);
         BY_LEGACY_ID.merge(mod.legacyId.toLowerCase(Locale.ROOT), mod, (known, added) -> STABLE.compare(known, added) > 0 ? known : added);
     }
 

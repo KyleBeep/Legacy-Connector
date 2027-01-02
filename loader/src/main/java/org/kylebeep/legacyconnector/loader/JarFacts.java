@@ -20,7 +20,8 @@ import java.util.TreeSet;
  */
 public final class JarFacts {
     /** Where the jar lies, texts for the report, what a translation itself writes, and the adopted files (part of the entry's name). */
-    static final Set<String> LEFT_OUT = Set.of("path", "sourceDir", "bundledIn", "notes", "mixinConfigResources", "mixinHooks", "adoptedResources");
+    static final Set<String> LEFT_OUT = Set.of("path", "sourceDir", "bundledIn", "notes", "mixinConfigResources", "mixinHooks", "adoptedResources",
+            "wideBlockMetadata");
 
     private JarFacts() {}
 
