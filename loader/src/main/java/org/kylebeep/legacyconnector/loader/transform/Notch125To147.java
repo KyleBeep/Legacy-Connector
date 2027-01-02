@@ -390,6 +390,18 @@ public final class Notch125To147 {
                 return table.knows(owner, name, desc);
             }
         }));
+        // block metadata the jar made a whole byte in its copy of the chunk section (read before the copy is dropped, used by the runtime)
+        if (jar != null && EditedBlockMetadata.widened(classes, c -> "net/minecraft/src/ExtendedBlockStorage".equals(n147.mcpClass(table.classes.getOrDefault(c, ""))),
+                (owner, field) -> {
+                    String start = "F " + owner + "." + field + " ";
+                    for (var member : table.members.entrySet()) {
+                        if (member.getKey().startsWith(start)) return "field_76678_f".equals(n147.field(member.getValue()[0], member.getValue()[1], Map.of()));
+                    }
+                    return false;
+                })) {
+            jar.wideBlockMetadata = true;
+            notes.add("This jar keeps block metadata as a whole byte (its copy of the game's chunk storage): its blocks keep values up to 255");
+        }
         // and a dimension it wrote into the game's own table
         notes.addAll(EditedDimensions.apply(classes, table.classes::containsKey, c -> "net/minecraft/src/Teleporter".equals(n147.mcpClass(table.classes.getOrDefault(c, "")))));
         notes.addAll(EditedBlockWrites.apply(classes, table.classes::containsKey));

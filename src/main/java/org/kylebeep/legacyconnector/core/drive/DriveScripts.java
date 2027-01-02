@@ -722,7 +722,8 @@ final class DriveScripts {
             if (be instanceof Nameable named) named.getDisplayName();
             // full now: what a comparator reads
             BlockState placed = level.getBlockState(m);
-            if (placed.isAir()) throw new IllegalStateException("a block entity is left where no block is");
+            // a mod's block may count as air (paint on a wall) and hold a block entity all the same
+            if (placed.isAir() && !placed.hasBlockEntity()) throw new IllegalStateException("a block entity is left where no block is");
             comparator(m, placed.getBlock());
             // placing the comparator updates the block: one that wants a support (a crank, a wire connector) drops, and there is nothing to load
             if (!level.getBlockState(m).is(placed.getBlock()) || !level.getBlockState(m).hasBlockEntity()) return;

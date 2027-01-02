@@ -1,5 +1,6 @@
 package org.kylebeep.legacyconnector.core.drive;
 
+import org.kylebeep.legacyconnector.core.drive.compat.KnownDriveDefects;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
@@ -161,6 +162,8 @@ public final class DriveReport {
             setAside++;
             return null;
         }
+        String why = originalToo(object, step, root);
+        if (why != null) return setAside(mod, object, step, why);
         String modFrame = null, ourFrame = null;
         for (StackTraceElement f : root.getStackTrace()) {
             String c = f.getClassName();
@@ -189,6 +192,22 @@ public final class DriveReport {
     static boolean ofOurs(String cls) {
         for (String p : OURS) if (cls.startsWith(p)) return !cls.startsWith(DRIVER);
         return false;
+    }
+
+    /** Why the original throws this too, or null. */
+    private static String originalToo(String object, String step, Throwable root) {
+        String message = String.valueOf(root.getMessage());
+        StackTraceElement[] stack = root.getStackTrace();
+        // only code built for 1.20.5 or later calls this save itself (older calls go through the layer), and there it threw as here
+        if (message.equals("Cannot encode empty ItemStack") && stack.length > 1
+                && stack[0].getClassName().equals("net.minecraft.world.item.ItemStack") && ofMod(stack[1].getClassName())) {
+            return "the mod saves an empty stack, which has thrown since 1.20.5";
+        }
+        // the halves of a block the mod does not mirror come to stand apart, and it reads the one that is not there
+        if (step.equals("structure turned and mirrored") && message.contains("as it does not exist in Block{minecraft:air}")) {
+            return "the mod reads the other part of its block without looking, after a structure turned and mirrored";
+        }
+        return KnownDriveDefects.why(object, step, root);
     }
 
     static boolean ofMod(String cls) {

@@ -121,6 +121,19 @@ public final class LegacyModContainer1710 extends legacyconnector.v1_7_10.cpw.mo
         return record.flag("ownDependencies") || !getMetadata().useDependencyInformation ? record.dependencies() : getMetadata().printableSortingRules();
     }
 
+    private java.util.List<String> ownedPackages;
+
+    @Override
+    public synchronized java.util.List<String> getOwnedPackages() {
+        if (ownedPackages != null) return ownedPackages;
+        try {
+            return ownedPackages = org.kylebeep.legacyconnector.core.OwnedPackages.of(record.originalFile());
+        } catch (java.io.IOException | RuntimeException e) {
+            org.slf4j.LoggerFactory.getLogger("LegacyConnector/1.7.10").warn("Cannot read owned packages for {}: {}", record.legacyId, e.toString());
+            return ownedPackages = new java.util.ArrayList<>();
+        }
+    }
+
     @Override
     public Object getMod() {
         return record.instance;

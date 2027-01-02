@@ -27,7 +27,7 @@ import org.objectweb.asm.tree.MethodNode;
 
 /**
  * A mod class that declares a method under a readable name ({@code write(PacketBuffer)}) and calls an inherited game method through its SRG id
- * ({@code func_148840_b(PacketBuffer)}, Mojang's {@code write}) meant two different methods on Forge, which ran with SRG ids. Renaming the id to the
+ * ({@code func_148840_b(PacketBuffer)}, Mojang's {@code write}), or overrides it beside that readable one, meant two different methods on Forge, which ran with SRG ids. Renaming the id to the
  * Mojang name makes them one: the call reaches the mod's own method (it calls itself, a StackOverflowError) and the game's callers of the vanilla
  * method dispatch to the mod's. The mod's own method is renamed instead ({@link #SUFFIX}), with every jar class that overrides it and every reference the
  * jar makes to it (calls, method handles), so the SRG call still reaches the game's method after its rename. Same rule as the 1.7.10 path's
@@ -110,6 +110,19 @@ public final class SelfCallCollisions {
                     String declarer = index.declarer(call.owner, mojang, call.desc);
                     if (declarer != null) found.add(declarer + "." + mojang + call.desc);
                 }
+            }
+        }
+
+        // 1b. a declaration through an SRG id (an override of the game method) in a hierarchy whose own method already has that Mojang name and descriptor:
+        // two methods before the rename, one after it, also where no call of the jar goes by the id
+        for (ClassNode n : nodes.values()) {
+            for (MethodNode m : n.methods) {
+                if (m.name.startsWith("<")) continue;
+                String mojang = srgName.apply(m.name);
+                if (mojang == null || mojang.equals(m.name)) continue;
+                String above = index.declarer(n.name, mojang, m.desc);
+                if (above != null) found.add(above + "." + mojang + m.desc);
+                for (String below : index.under(Set.of(n.name))) if (index.declares(below, mojang, m.desc)) found.add(below + "." + mojang + m.desc);
             }
         }
 

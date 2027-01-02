@@ -117,4 +117,31 @@ class DriveReportTest {
         org.junit.jupiter.api.Assertions.assertEquals(java.util.List.of("c list"),
                 DriveReport.completionLines("c", line -> offered.getOrDefault(line, java.util.List.of()), 1));
     }
+    private static Throwable thrown(RuntimeException e, String... frames) {
+        StackTraceElement[] stack = new StackTraceElement[frames.length];
+        for (int i = 0; i < frames.length; i++) {
+            int dot = frames[i].lastIndexOf('.');
+            stack[i] = new StackTraceElement(frames[i].substring(0, dot), frames[i].substring(dot + 1), null, 1);
+        }
+        e.setStackTrace(stack);
+        return e;
+    }
+
+    @Test
+    void whatTheOriginalThrowsTooIsSetAside() {
+        DriveReport report = new DriveReport();
+        var empty = thrown(new IllegalStateException("Cannot encode empty ItemStack"), "net.minecraft.world.item.ItemStack.save",
+                "some.mod.Tile.saveAdditional");
+        assertTrue(report.failed("m", "m:tile", "save and load", empty).startsWith("DRIVE set aside"));
+        var ours = thrown(new IllegalStateException("Cannot encode empty ItemStack"), "net.minecraft.world.item.ItemStack.save",
+                "org.kylebeep.legacyconnector.v1_20_1.migrate.Helper.save");
+        assertTrue(report.failed("m", "m:tile", "save and load", ours).startsWith("DRIVE FAILED"));
+        var half = thrown(new IllegalArgumentException("Cannot get property p as it does not exist in Block{minecraft:air}"),
+                "some.mod.Gate.neighborChanged");
+        assertTrue(report.failed("m", "m:gate", "structure turned and mirrored", half).startsWith("DRIVE set aside"));
+        assertTrue(report.failed("m", "m:gate", "place", half).startsWith("DRIVE FAILED"));
+        var card = thrown(new IndexOutOfBoundsException("Index 0 out of bounds for length 0"),
+                "me.astero.unifiedstoragemod.items.StorageNetworkCard.onItemUse");
+        assertTrue(report.failed("unifiedstorage", "unifiedstorage:network_card", "use on a block", card).startsWith("DRIVE set aside"));
+    }
 }

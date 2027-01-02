@@ -83,6 +83,27 @@ class NumericIdBlockSwapTest {
     }
 
     @Test
+    void theGamesItemStaysInTheListWhenAModReplacesItsBlock() {
+        Original stone = new Original();
+        Item stoneItem = new Item();
+        IdRegistry vanilla = IdRegistry.vanilla(new IdRegistry.Resolver() {
+            public Object block(String n) { return n.equals("stone") ? stone : null; }
+            public Object item(String n) { return n.equals("stone") ? stoneItem : null; }
+            public Object biome(String f) { return null; }
+            public Object potion(String f) { return null; }
+            public Object enchantment(String f) { return null; }
+        }).logTo(s -> {});
+        Block[] blocks = new Block[IdRegistry.Kind.BLOCK.size];
+        Item[] items = new Item[IdRegistry.Kind.ITEM.size];
+        blocks[1] = stone;
+        items[1] = stoneItem;
+        Ids.useForTest(vanilla, blocks, items);
+        Ids.blocksList()[1] = null;
+        Ids.claimBlock(new Replacement(), 1);
+        assertSame(stoneItem, items[1]); // Item.itemsList[Block.stone.blockID], before the new block has an item
+    }
+
+    @Test
     void aReplacedBlockKeepsTheNumberItsFieldHad() {
         Original original = new Original();
         Ids.claimBlock(original, 904);

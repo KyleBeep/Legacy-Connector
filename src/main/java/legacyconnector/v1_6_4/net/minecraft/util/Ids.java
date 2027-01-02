@@ -829,8 +829,11 @@ public final class Ids {
         Object cleared = null;
         if (requested > 0 && requested < blocks.length && blocks[requested] == null && !current.hiddenBlocks.get(requested)) {
             Object held = registry.get(IdRegistry.Kind.BLOCK, requested);
+            boolean vanillaItem = "minecraft".equals(registry.ownerOf(IdRegistry.Kind.ITEM, requested));
             if (registry.release(IdRegistry.Kind.BLOCK, requested)) {
-                items[requested] = null; // its ItemBlock leaves with it
+                // a mod's ItemBlock leaves with its block. The game's own stays in the list until the new block's is made, as it did for a mod
+                // that cleared blocksList alone (RedPower's stone brick): another mod writes to it by number in between (GregTech, #945)
+                if (!vanillaItem) items[requested] = null;
                 cleared = held;
             }
         }
