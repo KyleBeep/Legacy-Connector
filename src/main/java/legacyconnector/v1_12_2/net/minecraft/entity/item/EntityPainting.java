@@ -114,6 +114,11 @@ public class EntityPainting extends EntityHanging {
 
     @Override
     protected void readEntityFromNBT(NBTTagCompound tag) {
+        // a painting of the game has its picture from its own data already; a tag that names none (today's form) leaves it
+        if (mcc$painting() != null && !tag.hasKey("Motive", 8)) {
+            super.readEntityFromNBT(tag);
+            return;
+        }
         String motive = tag.getString("Motive");
         EnumArt found = EnumArt.KEBAB; // also for a title nobody has (any more)
         for (EnumArt a : EnumArt.values()) if (a.title.equals(motive)) found = a;

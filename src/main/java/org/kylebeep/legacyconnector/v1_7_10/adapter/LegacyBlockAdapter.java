@@ -89,6 +89,11 @@ public interface LegacyBlockAdapter extends LegacyBlockHostBase, net.minecraft.w
         return LegacyBlockCore.create(legacy);
     }
 
+    /** See {@link LegacyBlockCore#create(Block, boolean)}. */
+    static LegacyBlockAdapter create(Block legacy, boolean wideMeta) {
+        return LegacyBlockCore.create(legacy, wideMeta);
+    }
+
     @Override
     default net.minecraft.network.chat.Component mcc$codeName(net.minecraft.world.item.ItemStack stack) {
         LegacyBlockCore core = mcc$core();

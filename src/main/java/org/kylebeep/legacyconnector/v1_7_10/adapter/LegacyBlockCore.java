@@ -81,6 +81,10 @@ public final class LegacyBlockCore {
     final net.minecraft.world.level.block.Block block;
 
     public static final IntegerProperty META = IntegerProperty.create("meta", 0, 15);
+    /** The upper four bits, on the blocks of a mod that keeps block metadata as a whole byte ({@code LegacyMods.wideBlockMetadata}). */
+    public static final IntegerProperty META_HIGH = IntegerProperty.create("meta_high", 0, 15);
+    /** Set while such a block is constructed (see {@link #PENDING}). */
+    private static final ThreadLocal<Boolean> WIDE = new ThreadLocal<>();
 
     /**
      * The legacy block this modern block runs, the same object as {@code bound.legacy}: kept as its own field so the many per-call reads stay
@@ -526,6 +530,28 @@ public final class LegacyBlockCore {
         return changed;
     }
 
+    /** As {@link #create(Block)}; {@code wideMeta}: the block's states hold metadata up to 255. */
+    public static LegacyBlockAdapter create(Block legacy, boolean wideMeta) {
+        if (!wideMeta) return create(legacy);
+        WIDE.set(Boolean.TRUE);
+        try {
+            return create(legacy);
+        } finally {
+            WIDE.remove();
+        }
+    }
+
+    /** {@code state} with the metadata {@code meta}; above 15 only where the block has {@link #META_HIGH}. */
+    static BlockState withMeta(BlockState state, int meta) {
+        BlockState low = state.setValue(META, meta & 15);
+        return low.hasProperty(META_HIGH) ? low.setValue(META_HIGH, meta >> 4 & 15) : low;
+    }
+
+    /** The metadata of a state that holds it in {@link #META} and, on some blocks, {@link #META_HIGH}. */
+    static int wholeMeta(BlockState state) {
+        return state.getValue(META) | (state.hasProperty(META_HIGH) ? state.getValue(META_HIGH) << 4 : 0);
+    }
+
     public static LegacyBlockAdapter create(Block legacy) {
         BlockBehaviour.Properties p = properties(legacy);
         boolean te = legacy instanceof legacyconnector.v1_7_10.net.minecraft.block.ITileEntityProvider
@@ -782,8 +808,10 @@ public final class LegacyBlockCore {
     /** The states of a host being built (called from its createBlockStateDefinition, inside the Block constructor). */
     static void defineStates(StateDefinition.Builder<net.minecraft.world.level.block.Block, BlockState> builder) {
         MemberSpec spec = PENDING.get();
-        if (spec == null) builder.add(META);
-        else if (spec.property() != null) builder.add(spec.property());
+        if (spec == null) {
+            builder.add(META);
+            if (WIDE.get() != null) builder.add(META_HIGH);
+        } else if (spec.property() != null) builder.add(spec.property());
     }
 
     /**
@@ -863,12 +891,12 @@ public final class LegacyBlockCore {
     }
 
     private int metaIn(BlockState state) {
-        return metaProperty == null ? keyMeta : state.getValue(metaProperty);
+        return metaProperty == null ? keyMeta : metaProperty == META ? wholeMeta(state) : state.getValue(metaProperty);
     }
 
     /** The state of this very block for a meta it holds (the base holds all; otherwise the base's), ignoring the flattening. */
     private BlockState ownState(int meta) {
-        if (metaProperty == META) return host.mcc$synced(block.defaultBlockState().setValue(META, meta));
+        if (metaProperty == META) return host.mcc$synced(withMeta(block.defaultBlockState(), meta));
         if (metaProperty == null) return meta == keyMeta ? block.defaultBlockState() : familyBase.mcc$core().ownState(meta);
         return metaProperty.getPossibleValues().contains(meta) ? host.mcc$synced(block.defaultBlockState().setValue(metaProperty, meta))
                 : familyBase.mcc$core().ownState(meta);
@@ -1035,7 +1063,7 @@ public final class LegacyBlockCore {
         int m = org.kylebeep.legacyconnector.v1_7_10.compat.ids.WideIds1710.meta(meta);
         LegacyBlockAdapter[] owners = byMeta;
         LegacyBlockAdapter owner = owners == null || m >= owners.length ? null : owners[m];
-        if (owner == null && m > 15) {
+        if (owner == null && m > 15 && !block.defaultBlockState().hasProperty(META_HIGH)) {
             // no item places this one and none drops from it: no state was made for it
             if (!noState) {
                 noState = true;
@@ -1044,7 +1072,7 @@ public final class LegacyBlockCore {
             m &= 15;
             owner = owners == null ? null : owners[m];
         }
-        return owner != null ? owner.mcc$core().ownState(m) : host.mcc$synced(block.defaultBlockState().setValue(META, m));
+        return owner != null ? owner.mcc$core().ownState(m) : host.mcc$synced(withMeta(block.defaultBlockState(), m));
     }
 
     // ------------------------------------------------------------------ helpers

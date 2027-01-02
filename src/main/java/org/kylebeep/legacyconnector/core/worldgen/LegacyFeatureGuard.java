@@ -39,14 +39,65 @@ public final class LegacyFeatureGuard {
         return DEPTH.get()[0] > 0;
     }
 
+    private static volatile java.util.Set<String> modules;
+
+    /** The module names the translated mods of both loaders have: their ids, a Fabric id's '-' also as the '_' its module has instead. */
+    static java.util.Set<String> hostedModules() {
+        java.util.Set<String> names = modules;
+        if (names == null) modules = names = moduleNames(org.kylebeep.legacyconnector.v1_20_1.Forge1201Runtime.contentModIds());
+        return names;
+    }
+
+    static java.util.Set<String> moduleNames(java.util.Set<String> ids) {
+        java.util.Set<String> names = new java.util.HashSet<>(ids);
+        for (String id : ids) names.add(id.replace('-', '_'));
+        return java.util.Collections.unmodifiableSet(names);
+    }
+
     public static boolean isLegacy(Object feature) {
-        return feature != null && LEGACY.computeIfAbsent(feature.getClass(), LegacyFeatureGuard::ofLegacyMod);
+        return feature != null && isLegacyType(feature.getClass());
+    }
+
+    private static boolean isLegacyType(Class<?> type) {
+        return LEGACY.computeIfAbsent(type, LegacyFeatureGuard::ofLegacyMod);
+    }
+
+    /** Whether the calling thread is in a legacy scope, or has a hosted legacy mod's code anywhere below it. */
+    static boolean legacyHere() {
+        return inLegacyFeature() || onStack(LegacyFeatureGuard::isLegacyType);
+    }
+
+    static boolean onStack(java.util.function.Predicate<Class<?>> legacy) {
+        return STACK.walk(frames -> frames.anyMatch(f -> legacy.test(f.getDeclaringClass())));
+    }
+
+    private static final StackWalker STACK = StackWalker.getInstance(StackWalker.Option.RETAIN_CLASS_REFERENCE);
+
+    /**
+     * Runs {@code run} as a hosted legacy mod's code when {@code namespace} is one's: what the game does itself for a mod's data, as creating the
+     * mobs of its biome or of its structure's templates, has no code of the mod below it.
+     */
+    public static void forData(String namespace, Runnable run) {
+        forData(namespace, hostedModules(), run);
+    }
+
+    static void forData(String namespace, java.util.Set<String> hosted, Runnable run) {
+        if (namespace == null || !hosted.contains(namespace)) {
+            run.run();
+            return;
+        }
+        enter();
+        try {
+            run.run();
+        } finally {
+            exit();
+        }
     }
 
     private static boolean ofLegacyMod(Class<?> type) {
         try {
             Module module = type.getModule();
-            return module.isNamed() && org.kylebeep.legacyconnector.v1_20_1.Forge1201Runtime.modIds().contains(module.getName());
+            return module.isNamed() && hostedModules().contains(module.getName());
         } catch (RuntimeException | LinkageError e) {
             return false;
         }
@@ -56,7 +107,7 @@ public final class LegacyFeatureGuard {
     public static String legacyModIn(Throwable error) {
         java.util.Set<String> mods;
         try {
-            mods = org.kylebeep.legacyconnector.v1_20_1.Forge1201Runtime.modIds();
+            mods = hostedModules();
         } catch (RuntimeException | LinkageError e) {
             return null;
         }

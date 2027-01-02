@@ -28,6 +28,14 @@ class EmptyTilesTest {
     }
 
     @Test
+    void theGamesOwnEmptyTilesAreEmptyThoughNoJarBringsTheSheet() {
+        assertEquals("assets/legacy147/textures/blocks/terrain_png/180.png", EmptyTiles.missing("legacy147:blocks/terrain_png/180", List.of()));
+        assertEquals("assets/legacy147/textures/blocks/gui_items_png/239.png", EmptyTiles.missing("legacy147:blocks/gui_items_png/239", List.of()));
+        assertNull(EmptyTiles.missing("legacy147:blocks/terrain_png/57", List.of())); // a tile the game drew
+        assertNull(EmptyTiles.missing("legacy147:blocks/terrain_png/180", List.of("assets/legacy147/textures/blocks/terrain_png/180.png"))); // drawn by a jar
+    }
+
+    @Test
     void thePictureIsSeeThrough() throws Exception {
         var image = ImageIO.read(new ByteArrayInputStream(EmptyTiles.picture()));
         assertEquals(16, image.getWidth());

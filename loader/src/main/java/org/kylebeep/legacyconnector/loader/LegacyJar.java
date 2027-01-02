@@ -77,6 +77,8 @@ public final class LegacyJar {
     public final java.util.Set<String> mixinConfigsAlways = new java.util.HashSet<>();
     /** Files another jar of the set gives this one (a mixin-only jar's configs, see {@code MixinOnlyJars}); read as if the jar held them. */
     public final java.util.Map<String, byte[]> adoptedResources = new java.util.TreeMap<>();
+    /** A jar mod that widened block metadata to a byte in its copy of the game's chunk section ({@code EditedBlockMetadata}); set by the transformer. */
+    public boolean wideBlockMetadata;
     public String accessTransformer;
     public final List<String> notes = new ArrayList<>();
     /**

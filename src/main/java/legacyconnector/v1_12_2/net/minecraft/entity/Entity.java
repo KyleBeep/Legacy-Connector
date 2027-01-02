@@ -1450,6 +1450,7 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
             if (modernTag.contains("attributes")) modernTag.remove("Attributes");
             if (!mcc$hosted()) modernTag = org.kylebeep.legacyconnector.core.OldStackTags.present(mcc$entity, modernTag, Entity::mcc$readStack,
                     old -> new legacyconnector.v1_12_2.net.minecraft.village.MerchantRecipeList(new NBTTagCompound(old)).mcc$toModern());
+            if (!mcc$hosted()) modernTag = org.kylebeep.legacyconnector.v1_12_2.bridge.OldHangingTags1122.present(mcc$entity.getType(), modernTag);
             boolean emptyName = tag.hasKey("CustomName", 8) && tag.getString("CustomName").isEmpty();
             if (emptyName) {
                 modernTag.remove("CustomName");

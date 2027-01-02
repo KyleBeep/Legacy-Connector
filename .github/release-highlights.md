@@ -44,3 +44,5 @@
 - **Portal Gun** (1.12.2): looking into a portal shows what is on the other side.
 - **Long piston arms and other thin blocks** of 1.7.10 and older mods are drawn at their own size instead of as full blocks, for example in More Pistons.
 - **Animania** (1.12.2): its manual opens, and the settings of its add-ons are read.
+- **ComputerCraft turtles** (1.4.7) dig below height zero, and so do other old machines that check the height.
+- **GregTech** (1.4.7) adds all its recipes beside RedPower, and machines of 1.7.10 and older mods show their own picture in the inventory.
