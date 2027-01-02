@@ -61,8 +61,8 @@ final class WorldCutBoxes1171 {
     /** {@code pos.getY()} compared with 255 or 256, or with what {@link PosHeightChecks} put there for a position whose level is known. */
     private static boolean searchesToTheTop(MethodNode m) {
         for (AbstractInsnNode in : m.instructions) {
-            if (!(in instanceof MethodInsnNode c) || !c.name.equals("getY") || !c.desc.equals("()I")) continue;
-            AbstractInsnNode to = next(c);
+            if (!PosHeightChecks.isGetY(in, PosHeightChecks.MODERN)) continue;
+            AbstractInsnNode to = next(in);
             // the level PosHeightChecks asks is loaded first
             while (to != null && (to.getOpcode() == Opcodes.ALOAD || to.getOpcode() == Opcodes.GETFIELD)) to = next(to);
             boolean top = to != null && (isTop(to) || to instanceof MethodInsnNode h && h.owner.equals(HELPER) && (h.name.equals("top") || h.name.equals("lastY")));

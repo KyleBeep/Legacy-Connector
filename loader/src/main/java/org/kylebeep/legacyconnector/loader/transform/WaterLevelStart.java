@@ -17,8 +17,9 @@ import org.objectweb.asm.tree.MethodNode;
  * {@code -Double.MAX_VALUE}, and so does the mods' code after this pass.
  *
  * <p>Rule, per method, all of it in the same method: a double field is set to the constant {@code Double.MIN_VALUE}, is later set to
- * {@code Math.max} of something, and is read; and the method reads the lower height ({@code minY}) of a box. The last part tells a height from any
- * other largest value, whose start at 0 may be meant. With water at 0 and above the result is the same as before.</p>
+ * {@code Math.max} of something, and is read; and the method reads the lower height ({@code minY}) of the game's box. The last part tells a height from
+ * any other largest value, whose start at 0 may be meant. It is the same field only when the class it is named with is the same too: another object's
+ * field of that name says nothing about this one. With water at 0 and above the result is the same as before.</p>
  */
 final class WaterLevelStart {
     /** The lower height of a box as the passes see it: by name, by id, or through the accessor the linker made of it. */
@@ -47,11 +48,11 @@ final class WaterLevelStart {
         return n;
     }
 
-    /** Whether the method reads the field and stores a {@code Math.max} into it. */
+    /** Whether the method reads the field, by its class and name, and stores a {@code Math.max} into it. */
     private static boolean raised(MethodNode m, FieldInsnNode field) {
         boolean read = false, max = false;
         for (AbstractInsnNode in = field.getNext(); in != null; in = in.getNext()) {
-            if (!(in instanceof FieldInsnNode f) || !f.name.equals(field.name) || !f.desc.equals("D")) continue;
+            if (!(in instanceof FieldInsnNode f) || !f.owner.equals(field.owner) || !f.name.equals(field.name) || !f.desc.equals("D")) continue;
             if (f.getOpcode() == Opcodes.GETFIELD) read = true;
             if (f.getOpcode() == Opcodes.PUTFIELD && previous(f) instanceof MethodInsnNode c && c.owner.equals("java/lang/Math")
                     && c.name.equals("max") && c.desc.equals("(DD)D")) max = true;
@@ -61,10 +62,15 @@ final class WaterLevelStart {
 
     private static boolean readsLowerHeight(MethodNode m) {
         for (AbstractInsnNode in = m.instructions.getFirst(); in != null; in = in.getNext()) {
-            if (in instanceof FieldInsnNode f && f.getOpcode() == Opcodes.GETFIELD && f.desc.equals("D") && LOWER.contains(f.name)) return true;
-            if (in instanceof MethodInsnNode c && c.desc.endsWith(")D") && LOWER.contains(c.name)) return true;
+            if (in instanceof FieldInsnNode f && f.getOpcode() == Opcodes.GETFIELD && f.desc.equals("D") && isBox(f.owner) && LOWER.contains(f.name)) return true;
+            if (in instanceof MethodInsnNode c && c.desc.endsWith(")D") && isBox(c.owner) && LOWER.contains(c.name)) return true;
         }
         return false;
+    }
+
+    /** The game's box, by its old name, today's, or the name it has in the layer. */
+    private static boolean isBox(String owner) {
+        return owner.contains("net/minecraft/") && (owner.endsWith("/AxisAlignedBB") || owner.endsWith("/AABB"));
     }
 
     private static AbstractInsnNode next(AbstractInsnNode in) {

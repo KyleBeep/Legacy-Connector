@@ -198,7 +198,8 @@ final class PosHeightChecks {
         return in instanceof MethodInsnNode c && c.getOpcode() == Opcodes.INVOKESTATIC && c.owner.equals("java/lang/Math") && c.name.equals(name) && c.desc.equals("(II)I");
     }
 
-    private static boolean isGetY(AbstractInsnNode in, Names names) {
+    /** {@code getY()} of one of the game's position classes. */
+    static boolean isGetY(AbstractInsnNode in, Names names) {
         return in instanceof MethodInsnNode c && c.desc.equals("()I") && names.getY.contains(c.name) && names.positions.contains(c.owner);
     }
 

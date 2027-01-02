@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Consumer;
 import org.junit.jupiter.api.Test;
 import org.kylebeep.legacyconnector.loader.LegacyVersion;
@@ -43,10 +44,54 @@ public class BelowZero1171Test {
             return this.largest;
         }
 
+        /** A largest value beside another class's {@code minY}, which is no height of a box. */
+        public double onPaper(Chart chart, double[] hits) {
+            this.largest = Double.MIN_VALUE;
+            for (double hit : hits) this.largest = Math.max(hit, this.largest);
+            return this.largest + chart.minY;
+        }
+
         /** The same of a box, but in a local: not the boat's field. */
         public double plain(Box box) {
             this.largest = Double.MIN_VALUE;
             return this.largest + box.minY;
+        }
+    }
+
+    /** A drawing's lower edge. */
+    public static class Chart {
+        public double minY;
+    }
+
+    /** Another class with a field of the same name and type as {@link Ferry}'s. */
+    public static class Tank {
+        public double level = -9;
+    }
+
+    /** Two objects of two classes in one method, each with a {@code level}. */
+    public static class Ferry {
+        public double level;
+
+        /** The other one is raised, this one only starts and is read. */
+        public double raisesTheOther(Box box, Tank tank, double[] water) {
+            this.level = Double.MIN_VALUE;
+            for (double height : water) tank.level = Math.max(height, tank.level);
+            return box.minY < tank.level ? this.level : 0;
+        }
+
+        /** This one is raised without being read, the other one is read. */
+        public double readsTheOther(Box box, Tank tank, double height) {
+            this.level = Double.MIN_VALUE;
+            if (box.minY < tank.level) this.level = Math.max(height, tank.level);
+            return tank.level;
+        }
+
+        /** This one is a boat's search; the other one's start stays. */
+        public double searches(Box box, Tank tank, double[] water) {
+            this.level = Double.MIN_VALUE;
+            tank.level = Double.MIN_VALUE;
+            for (double height : water) if (box.minY < height) this.level = Math.max(height, this.level);
+            return tank.level;
         }
     }
 
@@ -118,11 +163,28 @@ public class BelowZero1171Test {
         }
     }
 
+    /** Something else with a {@code getY()}. */
+    public static class Widget {
+        public int y;
+
+        public int getY() {
+            return y;
+        }
+    }
+
     /** A rope: its box goes from the block that holds it down to the ground. */
     public static class Rope {
         public Grid hangs(Place place, int holder) {
             while (place.y != holder && place.getY() < 256) place.y++;
             Grid box = new Grid(0, 0, 0, 1, place.y, 1);
+            box.minY = 1;
+            return box;
+        }
+
+        /** No position: a part of a window, which is 256 high. */
+        public Grid window(Widget part) {
+            while (part.getY() < 256) part.y++;
+            Grid box = new Grid(0, 5, 0, 1, part.getY(), 1);
             box.minY = 1;
             return box;
         }
@@ -141,17 +203,26 @@ public class BelowZero1171Test {
         }
     }
 
+    /** The test's classes that stand for the game's, which the passes know by their names. */
+    private static final Map<String, String> GAME = Map.of(name(Box.class), "net/minecraft/world/phys/AABB", name(Place.class), "net/minecraft/core/BlockPos");
+
+    private static String name(Class<?> type) {
+        return type.getName().replace('.', '/');
+    }
+
     private static ClassNode read(Class<?> type) throws Exception {
         try (InputStream in = type.getResourceAsStream("/" + type.getName().replace('.', '/') + ".class")) {
             ClassNode node = new ClassNode();
-            new ClassReader(in).accept(node, 0);
+            new ClassReader(in).accept(new ClassRemapper(node, new SimpleRemapper(GAME)), 0);
             return node;
         }
     }
 
     private static Class<?> load(ClassNode node) {
         ClassWriter out = new ClassWriter(0);
-        node.accept(new ClassRemapper(out, new SimpleRemapper(WorldCutBoxes1171.HELPER, Limits.class.getName().replace('.', '/'))));
+        Map<String, String> back = new java.util.HashMap<>(Map.of(WorldCutBoxes1171.HELPER, name(Limits.class)));
+        GAME.forEach((mine, games) -> back.put(games, mine));
+        node.accept(new ClassRemapper(out, new SimpleRemapper(back)));
         byte[] code = out.toByteArray();
         return new ClassLoader(BelowZero1171Test.class.getClassLoader()) {
             Class<?> define() {
@@ -187,6 +258,31 @@ public class BelowZero1171Test {
         Object s = ship.getConstructor().newInstance();
         assertEquals(Double.MIN_VALUE, ship.getMethod("strongest", double[].class).invoke(s, (Object) new double[] {-3}));
         assertEquals(Double.MIN_VALUE, ship.getMethod("plain", Box.class).invoke(s, new Box()));
+    }
+
+    @Test
+    void aFieldOfAnotherClassWithTheSameNameIsAnotherField() throws Exception {
+        ClassNode node = read(Ferry.class);
+        assertEquals(1, WaterLevelStart.apply(node), "only the start of the one that is raised and read itself");
+        Class<?> type = load(node);
+        Object ferry = type.getConstructor().newInstance();
+        Box box = new Box();
+        box.minY = -61.2;
+        assertEquals(Double.MIN_VALUE, type.getMethod("raisesTheOther", Box.class, Tank.class, double[].class).invoke(ferry, box, new Tank(), new double[] {-3}));
+        box.minY = 5;
+        type.getMethod("readsTheOther", Box.class, Tank.class, double.class).invoke(ferry, box, new Tank(), -3);
+        assertEquals(Double.MIN_VALUE, type.getField("level").getDouble(ferry), "not raised here: the start stays");
+        box.minY = -61.2;
+        assertEquals(Double.MIN_VALUE, type.getMethod("searches", Box.class, Tank.class, double[].class).invoke(ferry, box, new Tank(), new double[] {-60.5}));
+        assertEquals(-60.5, type.getField("level").getDouble(ferry), "the search itself");
+    }
+
+    @Test
+    void anotherClassesLowerEdgeIsNoBox() throws Exception {
+        ClassNode node = read(Ship.class);
+        WaterLevelStart.apply(node);
+        Class<?> ship = load(node);
+        assertEquals(Double.MIN_VALUE, ship.getMethod("onPaper", Chart.class, double[].class).invoke(ship.getConstructor().newInstance(), new Chart(), new double[] {-3}));
     }
 
     @Test
@@ -260,6 +356,7 @@ public class BelowZero1171Test {
         at.y = -40;
         assertEquals(List.of(0, -63, 0, 1, -30, 1), numbers(type.getMethod("hangs", Place.class, int.class).invoke(rope, at, -30)));
         assertEquals(List.of(0, 1, 0, 1, -30, 1), numbers(type.getMethod("leftAlone", Place.class).invoke(rope, at)), "no search to the top: another box");
+        assertEquals(List.of(0, 1, 0, 1, 256, 1), numbers(type.getMethod("window", Widget.class).invoke(rope, new Widget())), "not a position in the world");
     }
 
     @Test
