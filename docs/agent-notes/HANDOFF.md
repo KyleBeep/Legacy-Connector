@@ -109,7 +109,7 @@ the PR as merged. Read the diff first: a green check is not a review.
 
 Roadmap and order of versions: `CLAUDE.md`, "Roadmap and rules". Diagnostics plan: reference dumps from the real Forge, compared with the layer's (`docs/wiki/Diagnostics.md`).
 
-## 6. Where things stand (2027-01-02, about 16:45 UTC; update this section)
+## 6. Where things stand (2027-01-02, about 17:15 UTC; update this section)
 
 Stable 0.6.5 (2027-01-01), built from master `8ac6d937b6`; 0.6.4 came out a few hours before it and had the fault with worlds of 0.6.3. maxgamer134 works daily through pull requests, mostly with Claude Code too; agree on who takes what on the issue itself.
 
@@ -118,6 +118,10 @@ the cause is unknown without it, and let the reporter confirm the rest.
 **Reika's mods:** the reported failure to start was probably a mix of V33 and V34 jars (maintainer, 2027-01-01); the mods themselves refuse that. Release V34a starts on a server and in a client (suites
 `reika1710`, `chromaticraft1710` and the client scenarios of the same names with `-start`). No further work planned.
 **SwiftBoot:** works beside the layer in three starts; replacing a translated jar that SwiftBoot holds open still needs a try on Windows.
+
+**1.20.x is beta since 2027-01-02** (maintainer); 1.20.2 to 1.20.6 stay alpha. README, store pages and the website show 1.20 to 1.20.6 as one entry (data key `1.20.1`). The CurseForge page has to be pasted by hand
+from `.github/description/curseforge.md`. Next candidates: 1.16.x (a big pack in a real client first), then 1.10.x and 1.11.x (more client scenes).
+**Pull requests and forks:** #950, #952 and #953 are merged. The maintainer asked for all forks to be looked through; `w0102s-forks1710` and `w0102s-forksnew` take over what fits.
 
 **Rotation:** agents go through all open issues until none is left; their rules are in `.claude/lead-scripts/coding-only-0101.md` of the main checkout. Most issues wait for their reporters.
 

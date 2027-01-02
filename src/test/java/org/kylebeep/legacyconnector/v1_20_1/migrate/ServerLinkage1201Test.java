@@ -33,6 +33,7 @@ class ServerLinkage1201Test {
      * do are client helpers by the package's convention and are not checked). A helper that common code calls must never be added here.
      */
     private static final Set<String> CLIENT_ONLY = Set.of(
+            "ArmorPieceDrawn", // HumanoidModel: hooks of HumanoidArmorLayer.renderModel and one client mixin only
             "ConnectionCompat", // Minecraft, ConnectScreen, ServerData, User calls
             "CuriosHumanoidRender", // Curios ICurioRenderer.HumanoidRender (client API)
             "LegacyBookAccess", // BookViewScreen.BookAccess (client screen API)

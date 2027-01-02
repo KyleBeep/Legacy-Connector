@@ -5,6 +5,10 @@
   "compatibilityLevel": "JAVA_21",
   "plugin": "org.kylebeep.legacyconnector.mixinplugin.LegacyMixinPlugin",
   "mixins": [
+    "MobEffectDurationLegacy1192Mixin",
+    "CrossbowShootingPowerLegacy1192Mixin",
+    "ShapedPatternLimitLegacy1192Mixin",
+    "RecipeManagerPatternSizeLegacy1192Mixin",
     "IOUtilitiesGuardMixin", "EntitySaveWalkMixin", "EntitySaveWalkMoveMixin",
     "ServerLevelTellsMixin", "ServerLevelKnownStartsMixin", "HoverItemOldFormsMixin",
     "EntityOwnSoundMixin", "PlayerOwnSoundMixin",
@@ -166,7 +170,7 @@
     "ItemTab1192Mixin",
     "ChunkGeneratorStructures1192Mixin",
     "ChunkGeneratorSwappedSourceMixin",
-    "StructureReplacedNetherMixin",
+    "StructureReplacedNetherMixin", "StructurePieceBoxAsGiven1165Mixin",
     "ChunkDecorationAnswersMixin", "FinalizedSpawnSideMixin",
     "FileToIdConverterUnlistedMixin",
     "SurfaceRuleStateEmulationMixin",
@@ -699,7 +703,7 @@
     "ChunkMapSaveInvoker",
     "LevelBlockEntityJoinsMixin",
     "LevelChunkBeforeBlockGoesMixin",
-    "LevelChunkFelledTreeMixin",
+    "LevelChunkFelledTreeMixin", "BlockEntityRevivalMixin",
     "EntityOwnBoxStepMixin",
     "LevelChunkBlockEntityJoinsMixin",
     "LevelChunkPacketTagsMixin",
@@ -791,6 +795,8 @@
     "ClipContextRayPassedMixin", "ServerSneakBypass1122Mixin"
   ],
   "client": [
+    "ItemRendererTryGuiItemLegacy1192Mixin",
+    "GuiGraphicsTryGuiItemLegacy1192Mixin",
     "HumanoidPoseLeftoversMixin",
     "MinecraftModCursorMixin", "MouseHandlerModCursorMixin",
     "ClientLevelTellsMixin", "ClientSentSoundsMixin", "TextureAtlasNullNameMixin",
