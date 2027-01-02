@@ -925,6 +925,15 @@ public final class Misc1165 {
         return ServerResources1165.current(null, server);
     }
 
+    /**
+     * A 1.16 mod's read of {@code Ingredient.matchingStacks}: filled. The 1.20.1 read answers null once for code that reads, calls {@code getItems()}
+     * and reads again; a 1.16 mod reads once, after the game had filled the field.
+     */
+    public static net.minecraft.world.item.ItemStack[] filledStacks(net.minecraft.world.item.crafting.Ingredient ingredient) {
+        var stacks = org.kylebeep.legacyconnector.v1_20_1.migrate.ApiCompat.ingredientStacks(ingredient);
+        return stacks != null || ingredient == null ? stacks : org.kylebeep.legacyconnector.v1_20_1.migrate.ApiCompat.ingredientStacks(ingredient);
+    }
+
     /** 1.16 {@code WorldgenRandom.setBaseChunkSeed(x, z)}. */
     public static long baseChunkSeed(net.minecraft.world.level.levelgen.WorldgenRandom random, int x, int z) {
         long seed = (long) x * 341873128712L + (long) z * 132897987541L;
