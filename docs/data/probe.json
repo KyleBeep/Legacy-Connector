@@ -824,6 +824,316 @@
    }
   },
   {
+   "mc": "1.0",
+   "date": "2027-01-02",
+   "version": "0.6.4-nightly.65.c12663e",
+   "counts": {
+    "links": 26,
+    "soft": 0,
+    "stubs": 0,
+    "gap_shim": 0,
+    "gap_mod": 0,
+    "gap_lib": 0,
+    "gap_version": 0,
+    "engine": 0
+   },
+   "env": {
+    "layer": "0.6.4-nightly.65.c12663e",
+    "jars": 48,
+    "minecraft": "1.21.1",
+    "neoforge": "21.1.268",
+    "shim": "86d632177b67"
+   },
+   "mods": [
+    [
+     "Block Helper",
+     "1.0.0",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "mod_Armour",
+     "0.0.0-legacy",
+     "links",
+     ""
+    ],
+    [
+     "mod_Chimney",
+     "0.0.0-legacy",
+     "links",
+     ""
+    ],
+    [
+     "mod_ComputerCraft",
+     "0.0.0-legacy",
+     "links",
+     ""
+    ],
+    [
+     "mod_CraftableMobSpawners",
+     "0.0.0-legacy",
+     "links",
+     ""
+    ],
+    [
+     "mod_CustomRecipes",
+     "0.0.0-legacy",
+     "links",
+     ""
+    ],
+    [
+     "mod_EE",
+     "0.0.0-legacy",
+     "links",
+     "4 synthesized stub(s)"
+    ],
+    [
+     "mod_Gol",
+     "0.0.0-legacy",
+     "links",
+     ""
+    ],
+    [
+     "mod_HeroesGuild",
+     "0.0.0-legacy",
+     "links",
+     ""
+    ],
+    [
+     "mod_IC2",
+     "0.0.0-legacy",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "mod_IC2AdvancedMachines",
+     "0.0.0-legacy",
+     "links",
+     ""
+    ],
+    [
+     "mod_idchecker",
+     "0.0.0-legacy",
+     "links",
+     ""
+    ],
+    [
+     "mod_LogisticsPipes",
+     "0.0.0-legacy",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "mod_MagicLightDust",
+     "0.0.0-legacy",
+     "links",
+     ""
+    ],
+    [
+     "mod_MagicWands",
+     "0.0.0-legacy",
+     "links",
+     ""
+    ],
+    [
+     "mod_NotEnoughItems",
+     "0.0.0-legacy",
+     "links",
+     "5 synthesized stub(s)"
+    ],
+    [
+     "mod_PlasticCraft",
+     "0.0.0-legacy",
+     "links",
+     ""
+    ],
+    [
+     "mod_PortalGun",
+     "0.0.0-legacy",
+     "links",
+     "2 synthesized stub(s)"
+    ],
+    [
+     "mod_Railcraft",
+     "0.0.0-legacy",
+     "links",
+     "6 synthesized stub(s)"
+    ],
+    [
+     "mod_SmartMoving",
+     "0.0.0-legacy",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "mod_Somnia",
+     "0.0.0-legacy",
+     "links",
+     ""
+    ],
+    [
+     "mod_ThaumCraft",
+     "0.0.0-legacy",
+     "links",
+     ""
+    ],
+    [
+     "mod_Timber",
+     "0.0.0-legacy",
+     "links",
+     ""
+    ],
+    [
+     "mod_TooManyItems",
+     "0.0.0-legacy",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "mod_tropicraft",
+     "0.0.0-legacy",
+     "links",
+     "4 synthesized stub(s)"
+    ],
+    [
+     "mod_WolfHead",
+     "0.0.0-legacy",
+     "links",
+     ""
+    ]
+   ],
+   "stubCounts": {
+    "Block Helper": 1,
+    "mod_SmartMoving": 1,
+    "mod_NotEnoughItems": 5,
+    "mod_Railcraft": 6,
+    "mod_TooManyItems": 1,
+    "mod_tropicraft": 4,
+    "mod_LogisticsPipes": 1,
+    "mod_EE": 4,
+    "mod_IC2": 1,
+    "mod_PortalGun": 2
+   },
+   "stubMembers": 26,
+   "stubDistinct": 23,
+   "stubTop": [
+    [
+     "legacyconnector.v1_6_4.net.minecraft.src.Packet230ModLoader.r:Z",
+     2
+    ],
+    [
+     "legacyconnector.v1_7_10.net.minecraft.client.gui.inventory.GuiContainer.fastTransfer(II)V",
+     2
+    ],
+    [
+     "legacyconnector.v1_7_10.net.minecraft.client.gui.inventory.GuiContainer.mcc125$was$b$c()V",
+     2
+    ],
+    [
+     "legacyconnector.v1_6_4.net.minecraft.network.packet.Packet13PlayerLookMove.mcc125$c:I",
+     1
+    ],
+    [
+     "legacyconnector.v1_6_4.net.minecraft.network.packet.Packet13PlayerLookMove.mcc125$i()I",
+     1
+    ],
+    [
+     "legacyconnector.v1_6_4.net.minecraft.network.packet.Packet13PlayerLookMove.mcc125$k()Llegacyconnector.v1_6_4.net.minecraft.network.packet.Packet13PlayerLookMove;",
+     1
+    ],
+    [
+     "legacyconnector.v1_7_10.net.minecraft.block.Block.a(Llegacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayer;)F",
+     1
+    ],
+    [
+     "legacyconnector.v1_7_10.net.minecraft.client.audio.SoundManager.<init>()V -> (Llegacyconnector.v1_7_10.net.minecraft.client.audio.SoundHandler;)V",
+     1
+    ],
+    [
+     "legacyconnector.v1_7_10.net.minecraft.client.gui.FontRenderer.FIXER_VERSION:Ljava.lang.String;",
+     1
+    ],
+    [
+     "legacyconnector.v1_7_10.net.minecraft.client.gui.inventory.GuiContainer.mcc125$renderLabels()V",
+     1
+    ],
+    [
+     "legacyconnector.v1_7_10.net.minecraft.client.gui.inventory.GuiContainer.refresh()V",
+     1
+    ],
+    [
+     "legacyconnector.v1_7_10.net.minecraft.client.gui.inventory.GuiContainer.sendWindowClick(Llegacyconnector.v1_7_10.net.minecraft.inventory.Slot;IIZ)V",
+     1
+    ],
+    [
+     "legacyconnector.v1_7_10.net.minecraft.client.renderer.entity.RenderPlayer.a()V",
+     1
+    ],
+    [
+     "legacyconnector.v1_7_10.net.minecraft.entity.item.EntityMinecart.customDoubleVars:Ljava.util.Map;",
+     1
+    ],
+    [
+     "legacyconnector.v1_7_10.net.minecraft.entity.item.EntityMinecart.getCustomBooleanVariable(Ljava.lang.String;)Z",
+     1
+    ],
+    [
+     "legacyconnector.v1_7_10.net.minecraft.entity.item.EntityMinecart.getCustomDoubleVariable(Ljava.lang.String;)D",
+     1
+    ],
+    [
+     "legacyconnector.v1_7_10.net.minecraft.entity.item.EntityMinecart.putCustomBooleanVariable(Ljava.lang.String;Z)V",
+     1
+    ],
+    [
+     "legacyconnector.v1_7_10.net.minecraft.entity.passive.EntityAnimal.mcc125$interpolateOnly:Z",
+     1
+    ],
+    [
+     "legacyconnector.v1_7_10.net.minecraft.entity.passive.EntityWaterMob.mcc125$interpolateOnly:Z",
+     1
+    ],
+    [
+     "legacyconnector.v1_7_10.net.minecraft.inventory.IInventory.d_(I)Llegacyconnector.v1_6_4.net.minecraft.network.packet.Packet13PlayerLookMove;",
+     1
+    ],
+    [
+     "legacyconnector.v1_7_10.net.minecraft.util.MovementInput.mcc125$tick(Llegacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayer;)V",
+     1
+    ],
+    [
+     "legacyconnector_synth.v1_4_7.net.minecraft.block.StepSoundSand.<init>(Ljava.lang.String;FF)V",
+     1
+    ],
+    [
+     "legacyconnector_synth.v1_4_7.net.minecraft.network.packet.Packet0KeepAlive.<init>()V",
+     1
+    ]
+   ],
+   "assets": {
+    "checked": 26,
+    "modsWithLayerProblems": 0,
+    "layerRefs": 0,
+    "modsWithOwnProblems": 0,
+    "ownRefs": 0
+   },
+   "source": "mcarchive",
+   "vs": {
+    "date": "2026-12-28",
+    "version": "0.6.3-nightly.61.47c93f0",
+    "regressed": [],
+    "fixed": [
+     [
+      "Block Helper",
+      "gap_mod",
+      "links"
+     ]
+    ],
+    "regressedCount": 0,
+    "fixedCount": 1
+   }
+  },
+  {
    "mc": "1.1",
    "date": "2026-12-22",
    "version": "0.6.2-nightly.654.8e72a72",
