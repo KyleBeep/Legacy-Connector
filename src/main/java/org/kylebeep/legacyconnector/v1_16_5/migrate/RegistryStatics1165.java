@@ -25,8 +25,10 @@ public final class RegistryStatics1165 {
         return ResourceKey.createRegistryKey(ResourceLocation.parse(name));
     }
 
+    @SuppressWarnings("unchecked")
     public static <T> T registerMapping(Registry<? super T> registry, int id, String name, T value) {
-        return Registry.register(registry, name, value);
+        // into a view of a registry that is data now (paintings, enchantments), as Registry.register itself (MiscCompat)
+        return (T) org.kylebeep.legacyconnector.v1_20_1.migrate.MiscCompat.registerLate((Registry<Object>) (Registry<?>) registry, name, (Object) value);
     }
 
     public static <T> Registry<T> registerSimple(ResourceKey<? extends Registry<T>> key, java.util.function.Supplier<T> bootstrap) {

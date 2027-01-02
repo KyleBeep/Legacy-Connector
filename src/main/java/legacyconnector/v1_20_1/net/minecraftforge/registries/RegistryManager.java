@@ -46,6 +46,8 @@ public final class RegistryManager {
         java.util.List<ResourceLocation> keys = new java.util.ArrayList<>(net.minecraft.core.registries.BuiltInRegistries.REGISTRY.keySet());
         keys.add(ResourceLocation.parse(ENCHANTMENT));
         keys.add(ResourceLocation.parse(BIOME));
+        keys.add(ResourceLocation.parse(PAINTING));
+        keys.add(ResourceLocation.parse(BANNER));
         for (ResourceLocation key : keys) {
             ForgeRegistry<?> registry = getRegistry(key);
             if (registry != null && !out.containsValue(registry)) out.putIfAbsent(key, registry);
@@ -75,6 +77,11 @@ public final class RegistryManager {
             // answers the world's biomes and, before a world exists, the game's and mods' own (a mod's config reload resolving biome names at server start)
             return (ForgeRegistry<V>) (Object) ForgeRegistries.BIOMES;
         }
+        // paintings and banner patterns: static up to 1.20.1, data now; the views ForgeRegistries.PAINTING_VARIANTS and a register of the key answer
+        if (reg == null && key != null && PAINTING.equals(key.toString())) return (ForgeRegistry<V>) (Object) ForgeRegistries.PAINTING_VARIANTS;
+        if (reg == null && key != null && BANNER.equals(key.toString())) {
+            return (ForgeRegistry<V>) (Object) new ForgeRegistryWrapper<>(net.minecraft.core.registries.Registries.BANNER_PATTERN);
+        }
         // a registry a legacy mod made in the running NewRegistryEvent: NeoForge adds it to the registry of registries after the event
         if (reg == null) reg = org.kylebeep.legacyconnector.v1_16_5.migrate.Registry1165.made(key);
         return reg == null ? null : ForgeRegistryWrapper.of((net.minecraft.core.Registry) reg);
@@ -82,6 +89,8 @@ public final class RegistryManager {
 
     private static final String ENCHANTMENT = "minecraft:enchantment";
     private static final String BIOME = "minecraft:worldgen/biome";
+    private static final String PAINTING = "minecraft:painting_variant";
+    private static final String BANNER = "minecraft:banner_pattern";
 
     public <V> ForgeRegistry<V> getRegistry(ResourceKey<? extends net.minecraft.core.Registry<V>> key) {
         return getRegistry(key.location());
