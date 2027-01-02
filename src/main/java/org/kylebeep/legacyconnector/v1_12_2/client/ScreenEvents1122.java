@@ -319,6 +319,7 @@ public final class ScreenEvents1122 {
             Screen shown = legacy.getGui() == null ? null : inPlaceOf(meant, ClientGui1122.host(legacy.getGui()));
             replaced.replaces(shown, () -> meant);
             e.setNewScreen(shown);
+            org.kylebeep.legacyconnector.core.client.LoadingStandIn.answered(e, shown);
         }
     }
 
