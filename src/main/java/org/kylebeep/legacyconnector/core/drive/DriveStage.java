@@ -312,6 +312,11 @@ final class DriveStage {
     }
 
     /** {@link #failed} for a step with a stack no player holds. */
+    void setAside(net.minecraft.resources.ResourceLocation block, String step, String why) {
+        String line = report.setAside(block.getNamespace(), block.toString(), step, why);
+        if (line != null) Drive.LOG.warn(line);
+    }
+
     void failedMadeUp(String mod, String object, String step, Throwable t) {
         String line = report.madeUpStack(mod, object, step, t);
         if (line != null) Drive.LOG.warn(line);

@@ -91,6 +91,8 @@ import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.items.IItemHandler;
+import org.kylebeep.legacyconnector.api.internal.BuiltinAdapters;
+import org.kylebeep.legacyconnector.api.internal.Convert;
 import org.kylebeep.legacyconnector.core.CommandOwners;
 import org.kylebeep.legacyconnector.core.degraded.GapEvents;
 import org.kylebeep.legacyconnector.core.degraded.GapSubject;
@@ -733,7 +735,11 @@ final class DriveScripts {
         script.add(alone("take out", 2, () -> {
             for (Direction side : sides()) {
                 IItemHandler items = level.getCapability(Capabilities.ItemHandler.BLOCK, m, side);
-                if (items != null) for (int i = 0; i < Math.min(items.getSlots(), 54); i++) items.extractItem(i, 64, false);
+                if (items != null) {
+                    items(m, () -> {
+                        for (int i = 0; i < Math.min(items.getSlots(), 54); i++) items.extractItem(i, 64, false);
+                    });
+                }
                 IFluidHandler fluids = level.getCapability(Capabilities.FluidHandler.BLOCK, m, side);
                 if (fluids != null) fluids.drain(1_000_000, IFluidHandler.FluidAction.EXECUTE);
                 var energy = level.getCapability(Capabilities.EnergyStorage.BLOCK, m, side);
@@ -751,7 +757,8 @@ final class DriveScripts {
 
     /** Items, fluids and energy into a block entity, from every side; whether it took both items and energy. */
     private boolean fill(String mod, BlockPos m) {
-        boolean tookItems = false, tookEnergy = false;
+        boolean tookEnergy = false;
+        boolean[] took = new boolean[1];
         net.minecraft.server.level.ServerLevel level = stage.level;
         List<ItemStack> stacks = new ArrayList<>(machineInputs.getOrDefault(mod, List.of()));
         for (Item item : List.of(Items.COAL, Items.IRON_INGOT, Items.COBBLESTONE, Items.WHEAT, Items.REDSTONE, Items.SAND, Items.OAK_LOG)) {
@@ -765,17 +772,20 @@ final class DriveScripts {
         for (int s = 0; s < sides.length; s++) {
             IItemHandler items = level.getCapability(Capabilities.ItemHandler.BLOCK, m, sides[s]);
             if (items != null) {
-                for (int slot = 0; slot < Math.min(items.getSlots(), 54); slot++) {
-                    items.getSlotLimit(slot);
-                    items.getStackInSlot(slot);
-                    for (int i = 0; i < stacks.size(); i++) {
-                        ItemStack stack = stacks.get((slot + s + i) % stacks.size()).copy();
-                        if (items.insertItem(slot, stack, false).getCount() < stack.getCount()) {
-                            tookItems = true;
-                            break;
+                int from = s;
+                items(m, () -> {
+                    for (int slot = 0; slot < Math.min(items.getSlots(), 54); slot++) {
+                        items.getSlotLimit(slot);
+                        items.getStackInSlot(slot);
+                        for (int i = 0; i < stacks.size(); i++) {
+                            ItemStack stack = stacks.get((slot + from + i) % stacks.size()).copy();
+                            if (items.insertItem(slot, stack, false).getCount() < stack.getCount()) {
+                                took[0] = true;
+                                break;
+                            }
                         }
                     }
-                }
+                });
             }
             IFluidHandler tank = level.getCapability(Capabilities.FluidHandler.BLOCK, m, sides[s]);
             if (tank != null) for (Fluid fluid : fluids) tank.fill(new FluidStack(fluid, 4000), IFluidHandler.FluidAction.EXECUTE);
@@ -789,7 +799,19 @@ final class DriveScripts {
             }
             level.getBlockEntity(m).setChanged();
         }
-        return tookItems && tookEnergy;
+        return took[0] && tookEnergy;
+    }
+
+    /** The items of the block entity at {@code m}; an index error its own sided slots cause in the old game too is set aside. */
+    private void items(BlockPos m, Runnable use) {
+        try {
+            use.run();
+        } catch (IndexOutOfBoundsException e) {
+            BlockEntity be = stage.level.getBlockEntity(m);
+            String why = be == null ? null : BuiltinAdapters.missingSidedSlot(Convert.tileOf(be).orElse(null));
+            if (why == null) throw e;
+            stage.setAside(BuiltInRegistries.BLOCK.getKey(be.getBlockState().getBlock()), "items", why);
+        }
     }
 
     /** What a machine holds and shows: its saved data, its state and the energy of every side; null without a block entity. */
