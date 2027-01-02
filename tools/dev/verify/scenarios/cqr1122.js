@@ -31,6 +31,17 @@ var C = (function () {
             return "BLOCKS " + blocks + " BADDOORS " + bad + " ";
         });
     }
+    /** Dirt and grass from 20 above the ground up in the same square: a support hill that stands as walls around the building shows here. */
+    function dirtAbove(x0, y0, z0) {
+        return R.onServer(function (p) {
+            var l = p.serverLevel(), at = new BP.MutableBlockPos(), n = 0;
+            for (var x = x0 - 80; x < x0 + 80; x++) for (var z = z0 - 80; z < z0 + 80; z++) for (var y = y0 + 20; y < y0 + 150; y++) {
+                var s = String(l.getBlockState(at.set(x | 0, y | 0, z | 0)).getBlock());
+                if (s === "Block{minecraft:dirt}" || s === "Block{minecraft:grass_block}") n++;
+            }
+            return "DIRTABOVE " + n + " ";
+        });
+    }
     /** Whether the two counts are of the same building: within 2 in 100 (what grows, falls or flows differs). */
     function same(near, far) {
         var a = Number(String(near).split(" ")[1]), b = Number(String(far).split(" ")[1]);
@@ -96,5 +107,5 @@ var C = (function () {
                 + " lastDamage " + (source === null ? "none" : source.getMsgId() + " by " + (by === null ? "nobody" : String(by.getType())));
         });
     }
-    return { generate: generate, count: count, same: same, trace: trace, health: health };
+    return { generate: generate, count: count, dirtAbove: dirtAbove, same: same, trace: trace, health: health };
 })();
