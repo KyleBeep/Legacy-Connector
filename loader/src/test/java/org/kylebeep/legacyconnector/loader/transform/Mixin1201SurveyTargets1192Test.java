@@ -185,4 +185,12 @@ class Mixin1201SurveyTargets1192Test implements Opcodes {
         atCall(c, "Lcom/llamalad7/mixinextras/injector/v2/WrapWithCondition;", NM + "client/gui/GuiComponent;blit(" + PS + "IIFFIIII)V");
         kept(n);
     }
+
+    @Test
+    void aHookOfTheShapedPatternReaderStays() {
+        ClassNode shaped = mixin("m/ShapedMixin", "net/minecraft/world/item/crafting/ShapedRecipe");
+        handler(shaped, "rows", "(Lcom/google/gson/JsonArray;" + CIR + ")V", "patternFromJson(Lcom/google/gson/JsonArray;)[Ljava/lang/String;")
+                .access |= ACC_STATIC;
+        kept(shaped);
+    }
 }

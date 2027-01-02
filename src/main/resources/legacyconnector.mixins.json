@@ -6,6 +6,8 @@
   "plugin": "org.kylebeep.legacyconnector.mixinplugin.LegacyMixinPlugin",
   "mixins": [
     "MobEffectDurationLegacy1192Mixin",
+    "ShapedPatternLimitLegacy1192Mixin",
+    "RecipeManagerPatternSizeLegacy1192Mixin",
     "IOUtilitiesGuardMixin", "EntitySaveWalkMixin", "EntitySaveWalkMoveMixin",
     "ServerLevelTellsMixin", "ServerLevelKnownStartsMixin", "HoverItemOldFormsMixin",
     "EntityOwnSoundMixin", "PlayerOwnSoundMixin",
