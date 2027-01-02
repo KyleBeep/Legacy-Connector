@@ -191,8 +191,7 @@ public final class BuildHeightRewriter {
             int x = args.length > 0 && args[0].getSort() == Type.OBJECT && isWorld.test(args[0].getInternalName()) ? 1 : 0;
             boolean ints = args.length >= x + 3 && args[x].getSort() == Type.INT && args[x + 1].getSort() == Type.INT && args[x + 2].getSort() == Type.INT;
             if (!ints) continue;
-            boolean position = call.name.equals("<init>") && call.owner.endsWith("/math/BlockPos")
-                    || (call.owner.endsWith("BlockPos$MutableBlockPos") || call.owner.endsWith("BlockPos$PooledMutableBlockPos"));
+            boolean position = isPositionOfInts(call);
             boolean onWorld = call.getOpcode() != Opcodes.INVOKESTATIC && isWorld.test(call.owner);
             if (x == 0 && !position && !onWorld) continue;
             int top = frames[i].getStackSize();
@@ -269,6 +268,28 @@ public final class BuildHeightRewriter {
     }
 
     /** The counted local a stack value is: the local itself, or it plus or minus a constant; -1 otherwise. */
+    /** A call that places a position at three ints: the constructor, or a setter of a mutable one ({@code move} shifts it: offsets). */
+    private static boolean isPositionOfInts(MethodInsnNode call) {
+        if (call.name.equals("<init>")) return call.owner.endsWith("/math/BlockPos") || call.owner.endsWith("/core/BlockPos");
+        return (call.owner.endsWith("BlockPos$MutableBlockPos") || call.owner.endsWith("BlockPos$PooledMutableBlockPos") || call.owner.endsWith("/math/BlockPos$Mutable"))
+                && !call.name.equals("move") && !call.name.equals("func_196234_d");
+    }
+
+    /**
+     * The ground search for a mod for Minecraft 1.17.1 or older on the in-place pipeline ({@code for (y = 255; y > 0; --y) pos.set(x, y, z)}),
+     * by the host's names.
+     */
+    static int scanModern(ClassNode node, java.util.function.Predicate<String> isWorld) {
+        int n = 0;
+        String field = null;
+        for (MethodNode m : node.methods) {
+            if (m.instructions == null || !scansDown(m)) continue;
+            if (field == null) field = worldField(node, isWorld);
+            n += scanFloor(node.name, m, isWorld, field, PosHeightChecks.HELPER_1165, "(Ljava/lang/Object;)I");
+        }
+        return n;
+    }
+
     private static int heightLocal(org.objectweb.asm.tree.analysis.SourceValue value, java.util.Set<Integer> counted) {
         if (value.insns.size() != 1) return -1;
         AbstractInsnNode from = value.insns.iterator().next();
