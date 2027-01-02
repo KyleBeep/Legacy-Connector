@@ -270,6 +270,24 @@ class SelfCallCollisionsTest {
         return classes;
     }
 
+    /** VTAW's weapon: its own getItem() beside its override of the game's stack getter, which only the game calls. */
+    @Test
+    void anOverrideByIdBesideAnOwnMethodOfTheMojangNameIsTwoMethods() {
+        String desc = "()Ljava/lang/Object;";
+        Map<String, byte[]> classes = new HashMap<>();
+        ClassNode weapon = cls("mod/Weapon", "net/minecraft/entity/Entity");
+        weapon.methods.add(method("getItem", desc, new InsnNode(Opcodes.ACONST_NULL), new InsnNode(Opcodes.ARETURN)));
+        weapon.methods.add(method("func_184543_l", desc, new VarInsnNode(Opcodes.ALOAD, 0),
+                new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "mod/Weapon", "getItem", desc, false), new InsnNode(Opcodes.ARETURN)));
+        classes.put(weapon.name, bytes(weapon));
+
+        SelfCallCollisions.apply(classes, n -> n.equals("func_184543_l") ? "getItem" : null, Forge1201Transformer::srgSideType);
+
+        ClassNode out = node(classes.get("mod/Weapon"));
+        assertEquals(List.of("getItem$mod", "func_184543_l"), out.methods.stream().map(m -> m.name).toList());
+        assertEquals("getItem$mod", calls(out).get(0).name);
+    }
+
     @Test
     void noCollisionChangesNothing() {
         Map<String, byte[]> classes = new HashMap<>();
