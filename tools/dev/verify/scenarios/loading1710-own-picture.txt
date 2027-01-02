@@ -1,0 +1,29 @@
+# A 1.7.10 mod's own picture in place of "Downloading terrain" (The Lord of the Rings: the map of Middle-earth): it is shown on the way there and on logging in
+# there, and goes when the ground is there. 1.7.10 closed any screen when the player's position arrived; the mod's handler compares the screen's class.
+#   SEARCH_EXTRA=<folder with the jar> tools/dev/verify-client.sh loading1710-own-picture
+mods: 1.7.10 LOTRMod
+failures: all
+world: minecraft:normal
+js SEEN=[]; NAME=function(s){return s==null?'none':(typeof s.legacy=='function'&&s.legacy()!=null?String(s.legacy().getClass().getSimpleName()):String(s.getClass().getSimpleName()));}; NB=Java.type('net.neoforged.neoforge.common.NeoForge').EVENT_BUS; OP=Java.type('net.neoforged.neoforge.client.event.ScreenEvent$Opening'); NB.addListener(Java.type('net.neoforged.bus.api.EventPriority').LOWEST,true,OP.class,new (Java.extend(Java.type('java.util.function.Consumer')))({accept:function(e){SEEN.push(NAME(e.getNewScreen()));}})); 'listening'
+cmd /gamemode spectator @s
+wait 20
+js SEEN=[]; 'from here'
+cmd /execute in lotr:middle_earth run tp @s 8 160 8
+wait 2
+shot middle-earth-going
+expect within 120 ^in its dimension, no screen$ :: mc.level!=null&&String(mc.level.dimension().location())=='lotr:middle_earth'&&mc.screen==null?'in its dimension, no screen':'screen '+NAME(mc.screen)
+expect ^seen .*LOTRGuiDownloadTerrain :: 'seen '+SEEN.join(' ')
+shot middle-earth-there
+# out of its dimension the mod leaves the game's own
+js SEEN=[]; 'from here'
+cmd /execute in minecraft:overworld run tp @s 8 160 8
+wait 2
+shot middle-earth-leaving
+expect within 120 ^in the overworld, no screen$ :: mc.level!=null&&String(mc.level.dimension().location())=='minecraft:overworld'&&mc.screen==null?'in the overworld, no screen':'screen '+NAME(mc.screen)
+expect ^seen (?!.*LOTRGui) :: 'seen '+SEEN.join(' ')
+js SEEN=[]; 'from here'
+reload
+expect within 120 ^in its dimension, no screen$ :: mc.level!=null&&String(mc.level.dimension().location())=='lotr:middle_earth'&&mc.screen==null?'in its dimension, no screen':'screen '+NAME(mc.screen)
+expect ^screens of the login: .*LOTRGuiDownloadTerrain :: 'screens of the login: '+SEEN.join(' ')
+shot middle-earth-reopened
+logabsent (NoSuchMethodError|NoSuchFieldError|NoClassDefFoundError|AbstractMethodError|IllegalAccessError|ClassCastException|Reported exception thrown)

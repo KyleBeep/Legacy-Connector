@@ -18,7 +18,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * travel has found its place by then; an old mod's teleporter looks for it afterwards and may make many chunks on the way. The player
  * fell out of the world meanwhile, and that ended the loading screen over an empty sky.
  *
- * <p>Only while the loading screen, or a mod's picture in its place, is up (it goes by itself after 30 seconds), and not for a rider, whose tick only reports to the server.
+ * <p>Only while the loading screen, or what a mod put in its place, is up (it goes by itself after 30 seconds), and not for a rider, whose tick only reports to the server.
  */
 @Mixin(LocalPlayer.class)
 public abstract class LocalPlayerArrivalMixin {
@@ -28,7 +28,7 @@ public abstract class LocalPlayerArrivalMixin {
 
     @Inject(method = "tick", at = @At("HEAD"), cancellable = true)
     private void legacyconnector$waitForGround(CallbackInfo ci) {
-        if (!(this.minecraft.screen instanceof ReceivingLevelScreen) && !LoadingStandIn.isUp(this.minecraft.screen)) return;
+        if (!(this.minecraft.screen instanceof ReceivingLevelScreen) && !LoadingStandIn.loading(this.minecraft.screen)) return;
         LocalPlayer self = (LocalPlayer) (Object) this;
         if (!self.isPassenger() && !self.clientLevel.getChunkSource().hasChunk(self.chunkPosition().x, self.chunkPosition().z)) ci.cancel();
     }

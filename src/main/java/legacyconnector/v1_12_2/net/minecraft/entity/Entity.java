@@ -868,7 +868,7 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
 
     public static int mcc$get$dimension(Entity e) {
         var m = e.mcc$entity;
-        return m != null ? org.kylebeep.legacyconnector.core.WrittenDimension.read(e.mcc$writtenDimension, m, EntityBridge1122.dimensionId(m.level())) : e.mcc$local_dimension;
+        return m != null ? org.kylebeep.legacyconnector.core.WrittenDimension.read(e.mcc$writtenDimension, m, EntityBridge1122.dimensionId(org.kylebeep.legacyconnector.core.WrittenDimension.levelOf(m))) : e.mcc$local_dimension;
     }
 
     public static void mcc$set$dimension(Entity e, int v) {

@@ -1,0 +1,31 @@
+# A 1.12.2 mod's own picture in place of "Downloading terrain" (Twilight Forest 3.11): on the way in, on the way out and on logging in there, and it goes when
+# the ground is there. 1.12.2 closed any screen when the player's position arrived; the mod asks for the dimension that was written to the player before.
+#   SEARCH_EXTRA=<folder with the jar> tools/dev/verify-client.sh loading1122-own-picture
+mods: 1.12.2 twilightforest-1.12.2
+failures: all
+world: minecraft:normal
+js SEEN=[]; NAME=function(s){return s==null?'none':(typeof s.legacy=='function'&&s.legacy()!=null?String(s.legacy().getClass().getSimpleName()):String(s.getClass().getSimpleName()));}; NB=Java.type('net.neoforged.neoforge.common.NeoForge').EVENT_BUS; OP=Java.type('net.neoforged.neoforge.client.event.ScreenEvent$Opening'); NB.addListener(Java.type('net.neoforged.bus.api.EventPriority').LOWEST,true,OP.class,new (Java.extend(Java.type('java.util.function.Consumer')))({accept:function(e){SEEN.push(NAME(e.getNewScreen()));}})); 'listening'
+cmd /gamemode spectator @s
+wait 20
+js SEEN=[]; 'from here'
+cmd /execute in twilightforest:twilight_forest run tp @s 8 160 8
+wait 2
+shot forest1122-going
+expect within 120 ^in its dimension, no screen$ :: mc.level!=null&&String(mc.level.dimension().location())=='twilightforest:twilight_forest'&&mc.screen==null?'in its dimension, no screen':'screen '+NAME(mc.screen)
+expect ^seen .*GuiTwilightForestLoading :: 'seen '+SEEN.join(' ')
+shot forest1122-there
+js SEEN=[]; 'from here'
+cmd /execute in minecraft:overworld run tp @s 8 160 8
+wait 2
+shot forest1122-leaving
+expect within 120 ^in the overworld, no screen$ :: mc.level!=null&&String(mc.level.dimension().location())=='minecraft:overworld'&&mc.screen==null?'in the overworld, no screen':'screen '+NAME(mc.screen)
+expect ^seen .*GuiTwilightForestLoading :: 'seen '+SEEN.join(' ')
+js SEEN=[]; 'from here'
+cmd /execute in twilightforest:twilight_forest run tp @s 8 160 8
+expect within 120 ^in its dimension, no screen$ :: mc.level!=null&&String(mc.level.dimension().location())=='twilightforest:twilight_forest'&&mc.screen==null?'in its dimension, no screen':'screen '+NAME(mc.screen)
+js SEEN=[]; 'from here'
+reload
+expect within 120 ^in its dimension, no screen$ :: mc.level!=null&&String(mc.level.dimension().location())=='twilightforest:twilight_forest'&&mc.screen==null?'in its dimension, no screen':'screen '+NAME(mc.screen)
+expect ^screens of the login: .*GuiTwilightForestLoading :: 'screens of the login: '+SEEN.join(' ')
+shot forest1122-reopened
+logabsent (NoSuchMethodError|NoSuchFieldError|NoClassDefFoundError|AbstractMethodError|IllegalAccessError|ClassCastException|Reported exception thrown)

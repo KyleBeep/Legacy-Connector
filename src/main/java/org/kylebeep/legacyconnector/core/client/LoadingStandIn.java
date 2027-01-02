@@ -14,6 +14,8 @@ import net.neoforged.neoforge.common.NeoForge;
  * itself. Since 1.18.2 the game's loading screen does that, and a screen in its place stayed for ever. It now goes when the one it stands for would have gone:
  * the ground is there, or 30 seconds have passed.
  *
+ * <p>A mod may also want no screen at all: the player still waits for the ground ({@code LocalPlayerArrivalMixin}).
+ *
  * <p>The game does not pause behind it. The game's own loading screen does not pause either, and a paused server sends no ground.
  */
 public final class LoadingStandIn {
@@ -29,7 +31,7 @@ public final class LoadingStandIn {
     public static void answered(ScreenEvent.Opening event, Screen screen) {
         // the event a closing screen is announced with names that screen twice: what a mod opens after the loading screen stays
         if (event.getScreen() == event.getCurrentScreen() || !(event.getScreen() instanceof ReceivingLevelScreen loading)) return;
-        if (screen == null || screen instanceof ReceivingLevelScreen) return;
+        if (screen instanceof ReceivingLevelScreen) return;
         shown = screen;
         meant = loading;
         since = System.currentTimeMillis();
@@ -41,18 +43,56 @@ public final class LoadingStandIn {
         });
     }
 
+    /**
+     * A mod's listener cancelled {@code event}. The old game then went on with the screen it had, and closed that one when the player's position arrived. The
+     * modern game has put up a loading screen of its own before, which only the cancelled one would have replaced: nothing is shown instead.
+     *
+     * @return whether that is done; else the event is to be cancelled
+     */
+    public static boolean withheld(ScreenEvent.Opening event) {
+        if (event.getScreen() == event.getCurrentScreen() || !(event.getScreen() instanceof ReceivingLevelScreen)) return false;
+        Minecraft mc = Minecraft.getInstance();
+        Screen now = mc == null ? event.getCurrentScreen() : mc.screen; // a listener may have opened one of its own; no client in a unit test
+        boolean nothing = now == null || now instanceof ReceivingLevelScreen;
+        answered(event, nothing ? null : now);
+        if (nothing) event.setNewScreen(null);
+        return nothing;
+    }
+
+    /**
+     * Whether the clients of 1.12.2 and older opened "Downloading terrain" where the modern one opens its loading screen: on joining, and in another dimension
+     * once the new world is there ({@code NetHandlerPlayClient.handleJoinGame}, {@code handleRespawn}). The modern game opens it before that too, with the world
+     * that is left, and after a death in the same dimension. Both had written the new dimension to the player who was still the old one.
+     */
+    public static boolean arrives() {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc == null) return true; // a unit test
+        if (mc.level == null || mc.player == null || !arrives(mc.player.level() != mc.level, mc.player.tickCount)) return false;
+        org.kylebeep.legacyconnector.core.WrittenDimension.arrives(mc.player, mc.level);
+        return true;
+    }
+
+    static boolean arrives(boolean otherWorld, int playerTicks) {
+        return otherWorld || playerTicks == 0;
+    }
+
+    /** Whether the game is loading behind a mod's picture, or behind no screen because a mod wanted none. */
+    public static boolean loading(Screen now) {
+        return meant != null && (shown == null || shown == now);
+    }
+
     /** Whether {@code screen} is a mod's picture the game is still loading behind. */
     public static boolean isUp(Screen screen) {
         return screen != null && screen == shown;
     }
 
     private static void tick(Minecraft mc) {
-        if (shown == null) return;
+        if (meant == null) return;
         boolean up = isUp(mc.screen);
-        if (up && !over(meant.levelReceived.getAsBoolean(), System.currentTimeMillis() - since)) return;
+        if (mc.level != null && loading(mc.screen) && !over(meant.levelReceived.getAsBoolean(), System.currentTimeMillis() - since)) return;
         shown = null;
         meant = null;
-        if (up) mc.setScreen(null);
+        if (up && mc.level != null) mc.setScreen(null);
     }
 
     static boolean over(boolean received, long millis) {
