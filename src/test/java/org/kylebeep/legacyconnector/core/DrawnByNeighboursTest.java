@@ -63,9 +63,24 @@ class DrawnByNeighboursTest {
         blocks.put(AT, bars);
         blocks.put(AT.east(), bars);
         var level = BlocksLevel.withTiles(blocks, false).withServer();
-        NeighbourUpdates.joinWritten(java.util.List.of(AT.east()), level, level::put);
+        NeighbourUpdates.joinWritten(written(AT.east()), level, level::put);
         assertTrue(level.getBlockState(AT.east()).getValue(BlockStateProperties.WEST), "the written one");
         assertTrue(level.getBlockState(AT).getValue(BlockStateProperties.EAST), "and the one beside it");
+    }
+
+    /** The block a pane leans on is often written ticks after the pane, and is no block that joins itself. */
+    @Test
+    void aBlockWrittenLaterGivesTheArmBesideIt() throws Exception {
+        var blocks = new HashMap<BlockPos, BlockState>();
+        blocks.put(AT, Blocks.IRON_BARS.defaultBlockState());
+        var level = BlocksLevel.withTiles(blocks, false).withServer();
+        level.put(AT.west(), Blocks.STONE.defaultBlockState());
+        NeighbourUpdates.joinWritten(written(AT.west()), level, level::put);
+        assertTrue(level.getBlockState(AT).getValue(BlockStateProperties.WEST), "" + level.getBlockState(AT));
+    }
+
+    private static it.unimi.dsi.fastutil.longs.LongSet written(BlockPos pos) {
+        return it.unimi.dsi.fastutil.longs.LongSet.of(pos.asLong());
     }
 
     @Test

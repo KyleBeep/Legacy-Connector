@@ -392,29 +392,36 @@ public final class NeighbourUpdates {
     }
 
     /**
-     * {@link #drawn} for blocks that stand in the world already, because they were written into chunk storage, which joins nothing: each of
-     * {@code written} that keeps such a shape is joined, and so is an arm, wall, stair or gate beside it (a fence written a tick before the post it
-     * stands at). Redstone beside a write is left as it is. {@code write} takes the changed states only.
+     * {@link #drawn} for blocks that stand in the world already, because chunk storage was written, which joins nothing. {@code written} are the changed
+     * positions, whatever stands there now: each block that keeps such a shape at one, beside one or under one (a wall asks the block above) is joined.
+     * Highest first, since a wall asks how the one above it is joined. Redstone that was not written itself is left as it is. {@code write} takes the
+     * changed states only.
      */
-    public static void joinWritten(Iterable<BlockPos> written, LevelAccessor level, java.util.function.BiConsumer<BlockPos, BlockState> write) {
-        java.util.Set<BlockPos> done = new java.util.HashSet<>();
-        for (BlockPos pos : written) {
-            joinStanding(pos, level, write, done, false);
-            for (Direction side : Direction.Plane.HORIZONTAL) joinStanding(pos.relative(side), level, write, done, true);
+    public static void joinWritten(it.unimi.dsi.fastutil.longs.LongSet written, LevelAccessor level, java.util.function.BiConsumer<BlockPos, BlockState> write) {
+        var asked = new it.unimi.dsi.fastutil.longs.LongOpenHashSet();
+        var shaped = new java.util.ArrayList<BlockPos>();
+        BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
+        for (var it = written.iterator(); it.hasNext(); ) {
+            long p = it.nextLong();
+            for (Direction side : WRITTEN_BESIDE) {
+                at.set(p);
+                if (side != null) at.move(side);
+                if (!asked.add(at.asLong()) || level instanceof ServerLevel server && server.getServer().isSameThread() && !readable(server, at)) continue;
+                BlockState state = level.getBlockState(at);
+                if (joins(state) && (written.contains(at.asLong()) || !(state.getBlock() instanceof net.minecraft.world.level.block.RedStoneWireBlock)))
+                    shaped.add(at.immutable());
+            }
+        }
+        shaped.sort((a, b) -> Integer.compare(b.getY(), a.getY()));
+        for (BlockPos pos : shaped) {
+            BlockState state = level.getBlockState(pos);
+            BlockState joined = join(state, level, pos, false);
+            if (joined != state) write.accept(pos, joined);
         }
     }
 
-    private static void joinStanding(BlockPos pos, LevelAccessor level, java.util.function.BiConsumer<BlockPos, BlockState> write,
-            java.util.Set<BlockPos> done, boolean beside) {
-        if (!done.add(pos) || level instanceof ServerLevel server && server.getServer().isSameThread() && !readable(server, pos)) return;
-        BlockState state = level.getBlockState(pos);
-        if (!joins(state) || beside && state.getBlock() instanceof net.minecraft.world.level.block.RedStoneWireBlock) {
-            if (beside) done.remove(pos); // it may be one of the written ones, which are joined in full
-            return;
-        }
-        BlockState joined = join(state, level, pos, false);
-        if (joined != state) write.accept(pos, joined);
-    }
+    /** The written position itself (null), the four beside it and the one under it. */
+    private static final Direction[] WRITTEN_BESIDE = {null, Direction.WEST, Direction.EAST, Direction.NORTH, Direction.SOUTH, Direction.DOWN};
 
     private static BlockState join(BlockState written, LevelAccessor level, BlockPos pos, boolean keepWire) {
         Block block = written.getBlock();
