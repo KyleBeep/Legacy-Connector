@@ -4437,7 +4437,7 @@
    "mod": "Tinkers' Construct",
    "reported_as": "Tinkers' Construct 2.13.0.183 (1.12.2)",
    "mc": "1.12.2",
-   "status": "crashes",
+   "status": "loads",
    "basis": "label",
    "details": "Now putting TConstruct 1.12.2 to use in a 1.21.1 pack, trying to use the Part Builder (putting a material in the part builder inventory) crashes the game. This seems to only crash the client.",
    "lc": "",
@@ -4445,7 +4445,7 @@
    "link": "https://www.curseforge.com/minecraft/mc-mods/tinkers-construct/files/2902483",
    "date": "2027-01-02",
    "open": true,
-   "crash": "gameplay"
+   "awaiting_retest": true
   }
  ]
 }
