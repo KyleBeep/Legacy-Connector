@@ -1518,7 +1518,8 @@
    "neoforge": "21.1.262",
    "link": "https://www.curseforge.com/minecraft/mc-mods/animania",
    "date": "2026-12-11",
-   "open": true
+   "open": true,
+   "awaiting_retest": true
   },
   {
    "issue": 379,
@@ -4271,14 +4272,15 @@
    "mod": "Evil",
    "reported_as": "Evil Minecraft 0.666 (1.2.5)",
    "mc": "1.2.5",
-   "status": "partial",
+   "status": "works",
    "basis": "label",
    "details": "Works: - Mobs and structures Problems: - All items use completely random textures - Player position in lava boat is broken, makes you sit extremely high",
    "lc": "",
    "neoforge": "21.1.269",
    "link": "https://web.archive.org/web/20120605014147/http://dl.evil-minecraft.net/get.php?v=latest",
    "date": "2027-01-02",
-   "open": true
+   "open": true,
+   "awaiting_retest": true
   },
   {
    "issue": 938,
@@ -4292,7 +4294,8 @@
    "neoforge": "21.1.269",
    "link": "https://www.curseforge.com/minecraft/mc-mods/cqrepoured/files/7237428",
    "date": "2027-01-02",
-   "open": true
+   "open": true,
+   "awaiting_retest": true
   },
   {
    "issue": 939,
@@ -4344,28 +4347,30 @@
    "mod": "Gregtech",
    "reported_as": "Gregtech 2.90h (1.4.6)",
    "mc": "1.4.7",
-   "status": "partial",
+   "status": "works",
    "basis": "label",
    "details": "Partially loads no recipes for any blocks and some compatibility recipes do work <img width=\"1920\" height=\"1009\" alt=\"2027-01-02_14 48 05\" src=\"https://github.com/user-attachments/assets/475f6170-99e0-427f-a22c-e883539323fa\" /> <img width=\"1920\" height=\"1009\" alt=\"2027-01-02_14 48 12\" src=\"https://github.com/user-attachments/assets/f7005c56-792f-4a3e-93eb-5853429f3820\" /> JEI/menu icons for all m…",
    "lc": "",
    "neoforge": "21.1.265",
    "link": "https://www.feed-the-beast.com/modpacks/76-ftb-ultimate/mods",
    "date": "2027-01-02",
-   "open": true
+   "open": true,
+   "awaiting_retest": true
   },
   {
    "issue": 946,
    "mod": "Dynamic Surroundings",
    "reported_as": "Dynamic Surroundings 4.0.5.0 (1.16.5)",
    "mc": "1.16.5",
-   "status": "partial",
+   "status": "works",
    "basis": "label",
    "details": "none footprints zero effects nothing sound effects and nothing sounds from this mod",
    "lc": "",
    "neoforge": "21.1.265",
    "link": "https://www.curseforge.com/minecraft/mc-mods/dynamic-surroundings",
    "date": "2027-01-02",
-   "open": true
+   "open": true,
+   "awaiting_retest": true
   },
   {
    "issue": 947,
@@ -4394,21 +4399,23 @@
    "neoforge": "21.1.265",
    "link": "https://www.feed-the-beast.com/modpacks/76-ftb-ultimate/mods",
    "date": "2027-01-02",
-   "open": true
+   "open": true,
+   "awaiting_retest": true
   },
   {
    "issue": 949,
    "mod": "More Pistons Jiraiyah 0",
    "reported_as": "More Pistons Jiraiyah Version 1.5.2.0 (1.7.10)",
    "mc": "1.7.10",
-   "status": "partial",
+   "status": "works",
    "basis": "label",
    "details": "Pistons work as intended, but are visually broken <img width=\"1917\" height=\"991\" alt=\"Снимок экрана 2027-01-03 012351\" src=\"https://github.com/user-attachments/assets/7c2bf107-3d57-4950-a9a3-6a85a19b5c11\" />",
    "lc": "",
    "neoforge": "21.1.269",
    "link": "https://www.curseforge.com/minecraft/mc-mods/more-pistons-jiraiyah-version/files/2214457",
    "date": "2027-01-02",
-   "open": true
+   "open": true,
+   "awaiting_retest": true
   },
   {
    "issue": 954,
