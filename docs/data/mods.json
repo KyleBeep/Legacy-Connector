@@ -445,6 +445,16 @@
    "nativeUrl": "https://modrinth.com/mod/abridged"
   },
   {
+   "name": "Abridged",
+   "version": "1.1.1",
+   "mc": "1.20.3",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (17 classes). The game was not started: this only shows the jar translates, not that it works.",
+   "nativeUrl": "https://modrinth.com/mod/abridged"
+  },
+  {
    "name": "absentbydesign Mod",
    "version": "1.14.4-1.0.7",
    "mc": "1.14.4",
@@ -882,6 +892,16 @@
    "nativeUrl": "https://modrinth.com/mod/additional-structures"
   },
   {
+   "name": "Additional Structures",
+   "version": "5.0.2",
+   "mc": "1.20.3",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (4 classes). The game was not started: this only shows the jar translates, not that it works.",
+   "nativeUrl": "https://modrinth.com/mod/additional-structures"
+  },
+  {
    "name": "Additions to the Outer Rim",
    "version": "1.0.0",
    "mc": "1.7.10",
@@ -1002,6 +1022,16 @@
    "name": "AdoraBuild: Structures",
    "version": "2.6.1",
    "mc": "1.20.5",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "fails",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: needs Minecraft or Forge features the layer does not have yet: net.minecraft.world.level.levelgen.structure.pools.JigsawPlacement.addPieces.",
+   "nativeUrl": "https://modrinth.com/mod/adorabuild-structures"
+  },
+  {
+   "name": "AdoraBuild: Structures",
+   "version": "2.6.0",
+   "mc": "1.20.3",
    "source": "probe",
    "date": "2027-01-02",
    "status": "fails",
@@ -2383,6 +2413,16 @@
    "nativeUrl": "https://modrinth.com/mod/amendments"
   },
   {
+   "name": "Amendments",
+   "version": "1.20-1.0.6",
+   "mc": "1.20.3",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (164 classes). The game was not started: this only shows the jar translates, not that it works.",
+   "nativeUrl": "https://modrinth.com/mod/amendments"
+  },
+  {
    "name": "Amethyst Core",
    "version": "1.5.0+1.20.1",
    "mc": "1.20.1 Fabric",
@@ -3011,6 +3051,15 @@
    "name": "Anytag",
    "version": "1.0.1",
    "mc": "1.20.5",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (0 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Anytag",
+   "version": "1.0.0",
+   "mc": "1.20.3",
    "source": "probe",
    "date": "2027-01-02",
    "status": "loads",
@@ -3851,6 +3900,16 @@
    "name": "Armor Stand Arms",
    "version": "1-v2.7.1+",
    "mc": "1.20.5",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (0 classes). The game was not started: this only shows the jar translates, not that it works.",
+   "nativeUrl": "https://modrinth.com/mod/armor-stand-arms"
+  },
+  {
+   "name": "Armor Stand Arms",
+   "version": "1-v2.7.1+",
+   "mc": "1.20.3",
    "source": "probe",
    "date": "2027-01-02",
    "status": "loads",
@@ -5068,6 +5127,16 @@
    "nativeUrl": "https://modrinth.com/mod/awesome-dungeon-edition-ocean"
   },
   {
+   "name": "Awesome dungeon edition ocean",
+   "version": "3.3.0",
+   "mc": "1.20.3",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (11 classes). The game was not started: this only shows the jar translates, not that it works.",
+   "nativeUrl": "https://modrinth.com/mod/awesome-dungeon-edition-ocean"
+  },
+  {
    "name": "Awesome flooring",
    "version": "2.6.0",
    "mc": "1.16.5 Fabric",
@@ -5144,6 +5213,16 @@
    "date": "2027-01-02",
    "status": "fails",
    "notes": "Automated check 0.6.4-nightly.65.c12663e: needs Minecraft or Forge features the layer does not have yet: net.neoforged.neoforge.client.gui.IConfigScreenFactory.createScreen, org.kylebeep.legacyconnector.v1_20_1.migrate.LegacyEnchantment.<init>, org.kylebeep.legacyconnector.v1_20_1.migrate.LegacyEnchantment.isPrimaryItem.",
+   "nativeUrl": "https://modrinth.com/mod/axes-are-weapons"
+  },
+  {
+   "name": "Axes Are Weapons",
+   "version": "1.10.2",
+   "mc": "1.20.3",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (12 classes). The game was not started: this only shows the jar translates, not that it works.",
    "nativeUrl": "https://modrinth.com/mod/axes-are-weapons"
   },
   {
@@ -6866,6 +6945,16 @@
    "nativeUrl": "https://modrinth.com/mod/better-archeology"
   },
   {
+   "name": "Better Archeology",
+   "version": "1.2.1-1.20.4",
+   "mc": "1.20.3",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "fails",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: needs Minecraft or Forge features the layer does not have yet: net.minecraft.world.level.levelgen.structure.pools.JigsawPlacement.addPieces, top.theillusivec4.curios.api.CuriosApi.getCuriosInventory, top.theillusivec4.curios.api.CuriosApi.getPlayerSlots.",
+   "nativeUrl": "https://modrinth.com/mod/better-archeology"
+  },
+  {
    "name": "Better Armed Bedwars",
    "version": "1.0.1",
    "mc": "1.8.9",
@@ -7413,6 +7502,15 @@
    "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (10 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
+   "name": "Better Nether Map",
+   "version": "1.2-1.20.1",
+   "mc": "1.20.3",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (10 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
    "name": "Better Op",
    "version": "1.0.3",
    "mc": "1.16.5 Fabric",
@@ -7948,6 +8046,16 @@
    "name": "Better village",
    "version": "3.3.1",
    "mc": "1.20.2",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (7 classes). The game was not started: this only shows the jar translates, not that it works.",
+   "nativeUrl": "https://modrinth.com/mod/better-village"
+  },
+  {
+   "name": "Better village",
+   "version": "3.3.1",
+   "mc": "1.20.3",
    "source": "probe",
    "date": "2027-01-02",
    "status": "loads",
@@ -8541,6 +8649,16 @@
    "nativeUrl": "https://modrinth.com/mod/biome-replacer"
   },
   {
+   "name": "Biome Replacer",
+   "version": "3.1-hippo",
+   "mc": "1.20.3",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (17 classes). The game was not started: this only shows the jar translates, not that it works.",
+   "nativeUrl": "https://modrinth.com/mod/biome-replacer"
+  },
+  {
    "name": "Biome Spawn Point",
    "version": "2.1",
    "mc": "1.18.2",
@@ -8568,6 +8686,16 @@
    "date": "2027-01-02",
    "status": "loads",
    "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (14 classes). The game was not started: this only shows the jar translates, not that it works.",
+   "nativeUrl": "https://modrinth.com/mod/biome-spawn-point"
+  },
+  {
+   "name": "Biome Spawn Point",
+   "version": "2.1",
+   "mc": "1.20.3",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (21 classes). The game was not started: this only shows the jar translates, not that it works.",
    "nativeUrl": "https://modrinth.com/mod/biome-spawn-point"
   },
   {
@@ -9401,6 +9529,16 @@
    "nativeUrl": "https://modrinth.com/mod/boat-break-fix"
   },
   {
+   "name": "Boat Break Fix",
+   "version": "1.0.2",
+   "mc": "1.20.3",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (4 classes). The game was not started: this only shows the jar translates, not that it works.",
+   "nativeUrl": "https://modrinth.com/mod/boat-break-fix"
+  },
+  {
    "name": "Boatload",
    "version": "4.2.2",
    "mc": "1.19.2",
@@ -9690,6 +9828,16 @@
    "nativeUrl": "https://modrinth.com/mod/bookshelf-lib"
   },
   {
+   "name": "Bookshelf",
+   "version": "22.0.1",
+   "mc": "1.20.3",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "native",
+   "notes": "Use the native 1.21.1 version (https://modrinth.com/mod/bookshelf-lib): a NeoForge 1.21.1 build of this mod exists, so the 1.20.3 jar should not be loaded. The layer skips the 1.20.3 library jar when the native build is installed.",
+   "nativeUrl": "https://modrinth.com/mod/bookshelf-lib"
+  },
+  {
    "name": "Booze",
    "version": "1.6.4",
    "mc": "1.6.4",
@@ -9971,6 +10119,15 @@
    "date": "2027-01-02",
    "status": "loads",
    "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (47 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "BotanyPots",
+   "version": "15.0.1",
+   "mc": "1.20.3",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (64 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "BotanyTrees",
@@ -10950,6 +11107,15 @@
    "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (12 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
+   "name": "Bushier Flowers",
+   "version": "0.0.3-1.20.4",
+   "mc": "1.20.3",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "fails",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: needs Minecraft or Forge features the layer does not have yet: net.minecraft.core.dispenser.BlockSource.f_301782_, net.minecraft.core.dispenser.BlockSource.f_301783_, net.minecraft.core.dispenser.BlockSource.f_301784_, net.minecraft.world.level.block.SuspiciousEffectHolder$EffectEntry, net.minecraft.world.level.block.WitherRoseBlock.<init> (+1 more). 2 of them sit on the load path and stop the mod from loading: net.minecraft.world.level.block.WitherRoseBlock.<init>(Ljava.util.List;Lnet.minecraft.world.level.block.state.BlockBehaviour$Properties;)V (in GrowableWitherRose), net.minecraft.world.level.block.state.BlockBehaviour$Properties.m_308003_(Lnet.minecraft.world.level.block.state.BlockBehaviour;)Lnet.minecraft.world.level.block.state.BlockBehaviour$Properties; (in ModBlocks)."
+  },
+  {
    "name": "ButchersDelight",
    "version": "1.161.1.2",
    "mc": "1.16.5",
@@ -11291,6 +11457,15 @@
    "name": "CalcMod",
    "version": "1.3.0",
    "mc": "1.20.5",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (116 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "CalcMod",
+   "version": "1.3.0",
+   "mc": "1.20.3",
    "source": "probe",
    "date": "2027-01-02",
    "status": "loads",
@@ -12865,6 +13040,16 @@
    "nativeUrl": "https://modrinth.com/mod/chisel-reborn"
   },
   {
+   "name": "Chisel Reborn",
+   "version": "2.0.0+mc1.20.4",
+   "mc": "1.20.3",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (28 classes). The game was not started: this only shows the jar translates, not that it works.",
+   "nativeUrl": "https://modrinth.com/mod/chisel-reborn"
+  },
+  {
    "name": "Chisel Retro",
    "version": "1.5.0",
    "mc": "1.4.7",
@@ -13061,6 +13246,16 @@
    "nativeUrl": "https://modrinth.com/mod/ct-overhaul-village"
   },
   {
+   "name": "ChoiceTheorem's Overhauled Village",
+   "version": "3.4.10",
+   "mc": "1.20.3",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "fails",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: needs Minecraft or Forge features the layer does not have yet: net.neoforged.fml.javafmlmod.FMLJavaModLoadingContext.",
+   "nativeUrl": "https://modrinth.com/mod/ct-overhaul-village"
+  },
+  {
    "name": "ChoiceTheorem's Overhauled Village - Beautify Add-on",
    "version": "1.0",
    "mc": "1.19.2",
@@ -13238,6 +13433,16 @@
    "name": "Chunk Loaders",
    "version": "1.3.0",
    "mc": "1.20.5",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (35 classes). The game was not started: this only shows the jar translates, not that it works.",
+   "nativeUrl": "https://modrinth.com/mod/chunk-loaders"
+  },
+  {
+   "name": "Chunk Loaders",
+   "version": "1.3.0",
+   "mc": "1.20.3",
    "source": "probe",
    "date": "2027-01-02",
    "status": "loads",
@@ -13710,6 +13915,16 @@
    "nativeUrl": "https://modrinth.com/mod/cloth-config"
   },
   {
+   "name": "Cloth Config v13 API",
+   "version": "13.0.138",
+   "mc": "1.20.3",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "native",
+   "notes": "Use the native 1.21.1 version (https://modrinth.com/mod/cloth-config): a NeoForge 1.21.1 build of this mod exists, so the 1.20.3 jar should not be loaded. The layer skips the 1.20.3 library jar when the native build is installed.",
+   "nativeUrl": "https://modrinth.com/mod/cloth-config"
+  },
+  {
    "name": "Cloth Config v14 API",
    "version": "14.0.139",
    "mc": "1.20.6",
@@ -14064,6 +14279,16 @@
    "name": "Cluttered",
    "version": "3.0.3-1.20.1",
    "mc": "1.20.5",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (368 classes). The game was not started: this only shows the jar translates, not that it works.",
+   "nativeUrl": "https://modrinth.com/mod/cluttered"
+  },
+  {
+   "name": "Cluttered",
+   "version": "3.0.3-1.20.1",
+   "mc": "1.20.3",
    "source": "probe",
    "date": "2027-01-02",
    "status": "loads",
@@ -14849,6 +15074,16 @@
    "date": "2027-01-02",
    "status": "fails",
    "notes": "Automated check 0.6.4-nightly.65.c12663e: needs Minecraft or Forge features the layer does not have yet: net.minecraft.server.MinecraftServer.method_18858, net.minecraft.server.MinecraftServer.method_20493, net.minecraft.server.MinecraftServer.method_3780, net.minecraft.server.MinecraftServer.method_3844, net.neoforged.neoforge.client.gui.IConfigScreenFactory.createScreen (+9 more). Dead code (AnimalMixin): held only by private methods that nothing in the jar calls (no call, method handle, lambda or name in a string); the rating does not count on it.",
+   "nativeUrl": "https://modrinth.com/mod/collective"
+  },
+  {
+   "name": "Collective",
+   "version": "7.13",
+   "mc": "1.20.3",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: starts: its 15 unresolved reference(s) sit only in code that nothing runs at startup (optional integrations that are off: optional integrations; the layer's stand-ins throw only if that code is used). The game was not started: this is a structural verdict, not a play test. Dead code (AnimalMixin, ConfigScreenHandler$ConfigScreenFactory): held only by private methods that nothing in the jar calls (no call, method handle, lambda or name in a string); the rating does not count on it.",
    "nativeUrl": "https://modrinth.com/mod/collective"
   },
   {
@@ -15869,6 +16104,16 @@
    "nativeUrl": "https://modrinth.com/mod/connected-glass"
   },
   {
+   "name": "Connected Glass",
+   "version": "1.1.14",
+   "mc": "1.20.3",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "fails",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: needs code from another mod or API that is not available or does not match: com.supermartijn642.core.generator.ModelGenerator$ElementBuilder.shape. It needs SuperMartijn642's Core Lib in another version; none found.",
+   "nativeUrl": "https://modrinth.com/mod/connected-glass"
+  },
+  {
    "name": "ConnectedTexturesMod for Fabric",
    "version": "1.0.1+1.19",
    "mc": "1.19.2 Fabric",
@@ -16234,6 +16479,16 @@
    "nativeUrl": "https://modrinth.com/mod/controlify"
   },
   {
+   "name": "Controlify",
+   "version": "2.1.2+1.20.4-neoforge",
+   "mc": "1.20.3",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "fails",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: needs Minecraft or Forge features the layer does not have yet: net.minecraft.server.packs.repository.BuiltInPackSource.fromName, net.neoforged.neoforge.client.ConfigScreenHandler$ConfigScreenFactory, dev.isxander.yacl3.api.Option$Builder.addListener, dev.isxander.yacl3.api.OptionEventListener, dev.isxander.yacl3.api.OptionEventListener$Event. 1 of them sit on the load path and stop the mod from loading: net.minecraft.server.packs.repository.BuiltInPackSource.fromName(Ljava.util.function.Function;)Lorg.kylebeep.legacyconnector.v1_20_1.migrate.LegacyResourcesSupplier; (in NeoforgePlatformClientImpl). Dead code (ConfigScreenHandler$ConfigScreenFactory): held only by private methods that nothing in the jar calls (no call, method handle, lambda or name in a string); the rating does not count on it.",
+   "nativeUrl": "https://modrinth.com/mod/controlify"
+  },
+  {
    "name": "Convenient Name Tags",
    "version": "1.1.0",
    "mc": "1.20.1 Fabric",
@@ -16553,6 +16808,16 @@
    "date": "2027-01-02",
    "status": "loads",
    "notes": "Automated check 0.6.4-nightly.65.c12663e: starts: its 1 unresolved reference(s) sit only in code that nothing runs at startup (optional integrations that are off: optional integrations; the layer's stand-ins throw only if that code is used). The game was not started: this is a structural verdict, not a play test.",
+   "nativeUrl": "https://modrinth.com/mod/corpse"
+  },
+  {
+   "name": "Corpse",
+   "version": "1.20.3-1.0.9",
+   "mc": "1.20.3",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "fails",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: needs Minecraft or Forge features the layer does not have yet: net.neoforged.neoforge.network.INetworkDirection, net.neoforged.neoforge.network.NetworkEvent$Context, net.neoforged.neoforge.network.NetworkHooks, net.neoforged.neoforge.network.NetworkRegistry$ChannelBuilder, net.neoforged.neoforge.network.PlayMessages$SpawnEntity (+6 more). Dead code (INetworkDirection): held only by private methods that nothing in the jar calls (no call, method handle, lambda or name in a string); the rating does not count on it.",
    "nativeUrl": "https://modrinth.com/mod/corpse"
   },
   {
@@ -17600,6 +17865,16 @@
    "nativeUrl": "https://modrinth.com/mod/crate-delight"
   },
   {
+   "name": "Crate Delight",
+   "version": "26.07.01-1.20-forge",
+   "mc": "1.20.3",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (4 classes). The game was not started: this only shows the jar translates, not that it works.",
+   "nativeUrl": "https://modrinth.com/mod/crate-delight"
+  },
+  {
    "name": "Create",
    "version": "6.0.8",
    "mc": "1.20.1",
@@ -17862,6 +18137,16 @@
    "date": "2026-12-28",
    "status": "fails",
    "notes": "Automated check 0.6.3-nightly.61.47c93f0: needs code from another mod or API that is not available or does not match: net.neoforged.neoforge.common.CommonHooks.updateBurns. 1 of them sit on the load path and stop the mod from loading: net.neoforged.neoforge.common.CommonHooks.updateBurns()V (in DrainableFuelLoader).",
+   "nativeUrl": "https://modrinth.com/mod/create-liquid-fuel"
+  },
+  {
+   "name": "Create Liquid Fuel",
+   "version": "2.1.0-1.20.1",
+   "mc": "1.20.3",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (10 classes). The game was not started: this only shows the jar translates, not that it works.",
    "nativeUrl": "https://modrinth.com/mod/create-liquid-fuel"
   },
   {
@@ -18441,6 +18726,16 @@
    "name": "Create: Radars",
    "version": "0.4.5",
    "mc": "1.20.5",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (1512 classes). The game was not started: this only shows the jar translates, not that it works.",
+   "nativeUrl": "https://modrinth.com/mod/create-radars"
+  },
+  {
+   "name": "Create: Radars",
+   "version": "0.4.5",
+   "mc": "1.20.3",
    "source": "probe",
    "date": "2027-01-02",
    "status": "loads",
@@ -19107,6 +19402,16 @@
    "nativeUrl": "https://modrinth.com/mod/cryonicconfig"
   },
   {
+   "name": "Cryonic Config",
+   "version": "1.0.2+mc1.20.4",
+   "mc": "1.20.3",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (7 classes). The game was not started: this only shows the jar translates, not that it works.",
+   "nativeUrl": "https://modrinth.com/mod/cryonicconfig"
+  },
+  {
    "name": "CT-GUI",
    "version": "1.0.0",
    "mc": "1.12.2",
@@ -19623,6 +19928,16 @@
    "nativeUrl": "https://modrinth.com/mod/curios"
   },
   {
+   "name": "Curios API",
+   "version": "7.0.0-beta+1.20.3",
+   "mc": "1.20.3",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "native",
+   "notes": "Use the native 1.21.1 version (https://modrinth.com/mod/curios): a NeoForge 1.21.1 build of this mod exists, so the 1.20.3 jar should not be loaded. The layer skips the 1.20.3 library jar when the native build is installed.",
+   "nativeUrl": "https://modrinth.com/mod/curios"
+  },
+  {
    "name": "Curios API ${file.jarVersion}",
    "version": "",
    "mc": "1.20.1",
@@ -20026,6 +20341,16 @@
    "date": "2027-01-02",
    "status": "loads",
    "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (23 classes). The game was not started: this only shows the jar translates, not that it works.",
+   "nativeUrl": "https://modrinth.com/mod/custom-villager-trades"
+  },
+  {
+   "name": "Custom Villager Trades",
+   "version": "20.25.0",
+   "mc": "1.20.3",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "fails",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: needs code from another mod or API that is not available or does not match: dev.architectury.platform.forge.EventBuses. 1 of them sit on the load path and stop the mod from loading: dev.architectury.platform.forge.EventBuses (in CVTForge). It needs Fog in another version; none found.",
    "nativeUrl": "https://modrinth.com/mod/custom-villager-trades"
   },
   {
@@ -20883,6 +21208,26 @@
    "nativeUrl": "https://modrinth.com/mod/dark-paintings"
   },
   {
+   "name": "DarkPaintings",
+   "version": "19.0.1",
+   "mc": "1.20.3",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (3 classes). The game was not started: this only shows the jar translates, not that it works.",
+   "nativeUrl": "https://modrinth.com/mod/dark-paintings"
+  },
+  {
+   "name": "Dark Utilities",
+   "version": "18.0.1",
+   "mc": "1.20.3",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (25 classes). The game was not started: this only shows the jar translates, not that it works.",
+   "nativeUrl": "https://modrinth.com/mod/dark-utilities"
+  },
+  {
    "name": "DartCraft",
    "version": "Beta 0.1.18",
    "mc": "1.5.2",
@@ -21100,6 +21445,16 @@
    "nativeUrl": "https://modrinth.com/mod/daycounter"
   },
   {
+   "name": "Day Counter (Original)",
+   "version": "1",
+   "mc": "1.20.3",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works.",
+   "nativeUrl": "https://modrinth.com/mod/daycounter"
+  },
+  {
    "name": "Dazzle 2",
    "version": "1.0",
    "mc": "1.16.5 Fabric",
@@ -21296,6 +21651,16 @@
    "nativeUrl": "https://modrinth.com/mod/decocraft"
   },
   {
+   "name": "Decocraft",
+   "version": "3.0.4-1.20.1",
+   "mc": "1.20.3",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (281 classes). The game was not started: this only shows the jar translates, not that it works.",
+   "nativeUrl": "https://modrinth.com/mod/decocraft"
+  },
+  {
    "name": "Decocraft Nature",
    "version": "1.0.4-1.17.1",
    "mc": "1.17.1",
@@ -21327,6 +21692,15 @@
    "name": "Decorative Blocks",
    "version": "4.0.0",
    "mc": "1.20.2",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (121 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Decorative Blocks",
+   "version": "4.0.0",
+   "mc": "1.20.3",
    "source": "probe",
    "date": "2027-01-02",
    "status": "loads",
@@ -21543,6 +21917,16 @@
    "date": "2027-01-02",
    "status": "fails",
    "notes": "Automated check 0.6.4-nightly.65.c12663e: needs Minecraft or Forge features the layer does not have yet: net.neoforged.neoforge.client.gui.IConfigScreenFactory.createScreen.",
+   "nativeUrl": "https://modrinth.com/mod/deimos"
+  },
+  {
+   "name": "Deimos",
+   "version": "2.7",
+   "mc": "1.20.3",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (21 classes). The game was not started: this only shows the jar translates, not that it works.",
    "nativeUrl": "https://modrinth.com/mod/deimos"
   },
   {
@@ -21888,6 +22272,16 @@
    "date": "2027-01-02",
    "status": "fails",
    "notes": "Automated check 0.6.4-nightly.65.c12663e: needs Minecraft or Forge features the layer does not have yet: net.neoforged.neoforge.client.gui.IConfigScreenFactory.createScreen.",
+   "nativeUrl": "https://modrinth.com/mod/difficulty-lock"
+  },
+  {
+   "name": "Difficulty Lock",
+   "version": "3.1",
+   "mc": "1.20.3",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: starts: its 1 unresolved reference(s) sit only in code that nothing runs at startup (optional integrations that are off: optional integrations; the layer's stand-ins throw only if that code is used). The game was not started: this is a structural verdict, not a play test. Dead code (ConfigScreenHandler$ConfigScreenFactory): held only by private methods that nothing in the jar calls (no call, method handle, lambda or name in a string); the rating does not count on it.",
    "nativeUrl": "https://modrinth.com/mod/difficulty-lock"
   },
   {
@@ -22358,6 +22752,16 @@
    "nativeUrl": "https://modrinth.com/mod/dismount-entity"
   },
   {
+   "name": "Dismount Entity",
+   "version": "3.1",
+   "mc": "1.20.3",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (15 classes). The game was not started: this only shows the jar translates, not that it works.",
+   "nativeUrl": "https://modrinth.com/mod/dismount-entity"
+  },
+  {
    "name": "Distant Horizons",
    "version": "3.5.0",
    "mc": "1.12.2",
@@ -22455,6 +22859,16 @@
    "name": "Do a Barrel Roll",
    "version": "3.6.0+1.20.4",
    "mc": "1.20.4",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: starts: its 9 unresolved reference(s) sit only in code that nothing runs at startup (optional integrations that are off: optional integrations; the layer's stand-ins throw only if that code is used). The game was not started: this is a structural verdict, not a play test. Dead code (ConfigScreenHandler$ConfigScreenFactory, IReplyHandler, PlayPayloadContext, IPayloadRegistrar): held only by private methods that nothing in the jar calls (no call, method handle, lambda or name in a string); the rating does not count on it.",
+   "nativeUrl": "https://modrinth.com/mod/do-a-barrel-roll"
+  },
+  {
+   "name": "Do a Barrel Roll",
+   "version": "3.6.0+1.20.4",
+   "mc": "1.20.3",
    "source": "probe",
    "date": "2027-01-02",
    "status": "loads",
@@ -22695,6 +23109,16 @@
    "nativeUrl": "https://modrinth.com/mod/double-doors"
   },
   {
+   "name": "Double Doors",
+   "version": "5.1",
+   "mc": "1.20.3",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: starts: its 1 unresolved reference(s) sit only in code that nothing runs at startup (optional integrations that are off: optional integrations; the layer's stand-ins throw only if that code is used). The game was not started: this is a structural verdict, not a play test. Dead code (ConfigScreenHandler$ConfigScreenFactory): held only by private methods that nothing in the jar calls (no call, method handle, lambda or name in a string); the rating does not count on it.",
+   "nativeUrl": "https://modrinth.com/mod/double-doors"
+  },
+  {
    "name": "Double Jump",
    "version": "4.6",
    "mc": "1.17.1",
@@ -22832,6 +23256,16 @@
    "date": "2027-01-02",
    "status": "loads",
    "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (10 classes). The game was not started: this only shows the jar translates, not that it works.",
+   "nativeUrl": "https://modrinth.com/mod/dragon-drops-elytra"
+  },
+  {
+   "name": "Dragon Drops Elytra",
+   "version": "3.1",
+   "mc": "1.20.3",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (15 classes). The game was not started: this only shows the jar translates, not that it works.",
    "nativeUrl": "https://modrinth.com/mod/dragon-drops-elytra"
   },
   {
@@ -23260,6 +23694,15 @@
    "notes": "Automated check 0.6.4-nightly.65.c12663e: names classes of its own that it does not ship, which is the mod's own defect: tech.thatgravyboat.duckling.client.neoforge.DucklingClientImpl, tech.thatgravyboat.duckling.common.registry.neoforge.ModItemsImpl."
   },
   {
+   "name": "Duckling",
+   "version": "4.0.0",
+   "mc": "1.20.3",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "fails",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: names classes of its own that it does not ship, which is the mod's own defect: tech.thatgravyboat.duckling.client.neoforge.DucklingClientImpl, tech.thatgravyboat.duckling.common.registry.neoforge.ModItemsImpl."
+  },
+  {
    "name": "Ducky Peripherals",
    "version": "1.0.2",
    "mc": "1.18.2 Fabric",
@@ -23386,6 +23829,16 @@
    "nativeUrl": "https://modrinth.com/mod/dungeons-and-taverns"
   },
   {
+   "name": "Dungeons and Taverns",
+   "version": "3.1.1",
+   "mc": "1.20.3",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (0 classes). The game was not started: this only shows the jar translates, not that it works.",
+   "nativeUrl": "https://modrinth.com/mod/dungeons-and-taverns"
+  },
+  {
    "name": "Dungeons and Taverns Ancient City Overhaul",
    "version": "1",
    "mc": "1.20.1",
@@ -23426,6 +23879,16 @@
    "nativeUrl": "https://modrinth.com/mod/dungeons-and-taverns-ancient-city-overhaul"
   },
   {
+   "name": "Dungeons and Taverns Ancient City Overhaul",
+   "version": "1.1",
+   "mc": "1.20.3",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (0 classes). The game was not started: this only shows the jar translates, not that it works.",
+   "nativeUrl": "https://modrinth.com/mod/dungeons-and-taverns-ancient-city-overhaul"
+  },
+  {
    "name": "Dungeons and Taverns Pillager Outpost Rework",
    "version": "1-v1.4",
    "mc": "1.20.6",
@@ -23449,6 +23912,16 @@
    "name": "Dungeons and Taverns Pillager Outpost Rework",
    "version": "1-v1.4",
    "mc": "1.20.5",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (0 classes). The game was not started: this only shows the jar translates, not that it works.",
+   "nativeUrl": "https://modrinth.com/mod/dungeons-and-taverns-pillager-outpost-overhaul"
+  },
+  {
+   "name": "Dungeons and Taverns Pillager Outpost Rework",
+   "version": "1.3",
+   "mc": "1.20.3",
    "source": "probe",
    "date": "2027-01-02",
    "status": "loads",
@@ -23486,9 +23959,29 @@
    "nativeUrl": "https://modrinth.com/mod/dungeons-and-taverns-stronghold-overhaul"
   },
   {
+   "name": "Dungeons and Taverns Stronghold Rework",
+   "version": "1-v1.1.2",
+   "mc": "1.20.3",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (0 classes). The game was not started: this only shows the jar translates, not that it works.",
+   "nativeUrl": "https://modrinth.com/mod/dungeons-and-taverns-stronghold-overhaul"
+  },
+  {
    "name": "Dungeons and Taverns Swamp Hut Rework",
    "version": "1-v1.2",
    "mc": "1.20.5",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (0 classes). The game was not started: this only shows the jar translates, not that it works.",
+   "nativeUrl": "https://modrinth.com/mod/dungeons-and-taverns-swamp-hut-overhaul"
+  },
+  {
+   "name": "Dungeons and Taverns Swamp Hut Rework",
+   "version": "1.1",
+   "mc": "1.20.3",
    "source": "probe",
    "date": "2027-01-02",
    "status": "loads",
@@ -23544,6 +24037,16 @@
    "name": "Dungeons+",
    "version": "1.8.4b",
    "mc": "1.20.5",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (0 classes). The game was not started: this only shows the jar translates, not that it works.",
+   "nativeUrl": "https://modrinth.com/mod/decubed-dungeons"
+  },
+  {
+   "name": "Dungeons+",
+   "version": "1.8.4b",
+   "mc": "1.20.3",
    "source": "probe",
    "date": "2027-01-02",
    "status": "loads",
@@ -24388,6 +24891,16 @@
    "nativeUrl": "https://modrinth.com/mod/easy-elytra-takeoff"
   },
   {
+   "name": "Easy Elytra Takeoff",
+   "version": "4.1",
+   "mc": "1.20.3",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (24 classes). The game was not started: this only shows the jar translates, not that it works.",
+   "nativeUrl": "https://modrinth.com/mod/easy-elytra-takeoff"
+  },
+  {
    "name": "Easy Eula",
    "version": "1.1.1",
    "mc": "1.15.2",
@@ -24464,6 +24977,16 @@
    "date": "2027-01-02",
    "status": "fails",
    "notes": "Automated check 0.6.4-nightly.65.c12663e: needs Minecraft or Forge features the layer does not have yet: com.mojang.blaze3d.vertex.VertexConsumer.normal, net.neoforged.neoforge.event.entity.player.PlayerInteractEvent$RightClickBlock.getUseItem, net.neoforged.neoforge.event.entity.player.PlayerInteractEvent$RightClickBlock.setUseBlock. 2 of them sit on the load path and stop the mod from loading: net.neoforged.neoforge.event.entity.player.PlayerInteractEvent$RightClickBlock.getUseItem()Lnet.neoforged.bus.api.Event$Result; (in BlockEvents), net.neoforged.neoforge.event.entity.player.PlayerInteractEvent$RightClickBlock.setUseBlock(Lnet.neoforged.bus.api.Event$Result;)V (in BlockEvents).",
+   "nativeUrl": "https://modrinth.com/mod/easy-villagers"
+  },
+  {
+   "name": "Easy Villagers",
+   "version": "1.20.3-1.0.16",
+   "mc": "1.20.3",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "fails",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: needs Minecraft or Forge features the layer does not have yet: net.neoforged.neoforge.event.entity.player.PlayerInteractEvent$RightClickBlock.getUseItem, net.neoforged.neoforge.event.entity.player.PlayerInteractEvent$RightClickBlock.setUseBlock, net.neoforged.neoforge.network.INetworkDirection, net.neoforged.neoforge.network.NetworkEvent$Context, net.neoforged.neoforge.network.NetworkHooks (+7 more). 2 of them sit on the load path and stop the mod from loading: net.neoforged.neoforge.event.entity.player.PlayerInteractEvent$RightClickBlock.getUseItem()Lnet.neoforged.bus.api.Event$Result; (in BlockEvents), net.neoforged.neoforge.event.entity.player.PlayerInteractEvent$RightClickBlock.setUseBlock(Lnet.neoforged.bus.api.Event$Result;)V (in BlockEvents). Dead code (INetworkDirection): held only by private methods that nothing in the jar calls (no call, method handle, lambda or name in a string); the rating does not count on it.",
    "nativeUrl": "https://modrinth.com/mod/easy-villagers"
   },
   {
@@ -24732,6 +25255,16 @@
    "date": "2026-12-28",
    "status": "fails",
    "notes": "Automated check 0.6.3-nightly.61.47c93f0: needs Minecraft or Forge features the layer does not have yet: net.minecraft.server.MinecraftServer.method_19466, net.minecraft.server.MinecraftServer.method_3816, dev.huskuraft.effortless.fabric.gui.MinecraftProxyScreen, dev.huskuraft.effortless.fabric.renderer.MinecraftMesh$CaptureBufferSource, dev.huskuraft.effortless.fabric.renderer.MinecraftRenderer$1. 1 of them sit on the load path and stop the mod from loading: net.minecraft.server.MinecraftServer.method_19466(Lcom.mojang.authlib.GameProfile;)Z (in MinecraftServer).",
+   "nativeUrl": "https://modrinth.com/mod/effortless"
+  },
+  {
+   "name": "Effortless Structure",
+   "version": "4.2.2",
+   "mc": "1.20.3",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "fails",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: needs Minecraft or Forge features the layer does not have yet: net.minecraft.client.searchtree.PlainTextSearchTree, net.minecraft.server.MinecraftServer.method_19466, net.minecraft.server.MinecraftServer.method_3816, dev.huskuraft.effortless.fabric.gui.MinecraftProxyScreen, dev.huskuraft.effortless.fabric.renderer.MinecraftMesh$CaptureBufferSource. 1 of them sit on the load path and stop the mod from loading: net.minecraft.server.MinecraftServer.method_19466(Lcom.mojang.authlib.GameProfile;)Z (in MinecraftServer).",
    "nativeUrl": "https://modrinth.com/mod/effortless"
   },
   {
@@ -25008,6 +25541,16 @@
    "date": "2027-01-02",
    "status": "loads",
    "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (22 classes). The game was not started: this only shows the jar translates, not that it works.",
+   "nativeUrl": "https://modrinth.com/mod/elevatormod"
+  },
+  {
+   "name": "Elevator Mod",
+   "version": "1.20.4-1.9.2-forge",
+   "mc": "1.20.3",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (23 classes). The game was not started: this only shows the jar translates, not that it works.",
    "nativeUrl": "https://modrinth.com/mod/elevatormod"
   },
   {
@@ -25792,6 +26335,16 @@
    "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (16 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
+   "name": "Enchantment Descriptions",
+   "version": "19.0.2",
+   "mc": "1.20.3",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: starts: its 1 unresolved reference(s) sit only in code that nothing runs at startup (optional integrations that are off: optional integrations; the layer's stand-ins throw only if that code is used). The game was not started: this is a structural verdict, not a play test. Dead code (IExtensionPoint$DisplayTest): held only by private methods that nothing in the jar calls (no call, method handle, lambda or name in a string); the rating does not count on it.",
+   "nativeUrl": "https://modrinth.com/mod/enchantment-descriptions"
+  },
+  {
    "name": "Enchiridion",
    "version": "1.1",
    "mc": "1.7.10",
@@ -25864,6 +26417,16 @@
    "name": "End Remastered",
    "version": "5.3.3-R-1.20.1",
    "mc": "1.20.2",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (23 classes). The game was not started: this only shows the jar translates, not that it works.",
+   "nativeUrl": "https://modrinth.com/mod/endrem"
+  },
+  {
+   "name": "End Remastered",
+   "version": "5.3.3-R-1.20.1",
+   "mc": "1.20.3",
    "source": "probe",
    "date": "2027-01-02",
    "status": "loads",
@@ -27859,6 +28422,16 @@
    "nativeUrl": "https://modrinth.com/mod/explorers-compass"
   },
   {
+   "name": "Explorer's Compass",
+   "version": "1.20.3-1.3.4-forge",
+   "mc": "1.20.3",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (33 classes). The game was not started: this only shows the jar translates, not that it works.",
+   "nativeUrl": "https://modrinth.com/mod/explorers-compass"
+  },
+  {
    "name": "Explorify",
    "version": "1.6.3",
    "mc": "1.19.2",
@@ -29085,6 +29658,16 @@
    "nativeUrl": "https://modrinth.com/mod/fallingtree"
   },
   {
+   "name": "FallingTree",
+   "version": "1.20.3.5",
+   "mc": "1.20.3",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: starts: its 1 unresolved reference(s) sit only in code that nothing runs at startup (optional integrations that are off: optional integrations; the layer's stand-ins throw only if that code is used). The game was not started: this is a structural verdict, not a play test.",
+   "nativeUrl": "https://modrinth.com/mod/fallingtree"
+  },
+  {
    "name": "FalsePatternLib",
    "version": "1.12.2",
    "mc": "1.7.10",
@@ -30158,6 +30741,16 @@
    "nativeUrl": "https://modrinth.com/mod/floral-enchantment"
   },
   {
+   "name": "Floral Enchantment",
+   "version": "1.0.0",
+   "mc": "1.20.3",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (78 classes). The game was not started: this only shows the jar translates, not that it works.",
+   "nativeUrl": "https://modrinth.com/mod/floral-enchantment"
+  },
+  {
    "name": "Flower Tweaks",
    "version": "2",
    "mc": "1.17.1",
@@ -30338,6 +30931,16 @@
    "date": "2027-01-02",
    "status": "fails",
    "notes": "Automated check 0.6.4-nightly.65.c12663e: needs Minecraft or Forge features the layer does not have yet: net.neoforged.neoforge.client.gui.IConfigScreenFactory.createScreen.",
+   "nativeUrl": "https://modrinth.com/mod/fog"
+  },
+  {
+   "name": "Fog",
+   "version": "1.5.3-1.20.4",
+   "mc": "1.20.3",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: starts: its 1 unresolved reference(s) sit only in code that nothing runs at startup (optional integrations that are off: optional integrations; the layer's stand-ins throw only if that code is used). The game was not started: this is a structural verdict, not a play test. Dead code (ConfigScreenHandler$ConfigScreenFactory): held only by private methods that nothing in the jar calls (no call, method handle, lambda or name in a string); the rating does not count on it.",
    "nativeUrl": "https://modrinth.com/mod/fog"
   },
   {
@@ -31101,6 +31704,16 @@
    "nativeUrl": "https://modrinth.com/mod/formations"
   },
   {
+   "name": "Formations",
+   "version": "1.0.4",
+   "mc": "1.20.3",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "fails",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: needs Minecraft or Forge features the layer does not have yet: net.minecraft.world.level.levelgen.structure.pools.JigsawPlacement.addPieces.",
+   "nativeUrl": "https://modrinth.com/mod/formations"
+  },
+  {
    "name": "Formations Nether",
    "version": "1.0.5",
    "mc": "1.20.1",
@@ -31151,6 +31764,16 @@
    "nativeUrl": "https://modrinth.com/mod/formations-nether"
   },
   {
+   "name": "Formations Nether",
+   "version": "1.0.5",
+   "mc": "1.20.3",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (23 classes). The game was not started: this only shows the jar translates, not that it works.",
+   "nativeUrl": "https://modrinth.com/mod/formations-nether"
+  },
+  {
    "name": "Formations Overworld",
    "version": "1.0.5",
    "mc": "1.20.1",
@@ -31194,6 +31817,16 @@
    "name": "Formations Overworld",
    "version": "1.0.5",
    "mc": "1.20.5",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (32 classes). The game was not started: this only shows the jar translates, not that it works.",
+   "nativeUrl": "https://modrinth.com/mod/formations-overworld"
+  },
+  {
+   "name": "Formations Overworld",
+   "version": "1.0.5",
+   "mc": "1.20.3",
    "source": "probe",
    "date": "2027-01-02",
    "status": "loads",
@@ -31682,6 +32315,15 @@
    "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (4 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
+   "name": "Friendly Fire",
+   "version": "20.0.1",
+   "mc": "1.20.3",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (4 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
    "name": "Friends&Foes",
    "version": "5.0.9",
    "mc": "1.20.1",
@@ -31769,6 +32411,15 @@
    "name": "From The Fog",
    "version": "1.9.3",
    "mc": "1.20.5",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "From The Fog",
+   "version": "1.9.3",
+   "mc": "1.20.3",
    "source": "probe",
    "date": "2027-01-02",
    "status": "loads",
@@ -32027,6 +32678,15 @@
    "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (5 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
+   "name": "FullStack Watchdog",
+   "version": "1.1.0+1.20.2-neoforge",
+   "mc": "1.20.3",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (5 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
    "name": "Funky Locomotion",
    "version": "1.0",
    "mc": "1.7.10",
@@ -32158,6 +32818,16 @@
    "date": "2027-01-02",
    "status": "loads",
    "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (462 classes). The game was not started: this only shows the jar translates, not that it works.",
+   "nativeUrl": "https://modrinth.com/mod/fusion-connected-textures"
+  },
+  {
+   "name": "Fusion",
+   "version": "1.3.20",
+   "mc": "1.20.3",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: starts: its 1 unresolved reference(s) sit only in code that nothing runs at startup (optional integrations that are off: optional integrations; the layer's stand-ins throw only if that code is used). The game was not started: this is a structural verdict, not a play test. Dead code (IExtensionPoint$DisplayTest): held only by private methods that nothing in the jar calls (no call, method handle, lambda or name in a string); the rating does not count on it.",
    "nativeUrl": "https://modrinth.com/mod/fusion-connected-textures"
   },
   {
@@ -32457,6 +33127,16 @@
    "notes": "Self-tested in Mega Old Forward Port pack, small-mods lane (server self test): 305 items, 121 blocks, 3 entity types; every block placed and used, every item used, every entity spawned without errors. 2 blocks did not stay placed. Runtime problems: 16 (dropped_recipe=16)."
   },
   {
+   "name": "Gardener's Dream",
+   "version": "2.6.1",
+   "mc": "1.20.3",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (0 classes). The game was not started: this only shows the jar translates, not that it works.",
+   "nativeUrl": "https://modrinth.com/mod/gardeners-dream"
+  },
+  {
    "name": "Gardens of the Dead",
    "version": "4.0.4",
    "mc": "1.20.1",
@@ -32548,6 +33228,16 @@
    "name": "Gd656killicon",
    "version": "1.0.0RC5-1.20.2-forge",
    "mc": "1.20.2",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (94 classes). The game was not started: this only shows the jar translates, not that it works.",
+   "nativeUrl": "https://modrinth.com/mod/gd656killicon"
+  },
+  {
+   "name": "Gd656killicon",
+   "version": "1.0.0RC5-1.20.3-forge",
+   "mc": "1.20.3",
    "source": "probe",
    "date": "2027-01-02",
    "status": "loads",
@@ -32760,6 +33450,16 @@
    "nativeUrl": "https://modrinth.com/mod/geckolib"
   },
   {
+   "name": "GeckoLib 4",
+   "version": "4.3.1",
+   "mc": "1.20.3",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "native",
+   "notes": "Use the native 1.21.1 version (https://modrinth.com/mod/geckolib): a NeoForge 1.21.1 build of this mod exists, so the 1.20.3 jar should not be loaded. The layer skips the 1.20.3 library jar when the native build is installed.",
+   "nativeUrl": "https://modrinth.com/mod/geckolib"
+  },
+  {
    "name": "GeckoLib Example Mod",
    "version": "3.0.46",
    "mc": "1.15.2",
@@ -32895,6 +33595,15 @@
    "date": "2026-12-23",
    "status": "loads",
    "notes": "Automated check 0.6.2-nightly.54.26e5533: translates offline and everything it uses exists (0 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Geophilic Reforged",
+   "version": "1.2.0B",
+   "mc": "1.20.3",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (0 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
    "name": "GeOre",
@@ -33296,6 +34005,16 @@
    "nativeUrl": "https://modrinth.com/mod/globalpacks"
   },
   {
+   "name": "Global Packs",
+   "version": "20.3.0",
+   "mc": "1.20.3",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "fails",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: needs Minecraft or Forge features the layer does not have yet: net.minecraft.server.packs.FilePackResources$FileResourcesSupplier.<init>, net.minecraft.server.packs.PathPackResources$PathResourcesSupplier.<init>.",
+   "nativeUrl": "https://modrinth.com/mod/globalpacks"
+  },
+  {
    "name": "Global Server Config",
    "version": "1.0",
    "mc": "1.20.1",
@@ -33335,6 +34054,15 @@
    "name": "Global Server Config",
    "version": "1.0",
    "mc": "1.20.2",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (2 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Global Server Config",
+   "version": "1.0",
+   "mc": "1.20.3",
    "source": "probe",
    "date": "2027-01-02",
    "status": "loads",
@@ -33920,6 +34648,16 @@
    "date": "2027-01-02",
    "status": "fails",
    "notes": "Automated check 0.6.4-nightly.65.c12663e: needs Minecraft or Forge features the layer does not have yet: com.mojang.blaze3d.vertex.VertexConsumer.normal, net.neoforged.neoforge.event.entity.player.PlayerEvent$Clone.getResult. 1 of them sit on the load path and stop the mod from loading: net.neoforged.neoforge.event.entity.player.PlayerEvent$Clone.getResult()Lnet.neoforged.bus.api.Event$Result; (in DeathEvents).",
+   "nativeUrl": "https://modrinth.com/mod/gravestone-mod"
+  },
+  {
+   "name": "Gravestone Mod",
+   "version": "1.20.3-1.0.10",
+   "mc": "1.20.3",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "fails",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: needs Minecraft or Forge features the layer does not have yet: net.neoforged.neoforge.event.entity.player.PlayerEvent$Clone.getResult, net.neoforged.neoforge.network.INetworkDirection, net.neoforged.neoforge.network.NetworkEvent$Context, net.neoforged.neoforge.network.NetworkHooks, net.neoforged.neoforge.network.NetworkRegistry$ChannelBuilder (+6 more). 1 of them sit on the load path and stop the mod from loading: net.neoforged.neoforge.event.entity.player.PlayerEvent$Clone.getResult()Lnet.neoforged.bus.api.Event$Result; (in DeathEvents). Dead code (INetworkDirection, NetworkEvent$Context): held only by private methods that nothing in the jar calls (no call, method handle, lambda or name in a string); the rating does not count on it.",
    "nativeUrl": "https://modrinth.com/mod/gravestone-mod"
   },
   {
@@ -34804,6 +35542,16 @@
    "nativeUrl": "https://modrinth.com/mod/guns_plus_plus"
   },
   {
+   "name": "Guns++",
+   "version": "4.3",
+   "mc": "1.20.3",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (0 classes). The game was not started: this only shows the jar translates, not that it works.",
+   "nativeUrl": "https://modrinth.com/mod/guns_plus_plus"
+  },
+  {
    "name": "GVault",
    "version": "1.0.1+gunpowder.0.5.0.mc.1.16.5",
    "mc": "1.16.5 Fabric",
@@ -35380,6 +36128,16 @@
    "nativeUrl": "https://modrinth.com/mod/healing-campfire"
   },
   {
+   "name": "Healing Campfire",
+   "version": "5.2",
+   "mc": "1.20.3",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: starts: its 1 unresolved reference(s) sit only in code that nothing runs at startup (optional integrations that are off: optional integrations; the layer's stand-ins throw only if that code is used). The game was not started: this is a structural verdict, not a play test. Dead code (ConfigScreenHandler$ConfigScreenFactory): held only by private methods that nothing in the jar calls (no call, method handle, lambda or name in a string); the rating does not count on it.",
+   "nativeUrl": "https://modrinth.com/mod/healing-campfire"
+  },
+  {
    "name": "healingbed",
    "version": "1.12.2",
    "mc": "1.12.2",
@@ -35845,6 +36603,16 @@
    "nativeUrl": "https://modrinth.com/mod/hopo-better-mineshaft"
   },
   {
+   "name": "HopoBetterMineshaft",
+   "version": "1.2.2",
+   "mc": "1.20.3",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (0 classes). The game was not started: this only shows the jar translates, not that it works.",
+   "nativeUrl": "https://modrinth.com/mod/hopo-better-mineshaft"
+  },
+  {
    "name": "HopoBetterRuinedPortals",
    "version": "1.3.1",
    "mc": "1.18.2",
@@ -35852,6 +36620,16 @@
    "date": "2026-12-28",
    "status": "loads",
    "notes": "Automated check 0.6.3-nightly.61.47c93f0: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works.",
+   "nativeUrl": "https://modrinth.com/mod/hopo-better-ruined-portals"
+  },
+  {
+   "name": "HopoBetterRuinedPortals",
+   "version": "1.4.0",
+   "mc": "1.20.3",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (0 classes). The game was not started: this only shows the jar translates, not that it works.",
    "nativeUrl": "https://modrinth.com/mod/hopo-better-ruined-portals"
   },
   {
@@ -35878,6 +36656,16 @@
    "name": "HopoBetterUnderwaterRuins",
    "version": "1.1.4",
    "mc": "1.20.2",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works.",
+   "nativeUrl": "https://modrinth.com/mod/hopo-better-underwater-ruins"
+  },
+  {
+   "name": "HopoBetterUnderwaterRuins",
+   "version": "1.1.4",
+   "mc": "1.20.3",
    "source": "probe",
    "date": "2027-01-02",
    "status": "loads",
@@ -36888,6 +37676,16 @@
    "nativeUrl": "https://modrinth.com/mod/imblocker-original"
   },
   {
+   "name": "IMBlocker",
+   "version": "5.6.3",
+   "mc": "1.20.3",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (153 classes). The game was not started: this only shows the jar translates, not that it works.",
+   "nativeUrl": "https://modrinth.com/mod/imblocker-original"
+  },
+  {
    "name": "Immersive Aircraft",
    "version": "1.5.0+1.20.1",
    "mc": "1.20.1",
@@ -37326,6 +38124,16 @@
    "nativeUrl": "https://modrinth.com/mod/immersive-structures"
   },
   {
+   "name": "Immersive Structures",
+   "version": "2.1.0",
+   "mc": "1.20.3",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (2 classes). The game was not started: this only shows the jar translates, not that it works.",
+   "nativeUrl": "https://modrinth.com/mod/immersive-structures"
+  },
+  {
    "name": "Immersive Technology",
    "version": "1.11.223",
    "mc": "1.12.2",
@@ -37549,6 +38357,16 @@
    "name": "ImmortalersDelight",
    "version": "1.20.1-forge-1.2.1",
    "mc": "1.20.5",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "fails",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: needs Minecraft or Forge features the layer does not have yet: net.neoforged.neoforge.common.CommonHooks.dropXpForBlock.",
+   "nativeUrl": "https://modrinth.com/mod/immortalers-delight"
+  },
+  {
+   "name": "ImmortalersDelight",
+   "version": "1.20.1-forge-1.2.1",
+   "mc": "1.20.3",
    "source": "probe",
    "date": "2027-01-02",
    "status": "fails",
@@ -37839,6 +38657,16 @@
    "name": "Incendium",
    "version": "5.3.5",
    "mc": "1.20.5",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (0 classes). The game was not started: this only shows the jar translates, not that it works.",
+   "nativeUrl": "https://modrinth.com/mod/incendium-legacy"
+  },
+  {
+   "name": "Incendium",
+   "version": "5.3.5",
+   "mc": "1.20.3",
    "source": "probe",
    "date": "2027-01-02",
    "status": "loads",
@@ -38226,6 +39054,16 @@
    "date": "2027-01-02",
    "status": "fails",
    "notes": "Automated check 0.6.4-nightly.65.c12663e: needs Minecraft or Forge features the layer does not have yet: net.neoforged.neoforge.client.gui.IConfigScreenFactory.createScreen.",
+   "nativeUrl": "https://modrinth.com/mod/infinite-trading"
+  },
+  {
+   "name": "Infinite Trading",
+   "version": "4.1",
+   "mc": "1.20.3",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: starts: its 1 unresolved reference(s) sit only in code that nothing runs at startup (optional integrations that are off: optional integrations; the layer's stand-ins throw only if that code is used). The game was not started: this is a structural verdict, not a play test. Dead code (ConfigScreenHandler$ConfigScreenFactory): held only by private methods that nothing in the jar calls (no call, method handle, lambda or name in a string); the rating does not count on it.",
    "nativeUrl": "https://modrinth.com/mod/infinite-trading"
   },
   {
@@ -38933,6 +39771,16 @@
    "nativeUrl": "https://modrinth.com/mod/inventory-totem"
   },
   {
+   "name": "Inventory Totem",
+   "version": "3.1",
+   "mc": "1.20.3",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (15 classes). The game was not started: this only shows the jar translates, not that it works.",
+   "nativeUrl": "https://modrinth.com/mod/inventory-totem"
+  },
+  {
    "name": "Inventory Tweaks",
    "version": "1.59-dev-152-cf6e263",
    "mc": "1.7.10",
@@ -39250,6 +40098,16 @@
    "name": "Iron Furnaces",
    "version": "4.1.8",
    "mc": "1.20.5",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (182 classes). The game was not started: this only shows the jar translates, not that it works.",
+   "nativeUrl": "https://modrinth.com/mod/iron-furnaces"
+  },
+  {
+   "name": "Iron Furnaces",
+   "version": "4.1.8",
+   "mc": "1.20.3",
    "source": "probe",
    "date": "2027-01-02",
    "status": "loads",
@@ -40089,6 +40947,16 @@
    "date": "2027-01-02",
    "status": "native",
    "notes": "Use the native 1.21.1 version (https://modrinth.com/mod/journeymap): a NeoForge 1.21.1 build of this mod exists, so the 1.20.5 jar should not be loaded. The layer skips the 1.20.5 library jar when the native build is installed.",
+   "nativeUrl": "https://modrinth.com/mod/journeymap"
+  },
+  {
+   "name": "JourneyMap",
+   "version": "5.9.18",
+   "mc": "1.20.3",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "native",
+   "notes": "Use the native 1.21.1 version (https://modrinth.com/mod/journeymap): a NeoForge 1.21.1 build of this mod exists, so the 1.20.3 jar should not be loaded. The layer skips the 1.20.3 library jar when the native build is installed.",
    "nativeUrl": "https://modrinth.com/mod/journeymap"
   },
   {
@@ -41662,6 +42530,16 @@
    "nativeUrl": "https://modrinth.com/mod/mcwifipnp"
   },
   {
+   "name": "LAN World Plug-n-Play",
+   "version": "1.7.6",
+   "mc": "1.20.3",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (16 classes). The game was not started: this only shows the jar translates, not that it works.",
+   "nativeUrl": "https://modrinth.com/mod/mcwifipnp"
+  },
+  {
    "name": "Landmines",
    "version": "1.0.8",
    "mc": "1.12.2",
@@ -42427,6 +43305,16 @@
    "nativeUrl": "https://modrinth.com/mod/lexiconfig"
   },
   {
+   "name": "Lexiconfig",
+   "version": "1.4.18",
+   "mc": "1.20.3",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: starts: its 1 unresolved reference(s) sit only in code that nothing runs at startup (optional integrations that are off: optional integrations; the layer's stand-ins throw only if that code is used). The game was not started: this is a structural verdict, not a play test.",
+   "nativeUrl": "https://modrinth.com/mod/lexiconfig"
+  },
+  {
    "name": "Lib39",
    "version": "1.5.0-pre3+1.18.2",
    "mc": "1.18.2 Fabric",
@@ -42529,6 +43417,16 @@
    "date": "2027-01-02",
    "status": "loads",
    "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (9 classes). The game was not started: this only shows the jar translates, not that it works.",
+   "nativeUrl": "https://modrinth.com/mod/library-ferret"
+  },
+  {
+   "name": "Library ferret",
+   "version": "4.0.0",
+   "mc": "1.20.3",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: starts: its 1 unresolved reference(s) sit only in code that nothing runs at startup (optional integrations that are off: optional integrations; the layer's stand-ins throw only if that code is used). The game was not started: this is a structural verdict, not a play test.",
    "nativeUrl": "https://modrinth.com/mod/library-ferret"
   },
   {
@@ -42799,6 +43697,16 @@
    "date": "2027-01-02",
    "status": "fails",
    "notes": "Automated check 0.6.4-nightly.65.c12663e: needs Minecraft or Forge features the layer does not have yet: net.minecraft.world.level.levelgen.structure.structures.JigsawStructure.getPoolAliases.",
+   "nativeUrl": "https://modrinth.com/mod/lithostitched"
+  },
+  {
+   "name": "Lithostitched",
+   "version": "1.0.0",
+   "mc": "1.20.3",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (44 classes). The game was not started: this only shows the jar translates, not that it works.",
    "nativeUrl": "https://modrinth.com/mod/lithostitched"
   },
   {
@@ -43645,6 +44553,16 @@
    "date": "2027-01-02",
    "status": "loads",
    "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (195 classes). The game was not started: this only shows the jar translates, not that it works.",
+   "nativeUrl": "https://modrinth.com/mod/luckperms"
+  },
+  {
+   "name": "LuckPerms",
+   "version": "5.4.113",
+   "mc": "1.20.3",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (191 classes). The game was not started: this only shows the jar translates, not that it works.",
    "nativeUrl": "https://modrinth.com/mod/luckperms"
   },
   {
@@ -44552,6 +45470,16 @@
    "nativeUrl": "https://modrinth.com/mod/macaws-bridges"
   },
   {
+   "name": "Macaw's Bridges",
+   "version": "3.1.2",
+   "mc": "1.20.3",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "fails",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: needs Minecraft or Forge features the layer does not have yet: net.minecraft.world.level.block.state.BlockBehaviour$Properties.m_308003_. 1 of them sit on the load path and stop the mod from loading: net.minecraft.world.level.block.state.BlockBehaviour$Properties.m_308003_(Lnet.minecraft.world.level.block.state.BlockBehaviour;)Lnet.minecraft.world.level.block.state.BlockBehaviour$Properties; (in BlockInit).",
+   "nativeUrl": "https://modrinth.com/mod/macaws-bridges"
+  },
+  {
    "name": "Macaw's Doors",
    "version": "1.1.5",
    "mc": "1.20.1",
@@ -44622,6 +45550,26 @@
    "nativeUrl": "https://modrinth.com/mod/macaws-doors"
   },
   {
+   "name": "Macaw's Doors",
+   "version": "1.1.5",
+   "mc": "1.20.3",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "fails",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: needs Minecraft or Forge features the layer does not have yet: net.minecraft.world.level.block.state.BlockBehaviour$Properties.m_308003_. 1 of them sit on the load path and stop the mod from loading: net.minecraft.world.level.block.state.BlockBehaviour$Properties.m_308003_(Lnet.minecraft.world.level.block.state.BlockBehaviour;)Lnet.minecraft.world.level.block.state.BlockBehaviour$Properties; (in BlockInit).",
+   "nativeUrl": "https://modrinth.com/mod/macaws-doors"
+  },
+  {
+   "name": "Macaw's Fences - BOP",
+   "version": "1.20-1.2",
+   "mc": "1.20.3",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (3 classes). The game was not started: this only shows the jar translates, not that it works.",
+   "nativeUrl": "https://modrinth.com/mod/macaws-biomes-o-plenty"
+  },
+  {
    "name": "Macaw's Fences and Walls",
    "version": "1.2.1",
    "mc": "1.20.1",
@@ -44689,6 +45637,16 @@
    "date": "2027-01-02",
    "status": "loads",
    "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (19 classes). The game was not started: this only shows the jar translates, not that it works.",
+   "nativeUrl": "https://modrinth.com/mod/macaws-fences-and-walls"
+  },
+  {
+   "name": "Macaw's Fences and Walls",
+   "version": "1.2.1",
+   "mc": "1.20.3",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "fails",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: needs Minecraft or Forge features the layer does not have yet: net.minecraft.world.level.block.state.BlockBehaviour$Properties.m_308003_. 1 of them sit on the load path and stop the mod from loading: net.minecraft.world.level.block.state.BlockBehaviour$Properties.m_308003_(Lnet.minecraft.world.level.block.state.BlockBehaviour;)Lnet.minecraft.world.level.block.state.BlockBehaviour$Properties; (in BlockInit).",
    "nativeUrl": "https://modrinth.com/mod/macaws-fences-and-walls"
   },
   {
@@ -44762,6 +45720,16 @@
    "nativeUrl": "https://modrinth.com/mod/macaws-furniture"
   },
   {
+   "name": "Macaw's Furniture",
+   "version": "3.4.1",
+   "mc": "1.20.3",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "fails",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: needs Minecraft or Forge features the layer does not have yet: net.neoforged.neoforge.network.packets.SpawnEntity, com.mcwfurnitures.kikoz.storage.FurnitureStorageScreeen.m_293900_, com.mcwfurnitures.kikoz.storage.StorageTileEntity.m_306148_, com.mcwfurnitures.kikoz.storage.StorageTileEntity.m_307714_.",
+   "nativeUrl": "https://modrinth.com/mod/macaws-furniture"
+  },
+  {
    "name": "Macaw's Holidays",
    "version": "1.1.2",
    "mc": "1.20.1",
@@ -44829,6 +45797,16 @@
    "date": "2027-01-02",
    "status": "loads",
    "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (107 classes). The game was not started: this only shows the jar translates, not that it works.",
+   "nativeUrl": "https://modrinth.com/mod/macaws-holidays"
+  },
+  {
+   "name": "Macaw's Holidays",
+   "version": "1.1.2",
+   "mc": "1.20.3",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "fails",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: needs Minecraft or Forge features the layer does not have yet: net.minecraft.world.level.block.state.BlockBehaviour$Properties.m_308003_. 1 of them sit on the load path and stop the mod from loading: net.minecraft.world.level.block.state.BlockBehaviour$Properties.m_308003_(Lnet.minecraft.world.level.block.state.BlockBehaviour;)Lnet.minecraft.world.level.block.state.BlockBehaviour$Properties; (in BlockInit).",
    "nativeUrl": "https://modrinth.com/mod/macaws-holidays"
   },
   {
@@ -44904,6 +45882,16 @@
    "name": "Macaw's Lights and Lamps",
    "version": "1.1.5",
    "mc": "1.20.2",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (40 classes). The game was not started: this only shows the jar translates, not that it works.",
+   "nativeUrl": "https://modrinth.com/mod/macaws-lights-and-lamps"
+  },
+  {
+   "name": "Macaw's Lights and Lamps",
+   "version": "1.1.5",
+   "mc": "1.20.3",
    "source": "probe",
    "date": "2027-01-02",
    "status": "loads",
@@ -44990,6 +45978,16 @@
    "nativeUrl": "https://modrinth.com/mod/macaws-paintings"
   },
   {
+   "name": "Macaw's Paintings",
+   "version": "1.1.0",
+   "mc": "1.20.3",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (2 classes). The game was not started: this only shows the jar translates, not that it works.",
+   "nativeUrl": "https://modrinth.com/mod/macaws-paintings"
+  },
+  {
    "name": "Macaw's Paths and Pavings",
    "version": "1.1.1",
    "mc": "1.20.1",
@@ -45057,6 +46055,16 @@
    "date": "2027-01-02",
    "status": "loads",
    "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (11 classes). The game was not started: this only shows the jar translates, not that it works.",
+   "nativeUrl": "https://modrinth.com/mod/macaws-paths-and-pavings"
+  },
+  {
+   "name": "Macaw's Paths and Pavings",
+   "version": "1.1.1",
+   "mc": "1.20.3",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "fails",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: needs Minecraft or Forge features the layer does not have yet: net.minecraft.world.level.block.state.BlockBehaviour$Properties.m_308003_. 1 of them sit on the load path and stop the mod from loading: net.minecraft.world.level.block.state.BlockBehaviour$Properties.m_308003_(Lnet.minecraft.world.level.block.state.BlockBehaviour;)Lnet.minecraft.world.level.block.state.BlockBehaviour$Properties; (in BlockInit).",
    "nativeUrl": "https://modrinth.com/mod/macaws-paths-and-pavings"
   },
   {
@@ -45139,6 +46147,16 @@
    "nativeUrl": "https://modrinth.com/mod/macaws-roofs"
   },
   {
+   "name": "Macaw's Roofs",
+   "version": "2.3.2",
+   "mc": "1.20.3",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (24 classes). The game was not started: this only shows the jar translates, not that it works.",
+   "nativeUrl": "https://modrinth.com/mod/macaws-roofs"
+  },
+  {
    "name": "Macaw's Stairs and Balconies",
    "version": "1.0.2",
    "mc": "1.20.1",
@@ -45202,6 +46220,16 @@
    "name": "Macaw's Stairs and Balconies",
    "version": "1.0.2",
    "mc": "1.20.2",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (27 classes). The game was not started: this only shows the jar translates, not that it works.",
+   "nativeUrl": "https://modrinth.com/mod/macaws-stairs"
+  },
+  {
+   "name": "Macaw's Stairs and Balconies",
+   "version": "1.0.2",
+   "mc": "1.20.3",
    "source": "probe",
    "date": "2027-01-02",
    "status": "loads",
@@ -45279,6 +46307,16 @@
    "nativeUrl": "https://modrinth.com/mod/macaws-trapdoors"
   },
   {
+   "name": "Macaw's Trapdoors",
+   "version": "1.1.5",
+   "mc": "1.20.3",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "fails",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: needs Minecraft or Forge features the layer does not have yet: net.minecraft.world.level.block.state.BlockBehaviour$Properties.m_308003_. 1 of them sit on the load path and stop the mod from loading: net.minecraft.world.level.block.state.BlockBehaviour$Properties.m_308003_(Lnet.minecraft.world.level.block.state.BlockBehaviour;)Lnet.minecraft.world.level.block.state.BlockBehaviour$Properties; (in BlockInit).",
+   "nativeUrl": "https://modrinth.com/mod/macaws-trapdoors"
+  },
+  {
    "name": "Macaw's Windows",
    "version": "2.4.2",
    "mc": "1.20.1",
@@ -45342,6 +46380,16 @@
    "name": "Macaw's Windows",
    "version": "2.4.2",
    "mc": "1.20.2",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (39 classes). The game was not started: this only shows the jar translates, not that it works.",
+   "nativeUrl": "https://modrinth.com/mod/macaws-windows"
+  },
+  {
+   "name": "Macaw's Windows",
+   "version": "2.4.2",
+   "mc": "1.20.3",
    "source": "probe",
    "date": "2027-01-02",
    "status": "loads",
@@ -46258,6 +47306,16 @@
    "nativeUrl": "https://modrinth.com/mod/max-health-fix"
   },
   {
+   "name": "MaxHealthFix",
+   "version": "14.0.1",
+   "mc": "1.20.3",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (3 classes). The game was not started: this only shows the jar translates, not that it works.",
+   "nativeUrl": "https://modrinth.com/mod/max-health-fix"
+  },
+  {
    "name": "MC 1.7.3 Beta - Smart Moving 1.8-SmartMoving for ModLoader",
    "version": "0.0.0-legacy",
    "mc": "b1.7.3",
@@ -46655,9 +47713,29 @@
    "nativeUrl": "https://modrinth.com/mod/medieval-buildings"
   },
   {
+   "name": "Medieval Buildings",
+   "version": "1.1.3",
+   "mc": "1.20.3",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (3 classes). The game was not started: this only shows the jar translates, not that it works.",
+   "nativeUrl": "https://modrinth.com/mod/medieval-buildings"
+  },
+  {
    "name": "Medieval Buildings [The End Edition]",
    "version": "1.0.1",
    "mc": "1.20.2",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (5 classes). The game was not started: this only shows the jar translates, not that it works.",
+   "nativeUrl": "https://modrinth.com/mod/medieval-buildings-end-edition"
+  },
+  {
+   "name": "Medieval Buildings [The End Edition]",
+   "version": "1.0.1",
+   "mc": "1.20.3",
    "source": "probe",
    "date": "2027-01-02",
    "status": "loads",
@@ -48447,6 +49525,16 @@
    "status": "loads",
    "notes": "Automated check 0.6.3-nightly.61.47c93f0: translates offline and everything it uses exists (0 classes). The game was not started: this only shows the jar translates, not that it works.",
    "nativeUrl": "https://modrinth.com/mod/mineable-spawner"
+  },
+  {
+   "name": "Mineblock's Repeated Utilities",
+   "version": "1.0.3+1.20.4+neoforge",
+   "mc": "1.20.3",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (11 classes). The game was not started: this only shows the jar translates, not that it works.",
+   "nativeUrl": "https://modrinth.com/mod/mru"
   },
   {
    "name": "Mineblock's Repetition Utilities",
@@ -52024,6 +53112,16 @@
    "nativeUrl": "https://modrinth.com/mod/modpack-update-checker"
   },
   {
+   "name": "Modpack Update Checker",
+   "version": "0.11.0",
+   "mc": "1.20.3",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: starts: its 2 unresolved reference(s) sit only in code that nothing runs at startup (optional integrations that are off: optional integrations; the layer's stand-ins throw only if that code is used). The game was not started: this is a structural verdict, not a play test.",
+   "nativeUrl": "https://modrinth.com/mod/modpack-update-checker"
+  },
+  {
    "name": "ModPack Utilities",
    "version": "1.5.6",
    "mc": "1.12.2",
@@ -52192,6 +53290,16 @@
    "nativeUrl": "https://modrinth.com/mod/mes-moogs-end-structures"
   },
   {
+   "name": "Moog's End Structures",
+   "version": "2.2.0",
+   "mc": "1.20.5",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (0 classes). The game was not started: this only shows the jar translates, not that it works.",
+   "nativeUrl": "https://modrinth.com/mod/mes-moogs-end-structures"
+  },
+  {
    "name": "Moog's Nether Structures",
    "version": "1.0.1-1.19.2-forge",
    "mc": "1.19.2",
@@ -52235,6 +53343,16 @@
    "name": "Moog's Nether Structures",
    "version": "3.2.0",
    "mc": "1.20.2",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (0 classes). The game was not started: this only shows the jar translates, not that it works.",
+   "nativeUrl": "https://modrinth.com/mod/mns-moogs-nether-structures"
+  },
+  {
+   "name": "Moog's Nether Structures",
+   "version": "3.2.0",
+   "mc": "1.20.5",
    "source": "probe",
    "date": "2027-01-02",
    "status": "loads",
@@ -52289,6 +53407,16 @@
    "date": "2027-01-02",
    "status": "fails",
    "notes": "Automated check 0.6.4-nightly.65.c12663e: needs Minecraft or Forge features the layer does not have yet: net.neoforged.neoforge.client.gui.IConfigScreenFactory.createScreen.",
+   "nativeUrl": "https://modrinth.com/mod/moogs-structure-lib"
+  },
+  {
+   "name": "Moog's Structure Lib",
+   "version": "4.1.2",
+   "mc": "1.20.3",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (195 classes). The game was not started: this only shows the jar translates, not that it works.",
    "nativeUrl": "https://modrinth.com/mod/moogs-structure-lib"
   },
   {
@@ -52362,9 +53490,19 @@
    "nativeUrl": "https://modrinth.com/mod/moogs-voyager-structures"
   },
   {
+   "name": "Moog's Voyager Structures",
+   "version": "5.2.0",
+   "mc": "1.20.5",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (0 classes). The game was not started: this only shows the jar translates, not that it works.",
+   "nativeUrl": "https://modrinth.com/mod/moogs-voyager-structures"
+  },
+  {
    "name": "Moog's End Structures",
    "version": "2.2.0",
-   "mc": "1.20.5",
+   "mc": "1.20.3",
    "source": "probe",
    "date": "2027-01-02",
    "status": "loads",
@@ -52382,9 +53520,19 @@
    "nativeUrl": "https://modrinth.com/mod/mmv-moogs-missing-villages"
   },
   {
+   "name": "MoogsMissingVillages",
+   "version": "2.3.0",
+   "mc": "1.20.3",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (0 classes). The game was not started: this only shows the jar translates, not that it works.",
+   "nativeUrl": "https://modrinth.com/mod/mmv-moogs-missing-villages"
+  },
+  {
    "name": "Moog's Nether Structures",
    "version": "3.2.0",
-   "mc": "1.20.5",
+   "mc": "1.20.3",
    "source": "probe",
    "date": "2027-01-02",
    "status": "loads",
@@ -52432,9 +53580,19 @@
    "nativeUrl": "https://modrinth.com/mod/mss-moogs-soaring-structures"
   },
   {
+   "name": "MoogsSoaringStructures",
+   "version": "2.3.0",
+   "mc": "1.20.3",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (0 classes). The game was not started: this only shows the jar translates, not that it works.",
+   "nativeUrl": "https://modrinth.com/mod/mss-moogs-soaring-structures"
+  },
+  {
    "name": "Moog's Voyager Structures",
    "version": "5.2.0",
-   "mc": "1.20.5",
+   "mc": "1.20.3",
    "source": "probe",
    "date": "2027-01-02",
    "status": "loads",
@@ -52549,6 +53707,16 @@
    "nativeUrl": "https://modrinth.com/mod/mavapi"
   },
   {
+   "name": "More Axolotl Variants API",
+   "version": "1.1.3",
+   "mc": "1.20.3",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: starts: its 1 unresolved reference(s) sit only in code that nothing runs at startup (optional integrations that are off: optional integrations; the layer's stand-ins throw only if that code is used). The game was not started: this is a structural verdict, not a play test.",
+   "nativeUrl": "https://modrinth.com/mod/mavapi"
+  },
+  {
    "name": "More Axolotl Variants Mod",
    "version": "1.2.6",
    "mc": "1.20.1",
@@ -52592,6 +53760,16 @@
    "name": "More Axolotl Variants Mod",
    "version": "1.2.4",
    "mc": "1.20.2",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: starts: its 3 unresolved reference(s) sit only in code that nothing runs at startup (optional integrations that are off: optional integrations; the layer's stand-ins throw only if that code is used). The game was not started: this is a structural verdict, not a play test. Dead code (AxolotlEntityRendererMixin): held only by private methods that nothing in the jar calls (no call, method handle, lambda or name in a string); the rating does not count on it.",
+   "nativeUrl": "https://modrinth.com/mod/mavm"
+  },
+  {
+   "name": "More Axolotl Variants Mod",
+   "version": "1.2.4",
+   "mc": "1.20.3",
    "source": "probe",
    "date": "2027-01-02",
    "status": "loads",
@@ -52832,6 +54010,16 @@
    "name": "More Music Discs",
    "version": "35",
    "mc": "1.20.5",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (9 classes). The game was not started: this only shows the jar translates, not that it works.",
+   "nativeUrl": "https://modrinth.com/mod/more-music-discs"
+  },
+  {
+   "name": "More Music Discs",
+   "version": "35",
+   "mc": "1.20.3",
    "source": "probe",
    "date": "2027-01-02",
    "status": "loads",
@@ -53418,6 +54606,16 @@
    "nativeUrl": "https://modrinth.com/mod/moving-elevators"
   },
   {
+   "name": "Moving Elevators",
+   "version": "1.4.14",
+   "mc": "1.20.3",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "fails",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: needs code from another mod or API that is not available or does not match: com.supermartijn642.core.generator.ModelGenerator$ElementBuilder.shape. It needs SuperMartijn642's Core Lib in another version; none found.",
+   "nativeUrl": "https://modrinth.com/mod/moving-elevators"
+  },
+  {
    "name": "Mowzie's Mobs",
    "version": "1.8.2",
    "mc": "1.20.1",
@@ -53933,6 +55131,15 @@
    "name": "My Nether's Delight",
    "version": "1.20.1-1.7.5",
    "mc": "1.20.5",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (84 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "My Nether's Delight",
+   "version": "1.20.1-1.7.5",
+   "mc": "1.20.3",
    "source": "probe",
    "date": "2027-01-02",
    "status": "loads",
@@ -54556,6 +55763,16 @@
    "nativeUrl": "https://modrinth.com/mod/natures-compass"
   },
   {
+   "name": "Nature's Compass",
+   "version": "1.20.3-1.11.3-forge",
+   "mc": "1.20.3",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (32 classes). The game was not started: this only shows the jar translates, not that it works.",
+   "nativeUrl": "https://modrinth.com/mod/natures-compass"
+  },
+  {
    "name": "Nature's Spirit",
    "version": "2.2.5-1.20.1",
    "mc": "1.20.1",
@@ -54834,6 +56051,16 @@
    "date": "2027-01-02",
    "status": "native",
    "notes": "Use the native 1.21.1 version (https://modrinth.com/mod/necronomicon): a NeoForge 1.21.1 build of this mod exists, so the 1.20.5 jar should not be loaded. The layer skips the 1.20.5 library jar when the native build is installed.",
+   "nativeUrl": "https://modrinth.com/mod/necronomicon"
+  },
+  {
+   "name": "Necronomicon",
+   "version": "1.6.0",
+   "mc": "1.20.3",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "native",
+   "notes": "Use the native 1.21.1 version (https://modrinth.com/mod/necronomicon): a NeoForge 1.21.1 build of this mod exists, so the 1.20.3 jar should not be loaded. The layer skips the 1.20.3 library jar when the native build is installed.",
    "nativeUrl": "https://modrinth.com/mod/necronomicon"
   },
   {
@@ -55183,6 +56410,16 @@
    "date": "2027-01-02",
    "status": "loads",
    "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (66 classes). The game was not started: this only shows the jar translates, not that it works.",
+   "nativeUrl": "https://modrinth.com/mod/neruina"
+  },
+  {
+   "name": "Neruina",
+   "version": "2.1.1",
+   "mc": "1.20.3",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (70 classes). The game was not started: this only shows the jar translates, not that it works.",
    "nativeUrl": "https://modrinth.com/mod/neruina"
   },
   {
@@ -57137,6 +58374,16 @@
    "nativeUrl": "https://modrinth.com/mod/nullscape"
   },
   {
+   "name": "Nullscape",
+   "version": "1.2.8",
+   "mc": "1.20.3",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (0 classes). The game was not started: this only shows the jar translates, not that it works.",
+   "nativeUrl": "https://modrinth.com/mod/nullscape"
+  },
+  {
    "name": "Numerical Tab Ping",
    "version": "1.0.0-1.7.10",
    "mc": "1.7.10",
@@ -57743,6 +58990,16 @@
    "date": "2026-12-26",
    "status": "loads",
    "notes": "Automated check 0.6.3-nightly.58.be52326: translates offline and everything it uses exists (38 classes). The game was not started: this only shows the jar translates, not that it works.",
+   "nativeUrl": "https://modrinth.com/mod/onekeyminer_nf"
+  },
+  {
+   "name": "onekeyminer",
+   "version": "1.20.2-2.2.5",
+   "mc": "1.20.3",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (14 classes). The game was not started: this only shows the jar translates, not that it works.",
    "nativeUrl": "https://modrinth.com/mod/onekeyminer_nf"
   },
   {
@@ -59034,6 +60291,16 @@
    "nativeUrl": "https://modrinth.com/mod/paladins-furniture"
   },
   {
+   "name": "Paladin's Furniture",
+   "version": "1.5.0",
+   "mc": "1.20.3",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "fails",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: needs Minecraft or Forge features the layer does not have yet: net.minecraft.server.packs.repository.Pack.create, net.minecraft.world.entity.Entity.getMyRidingOffset, net.minecraft.world.item.crafting.RecipeSerializer.codec, net.minecraft.world.item.crafting.RecipeSerializer.fromNetwork, net.neoforged.neoforge.client.ConfigScreenHandler$ConfigScreenFactory (+1 more). 1 of them sit on the load path and stop the mod from loading: net.minecraft.server.packs.repository.Pack.create(Ljava.lang.String;Lnet.minecraft.network.chat.Component;ZLorg.kylebeep.legacyconnector.v1_20_1.migrate.LegacyResourcesSupplier;Lnet.minecraft.server.packs.repository.Pack$Metadata;Lnet.minecraft.server.packs.repository.Pack$Position;ZLnet.minecraft.server.packs.repository.PackSource;)Lnet.minecraft.server.packs.repository.Pack; (in PaladinFurnitureModNeoForge). Dead code (ConfigScreenHandler$ConfigScreenFactory): held only by private methods that nothing in the jar calls (no call, method handle, lambda or name in a string); the rating does not count on it.",
+   "nativeUrl": "https://modrinth.com/mod/paladins-furniture"
+  },
+  {
    "name": "Paladins & Priests (RPG Series)",
    "version": "3.1.3",
    "mc": "1.20.1",
@@ -59139,6 +60406,16 @@
    "nativeUrl": "https://modrinth.com/mod/pandas-falling-trees"
   },
   {
+   "name": "Panda's Falling Trees",
+   "version": "0.14.0",
+   "mc": "1.20.3",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (61 classes). The game was not started: this only shows the jar translates, not that it works.",
+   "nativeUrl": "https://modrinth.com/mod/pandas-falling-trees"
+  },
+  {
    "name": "PandaLib",
    "version": "1.0",
    "mc": "1.20.1",
@@ -59186,6 +60463,16 @@
    "date": "2027-01-02",
    "status": "loads",
    "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (141 classes). The game was not started: this only shows the jar translates, not that it works.",
+   "nativeUrl": "https://modrinth.com/mod/pandalib"
+  },
+  {
+   "name": "PandaLib",
+   "version": "0.6.1",
+   "mc": "1.20.3",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "fails",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: needs Minecraft or Forge features the layer does not have yet: net.minecraft.network.ConnectionProtocol$PacketSet, dev.pandasystems.pandalib.utils.codecs.StreamMemberEncoder.",
    "nativeUrl": "https://modrinth.com/mod/pandalib"
   },
   {
@@ -59261,6 +60548,16 @@
    "name": "ParCool!",
    "version": "3.4.0.1",
    "mc": "1.20.5",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (286 classes). The game was not started: this only shows the jar translates, not that it works.",
+   "nativeUrl": "https://modrinth.com/mod/parcool"
+  },
+  {
+   "name": "ParCool!",
+   "version": "3.4.0.1",
+   "mc": "1.20.3",
    "source": "probe",
    "date": "2027-01-02",
    "status": "loads",
@@ -59684,6 +60981,16 @@
    "date": "2027-01-02",
    "status": "fails",
    "notes": "Automated check 0.6.4-nightly.65.c12663e: needs Minecraft or Forge features the layer does not have yet: net.neoforged.neoforge.client.gui.IConfigScreenFactory.createScreen.",
+   "nativeUrl": "https://modrinth.com/mod/patpat"
+  },
+  {
+   "name": "PatPat",
+   "version": "1.4.0+1.20.3+neoforge",
+   "mc": "1.20.3",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "fails",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: needs Minecraft or Forge features the layer does not have yet: net.neoforged.fml.DistExecutor, net.neoforged.neoforge.client.ConfigScreenHandler$ConfigScreenFactory, net.neoforged.neoforge.network.NetworkEvent$Context, net.neoforged.neoforge.network.NetworkRegistry, net.neoforged.neoforge.network.simple.MessageFunctions$MessageDecoder (+2 more). 1 of them sit on the load path and stop the mod from loading: net.neoforged.neoforge.network.simple.SimpleChannel (in NeoForgeClientModLoader). Dead code (ConfigScreenHandler$ConfigScreenFactory, NetworkEvent$Context): held only by private methods that nothing in the jar calls (no call, method handle, lambda or name in a string); the rating does not count on it.",
    "nativeUrl": "https://modrinth.com/mod/patpat"
   },
   {
@@ -60247,6 +61554,16 @@
    "nativeUrl": "https://modrinth.com/mod/pig-pen-cipher"
   },
   {
+   "name": "PigPen",
+   "version": "16.0.2",
+   "mc": "1.20.3",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (2 classes). The game was not started: this only shows the jar translates, not that it works.",
+   "nativeUrl": "https://modrinth.com/mod/pig-pen-cipher"
+  },
+  {
    "name": "Pigstep",
    "version": "1.12",
    "mc": "1.12.2",
@@ -60387,6 +61704,16 @@
    "date": "2027-01-02",
    "status": "fails",
    "notes": "Automated check 0.6.4-nightly.65.c12663e: needs Minecraft or Forge features the layer does not have yet: net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket.<init>, net.minecraft.network.protocol.common.ServerboundCustomPayloadPacket.<init>. 2 of them sit on the load path and stop the mod from loading: net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket.<init>(Lnet.minecraft.network.FriendlyByteBuf;)V (in PlatformNetworkServiceImpl), net.minecraft.network.protocol.common.ServerboundCustomPayloadPacket.<init>(Lnet.minecraft.network.FriendlyByteBuf;)V (in PlatformNetworkServiceImpl).",
+   "nativeUrl": "https://modrinth.com/mod/ping-wheel"
+  },
+  {
+   "name": "Ping Wheel",
+   "version": "1.12.1",
+   "mc": "1.20.3",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "fails",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: needs Minecraft or Forge features the layer does not have yet: net.minecraft.client.gui.components.OptionsList.<init>, net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket.<init>, net.minecraft.network.protocol.common.ServerboundCustomPayloadPacket.<init>. 2 of them sit on the load path and stop the mod from loading: net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket.<init>(Lnet.minecraft.network.FriendlyByteBuf;)V (in PlatformNetworkServiceImpl), net.minecraft.network.protocol.common.ServerboundCustomPayloadPacket.<init>(Lnet.minecraft.network.FriendlyByteBuf;)V (in PlatformNetworkServiceImpl).",
    "nativeUrl": "https://modrinth.com/mod/ping-wheel"
   },
   {
@@ -60870,6 +62197,16 @@
    "nativeUrl": "https://modrinth.com/mod/plasmo-voice"
   },
   {
+   "name": "Plasmo Voice",
+   "version": "2.1.17",
+   "mc": "1.20.3",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "fails",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: needs Minecraft or Forge features the layer does not have yet: net.minecraft.network.chat.contents.PlainTextContents$LiteralContents.m_305315_, net.neoforged.neoforge.event.network.ChannelRegistrationChangeEvent, net.neoforged.neoforge.network.NetworkContext. 1 of them sit on the load path and stop the mod from loading: net.neoforged.neoforge.network.NetworkContext (in RegisterChannelHandler).",
+   "nativeUrl": "https://modrinth.com/mod/plasmo-voice"
+  },
+  {
    "name": "PlasticCraft  v2.1.3",
    "version": "0.0.0-legacy",
    "mc": "b1.7.3",
@@ -61164,6 +62501,15 @@
    "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (0 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
+   "name": "Players Drop Heads",
+   "version": "26.1",
+   "mc": "1.20.3",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (0 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
    "name": "PlayerSizeMod",
    "version": "0.1.1",
    "mc": "1.8.9",
@@ -61309,6 +62655,16 @@
    "date": "2026-12-26",
    "status": "loads",
    "notes": "Automated check 0.6.3-nightly.58.be52326: translates offline and everything it uses exists (39 classes). The game was not started: this only shows the jar translates, not that it works.",
+   "nativeUrl": "https://modrinth.com/mod/plushie"
+  },
+  {
+   "name": "Plushie Mod",
+   "version": "1.4.0",
+   "mc": "1.20.3",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "fails",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: needs code from another mod or API that is not available or does not match: dev.architectury.platform.forge.EventBuses. 1 of them sit on the load path and stop the mod from loading: dev.architectury.platform.forge.EventBuses (in PlushiesModForge). It needs Fog in another version; none found.",
    "nativeUrl": "https://modrinth.com/mod/plushie"
   },
   {
@@ -62833,6 +64189,15 @@
    "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (0 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
+   "name": "qrafty's Jungle Villages",
+   "version": "2",
+   "mc": "1.20.3",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (0 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
    "name": "Qu Enchantments",
    "version": "1.2.4-1.19",
    "mc": "1.19.2 Fabric",
@@ -63712,6 +65077,16 @@
    "nativeUrl": "https://modrinth.com/mod/realistic-bees"
   },
   {
+   "name": "Realistic Bees",
+   "version": "3.6",
+   "mc": "1.20.3",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: starts: its 4 unresolved reference(s) sit only in code that nothing runs at startup (optional integrations that are off: optional integrations; the layer's stand-ins throw only if that code is used). The game was not started: this is a structural verdict, not a play test. Dead code (ConfigScreenHandler$ConfigScreenFactory): held only by private methods that nothing in the jar calls (no call, method handle, lambda or name in a string); the rating does not count on it.",
+   "nativeUrl": "https://modrinth.com/mod/realistic-bees"
+  },
+  {
    "name": "Realistic Block Physics",
    "version": "3.0.0",
    "mc": "1.12.2",
@@ -64176,6 +65551,16 @@
    "name": "Rechiseled",
    "version": "1.3.0",
    "mc": "1.20.5",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (138 classes). The game was not started: this only shows the jar translates, not that it works.",
+   "nativeUrl": "https://modrinth.com/mod/rechiseled"
+  },
+  {
+   "name": "Rechiseled",
+   "version": "1.3.0",
+   "mc": "1.20.3",
    "source": "probe",
    "date": "2027-01-02",
    "status": "loads",
@@ -65224,9 +66609,29 @@
    "nativeUrl": "https://modrinth.com/mod/repurposed-structures-forge"
   },
   {
+   "name": "Repurposed Structures",
+   "version": "7.2.2+1.20.3-neoforge",
+   "mc": "1.20.3",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "fails",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: needs Minecraft or Forge features the layer does not have yet: net.minecraft.world.RandomizableContainer.setBlockEntityLootTable.",
+   "nativeUrl": "https://modrinth.com/mod/repurposed-structures-forge"
+  },
+  {
    "name": "Repurposed Structures - Friends & Foes Compat",
    "version": "7",
    "mc": "1.20.2",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (0 classes). The game was not started: this only shows the jar translates, not that it works.",
+   "nativeUrl": "https://modrinth.com/mod/repurposed-structures-friends-and-foes-compat"
+  },
+  {
+   "name": "Repurposed Structures - Friends & Foes Compat",
+   "version": "7",
+   "mc": "1.20.3",
    "source": "probe",
    "date": "2027-01-02",
    "status": "loads",
@@ -66655,6 +68060,16 @@
    "date": "2026-12-26",
    "status": "loads",
    "notes": "Automated check 0.6.3-nightly.58.be52326: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works.",
+   "nativeUrl": "https://modrinth.com/mod/runelic"
+  },
+  {
+   "name": "Runelic",
+   "version": "20.0.1",
+   "mc": "1.20.3",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (5 classes). The game was not started: this only shows the jar translates, not that it works.",
    "nativeUrl": "https://modrinth.com/mod/runelic"
   },
   {
@@ -68253,6 +69668,15 @@
    "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (0 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
+   "name": "Ships",
+   "version": "3.0.3",
+   "mc": "1.20.3",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (0 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
    "name": "Shoulder Check",
    "version": "1.0.0",
    "mc": "1.8.9",
@@ -68797,6 +70221,16 @@
    "notes": "Automated check 0.6.4-nightly.65.c12663e: needs code from another mod or API that is not available or does not match: com.dragonforge.hammerlib.api.interaction.InteractionManager.openTile, com.dragonforge.hammerlib.tiles.ITileDroppable. It needs Hammer Lib in another version; none found."
   },
   {
+   "name": "Simple Radio",
+   "version": "3.4.6",
+   "mc": "1.20.3",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (221 classes). The game was not started: this only shows the jar translates, not that it works.",
+   "nativeUrl": "https://modrinth.com/mod/simple-radio"
+  },
+  {
    "name": "Simple Recycling",
    "version": "59.0.1",
    "mc": "1.7.10",
@@ -68993,6 +70427,16 @@
    "date": "2027-01-02",
    "status": "fails",
    "notes": "Automated check 0.6.4-nightly.65.c12663e: needs Minecraft or Forge features the layer does not have yet: com.mojang.blaze3d.vertex.VertexConsumer.normal, net.neoforged.neoforge.client.gui.IConfigScreenFactory.createScreen, net.neoforged.neoforge.event.TickEvent$ClientTickEvent, net.neoforged.neoforge.event.TickEvent$ServerTickEvent. 1 of them sit on the load path and stop the mod from loading: com.mojang.blaze3d.vertex.VertexConsumer.normal(Lcom.mojang.blaze3d.vertex.PoseStack$Pose;FFF)Lcom.mojang.blaze3d.vertex.VertexConsumer; (in RenderEvents).",
+   "nativeUrl": "https://modrinth.com/mod/simple-voice-chat"
+  },
+  {
+   "name": "Simple Voice Chat",
+   "version": "1.20.3-2.4.29",
+   "mc": "1.20.3",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "fails",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: needs Minecraft or Forge features the layer does not have yet: net.minecraft.server.packs.repository.Pack.create, net.minecraft.server.packs.repository.Pack.readPackInfo, net.neoforged.fml.IExtensionPoint$DisplayTest, net.neoforged.neoforge.client.ConfigScreenHandler$ConfigScreenFactory, net.neoforged.neoforge.network.INetworkDirection$PacketData (+6 more). 6 of them sit on the load path and stop the mod from loading: net.minecraft.server.packs.repository.Pack.create(Ljava.lang.String;Lnet.minecraft.network.chat.Component;ZLorg.kylebeep.legacyconnector.v1_20_1.migrate.LegacyResourcesSupplier;Lnet.minecraft.server.packs.repository.Pack$Metadata;Lnet.minecraft.server.packs.repository.Pack$Position;ZLnet.minecraft.server.packs.repository.PackSource;)Lnet.minecraft.server.packs.repository.Pack; (in VoiceChatResourcePack), net.minecraft.server.packs.repository.Pack.readPackInfo(Ljava.lang.String;Lorg.kylebeep.legacyconnector.v1_20_1.migrate.LegacyResourcesSupplier;I)Lnet.minecraft.server.packs.repository.Pack$Metadata; (in VoiceChatResourcePack), net.neoforged.neoforge.network.INetworkDirection$PacketData (in NeoForgeNetManager), net.neoforged.neoforge.network.NetworkRegistry$ChannelBuilder (in NeoForgeNetManager), net.neoforged.neoforge.network.PlayNetworkDirection (in NeoForgeNetManager). Dead code (IExtensionPoint$DisplayTest, ConfigScreenHandler$ConfigScreenFactory, NetworkEvent, NetworkEvent$Context): held only by private methods that nothing in the jar calls (no call, method handle, lambda or name in a string); the rating does not count on it.",
    "nativeUrl": "https://modrinth.com/mod/simple-voice-chat"
   },
   {
@@ -69584,6 +71028,16 @@
    "nativeUrl": "https://modrinth.com/mod/bl4cks-sit"
   },
   {
+   "name": "Sit",
+   "version": "1.3.5",
+   "mc": "1.20.3",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (7 classes). The game was not started: this only shows the jar translates, not that it works.",
+   "nativeUrl": "https://modrinth.com/mod/bl4cks-sit"
+  },
+  {
    "name": "Sit v1.3",
    "version": "",
    "mc": "1.12.2",
@@ -69676,6 +71130,16 @@
    "date": "2027-01-02",
    "status": "loads",
    "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (59 classes). The game was not started: this only shows the jar translates, not that it works.",
+   "nativeUrl": "https://modrinth.com/mod/skinrestorer"
+  },
+  {
+   "name": "SkinRestorer",
+   "version": "2.1.0+1.20.3-neoforge",
+   "mc": "1.20.3",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (39 classes). The game was not started: this only shows the jar translates, not that it works.",
    "nativeUrl": "https://modrinth.com/mod/skinrestorer"
   },
   {
@@ -70447,6 +71911,16 @@
    "name": "Snow Under Trees",
    "version": "1.4.3",
    "mc": "1.20.2",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (11 classes). The game was not started: this only shows the jar translates, not that it works.",
+   "nativeUrl": "https://modrinth.com/mod/snow-under-trees"
+  },
+  {
+   "name": "Snow Under Trees",
+   "version": "1.4.3",
+   "mc": "1.20.3",
    "source": "probe",
    "date": "2027-01-02",
    "status": "loads",
@@ -72041,6 +73515,16 @@
    "nativeUrl": "https://modrinth.com/mod/stack-refill"
   },
   {
+   "name": "Stack Refill",
+   "version": "4.1",
+   "mc": "1.20.3",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (21 classes). The game was not started: this only shows the jar translates, not that it works.",
+   "nativeUrl": "https://modrinth.com/mod/stack-refill"
+  },
+  {
    "name": "Stackables",
    "version": "1.0.0",
    "mc": "1.19.2 Fabric",
@@ -72263,6 +73747,16 @@
    "date": "2027-01-02",
    "status": "fails",
    "notes": "Automated check 0.6.4-nightly.65.c12663e: needs Minecraft or Forge features the layer does not have yet: net.minecraft.server.MinecraftServer.method_3816, net.neoforged.neoforge.client.gui.IConfigScreenFactory.createScreen, com.natamus.starterkit_common_fabric.inventory.StarterKitAbstractContainerScreen, com.natamus.starterkit_common_fabric.inventory.StarterKitEffectRenderingInventoryScreen, com.natamus.starterkit_common_fabric.inventory.StarterKitInventoryMenu (+3 more).",
+   "nativeUrl": "https://modrinth.com/mod/starter-kit"
+  },
+  {
+   "name": "Starter Kit",
+   "version": "5.3",
+   "mc": "1.20.3",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: starts: its 1 unresolved reference(s) sit only in code that nothing runs at startup (optional integrations that are off: optional integrations; the layer's stand-ins throw only if that code is used). The game was not started: this is a structural verdict, not a play test. Dead code (ConfigScreenHandler$ConfigScreenFactory): held only by private methods that nothing in the jar calls (no call, method handle, lambda or name in a string); the rating does not count on it.",
    "nativeUrl": "https://modrinth.com/mod/starter-kit"
   },
   {
@@ -72644,6 +74138,16 @@
    "nativeUrl": "https://modrinth.com/mod/storage-delight"
   },
   {
+   "name": "Storage Delight",
+   "version": "26.07.01-1.20.4-forge",
+   "mc": "1.20.3",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (30 classes). The game was not started: this only shows the jar translates, not that it works.",
+   "nativeUrl": "https://modrinth.com/mod/storage-delight"
+  },
+  {
    "name": "Storage Drawers",
    "version": "2.1.10-GTNH",
    "mc": "1.7.10",
@@ -72956,6 +74460,16 @@
    "nativeUrl": "https://modrinth.com/mod/structory"
   },
   {
+   "name": "Structory",
+   "version": "1.3.5",
+   "mc": "1.20.3",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (0 classes). The game was not started: this only shows the jar translates, not that it works.",
+   "nativeUrl": "https://modrinth.com/mod/structory"
+  },
+  {
    "name": "Structory: Towers",
    "version": "1.0.7",
    "mc": "1.20.1",
@@ -73009,6 +74523,16 @@
    "name": "Structory: Towers",
    "version": "1.0.7",
    "mc": "1.20.5",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (0 classes). The game was not started: this only shows the jar translates, not that it works.",
+   "nativeUrl": "https://modrinth.com/mod/structory-towers"
+  },
+  {
+   "name": "Structory: Towers",
+   "version": "1.0.7",
+   "mc": "1.20.3",
    "source": "probe",
    "date": "2027-01-02",
    "status": "loads",
@@ -73423,6 +74947,16 @@
    "nativeUrl": "https://modrinth.com/mod/superflat-world-no-slimes"
   },
   {
+   "name": "Superflat World No Slimes",
+   "version": "3.1",
+   "mc": "1.20.3",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (15 classes). The game was not started: this only shows the jar translates, not that it works.",
+   "nativeUrl": "https://modrinth.com/mod/superflat-world-no-slimes"
+  },
+  {
    "name": "SuperMartijn642's Config Library",
    "version": "1.1.6",
    "mc": "1.12.2",
@@ -73540,6 +75074,16 @@
    "nativeUrl": "https://modrinth.com/mod/papyrus-config-lib"
   },
   {
+   "name": "SuperMartijn642's Config Library",
+   "version": "1.1.8",
+   "mc": "1.20.3",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "fails",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: needs Minecraft or Forge features the layer does not have yet: net.neoforged.fml.IExtensionPoint$DisplayTest, net.neoforged.neoforge.network.NetworkEvent$Context, net.neoforged.neoforge.network.NetworkRegistry$ChannelBuilder, net.neoforged.neoforge.network.simple.MessageFunctions$MessageConsumer, net.neoforged.neoforge.network.simple.MessageFunctions$MessageDecoder (+3 more). 3 of them sit on the load path and stop the mod from loading: net.neoforged.neoforge.network.NetworkRegistry$ChannelBuilder (in ConfigLib), net.neoforged.neoforge.network.simple.SimpleChannel (in ConfigLib), net.neoforged.neoforge.network.simple.SimpleChannel$MessageBuilder (in ConfigLib). Dead code (IExtensionPoint$DisplayTest, NetworkEvent$Context): held only by private methods that nothing in the jar calls (no call, method handle, lambda or name in a string); the rating does not count on it.",
+   "nativeUrl": "https://modrinth.com/mod/papyrus-config-lib"
+  },
+  {
    "name": "SuperMartijn642's Core Lib",
    "version": "1.1.25",
    "mc": "1.12.2",
@@ -73634,6 +75178,16 @@
    "date": "2027-01-02",
    "status": "fails",
    "notes": "Automated check 0.6.4-nightly.65.c12663e: needs Minecraft or Forge features the layer does not have yet: net.minecraft.advancements.CriteriaTriggers.getId, net.minecraft.advancements.CriterionTriggerInstance.serializeToJson, net.neoforged.neoforge.common.crafting.ingredients.CompoundIngredient, net.neoforged.neoforge.common.extensions.IForgeServerPlayer, legacyconnector.v1_20_1.net.minecraftforge.registries.ForgeRegistries$Keys.CONDITION_SERIALIZERS (+1 more). 2 of them sit on the load path and stop the mod from loading: legacyconnector.v1_20_1.net.minecraftforge.registries.ForgeRegistries$Keys.CONDITION_SERIALIZERS:Lnet.minecraft.resources.ResourceKey; (in Registries), legacyconnector.v1_20_1.net.minecraftforge.registries.ForgeRegistries.CONDITION_SERIALIZERS:Ljava.util.function.Supplier; (in Registries).",
+   "nativeUrl": "https://modrinth.com/mod/supermartijn642s-core-lib"
+  },
+  {
+   "name": "SuperMartijn642's Core Lib",
+   "version": "1.1.30",
+   "mc": "1.20.3",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "fails",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: needs Minecraft or Forge features the layer does not have yet: net.neoforged.neoforge.common.crafting.ingredients.CompoundIngredient, net.neoforged.neoforge.common.extensions.IForgeServerPlayer, net.neoforged.neoforgespi.language.ModFileScanData$EnumData, legacyconnector.v1_20_1.net.minecraftforge.registries.ForgeRegistries$Keys.CONDITION_SERIALIZERS, legacyconnector.v1_20_1.net.minecraftforge.registries.ForgeRegistries.CONDITION_SERIALIZERS. 2 of them sit on the load path and stop the mod from loading: legacyconnector.v1_20_1.net.minecraftforge.registries.ForgeRegistries$Keys.CONDITION_SERIALIZERS:Lnet.minecraft.resources.ResourceKey; (in Registries), legacyconnector.v1_20_1.net.minecraftforge.registries.ForgeRegistries.CONDITION_SERIALIZERS:Ljava.util.function.Supplier; (in Registries).",
    "nativeUrl": "https://modrinth.com/mod/supermartijn642s-core-lib"
   },
   {
@@ -74000,6 +75554,16 @@
    "nativeUrl": "https://modrinth.com/mod/taczaddon"
   },
   {
+   "name": "TACZ-addon",
+   "version": "1.1.3",
+   "mc": "1.20.3",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (66 classes). The game was not started: this only shows the jar translates, not that it works.",
+   "nativeUrl": "https://modrinth.com/mod/taczaddon"
+  },
+  {
    "name": "Tails Legacy",
    "version": "4.0.3+1.7.10-forge",
    "mc": "1.7.10",
@@ -74139,6 +75703,16 @@
    "date": "2027-01-02",
    "status": "fails",
    "notes": "Automated check 0.6.4-nightly.65.c12663e: needs Minecraft or Forge features the layer does not have yet: net.neoforged.neoforge.client.gui.IConfigScreenFactory.createScreen.",
+   "nativeUrl": "https://modrinth.com/mod/tax-free-levels"
+  },
+  {
+   "name": "Tax Free Levels",
+   "version": "1.3.13",
+   "mc": "1.20.3",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (11 classes). The game was not started: this only shows the jar translates, not that it works.",
    "nativeUrl": "https://modrinth.com/mod/tax-free-levels"
   },
   {
@@ -74499,6 +76073,16 @@
    "nativeUrl": "https://modrinth.com/mod/tectonic"
   },
   {
+   "name": "Tectonic",
+   "version": "2.3.4",
+   "mc": "1.20.3",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (12 classes). The game was not started: this only shows the jar translates, not that it works.",
+   "nativeUrl": "https://modrinth.com/mod/tectonic"
+  },
+  {
    "name": "Teeny Coal",
    "version": "1.1.3-1.16.x-1.17.x-1.18.x-1.19-snapshot",
    "mc": "1.16.5 Fabric",
@@ -74757,6 +76341,16 @@
    "nativeUrl": "https://modrinth.com/mod/terrablender"
   },
   {
+   "name": "TerraBlender",
+   "version": "3.3.0.2",
+   "mc": "1.20.3",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "native",
+   "notes": "Use the native 1.21.1 version (https://modrinth.com/mod/terrablender): a NeoForge 1.21.1 build of this mod exists, so the 1.20.3 jar should not be loaded. The layer skips the 1.20.3 library jar when the native build is installed.",
+   "nativeUrl": "https://modrinth.com/mod/terrablender"
+  },
+  {
    "name": "TerraCart Reloaded",
    "version": "1.12.2-1.2.3",
    "mc": "1.12.2",
@@ -74874,6 +76468,16 @@
    "name": "Terralith",
    "version": "2.5.4",
    "mc": "1.20.5",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (0 classes). The game was not started: this only shows the jar translates, not that it works.",
+   "nativeUrl": "https://modrinth.com/mod/terralith"
+  },
+  {
+   "name": "Terralith",
+   "version": "2.5.4",
+   "mc": "1.20.3",
    "source": "probe",
    "date": "2027-01-02",
    "status": "loads",
@@ -77167,6 +78771,16 @@
    "nativeUrl": "https://modrinth.com/mod/tips"
   },
   {
+   "name": "Tips",
+   "version": "14.0.1",
+   "mc": "1.20.3",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: starts: its 1 unresolved reference(s) sit only in code that nothing runs at startup (optional integrations that are off: optional integrations; the layer's stand-ins throw only if that code is used). The game was not started: this is a structural verdict, not a play test. Dead code (IExtensionPoint$DisplayTest): held only by private methods that nothing in the jar calls (no call, method handle, lambda or name in a string); the rating does not count on it.",
+   "nativeUrl": "https://modrinth.com/mod/tips"
+  },
+  {
    "name": "TipTheScales",
    "version": "1.0.1",
    "mc": "1.7.10",
@@ -77753,6 +79367,15 @@
    "notes": "Automated check 0.6.4-nightly.65.c12663e: starts: its 1 unresolved reference(s) sit only in code that nothing runs at startup (optional integrations that are off: optional integrations; the layer's stand-ins throw only if that code is used). The game was not started: this is a structural verdict, not a play test. Dead code (IExtensionPoint$DisplayTest): held only by private methods that nothing in the jar calls (no call, method handle, lambda or name in a string); the rating does not count on it."
   },
   {
+   "name": "ToolStats",
+   "version": "18.0.1",
+   "mc": "1.20.3",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: starts: its 2 unresolved reference(s) sit only in code that nothing runs at startup (optional integrations that are off: optional integrations; the layer's stand-ins throw only if that code is used). The game was not started: this is a structural verdict, not a play test. Dead code (IExtensionPoint$DisplayTest): held only by private methods that nothing in the jar calls (no call, method handle, lambda or name in a string); the rating does not count on it."
+  },
+  {
    "name": "Tooltip Creator",
    "version": "1.7.10-1.3.0",
    "mc": "1.7.10",
@@ -78151,6 +79774,16 @@
    "name": "Towers of the Wild Modded",
    "version": "1.0.5",
    "mc": "1.20.5",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works.",
+   "nativeUrl": "https://modrinth.com/mod/totw-modded"
+  },
+  {
+   "name": "Towers of the Wild Modded",
+   "version": "1.0.5",
+   "mc": "1.20.3",
    "source": "probe",
    "date": "2027-01-02",
    "status": "loads",
@@ -78694,6 +80327,16 @@
    "nativeUrl": "https://modrinth.com/mod/trash-cans"
   },
   {
+   "name": "Trash Cans",
+   "version": "1.1.3",
+   "mc": "1.20.3",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (53 classes). The game was not started: this only shows the jar translates, not that it works.",
+   "nativeUrl": "https://modrinth.com/mod/trash-cans"
+  },
+  {
    "name": "Trash Compactor",
    "version": "1.0.2",
    "mc": "1.12.2",
@@ -78994,6 +80637,16 @@
    "nativeUrl": "https://modrinth.com/mod/tree-harvester"
   },
   {
+   "name": "Tree Harvester",
+   "version": "8.3",
+   "mc": "1.20.3",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: starts: its 1 unresolved reference(s) sit only in code that nothing runs at startup (optional integrations that are off: optional integrations; the layer's stand-ins throw only if that code is used). The game was not started: this is a structural verdict, not a play test. Dead code (ConfigScreenHandler$ConfigScreenFactory): held only by private methods that nothing in the jar calls (no call, method handle, lambda or name in a string); the rating does not count on it.",
+   "nativeUrl": "https://modrinth.com/mod/tree-harvester"
+  },
+  {
    "name": "Tree Hollows",
    "version": "3.1.0",
    "mc": "1.20.1 Fabric",
@@ -79130,6 +80783,16 @@
    "name": "Trek",
    "version": "1-B0.6.2",
    "mc": "1.20.5",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (0 classes). The game was not started: this only shows the jar translates, not that it works.",
+   "nativeUrl": "https://modrinth.com/mod/trek"
+  },
+  {
+   "name": "Trek",
+   "version": "1-B0.6.2",
+   "mc": "1.20.3",
    "source": "probe",
    "date": "2027-01-02",
    "status": "loads",
@@ -79338,6 +81001,15 @@
    "name": "True Ending: Ender Dragon Overhaul",
    "version": "1-v1.1.0c",
    "mc": "1.20.2",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (0 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "True Ending: Ender Dragon Overhaul",
+   "version": "1-v1.1.0c",
+   "mc": "1.20.3",
    "source": "probe",
    "date": "2027-01-02",
    "status": "loads",
@@ -79768,6 +81440,16 @@
    "name": "Underground Jungle",
    "version": "20.2.1",
    "mc": "1.20.2",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (37 classes). The game was not started: this only shows the jar translates, not that it works.",
+   "nativeUrl": "https://modrinth.com/mod/underground-worlds"
+  },
+  {
+   "name": "Underground Jungle",
+   "version": "20.3.2",
+   "mc": "1.20.3",
    "source": "probe",
    "date": "2027-01-02",
    "status": "loads",
@@ -80288,6 +81970,16 @@
    "date": "2027-01-02",
    "status": "loads",
    "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (4 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Unsafe World Random Access Detector",
+   "version": "1.1.0+forge",
+   "mc": "1.20.3",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (10 classes). The game was not started: this only shows the jar translates, not that it works.",
+   "nativeUrl": "https://modrinth.com/mod/uwrad"
   },
   {
    "name": "UnscrollifyHotbar",
@@ -80935,6 +82627,15 @@
    "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (0 classes). The game was not started: this only shows the jar translates, not that it works."
   },
   {
+   "name": "Vanilla Refresh",
+   "version": "1.4.19h",
+   "mc": "1.20.3",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (0 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
    "name": "VanillaBackport",
    "version": "1.2.2",
    "mc": "1.20.1",
@@ -81124,6 +82825,16 @@
    "name": "Veinminer",
    "version": "1.2.1",
    "mc": "1.20.2",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (0 classes). The game was not started: this only shows the jar translates, not that it works.",
+   "nativeUrl": "https://modrinth.com/mod/veinminer"
+  },
+  {
+   "name": "Veinminer",
+   "version": "1.2.1",
+   "mc": "1.20.3",
    "source": "probe",
    "date": "2027-01-02",
    "status": "loads",
@@ -81332,6 +83043,16 @@
    "nativeUrl": "https://modrinth.com/mod/village-spawn-point"
   },
   {
+   "name": "Village Spawn Point",
+   "version": "4.1",
+   "mc": "1.20.3",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (18 classes). The game was not started: this only shows the jar translates, not that it works.",
+   "nativeUrl": "https://modrinth.com/mod/village-spawn-point"
+  },
+  {
    "name": "Villager Helper",
    "version": "2.0.0",
    "mc": "1.16.5 Fabric",
@@ -81439,6 +83160,16 @@
    "nativeUrl": "https://modrinth.com/mod/villager-names-serilum"
   },
   {
+   "name": "Villager Names",
+   "version": "7.1",
+   "mc": "1.20.3",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: starts: its 1 unresolved reference(s) sit only in code that nothing runs at startup (optional integrations that are off: optional integrations; the layer's stand-ins throw only if that code is used). The game was not started: this is a structural verdict, not a play test. Dead code (ConfigScreenHandler$ConfigScreenFactory): held only by private methods that nothing in the jar calls (no call, method handle, lambda or name in a string); the rating does not count on it.",
+   "nativeUrl": "https://modrinth.com/mod/villager-names-serilum"
+  },
+  {
    "name": "Villager Pickup",
    "version": "1.1.2",
    "mc": "1.20.1 Fabric",
@@ -81460,6 +83191,15 @@
    "name": "Villager Transportation",
    "version": "1.3.1",
    "mc": "1.20.5",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (0 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Villager Transportation",
+   "version": "1.3.1",
+   "mc": "1.20.3",
    "source": "probe",
    "date": "2027-01-02",
    "status": "loads",
@@ -81599,6 +83339,16 @@
    "nativeUrl": "https://modrinth.com/mod/villages-and-pillages"
   },
   {
+   "name": "Villages & Pillages",
+   "version": "1.0.2",
+   "mc": "1.20.3",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (21 classes). The game was not started: this only shows the jar translates, not that it works.",
+   "nativeUrl": "https://modrinth.com/mod/villages-and-pillages"
+  },
+  {
    "name": "VillEdit",
    "version": "1.4dp",
    "mc": "1.17.1",
@@ -81640,6 +83390,15 @@
    "name": "Vintage Delight",
    "version": "0.1.6",
    "mc": "1.20.5",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (109 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "Vintage Delight",
+   "version": "0.1.6",
+   "mc": "1.20.3",
    "source": "probe",
    "date": "2027-01-02",
    "status": "loads",
@@ -82063,6 +83822,16 @@
    "name": "Wabi-Sabi Structures",
    "version": "2.2.0",
    "mc": "1.20.5",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (0 classes). The game was not started: this only shows the jar translates, not that it works.",
+   "nativeUrl": "https://modrinth.com/mod/wabi-sabi-structures"
+  },
+  {
+   "name": "Wabi-Sabi Structures",
+   "version": "2.1.1",
+   "mc": "1.20.3",
    "source": "probe",
    "date": "2027-01-02",
    "status": "loads",
@@ -82919,6 +84688,16 @@
    "nativeUrl": "https://modrinth.com/mod/when-dungeons-arise"
   },
   {
+   "name": "When Dungeons Arise",
+   "version": "2.1.58-1.20.x",
+   "mc": "1.20.3",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (6 classes). The game was not started: this only shows the jar translates, not that it works.",
+   "nativeUrl": "https://modrinth.com/mod/when-dungeons-arise"
+  },
+  {
    "name": "When Dungeons Arise: Seven Seas",
    "version": "1.0.2",
    "mc": "1.20.1",
@@ -82932,6 +84711,16 @@
    "name": "When Dungeons Arise: Seven Seas",
    "version": "1.0.2",
    "mc": "1.20.2",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (1 classes). The game was not started: this only shows the jar translates, not that it works.",
+   "nativeUrl": "https://modrinth.com/mod/when-dungeons-arise-seven-seas"
+  },
+  {
+   "name": "When Dungeons Arise: Seven Seas",
+   "version": "1.0.2",
+   "mc": "1.20.3",
    "source": "probe",
    "date": "2027-01-02",
    "status": "loads",
@@ -83170,6 +84959,16 @@
    "nativeUrl": "https://modrinth.com/mod/winterly"
   },
   {
+   "name": "Winterly",
+   "version": "0.10.1+1.20.4",
+   "mc": "1.20.3",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: starts: its 1 unresolved reference(s) sit only in code that nothing runs at startup (optional integrations that are off: optional integrations; the layer's stand-ins throw only if that code is used). The game was not started: this is a structural verdict, not a play test. Dead code (ConfigScreenHandler$ConfigScreenFactory): held only by private methods that nothing in the jar calls (no call, method handle, lambda or name in a string); the rating does not count on it.",
+   "nativeUrl": "https://modrinth.com/mod/winterly"
+  },
+  {
    "name": "Wired Redstone",
    "version": "0.4.19+1.19.2",
    "mc": "1.19.2 Fabric",
@@ -83387,6 +85186,16 @@
    "date": "2026-12-26",
    "status": "loads",
    "notes": "Automated check 0.6.3-nightly.58.be52326: translates offline and everything it uses exists (4 classes). The game was not started: this only shows the jar translates, not that it works.",
+   "nativeUrl": "https://modrinth.com/mod/wits"
+  },
+  {
+   "name": "WITS",
+   "version": "1.2.1+1.20.3-neoforge",
+   "mc": "1.20.3",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (4 classes). The game was not started: this only shows the jar translates, not that it works.",
    "nativeUrl": "https://modrinth.com/mod/wits"
   },
   {
@@ -84166,6 +85975,16 @@
    "nativeUrl": "https://modrinth.com/mod/xaeros-minimap"
   },
   {
+   "name": "Xaero's Minimap",
+   "version": "24.1.1",
+   "mc": "1.20.3",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "native",
+   "notes": "Use the native 1.21.1 version (https://modrinth.com/mod/xaeros-minimap): a NeoForge 1.21.1 build of this mod exists, so the 1.20.3 jar should not be loaded. The layer skips the 1.20.3 library jar when the native build is installed.",
+   "nativeUrl": "https://modrinth.com/mod/xaeros-minimap"
+  },
+  {
    "name": "Xaero's Player Position",
    "version": "1.3.0",
    "mc": "1.12.2",
@@ -84297,6 +86116,16 @@
    "date": "2027-01-02",
    "status": "fails",
    "notes": "Automated check 0.6.4-nightly.65.c12663e: needs Minecraft or Forge features the layer does not have yet: net.neoforged.neoforge.client.gui.IConfigScreenFactory.createScreen.",
+   "nativeUrl": "https://modrinth.com/mod/xaeros-world-map"
+  },
+  {
+   "name": "Xaero's World Map",
+   "version": "1.47.0",
+   "mc": "1.20.3",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "fails",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: needs Minecraft or Forge features the layer does not have yet: net.neoforged.fml.IExtensionPoint$DisplayTest, net.neoforged.fml.ModLoadingStage, net.neoforged.neoforge.client.ConfigScreenHandler$ConfigScreenFactory, xaero.common.HudMod.getHudConfigs, xaero.common.gui.GuiHelper.getMinimapSettingsFromScreen (+6 more). 3 of them sit on the load path and stop the mod from loading: net.neoforged.fml.ModLoadingStage (in WorldMapNeoForge), xaero.common.gui.GuiHelper.getMinimapSettingsFromScreen(Lnet.minecraft.client.gui.screens.Screen;)Lxaero.lib.client.gui.ScreenBase; (in SupportXaeroMinimap), xaero.common.minimap.waypoints.Waypoint.getInitials()Ljava.lang.String; (in Waypoint). Dead code (IExtensionPoint$DisplayTest, ConfigScreenHandler$ConfigScreenFactory): held only by private methods that nothing in the jar calls (no call, method handle, lambda or name in a string); the rating does not count on it.",
    "nativeUrl": "https://modrinth.com/mod/xaeros-world-map"
   },
   {
@@ -84799,6 +86628,16 @@
    "nativeUrl": "https://modrinth.com/mod/xp-tome"
   },
   {
+   "name": "XP Tome",
+   "version": "2.2.1",
+   "mc": "1.20.3",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (5 classes). The game was not started: this only shows the jar translates, not that it works.",
+   "nativeUrl": "https://modrinth.com/mod/xp-tome"
+  },
+  {
    "name": "XP Tome v2.0.1",
    "version": "",
    "mc": "1.12.2",
@@ -85114,6 +86953,15 @@
    "date": "2027-01-02",
    "status": "loads",
    "notes": "Automated check 0.6.4-nightly.65.c12663e: translates offline and everything it uses exists (345 classes). The game was not started: this only shows the jar translates, not that it works."
+  },
+  {
+   "name": "YetAnotherConfigLib",
+   "version": "3.3.2+1.20.4",
+   "mc": "1.20.3",
+   "source": "probe",
+   "date": "2027-01-02",
+   "status": "loads",
+   "notes": "Automated check 0.6.4-nightly.65.c12663e: starts: its 1 unresolved reference(s) sit only in code that nothing runs at startup (optional integrations that are off: optional integrations; the layer's stand-ins throw only if that code is used). The game was not started: this is a structural verdict, not a play test."
   },
   {
    "name": "Yeth's TPA",
