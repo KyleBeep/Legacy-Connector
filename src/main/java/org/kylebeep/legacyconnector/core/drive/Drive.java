@@ -166,6 +166,9 @@ public final class Drive {
             }
             return;
         }
+        String one = only != null ? only : Flags.DRIVE_MOD.get("");
+        notLoaded = NotLoaded.lines(one.isEmpty() || one.equals("unset") ? Set.of() : Set.of(one.split(",")));
+        notLoaded.forEach(l -> LOG.error("{}", l));
         report(); // it may hold what threw before the drive
         before = GapEvents.result();
         Set<String> mods = mods();
@@ -189,6 +192,8 @@ public final class Drive {
         });
         LOG.info("DRIVE START: {} subjects of {} mods ({}), {} ticks", subjects.size(), mods.size(), String.join(", ", mods), budget);
     }
+
+    private static List<String> notLoaded = List.of();
 
     private static void run(MinecraftServer server) {
         // a server that sprints does not wait between ticks
@@ -258,6 +263,7 @@ public final class Drive {
         List<String> out = new ArrayList<>();
         out.add("DRIVE DONE: " + engine.started() + " subjects driven, " + plan.left() + " not reached, " + engine.abandoned() + " cut off, "
                 + report.failureCount() + " different failures, " + engine.ticks() + " ticks");
+        out.addAll(notLoaded);
         out.addAll(report.failureLines());
         out.addAll(report.setAsideLines());
         if (report.setAside() > 0) {

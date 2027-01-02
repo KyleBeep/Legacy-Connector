@@ -3,6 +3,8 @@
 # drawn, hovered and clicked. "screens": the server part is suite drive-mc1710's. Findings are lines "DRIVE ..." in the log and in
 # logs/legacyconnector-drive.txt; a picture (drive-*.png) is kept only of what is flagged.
 mods: 1.7.10 CodeChickenCore-1.7.10-1.0.7.48-universal.jar
+# Mekanism 9.1.1 needs ForgeMultipart (its items are multipart items); it used to download it itself
+mods: 1.7.10 ForgeMultipart-1.7.10-1.2.0.345-universal.jar
 mods: 1.7.10 CodeChickenLib-1.1.7.jar
 mods: 1.7.10 IronChest-6.2.0.jar
 mods: 1.7.10 EnderStorage-1.7.10-1.4.7.37
