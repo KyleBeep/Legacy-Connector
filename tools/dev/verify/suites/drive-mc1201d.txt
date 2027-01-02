@@ -21,3 +21,4 @@
 1.20.1 blueprint-1.20.1-7.1.5
 1.20.1 letsdo-API-forge-1.2.15-forge
 lib architectury-13.0.12-neoforge
+lib geckolib-neoforge-1.21.1-4.9.6
