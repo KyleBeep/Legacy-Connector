@@ -4,6 +4,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerListener;
 import org.kylebeep.legacyconnector.v1_16_5.migrate.BlockItem1165;
+import org.kylebeep.legacyconnector.v1_16_5.migrate.MenuPlayers1165;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -18,11 +19,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class MenuListener1165Mixin {
     /**
      * Up to 1.16.5 the player was a listener itself, and mods that open their menus by hand add it ({@code menu.addSlotListener(player)}). 1.21.1's player is
-     * none (an {@code IncompatibleClassChangeError} at the first slot it was told): it takes the menu as it takes one it opens.
+     * no listener of its own: it takes the menu as it takes one it opens, and joins it then if the menu is of that time.
      */
     @Inject(method = "addSlotListener", at = @At("HEAD"), cancellable = true)
     private void legacyconnector$playerListens1165(ContainerListener listener, CallbackInfo ci) {
-        if ((Object) listener instanceof ServerPlayer player && !((Object) listener instanceof ContainerListener)) {
+        // the player is a listener to the layer's mixin (ServerPlayerMenuListener1165Mixin), so a mod's call is told by who makes it
+        if ((Object) listener instanceof ServerPlayer player && !MenuPlayers1165.joining()) {
             player.initMenu((AbstractContainerMenu) (Object) this);
             ci.cancel();
         }

@@ -115,6 +115,6 @@ public class BlockObserver extends BlockDirectional {
 
     @Override
     public IBlockState getStateFromMeta(int meta) {
-        return getDefaultState().withProperty(FACING, EnumFacing.byIndex(meta & 7)).withProperty(POWERED, (meta & 8) != 0);
+        return getDefaultState().withProperty(FACING, EnumFacing.byIndex(meta & 7)).withProperty(POWERED, false); // 1.12.2 did not read the powered bit back
     }
 }

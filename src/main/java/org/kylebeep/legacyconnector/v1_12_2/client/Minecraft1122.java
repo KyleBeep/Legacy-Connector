@@ -14,7 +14,8 @@ public final class Minecraft1122 {
     }
 
     public static legacyconnector.v1_12_2.net.minecraft.util.math.RayTraceResult objectMouseOver() {
-        return hit(mc().hitResult);
+        var hit = mc().hitResult;
+        return org.kylebeep.legacyconnector.core.client.NoTarget.is(hit) ? null : hit(hit);
     }
 
     private static final org.kylebeep.legacyconnector.core.client.LastHit<legacyconnector.v1_12_2.net.minecraft.util.math.RayTraceResult> HIT = new org.kylebeep.legacyconnector.core.client.LastHit<>();
@@ -25,7 +26,7 @@ public final class Minecraft1122 {
     }
 
     public static void setObjectMouseOver(legacyconnector.v1_12_2.net.minecraft.util.math.RayTraceResult result) {
-        mc().hitResult = result == null ? null : result.mcc$modern();
+        mc().hitResult = org.kylebeep.legacyconnector.core.client.NoTarget.orMiss(result == null ? null : result.mcc$modern(), mc().getCameraEntity());
     }
 
     public static Thread gameThread() {
