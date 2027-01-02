@@ -559,6 +559,22 @@ class Mixin1201TargetRemapTest implements Opcodes {
         assertEquals("renderItemDecorations(Lnet/minecraft/client/gui/Font;Lnet/minecraft/world/item/ItemStack;IILjava/lang/String;)V", selector(find(n, "overlay")));
     }
 
+    /** A cooldown overlay that draws with ItemRenderer's private fillRect (a {@code @Shadow}): it moves along and finds the one put on GuiGraphics. */
+    @Test
+    void aMovedOverlayKeepsItsShadowOfFillRect() {
+        ClassNode n = mixin("m/CooldownMixin", "net/minecraft/client/renderer/entity/ItemRenderer");
+        String fill = "(Lorg/kylebeep/legacyconnector/v1_20_1/migrate/CompatBufferBuilder;IIIIIIII)V";
+        MethodNode shadow = new MethodNode(ACC_PRIVATE, "fillRect", fill, null, null);
+        shadow.visibleAnnotations = new ArrayList<>(List.of(new AnnotationNode("Lorg/spongepowered/asm/mixin/Shadow;")));
+        n.methods.add(shadow);
+        String sel = "renderGuiItemDecorations(Lnet/minecraft/client/gui/Font;Lnet/minecraft/world/item/ItemStack;IILjava/lang/String;)V";
+        handler(n, "overlay", "(Lnet/minecraft/client/gui/Font;Lnet/minecraft/world/item/ItemStack;IILjava/lang/String;" + CI + ")V", sel);
+        handler(n, "reloaded", "(Lnet/minecraft/server/packs/resources/ResourceManager;" + CI + ")V",
+                "onResourceManagerReload(Lnet/minecraft/server/packs/resources/ResourceManager;)V");
+        Mixin1201.Stats st = run(n);
+        assertEquals(List.of(), st.dropped, String.valueOf(st.dropped));
+    }
+
     /** An affix library adds protection at RETURN of 1.20.1 getDamageProtection(armor, source) -> int; 1.21.1 takes the entity and answers a float. */
     @Test
     void armorFromTheEntityAndAWholeNumberReturn_enchantmentHelperGetDamageProtection() {

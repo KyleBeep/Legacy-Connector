@@ -847,7 +847,7 @@
     "DebugScreenOverlayDrawPathMixin",
     "AbstractContainerScreenSlotDecorationsMixin",
     "ContainerScreenBackgroundEventMixin", "ContainerSlotDrawHooksMixin", "ScreenTransparentBackgroundEventMixin", "ScreenLegacyViewMixin",
-    "ItemRendererFillRectLegacy1192Mixin",
+    "ItemRendererFillRectLegacy1192Mixin", "GuiGraphicsFillRectLegacy1192Mixin",
     "ModelManagerUnlistedAssetsMixin",
     "ModelManagerBakeView1165Mixin",
     "ModelManagerStepsLegacy1192Mixin",
