@@ -3289,3 +3289,9 @@ net/minecraft/client/renderer/RenderType$CompositeState	$get$textureState	()Lnet
 net/minecraft/world/entity/ExperienceOrb	getValue	()I	org/kylebeep/legacyconnector/core/MergedOrbs	value	-
 # the player list packet built empty and filled through accessors (a record: Mixin takes final off the fields its accessor setters write)
 net/minecraft/network/protocol/game/ClientboundTabListPacket	<init>	()V	=args	org/kylebeep/legacyconnector/v1_16_5/migrate/EmptyPackets1165.noText@,org/kylebeep/legacyconnector/v1_16_5/migrate/EmptyPackets1165.noText@	(Lnet/minecraft/network/chat/Component;Lnet/minecraft/network/chat/Component;)V
+# the map's update packet took the stack and the world
+net/minecraft/world/level/saveddata/maps/MapItemSavedData	getUpdatePacket	(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/world/entity/player/Player;)Lnet/minecraft/network/protocol/Packet;	org/kylebeep/legacyconnector/v1_16_5/migrate/Misc1165	mapUpdatePacket
+# a 1.16 mod reads an ingredient's stacks once and expects them filled
+net/minecraft/world/item/crafting/Ingredient	$get$itemStacks	()[Lnet/minecraft/world/item/ItemStack;	org/kylebeep/legacyconnector/v1_16_5/migrate/Misc1165	filledStacks	(Lnet/minecraft/world/item/crafting/Ingredient;)[Lnet/minecraft/world/item/ItemStack;
+# the server's resources: 1.21.1's field of the name holds another type
+net/minecraft/server/MinecraftServer	$get$resources	()Lorg/kylebeep/legacyconnector/v1_16_5/migrate/ServerResources1165;	org/kylebeep/legacyconnector/v1_16_5/migrate/Misc1165	serverResourcesOf	(Lnet/minecraft/server/MinecraftServer;)Lorg/kylebeep/legacyconnector/v1_16_5/migrate/ServerResources1165;
