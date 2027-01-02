@@ -261,7 +261,20 @@ public final class LegacyRendererOverrides {
     public static void target(legacyconnector.v1_7_10.net.minecraft.util.MovingObjectPosition value) {
         picked = true;
         var mc = net.minecraft.client.Minecraft.getInstance();
-        if (mc != null) mc.hitResult = modern(value);
+        if (mc == null) return;
+        var camera = mc.getCameraEntity();
+        mc.hitResult = camera == null ? written(modern(value), net.minecraft.world.phys.Vec3.ZERO, new net.minecraft.world.phys.Vec3(0, 0, 1))
+                : written(modern(value), camera.getEyePosition(), camera.getViewVector(1.0F));
+    }
+
+    /**
+     * Nothing under the crosshair, as the modern game says it. A mod's own search writes null there (1.7.10 swung the arm before it looked at the
+     * target, so that was harmless); the modern click stops at a null result without swinging. Mods still read null: {@link LegacyHits#of}.
+     */
+    static net.minecraft.world.phys.HitResult written(net.minecraft.world.phys.HitResult hit, net.minecraft.world.phys.Vec3 eye, net.minecraft.world.phys.Vec3 look) {
+        if (hit != null) return hit;
+        var at = eye.add(look.scale(5));
+        return net.minecraft.world.phys.BlockHitResult.miss(at, net.minecraft.core.Direction.getNearest(look.x, look.y, look.z).getOpposite(), net.minecraft.core.BlockPos.containing(at));
     }
 
     /** The modern form of a 1.7.10 target; null stays null, as nothing was under the crosshair then. */

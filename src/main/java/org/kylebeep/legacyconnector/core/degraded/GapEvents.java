@@ -18,6 +18,9 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -75,10 +78,13 @@ public final class GapEvents {
         });
         on(bus, EventPriority.LOWEST, BlockEvent.BreakEvent.class, e -> {
             block(Trigger.BLOCK_BREAK, e.getState());
+            if (Gaps.hasHooks() && harvests(e)) block(Trigger.BLOCK_HARVEST, e.getState());
             if (!e.getPlayer().isCreative()) item(Trigger.ITEM_MINE, e.getPlayer().getMainHandItem());
         });
         on(bus, EventPriority.LOWEST, BlockEvent.EntityPlaceEvent.class, e -> {
-            if (e.getEntity() instanceof Player) block(Trigger.BLOCK_PLACE, e.getPlacedBlock());
+            if (e.getEntity() instanceof Player p) {
+                block(placedByItem(p.getMainHandItem(), p.getOffhandItem()) ? Trigger.BLOCK_PLACE_BY_ITEM : Trigger.BLOCK_PLACE, e.getPlacedBlock());
+            }
         });
         on(bus, EventPriority.LOWEST, AttackEntityEvent.class, e -> {
             if (server(e.getEntity())) item(Trigger.ITEM_HIT, e.getEntity().getMainHandItem());
@@ -138,6 +144,36 @@ public final class GapEvents {
             else if (!held.isEmpty()) block(Trigger.BLOCK_USE_ITEM, state);
         }
         if (e.getUseItem() != TriState.FALSE) item(Trigger.ITEM_USE_ON, held);
+    }
+
+    /** Whether the game will run the block's harvest after this break (ServerPlayerGameMode.destroyBlock's own question). */
+    private static boolean harvests(BlockEvent.BreakEvent e) {
+        try {
+            return !e.getPlayer().isCreative() && e.getState().canHarvestBlock(e.getLevel(), e.getPos(), e.getPlayer());
+        } catch (RuntimeException | LinkageError error) {
+            return false; // a mod's rule that throws: the break itself will say so
+        }
+    }
+
+    /** The hands hold something that writes its block as it likes: no block item, or one with a placing of its own. The block need not be asked for its state. */
+    static boolean placedByItem(ItemStack main, ItemStack off) {
+        return (!main.isEmpty() || !off.isEmpty()) && !placesAsTheGame(main) && !placesAsTheGame(off);
+    }
+
+    private static boolean placesAsTheGame(ItemStack stack) {
+        if (!(stack.getItem() instanceof BlockItem item)) return false;
+        try {
+            for (Class<?> c = item.getClass(); c != BlockItem.class && !c.getName().startsWith("net.minecraft."); c = c.getSuperclass()) {
+                for (var m : c.getDeclaredMethods()) {
+                    if (m.getParameterCount() != 1) continue;
+                    if (m.getName().equals("place") && m.getParameterTypes()[0] == BlockPlaceContext.class
+                            || m.getName().equals("useOn") && m.getParameterTypes()[0] == UseOnContext.class) return false;
+                }
+            }
+        } catch (RuntimeException | LinkageError e) {
+            // a class whose methods name the other side's classes: nothing is known about it
+        }
+        return true;
     }
 
     private static void block(Trigger trigger, BlockState state) {
@@ -226,7 +262,28 @@ public final class GapEvents {
     /** What the marks say now. */
     public static Gaps.Result result() {
         load();
-        return Gaps.compare();
+        readRegistrations();
+        // a mod that stopped while loading is reported as that: nothing of one without its content is a gap, nor a handler of one cut short later
+        var failed = org.kylebeep.legacyconnector.core.LegacyLifecycle.failures().keySet().stream().map(m -> m.modernId).collect(java.util.stream.Collectors.toSet());
+        return Gaps.compare().leavingOut(h -> failed.contains(h.mod())
+                && (org.kylebeep.legacyconnector.core.LegacyLifecycle.isFailed(h.mod()) || Gaps.isListener(h.kind())));
+    }
+
+    /**
+     * Tells {@link Gaps} what NeoForge's game bus holds: the mods' automatic subscribers are registered there directly, by class. The bus keeps them in a
+     * private map of a module not open to mods, which only Unsafe reads; where that fails, every subscriber counts as registered, as before.
+     */
+    private static void readRegistrations() {
+        try {
+            var unsafeField = sun.misc.Unsafe.class.getDeclaredField("theUnsafe");
+            unsafeField.setAccessible(true);
+            sun.misc.Unsafe unsafe = (sun.misc.Unsafe) unsafeField.get(null);
+            long offset = unsafe.objectFieldOffset(NeoForge.EVENT_BUS.getClass().getDeclaredField("listeners"));
+            ((Map<?, ?>) unsafe.getObject(NeoForge.EVENT_BUS, offset)).keySet().forEach(Gaps::registered);
+            Gaps.registrationRead();
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
+            LOG.debug("could not read the game bus's subscribers: {}", e.toString());
+        }
     }
 
     /** The report file and the ledger entries, whenever the ledgers are written. */

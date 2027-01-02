@@ -45,6 +45,7 @@ import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MobSpawnType;
@@ -118,6 +119,8 @@ final class DriveScripts {
     private static final int VARIANTS_PER_ITEM = 8;
     /** Items no creative tab lists bare (a tool that is made of parts): what stands for them, the first listed stack. */
     private final Map<Item, ItemStack> neverBare = new HashMap<>();
+    /** Subjects that are items no tab lists, of a mod whose other items are listed: the bare stack held of one is made up. */
+    final Set<String> unlisted = new java.util.HashSet<>();
 
     DriveScripts(DriveStage stage, Set<String> mods) {
         this.stage = stage;
@@ -242,6 +245,12 @@ final class DriveScripts {
                 out.add(new Subject(id.getNamespace(), kind, subject, cls, i == 0 ? untriedOfPlain : 0));
             }
         });
+        Set<String> listing = new java.util.HashSet<>();
+        for (Set<Item> items : List.of(bare, found.keySet())) for (Item item : items) listing.add(BuiltInRegistries.ITEM.getKey(item).getNamespace());
+        for (ResourceLocation id : BuiltInRegistries.ITEM.keySet()) {
+            Item item = BuiltInRegistries.ITEM.get(id);
+            if (listing.contains(id.getNamespace()) && !(item instanceof BlockItem) && !bare.contains(item) && !found.containsKey(item)) unlisted.add(id.toString());
+        }
     }
 
     /** The mods' items, what is crafted by which recipe and what the mods' own recipe types take. */
@@ -456,6 +465,8 @@ final class DriveScripts {
         Runnable set = () -> {
             parts.forEach((at, state) -> level.setBlock(at, state, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE));
             level.setBlock(m, placed[0], Block.UPDATE_ALL);
+            // put back by nobody it would have a block entity with no owner and none of the item's data, which no player's block lacks
+            if (level.getBlockState(m).is(b)) b.setPlacedBy(level, m, level.getBlockState(m), stage.player, placing.copy());
         };
         Runnable restore = () -> {
             if (!level.getBlockState(m).is(b) || parts.keySet().stream().anyMatch(at -> !level.getBlockState(at).is(b))) {
@@ -648,9 +659,7 @@ final class DriveScripts {
             restore.run();
             BlockState state = level.getBlockState(m);
             if (!state.is(b)) return;
-            stage.hold(new ItemStack(state.is(BlockTags.MINEABLE_WITH_AXE) ? Items.NETHERITE_AXE
-                    : state.is(BlockTags.MINEABLE_WITH_SHOVEL) ? Items.NETHERITE_SHOVEL
-                    : state.is(BlockTags.MINEABLE_WITH_HOE) ? Items.NETHERITE_HOE : Items.NETHERITE_PICKAXE));
+            holdToolFor(state, m);
             Runnable dropped = drops(script, place, m, b);
             float progress = state.getDestroyProgress(stage.player, level, m);
             int ticks = progress >= 1 || progress <= 0 ? 0 : Math.min(30, (int) Math.ceil(0.7F / progress));
@@ -914,13 +923,35 @@ final class DriveScripts {
     }
 
     /**
+     * Holds the tool a player would break the block with: the one of its mineable tag, else whichever gets its drops (a web's sword, a wool's
+     * shears). An empty hand runs no harvest code of a block that wants a tool.
+     */
+    private void holdToolFor(BlockState state, BlockPos m) {
+        Item tagged = state.is(BlockTags.MINEABLE_WITH_AXE) ? Items.NETHERITE_AXE
+                : state.is(BlockTags.MINEABLE_WITH_SHOVEL) ? Items.NETHERITE_SHOVEL
+                : state.is(BlockTags.MINEABLE_WITH_HOE) ? Items.NETHERITE_HOE : Items.NETHERITE_PICKAXE;
+        for (Item tool : new Item[] {tagged, Items.NETHERITE_PICKAXE, Items.NETHERITE_AXE, Items.NETHERITE_SHOVEL, Items.NETHERITE_HOE,
+                Items.NETHERITE_SWORD, Items.SHEARS}) {
+            stage.hold(new ItemStack(tool));
+            if (state.canHarvestBlock(stage.level, m, stage.player)) return;
+        }
+        stage.hold(new ItemStack(tagged));
+    }
+
+    /**
      * Before a block is broken with a fitting tool: what to check once it is gone. A block with an item that drops nothing, and nothing with silk
      * touch either (glass does then), is flagged.
      */
     private Runnable drops(Script script, int place, BlockPos m, Block b) {
         net.minecraft.server.level.ServerLevel level = stage.level;
         BlockState state = level.getBlockState(m);
-        if (b.asItem() == Items.AIR || !stage.player.hasCorrectToolForDrops(state, level, m)) return () -> {};
+        if (b.asItem() == Items.AIR) return () -> {};
+        if (!stage.player.hasCorrectToolForDrops(state, level, m)) {
+            if (state.getDestroySpeed(level, m) >= 0) { // not bedrock: one that wants its own mod's tool, or one whose tool we do not know
+                stage.observed("drops", script.subject.mod(), script.subject.id(), "no netherite tool or shears gets its drops");
+            }
+            return () -> {};
+        }
         ItemStack silk = new ItemStack(Items.NETHERITE_PICKAXE);
         silk.enchant(level.registryAccess().registryOrThrow(Registries.ENCHANTMENT).getHolderOrThrow(Enchantments.SILK_TOUCH), 1);
         boolean silkDrops = !Block.getDrops(state, level, m, level.getBlockEntity(m), stage.player, silk).isEmpty();
@@ -959,7 +990,10 @@ final class DriveScripts {
             level.setBlock(m.east(), Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
         }));
         script.add(player(place, "break", 1, () -> {
-            if (level.getBlockState(m).is(b)) stage.player.gameMode.destroyBlock(m);
+            BlockState state = level.getBlockState(m);
+            if (!state.is(b)) return;
+            holdToolFor(state, m);
+            stage.player.gameMode.destroyBlock(m);
         }));
     }
 
@@ -1109,6 +1143,8 @@ final class DriveScripts {
         script.add(new Step("spawn", false, false, 60, x -> {
             it[0] = type.spawn(level, m, MobSpawnType.SPAWN_EGG);
             if (it[0] == null) x.stop();
+            // a projectile is somebody's shot: mods ask it who
+            if (it[0] instanceof Projectile shot && shot.getOwner() == null) shot.setOwner(stage.player);
         }));
         script.add(alone("look at it", 1, () -> GapEvents.look(stage.server)));
         script.add(player(place, "use it with an empty hand", 2, () -> {

@@ -85,5 +85,35 @@ var C = (function () {
             return line;
         });
     }
-    return { generate: generate, count: count, same: same, trace: trace };
+    /** Whether the player has lost health, with what the mob holds and what hurt him last (the game keeps that for 2 seconds). */
+    function health() {
+        return R.onServer(function (p) {
+            var mobs = p.serverLevel().getEntitiesOfClass(Java.type("net.minecraft.world.entity.Mob").class, p.getBoundingBox().inflate(40)), e = null;
+            for (var i = 0; i < mobs.size(); i++) if (String(mobs.get(i).getType()).indexOf("cqrepoured") >= 0) e = mobs.get(i);
+            var source = p.getLastDamageSource(), by = source === null ? null : source.getEntity();
+            return "HURT " + (p.getHealth() < p.getMaxHealth()) + " health " + p.getHealth().toFixed(1) + "/" + p.getMaxHealth().toFixed(0)
+                + " held " + (e === null ? "no mob" : e.getMainHandItem().isEmpty() ? "nothing" : String(e.getMainHandItem()))
+                + " lastDamage " + (source === null ? "none" : source.getMsgId() + " by " + (by === null ? "nobody" : String(by.getType())));
+        });
+    }
+    /** The dungeons the mod has noted down, and how many of them share their place (x, z) with another. */
+    function noted() {
+        return R.onServer(function (p) {
+            var data = R.type("team.cqr.cqrepoured.world.structure.generation.DungeonDataManager");
+            var registry = R.type("team.cqr.cqrepoured.world.structure.generation.DungeonRegistry").getInstance();
+            var world = R.type("org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122").wrap(p.serverLevel());
+            var places = {}, all = 0, twice = [], names = data.getSpawnedDungeonNames(world).iterator();
+            while (names.hasNext()) {
+                var name = names.next(), at = data.getLocationsOfDungeon(world, registry.getDungeon(name)).iterator();
+                while (at.hasNext()) {
+                    var pos = R.field(at.next(), "pos"), key = pos.getX() + "/" + pos.getZ();
+                    all++;
+                    if (places[key] !== undefined) twice.push(name + "@" + key + " y " + places[key] + " and " + pos.getY());
+                    places[key] = pos.getY();
+                }
+            }
+            return "DUNGEONS " + all + " DOUBLE " + twice.length + " " + twice.slice(0, 5).join("; ");
+        });
+    }
+    return { generate: generate, count: count, same: same, trace: trace, health: health, noted: noted };
 })();

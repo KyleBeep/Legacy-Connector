@@ -706,6 +706,11 @@ public final class LegacyJarInspector {
         if (mc == null || mc.isBlank()) {
             if (DataPackJars.nativePack(zip)) return null;
             boolean forgeFile = zip.getEntry("META-INF/mods.toml") != null;
+            // filed under mods/1.20.x/: the player says which release it is, and left native it would meet a 1.21.1 it was not built for
+            if (Mc120xJars.folderOf(path) != null && (mc == null || mc.isBlank())) {
+                LegacyJar filed = inspectForge1201(zip, path, "META-INF/neoforge.mods.toml");
+                if (filed != null) return filed;
+            }
             // a data pack a converter wrapped for every loader: the pack format says which version its files are for. As a native mod the game would not
             // read its folders (recipes/, loot_tables/: 1.21 renamed them)
             // (a dependency on NeoForge 21 is a native mod's, whatever its pack format says)
@@ -856,11 +861,15 @@ public final class LegacyJarInspector {
         // 1.14.4 (Forge 26 to 28, MCP names; forward stage Z0 in front of A0) before all of them: Mc1165Jars takes every MCP-named jar of an open range
         // 1.20.2 to 1.20.6 first of all: its range or loader bound leaves out every release the detectors below ask about
         String later = Mc120xJars.release(path, dependencyRange(text, "minecraft"), forgeMajor(text), dependencyRange(text, "neoforge"));
-        if (later != null) {
+        if (later == null) later = Mc120xJars.byNeoForge(path, dependencyRange(text, "minecraft"), dependencyRange(text, "forge"), dependencyRange(text, "neoforge"));
+        String bySrg = later != null ? null : Mc120xJars.bySrgIds(zip, path, dependencyRange(text, "minecraft"),
+                Mc120xJars::idsNewIn1204);
+        if (later != null || bySrg != null) {
             LegacyJar jar = forge1201Jar(zip, path, mods);
-            later = Mc120xJars.byClasses(zip, path, dependencyRange(text, "minecraft"), later);
-            jar.release = later;
-            jar.versionEvidence = "Minecraft " + later + ", " + tomlEntry.substring(tomlEntry.indexOf('/') + 1) + " names that release (hosted through the 1.20.1 chain after its own forward stage)";
+            if (later != null) later = Mc120xJars.byClasses(zip, path, dependencyRange(text, "minecraft"), later);
+            jar.release = later != null ? later : bySrg;
+            jar.versionEvidence = "Minecraft " + jar.release + ", " + tomlEntry.substring(tomlEntry.indexOf('/') + 1)
+                    + (later != null ? " names that release" : " names no release and the classes have SRG ids 1.20.1 lacks") + " (hosted through the 1.20.1 chain after its own forward stage)";
             return jar;
         }
         String evidence1132 = Mc1132Jars.evidence(zip, path, dependencyRange(text, "minecraft"), forgeMajor(text));

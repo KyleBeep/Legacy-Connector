@@ -826,10 +826,10 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
      * kept (the normal pass builds the structure, at its own height). Before the call's end, so InPlaceStructureGuard and the deferred writes see it as the run's.
      */
     public void mcc$building(String owner, Runnable generate) {
-        mcc$untilStopped(() -> {
+        org.kylebeep.legacyconnector.core.worldgen.OreWriters.running(owner, inDeepPass(), () -> mcc$untilStopped(() -> {
             mcc$buildingWalls(owner, generate);
             return true;
-        });
+        }));
     }
 
     private void mcc$buildingWalls(String owner, Runnable generate) {
@@ -1837,6 +1837,7 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
             return false;
         }
         var walls = WALLS.get();
+        if (org.kylebeep.legacyconnector.core.worldgen.OreWriters.wants(state)) org.kylebeep.legacyconnector.core.worldgen.OreWriters.wrote(state, genLevel.getBlockState(p));
         // what stands here, read once for the rule and the partition; a tagged ore is no wall and asks nothing
         BlockState stood = null;
         boolean asks = false; // an untagged block in natural stone: a vein or a wall
@@ -2813,12 +2814,20 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
 
     /**
      * The lowest y blocks can be at: the modern level's bottom (-64 in the overworld), 0 in generation views (legacy generators
-     * see 0..255; the deep pass shifts the world so that 0 is the modern bottom) and in levels that start at 0. The loader turns
+     * see 0..255; the deep pass shifts the world so that 0 is the modern bottom) and in levels that start at 0. A view of a flat world answers its
+     * bottom: its ground is below 0. The loader turns
      * 1.7.10's hard-coded {@code y < 0} checks on a method's y parameter into a call here (BuildHeightRewriter, BuildHeight).
      */
     public int mcc$buildBottom() {
         LevelAccessor level = lvl();
-        return level == null || mcc$legacyRange(level) ? 0 : level.getMinBuildHeight();
+        if (level == null || inDeepPass()) return 0;
+        return level instanceof Level || org.kylebeep.legacyconnector.core.worldgen.FlatGround.belowZero(level) ? level.getMinBuildHeight() : 0;
+    }
+
+    /** {@code WorldType.FLAT.getMinimumSpawnHeight}: the first free block of this flat world, as the legacy code of this thread counts y. */
+    public int mcc$flatSpawnHeight() {
+        LevelAccessor level = lvl();
+        return level == null ? 4 : mcc$legacyY(org.kylebeep.legacyconnector.core.worldgen.FlatGround.spawnHeight(level));
     }
 
     /** One above the highest y blocks can be at (see {@link #mcc$buildBottom}); 256 in generation views. */
@@ -3793,7 +3802,8 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
     }
 
     /**
-     * Null on a miss, as in 1.7.10. The modern clip stands in for the block-by-block walk; a mod block with a collisionRayTrace of its own is asked for it
+     * A miss is null, or with {@code returnLastUncollidable} the end of the ray as a position of type {@code MISS}, as in 1.7.10 (no version before it
+     * has the flag). The modern clip stands in for the block-by-block walk; a mod block with a collisionRayTrace of its own is asked for it
      * and its own hit is the result (LegacyRayContext), and the others are met in the bounds they set for the position:
      * by default every block is hit through its selection box (OUTLINE: nodes, torches, flowers, which items such as
      * Thaumcraft's wand target); {@code ignoreNoBoundingBox} passes blocks without a collision box (projectiles). Of liquids only still ones stop the line.
@@ -3813,7 +3823,9 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
             var source = mcc$legacyLiquidSource(view, start, end, hit.getType() == net.minecraft.world.phys.HitResult.Type.MISS ? null : hit.getLocation());
             if (source != null) return source;
         }
-        if (hit.getType() == net.minecraft.world.phys.HitResult.Type.MISS) return null;
+        if (hit.getType() == net.minecraft.world.phys.HitResult.Type.MISS) {
+            return returnLastUncollidable ? legacyconnector.v1_7_10.net.minecraft.util.MovingObjectPosition.mcc$miss(end.xCoord, end.yCoord, end.zCoord) : null;
+        }
         var pos = hit.getBlockPos();
         var own = trace.at(pos);
         if (own != null) return own;

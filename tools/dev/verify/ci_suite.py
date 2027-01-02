@@ -129,7 +129,8 @@ def wrong_picks(doc, folder):
 def trim(text):
     """The lines worth publishing: the layer's own, errors, and the first frames of each trace. What a mod prints over several lines is dropped."""
     out, frames, size, script, test, limit = [], 0, 0, 0, 0, FRAMES
-    for line in text.splitlines():
+    lines = text.splitlines()
+    for at, line in enumerate(lines):
         if STAMPED.match(line):
             # (Sinytra Connector lists the failing mixins on the lines after)
             limit = FRAMES
@@ -157,7 +158,11 @@ def trim(text):
         line = line[:DRIVE_CHARS if "LegacyConnector/Drive" in line else LINE_CHARS]
         size += len(line.encode("utf-8", "replace")) + 1
         if size > LOG_BYTES:
-            out.append("... (cut)")
+            # that a driver's run ended is said however much stood before it; its report was written as a file of its own before that line
+            done = [later[:DRIVE_CHARS] for later in lines[at:] if "DRIVE DONE:" in later]
+            ended = done or any("DRIVE DONE:" in earlier for earlier in out)
+            out.append("... (cut; the driver's report is complete in legacyconnector-drive.txt)" if ended else "... (cut)")
+            out += done
             break
         out.append(line)
     return "\n".join(out) + "\n"
@@ -288,6 +293,10 @@ def judge(suite, doc, entry, exits, baseline, checks, log, suites_dir=None):
             problems.append("%s: the server did not get there" % key)
     if "All dimensions are saved" not in log:
         problems.append("the server did not save and stop")
+    # whatever ended it: a run of the gameplay driver that did not say it is done tried only a part
+    if suite.startswith("drive-") and "DRIVE DONE:" not in log:
+        left = re.findall(r"(?m)DRIVE [a-z]+ .*\((\d+) left\)[ \t\r]*$", log)
+        problems.append("the driver did not finish (no DRIVE DONE): %s" % ("%s subjects left" % left[-1] if left else "it did not start"))
     complete = not doc["missing"]
     base = baseline.get(suite) if complete else None
     regressions = verify.compare(base, metrics, verify.unstable_metrics(suite, suites_dir), suite)[1]
@@ -422,9 +431,9 @@ def main(argv):
         f.write(left_out + "".join("two worlds, one seed: %s\n" % w for w in worlds) + complaints(log, checks) + trim(game) + script_logs(run) + gameplay(run) + ("\ncrash reports:\n" + crashes if crashes else "") + build
                 + ("\nthread dumps of the stuck server:\n" + stuck if stuck else ""))
     driven = read(os.path.join(run, "logs", "legacyconnector-drive.txt"))
-    if driven:  # whole: log.txt keeps only the first 200 lines of its gap report
+    if driven:  # whole and never cut: this is the file to read, log.txt is trimmed and keeps only the first 200 lines of the gap report
         with open(os.path.join(out, "legacyconnector-drive.txt"), "w", encoding="utf-8") as f:
-            f.write(driven[:LOG_BYTES])
+            f.write(driven)
     if status == "FAIL":
         keep_whole(out, {"latest.log": read(os.path.join(run, "logs", "latest.log")), "game-output.log": game})
     if os.environ.get("GITHUB_STEP_SUMMARY"):

@@ -50,7 +50,22 @@ public final class Mc1201Hierarchy {
      */
     private static final class Markers {
         /** Those of every stage's table: filled as rows were used, a jar's translation depended on which jars the same launch had translated before it. */
-        static final Set<String> ALL = Mc1201Tables.markerInterfaces();
+        static final Set<String> ALL = all();
+
+        /**
+         * With the ones the passes add, which have no supertype and no game method either. An unknown type stops every interface default of its class
+         * ({@link #reachesUnknown}): a 1.15.2 trader mob with its own {@code registerAttributes} got {@code OwnAttributes} first and then had no
+         * {@code Merchant.isClientSide} (AbstractMethodError when its trade window closed).
+         */
+        private static Set<String> all() {
+            Set<String> s = new HashSet<>(Mc1201Tables.markerInterfaces());
+            s.add(Attributes1152Pass.OWN);
+            s.add(ClassShape1201.LEGACY_BLOCK_SOURCE);
+            s.add(CrossVersionCalls.HYBRID);
+            s.add(ModelData1182Pass.LEGACY);
+            s.add(org.kylebeep.legacyconnector.loader.transform.compat.AlienEvoBufferingGlowConsumer1201.LEGACY_END);
+            return Set.copyOf(s);
+        }
     }
 
     /** Whether {@code name} is an interface the migration itself adds to classes (see {@link Markers}). */
@@ -820,6 +835,20 @@ public final class Mc1201Hierarchy {
     }
 
     /** True when {@code name} is {@code ancestor} or inherits from it through any mix of mod and Minecraft classes. */
+    /** Whether the event class takes a cancel flag: it or a class of the jar above it is annotated {@code @Cancelable}, or a class above is NeoForge's cancelable one. */
+    boolean cancelableEvent(ClassNode node) {
+        for (ClassNode n = node; n != null; n = n.superName == null ? null : mod.get(n.superName)) {
+            for (var list : java.util.Arrays.asList(n.visibleAnnotations, n.invisibleAnnotations)) {
+                if (list != null) for (var a : list) {
+                    if (ForgeApiRewrites1201.CANCELABLE.equals(a.desc) || ForgeApiRewrites1201.CANCELABLE_REMAPPED.equals(a.desc)) return true;
+                }
+            }
+            if (n.interfaces.contains(ForgeApiRewrites1201.CANCELLABLE_EVENT)) return true;
+            if (n.superName != null && !mod.containsKey(n.superName) && isSubclassOf(n.superName, ForgeApiRewrites1201.CANCELLABLE_EVENT)) return true;
+        }
+        return false;
+    }
+
     public boolean isSubclassOf(String name, String ancestor) {
         return walk(name, ancestor, new HashSet<>()) == 1;
     }
@@ -874,7 +903,9 @@ public final class Mc1201Hierarchy {
             // IConfigSpec, NeoForge's now) was taken for a class of an absent library and got no validateSpec
             // Night Config (the config library the loader ships) depends on neither: a mod's config spec extending its UnmodifiableConfigWrapper got a
             // bridge forwarding super calls to a 1.21.1 acceptConfig the wrapper never declares
-            if (name.startsWith("java/") || name.startsWith("net/neoforged/fml/") || name.startsWith("com/electronwill/nightconfig/")) return 0;
+            // nor do Mojang's own libraries: a record implementing DFU's Codec, with a codec() accessor, was taken for a PositionSourceType
+            if (name.startsWith("java/") || name.startsWith("net/neoforged/fml/") || name.startsWith("com/electronwill/nightconfig/")
+                    || name.startsWith("com/mojang/serialization/") || name.startsWith("com/mojang/datafixers/") || name.startsWith("com/mojang/brigadier/")) return 0;
             if (NativeClasses1201.info(name) == null) return 2;
         }
         int unknown = 0;
