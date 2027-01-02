@@ -560,6 +560,32 @@
     "firstSeen": "2027-01-01",
     "tried": 2
    }
+  ],
+  "1.9.4": [
+   {
+    "id": "ElecCore",
+    "neededBy": [
+     "DeepResonance"
+    ],
+    "firstSeen": "2027-01-02",
+    "tried": 1
+   },
+   {
+    "id": "mantle",
+    "neededBy": [
+     "Tinkers' Addons"
+    ],
+    "firstSeen": "2027-01-02",
+    "tried": 1
+   },
+   {
+    "id": "tconstruct",
+    "neededBy": [
+     "Tinkers' Addons"
+    ],
+    "firstSeen": "2027-01-02",
+    "tried": 1
+   }
   ]
  }
 }
