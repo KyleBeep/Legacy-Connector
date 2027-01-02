@@ -170,6 +170,8 @@ public class ModAPIManager {
 
     public boolean hasAPI(String name) {
         if (name == null) return false;
+        getAPIList();
+        if (apiContainers.containsKey(name)) return true; // Forge's whole answer: an @API package of some jar names it
         String lower = name.toLowerCase(Locale.ROOT);
         if (PROVIDED.contains(lower)) return true;
         if (Loader.isModLoaded(name)) return true;

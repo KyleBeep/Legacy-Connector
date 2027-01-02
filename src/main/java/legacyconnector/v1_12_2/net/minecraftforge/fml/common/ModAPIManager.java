@@ -165,6 +165,8 @@ public class ModAPIManager {
 
     public boolean hasAPI(String name) {
         if (name == null || name.isEmpty()) return false;
+        getAPIList();
+        if (apiContainers.containsKey(name)) return true; // Forge's whole answer: an @API package of some jar names it
         if (Loader.isModLoaded(name)) return true;
         int bar = name.indexOf('|');
         if (bar > 0) return Loader.isModLoaded(name.substring(0, bar));
