@@ -528,6 +528,73 @@ class PosHeightChecksTest implements Opcodes {
         verify(older);
     }
 
+    /**
+     * {@code reach(length, level, pos)} of a block entity: 0 when {@code pos.getY() < 0} or {@code >= level.getMaxBuildHeight()}, else how far it hangs down.
+     * Two passes know that first test: this one by the position, {@link HeightTested} by the comparison with the world's height.
+     */
+    private static ClassNode testedAndHanging() {
+        ClassWriter cw = new ClassWriter(ClassWriter.COMPUTE_MAXS) {
+            @Override
+            protected String getCommonSuperClass(String a, String b) {
+                return "java/lang/Object";
+            }
+        };
+        cw.visit(V1_6, ACC_PUBLIC, "test/Winch", null, "java/lang/Object", null);
+        MethodVisitor mv = cw.visitMethod(ACC_PUBLIC, "reach", "(IL" + LEVEL + ";L" + POS + ";)I", null, null);
+        mv.visitCode();
+        readBlock(mv, 2, 3);
+        Label outside = new Label();
+        mv.visitVarInsn(ALOAD, 3);
+        mv.visitMethodInsn(INVOKEVIRTUAL, POS, "getY", "()I", false);
+        mv.visitJumpInsn(IFLT, outside);
+        mv.visitVarInsn(ALOAD, 3);
+        mv.visitMethodInsn(INVOKEVIRTUAL, POS, "getY", "()I", false);
+        mv.visitVarInsn(ALOAD, 2);
+        mv.visitMethodInsn(INVOKEVIRTUAL, LEVEL, "getMaxBuildHeight", "()I", false);
+        mv.visitJumpInsn(IF_ICMPGE, outside);
+        mv.visitInsn(ICONST_0);
+        mv.visitVarInsn(ILOAD, 1);
+        mv.visitVarInsn(ALOAD, 0);
+        mv.visitFieldInsn(GETFIELD, "test/Winch", "worldPosition", "L" + POS + ";");
+        mv.visitMethodInsn(INVOKEVIRTUAL, POS, "getY", "()I", false);
+        mv.visitInsn(ICONST_1);
+        mv.visitInsn(ISUB);
+        mv.visitMethodInsn(INVOKESTATIC, "java/lang/Math", "min", "(II)I", false);
+        mv.visitMethodInsn(INVOKESTATIC, "java/lang/Math", "max", "(II)I", false);
+        mv.visitInsn(IRETURN);
+        mv.visitLabel(outside);
+        mv.visitInsn(ICONST_0);
+        mv.visitInsn(IRETURN);
+        mv.visitMaxs(0, 0);
+        mv.visitEnd();
+        cw.visitEnd();
+        ClassNode node = new ClassNode();
+        new ClassReader(cw.toByteArray()).accept(node, 0);
+        return node;
+    }
+
+    private static void oneBottomForTheTestAndOneForTheLength(ClassNode node) throws Exception {
+        java.util.List<Integer> after = new java.util.ArrayList<>();
+        for (AbstractInsnNode in : node.methods.get(0).instructions) {
+            if (in instanceof MethodInsnNode c && c.name.equals("bottom")) after.add(c.getNext().getOpcode());
+        }
+        assertEquals(java.util.List.of(IF_ICMPLT, ISUB), after);
+        verify(node);
+    }
+
+    @Test
+    void aHeightTwoPassesKnowIsChangedOnce() throws Exception {
+        java.util.function.Predicate<String> level = PosHeightChecks.MODERN.levels()::contains;
+        ClassNode node = testedAndHanging();
+        assertEquals(2, PosHeightChecks.apply(node, PosHeightChecks.MODERN));
+        assertEquals(0, BuildHeightRewriter.scanModern(node, level), "the order of the transformer: nothing left for the second");
+        oneBottomForTheTestAndOneForTheLength(node);
+        ClassNode other = testedAndHanging();
+        assertEquals(1, BuildHeightRewriter.scanModern(other, level));
+        assertEquals(1, PosHeightChecks.apply(other, PosHeightChecks.MODERN), "the order on the 1.12.2 side: only the length is left");
+        oneBottomForTheTestAndOneForTheLength(other);
+    }
+
     @Test
     void aHeightKeptInItsRangeIsNoLength() {
         assertEquals(0, PosHeightChecks.apply(hanging("", "worldPosition", true, 0), PosHeightChecks.MODERN), "min(64, y - 1)");
