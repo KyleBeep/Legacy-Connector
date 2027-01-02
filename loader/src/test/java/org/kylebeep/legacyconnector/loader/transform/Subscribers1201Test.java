@@ -29,6 +29,40 @@ class Subscribers1201Test implements Opcodes {
         n.visibleAnnotations.add(new AnnotationNode(desc));
     }
 
+    private static ClassNode mod(String name, String id) {
+        ClassNode n = cls(name, "java/lang/Object");
+        annotate(n, "Lnet/neoforged/fml/common/Mod;");
+        n.visibleAnnotations.get(0).values = List.of("value", id);
+        MethodNode init = new MethodNode(ACC_PUBLIC, "<init>", "()V", null, null);
+        init.visitVarInsn(ALOAD, 0);
+        init.visitMethodInsn(INVOKESPECIAL, "java/lang/Object", "<init>", "()V", false);
+        init.visitInsn(RETURN);
+        n.methods.add(init);
+        return n;
+    }
+
+    private static List<Object> loaded(ClassNode mod) {
+        List<Object> out = new java.util.ArrayList<>();
+        for (AbstractInsnNode in : mod.methods.get(0).instructions)
+            if (in instanceof MethodInsnNode mi && mi.name.equals("subscribeStatics")) out.add(((org.objectweb.asm.tree.LdcInsnNode) in.getPrevious()).cst);
+        return out;
+    }
+
+    @Test
+    void aFileWithSeveralModsRegistersTheClassWithTheModItNames() {
+        ClassNode first = mod("mod/Core", "core");
+        ClassNode second = mod("mod/Sound", "sound");
+        ClassNode named = cls("mod/Messages", "java/lang/Object");
+        annotate(named, "Lnet/neoforged/fml/common/EventBusSubscriber;");
+        named.visibleAnnotations.get(0).values = List.of("modid", "sound");
+        ClassNode unnamed = cls("mod/Hooks", "java/lang/Object");
+        annotate(unnamed, "Lnet/neoforged/fml/common/EventBusSubscriber;");
+
+        assertEquals(2, Subscribers1201.apply(List.of(first, second, named, unnamed)));
+        assertEquals(List.of("mod.Hooks"), loaded(first));
+        assertEquals(List.of("mod.Messages"), loaded(second));
+    }
+
     @Test
     void classWithInstanceHandlerIsRegisteredByTheMainClass() {
         ClassNode main = cls("mod/Main", "java/lang/Object");
