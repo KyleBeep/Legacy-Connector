@@ -2016,3 +2016,10 @@ E	net/minecraft/world/item/crafting/ShapedRecipe	patternFromJson	(Lcom/google/gs
 # 1.19.2 CrossbowItem.getShootingPower(stack) and containsChargedProjectile: put back by CrossbowShootingPowerLegacy1192Mixin, a player's shot asks it
 E	net/minecraft/world/item/CrossbowItem	getShootingPower	(Lnet/minecraft/world/item/ItemStack;)F	static	private
 E	net/minecraft/world/item/CrossbowItem	containsChargedProjectile	(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/Item;)Z	static	private source=public
+# up to 1.20.4 renderHitbox(pose, lines, entity, partialTick); 1.21.1 adds the box colour (white for the entity itself)
+M	net/minecraft/client/renderer/entity/EntityRenderDispatcher	renderHitbox	(Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/mojang/blaze3d/vertex/VertexConsumer;Lnet/minecraft/world/entity/Entity;F)V	(Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/mojang/blaze3d/vertex/VertexConsumer;Lnet/minecraft/world/entity/Entity;FFFF)V	0,1,2,3
+A	net/minecraft/client/renderer/entity/EntityRenderDispatcher	renderHitbox	(Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/mojang/blaze3d/vertex/VertexConsumer;Lnet/minecraft/world/entity/Entity;F)V	renderHitbox	(Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/mojang/blaze3d/vertex/VertexConsumer;Lnet/minecraft/world/entity/Entity;FFFF)V
+# MultiPlayerGameMode.getPickRange(), the crosshair's reach: put back by MultiPlayerGameModePickRangeLegacy1201Mixin, asked when the crosshair aims
+E	net/minecraft/client/multiplayer/MultiPlayerGameMode	getPickRange	()F	public
+# Arrow.setEffectsFromItem(stack): put back by ArrowEffectsLegacy1201Mixin, called for a shot arrow (ArrowItemEffectsLegacy1201Mixin)
+E	net/minecraft/world/entity/projectile/Arrow	setEffectsFromItem	(Lnet/minecraft/world/item/ItemStack;)V	public

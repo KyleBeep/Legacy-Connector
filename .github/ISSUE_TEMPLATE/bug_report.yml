@@ -1,26 +1,20 @@
-name: Bug report
-description: Something in Legacy Connector itself is broken (crash, wrong behaviour, performance). For a specific legacy mod, use "Compatibility report" instead.
+name: Something else is broken
+description: A crash or problem that isn't about one old mod, for example in a modpack, with a modern mod, in the world or with performance.
 title: "[Bug] "
 labels: ["bug"]
 body:
   - type: markdown
     attributes:
       value: |
-        ## Reports without logs usually cannot be fixed
-        **Easiest (0.5.3 and later):** in the game (single player or as an operator on a server) run `/legacyconnector report`. It writes `logs/legacyconnector-bundle-<time>.zip` (latest.log, the Legacy Connector reports, the newest crash report of this session, versions and mod list; your user name, home folder and session tokens are removed). Attach that one zip to the first box below. Without the command, attach these files from your Minecraft folder (drag and drop them into the boxes below; zip them if they are too big):
-        - **`logs/latest.log`** — always. It is overwritten on every launch, so copy it **before** you restart the game.
-        - **`logs/legacyconnector-report.txt`** — the translation report.
-        - the newest file in **`crash-reports/`** if the game crashed.
+        Is it about one old mod? Then please use [A mod doesn't work right](https://github.com/KyleBeep/Legacy-Connector/issues/new?template=compatibility_report.yml) instead. Otherwise, please add a few words to the title above.
 
-        **If something looks or behaves wrong** (a block, item or mob that is invisible, black, has the wrong shape or does nothing): look at it, or hold it, and press **F7** (or run `/legacyconnector probe`) before you run the report command. That writes `logs/legacyconnector-probe-<n>.txt` (what the layer thinks the thing is: classes, mod, model, tile entity, entity AI, item data) and a screenshot in `screenshots/`; the bundle includes the probe text, attach the screenshot too.
-
-        Do not paste the text of a log into the form; attach the file.
+        **Something invisible, black or the wrong shape?** Look at it or hold it and press **F7** before you make the report. That saves details about it and takes a screenshot, which you can attach too.
 
   - type: textarea
     id: bug
     attributes:
       label: What happened?
-      description: What you did, what you expected and what happened instead. Screenshots welcome.
+      description: What did you do, what happened, and what should have happened? Screenshots help a lot.
     validations:
       required: true
 
@@ -40,56 +34,55 @@ body:
     id: steps
     attributes:
       label: Steps to reproduce
+      description: How can we make it happen? If you already know which mods are involved, name them here.
       placeholder: |
-        1. Create a new world
+        1. Create a new world with these mods: ...
         2. ...
+
+  - type: dropdown
+    id: without
+    attributes:
+      label: Does it also happen without Legacy Connector?
+      description: Take Legacy Connector and the old mods out for a moment to find out.
+      options:
+        - "No, only with Legacy Connector"
+        - "Yes"
+        - "I haven't tried"
+    validations:
+      required: true
 
   - type: input
     id: legacyconnector-version
     attributes:
       label: Legacy Connector version
-      description: It is also printed at the top of logs/legacyconnector-report.txt.
-      placeholder: "0.6.0 or 0.6.0-nightly.xxx"
-    validations:
-      required: true
-
-  - type: input
-    id: neoforge-version
-    attributes:
-      label: NeoForge version
-      placeholder: "21.1.268"
+      description: The file name of its jar tells you. Many problems are already fixed in the newest [nightly build](https://github.com/KyleBeep/Legacy-Connector/releases/tag/nightly), so please try that first if you can.
+      placeholder: "0.6.5 or 0.6.5-nightly.930"
     validations:
       required: true
 
   - type: textarea
-    id: mods
+    id: logs
     attributes:
-      label: Legacy mods and other mods installed
-      description: A short list is best.
+      label: Log files (attach)
+      description: |
+        Drag the files into this box. Please attach them instead of pasting their text. If GitHub refuses a file, zip it first.
 
-  - type: textarea
-    id: latest-log
-    attributes:
-      label: latest.log or /legacyconnector report bundle zip (attach the file)
-      description: Drag `logs/legacyconnector-bundle-<time>.zip` (from `/legacyconnector report`) OR `logs/latest.log` into this box from the run where the bug happened. Zip it if GitHub refuses it.
-      placeholder: Drag the bundle zip or logs/latest.log here (it appears as a link)
-    validations:
-      required: true
+        **If you can get into a world**, run `/legacyconnector report` right after the problem and attach the one zip it makes: `logs/legacyconnector-bundle-<time>.zip`. It holds everything we need, with your user name and session tokens removed.
 
-  - type: textarea
-    id: report
-    attributes:
-      label: legacyconnector-report.txt and crash report (attach the files)
-      description: Drag `logs/legacyconnector-report.txt` and, if the game crashed, the newest file from `crash-reports/`. If you attached a `/legacyconnector report` bundle zip above, just write "in bundle zip".
+        **If the game doesn't start**, attach these from your Minecraft folder:
+        - `logs/latest.log`
+        - `logs/legacyconnector-report.txt`, if it is there
+        - the newest file in `crash-reports/`, if the game crashed
+
+        Take them **before you start the game again**, because the next start overwrites them. If it happened on a dedicated server, add the server's `latest.log` too.
+      placeholder: Drag the files here. Each one appears as a link.
     validations:
       required: true
 
   - type: checkboxes
     id: checks
     attributes:
-      label: Checklist
+      label: Before you send
       options:
-        - label: I attached logs/latest.log from the run where the bug happened (not pasted as text).
-          required: true
-        - label: I searched existing issues.
+        - label: I searched the [existing issues](https://github.com/KyleBeep/Legacy-Connector/issues?q=is%3Aissue) and did not find this problem.
           required: true

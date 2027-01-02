@@ -1,0 +1,31 @@
+# The automatic driver (docs/wiki/Diagnostics.md, "The driver") over a third set of Fabric 1.20.1 mods: popular content mods without an official
+# NeoForge 1.21.1 build that no other suite runs, with what they require (checked against the jars' own metadata; not translated or run before listing).
+# Jars pinned from Modrinth by hash (jars/drive-fabric1201-c.json), never committed.
+# property: legacyconnector.drive=true
+# expect-log: DRIVE DONE
+# reject-log: DRIVE FAILED: the
+fabric-1.20.1 sophisticatedcore-1.20.1-1.2.7.15.166.jar
+fabric-1.20.1 cicada-lib-0.14.3+1.20.1.jar
+fabric-1.20.1 fabric-seasons-2.3+1.20.jar
+fabric-1.20.1 lavender-0.1.9+1.20.jar
+fabric-1.20.1 friendsandfoes-fabric-5.0.9+mc1.20.1.jar
+fabric-1.20.1 beautify-3.7.6-fabric+1.20.1.jar
+fabric-1.20.1 FarmersDelight-1.20.1-2.5.8+refabricated.jar
+fabric-1.20.1 sophisticatedbackpacks-1.20.1-3.23.4.5.110.jar
+fabric-1.20.1 sophisticatedstorage-1.20.1-1.3.5.11.142.jar
+fabric-1.20.1 show-me-your-skin-1.9.0+1.20.jar
+fabric-1.20.1 fabric-seasons-extras-1.3.2-BETA+1.20.jar
+fabric-1.20.1 graves-3.0.3+1.20.1.jar
+fabric-1.20.1 things-0.3.3+1.20.jar
+fabric-1.20.1 beekeeperhut-fabric-3.0.5+mc1.20.1.jar
+fabric-1.20.1 ctov-friends-and-foes-compat-2.0.jar
+fabric-1.20.1 Boids-2.0.3+1.20.1.jar
+fabric-1.20.1 ctov-beautify-compat-2.0.jar
+fabric-1.20.1 xp_storage-1.5.7+1.20.1.jar
+lib connector-2.0.0-beta.17+1.21.1-full.jar
+lib forgified-fabric-api-0.116.15+2.3.6+1.21.1.jar
+lib ForgeConfigAPIPort-v21.1.6-1.21.1-NeoForge.jar
+lib trinkets-3.10.0.jar
+lib owo-lib-neoforge-0.12.15.6-beta.1+1.21.jar
+lib [neoforge]ctov-1.21.1-3.6.4.jar
+lib cloth-config-15.0.166-neoforge.jar

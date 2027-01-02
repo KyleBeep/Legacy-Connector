@@ -12,6 +12,15 @@ public class PathNavigateFlying extends PathNavigate {
         super(entity, world);
     }
 
+    @Override
+    protected PathFinder getPathFinder() {
+        if (nodeProcessor == null) {
+            nodeProcessor = new FlyingNodeProcessor();
+            nodeProcessor.setCanEnterDoors(true);
+        }
+        return new PathFinder(nodeProcessor);
+    }
+
     private NodeProcessor mcc$processor() {
         if (nodeProcessor == null) getPathFinder();
         return nodeProcessor;

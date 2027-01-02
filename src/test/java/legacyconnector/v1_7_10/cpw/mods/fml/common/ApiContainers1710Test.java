@@ -56,6 +56,15 @@ class ApiContainers1710Test {
     }
 
     @Test
+    void anApiPackageAnswersHasApi(@TempDir Path dir) {
+        ASMDataTable table = new ASMDataTable();
+        api(table, dir.resolve("a.jar").toFile(), "lcowner.api", API_ID, "lcowner", "1");
+        ModAPIManager manager = new ModAPIManager();
+        manager.registerDataTableAndParseAPI(table);
+        assertTrue(manager.hasAPI(API_ID), "the owner need not be installed: a jar that carries the package provides the API");
+    }
+
+    @Test
     void aFolderIsNeverTheFile(@TempDir Path dir) {
         ASMDataTable table = new ASMDataTable();
         api(table, dir.toFile(), "lcowner.api", API_ID, "lcowner", "3");

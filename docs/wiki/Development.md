@@ -1291,6 +1291,9 @@ install it (`native`, not in `probe.json`). `--all-builds` probes everything in 
   `python tools/compat/test_rating.py` tests the rules, `python tools/compat/card_numbers.py` prints the numbers of the site's version cards from `mods.json`.
 - A probe proves only that a jar translates and links, never that it works in game. The site ranks it below player reports, maintainer, client
   and startup-test results, and the script never overwrites those. Re-running refreshes earlier probe entries.
+- **Issue forms** (`.github/ISSUE_TEMPLATE`): `compatibility_report.yml` (a mod has a problem), `mod_works.yml`, `bug_report.yml`, `feature_request.yml`. The site, `build_reports.py`,
+  `issue_version_label.py` and `issue_digest.py` read the headings `Mod`, `Download link`, `Legacy Minecraft version of the mod`, `Result`, `What works and what doesn't`, `When does it happen?`,
+  `Legacy Connector version` and the option texts: keep those, or change the readers too (`test_report_names.py`, `test_site_data.py`). The version label workflow also fills in a mod report's title that was left empty.
 - **Player reports and which entry decides a row** (site data, 2026-12-11). `tools/compat/build_reports.py` (workflow `compat-data.yml`) turns the issues labelled `compatibility`
   into `docs/data/reports.json`. The status is the issue's LABEL: `status: works|partial|loads|fails|crashes on startup|crashes in game` (`status: crashes` alone: not known when; startup = before the main menu); without one, an issue closed as completed counts as works ("closed as fixed"),
   else the status chosen in the form; closed as duplicate or not planned is left out. The label `awaiting retest` (a fix is released, the reporter has not confirmed) becomes

@@ -1,8 +1,11 @@
 blank_issues_enabled: false
 contact_links:
-  - name: Compatibility list and wiki
+  - name: Is my mod already listed?
     url: https://kylebeep.github.io/Legacy-Connector/
-    about: Check whether your mod is already listed, and read the troubleshooting notes, before opening a report.
-  - name: Discord
+    about: Look up a mod on the compatibility site before you report it.
+  - name: Help with common problems
+    url: https://github.com/KyleBeep/Legacy-Connector/wiki/Troubleshooting
+    about: The troubleshooting page covers missing libraries, load errors and log files.
+  - name: Questions and chat (Discord)
     url: https://discord.gg/vC6x4Kwwdq
-    about: Ask questions, discuss modpacks, or get help troubleshooting.
+    about: Ask a question, talk about modpacks or get help from other players.

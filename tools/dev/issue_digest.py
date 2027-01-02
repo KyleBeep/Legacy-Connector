@@ -38,6 +38,8 @@ FIELD_ORDER = [
     ("legacy connector version", "LC version"),
     ("neoforge version", "NeoForge"),
     ("other mods installed", "Other mods"),
+    ("does it also happen with only this mod", "Alone too"),
+    ("does it also happen without", "Without LC"),
     ("what works", "What works / not"),
 ]
 LOG_PATTERNS = [
