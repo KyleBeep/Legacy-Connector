@@ -886,6 +886,27 @@ class StateLooks1122Test {
         assertTrue(all.contains("\"particle\":\"" + NS + ":blocks/shell\""), all);
     }
 
+    /** No render layer is set for an item: Forge drew every model of a multi-layer "inventory" variant, the base too. */
+    @Test
+    void anItemOfAMultiLayerModelHasAllItsModels() throws Exception {
+        Fixture.of("crystal", PropertyBool.create("lit"));
+        file("blockstates/crystal", "{'forge_marker':1,'variants':{'lit':{'true':{'model':'@core'},'false':{'model':'@core'}},"
+                + "'inventory':[{'model':'forge:multi-layer','custom':{'base':'@crystal_parts#shell','Solid':'@crystal_parts#frame','Translucent':'@crystal_parts#glass'}}]}}");
+        file("blockstates/crystal_parts", "{'forge_marker':1,'variants':{'shell':[{'model':'@core'}],'frame':[{'model':'@arm'}],'glass':[{'model':'@plug'}]}}");
+        var out = new java.util.TreeMap<String, Supplier<byte[]>>();
+        var mrl = new legacyconnector.v1_12_2.net.minecraft.client.renderer.block.model.ModelResourceLocation(NS + ":crystal", "inventory");
+        Method of = Assets1122.class.getDeclaredMethod("blockstateItemModel",
+                legacyconnector.v1_12_2.net.minecraft.client.renderer.block.model.ModelResourceLocation.class, Map.class, JsonObject.class, boolean.class);
+        of.setAccessible(true);
+        JsonObject item = (JsonObject) of.invoke(null, mrl, out, null, false);
+        String parent = item.get("parent").getAsString();
+        byte[] model = out.get("assets/" + NS + "/models/" + parent.substring(parent.indexOf(':') + 1) + ".json").get();
+        JsonObject children = JsonParser.parseString(new String(model, StandardCharsets.UTF_8)).getAsJsonObject().getAsJsonObject("children");
+        assertEquals(3, children.size(), children.toString());
+        String all = children.toString();
+        assertTrue(all.contains("block/core") && all.contains("block/arm") && all.contains("block/plug"), all);
+    }
+
     /** A wall whose post and arms are submodels, and no model of its own: the bare state of the metadata is drawn as one that shows something. */
     @Test
     void aBareStateOfSubmodelsIsNoCube() throws Exception {
