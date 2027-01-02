@@ -52,8 +52,19 @@ public abstract class EntityHanging extends Entity {
         return h != null ? EnumFacing.mcc$of(h.getDirection()) : e.mcc$facing;
     }
 
+    /** A mod that sets the field turns a painting or frame of the game with it: its wall is then looked for behind that face, and its saved data says it. */
     public static void mcc$set$facingDirection(EntityHanging e, EnumFacing v) {
         e.mcc$facing = v;
+        e.mcc$turnModern(v);
+    }
+
+    private void mcc$turnModern(EnumFacing facing) {
+        var h = mcc$hanging();
+        if (h == null || facing == null) return;
+        var side = facing.mcc$modern();
+        // a painting takes the four horizontal facings only
+        if (side.getAxis().isVertical() && !(h instanceof net.minecraft.world.entity.decoration.ItemFrame)) return;
+        if (h.getDirection() != side) org.kylebeep.legacyconnector.v1_7_10.entity.ModernAccess.setHangingDirection(h, side);
     }
 
     /** Moves an entity a mod made (not yet in the world) through its saved data: position and facing of the modern hanging entity. */
@@ -72,8 +83,8 @@ public abstract class EntityHanging extends Entity {
         tag.putInt("TileX", pos.getX());
         tag.putInt("TileY", pos.getY());
         tag.putInt("TileZ", pos.getZ());
-        tag.putByte("Facing", (byte) (h instanceof net.minecraft.world.entity.decoration.ItemFrame ? facing.mcc$modern().get3DDataValue()
-                : facing.mcc$modern().get2DDataValue()));
+        if (h instanceof net.minecraft.world.entity.decoration.ItemFrame) tag.putByte("Facing", (byte) facing.mcc$modern().get3DDataValue());
+        else tag.putByte("facing", (byte) facing.mcc$modern().get2DDataValue()); // a painting's key has a small f
         h.load(tag);
     }
 
@@ -325,13 +336,12 @@ public abstract class EntityHanging extends Entity {
         return false;
     }
 
-    /** It turns with the structure that holds it. */
+    /** It turns with the structure that holds it: the call that answers the turned yaw turns the facing. */
     @Override
     public float getRotatedYaw(legacyconnector.v1_12_2.net.minecraft.util.Rotation rotation) {
-        if (mcc$hanging() != null) return super.getRotatedYaw(rotation);
-        EnumFacing f = mcc$facing;
-        if (f != null && f.getAxis() != EnumFacing.Axis.Y) mcc$facing = rotation.rotate(f);
+        EnumFacing f = mcc$get$facingDirection(this);
         float yaw = legacyconnector.v1_12_2.net.minecraft.util.math.MathHelper.wrapDegrees(Entity.mcc$get$rotationYaw(this));
+        if (f != null && f.getAxis() != EnumFacing.Axis.Y) mcc$set$facingDirection(this, rotation.rotate(f));
         return switch (rotation) {
             case CLOCKWISE_180 -> yaw + 180.0F;
             case COUNTERCLOCKWISE_90 -> yaw + 90.0F;
@@ -342,8 +352,9 @@ public abstract class EntityHanging extends Entity {
 
     @Override
     public float getMirroredYaw(legacyconnector.v1_12_2.net.minecraft.util.Mirror mirror) {
-        if (mcc$hanging() != null || mcc$facing == null) return super.getMirroredYaw(mirror);
-        return getRotatedYaw(mirror.toRotation(mcc$facing));
+        EnumFacing f = mcc$get$facingDirection(this);
+        if (f == null) return super.getMirroredYaw(mirror);
+        return getRotatedYaw(mirror.toRotation(f));
     }
 
     /** Lightning does nothing to it. */

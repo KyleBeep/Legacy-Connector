@@ -86,7 +86,7 @@ final class PlacedData1122 {
             out.putString("id", Registries1122.legacyEntityKey(type).toString());
             out = upgrade(References.ENTITY, out);
         } else {
-            out = byHand(old.copy());
+            out = byHand(OldHangingTags1122.present(type, old).copy());
         }
         out.putString("id", EntityType.getKey(type).toString());
         rename(out, type, "Fuse", "fuse");
