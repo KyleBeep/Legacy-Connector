@@ -1,30 +1,20 @@
-name: Compatibility report
-description: Report how a legacy mod behaves under Legacy Connector (works, partly works, fails to load, crashes on startup or while playing).
-title: "[Compat] <mod name> <mod version> (<legacy Minecraft version>)"
+name: A mod doesn't work right
+description: One old mod crashes, doesn't load, or something in it is missing, looks wrong or does nothing.
+title: "[Compat] "
 labels: ["compatibility"]
 body:
   - type: markdown
     attributes:
       value: |
-        Thanks for testing! One report per mod (or per mod + its required libraries) keeps things easy to track.
+        Thanks for reporting! Please use one report per mod. You can leave the title as it is; it is filled in from the form.
 
-        ## Reports without logs usually cannot be fixed
-        **Easiest (0.5.3 and later):** in the game (single player or as an operator on a server) run `/legacyconnector report`, right after the problem happened. It writes `logs/legacyconnector-bundle-<time>.zip` (latest.log, the Legacy Connector reports, the newest crash report of this session, versions and mod list; your user name, home folder and session tokens are removed). Attach that one zip to the latest.log box at the bottom of this form. Without the command, attach these files from your Minecraft folder (drag and drop them into the boxes at the bottom of this form; if a file is too big, zip it first):
-        - **`logs/latest.log`** — always, even if the game did not crash. It names missing textures, models and errors.
-        - **`logs/legacyconnector-report.txt`** — the translation report.
-        - the newest file in **`crash-reports/`** if the game crashed.
-
-        Copy the logs **right after** the problem happened and **before** you restart the game: `latest.log` is overwritten on every launch.
-
-        **If something looks or behaves wrong** (a block, item or mob that is invisible, black, has the wrong shape or does nothing): look at it, or hold it, and press **F7** (or run `/legacyconnector probe`) before you run the report command. That writes `logs/legacyconnector-probe-<n>.txt` (what the layer thinks the thing is: classes, mod, model, tile entity, entity AI, item data) and a screenshot in `screenshots/`; the bundle includes the probe text, attach the screenshot too.
-
-        Do not paste the text of a log into the form; attach the file.
+        **Something invisible, black or the wrong shape?** Look at it or hold it and press **F7** before you make the report. That saves details about it and takes a screenshot, which you can attach too.
 
   - type: input
     id: mod
     attributes:
       label: Mod
-      description: Name and exact version of the legacy mod, as in its file name.
+      description: Name and exact version, as in its file name.
       placeholder: "Thaumcraft 4.2.3.5"
     validations:
       required: true
@@ -33,14 +23,14 @@ body:
     id: link
     attributes:
       label: Download link
-      description: CurseForge / Modrinth / GitHub page of that exact version (do not attach the jar itself).
+      description: The page where you got this version (CurseForge, Modrinth, GitHub, ...). It lets us test the same file. Please don't attach the jar itself.
       placeholder: "https://www.curseforge.com/minecraft/mc-mods/..."
 
   - type: dropdown
     id: legacy-version
     attributes:
       label: Legacy Minecraft version of the mod
-      description: "Beta: 1.12.2, 1.7.10 (includes 1.7.2), 1.6.4, 1.5.2 and 1.4.7. Alpha: Forge 1.20.1 to 1.13.2, 1.11.2 to 1.8.9, 1.3.2, 1.2.5, 1.1, 1.0 and Beta 1.7.3. A Fabric mod of 1.20.1 to 1.16.5: choose the entry with Fabric (experimental, off by default)."
+      description: The Minecraft version the mod was made for. If yours is not listed, choose the closest one, for example 1.20.1 for a 1.20.4 mod.
       options:
         - "1.20.1 (Forge)"
         - "1.20.1 (Fabric, via Sinytra Connector)"
@@ -77,11 +67,11 @@ body:
     attributes:
       label: Result
       options:
-        - "Works (no problems found)"
-        - "Partially works (loads, some features missing or broken)"
-        - "Fails to load (game starts, mod is disabled)"
         - "Crashes or hangs while starting (before the main menu)"
         - "Crashes or hangs while playing (creating or loading a world, or later)"
+        - "Fails to load (game starts, mod is disabled)"
+        - "Partially works (loads, some features missing or broken)"
+        - "Works (no problems found)"
     validations:
       required: true
 
@@ -89,78 +79,76 @@ body:
     id: details
     attributes:
       label: What works and what doesn't
-      description: Blocks/items/GUIs/world generation/machines you tried, and what happened. Screenshots welcome.
+      description: What did you do, what happened, and what should have happened? Name the blocks, items or mobs. Screenshots help a lot.
       placeholder: |
-        - Items show up in the creative tab, but have no textures
-        - Crafting the X works, the Y machine GUI does not open
+        - The X machine opens, but its output slot stays empty. In the original it makes Y.
+        - The Z block has no texture.
     validations:
       required: true
 
   - type: textarea
     id: steps
     attributes:
-      label: Steps to reproduce (for crashes or broken features)
+      label: Steps to reproduce
+      description: How can we make it happen in a new world?
       placeholder: |
         1. Create a new world
         2. Place the X block
-        3. Right click it
+        3. Right-click it
 
-  - type: input
-    id: legacyconnector-version
+  - type: dropdown
+    id: alone
     attributes:
-      label: Legacy Connector version / commit
-      placeholder: "0.6.0 or 0.6.0-nightly.xxx"
-    validations:
-      required: true
-
-  - type: input
-    id: neoforge-version
-    attributes:
-      label: NeoForge version
-      placeholder: "21.1.268"
+      label: Does it also happen with only this mod and its libraries?
+      description: This tells us whether another mod is involved.
+      options:
+        - "Yes"
+        - "No, only together with other mods"
+        - "I haven't tried"
     validations:
       required: true
 
   - type: dropdown
     id: side
     attributes:
-      label: Where did you test?
+      label: Where did it happen?
       multiple: true
       options:
-        - "Singleplayer / client"
+        - "Singleplayer"
         - "Dedicated server"
 
-  - type: textarea
-    id: other-mods
+  - type: input
+    id: legacyconnector-version
     attributes:
-      label: Other mods installed
-      description: Legacy mods (and modern ones like JEI, Jade, Curios) in the same instance. A short list is best — ideally only the mod and its dependencies.
-
-  - type: textarea
-    id: report
-    attributes:
-      label: legacyconnector-report.txt (attach the file)
-      description: Drag `logs/legacyconnector-report.txt` into this box. Attach the file; do not paste its text. If you attach a `/legacyconnector report` bundle zip below, just write "in bundle zip".
-      placeholder: Drag the file here (it appears as a link)
+      label: Legacy Connector version
+      description: The file name of its jar tells you. Many problems are already fixed in the newest [nightly build](https://github.com/KyleBeep/Legacy-Connector/releases/tag/nightly), so please try that first if you can.
+      placeholder: "0.6.5 or 0.6.5-nightly.930"
     validations:
       required: true
 
   - type: textarea
     id: logs
     attributes:
-      label: latest.log or /legacyconnector report bundle zip (attach the file) and crash report
-      description: Drag `logs/legacyconnector-bundle-<time>.zip` (from `/legacyconnector report`) OR `logs/latest.log` into this box, from the run where the problem happened (it is overwritten on the next launch). If the game crashed, also drag the newest file from `crash-reports/`. If GitHub refuses the file, zip it. Do not paste the log text.
-      placeholder: Drag the bundle zip or logs/latest.log here (it appears as a link)
+      label: Log files (attach)
+      description: |
+        Drag the files into this box. Please attach them instead of pasting their text. If GitHub refuses a file, zip it first.
+
+        **If you can get into a world**, run `/legacyconnector report` right after the problem and attach the one zip it makes: `logs/legacyconnector-bundle-<time>.zip`. It holds everything we need, with your user name and session tokens removed.
+
+        **If the game doesn't start**, attach these from your Minecraft folder:
+        - `logs/latest.log`
+        - `logs/legacyconnector-report.txt`, if it is there
+        - the newest file in `crash-reports/`, if the game crashed
+
+        Take them **before you start the game again**, because the next start overwrites them. If it happened on a dedicated server, add the server's `latest.log` too.
+      placeholder: Drag the files here. Each one appears as a link.
     validations:
       required: true
+
   - type: checkboxes
     id: checks
     attributes:
-      label: Checklist
+      label: Before you send
       options:
-        - label: I searched existing issues for this mod and version.
+        - label: I searched the [existing issues](https://github.com/KyleBeep/Legacy-Connector/issues?q=is%3Aissue) and did not find this mod with the same problem.
           required: true
-        - label: I attached logs/latest.log from the run where the problem happened (not pasted as text).
-          required: true
-        - label: I tested with the newest Legacy Connector build.
-        - label: I tested with only this mod (and its required libraries) installed.

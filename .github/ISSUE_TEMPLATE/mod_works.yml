@@ -1,0 +1,89 @@
+name: A mod works
+description: Tell us about an old mod that works, so it can be listed on the compatibility site. Takes a minute, no logs needed.
+title: "[Compat] "
+labels: ["compatibility"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you! You can leave the title as it is; it is filled in from the form.
+
+  - type: input
+    id: mod
+    attributes:
+      label: Mod
+      description: Name and exact version, as in its file name.
+      placeholder: "Thaumcraft 4.2.3.5"
+    validations:
+      required: true
+
+  - type: input
+    id: link
+    attributes:
+      label: Download link
+      description: The page where you got this version (CurseForge, Modrinth, GitHub, ...). It lets us test the same file. Please don't attach the jar itself.
+      placeholder: "https://www.curseforge.com/minecraft/mc-mods/..."
+
+  - type: dropdown
+    id: legacy-version
+    attributes:
+      label: Legacy Minecraft version of the mod
+      description: The Minecraft version the mod was made for. If yours is not listed, choose the closest one, for example 1.20.1 for a 1.20.4 mod.
+      options:
+        - "1.20.1 (Forge)"
+        - "1.20.1 (Fabric, via Sinytra Connector)"
+        - "1.19.2"
+        - "1.19.2 (Fabric, via Sinytra Connector)"
+        - "1.18.2"
+        - "1.18.2 (Fabric, via Sinytra Connector)"
+        - "1.17.1"
+        - "1.16.5"
+        - "1.16.5 (Fabric, via Sinytra Connector)"
+        - "1.15.2"
+        - "1.14.4"
+        - "1.13.2"
+        - "1.12.2"
+        - "1.11.2"
+        - "1.10.2"
+        - "1.9.4"
+        - "1.8.9"
+        - "1.7.10"
+        - "1.6.4"
+        - "1.5.2"
+        - "1.4.7"
+        - "1.3.2"
+        - "1.2.5"
+        - "1.1"
+        - "1.0"
+        - "Beta 1.7.3"
+        - "Other"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: status
+    attributes:
+      label: Result
+      options:
+        - "Works (no problems found)"
+      default: 0
+    validations:
+      required: true
+
+  - type: textarea
+    id: details
+    attributes:
+      label: What works and what doesn't
+      description: What did you try, and for how long did you play with it?
+      placeholder: Crafted most tools, used the X and Y machines, visited the mod's dimension, about 3 hours.
+    validations:
+      required: true
+
+  - type: input
+    id: legacyconnector-version
+    attributes:
+      label: Legacy Connector version
+      description: The file name of its jar tells you. Many problems are already fixed in the newest [nightly build](https://github.com/KyleBeep/Legacy-Connector/releases/tag/nightly), so please try that first if you can.
+      placeholder: "0.6.5 or 0.6.5-nightly.930"
+    validations:
+      required: true

@@ -8,6 +8,7 @@ usage: issue_version_label.py --issue N      one issue (the workflow .github/wor
 The version comes from the report form's field "Legacy Minecraft version of the mod"; without the form (bug reports,
 hand-written issues) from a "(1.12.2)" in the title, then from a single version named in the title. 1.7.2 counts as 1.7.10
 (its jars run on the 1.7.10 layer). An issue that names no version, or "Other", gets no label. Needs `gh` (GH_TOKEN, GH_REPO).
+A mod report whose title was left as the form gives it ("[Compat] ", or the old form's "<mod name> ...") gets one from the form: "[Compat] Mod 1.2 (1.12.2)".
 The issue text is data: it is only matched against the fixed version list below, never executed or passed to a shell.
 """
 import json
@@ -71,6 +72,21 @@ def label_of(version):
 VERSION_LABELS = {label_of(v) for v in VERSIONS} | {v + " Fabric" for v in FABRIC}
 
 
+MOD_FIELD = re.compile(r"^#{2,3}\s*Mod\s*$\s*^(.+?)\s*$", re.M)
+UNFILLED = re.compile(r"^\s*\[compat\]\s*(?:$|.*(?:<mod name>|<mod version>|<legacy minecraft version>))", re.I)
+
+
+def title_of(title, body, version):
+    """The title a mod report gets when its own was left unfilled, or None."""
+    if not UNFILLED.match(title or ""):
+        return None
+    m = MOD_FIELD.search((body or "").replace("\r\n", "\n"))
+    mod = re.sub(r"[\s@#<>\[\]]+", " ", m.group(1)).strip()[:100] if m else ""   # one plain line: no mention, link or tag
+    if not mod or mod.startswith("_No response_"):
+        return None
+    return "[Compat] " + mod + (" (%s)" % label_of(version) if version and version not in mod else "")
+
+
 def gh(*args):
     return subprocess.run(["gh", *args], check=True, capture_output=True, text=True, encoding="utf-8").stdout
 
@@ -82,7 +98,8 @@ def apply(issue, existing, dry):
     want = [label_of(version)] if version else []
     add = [l for l in want if l not in have]
     remove = [l for l in have if l not in want] if want else []   # no version found: leave a hand-set label alone
-    if not add and not remove:
+    title = title_of(issue.get("title"), issue.get("body"), version)
+    if not add and not remove and not title:
         return None
     if not dry:
         for l in add:
@@ -94,8 +111,10 @@ def apply(issue, existing, dry):
             args += ["--add-label", l]
         for l in remove:
             args += ["--remove-label", l]
+        if title:
+            args += ["--title", title]
         gh(*args)
-    return "#%d %s%s" % (issue["number"], " ".join("+" + l for l in add), "".join(" -" + l for l in remove))
+    return "#%d %s%s" % (issue["number"], " ".join("+" + l for l in add), "".join(" -" + l for l in remove)) + (" title: " + title if title else "")
 
 
 def main(argv):
