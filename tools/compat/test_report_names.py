@@ -76,6 +76,26 @@ class Names(unittest.TestCase):
         self.assertEqual(lab.version_of("", body % "1.20.1 (Forge)"), "1.20.1")
         self.assertEqual(lab.version_of("[Compat] Foo 2 (1.19.2 Fabric)", ""), "1.19.2 Fabric")
 
+    def test_unfilled_title(self):
+        sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "dev"))
+        import issue_version_label as lab
+        body = "### Mod\n\n%s\n\n### Download link\n\n_No response_\n"
+        for left in ("[Compat] ", "[Compat]", "[Compat] <mod name> <mod version> (<legacy Minecraft version>)"):
+            self.assertEqual(lab.title_of(left, body % "Foo 1.2", "1.12.2"), "[Compat] Foo 1.2 (1.12.2)")
+        self.assertEqual(lab.title_of("[Compat] ", body % "foo-1.7.10-3.jar", "1.7.10"), "[Compat] foo-1.7.10-3.jar")
+        self.assertEqual(lab.title_of("[Compat] ", body % "@all <b>Foo</b> #1", None), "[Compat] all b Foo /b 1")
+        self.assertIsNone(lab.title_of("[Compat] <Foo> <2> (<1.20.1>)", body % "Foo 2", "1.20.1"))   # the reporter's own words stay
+        self.assertIsNone(lab.title_of("[Bug] ", body % "Foo", "1.20.1"))
+        self.assertIsNone(lab.title_of("[Compat] ", "", None))
+
+    def test_mod_works_form(self):
+        import re
+        forms = pathlib.Path(__file__).resolve().parents[2] / ".github" / "ISSUE_TEMPLATE"
+        works, broken = ((forms / f).read_text(encoding="utf-8") for f in ("mod_works.yml", "compatibility_report.yml"))
+        self.assertEqual(br.form_label(br.sections("### Result\n\n" + re.search(r'- "(Works[^"]*)"', works).group(1))), "status: works")
+        options = [re.findall(r'^        - "((?:1\.|Beta|Other)[^"]*)"$', t, re.M) for t in (works, broken)]
+        self.assertEqual(options[0], options[1])   # one list of versions in both forms
+
     def test_versions_match_site(self):
         js = (pathlib.Path(__file__).resolve().parents[2] / "docs" / "assets" / "site.js").read_text(encoding="utf-8")
         import re
