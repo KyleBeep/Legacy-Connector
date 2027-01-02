@@ -37,6 +37,9 @@ logabsent NETWORK_WRAPPER.*null|Could not.*render.*mammoth
 cmd /clear @s
 cmd /give @s fossil:dinopedia
 slot 0
+# the pen is solid (a two-block-high outline fills it), and the click is made from inside it: it goes before the animals are looked at. With the
+# grown mammoth (3.67 x 2.14 at 0.5 149 9, front face z 7.16) the player stands at z 5.66, eye 150.62, and reaches the box 1.52 away.
+cmd /fill -4 149 4 4 150 12 minecraft:air
 js lcSrv(function(w){var e=lcS(w);e.setNoAi(true);e.moveTo(0.5,149,9,180,0);return "placed";})
 wait 20
 # the box a click finds on the client is the one the server has
