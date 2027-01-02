@@ -30,7 +30,7 @@
 - **Machines of 1.8.9 to 1.10.2 mods with their own storage** take items from hoppers and pipes, and their windows open, for example Storage Drawers, RFTools and Ender Utilities.
 - **SCPCraft** (1.4.6) and other mods that change Minecraft's own classes: more of their changes work, with smoke, armor pictures and sounds.
 - **The Lord of the Rings Mod** (1.7.10) no longer stutters in Middle-earth: looking up biomes and the fog color took most of each frame.
-- **Chocolate Quest Repoured** (1.12.2): mobs walk again, its structures keep their blocks and doors, dungeons are no longer built twice, and their fences and iron bars connect.
+- **Chocolate Quest Repoured** (1.12.2): mobs walk again, its structures keep their blocks and doors, and dungeons are no longer built twice.
 - **Evil Minecraft** (1.2.5) and other mods with numbered texture sheets show all their item and block pictures.
 - **Worlds are saved reliably:** one failing task could stop the game from saving the data of mods for the rest of the session. That is caught now, and one damaged file no longer keeps the others from loading.
 - **Optional parts of 1.12.2 mods** that change another mod are applied only where the mod itself asks for them. They were applied always and could end the game at the start.

@@ -139,7 +139,7 @@ the cause is unknown without it, and let the reporter confirm the rest.
 - rounds 99 to 106: #941 (swinging at the air, spawner items by kind, structures on a superflat world, animated ores), #942 (1.12.2 mixin files are applied only where the mod's own code asks for them; classes no installed
   jar holds are left out), #937 (pictures jar mods drew into empty places of the game's sheets), moving parts of Create for Fabric 1.19.2, 1.20.2 to 1.20.6 (jars without a stated version), calls of the layer that came back
   to themselves, saved data: one file that cannot be read no longer blocks the others, and one failing task no longer ends all saving for the session (`IOUtilitiesGuardMixin`; the gate found it by a race).
-- rounds 107 to 118: #938 (an extra pass meant for ores also ran the dungeon generator; fences and bars written straight into a chunk's storage are joined), #542 (a leaping old mob slows down as in 1.7.10), #787 (a
+- rounds 107 to 118: #938 (an extra pass meant for ores also ran the dungeon generator; its fences and bars still do not join and a few items drop, scene `cqr1122-dungeon`, `w0102s-belowzero2`), #542 (a leaping old mob slows down as in 1.7.10), #787 (a
   standing craft suffocated: the host never asked the mod's own test), #891 (a mod that moves its mobs from its save code ended the server), #940 (a cast of the player to `EntityLiving`), #941 (the server's reach no longer
   goes to the client), #946 (Dynamic Surroundings 1.16.5: a listener on the wrong mod's bus, a fastutil load factor of 1), #947 (height compared with 0), The Bumblezone 1.18.2 (its dimension generates, Forge and Fabric),
   the sets for 1.20.2 and 1.20.3 start, a 1.16.5 window with an empty fluid gauge ended the client (`TextureAtlasNullNameMixin`).
