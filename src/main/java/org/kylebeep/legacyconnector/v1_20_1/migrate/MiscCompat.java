@@ -1378,6 +1378,12 @@ public final class MiscCompat {
 
     /** {@code StructureType.register(name, codec)} (private in vanilla; mods open it with an access transformer): the codec becomes the type's MapCodec. */
     @SuppressWarnings({"unchecked", "rawtypes"})
+    /** 1.20.1 {@code new IOWorker(folder, sync, name)}: 1.21.1 names a storage by a {@code RegionStorageInfo} (GraphLib's graphs of a level). */
+    public static net.minecraft.world.level.chunk.storage.IOWorker newIOWorker(java.nio.file.Path folder, boolean sync, String name) {
+        return new net.minecraft.world.level.chunk.storage.IOWorker(
+                new net.minecraft.world.level.chunk.storage.RegionStorageInfo("legacy", net.minecraft.world.level.Level.OVERWORLD, name), folder, sync);
+    }
+
     /** {@code StructureType.codec()} answered the codec itself, which is a map codec's today. */
     public static com.mojang.serialization.Codec<?> structureCodec(net.minecraft.world.level.levelgen.structure.StructureType<?> type) {
         return type.codec().codec();
