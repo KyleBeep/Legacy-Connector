@@ -4365,6 +4365,20 @@
    "link": "https://www.curseforge.com/minecraft/mc-mods/dynamic-surroundings",
    "date": "2027-01-02",
    "open": true
+  },
+  {
+   "issue": 947,
+   "mod": "ComputerCraft",
+   "reported_as": "ComputerCraft 1.5 (1.4.7)",
+   "mc": "1.4.7",
+   "status": "partial",
+   "basis": "form",
+   "details": "Turtles fail at Y=0 or lower if given a command to move at or below Y=0 they get stuck and can't move <img width=\"1920\" height=\"1009\" alt=\"2027-01-02_15 07 57\" src=\"https://github.com/user-attachments/assets/2de78773-787d-4cf0-89f4-bee84ed8bec0\" /> <img width=\"1920\" height=\"1009\" alt=\"2027-01-02_15 10 22\" src=\"https://github.com/user-attachments/assets/a0331e26-0d32-4058-8d20-286cbfe4601d\" /> <im…",
+   "lc": "legacyconnector-0.6.5-nightly.920.c0c2c…",
+   "neoforge": "21.1.265",
+   "link": "https://www.feed-the-beast.com/modpacks/76-ftb-ultimate/mods",
+   "date": "2027-01-02",
+   "open": true
   }
  ]
 }
