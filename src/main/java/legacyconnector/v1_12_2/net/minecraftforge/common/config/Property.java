@@ -352,6 +352,7 @@ public class Property {
     }
 
     public boolean isIntList() {
+        if (!isList || type != Type.INTEGER) return false;
         for (String s : values) {
             try {
                 Integer.parseInt(s);
@@ -368,7 +369,9 @@ public class Property {
         return out;
     }
 
+    /** Of lists only, as Forge: a single value has no list values, and asking an empty array would answer yes. */
     public boolean isBooleanList() {
+        if (!isList || type != Type.BOOLEAN) return false;
         for (String s : values) if (!"true".equalsIgnoreCase(s) && !"false".equalsIgnoreCase(s)) return false;
         return true;
     }
@@ -385,6 +388,7 @@ public class Property {
     }
 
     public boolean isDoubleList() {
+        if (!isList || type != Type.DOUBLE) return false;
         for (String s : values) {
             try {
                 Double.parseDouble(s);

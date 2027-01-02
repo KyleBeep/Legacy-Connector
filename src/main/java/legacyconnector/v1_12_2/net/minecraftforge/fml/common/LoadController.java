@@ -39,6 +39,15 @@ public class LoadController {
             }
         }
     }
+    /** FML's {@code findActiveContainerFromStack}: the owner of the nearest class on the stack that lies in a mod's package; null: none does. */
+    ModContainer mcc$fromStack() {
+        if (packageOwners.isEmpty()) return null;
+        return StackWalker.getInstance().walk(frames -> frames.map(frame -> {
+            String name = frame.getClassName();
+            return packageOwners.get(name.substring(0, Math.max(0, name.lastIndexOf('.'))));
+        }).filter(owners -> !owners.isEmpty()).map(owners -> owners.get(0)).findFirst().orElse(null));
+    }
+
     /** Mod id to the container's lifecycle bus, read live (containers are created while mods are discovered). */
     private final Map<String, com.google.common.eventbus.EventBus> eventChannels = new AbstractMap<>() {
         @Override
