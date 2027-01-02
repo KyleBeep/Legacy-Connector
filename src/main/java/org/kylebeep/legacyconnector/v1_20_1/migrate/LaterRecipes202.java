@@ -60,6 +60,15 @@ public final class LaterRecipes202 {
         return out;
     }
 
+    /** {@code ObfuscationReflectionHelper.getPrivateValue}: the recipe maps by reflection hold holders too. */
+    public static Object getPrivateValue(Class<?> cls, Object instance, String name) {
+        if (instance instanceof RecipeManager manager) {
+            if (name.equals("recipes") || name.equals("f_44007_")) return recipes(manager);
+            if (name.equals("byName") || name.equals("f_199900_")) return manager.byName;
+        }
+        return ReflectiveFields1201.getPrivateValue(cls, instance, name);
+    }
+
     /** {@code RecipeManager.recipes = map}: the manager takes exactly these holders. */
     public static void setRecipes(RecipeManager manager, Map<?, ?> map) {
         List<RecipeHolder<?>> holders = new java.util.ArrayList<>();
