@@ -1,6 +1,51 @@
 {
  "_comment": "Mods and libraries the automated check found missing: the next probe downloads them first (tools/compat/gap_origin.py).",
  "versions": {
+  "1.2.5": [
+   {
+    "package": "legacyconnector_extra.mod_buildcraftbuilders",
+    "neededBy": [
+     "Logistics Pipes"
+    ],
+    "firstSeen": "2027-01-02",
+    "tried": 1,
+    "members": [
+     "legacyconnector_extra.mod_buildcraftbuilders.root.BuildCraftBuilders.fillerDestroy:Z"
+    ]
+   },
+   {
+    "package": "legacyconnector_extra.mod_buildcraftcore",
+    "neededBy": [
+     "Logistics Pipes"
+    ],
+    "firstSeen": "2027-01-02",
+    "tried": 1,
+    "members": [
+     "legacyconnector_extra.mod_buildcraftcore.root.BuildCraftBlockUtil.breakBlock(Llegacyconnector.v1_7_10.net.minecraft.world.World;III)V"
+    ]
+   },
+   {
+    "package": "legacyconnector_extra.mod_buildcrafttransport",
+    "neededBy": [
+     "Logistics Pipes"
+    ],
+    "firstSeen": "2027-01-02",
+    "tried": 1,
+    "members": [
+     "legacyconnector_extra.mod_buildcrafttransport.root.BuildCraftTransport.pipeGateAutarchic:Llegacyconnector.v1_7_10.net.minecraft.item.Item;"
+    ]
+   }
+  ],
+  "1.20.1": [
+   {
+    "id": "ending_library",
+    "neededBy": [
+     "Goety: Revelation"
+    ],
+    "firstSeen": "2027-01-02",
+    "tried": 1
+   }
+  ],
   "1.4.7": [
    {
     "id": "IC2",
