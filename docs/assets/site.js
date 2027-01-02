@@ -26,7 +26,7 @@
   var PLANNED = ["1.20.1", "1.19.2", "1.18.2", "1.17.1", "1.16.5", "1.15.2", "1.14.4", "1.13.2", "1.3.2", "1.1", "1.0", "1.11.2", "1.10.2", "1.9.4", "1.8.9", "1.6.4", "1.5.2", "1.4.7", "1.2.5", "b1.7.3",
                  "1.20.1 Fabric", "1.19.2 Fabric", "1.18.2 Fabric", "1.16.5 Fabric"];
   // display order everywhere: by version, newest first
-  var VERSION_ORDER = ["1.20.6", "1.20.5", "1.20.4", "1.20.3", "1.20.2", "1.20.1", "1.20.1 Fabric", "1.19.2", "1.19.2 Fabric", "1.18.2", "1.18.2 Fabric", "1.17.1", "1.16.5", "1.16.5 Fabric", "1.15.2", "1.14.4", "1.13.2", "1.12.2", "1.11.2", "1.10.2", "1.9.4", "1.8.9", "1.7.10", "1.6.4", "1.5.2", "1.4.7", "1.3.2", "1.2.5", "1.1", "1.0", "b1.7.3"];
+  var VERSION_ORDER = ["1.20.1", "1.20.1 Fabric", "1.19.2", "1.19.2 Fabric", "1.18.2", "1.18.2 Fabric", "1.17.1", "1.16.5", "1.16.5 Fabric", "1.15.2", "1.14.4", "1.13.2", "1.12.2", "1.11.2", "1.10.2", "1.9.4", "1.8.9", "1.7.10", "1.6.4", "1.5.2", "1.4.7", "1.3.2", "1.2.5", "1.1", "1.0", "b1.7.3"];
   // Plain-language result categories of the automated check (probe.py "kind"). "unresolved" is the older, unsplit cause of runs made before the split.
   var KINDS = [
     { key: "links", label: "Ready to test", color: "var(--links)", hint: "translates, and nothing it needs is missing" },
@@ -89,13 +89,14 @@
     s = s.replace(/(^|[^0-9.])1\.6(\.[0-3x])?(?![0-9]|\.[0-9])/g, "$11.6.4");
     s = s.replace(/(^|[^0-9.])1\.14(\.[0-4x])?(?![0-9]|\.[0-9])/g, "$11.14.4");
     s = s.replace(/(^|[^0-9.])1\.19(\.[0-4x])?(?![0-9]|\.[0-9])/g, "$11.19.2");
+    s = s.replace(/(^|[^0-9.])1\.20(\.[02-6x])?(?![0-9]|\.[0-9])/g, "$11.20.1");
     var known = SUPPORTED.concat(PLANNED).filter(function (v) { return v.indexOf(" ") < 0; });
     var fabric = /\bfabric\b/i.test(s) && !/\b(neo)?forge\b/i.test(s);
     for (var i = 0; i < known.length; i++) { var at = s.indexOf(known[i]); if (at >= 0 && !/[0-9.]/.test(s.charAt(at - 1)) && !/^(\.?[0-9])/.test(s.substring(at + known[i].length))) return fabric && PLANNED.indexOf(known[i] + " Fabric") >= 0 ? known[i] + " Fabric" : known[i]; }
     return "";
   }
   // The data, links and folders keep the exact version; a line whose every release works like it is shown with an x (wiki: In-Between-Versions)
-  var SHOWN = { "1.2.5": "1.2.x", "1.3.2": "1.3.x", "1.4.7": "1.4.x", "1.5.2": "1.5.x", "1.6.4": "1.6.x", "1.7.10": "1.7.x", "1.8.9": "1.8.x", "1.9.4": "1.9.x", "1.10.2": "1.10.x", "1.11.2": "1.11.x", "1.12.2": "1.12.x", "1.14.4": "1.14.x", "1.15.2": "1.15.x", "1.16.5": "1.16.x", "1.17.1": "1.17.x", "1.18.2": "1.18.x", "1.19.2": "1.19.x", "1.20.1": "1.20 \u2013 1.20.1" };
+  var SHOWN = { "1.2.5": "1.2.x", "1.3.2": "1.3.x", "1.4.7": "1.4.x", "1.5.2": "1.5.x", "1.6.4": "1.6.x", "1.7.10": "1.7.x", "1.8.9": "1.8.x", "1.9.4": "1.9.x", "1.10.2": "1.10.x", "1.11.2": "1.11.x", "1.12.2": "1.12.x", "1.14.4": "1.14.x", "1.15.2": "1.15.x", "1.16.5": "1.16.x", "1.17.1": "1.17.x", "1.18.2": "1.18.x", "1.19.2": "1.19.x", "1.20.1": "1.20.x" };
   function shown(mc) { return SHOWN[mc] || mc; }
   function rank(status) { var i = ORDER.indexOf(status); return i < 0 ? ORDER.length : i; }
   function byVersion(a, b) {
@@ -246,8 +247,8 @@
   function versionsWithData() { var seen = {}; state.all.forEach(function (m) { seen[m.mc] = true; }); return seen; }
   function tabMods() { return state.all.filter(function (m) { return m.mc === state.tab; }); }
   // Runs come from different jar populations ("source": the maintainer's corpus, MCArchive, Modrinth in CI, none = local). They are never mixed:
-  // the page shows one source per Minecraft version (the one with the newest run unless the reader picks another; 1.7.2 jars never lead the
-  // 1.7.10 page), so a small run of one source does not look like a collapse of a large run of another.
+  // the page shows one source per Minecraft version (the one with the newest run unless the reader picks another; jars of a folded version, 1.7.2 or
+  // 1.20.2 to 1.20.6, never lead the page), so a small run of one source does not look like a collapse of a large run of another.
   function sourceOf(r) { return r.source || "local"; }
   // Maintainer, 2027-01-01: the page shows the top downloads, not one computer's mods folder. Left out: every run over the ATM 9 pack, a local run of a
   // version that has Modrinth runs, and the 1.20.1 mod results only those runs wrote (the last is of 2026-12-08, the first kept one of 2026-12-23).
@@ -269,6 +270,11 @@
   function withoutPackResults(mods) {
     return mods.filter(function (m) { return !(m.mc === "1.20.1" && m.source === "probe" && m.status !== "native" && (m.date || "") < "2026-12-09"); });
   }
+  // 1.7.2 has no section of its own, and 1.20 to 1.20.6 are one (maintainer, 2027-01-02): such a run shows there as a separate jar population
+  function foldRuns(runs) {
+    runs.forEach(function (r) { var mc = folded(r.mc); if (mc !== r.mc) { r.source = sourceOf(r) + "-" + r.mc; r.mc = mc; } });
+    return runs;
+  }
   function runsOfSource(mc, src) {
     return state.runs.filter(function (r) { return r.mc === mc && sourceOf(r) === src; })
       // newest first; on the same day and version the larger population leads
@@ -281,7 +287,7 @@
     state.runs.forEach(function (r) { if (r.mc === mc) seen[sourceOf(r)] = 1; });
     return Object.keys(seen).sort(function (a, b) {
       var ra = runsOfSource(mc, a)[0], rb = runsOfSource(mc, b)[0];
-      return /-1\.7\.2$/.test(a) - /-1\.7\.2$/.test(b) || (rb.date || "").localeCompare(ra.date || "") || jarsIn(rb.counts) - jarsIn(ra.counts) || (a < b ? -1 : 1);
+      return /-1\.(7|20)\.\d$/.test(a) - /-1\.(7|20)\.\d$/.test(b) || (rb.date || "").localeCompare(ra.date || "") || jarsIn(rb.counts) - jarsIn(ra.counts) || (a < b ? -1 : 1);
     });
   }
   function sourceFor(mc) {
@@ -294,7 +300,10 @@
   // ---------- routing ----------
   // Routes (hash): #/ (search; filters in the query: #/?q=thaum&mc=1.7.10&s=works), #/mod/<mc>/<name>, #/automated[/<mc>],
   // #/resources[/<mc>], #/about. Old links keep working: #/mods[/<mc>] and #<mc> open the search filtered to that version.
-  function parseHash() {
+  // 1.20 to 1.20.6 are one entry, and so are 1.7.2 and 1.7.10: a link to one of them opens it
+  function folded(mc) { return /^1\.20\.[02-6x]$|^1\.20$/.test(mc) ? "1.20.1" : mc === "1.7.2" ? "1.7.10" : mc; }
+  function parseHash() { var p = parsedHash(); p.mc = folded(p.mc || ""); return p; }
+  function parsedHash() {
     var raw = (location.hash || "").replace(/^#\/?/, "");
     var qi = raw.indexOf("?"), qs = "", path = raw;
     if (qi >= 0) { path = raw.slice(0, qi); qs = raw.slice(qi + 1); }
@@ -454,7 +463,7 @@
   }
 
   // ---------- search view (the landing page) ----------
-  var VERSION_STAGE = { "1.7.10": "Beta", "1.12.2": "Beta", "1.6.4": "Beta", "1.5.2": "Beta", "1.4.7": "Beta", "1.2.5": "Alpha", "1.11.2": "Alpha", "1.10.2": "Alpha", "1.9.4": "Alpha", "1.8.9": "Alpha", "b1.7.3": "Alpha", "1.20.1": "Alpha", "1.19.2": "Alpha", "1.18.2": "Alpha", "1.17.1": "Alpha", "1.16.5": "Alpha",
+  var VERSION_STAGE = { "1.7.10": "Beta", "1.12.2": "Beta", "1.6.4": "Beta", "1.5.2": "Beta", "1.4.7": "Beta", "1.2.5": "Alpha", "1.11.2": "Alpha", "1.10.2": "Alpha", "1.9.4": "Alpha", "1.8.9": "Alpha", "b1.7.3": "Alpha", "1.20.1": "Beta", "1.19.2": "Alpha", "1.18.2": "Alpha", "1.17.1": "Alpha", "1.16.5": "Alpha",
                         "1.15.2": "Alpha", "1.14.4": "Alpha", "1.13.2": "Alpha", "1.3.2": "Alpha", "1.1": "Alpha", "1.0": "Alpha",
                         "1.20.1 Fabric": "Alpha", "1.19.2 Fabric": "Started", "1.18.2 Fabric": "Started", "1.16.5 Fabric": "Alpha" };
   // Early versions. The note says how far each one is.
@@ -696,7 +705,7 @@
       host.appendChild(p([b("Archive audit. "), "An offline scan of a 1,040-file Beta 1.7.3 mod archive (1,222 mod payloads) found 544 payloads that need ModLoader, 74 ModLoaderMP and 42 Forge; 548 payloads replace no base game classes (the easiest to support), 572 replace some, 54 are libraries or resources and 20 bundle API patches. The full summary is in ", code("docs/data/b173-archive-audit-summary.json"), "."]));
       return;
     }
-    host.appendChild(p([b("Alpha, on by default. "), "Forge 1.20.1 support is remapped in place onto NeoForge 1.21.1 (there is no old game to emulate) and is on by default (it only does something when a Forge 1.20.1 jar is installed); ", code("experimental.forge1201=false"), " in the Legacy Connector config turns it off. Early alpha: a first set of mods works (Terramity and Another Furniture run), most mods below do not link yet: the Minecraft 1.20.1 to 1.21.1 migration covers the common cases, not all of them."]));
+    host.appendChild(p([b("Beta (1.20.2 to 1.20.6: alpha), on by default. "), "Forge 1.20.1 support is remapped in place onto NeoForge 1.21.1 (there is no old game to emulate) and is on by default (it only does something when a Forge 1.20.1 jar is installed); ", code("experimental.forge1201=false"), " in the Legacy Connector config turns it off. Mods made only for 1.20.2 to 1.20.6 (Forge or NeoForge) are translated too and go into the folder of their version, for example ", code("mods/1.20.4/"), ". Most mods below pass the link check; expect some bugs in play, and please report how a mod went for you."]));
     host.appendChild(p([b("What the automated result means here. "), b("Ready to test"), " means every reference of the translated jar resolves against Minecraft 1.21.1, NeoForge and the other jars of the run, including the layer's Forge facades. It is a link check only. A server start that registers a mod's content is a higher rating (", b("Starts, untested"), " and up, from the in-game test). The check now tells which unresolved references can matter: a jar whose unresolved references all sit in code nothing runs at startup (optional integrations whose mod is not installed, classes no entry point reaches; the layer's stand-ins only throw if that code is used) is rated “Starts and loads” with a note naming the integrations that are off. A jar with an unresolved reference in code that does run is “Does not start” (on this version that means unresolved references, not a measured failed start). Mods with a native NeoForge 1.21.1 version, engine/performance mods and back-ports of features 1.21.1 has are not rated at all and are left out of every percentage."]));
     host.appendChild(p([b("Libraries. "), "Architectury, Curios, Patchouli, GeckoLib, Cloth Config, Resourceful Lib/Config, Puzzles Lib, Citadel, Jade and a few more use the ", b("native NeoForge 1.21.1 build"), " (same mod id): install it in the mods folder and the 1.20.1 jar is skipped (shown as “Use the native 1.21.1 version”, in no percentage). Without the 1.21.1 build the pack's 1.20.1 jar is translated as a fallback; with neither, the log names the build to install. Rewrites exist for Architectury, Curios and Patchouli; GeckoLib content mods are not fully supported yet."]));
   }
@@ -759,7 +768,7 @@
       var sec = el("section", "card vsec" + (m.mc === p.mc ? " focus" : ""));
       sec.id = "mc-" + m.mc;
       var top = el("div", "vhead");
-      top.appendChild(el("h2", null, "Minecraft " + m.mc));
+      top.appendChild(el("h2", null, "Minecraft " + shown(m.mc)));
       top.appendChild(el("span", "badge " + m.status, LABEL[m.status]));
       if (VERSION_STAGE[m.mc]) top.appendChild(el("small", "stage " + VERSION_STAGE[m.mc].toLowerCase(), VERSION_STAGE[m.mc]));
       sec.appendChild(top);
@@ -905,8 +914,11 @@
     sel.onchange = function () { state.run = runs[+sel.value]; state.kind = "all"; state.pShown = PAGE_PROBE; renderChart(); renderPList(); renderRunInfo(); };
     renderRunInfo();
   }
-  var SOURCE_LABEL = { local: "local", modrinth: "Modrinth top downloads", mcarchive: "MCArchive corpus", corpus: "maintainer corpus", "modrinth-1.7.2": "Modrinth top downloads (1.7.2 jars)", "local-1.7.2": "local (1.7.2 jars)" };
-  function sourceLabel(src) { return SOURCE_LABEL[src] || src; }
+  var SOURCE_LABEL = { local: "local", modrinth: "Modrinth top downloads", mcarchive: "MCArchive corpus", corpus: "maintainer corpus" };
+  function sourceLabel(src) {
+    var jars = /^(.*)-(1\.\d+\.\d)$/.exec(src); // foldRuns
+    return jars ? (SOURCE_LABEL[jars[1]] || jars[1]) + " (" + jars[2] + " jars)" : SOURCE_LABEL[src] || src;
+  }
   // one button per jar population of this Minecraft version; runs of different sources are never compared with each other
   function renderSourceSwitch() {
     var host = $("srcswitch");
@@ -1310,8 +1322,7 @@
     state.all = merge(withoutPackResults(res[0].mods || []), res[1].reports || []);
     state.all.forEach(function (m) { m.nn = norm(m.name); m.low = m.name.toLowerCase(); });
     state.runs = withoutSkipped(withoutLocalRuns(res[2].runs || []));
-    // 1.7.2 has no section of its own: its jars run on the 1.7.10 layer, so its probe runs show under 1.7.10 as a separate jar population
-    state.runs.forEach(function (r) { if (r.mc === "1.7.2") { r.mc = "1.7.10"; r.source = (r.source || "local") + "-1.7.2"; } });
+    foldRuns(state.runs);
     state.res = (res[3] && res[3].runs) || {};
     var want = parseHash();
     var rv = resVersions();
@@ -1325,6 +1336,6 @@
     renderRoute();
   }
 
-  if (window.LC_TEST) { window.LC_TEST.merge = merge; window.LC_TEST.state = state; window.LC_TEST.sourcesOf = sourcesOf; window.LC_TEST.withoutLocalRuns = withoutLocalRuns; window.LC_TEST.withoutPackResults = withoutPackResults; window.LC_TEST.withoutSkipped = withoutSkipped; } // tools/compat/test_site_merge.js
+  if (window.LC_TEST) { window.LC_TEST.merge = merge; window.LC_TEST.foldRuns = foldRuns; window.LC_TEST.shown = shown; window.LC_TEST.state = state; window.LC_TEST.sourcesOf = sourcesOf; window.LC_TEST.withoutLocalRuns = withoutLocalRuns; window.LC_TEST.withoutPackResults = withoutPackResults; window.LC_TEST.withoutSkipped = withoutSkipped; } // tools/compat/test_site_merge.js
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
 })();

@@ -103,6 +103,31 @@ def source_priority(text, default):
     return default if not p else int(p.group(1)) if p.group(1).isdigit() else None
 
 
+def source_inside_body(text):
+    """Whether a mixin's source has an injector that looks for a place in a body, as far as the text tells: an @At other than the head and the returns."""
+    text = re.sub(r"/\*.*?\*/|//[^\n]*", "", text, flags=re.S)
+    if re.search(r"@ModifyConstant\b", text):
+        return True
+    return any(p not in ("HEAD", "RETURN", "TAIL") for p in re.findall(r"@At\s*\(\s*(?:value\s*=\s*)?\"(\w+)", text))
+
+
+def unlisted_sources(outdated, text):
+    """The low-priority mixins changed since the last compile that have no line in the reasons file: read from their sources, so that a check without a
+    compile finds them too."""
+    listed = {line.split("\t")[0].strip() for line in text.splitlines()}
+    out = []
+    for c in sorted(set(outdated)):
+        name = c.rsplit("/", 1)[-1]
+        for path in glob.glob(os.path.join(ROOT, "src", "main", "java", "org", "kylebeep", "legacyconnector", "mixin", c + ".java")):
+            with open(path, encoding="utf-8") as f:
+                source = f.read()
+            p = source_priority(source, 1000)
+            if p is not None and p < 1000 and name not in listed and source_inside_body(source):
+                out.append("%s has priority %d and hooks inside a method (read from the source): leave the priority out, or give the reason in "
+                           "tools/dev/low-priority-injectors.tsv" % (name, p))
+    return out
+
+
 def layer_injectors(outdated=None):
     """The layer's injectors; `outdated` gets the mixins whose source is newer than their class, or that have none."""
     base = os.path.join(ROOT, "build", "classes", "java", "main")
@@ -279,7 +304,8 @@ def low_priority(hooks, outdated):
         with open(table, encoding="utf-8") as f:
             hooked.update(re.findall(r"[\w$]+", f.read()))
     with open(LOW, encoding="utf-8") as f:
-        return low_priority_problems({c.rsplit("/", 1)[-1]: p for c, p in low.items()}, f.read(), added, hooked, {c.rsplit("/", 1)[-1] for c in outdated})
+        text = f.read()
+    return low_priority_problems({c.rsplit("/", 1)[-1]: p for c, p in low.items()}, text, added, hooked, {c.rsplit("/", 1)[-1] for c in outdated}) + unlisted_sources(outdated, text)
 
 
 def main():

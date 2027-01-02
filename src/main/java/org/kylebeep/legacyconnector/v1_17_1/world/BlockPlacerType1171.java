@@ -15,6 +15,13 @@ public class BlockPlacerType1171<P extends BlockPlacer1171> {
             ResourceKey.createRegistryKey(ResourceLocation.fromNamespaceAndPath("legacyconnector", "block_placer_type_1171"));
     static final Registry<BlockPlacerType1171<?>> REGISTRY = new net.neoforged.neoforge.registries.RegistryBuilder<>(KEY).sync(false).create();
 
+    /** The game's three types (mods name them; their placers encode by name and need no registration). */
+    public static final BlockPlacerType1171<SimpleBlockPlacer1171> SIMPLE_BLOCK_PLACER =
+            new BlockPlacerType1171<>(com.mojang.serialization.MapCodec.unit(() -> SimpleBlockPlacer1171.INSTANCE).codec());
+    public static final BlockPlacerType1171<DoublePlantPlacer1171> DOUBLE_PLANT_PLACER =
+            new BlockPlacerType1171<>(com.mojang.serialization.MapCodec.unit(() -> DoublePlantPlacer1171.INSTANCE).codec());
+    public static final BlockPlacerType1171<ColumnPlacer1171> COLUMN_PLACER = new BlockPlacerType1171<>(ColumnPlacer1171.TYPE_CODEC.codec());
+
     private final Codec<P> codec;
 
     public BlockPlacerType1171(Codec<P> codec) {

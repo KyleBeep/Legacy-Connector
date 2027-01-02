@@ -32,6 +32,27 @@ public final class WrittenDimension {
         return written == null || !(entity.level() instanceof ServerLevel level) ? actual : written.read(level, level.getServer().getTickCount(), actual);
     }
 
+    /** The client's player who is leaving, and the world it goes to. */
+    private record Arrival(java.lang.ref.WeakReference<Entity> player, java.lang.ref.WeakReference<net.minecraft.world.level.Level> level) {}
+
+    private static volatile Arrival arrival;
+
+    /**
+     * The client is in {@code level} and its player not yet. The old client wrote the new dimension to that player ({@code NetHandlerPlayClient.handleRespawn}:
+     * {@code player.dimension = packet.getDimensionID()}), opened "Downloading terrain" and only then made the new player.
+     */
+    public static void arrives(Entity player, net.minecraft.world.level.Level level) {
+        arrival = player.level() == level ? null : new Arrival(new java.lang.ref.WeakReference<>(player), new java.lang.ref.WeakReference<>(level));
+    }
+
+    /** The level whose dimension the field of {@code entity} names: its own, but for the client's leaving player. */
+    public static net.minecraft.world.level.Level levelOf(Entity entity) {
+        Arrival a = arrival;
+        if (a == null || !a.player.refersTo(entity)) return entity.level();
+        var level = a.level.get();
+        return level == null ? entity.level() : level;
+    }
+
     int read(Object level, int now, int actual) {
         return level == from && now == tick ? dimension : actual;
     }

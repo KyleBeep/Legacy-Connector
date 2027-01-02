@@ -1484,11 +1484,13 @@ public final class Assets1122 implements GeneratedPack.Contributor {
         String m = alt.has("model") && alt.get("model").isJsonPrimitive() ? alt.get("model").getAsString().toLowerCase(java.util.Locale.ROOT) : "forge:item-layer";
         if (ObjAssets1122.isObj(m)) return objItemModel(ns, m, alt, path, out);
         if (m.equals("forge:multi-layer")) {
-            // an item drawn by the layers of a multi-layer variant (Betweenlands' edge moss: its "inventory" variant takes the model from the
-            // file's defaults, whose layers name variants of random alternatives): the solid layer's model is the item's
+            // an item drawn by a multi-layer variant (Betweenlands' edge moss: its "inventory" variant takes the model from the file's
+            // defaults, whose layers name variants of random alternatives). No render layer is set for an item: Forge drew all the models
+            // of it, the base among them
             JsonObject layer = customLoader(alt, ResourceLocation.fromNamespaceAndPath(ns, path), 0, false);
             JsonObject resolved = layer == null ? null : blockModels(layer, ResourceLocation.fromNamespaceAndPath(ns, path), "item_" + path, out);
             if (resolved == null || !resolved.has("model")) return null;
+            resolved = withOtherLayers(alt, resolved, ResourceLocation.fromNamespaceAndPath(ns, path), "item_" + path, out, ITEM_LAYERS);
             JsonObject item = new JsonObject();
             item.addProperty("parent", resolved.get("model").getAsString());
             applyItemTransform(item, alt, out);
@@ -3069,7 +3071,8 @@ public final class Assets1122 implements GeneratedPack.Contributor {
                 if (forge == null) why = "custom loader " + a.get("model").getAsString();
             }
             JsonObject m = forge == null || !forge.has("model") ? null : blockModels(forge, id, key + (acc.alts.size() > 1 ? "_" + i : ""), out);
-            if (m != null && !a.has(ALT_SUBS)) m = withOtherLayers(a, m, id, key + (acc.alts.size() > 1 ? "_" + i : ""), out);
+            if (m != null && !a.has(ALT_SUBS)) m = withOtherLayers(a, m, id, key + (acc.alts.size() > 1 ? "_" + i : ""), out,
+                    worldLayers(a.has("custom") && a.get("custom").isJsonObject() ? a.getAsJsonObject("custom") : new JsonObject()));
             if (m != null) {
                 int count = altSubChoices(a);
                 if (a.has(ALT_SUBS) && !a.getAsJsonArray(ALT_SUBS).isEmpty()) {
@@ -3530,7 +3533,7 @@ public final class Assets1122 implements GeneratedPack.Contributor {
      * of the other distinct layers become one composite model whose children carry the render type of their layer. {@code m} itself when the
      * variant has no other layer.
      */
-    private static JsonObject withOtherLayers(JsonObject a, JsonObject m, ResourceLocation id, String key, Map<String, Supplier<byte[]>> out) {
+    private static JsonObject withOtherLayers(JsonObject a, JsonObject m, ResourceLocation id, String key, Map<String, Supplier<byte[]>> out, String[] layers) {
         if (!a.has("model") || !a.get("model").isJsonPrimitive() || !a.get("model").getAsString().equalsIgnoreCase("forge:multi-layer")) return m;
         JsonObject custom = a.has("custom") && a.get("custom").isJsonObject() ? a.getAsJsonObject("custom") : null;
         if (custom == null) return m;
@@ -3538,7 +3541,7 @@ public final class Assets1122 implements GeneratedPack.Contributor {
         pieces.add(m);
         java.util.Set<String> seen = new java.util.HashSet<>();
         boolean first = true;
-        for (String layer : worldLayers(custom)) {
+        for (String layer : layers) {
             if (!custom.has(layer) || !custom.get(layer).isJsonPrimitive()) continue;
             String ref = custom.get(layer).getAsString();
             if (!seen.add(ref)) continue;

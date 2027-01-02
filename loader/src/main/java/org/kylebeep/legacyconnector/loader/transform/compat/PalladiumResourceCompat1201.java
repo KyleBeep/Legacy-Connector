@@ -219,6 +219,11 @@ public final class PalladiumResourceCompat1201 {
      * @return number of resource entries changed
      */
     public static int apply(Map<String, byte[]> resources) {
+        // Every path this pass reads or writes is in one of these two namespaces. Every jar passes through here, so
+        // leave before the snapshot below doubles the resources of a jar that has neither in memory.
+        if (resources.keySet().stream().noneMatch(path -> path.contains("/alienevo/") || path.contains("/afomni/"))) {
+            return 0;
+        }
         Map<String, byte[]> original = new java.util.HashMap<>();
         resources.forEach((path, contents) -> original.put(path, contents.clone()));
 

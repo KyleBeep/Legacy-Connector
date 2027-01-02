@@ -886,6 +886,115 @@ class StateLooks1122Test {
         assertTrue(all.contains("\"particle\":\"" + NS + ":blocks/shell\""), all);
     }
 
+    /**
+     * Each layer of a multi-layer model turns with the state's Forge "transform", the way Forge turned it: about the block centre, counter-clockwise
+     * about each axis, a list of rotations as the product in its order. The sixteen turns are those of Galacticraft's space glass.
+     */
+    @Test
+    void theLayersTurnAsForgeTurnedThem() throws Exception {
+        String[] turns = {"", "y90", "y180", "y270", "x90", "z90 y90", "x270 y180", "z270 y270", "x270", "z270 y90", "x90 y180", "z90 y270", "x180",
+                "z180 y90", "x180 y180", "z180 y270"};
+        PropertyInteger turn = PropertyInteger.create("turn", 0, turns.length - 1);
+        Fixture block = Fixture.of("turned", turn);
+        file("models/block/turned_frame", "{'textures':{'particle':'@blocks/turned_frame'},'elements':[" + cube("[1,2,3]", "[5,8,13]", "#particle", -1) + "]}");
+        file("models/block/turned_glass", "{'textures':{'particle':'@blocks/turned_glass'},'elements':[" + cube("[2,11,1]", "[4,12,7]", "#particle", -1) + "]}");
+        StringBuilder variants = new StringBuilder();
+        for (int i = 0; i < turns.length; i++) {
+            String[] parts = turns[i].split(" ");
+            StringBuilder rotation = new StringBuilder();
+            for (String part : parts) {
+                if (!part.isEmpty()) rotation.append(rotation.isEmpty() ? "" : ",").append("{'").append(part.charAt(0)).append("':").append(part.substring(1)).append("}");
+            }
+            String of = turns[i].isEmpty() ? "{}" : "{'transform':{'rotation':" + (parts.length == 1 ? rotation : "[" + rotation + "]") + "}}";
+            variants.append(i == 0 ? "" : ",").append("'").append(i).append("':").append(of);
+        }
+        String layers = "{'custom':{'Solid':'@turned_parts#frame','Translucent':'@turned_parts#glass'}}";
+        file("blockstates/turned", "{'forge_marker':1,'defaults':{'model':'forge:multi-layer'},'variants':{'turn':{" + variants + "},'kind':{'0':" + layers
+                + ",'1':" + layers + ",'2':" + layers + "}}}");
+        file("blockstates/turned_parts", "{'forge_marker':1,'variants':{'frame':[{'model':'@turned_frame'}],'glass':[{'model':'@turned_glass'}]}}");
+        var out = translate();
+        var atlas = atlas();
+        Game game = new Game(out, atlas);
+        StateLooks1122.begin(Assets1122.stateLooks(), atlas, f -> text(f, out));
+        var models = bake(game, "turned", block);
+        ActualStateModels1122.wrap(models);
+        BlockAndTintGetter level = (BlockAndTintGetter) Proxy.newProxyInstance(getClass().getClassLoader(), new Class<?>[] {BlockAndTintGetter.class}, (self, method, args) -> null);
+        StringBuilder wrong = new StringBuilder();
+        for (int i = 0; i < turns.length; i++) {
+            block.actual = block.getDefaultState().withProperty(turn, i);
+            var state = ((Legacy1122Block) block.mcc$modern).stateForMeta(0);
+            BakedModel model = models.get(BlockModelShaper.stateToModelLocation(state));
+            ModelData data = model.getModelData(level, BlockPos.ZERO, state, ModelData.EMPTY);
+            Map<String, float[]> boxes = new TreeMap<>();
+            for (int side = -1; side < 6; side++) {
+                for (BakedQuad q : model.getQuads(state, side < 0 ? null : Direction.from3DDataValue(side), RandomSource.create(1), data, null)) {
+                    float[] box = boxes.computeIfAbsent(q.getSprite().contents().name().getPath(), k -> new float[] {99, 99, 99, -99, -99, -99});
+                    for (int v = 0; v < 4; v++) {
+                        for (int axis = 0; axis < 3; axis++) {
+                            float at = Float.intBitsToFloat(q.getVertices()[v * 8 + axis]) * 16;
+                            box[axis] = Math.min(box[axis], at);
+                            box[axis + 3] = Math.max(box[axis + 3], at);
+                        }
+                    }
+                }
+            }
+            for (var wanted : Map.of("blocks/turned_frame", forge(turns[i], 1, 2, 3, 5, 8, 13), "blocks/turned_glass", forge(turns[i], 2, 11, 1, 4, 12, 7)).entrySet()) {
+                float[] got = boxes.get(wanted.getKey());
+                String is = got == null ? "nothing" : Arrays.toString(new int[] {Math.round(got[0]), Math.round(got[1]), Math.round(got[2]), Math.round(got[3]),
+                        Math.round(got[4]), Math.round(got[5])});
+                if (!is.equals(Arrays.toString(wanted.getValue()))) {
+                    wrong.append(turns[i]).append(' ').append(wanted.getKey()).append(": ").append(is).append(", Forge ").append(Arrays.toString(wanted.getValue())).append('\n');
+                }
+            }
+        }
+        assertEquals("", wrong.toString());
+    }
+
+    /** Where Forge 1.12 put a box turned by {@code turns}: by hand, without the converter's matrices. */
+    private static int[] forge(String turns, int... box) {
+        int[][] corners = {{box[0] - 8, box[1] - 8, box[2] - 8}, {box[3] - 8, box[4] - 8, box[5] - 8}};
+        String[] parts = turns.isEmpty() ? new String[0] : turns.split(" ");
+        for (int[] c : corners) {
+            for (int p = parts.length - 1; p >= 0; p--) {
+                for (int quarter = Integer.parseInt(parts[p].substring(1)); quarter > 0; quarter -= 90) {
+                    int x = c[0], y = c[1], z = c[2];
+                    switch (parts[p].charAt(0)) {
+                        case 'x' -> { c[1] = -z; c[2] = y; }
+                        case 'y' -> { c[0] = z; c[2] = -x; }
+                        default -> { c[0] = -y; c[1] = x; }
+                    }
+                }
+            }
+        }
+        int[] out = new int[6];
+        for (int axis = 0; axis < 3; axis++) {
+            out[axis] = Math.min(corners[0][axis], corners[1][axis]) + 8;
+            out[axis + 3] = Math.max(corners[0][axis], corners[1][axis]) + 8;
+        }
+        return out;
+    }
+
+    /** No render layer is set for an item: Forge drew every model of a multi-layer "inventory" variant, the base too. */
+    @Test
+    void anItemOfAMultiLayerModelHasAllItsModels() throws Exception {
+        Fixture.of("crystal", PropertyBool.create("lit"));
+        file("blockstates/crystal", "{'forge_marker':1,'variants':{'lit':{'true':{'model':'@core'},'false':{'model':'@core'}},"
+                + "'inventory':[{'model':'forge:multi-layer','custom':{'base':'@crystal_parts#shell','Solid':'@crystal_parts#frame','Translucent':'@crystal_parts#glass'}}]}}");
+        file("blockstates/crystal_parts", "{'forge_marker':1,'variants':{'shell':[{'model':'@core'}],'frame':[{'model':'@arm'}],'glass':[{'model':'@plug'}]}}");
+        var out = new java.util.TreeMap<String, Supplier<byte[]>>();
+        var mrl = new legacyconnector.v1_12_2.net.minecraft.client.renderer.block.model.ModelResourceLocation(NS + ":crystal", "inventory");
+        Method of = Assets1122.class.getDeclaredMethod("blockstateItemModel",
+                legacyconnector.v1_12_2.net.minecraft.client.renderer.block.model.ModelResourceLocation.class, Map.class, JsonObject.class, boolean.class);
+        of.setAccessible(true);
+        JsonObject item = (JsonObject) of.invoke(null, mrl, out, null, false);
+        String parent = item.get("parent").getAsString();
+        byte[] model = out.get("assets/" + NS + "/models/" + parent.substring(parent.indexOf(':') + 1) + ".json").get();
+        JsonObject children = JsonParser.parseString(new String(model, StandardCharsets.UTF_8)).getAsJsonObject().getAsJsonObject("children");
+        assertEquals(3, children.size(), children.toString());
+        String all = children.toString();
+        assertTrue(all.contains("block/core") && all.contains("block/arm") && all.contains("block/plug"), all);
+    }
+
     /** A wall whose post and arms are submodels, and no model of its own: the bare state of the metadata is drawn as one that shows something. */
     @Test
     void aBareStateOfSubmodelsIsNoCube() throws Exception {

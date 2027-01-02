@@ -85,6 +85,32 @@ class OpenedScreens1710Test {
         assertSame(back, ModernViews1710.modernOf(shown.mcc$parent()));
     }
 
+    static class OwnTerrain extends legacyconnector.v1_7_10.net.minecraft.client.gui.GuiDownloadTerrain {
+        OwnTerrain() {
+            super(null);
+        }
+
+        @Override
+        public void drawScreen(int mouseX, int mouseY, float partialTicks) {
+            super.drawScreen(mouseX, mouseY, partialTicks);
+        }
+    }
+
+    /** A mod's own picture for its dimension (The Lord of the Rings): the handler compares the class, and the picture calls the game's in other dimensions. */
+    @Test
+    void aModsPictureTakesThePlaceOfDownloadingTerrain() {
+        var loading = new net.minecraft.client.gui.screens.ReceivingLevelScreen(() -> false, net.minecraft.client.gui.screens.ReceivingLevelScreen.Reason.OTHER);
+        GuiScreen own = new OwnTerrain();
+        GuiScreen[] seen = new GuiScreen[1];
+        var e = open(loading, o -> {
+            seen[0] = o.gui;
+            o.gui = own;
+        });
+        assertSame(legacyconnector.v1_7_10.net.minecraft.client.gui.GuiDownloadTerrain.class, seen[0].getClass());
+        assertSame(own, assertInstanceOf(LegacyScreen.class, e.getNewScreen()).legacy());
+        assertTrue(org.kylebeep.legacyconnector.core.client.LoadingStandIn.isUp(e.getNewScreen()), "it goes when the game's would");
+    }
+
     @Test
     void aHandlerCanKeepItClosed() {
         assertTrue(open(new ChatScreen(""), o -> o.setCanceled(true)).isCanceled());

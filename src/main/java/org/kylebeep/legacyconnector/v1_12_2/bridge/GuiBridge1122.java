@@ -115,7 +115,8 @@ public final class GuiBridge1122 {
                         buf.writeInt(y);
                         buf.writeInt(z);
                     });
-        } else {
+        } else if (org.kylebeep.legacyconnector.core.network.ServerGuiAnswer.of(element, Container.class)
+                == org.kylebeep.legacyconnector.core.network.ServerGuiAnswer.CLIENT) { // null: nothing, as FML
             ByteBuf buf = org.kylebeep.legacyconnector.core.network.LegacyBuffers.buffer();
             byte[] modId = record.legacyId.getBytes(StandardCharsets.UTF_8);
             buf.writeInt(modId.length).writeBytes(modId).writeInt(x).writeInt(y).writeInt(z);
