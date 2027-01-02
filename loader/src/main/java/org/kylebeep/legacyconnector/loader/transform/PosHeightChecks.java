@@ -38,6 +38,8 @@ import org.objectweb.asm.tree.analysis.SourceValue;
  * <ul>
  * <li>the same local is an argument of a call on a level ({@code level.getBlockState(pos)}): the receiver of that call. A teleporter's
  * {@code entity.world} is the world the entity leaves while the search runs in {@code this.world}, so any level at hand will not do;</li>
+ * <li>the position is a cursor held in a static field ({@code MUTABLE.setPos(x, y, z); isGround(world, chunk, MUTABLE)}): the level handed to the
+ * same call;</li>
  * <li>the position comes from an object that has a level ({@code context.getClickedPos().getY()}, {@code entity.blockPosition().getY()}): that
  * object.</li>
  * </ul>
@@ -377,6 +379,9 @@ final class PosHeightChecks {
                     int local = ((VarInsnNode) s).var;
                     if (maybeUnset(local)) return null;
                     if (found == null) found = levelReading(local, i);
+                } else if (s instanceof FieldInsnNode f && f.getOpcode() == Opcodes.GETSTATIC && f.desc.contains("Mutable")
+                        && names.positions.contains(Type.getType(f.desc).getInternalName())) {
+                    if (found == null) found = levelBeside(f, i);
                 } else if (s instanceof MethodInsnNode c && c.getOpcode() != Opcodes.INVOKESTATIC && Type.getArgumentTypes(c.desc).length == 0
                         && (names.holders.contains(c.owner) || names.levels.contains(c.owner))) {
                     if (found == null) found = load(stack(at(c), 0), at(c), i, 0);
@@ -409,6 +414,34 @@ final class PosHeightChecks {
                 }
             }
             return shorter;
+        }
+
+        /**
+         * The level handed to a call together with the cursor in static field {@code cursor}, or asked about it; loaded again at {@code i}. A cursor
+         * that is only moved and read shows no level, and its check stays.
+         */
+        private InsnList levelBeside(FieldInsnNode cursor, int i) {
+            for (int k = 0; k < insns.length; k++) {
+                if (!(insns[k] instanceof MethodInsnNode c) || frames[k] == null) continue;
+                Type[] args = Type.getArgumentTypes(c.desc);
+                int level = -1;
+                boolean takes = false;
+                for (int a = 0; a < args.length; a++) {
+                    if (args[a].getSort() != Type.OBJECT) continue;
+                    if (level < 0 && names.levels.contains(args[a].getInternalName())) level = a;
+                    for (AbstractInsnNode s : stack(k, args.length - 1 - a).insns) {
+                        takes |= s.getOpcode() == Opcodes.GETSTATIC && ((FieldInsnNode) s).name.equals(cursor.name) && ((FieldInsnNode) s).owner.equals(cursor.owner);
+                    }
+                }
+                if (!takes) continue;
+                int fromTop;
+                if (c.getOpcode() != Opcodes.INVOKESTATIC && names.levels.contains(c.owner)) fromTop = args.length;
+                else if (level >= 0) fromTop = args.length - 1 - level;
+                else continue;
+                InsnList load = load(stack(k, fromTop), k, i, 0);
+                if (load != null) return load;
+            }
+            return null;
         }
 
         /**

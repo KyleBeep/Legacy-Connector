@@ -53,3 +53,9 @@ net/neoforged/neoforge/common/crafting/IngredientType	<init>	(Lcom/mojang/serial
 # 20.2 to 20.4 could build the packet from the bytes it was sent as: channel id, then data
 net/minecraft/network/protocol/common/ClientboundCustomPayloadPacket	<init>	(Lnet/minecraft/network/FriendlyByteBuf;)V	FacadeCompat	newClientboundPayload
 net/minecraft/network/protocol/common/ServerboundCustomPayloadPacket	<init>	(Lnet/minecraft/network/FriendlyByteBuf;)V	FacadeCompat	newServerboundPayload
+# NeoForge 20.2 to 20.4 while loading: recipe codecs and pack descriptions
+net/neoforged/neoforge/common/crafting/CraftingHelper	smeltingResultCodec	()Lcom/mojang/serialization/Codec;	RemovedLoading204	smeltingResultCodec	-
+net/neoforged/neoforge/common/crafting/CraftingHelper	makeIngredientCodec	(ZLcom/mojang/serialization/Codec;)Lcom/mojang/serialization/Codec;	RemovedLoading204	makeIngredientCodec	-
+net/neoforged/neoforge/common/crafting/CraftingHelper	getTagForWriting	(Lnet/minecraft/world/item/ItemStack;)Lnet/minecraft/nbt/CompoundTag;	RemovedLoading204	getTagForWriting	-
+net/minecraft/server/packs/repository/Pack$Metadata	<init>	(Lnet/minecraft/network/chat/Component;IILnet/minecraft/server/packs/repository/PackCompatibility;Lnet/minecraft/world/flag/FeatureFlagSet;Ljava/util/List;Z)V	Later120Packs	metadata	-
+net/minecraft/server/packs/metadata/pack/PackMetadataSection	packFormat	(Lnet/minecraft/server/packs/PackType;)I	Later120Packs	packFormat	-

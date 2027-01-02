@@ -31,7 +31,7 @@ class LivingCasts152Test implements Opcodes {
     private static final String LOOK = E + "ai/EntityAILookIdle";
     private static final String TARGET = E + "ai/EntityAITarget";
 
-    private static Hierarchy hierarchy(LegacyVersion version) {
+    private static Hierarchy hierarchy(LegacyVersion version, ClassInfo... more) {
         Map<String, ClassInfo> shim = new HashMap<>();
         shim.put("java/lang/Object", new ClassInfo("java/lang/Object", null, List.of(), ACC_PUBLIC));
         ClassInfo base = new ClassInfo(BASE, "java/lang/Object", List.of(), ACC_PUBLIC);
@@ -47,6 +47,7 @@ class LivingCasts152Test implements Opcodes {
         target.methods.put("<init>()V", ACC_PUBLIC);
         target.fields.put("taskOwner:L" + CREATURE + ";", ACC_PUBLIC);
         for (ClassInfo c : List.of(base, living, creature, look, target)) shim.put(c.name, c);
+        for (ClassInfo c : more) shim.put(c.name, c);
         return new Hierarchy(new ShimIndex(shim), null, Map.of(), version);
     }
 
@@ -183,6 +184,26 @@ class LivingCasts152Test implements Opcodes {
         assertEquals(2, LivingCasts152.apply(n, hierarchy(LegacyVersion.V1_5_2), LegacyVersion.V1_5_2));
         assertEquals(List.of(ALOAD + " 0", ALOAD + " 1", CHECKCAST + " " + CREATURE, PUTFIELD + " " + TARGET + ".taskOwner:L" + CREATURE + ";",
                 ALOAD + " 0", GETFIELD + " " + TARGET + ".taskOwner:L" + CREATURE + ";", POP + "", RETURN + ""), ops(m));
+    }
+
+    @Test
+    void aMethodTheFacadeAnswersForEveryLivingEntityIsNotCast() {
+        String facade = "legacyconnector/v1_6_4/facade/net/minecraft/entity/EntityLivingBase";
+        for (LegacyVersion version : List.of(LegacyVersion.V1_4_7, LegacyVersion.V1_5_2)) {
+            ClassInfo f = new ClassInfo(facade, "java/lang/Object", List.of(), ACC_PUBLIC);
+            f.methods.put("faceEntity(L" + BASE + ";FF)V", ACC_PUBLIC | ACC_STATIC);
+            Hierarchy h = hierarchy(version, f);
+            h.find(LIVING).methods.put("faceEntity(FF)V", ACC_PUBLIC);
+            ClassNode n = node();
+            MethodNode m = method(n, "(L" + BASE + ";)V");
+            m.visitVarInsn(ALOAD, 0);
+            m.visitInsn(FCONST_0);
+            m.visitInsn(FCONST_0);
+            m.visitMethodInsn(INVOKEVIRTUAL, BASE, "faceEntity", "(FF)V", false);
+            m.visitInsn(RETURN);
+            assertEquals(0, LivingCasts152.apply(n, h, version), "a player has faceEntity in " + version.id() + ": a cast to EntityLiving throws");
+            assertEquals(List.of(ALOAD + " 0", FCONST_0 + "", FCONST_0 + "", INVOKEVIRTUAL + " " + BASE + ".faceEntity(FF)V", RETURN + ""), ops(m));
+        }
     }
 
     @Test

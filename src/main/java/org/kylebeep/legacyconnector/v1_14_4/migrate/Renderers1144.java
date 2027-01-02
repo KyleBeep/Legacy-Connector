@@ -190,6 +190,32 @@ public final class Renderers1144 {
                 blockEntity, partialTicks, pass.pose(), pass.buffers(), pass.light(), pass.overlay()));
     }
 
+    // The end portal renderer (mods extend it to draw a portal's surface inside their own block): its block entity has a class of its own, so the
+    // calls and the bridge are typed with it
+
+    /** {@code portalRenderer.render(portal, x, y, z, partialTicks, destroyStage)}. */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    public static void renderEndPortal(net.minecraft.client.renderer.blockentity.TheEndPortalRenderer renderer,
+            net.minecraft.world.level.block.entity.TheEndPortalBlockEntity portal, double x, double y, double z, float partialTicks, int destroyStage) {
+        render((BlockEntityRenderer) renderer, portal, x, y, z, partialTicks, destroyStage);
+    }
+
+    /** The 1.15 render of a mod's end portal renderer that wrote 1.14.4's. */
+    public static void endPortalRender(Object renderer, net.minecraft.world.level.block.entity.TheEndPortalBlockEntity portal, float partialTicks,
+            PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
+        vanillaBlockEntityRender(renderer, portal, partialTicks, pose, buffers, light, overlay);
+    }
+
+    /** {@code super.render(portal, x, y, z, partialTicks, destroyStage)} in such a renderer. */
+    public static void superEndPortalRender(Object renderer, net.minecraft.world.level.block.entity.TheEndPortalBlockEntity portal, double x, double y,
+            double z, float partialTicks, int destroyStage) {
+        BlockEntityPass pass = BLOCK_ENTITY_PASS.get();
+        if (pass == null) return;
+        WorldGl1144.kept(() -> superCall(renderer, "render", MethodType.methodType(void.class,
+                net.minecraft.world.level.block.entity.TheEndPortalBlockEntity.class, float.class, PoseStack.class, MultiBufferSource.class, int.class,
+                int.class), portal, partialTicks, pass.pose(), pass.buffers(), pass.light(), pass.overlay()));
+    }
+
     /** {@code new ChestRenderer()}: 1.17 builds the game's renderers from a context. */
     public static BlockEntityRendererProvider.Context context() {
         return Render1165.blockEntityContext(null);
@@ -468,6 +494,10 @@ public final class Renderers1144 {
      * {@code window.setupGuiState(onOsx)}: the depth cleared, the projection and the model-view of a screen. The depth range is today's, so the layers the
      * game draws after it stay in front of its near plane and behind its far one.
      */
+    public static void setupOverlayRendering(com.mojang.blaze3d.platform.Window window) {
+        setupGuiState(window, Minecraft.ON_OSX);
+    }
+
     public static void setupGuiState(com.mojang.blaze3d.platform.Window window, boolean onOsx) {
         RenderSystem.clear(256, onOsx);
         float far = ClientHooks.getGuiFarPlane();

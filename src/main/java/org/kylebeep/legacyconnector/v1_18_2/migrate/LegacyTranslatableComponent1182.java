@@ -14,7 +14,7 @@ public class LegacyTranslatableComponent1182 extends LegacyBaseComponent1182 {
     }
 
     public LegacyTranslatableComponent1182(String key, Object... args) {
-        super(new TranslatableContents(key, null, args == null ? NO_ARGS : args));
+        super(new TranslatableContents(key, null, args == null ? NO_ARGS : org.kylebeep.legacyconnector.core.TranslationArgs.sendable(args)));
     }
 
     /** {@code TranslatableComponent.getKey()}. */

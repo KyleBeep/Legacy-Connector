@@ -20,6 +20,10 @@ import org.objectweb.asm.tree.MethodNode;
  * subscriber throws for the whole class. The annotation is removed and the constructors of the mod's {@code @Mod} class register the static methods
  * ({@code ForgeApi1201.subscribeStatics}), on the bus and for the sides the annotation named, at the end of the constructor: Forge subscribed these
  * classes after it had built the mod object, so their static initializers may read what the constructor set (UtilitiX's {@code getInstance()}).
+ *
+ * <p>A file with several {@code @Mod} classes: the class is registered by the constructor of the mod its {@code modid} names (without one: by itself when it
+ * is a mod class), as Forge did. Which mod's constructor runs decides which mod bus {@code FMLJavaModLoadingContext.get()} answers: a static initializer
+ * that adds a listener for its mod's inter-mod messages put it on another mod's bus and never saw them.
  */
 final class Subscribers1201 {
     private static final String SUBSCRIBER = "Lnet/neoforged/fml/common/EventBusSubscriber;";
@@ -29,7 +33,7 @@ final class Subscribers1201 {
 
     private Subscribers1201() {}
 
-    private record Spec(String bus, String dists, String className) {}
+    private record Spec(String bus, String dists, String className, String modId) {}
 
     private static AnnotationNode find(List<AnnotationNode> list, String desc) {
         if (list != null) for (AnnotationNode a : list) if (a.desc.equals(desc)) return a;
@@ -107,11 +111,13 @@ final class Subscribers1201 {
             AnnotationNode sub = find(n.visibleAnnotations, SUBSCRIBER);
             if (sub == null) continue;
             String bus = "GAME";
+            String modId = null;
             StringBuilder dists = new StringBuilder();
             if (sub.values != null) {
                 for (int i = 0; i + 1 < sub.values.size(); i += 2) {
                     Object key = sub.values.get(i);
                     Object v = sub.values.get(i + 1);
+                    if ("modid".equals(key) && v instanceof String id && !id.isEmpty()) modId = id;
                     if ("bus".equals(key) && v instanceof String[] e && e.length == 2) {
                         // Forge 1.20.1 calls its main event bus FORGE; NeoForge 1.21.1 calls it GAME.
                         bus = e[1].equals("MOD") ? "MOD" : "GAME";
@@ -126,12 +132,29 @@ final class Subscribers1201 {
             // must already use NeoForge's vocabulary. Classes NeoForge would refuse are handled below.
             if (hasAnySubscriber(n, byName) && !hasInstanceSubscriber(n, byName) && !inheritsSubscriber(n, byName)) continue;
             n.visibleAnnotations.remove(sub);
-            specs.add(new Spec(bus, dists.toString(), n.name.replace('/', '.')));
+            specs.add(new Spec(bus, dists.toString(), n.name.replace('/', '.'), modId));
         }
         if (specs.isEmpty()) return 0;
-        ClassNode main = null;
-        for (ClassNode n : nodes) if (find(n.visibleAnnotations, MOD) != null) { main = n; break; }
-        if (main == null) return 0;
+        List<ClassNode> mains = new ArrayList<>();
+        for (ClassNode n : nodes) if (find(n.visibleAnnotations, MOD) != null) mains.add(n);
+        if (mains.isEmpty()) return 0;
+        Map<ClassNode, List<Spec>> byMain = new LinkedHashMap<>();
+        for (Spec s : specs) byMain.computeIfAbsent(owner(s, mains), k -> new ArrayList<>()).add(s);
+        byMain.forEach(Subscribers1201::addCalls);
+        return specs.size();
+    }
+
+    /** The mod class whose constructor registers the subscriber: the one of its {@code modid}, else the subscriber itself, else the first. */
+    private static ClassNode owner(Spec spec, List<ClassNode> mains) {
+        for (ClassNode m : mains) {
+            AnnotationNode mod = find(m.visibleAnnotations, MOD);
+            if (spec.modId() != null && mod.values != null && mod.values.size() >= 2 && spec.modId().equals(mod.values.get(1))) return m;
+        }
+        if (spec.modId() == null) for (ClassNode m : mains) if (m.name.replace('/', '.').equals(spec.className())) return m;
+        return mains.get(0);
+    }
+
+    private static void addCalls(ClassNode main, List<Spec> specs) {
         for (MethodNode m : main.methods) {
             if (!m.name.equals("<init>") || m.instructions == null) continue;
             AbstractInsnNode superCall = null;
@@ -157,6 +180,5 @@ final class Subscribers1201 {
             }
             m.maxStack = Math.max(m.maxStack, 4);
         }
-        return specs.size();
     }
 }

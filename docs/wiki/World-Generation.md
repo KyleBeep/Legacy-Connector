@@ -403,6 +403,8 @@ A boat's search for the height of the water it touches begins below every height
 cuts its `minY` and `maxY` to 0 and 255 uses the running world's limits (`WorldCutBoxes1171`: 1.13.2 to 1.17.1; the light around Create's moving contraptions).
 An entity's own void check, `posY < 0.0` or a constant down to -64, counts from the bottom of its level (1.7.10, 1.8.9 to 1.12.2, 1.13.2 to 1.17.1: a
 Galacticraft rocket on a flat world at y -60 removed itself in its first tick, #336).
+A value that a method itself compares with `world.getHeight()` is a height wherever it comes from, so its `< 0`, `<= 0` and `< 1` tests count
+from the world's bottom (`HeightTested`: ComputerCraft's turtle, `y > 0 && y < worldObj.getHeight() - 1`, could not move to y=0, #947).
 Versions that take positions as `BlockPos` have the same rule on `pos.getY()` (`PosHeightChecks`: 1.8.9 to 1.12.2 and 1.13.2 to 1.17.1; a multi-block's
 placement check `pos.getY() >= 0` refused every place on a flat world at y -60, #727): a comparison with 0, 255 or 256 asks the level the method holds,
 only where the method shows that the position is a place in a level (it reads a block there, or a use context or entity gave it), so an offset's sign

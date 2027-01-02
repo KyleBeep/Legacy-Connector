@@ -55,6 +55,19 @@ class DrawnByNeighboursTest {
         }
     }
 
+    /** A dungeon written into chunk storage (#938): its bars are plain posts until the writes of the tick are joined. */
+    @Test
+    void blocksWrittenIntoStorageAreJoinedWhereTheyStand() throws Exception {
+        var bars = Blocks.IRON_BARS.defaultBlockState(); // bars know each other by class; fences ask block tags, which a unit test has none of
+        var blocks = new HashMap<BlockPos, BlockState>();
+        blocks.put(AT, bars);
+        blocks.put(AT.east(), bars);
+        var level = BlocksLevel.withTiles(blocks, false).withServer();
+        NeighbourUpdates.joinWritten(java.util.List.of(AT.east()), level, level::put);
+        assertTrue(level.getBlockState(AT.east()).getValue(BlockStateProperties.WEST), "the written one");
+        assertTrue(level.getBlockState(AT).getValue(BlockStateProperties.EAST), "and the one beside it");
+    }
+
     @Test
     void redstoneHasItsLines() throws Exception {
         for (var wire : new BlockState[] {by1122(level(), legacyconnector.v1_12_2.net.minecraft.init.Blocks.REDSTONE_WIRE),

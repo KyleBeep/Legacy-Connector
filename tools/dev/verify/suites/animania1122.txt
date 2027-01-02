@@ -1,0 +1,15 @@
+# Animania 1.12.2 with its three add-ons (#378). The add-on jars have no mod of their own: the base finds them through FML's annotation table, and their
+# @Config classes name the base's id. Client side (renderers, textures, the manual): scenario animania1122-addons.
+# expect: mods_failed == 0
+# expect: crash_reports == 0
+# expect-log: Loaded Addon Animania - Cats & Dogs
+# expect-log: Loaded Addon Animania - Farm
+# expect-log: Loaded Addon Animania - Extra
+# reject-log: Failed to get addon (path|file)
+# reject-log: Error loading _(factories|constants)\.json
+# reject-log: (Parsing error loading|Couldn't read) recipe animania:
+1.12.2 animania-1.12.2-base
+1.12.2 animania-1.12.2-farm
+1.12.2 animania-1.12.2-extra
+1.12.2 animania-1.12.2-catsdogs
+1.12.2 CraftStudioAPI

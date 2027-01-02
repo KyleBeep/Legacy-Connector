@@ -318,6 +318,13 @@ public final class Redirects1112 {
         return (com.google.common.base.Function<Object, Object>) function::apply;
     }
 
+    // ------------------------------------------------------------------ block reach
+
+    /** {@code interactionManager.setBlockReachDistance} before 1.12.2: how far the server accepts clicks, which the client never learned (#941). */
+    public static void setBlockReachDistance(Object manager, double distance) {
+        ((legacyconnector.v1_12_2.net.minecraft.server.management.PlayerInteractionManager) manager).mcc$setServerReachDistance(distance);
+    }
+
     // ------------------------------------------------------------------ super calls of overridden 1.11 hooks
 
     /** {@code super.getSubItems(item, tab, list)} of a 1.11 item that overrides it: what the item does without the override. */

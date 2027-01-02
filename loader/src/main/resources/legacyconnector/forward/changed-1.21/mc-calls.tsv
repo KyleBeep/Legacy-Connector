@@ -23,3 +23,11 @@ net/minecraft/world/item/ProjectileWeaponItem	customArrow	(Lnet/minecraft/world/
 net/minecraft/world/item/ItemStack	hurtAndBreak	(ILnet/minecraft/util/RandomSource;Lnet/minecraft/world/entity/LivingEntity;Ljava/lang/Runnable;)V	Later120Compat	hurtAndBreak	-
 # stacks carry no attachments in 1.21.1 (their data is components, which the caller compares itself)
 net/minecraft/world/item/ItemStack	areAttachmentsCompatible	(Lnet/minecraft/world/item/ItemStack;)Z	RemovedAfter1204	attachmentsCompatible	-
+# 20.2 to 20.6: RecipeHolders already, but looked up with a Container
+net/minecraft/world/item/crafting/RecipeManager	getRecipeFor	(Lnet/minecraft/world/item/crafting/RecipeType;Lnet/minecraft/world/Container;Lnet/minecraft/world/level/Level;)Ljava/util/Optional;	LaterRecipes202	getRecipeFor	-
+net/minecraft/world/item/crafting/RecipeManager	getRecipesFor	(Lnet/minecraft/world/item/crafting/RecipeType;Lnet/minecraft/world/Container;Lnet/minecraft/world/level/Level;)Ljava/util/List;	LaterRecipes202	getRecipesFor	-
+net/minecraft/world/item/crafting/RecipeManager	getRecipeFor	(Lnet/minecraft/world/item/crafting/RecipeType;Lnet/minecraft/world/Container;Lnet/minecraft/world/level/Level;Lnet/minecraft/resources/ResourceLocation;)Ljava/util/Optional;	LaterRecipes202	getRecipeFor	-
+net/minecraft/world/item/crafting/RecipeManager$CachedCheck	getRecipeFor	(Lnet/minecraft/world/Container;Lnet/minecraft/world/level/Level;)Ljava/util/Optional;	LaterRecipes202	cachedGetRecipeFor	-
+net/minecraft/world/item/crafting/RecipeManager	byType	(Lnet/minecraft/world/item/crafting/RecipeType;)Ljava/util/Map;	LaterRecipes202	byType	-
+net/minecraft/world/item/crafting/RecipeManager	$get$recipes	()Ljava/util/Map;	LaterRecipes202	recipes	-
+net/minecraft/world/item/crafting/RecipeManager	$set$recipes	(Ljava/util/Map;)V	LaterRecipes202	setRecipes	-
