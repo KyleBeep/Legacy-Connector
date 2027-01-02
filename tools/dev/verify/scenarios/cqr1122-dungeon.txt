@@ -22,6 +22,9 @@ js java.lang.System.setProperty('lc.far', C.count(3000, -5, 60)); java.lang.Syst
 expect ^true NEAR .* FAR .* :: C.same(java.lang.System.getProperty('lc.near'), java.lang.System.getProperty('lc.far'))
 expect BADDOORS\s0(\s|$) :: java.lang.System.getProperty('lc.near')
 expect BADDOORS\s0(\s|$) :: java.lang.System.getProperty('lc.far')
+# nothing lies loose and no fence, pane or wall stands with arms missing
+expect ^ITEMS\s0\sUNJOINED\s0\s :: C.loose(0, -5, 60)
+expect ^ITEMS\s0\sUNJOINED\s0\s :: C.loose(3000, -5, 60)
 cmd /tp @s 0 70 -20 0 30
 wait 60
 shot cqr-dungeon-near
