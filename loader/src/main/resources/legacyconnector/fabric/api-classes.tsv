@@ -17,3 +17,5 @@ net/fabricmc/fabric/api/container/ContainerProviderRegistry	org/kylebeep/legacyc
 net/fabricmc/fabric/api/container/ContainerFactory	org/kylebeep/legacyconnector/fabric/v1_16_5/LegacyContainerFactory
 net/fabricmc/fabric/api/client/screen/ScreenProviderRegistry	org/kylebeep/legacyconnector/fabric/v1_16_5/LegacyScreenProviderRegistry
 net/fabricmc/fabric/api/client/screen/ContainerScreenFactory	org/kylebeep/legacyconnector/fabric/v1_16_5/LegacyContainerScreenFactory
+net/fabricmc/fabric/api/object/builder/v1/block/type/BlockSetTypeRegistry	org/kylebeep/legacyconnector/fabric/v1_20_1/LegacyBlockSetTypeRegistry
+net/fabricmc/fabric/api/object/builder/v1/block/type/WoodTypeRegistry	org/kylebeep/legacyconnector/fabric/v1_20_1/LegacyWoodTypeRegistry

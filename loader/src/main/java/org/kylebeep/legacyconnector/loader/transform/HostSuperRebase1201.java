@@ -23,6 +23,29 @@ final class HostSuperRebase1201 {
     static final Map<String, String> REBASE = Map.of(
             "net/neoforged/neoforge/registries/NewRegistryEvent", "net/neoforged/bus/api/Event");
 
+    /** A super constructor a mod opened with an access widener ({@code Advancement.Builder(boolean)}) whose argument 1.21.1 no longer takes. */
+    private static final String ADVANCEMENT_BUILDER = "net/minecraft/advancements/Advancement$Builder";
+
+    /** A subclass's {@code super(sendsTelemetryEvent)} becomes {@code super()}; returns the number of calls. */
+    static int dropSuperArguments(List<ClassNode> nodes) {
+        int changed = 0;
+        for (ClassNode n : nodes) {
+            if (!ADVANCEMENT_BUILDER.equals(n.superName)) continue;
+            for (MethodNode m : n.methods) {
+                if (!m.name.equals("<init>") || m.instructions == null) continue;
+                for (AbstractInsnNode in : m.instructions.toArray()) {
+                    if (in instanceof MethodInsnNode mi && mi.getOpcode() == Opcodes.INVOKESPECIAL && mi.owner.equals(ADVANCEMENT_BUILDER)
+                            && mi.name.equals("<init>") && mi.desc.equals("(Z)V")) {
+                        m.instructions.insertBefore(mi, new org.objectweb.asm.tree.InsnNode(Opcodes.POP));
+                        mi.desc = "()V";
+                        changed++;
+                    }
+                }
+            }
+        }
+        return changed;
+    }
+
     /** Returns the number of classes moved. */
     static int apply(List<ClassNode> nodes) {
         int moved = 0;

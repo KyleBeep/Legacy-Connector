@@ -355,6 +355,9 @@ final class DriveScripts {
             if (ground == 2) stage.fill(at.offset(-6, 0, -6), at.offset(6, 5, 6), under);
             try {
                 feature.place(level, level.getChunkSource().getGenerator(), random, at);
+            } catch (IllegalStateException e) {
+                // a feature whose nested placements ask for the biome can only generate out of a biome: the game's own /place feature fails the same way
+                if (e.getMessage() == null || !e.getMessage().startsWith("Tried to biome check an unregistered feature")) throw e;
             } finally {
                 stage.emptyGarden();
             }
