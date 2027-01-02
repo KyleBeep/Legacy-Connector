@@ -43,7 +43,7 @@ public final class LegacyGeneratorSteps {
         if (mod != null) return mod;
         java.util.Set<String> hosted;
         try {
-            hosted = org.kylebeep.legacyconnector.v1_20_1.Forge1201Runtime.modIds();
+            hosted = LegacyFeatureGuard.hostedModules();
         } catch (RuntimeException | LinkageError e) {
             return null;
         }
