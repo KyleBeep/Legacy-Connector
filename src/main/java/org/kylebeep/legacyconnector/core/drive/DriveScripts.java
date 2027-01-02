@@ -820,7 +820,8 @@ final class DriveScripts {
         }
         int slots = Math.min(menu.slots.size(), MENU_SLOTS);
         boolean empty = ownSlots(menu, slots).stream().noneMatch(i -> menu.slots.get(i).hasItem());
-        java.util.function.IntPredicate ofHand = i -> menu.slots.get(i).container == player.getInventory() && menu.slots.get(i).getContainerSlot() == held;
+        java.util.Set<Integer> shown = showingHand(menu, slots);
+        java.util.function.IntPredicate ofHand = shown::contains;
         for (int i = 0; i < slots && player.containerMenu == menu; i++) if (!ofHand.test(i)) menu.clicked(i, 0, ClickType.QUICK_MOVE, player);
         // a slot that was filled by a shift click says so now, before the clicks below take it out again
         if (empty && ownSlots(menu, slots).stream().anyMatch(i -> menu.slots.get(i).hasItem())) took.add(menu);
@@ -833,7 +834,9 @@ final class DriveScripts {
         if (player.containerMenu == menu) {
             menu.setCarried(new ItemStack(Items.COBBLESTONE, 16));
             menu.clicked(-999, AbstractContainerMenu.getQuickcraftMask(0, 0), ClickType.QUICK_CRAFT, player);
-            for (int i = 0; i < Math.min(slots, 4); i++) menu.clicked(i, AbstractContainerMenu.getQuickcraftMask(1, 0), ClickType.QUICK_CRAFT, player);
+            for (int i = 0; i < Math.min(slots, 4); i++) {
+                if (!ofHand.test(i)) menu.clicked(i, AbstractContainerMenu.getQuickcraftMask(1, 0), ClickType.QUICK_CRAFT, player);
+            }
             menu.clicked(-999, AbstractContainerMenu.getQuickcraftMask(2, 0), ClickType.QUICK_CRAFT, player);
             menu.setCarried(ItemStack.EMPTY);
         }
@@ -846,6 +849,28 @@ final class DriveScripts {
                 break; // the numbers are made up: a menu with three buttons has no seventh
             }
         }
+    }
+
+    /**
+     * The slots that are the hand: those of the player's inventory at the held place, and those that show what is put there. A legacy window holds the
+     * player's inventory behind its own wrapper, so only what a slot shows says that it is the hand's; a click there takes away the item the window was
+     * opened from, which its mod reads without a check.
+     */
+    private java.util.Set<Integer> showingHand(AbstractContainerMenu menu, int slots) {
+        net.minecraft.world.entity.player.Inventory inventory = stage.player.getInventory();
+        int held = inventory.selected;
+        ItemStack real = inventory.getItem(held);
+        java.util.Set<Integer> out = new java.util.HashSet<>();
+        inventory.setItem(held, new ItemStack(Items.BARRIER));
+        try {
+            for (int i = 0; i < slots; i++) {
+                var slot = menu.slots.get(i);
+                if (slot.container == inventory ? slot.getContainerSlot() == held : slot.getItem().is(Items.BARRIER)) out.add(i);
+            }
+        } finally {
+            inventory.setItem(held, real);
+        }
+        return out;
     }
 
     /** The first slots of a window that are the window's own, not the player's. */
