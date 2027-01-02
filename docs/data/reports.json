@@ -4312,6 +4312,20 @@
    "link": "https://www.curseforge.com/minecraft/mc-mods/clay-soldiers-mod/files/2226264",
    "date": "2027-01-02",
    "open": true
+  },
+  {
+   "issue": 940,
+   "mod": "SCPCraft",
+   "reported_as": "SCPCraft 1.2 (1.4.6)",
+   "mc": "1.4.7",
+   "status": "partial",
+   "basis": "label",
+   "details": "- Smoke block doesn't emit smoke - Armor doesn't have textures on player (black and pink) - Pocket dimension block doesn't have a texture (black and pink) - Sliding door doesn't work (disappears on activation) - SCP-173 mechanics work, but it doesn't kill player - SCP-409 structure spawns made of granite (pretty sure it didn't exist on 1.4.6, so probably should be another block). - SCP-409 effect…",
+   "lc": "",
+   "neoforge": "21.1.269",
+   "link": "https://www.mediafire.com/file/rd9d529b9y36247/SCPCraft_v1.2_%255B1.4.6%255D.zip/file",
+   "date": "2027-01-02",
+   "open": true
   }
  ]
 }
