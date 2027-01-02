@@ -72,4 +72,14 @@ t("skipped jars and native builds are not in the automated results", () => {
   const r = win.LC_TEST.withoutSkipped([{ counts: { links: 2, obsolete: 149, native: 5, engine: 1 }, mods: [["A", "1", "links", ""], ["B", "1", "obsolete", ""], ["C", "1", "native", ""]] }])[0];
   assert.strictEqual(JSON.stringify(r.counts), JSON.stringify({ links: 2, engine: 1 })); assert.strictEqual(r.mods.length, 1);
 });
+t("1.20 to 1.20.6 are one version, the jars of 1.20.2 and newer a population of their own", () => {
+  const T = win.LC_TEST;
+  const rows = merge(["1.20", "1.20.1", "1.20.2", "1.20.3", "1.20.4", "1.20.5", "1.20.6"].map((mc) => M("probe", "links", "2027-01-02", { mc })), []);
+  assert.strictEqual(rows.length, 1); assert.strictEqual(rows[0].mc, "1.20.1"); assert.strictEqual(T.shown(rows[0].mc), "1.20.x");
+  assert.strictEqual(merge([M("probe", "links", "2027-01-02", { mc: "1.20.1 Fabric" })], [])[0].mc, "1.20.1 Fabric");
+  assert.strictEqual(merge([M("probe", "links", "2027-01-02", { mc: "1.2.5" })], [])[0].mc, "1.2.5");
+  const run = (mc, links) => ({ mc, source: "modrinth", date: "2027-01-02", version: "1", counts: { links } });
+  T.state.runs = T.foldRuns([run("1.20.4", 999), run("1.20.1", 400), run("1.7.2", 50), run("1.7.10", 40), run("1.20.1 Fabric", 9)]);
+  assert.deepStrictEqual(["1.20.1", "1.7.10", "1.20.1 Fabric"].map((mc) => Array.from(T.sourcesOf(mc)).join(",")), ["modrinth,modrinth-1.20.4", "modrinth,modrinth-1.7.2", "modrinth"]);
+});
 console.log(n + " merge tests ok");
