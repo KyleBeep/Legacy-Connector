@@ -5,9 +5,13 @@ import com.mojang.serialization.MapCodec;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
+import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderGetter;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.RegistryOps;
@@ -200,6 +204,54 @@ public final class RegistryOps1192 {
         return view;
     }
 
+    /** The key of {@code value}: the world's or stand-in registry's, else that of the entry of the data's lookup holding that object. */
+    private static <E> Optional<ResourceKey<E>> keyOf(HolderLookup.RegistryLookup<E> lookup, Registry<E> known, E value) {
+        if (known != null) {
+            Optional<ResourceKey<E>> key = known.getResourceKey(value);
+            if (key.isPresent()) return key;
+        }
+        return lookup.listElements().filter(h -> h.isBound() && h.value() == value).map(Holder.Reference::key).findFirst();
+    }
+
+    /** The lookup the data is read against; one that only answers single entries lists the world's or stand-in's. */
+    @SuppressWarnings("unchecked")
+    private static <E> HolderLookup.RegistryLookup<E> lookup(ResourceKey<? extends Registry<E>> key, HolderGetter<E> getter) {
+        if (getter instanceof HolderLookup.RegistryLookup<?> all) return (HolderLookup.RegistryLookup<E>) all;
+        return new HolderLookup.RegistryLookup<E>() {
+            @Override
+            public ResourceKey<? extends Registry<? extends E>> key() {
+                return key;
+            }
+
+            @Override
+            public com.mojang.serialization.Lifecycle registryLifecycle() {
+                return com.mojang.serialization.Lifecycle.stable();
+            }
+
+            @Override
+            public Optional<Holder.Reference<E>> get(ResourceKey<E> entry) {
+                return getter.get(entry);
+            }
+
+            @Override
+            public Optional<net.minecraft.core.HolderSet.Named<E>> get(TagKey<E> tag) {
+                return getter.get(tag);
+            }
+
+            @Override
+            public Stream<Holder.Reference<E>> listElements() {
+                Registry<E> known = fallback(key);
+                return known == null ? Stream.empty() : known.holders();
+            }
+
+            @Override
+            public Stream<net.minecraft.core.HolderSet.Named<E>> listTags() {
+                Registry<E> known = fallback(key);
+                return known == null ? Stream.empty() : known.asLookup().listTags();
+            }
+        };
+    }
+
     private RegistryOps1192() {}
 
     public static <E> MapCodec<Registry<E>> retrieveRegistry(ResourceKey<? extends Registry<? extends E>> key) {
@@ -282,6 +334,45 @@ public final class RegistryOps1192 {
                 break;
             case "getOrCreateTag":
                 if (n == 1 && args[0] instanceof TagKey<?> t) return getter.getOrThrow((TagKey<E>) t);
+                break;
+            // a generator decoded from a dimension file hands the registry on as a lookup (1.18.2's new SurfaceSystem(noises, ...), a router made
+            // for its settings): the data's own, not the stand-in, which holds none of the datapack's entries
+            case "asLookup":
+            case "asTagAddingLookup":
+                if (n == 0) return lookup(key, getter);
+                break;
+            // a biome source's constructor names the biomes it just listed: the world's or stand-in registry does not hold a datapack's entries yet
+            case "getKey":
+            case "getResourceKey":
+                if (n == 1 && getter instanceof HolderLookup.RegistryLookup<?> all) {
+                    Optional<ResourceKey<E>> found = keyOf((HolderLookup.RegistryLookup<E>) all, fallback(key), (E) args[0]);
+                    if (found.isPresent()) return name.equals("getKey") ? found.get().location() : found;
+                }
+                break;
+            case "holderOwner":
+                if (n == 0 && getter instanceof HolderLookup.RegistryLookup<?> all) return all;
+                break;
+            case "holders":
+                if (n == 0 && getter instanceof HolderLookup.RegistryLookup<?> all) return all.listElements();
+                break;
+            case "stream":
+                if (n == 0 && getter instanceof HolderLookup.RegistryLookup<?> all) return all.listElements().map(Holder::value);
+                break;
+            case "iterator":
+                if (n == 0 && getter instanceof HolderLookup.RegistryLookup<?> all) return all.listElements().map(Holder::value).iterator();
+                break;
+            case "registryKeySet":
+                if (n == 0 && getter instanceof HolderLookup.RegistryLookup<?> all) return all.listElementIds().collect(Collectors.toSet());
+                break;
+            case "keySet":
+                if (n == 0 && getter instanceof HolderLookup.RegistryLookup<?> all) {
+                    return all.listElementIds().map(ResourceKey::location).collect(Collectors.toSet());
+                }
+                break;
+            case "entrySet":
+                if (n == 0 && getter instanceof HolderLookup.RegistryLookup<?> all) {
+                    return all.listElements().map(h -> Map.entry(h.key(), h.value())).collect(Collectors.toSet());
+                }
                 break;
             default:
                 break;
