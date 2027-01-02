@@ -153,4 +153,36 @@ class Mixin1201SurveyTargets1192Test implements Opcodes {
         handler(time, "text", "(" + NM + "world/effect/MobEffectInstance;F" + CIR + ")V", "formatDuration" + effect).access |= ACC_STATIC;
         kept(time);
     }
+
+    @Test
+    void hooksAtTheTitleScreensSplashDrawFollowIt() {
+        String screen = "net/minecraft/client/gui/screens/TitleScreen", font = NM + "client/gui/Font;";
+        String draw = "L" + screen + ";drawCenteredString(" + PS + font + "Ljava/lang/String;III)V";
+        ClassNode n = mixin("m/TitleMixin", screen);
+        atCall(handler(n, "onSplash", "(" + PS + "IIF" + CI + ")V", "render"), INJECT, draw);
+        kept(n);
+        assertTrue(describe(n).contains("SplashRenderer;render("), describe(n));
+
+        ClassNode w = mixin("m/TitleWrapMixin", screen);
+        MethodNode c = handler(w, "draws", "(" + PS + font + "Ljava/lang/String;III)Z", "render");
+        c.instructions.clear();
+        c.instructions.add(new InsnNode(ICONST_1));
+        c.instructions.add(new InsnNode(IRETURN));
+        atCall(c, "Lcom/llamalad7/mixinextras/injector/v2/WrapWithCondition;", draw);
+        kept(w);
+        assertTrue(w.methods.stream().anyMatch(m -> calls(m, "text") == 1), describe(w));
+    }
+
+    @Test
+    void aConditionOnTheOldStaticBlitWrapsTheGuisBlit() {
+        String entry = "net/minecraft/client/gui/screens/worldselection/WorldSelectionList$WorldListEntry";
+        ClassNode n = mixin("m/EntryMixin", entry);
+        MethodNode c = handler(n, "draws", "(" + PS + "IIFFIIII)Z", "render");
+        c.instructions.clear();
+        c.instructions.add(new InsnNode(ICONST_1));
+        c.instructions.add(new InsnNode(IRETURN));
+        c.access |= ACC_STATIC;
+        atCall(c, "Lcom/llamalad7/mixinextras/injector/v2/WrapWithCondition;", NM + "client/gui/GuiComponent;blit(" + PS + "IIFFIIII)V");
+        kept(n);
+    }
 }
