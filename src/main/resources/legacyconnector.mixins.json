@@ -433,6 +433,7 @@
     "LevelLegacyOffThreadRandomMixin",
     "TargetingCandidatesHookMixin",
     "PlayerEntityReachHookMixin",
+    "PlayerServerReachMixin",
     "CrossCollisionHookMixin",
     "LiquidCollisionHookMixin",
     "LargeCollisionShapeHookMixin", "BlockLightBlockAccess", "BlockStatePlacedOpacityMixin",

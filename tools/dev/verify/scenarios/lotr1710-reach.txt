@@ -1,0 +1,214 @@
+# The Lord of the Rings Mod (1.7.10) lengthens the reach with a weapon: its own crosshair search multiplies the client's reach (4.5 blocks, 5 in creative)
+# by the weapon's factor, and its server handler multiplies the server's 5 by it before each dig and placement. That server number went into the modern
+# block-interaction-range attribute, which the client reads: with a pike it reached 9.5 x 2 = 19 blocks, and after it every item 9.5, kept in the save (#941).
+#   Original 1.7.10, block (survival / creative): hand and swords 4.5 / 5, pike (factor 2) 9 / 10; entity: 3 / 6, pike 6 / 9. Server accepts blocks at 5 x factor.
+#   Control: the build before the repair (RANGE after the pike says c=9.5 with the bare hand, BLOCK far hits, the pike's 11 blocks hits).
+# Distances: the player stands at z 100.5 looking south, a block at 100+N begins N-0.5 blocks away, an armor stand at 100.5+D is D-0.25 blocks away.
+mods: 1.7.10 LOTRMod
+cmd /gamemode survival @s
+cmd /gamerule doMobSpawning false
+cmd /time set 6000
+cmd /fill 98 149 98 102 154 115 air
+cmd /fill 100 149 100 100 149 100 stone
+cmd /tp @s 100.5 150 100.5 0 0
+cmd /item replace entity @s hotbar.1 with minecraft:iron_sword
+cmd /item replace entity @s hotbar.2 with lotr:item.swordgondor
+cmd /item replace entity @s hotbar.3 with lotr:item.pikegondor
+wait 60
+slot 1
+wait 10
+cmd /lotrEnchant @p clear
+wait 10
+slot 2
+wait 10
+cmd /lotrEnchant @p clear
+wait 10
+slot 3
+wait 10
+cmd /lotrEnchant @p clear
+wait 10
+slot 0
+wait 10
+look 0 0
+wait 5
+expect ^RANGE hand c=4\.5$ :: 'RANGE hand c='+mc.player.blockInteractionRange()
+cmd /setblock 100 151 104 stone
+wait 12
+expect ^BLOCK hand-near BLOCK$ :: 'BLOCK hand-near '+mc.hitResult.getType()
+cmd /setblock 100 151 104 air
+wait 6
+cmd /setblock 100 151 106 stone
+wait 12
+expect ^BLOCK hand-far MISS$ :: 'BLOCK hand-far '+mc.hitResult.getType()
+cmd /setblock 100 151 106 air
+wait 6
+cmd /summon minecraft:armor_stand 100.5 150 103.25 {NoGravity:1b}
+wait 15
+expect ^ENTITY hand-near ENTITY$ :: 'ENTITY hand-near '+mc.hitResult.getType()
+cmd /kill @e[type=minecraft:armor_stand]
+wait 30
+cmd /summon minecraft:armor_stand 100.5 150 104.5 {NoGravity:1b}
+wait 15
+expect ^ENTITY hand-far MISS$ :: 'ENTITY hand-far '+mc.hitResult.getType()
+cmd /kill @e[type=minecraft:armor_stand]
+wait 30
+slot 1
+wait 10
+look 0 0
+wait 5
+expect ^RANGE iron-sword c=4\.5$ :: 'RANGE iron-sword c='+mc.player.blockInteractionRange()
+cmd /setblock 100 151 104 stone
+wait 12
+expect ^BLOCK iron-sword-near BLOCK$ :: 'BLOCK iron-sword-near '+mc.hitResult.getType()
+cmd /setblock 100 151 104 air
+wait 6
+cmd /setblock 100 151 106 stone
+wait 12
+expect ^BLOCK iron-sword-far MISS$ :: 'BLOCK iron-sword-far '+mc.hitResult.getType()
+cmd /setblock 100 151 106 air
+wait 6
+cmd /summon minecraft:armor_stand 100.5 150 103.25 {NoGravity:1b}
+wait 15
+expect ^ENTITY iron-sword-near ENTITY$ :: 'ENTITY iron-sword-near '+mc.hitResult.getType()
+cmd /kill @e[type=minecraft:armor_stand]
+wait 30
+cmd /summon minecraft:armor_stand 100.5 150 104.5 {NoGravity:1b}
+wait 15
+expect ^ENTITY iron-sword-far MISS$ :: 'ENTITY iron-sword-far '+mc.hitResult.getType()
+cmd /kill @e[type=minecraft:armor_stand]
+wait 30
+slot 2
+wait 10
+look 0 0
+wait 5
+expect ^RANGE gondor-sword c=4\.5$ :: 'RANGE gondor-sword c='+mc.player.blockInteractionRange()
+cmd /setblock 100 151 104 stone
+wait 12
+expect ^BLOCK gondor-sword-near BLOCK$ :: 'BLOCK gondor-sword-near '+mc.hitResult.getType()
+cmd /setblock 100 151 104 air
+wait 6
+cmd /setblock 100 151 106 stone
+wait 12
+expect ^BLOCK gondor-sword-far MISS$ :: 'BLOCK gondor-sword-far '+mc.hitResult.getType()
+cmd /setblock 100 151 106 air
+wait 6
+cmd /summon minecraft:armor_stand 100.5 150 103.25 {NoGravity:1b}
+wait 15
+expect ^ENTITY gondor-sword-near ENTITY$ :: 'ENTITY gondor-sword-near '+mc.hitResult.getType()
+cmd /kill @e[type=minecraft:armor_stand]
+wait 30
+cmd /summon minecraft:armor_stand 100.5 150 104.5 {NoGravity:1b}
+wait 15
+expect ^ENTITY gondor-sword-far MISS$ :: 'ENTITY gondor-sword-far '+mc.hitResult.getType()
+cmd /kill @e[type=minecraft:armor_stand]
+wait 30
+slot 3
+wait 10
+look 0 0
+wait 5
+expect ^RANGE pike c=4\.5$ :: 'RANGE pike c='+mc.player.blockInteractionRange()
+cmd /setblock 100 151 109 stone
+wait 12
+expect ^BLOCK pike-near BLOCK$ :: 'BLOCK pike-near '+mc.hitResult.getType()
+cmd /setblock 100 151 109 air
+wait 6
+cmd /setblock 100 151 111 stone
+wait 12
+expect ^BLOCK pike-far MISS$ :: 'BLOCK pike-far '+mc.hitResult.getType()
+cmd /setblock 100 151 111 air
+wait 6
+cmd /summon minecraft:armor_stand 100.5 150 106.0 {NoGravity:1b}
+wait 15
+expect ^ENTITY pike-near ENTITY$ :: 'ENTITY pike-near '+mc.hitResult.getType()
+cmd /kill @e[type=minecraft:armor_stand]
+wait 30
+cmd /summon minecraft:armor_stand 100.5 150 107.5 {NoGravity:1b}
+wait 15
+expect ^ENTITY pike-far MISS$ :: 'ENTITY pike-far '+mc.hitResult.getType()
+cmd /kill @e[type=minecraft:armor_stand]
+wait 30
+# a click with the pike on a block 7.5 away: the server takes it (a slime block breaks at once), its reach for the pike is 10
+cmd /setblock 100 151 108 slime_block
+wait 12
+shot pike-far-block
+attack 10
+wait 30
+expect ^DUG pike air=true$ :: 'DUG pike air='+server.getPlayerList().getPlayers().get(0).level().getBlockState(new (Java.type('net.minecraft.core.BlockPos'))(100,151,108)).isAir()
+expect ^RANGE after-pike-click c=4\.5 s=10\.0$ :: 'RANGE after-pike-click c='+mc.player.blockInteractionRange()+' s='+server.getPlayerList().getPlayers().get(0).blockInteractionRange()
+# the bare hand again: the client is back to its own reach at once, the server follows with the next click
+slot 0
+wait 10
+look 0 0
+wait 5
+expect ^RANGE hand-after-pike c=4\.5$ :: 'RANGE hand-after-pike c='+mc.player.blockInteractionRange()
+cmd /setblock 100 151 106 stone
+wait 12
+expect ^BLOCK hand-after-pike-far MISS$ :: 'BLOCK hand-after-pike-far '+mc.hitResult.getType()
+cmd /setblock 100 151 106 air
+wait 6
+cmd /summon minecraft:armor_stand 100.5 150 104.5 {NoGravity:1b}
+wait 15
+expect ^ENTITY hand-after-pike-far MISS$ :: 'ENTITY hand-after-pike-far '+mc.hitResult.getType()
+cmd /kill @e[type=minecraft:armor_stand]
+wait 30
+cmd /setblock 100 151 104 slime_block
+wait 12
+attack 10
+wait 30
+expect ^DUG hand air=true$ :: 'DUG hand air='+server.getPlayerList().getPlayers().get(0).level().getBlockState(new (Java.type('net.minecraft.core.BlockPos'))(100,151,104)).isAir()
+expect ^RANGE after-hand-click c=4\.5 s=5\.0$ :: 'RANGE after-hand-click c='+mc.player.blockInteractionRange()+' s='+server.getPlayerList().getPlayers().get(0).blockInteractionRange()
+# creative: 5 blocks and 6 to an entity by hand, 10 and 9 with the pike
+cmd /gamemode creative @s
+cmd /tp @s 100.5 150 100.5 0 0
+wait 20
+slot 0
+wait 10
+look 0 0
+wait 5
+expect ^RANGE creative-hand c=5\.0$ :: 'RANGE creative-hand c='+mc.player.blockInteractionRange()
+cmd /setblock 100 151 105 stone
+wait 12
+expect ^BLOCK creative-hand-near BLOCK$ :: 'BLOCK creative-hand-near '+mc.hitResult.getType()
+cmd /setblock 100 151 105 air
+wait 6
+cmd /setblock 100 151 107 stone
+wait 12
+expect ^BLOCK creative-hand-far MISS$ :: 'BLOCK creative-hand-far '+mc.hitResult.getType()
+cmd /setblock 100 151 107 air
+wait 6
+cmd /summon minecraft:armor_stand 100.5 150 106.0 {NoGravity:1b}
+wait 15
+expect ^ENTITY creative-hand-near ENTITY$ :: 'ENTITY creative-hand-near '+mc.hitResult.getType()
+cmd /kill @e[type=minecraft:armor_stand]
+wait 30
+cmd /summon minecraft:armor_stand 100.5 150 107.5 {NoGravity:1b}
+wait 15
+expect ^ENTITY creative-hand-far MISS$ :: 'ENTITY creative-hand-far '+mc.hitResult.getType()
+cmd /kill @e[type=minecraft:armor_stand]
+wait 30
+slot 3
+wait 10
+look 0 0
+wait 5
+expect ^RANGE creative-pike c=5\.0$ :: 'RANGE creative-pike c='+mc.player.blockInteractionRange()
+cmd /setblock 100 151 110 stone
+wait 12
+expect ^BLOCK creative-pike-near BLOCK$ :: 'BLOCK creative-pike-near '+mc.hitResult.getType()
+cmd /setblock 100 151 110 air
+wait 6
+cmd /setblock 100 151 112 stone
+wait 12
+expect ^BLOCK creative-pike-far MISS$ :: 'BLOCK creative-pike-far '+mc.hitResult.getType()
+cmd /setblock 100 151 112 air
+wait 6
+cmd /summon minecraft:armor_stand 100.5 150 109.0 {NoGravity:1b}
+wait 15
+expect ^ENTITY creative-pike-near ENTITY$ :: 'ENTITY creative-pike-near '+mc.hitResult.getType()
+cmd /kill @e[type=minecraft:armor_stand]
+wait 30
+cmd /summon minecraft:armor_stand 100.5 150 110.5 {NoGravity:1b}
+wait 15
+expect ^ENTITY creative-pike-far MISS$ :: 'ENTITY creative-pike-far '+mc.hitResult.getType()
+cmd /kill @e[type=minecraft:armor_stand]
+wait 30
+logabsent NoSuchMethodError|NoSuchFieldError|NoClassDefFoundError
