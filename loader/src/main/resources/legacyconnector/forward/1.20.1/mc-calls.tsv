@@ -3760,3 +3760,8 @@ net/minecraft/data/recipes/RecipeProvider	has	(Lnet/minecraft/tags/TagKey;)Lnet/
 net/minecraft/client/gui/screens/worldselection/EditWorldScreen	makeBackupAndShowToast	(Lnet/minecraft/world/level/storage/LevelStorageSource;Ljava/lang/String;)V	ClientCompat	backupWorld	-
 # IOWorker(Path, sync, name): a library makes its own region storage through a constructor invoker
 net/minecraft/world/level/chunk/storage/IOWorker	<init>	(Ljava/nio/file/Path;ZLjava/lang/String;)V	MiscCompat	newIOWorker	-
+# ExtraCodecs members 1.21.1 dropped
+net/minecraft/util/ExtraCodecs	adaptJsonSerializer	(Ljava/util/function/Function;Ljava/util/function/Function;)Lcom/mojang/serialization/Codec;	RemovedLoading204	adaptJsonSerializer	-
+net/minecraft/util/ExtraCodecs	either	(Lcom/mojang/serialization/Codec;Lcom/mojang/serialization/Codec;)Lcom/mojang/serialization/codecs/EitherCodec;	RemovedLoading204	either	-
+net/minecraft/util/ExtraCodecs	recursive	(Ljava/util/function/Function;)Lcom/mojang/serialization/Codec;	RemovedLoading204	recursive	-
+net/minecraft/util/ExtraCodecs	sizeLimitedString	(II)Lcom/mojang/serialization/Codec;	RemovedLoading204	sizeLimitedString	-
