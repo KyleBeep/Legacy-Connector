@@ -1,0 +1,128 @@
+# More Pistons (Jiraiyah, 1.7.10): its long pistons moved and looked broken (#949). The rods left in the places between base and head are blocks of
+# render type 0 that answer true to renderAsNormalBlock and set a thin box by place: they were drawn as full cubes (square frames in the air).
+# judge: each extended piston is a base, a thin bar (rod) without frames around it, and a head plate with its large face; with a stone where one is
+#        pushed. All six facings; then retracted: whole bases, no bars or frames left, the sticky kinds with their stone in front again.
+#   SEARCH_EXTRA=<folder with the jar> tools/dev/verify-client.sh morepistons1710-look
+mods: 1.7.10 MorePistons
+cmd /gamemode creative @s
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doMobSpawning false
+cmd /time set 6000
+cmd /weather clear
+cmd /forceload add -16 -16 64 16
+cmd /fill -12 147 -12 12 162 12 air
+cmd /fill 13 147 -12 28 162 12 air
+cmd /fill 32 147 -12 56 162 12 air
+cmd /fill -12 146 -12 56 146 12 minecraft:smooth_stone
+cmd /tp @s 0.5 152 14.5 180 0
+wait 40
+cmd /setblock -7 150 0 morepistons:doublepistonbase[meta=5]
+cmd /setblock -6 150 0 minecraft:stone
+cmd /setblock -7 152 0 morepistons:triplestickypistonbase[meta=5]
+cmd /setblock -7 154 0 morepistons:quadruplepistonbase[meta=5]
+cmd /setblock -6 154 0 minecraft:stone
+cmd /setblock 7 150 0 morepistons:doublestickypistonbase[meta=4]
+cmd /setblock 7 152 0 morepistons:triplepistonbase[meta=4]
+cmd /setblock 6 152 0 minecraft:stone
+cmd /setblock 7 154 0 morepistons:quadruplestickypistonbase[meta=4]
+cmd /setblock 17 150 0 morepistons:doublepistonbase[meta=1]
+cmd /setblock 17 151 0 minecraft:stone
+cmd /setblock 20 150 0 morepistons:triplepistonbase[meta=1]
+cmd /setblock 23 150 0 morepistons:quadruplestickypistonbase[meta=1]
+cmd /setblock 23 151 0 minecraft:stone
+cmd /setblock 17 159 0 morepistons:doublestickypistonbase[meta=0]
+cmd /setblock 20 159 0 morepistons:triplestickypistonbase[meta=0]
+cmd /setblock 20 158 0 minecraft:stone
+cmd /setblock 23 159 0 morepistons:quadruplepistonbase[meta=0]
+cmd /setblock 40 150 -7 morepistons:doublepistonbase[meta=3]
+cmd /setblock 40 152 -7 morepistons:triplestickypistonbase[meta=3]
+cmd /setblock 40 152 -6 minecraft:stone
+cmd /setblock 40 154 -7 morepistons:quadruplepistonbase[meta=3]
+cmd /setblock 40 150 7 morepistons:doublestickypistonbase[meta=2]
+cmd /setblock 40 150 6 minecraft:stone
+cmd /setblock 40 152 7 morepistons:triplepistonbase[meta=2]
+cmd /setblock 40 154 7 morepistons:quadruplestickypistonbase[meta=2]
+cmd /setblock 40 154 6 minecraft:stone
+wait 20
+cmd /setblock -8 150 0 minecraft:redstone_block
+cmd /setblock -8 152 0 minecraft:redstone_block
+cmd /setblock -8 154 0 minecraft:redstone_block
+cmd /setblock 8 150 0 minecraft:redstone_block
+cmd /setblock 8 152 0 minecraft:redstone_block
+cmd /setblock 8 154 0 minecraft:redstone_block
+cmd /setblock 17 149 0 minecraft:redstone_block
+cmd /setblock 20 149 0 minecraft:redstone_block
+cmd /setblock 23 149 0 minecraft:redstone_block
+cmd /setblock 17 160 0 minecraft:redstone_block
+cmd /setblock 20 160 0 minecraft:redstone_block
+cmd /setblock 23 160 0 minecraft:redstone_block
+cmd /setblock 40 150 -8 minecraft:redstone_block
+cmd /setblock 40 152 -8 minecraft:redstone_block
+cmd /setblock 40 154 -8 minecraft:redstone_block
+cmd /setblock 40 150 8 minecraft:redstone_block
+cmd /setblock 40 152 8 minecraft:redstone_block
+cmd /setblock 40 154 8 minecraft:redstone_block
+wait 100
+expect ^RODS [1-9][0-9] :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){var BP=Java.type('net.minecraft.core.BlockPos'),R=Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK,l=server.overworld(),n=0;for(var x=-12;x<57;x++)for(var y=147;y<163;y++)for(var z=-12;z<13;z++){var s=String(R.getKey(l.getBlockState(new BP(x,y,z)).getBlock()));if(s=='morepistons:pistonrod')n++;}return 'RODS '+n;}})).get()
+cmd /tp @s 0.5 151 12.5 180 0
+wait 40
+shot morepistons1710-look-east-west-extended
+cmd /tp @s 3.5 158 7.5 150 38
+wait 40
+shot morepistons1710-look-east-west-above-extended
+cmd /tp @s 20.5 151 10.5 180 -5
+wait 40
+shot morepistons1710-look-up-extended
+cmd /tp @s 20.5 153 10.5 180 -2
+wait 40
+shot morepistons1710-look-down-extended
+cmd /tp @s 52.5 151 0.5 90 0
+wait 40
+shot morepistons1710-look-north-south-extended
+cmd /tp @s 48.5 158 8.5 125 35
+wait 40
+shot morepistons1710-look-north-south-above-extended
+cmd /tp @s -1.5 150 2.5 150 15
+wait 40
+shot morepistons1710-look-head-close-extended
+cmd /setblock -8 150 0 minecraft:air
+cmd /setblock -8 152 0 minecraft:air
+cmd /setblock -8 154 0 minecraft:air
+cmd /setblock 8 150 0 minecraft:air
+cmd /setblock 8 152 0 minecraft:air
+cmd /setblock 8 154 0 minecraft:air
+cmd /setblock 17 149 0 minecraft:air
+cmd /setblock 20 149 0 minecraft:air
+cmd /setblock 23 149 0 minecraft:air
+cmd /setblock 17 160 0 minecraft:air
+cmd /setblock 20 160 0 minecraft:air
+cmd /setblock 23 160 0 minecraft:air
+cmd /setblock 40 150 -8 minecraft:air
+cmd /setblock 40 152 -8 minecraft:air
+cmd /setblock 40 154 -8 minecraft:air
+cmd /setblock 40 150 8 minecraft:air
+cmd /setblock 40 152 8 minecraft:air
+cmd /setblock 40 154 8 minecraft:air
+wait 100
+expect ^RODS 0$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){var BP=Java.type('net.minecraft.core.BlockPos'),R=Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK,l=server.overworld(),n=0;for(var x=-12;x<57;x++)for(var y=147;y<163;y++)for(var z=-12;z<13;z++){var s=String(R.getKey(l.getBlockState(new BP(x,y,z)).getBlock()));if(s=='morepistons:pistonrod')n++;}return 'RODS '+n;}})).get()
+cmd /tp @s 0.5 151 12.5 180 0
+wait 40
+shot morepistons1710-look-east-west-retracted
+cmd /tp @s 3.5 158 7.5 150 38
+wait 40
+shot morepistons1710-look-east-west-above-retracted
+cmd /tp @s 20.5 151 10.5 180 -5
+wait 40
+shot morepistons1710-look-up-retracted
+cmd /tp @s 20.5 153 10.5 180 -2
+wait 40
+shot morepistons1710-look-down-retracted
+cmd /tp @s 52.5 151 0.5 90 0
+wait 40
+shot morepistons1710-look-north-south-retracted
+cmd /tp @s 48.5 158 8.5 125 35
+wait 40
+shot morepistons1710-look-north-south-above-retracted
+cmd /tp @s -1.5 150 2.5 150 15
+wait 40
+shot morepistons1710-look-head-close-retracted
