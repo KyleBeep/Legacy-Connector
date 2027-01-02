@@ -1,0 +1,27 @@
+# The automatic driver (docs/wiki/Diagnostics.md, "The driver") over 1.7.10, second set: machines, multiparts, workstations, food, tools and wands.
+# Popular mods no suite held before (Mekanism itself is in drive-mc1710), and the libraries they require.
+# It uses everything they register and writes the log lines "DRIVE ..." (tools/dev/drive_report.py ranks them over several runs).
+# Jars pinned in jars/drive-mc1710b.json, never committed.
+# property: legacyconnector.drive=true
+# expect-log: DRIVE DONE
+# reject-log: DRIVE FAILED: the
+1.7.10 TechReborn-1.7.10-0.7.21.1131-universal
+1.7.10 RebornCore-1.1.0.15-universal
+1.7.10 Flaxbeard'sSteamPower-1.7.10-0.28.7
+1.7.10 Factorization-1.7.10-0.8.88.8.8888g
+1.7.10 plonk-1.7.10-10.0.4
+1.7.10 campfirebackport-1.7.10-1.11.3
+1.7.10 Totemic-1.7.10-0.7.1
+1.7.10 BetterBuildersWands-0.8.1-1.7.10r92+aec06c3
+1.7.10 EnchantingPlus-1.7.10-3.0.2-d
+1.7.10 SpiceOfLife-2.2.13-carrot
+1.7.10 AppleCore-3.4.0
+1.7.10 curvy_pipes-1.7.10-1.15.12
+1.7.10 notenoughwands-1.2.3
+1.7.10 Infinity-Water-Bucket-1.7.10-2.0.0
+1.7.10 MekanismGenerators-1.7.10-9.1.1.1031
+1.7.10 MekanismTools-1.7.10-9.1.1.1031
+1.7.10 Mekanism-1.7.10-9.1.1.1031
+1.7.10 ForgeMultipart-1.7.10-1.2.0.345-universal
+1.7.10 CodeChickenLib-1.1.7
+1.7.10 CodeChickenCore-1.7.10-1.0.7.48-universal
