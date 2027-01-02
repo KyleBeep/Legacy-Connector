@@ -3295,3 +3295,7 @@ net/minecraft/world/level/saveddata/maps/MapItemSavedData	getUpdatePacket	(Lnet/
 net/minecraft/world/item/crafting/Ingredient	$get$itemStacks	()[Lnet/minecraft/world/item/ItemStack;	org/kylebeep/legacyconnector/v1_16_5/migrate/Misc1165	filledStacks	(Lnet/minecraft/world/item/crafting/Ingredient;)[Lnet/minecraft/world/item/ItemStack;
 # the server's resources: 1.21.1's field of the name holds another type
 net/minecraft/server/MinecraftServer	$get$resources	()Lorg/kylebeep/legacyconnector/v1_16_5/migrate/ServerResources1165;	org/kylebeep/legacyconnector/v1_16_5/migrate/Misc1165	serverResourcesOf	(Lnet/minecraft/server/MinecraftServer;)Lorg/kylebeep/legacyconnector/v1_16_5/migrate/ServerResources1165;
+# --- Forge 36 still had IForgeVertexBuilder.getVertexBuilder(); two model constructors that took a root since 1.17
+com/mojang/blaze3d/vertex/VertexConsumer	getVertexBuilder	()Lcom/mojang/blaze3d/vertex/VertexConsumer;	org/kylebeep/legacyconnector/v1_15_2/migrate/Client1152	vertexBuilder	-
+net/minecraft/client/model/PigModel	<init>	(F)V	=args	org/kylebeep/legacyconnector/v1_16_5/migrate/ClientCalls1165.pigRoot@0	(Lnet/minecraft/client/model/geom/ModelPart;)V
+net/minecraft/client/model/TridentModel	<init>	()V	=args	org/kylebeep/legacyconnector/v1_16_5/migrate/ClientCalls1165.tridentRoot@	(Lnet/minecraft/client/model/geom/ModelPart;)V

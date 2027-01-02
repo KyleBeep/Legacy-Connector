@@ -19,4 +19,10 @@ class ForgeGaps1165RowsTest {
         calls(e + "onPlayerPreTick(Lnet/minecraft/world/entity/player/Player;)V", e + "onPreWorldTick(Lnet/minecraft/world/level/Level;)V",
                 e + "onPostWorldTick(Lnet/minecraft/world/level/Level;)V", e + "onPreServerTick()V", e + "onPostServerTick()V");
     }
+
+    @Test
+    void modelConstructorsAndTheVertexBuilder() {
+        calls("net/minecraft/client/model/PigModel.<init>(F)V", "net/minecraft/client/model/TridentModel.<init>()V",
+                "com/mojang/blaze3d/vertex/VertexConsumer.getVertexBuilder()Lcom/mojang/blaze3d/vertex/VertexConsumer;");
+    }
 }
