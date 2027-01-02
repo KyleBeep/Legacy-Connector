@@ -48,17 +48,34 @@ var C = (function () {
      */
     function loose(x0, y0, z0) {
         return R.onServer(function (p) {
-            var l = p.serverLevel(), at = new BP.MutableBlockPos(), unjoined = 0;
+            var l = p.serverLevel(), at = new BP.MutableBlockPos(), unjoined = 0, sample = [], lying = [], hung = 0, falling = [];
             var Block = Java.type("net.minecraft.world.level.block.Block");
             var Cross = Java.type("net.minecraft.world.level.block.CrossCollisionBlock"), Wall = Java.type("net.minecraft.world.level.block.WallBlock");
             for (var x = x0 - 80; x < x0 + 80; x++) for (var z = z0 - 80; z < z0 + 80; z++) for (var y = y0; y < y0 + 150; y++) {
                 var s = l.getBlockState(at.set(x | 0, y | 0, z | 0));
                 if (!(s.getBlock() instanceof Cross) && !(s.getBlock() instanceof Wall)) continue;
-                if (Block.updateFromNeighbourShapes(s, l, at.immutable()) !== s) unjoined++;
+                var pos = at.immutable(), should = Block.updateFromNeighbourShapes(s, l, pos);
+                if (should === s) continue;
+                unjoined++;
+                if (sample.length < 10) sample.push(pos.toShortString() + " is " + s + " should " + should + " W " + l.getBlockState(pos.west()) + " E "
+                        + l.getBlockState(pos.east()) + " N " + l.getBlockState(pos.north()) + " S " + l.getBlockState(pos.south()) + " U " + l.getBlockState(pos.above()));
             }
             var box = new (Java.type("net.minecraft.world.phys.AABB"))(x0 - 80, y0, z0 - 80, x0 + 80, y0 + 150, z0 + 80);
-            var items = l.getEntitiesOfClass(Java.type("net.minecraft.world.entity.item.ItemEntity").class, box).size();
-            return "ITEMS " + items + " UNJOINED " + unjoined + " ";
+            var items = l.getEntitiesOfClass(Java.type("net.minecraft.world.entity.item.ItemEntity").class, box);
+            for (var i = 0; i < items.size(); i++) {
+                var e = items.get(i), on = e.blockPosition();
+                lying.push(e.getItem() + " at " + on.toShortString() + " age " + e.getAge() + " in " + l.getBlockState(on).getBlock() + " on "
+                        + l.getBlockState(on.below()).getBlock());
+            }
+            var hanging = l.getEntitiesOfClass(Java.type("net.minecraft.world.entity.decoration.HangingEntity").class, box);
+            for (var j = 0; j < hanging.size(); j++) {
+                var h = hanging.get(j);
+                if (h.survives()) continue;
+                hung++;
+                if (falling.length < 10) falling.push(h.getType() + " at " + h.blockPosition().toShortString() + " " + h.getDirection());
+            }
+            return "ITEMS " + items.size() + " UNJOINED " + unjoined + " HANGING " + hanging.size() + " UNSUPPORTED " + hung
+                    + " | lying: " + lying.join("; ") + " | unsupported: " + falling.join("; ") + " | unjoined: " + sample.join("; ");
         });
     }
     /** Whether the two counts are of the same building: within 2 in 100 (what grows, falls or flows differs). */
