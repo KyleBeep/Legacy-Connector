@@ -267,6 +267,41 @@ class Mixin1201TargetRemapTest implements Opcodes {
         assertEquals(0, st.repair.dropped);
     }
 
+    @Test
+    void disconnectHooksOfTheServerListenersTakeTheReasonFromTheDetails() {
+        for (String listener : List.of("net/minecraft/server/network/ServerGamePacketListenerImpl", "net/minecraft/server/network/ServerLoginPacketListenerImpl")) {
+            String reason = "Lnet/minecraft/network/chat/Component;";
+            ClassNode n = mixin("m/LeaveMixin", listener);
+            handler(n, "left", "(" + reason + CI + ")V", "onDisconnect(" + reason + ")V");
+            Mixin1201.Stats st = run(n);
+            assertEquals("onDisconnect(Lnet/minecraft/network/DisconnectionDetails;)V", selector(find(n, "left$mcc1201")), listener);
+            assertEquals(0, st.repair.dropped, listener);
+        }
+    }
+
+    @Test
+    void structureCreationAndResourceReloadHooksFollow() {
+        String before = "Lnet/minecraft/core/RegistryAccess;";
+        String after = "Lnet/minecraft/world/level/StructureManager;Lnet/minecraft/world/level/chunk/ChunkAccess;"
+                + "Lnet/minecraft/world/level/levelgen/structure/templatesystem/StructureTemplateManager;";
+        for (String state : List.of("", "Lnet/minecraft/world/level/levelgen/RandomState;")) {
+            String old = before + state + after + "J";
+            ClassNode n = mixin("m/StructuresMixin", "net/minecraft/world/level/chunk/ChunkGenerator");
+            handler(n, "created", "(" + old + CI + ")V", "createStructures(" + old + ")V");
+            Mixin1201.Stats st = run(n);
+            assertEquals("createStructures(" + before + "Lnet/minecraft/world/level/chunk/ChunkGeneratorStructureState;" + after + ")V",
+                    selector(find(n, "created$mcc1201")), state);
+            assertEquals(0, st.repair.dropped, state);
+        }
+        String future = "Ljava/util/concurrent/CompletableFuture;";
+        String returnable = "Lorg/spongepowered/asm/mixin/injection/callback/CallbackInfoReturnable;";
+        ClassNode n = mixin("m/ReloadMixin", "net/minecraft/client/Minecraft");
+        handler(n, "reload", "(Z" + returnable + ")V", "reloadResourcePacks(Z)" + future);
+        Mixin1201.Stats st = run(n);
+        assertEquals("reloadResourcePacks(ZLnet/minecraft/client/Minecraft$GameLoadCookie;)" + future, selector(find(n, "reload$mcc1201")));
+        assertEquals(0, st.repair.dropped);
+    }
+
     /**
      * Fluid hooks of 1.18.2/1.19.2: a {@code @ModifyArgs} of a corner's draw and a {@code @ModifyVariable} of a face flag, both also taking the
      * parameters of tesselate. The draw takes floats and an alpha now, so the first gets a wrapper with the old arguments.
