@@ -4287,7 +4287,7 @@
    "mod": "Chocolate Quest Repoured Mod",
    "reported_as": "Chocolate Quest Repoured 2.8.0B (1.12.2)",
    "mc": "1.12.2",
-   "status": "partial",
+   "status": "works",
    "basis": "label",
    "details": "- Mobs always stay on place and don't walk to the player (but still attack if player approaches or if mob uses ranged weapon) - Some problems with structure generation <img width=\"1917\" height=\"1002\" alt=\"Снимок экрана 2027-01-02 173713\" src=\"https://github.com/user-attachments/assets/e6b72946-58f9-4685-a2ab-51e8f0c09d42\" /> <img width=\"1917\" height=\"1005\" alt=\"Снимок экрана 2027-01-02 173813\" sr…",
    "lc": "",
