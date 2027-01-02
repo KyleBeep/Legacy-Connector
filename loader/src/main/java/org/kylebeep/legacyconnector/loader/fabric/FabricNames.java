@@ -9,6 +9,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.objectweb.asm.ClassReader;
@@ -184,7 +185,9 @@ final class FabricNames extends Remapper {
     @Override
     public String mapMethodName(String owner, String name, String descriptor) {
         String api = API_ACCESSORS.get(owner + "." + name);
-        return api != null ? api : member(name, descriptor);
+        if (api != null) return api;
+        Set<String> own = ownRenamed.get(owner);
+        return own != null && own.contains(name + descriptor) ? name + "$own" : member(name, descriptor);
     }
 
     @Override
@@ -225,6 +228,48 @@ final class FabricNames extends Remapper {
             });
         }
         return s;
+    }
+
+    /** Class to the signatures of its jar's own methods that get another name ({@link #keepOwnNamesApart}). */
+    private Map<String, Set<String>> ownRenamed = Map.of();
+
+    /**
+     * A mod's own method may have the name a game method only gets now: {@code getItem()} of the mod beside its override of the game's stack getter,
+     * which is {@code getItem()} in Mojang's names. The two were one method afterwards, and the override called itself until the stack overflowed.
+     * For each hierarchy of {@code classes} (one jar's) such an own method is renamed, with the calls on those classes.
+     */
+    void keepOwnNamesApart(java.util.Collection<byte[]> classes) {
+        Map<String, ClassNode> jar = new HashMap<>();
+        for (byte[] data : classes) {
+            try {
+                ClassNode node = new ClassNode();
+                new ClassReader(data).accept(node, ClassReader.SKIP_CODE);
+                jar.put(node.name, node);
+            } catch (RuntimeException broken) {
+                // reported where it is translated
+            }
+        }
+        // the classes of the jar joined by their superclasses
+        Map<String, List<ClassNode>> hierarchies = new HashMap<>();
+        for (ClassNode node : jar.values()) {
+            ClassNode top = node;
+            for (int up = 0; up < 64 && jar.containsKey(top.superName); up++) top = jar.get(top.superName);
+            hierarchies.computeIfAbsent(top.name, k -> new ArrayList<>()).add(node);
+        }
+        Map<String, Set<String>> renamed = new HashMap<>();
+        for (List<ClassNode> hierarchy : hierarchies.values()) {
+            Set<String> games = new java.util.HashSet<>();
+            for (ClassNode node : hierarchy)
+                for (var m : node.methods) {
+                    String to = member(m.name, m.desc);
+                    if (!to.equals(m.name)) games.add(to + m.desc);
+                }
+            Set<String> clashes = new java.util.HashSet<>();
+            for (ClassNode node : hierarchy)
+                for (var m : node.methods) if (games.contains(m.name + m.desc) && member(m.name, m.desc).equals(m.name)) clashes.add(m.name + m.desc);
+            if (!clashes.isEmpty()) for (ClassNode node : hierarchy) renamed.put(node.name, clashes);
+        }
+        ownRenamed = renamed;
     }
 
     byte[] renameClass(byte[] data) {

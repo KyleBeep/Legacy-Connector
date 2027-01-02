@@ -223,6 +223,8 @@ public final class FabricTranslator {
             if (widener != null && entries.get(widener) != null) access = names.accessWidener(new String(entries.remove(widener), StandardCharsets.UTF_8));
         }
         entries = FabricTags.data(entries);
+        names.keepOwnNamesApart(entries.entrySet().stream().filter(c -> c.getKey().endsWith(".class") && !c.getKey().startsWith("META-INF/"))
+                .map(Map.Entry::getValue).toList());
         for (var e : entries.entrySet()) {
             String name = e.getKey();
             byte[] value = e.getValue();
