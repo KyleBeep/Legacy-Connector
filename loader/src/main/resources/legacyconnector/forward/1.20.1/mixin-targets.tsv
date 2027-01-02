@@ -2004,3 +2004,5 @@ W	net/minecraft/client/renderer/block/LiquidBlockRenderer	vertex	(Lcom/mojang/bl
 # 1.19.2 ItemRenderer.tryRenderGuiItem(entity, stack, x, y, seed[, z]) drew the item of every GUI slot: put back around GuiGraphics.renderItem
 E	net/minecraft/client/renderer/entity/ItemRenderer	tryRenderGuiItem	(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/item/ItemStack;III)V	private
 E	net/minecraft/client/renderer/entity/ItemRenderer	tryRenderGuiItem	(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/item/ItemStack;IIII)V	private
+# 1.19.2 MobEffectUtil.formatDuration(effect, factor) answered a String: put back by MobEffectDurationLegacy1192Mixin, which hands the game a hook's text
+E	net/minecraft/world/effect/MobEffectUtil	formatDuration	(Lnet/minecraft/world/effect/MobEffectInstance;F)Ljava/lang/String;	static	private source=public

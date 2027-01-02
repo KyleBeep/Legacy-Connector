@@ -145,4 +145,12 @@ class Mixin1201SurveyTargets1192Test implements Opcodes {
         handler(items, "four", "(" + living + stack + "IIII" + CI + ")V", "tryRenderGuiItem(" + living + stack + "IIII)V");
         kept(items);
     }
+
+    @Test
+    void aHookOfTheEffectTimeTextStays() {
+        ClassNode time = mixin("m/TimeMixin", "net/minecraft/world/effect/MobEffectUtil");
+        String effect = "(" + NM + "world/effect/MobEffectInstance;F)Ljava/lang/String;";
+        handler(time, "text", "(" + NM + "world/effect/MobEffectInstance;F" + CIR + ")V", "formatDuration" + effect).access |= ACC_STATIC;
+        kept(time);
+    }
 }
