@@ -178,6 +178,16 @@ public final class ClientCalls1165 {
         return Parts1165.bake(PigModel.createBodyLayer(CubeDeformation.NONE));
     }
 
+    /** {@code new PigModel(inflate)}. */
+    public static ModelPart pigRoot(float inflate) {
+        return Parts1165.bake(PigModel.createBodyLayer(new CubeDeformation(inflate)));
+    }
+
+    /** {@code new TridentModel()}. */
+    public static ModelPart tridentRoot() {
+        return Parts1165.bake(net.minecraft.client.model.TridentModel.createLayer());
+    }
+
     /** {@code new BeeModel()}. */
     public static ModelPart beeRoot() {
         return Parts1165.bake(net.minecraft.client.model.BeeModel.createBodyLayer());
