@@ -439,9 +439,11 @@ public class Loader {
         if (wrong) throw new LoaderException("Unable to parse dependency string " + dependencyString);
     }
 
+    /** As FML: the mod in its loading step, else (a handler or a thread of its own) the mod whose code is calling. */
     public ModContainer activeModContainer() {
         ModContainer active = LegacyModContainer1710.active();
-        return active != null ? active : mcc$otherVersionActive();
+        if (active == null) active = mcc$otherVersionActive();
+        return active != null ? active : modController.mcc$fromStack(getModList());
     }
 
     private static final java.util.Map<org.kylebeep.legacyconnector.core.LegacyModRecord, ModContainer> MCC_OTHER_VERSION =
