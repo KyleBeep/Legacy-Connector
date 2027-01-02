@@ -5,6 +5,7 @@
   "compatibilityLevel": "JAVA_21",
   "plugin": "org.kylebeep.legacyconnector.mixinplugin.LegacyMixinPlugin",
   "mixins": [
+    "IOUtilitiesGuardMixin",
     "ServerLevelTellsMixin", "ServerLevelKnownStartsMixin", "HoverItemOldFormsMixin",
     "EntityOwnSoundMixin", "PlayerOwnSoundMixin",
     "ServerItemRefusedMixin", "ServerToolRefusedMixin",
@@ -988,6 +989,7 @@
     "ScreenRender1122Mixin",
     "CameraHookModern1122Mixin",
     "ClientPacketListenerHookModern1122Mixin", "ClientPacketListenerToldPlacesMixin",
+    "ClientPacketListenerOldGroundMixin",
     "ClientPacketListenerHook1710Mixin",
     "ClientPacketListenerLateRemovalMixin",
     "ClientPacketListenerEntityStatesMixin",
