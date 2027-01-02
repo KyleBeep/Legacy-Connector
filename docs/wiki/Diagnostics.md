@@ -219,6 +219,8 @@ their commands are attributed through `core/CommandOwners`.
 not finish, failures (the same cause in one entry, most mods first), then sure gaps and suspects (the same method and occasion in one entry), each with
 mod, version and method.
 
+`python tools/dev/drive_report.py --faults [--known <older run folder>] <run folder> ...` is the short form for reading a few downloaded runs: the distinct faults from the driver's file, the logs, crash reports and a client run's `report.md`, each with whose it looks to be and whether the older run of the same set had it.
+
 The workflow **Weekly driver** (`.github/workflows/drive.yml`, Saturdays and by hand) runs every `drive-*` suite on GitHub through `suites.yml` and
 puts `drive_report.py`'s list in the run's summary and its `drive-report` artifact, the failures the last report did not have first. Nothing is committed.
 

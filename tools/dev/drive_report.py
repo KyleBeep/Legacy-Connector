@@ -2,6 +2,12 @@
 """One ranked list from the "DRIVE" lines of several runs of the automatic driver (docs/wiki/Diagnostics.md, "The driver").
 
     python tools/dev/drive_report.py [--limit N] [--expect "<name> ..."] [--state-in F] [--state-out F] <run> [<run> ...]
+    python tools/dev/drive_report.py --faults [--known <folder> ...] [--limit N] <run folder> [...]
+
+--faults reads downloaded run folders (legacyconnector-drive.txt, latest.log or log.txt, crash reports, a client run's report.md) and prints one
+short list of distinct faults: crashes and mods that did not load first, then the driver's failures, then the logs' errors. A link or cast error
+is one fault per message (a missing library one per package), anything else one per exception and top frame outside the game; over mods and
+subjects. Each says whose it looks to be (layer, mod, a missing library; a guess from the frames) and whether --known's run of the same set had it.
 
 A run is a log (latest.log, a suite's log.txt, logs/legacyconnector-drive.txt) or a folder that holds one; `name=path` names it, else the name is the
 `drive-...` part of the path. Order of the list: runs that did not finish, failures (the same cause in one entry, most mods first), sure gaps, suspects
@@ -219,14 +225,271 @@ def read(spec):
         return name, f.read()
 
 
+# ---- --faults: distinct faults of one or a few runs, from every file a run leaves
+
+LINK_ERRORS = ("ClassCastException", "NoSuchMethodError", "NoSuchFieldError", "NoClassDefFoundError", "ClassNotFoundException", "AbstractMethodError",
+               "IllegalAccessError", "VerifyError", "IncompatibleClassChangeError")
+MISSING_CLASS = ("NoClassDefFoundError", "ClassNotFoundException")
+GAME = re.compile(r"^(java|javax|jdk|sun|net\.minecraft|net\.neoforged|com\.mojang|cpw|org\.spongepowered|it\.unimi|com\.google|org\.apache|io\.netty|org\.lwjgl)\.")
+LAYER = re.compile(r"^(org\.kylebeep\.legacyconnector|legacyconnector)\.")
+PLATFORM = ("java.", "net.minecraft", "net.neoforged", "org.kylebeep.", "legacyconnector.", "com.mojang.")
+MIXIN = re.compile(r"\$[a-z]{3}\d{3}\$([a-z0-9_]+)\$")
+LINE = re.compile(r"^\[[^\]]*\] \[[^\]]*/(?P<level>[A-Z]+)\] \[(?P<logger>[^\]]*)\]: (?P<text>.*)$")
+EXCEPTION = re.compile(r"^(?:Caused by: )?(?P<type>(?:[a-z_]\w*\.)+[A-Z][\w$]*(?:Exception|Error|Throwable))(?:: (?P<message>.*))?$")
+INLINE = re.compile(r"\b((?:java\.lang|java\.util)\.\w+(?:Exception|Error))(?:: (.*))?")
+FRAME = re.compile(r"^\s+at (?:(?P<module>[^\s(]*)/)?(?P<method>[\w.$<>]+)\((?:[^:)]*(?::(?P<line>\d+))?)\)")
+# what kind of sighting, worst first
+KINDS = ("crash", "not loaded", "driver", "log", "scene")
+# errors of the machine, not of the run: the narrator has no speech library on a runner
+NOISE = ("com.mojang.text2speech",)
+
+
+def frame_owner(module, method):
+    """'game', 'layer', 'mod' or 'mixin:<mod>' for a frame; the module name of a log's trace says more than the package does."""
+    mixin = MIXIN.search(method)
+    if mixin:
+        return "layer" if mixin[1] == "legacyconnector" else "mixin:" + mixin[1]
+    module = (module or "").split("/")[-1].split("@")[0]
+    if LAYER.match(method) or module == "legacyconnector":
+        return "layer"
+    return "game" if GAME.match(method) or module in ("minecraft", "neoforge") else "mod"
+
+
+def normalized(message):
+    return re.sub(r"\b([a-z0-9_]+):[a-z0-9_/.]+", r"\1:*", re.sub(r"\d+", "N", message or "")).strip()[:160]
+
+
+def sighting(kind, error, message, frames, subject="", mod=None, count=1):
+    """frames: [(owner, "a.b.C.m:12")] from the top."""
+    error = error.rsplit(".", 1)[-1]
+    inner = re.search(r"Exception (?:java\.lang\.)?(\w+(?:Error|Exception)): (\S+)", message or "")
+    if error == "ExceptionInInitializerError" and inner:
+        error, message = inner[1], inner[2]
+    outside = [(o, f) for o, f in frames if o != "game"]
+    mods = next((f for o, f in frames if o == "mod" or o.startswith("mixin:")), None)
+    layers = next((f for o, f in frames if o == "layer"), None)
+    # the top frame that is not the game's; a driver line does not say whether its layer frame lies above the mod's
+    top = frames[0] if frames and frames[0][0] != "game" else next(((o, f) for o, f in outside if f == mods), outside[0] if outside else None)
+    whose = "unclear"
+    if top:
+        whose = "layer" if top[0] == "layer" else "mod"
+    if error in MISSING_CLASS:
+        error = "MissingClass"
+    if error == "MissingClass" or error in LINK_ERRORS:
+        cast = re.search(r"class (\S+) cannot be cast to class (\S+)", message or "")
+        if error == "MissingClass":
+            name = re.split(r"[\s(]", (message or "?").strip())[0].replace("/", ".")
+            detail = ".".join(name.split(".")[:3]) if name.count(".") > 2 else name
+            whose = "layer" if name.startswith(PLATFORM) or name.startswith("net.minecraftforge") else "library"
+        elif cast:
+            source = cast[1] if cast[1].startswith(PLATFORM) else "a mod's class"
+            detail = "%s cannot be %s" % (source, cast[2])
+            if LAYER.match(cast[2]) or LAYER.match(cast[1]) or LAYER.match(cast[2].replace("net.minecraftforge.", "legacyconnector.")):
+                whose = "layer"
+        else:
+            detail = normalized(message)
+            if error != "ClassCastException" or "legacyconnector" in (message or ""):
+                whose = "layer"
+    elif error.startswith("Json"):
+        detail = normalized(message)
+        whose = "data"
+    else:
+        detail = re.sub(r":-?\d+$", "", top[1]) if top else normalized(message)
+    return {"key": (error, detail), "kind": kind, "whose": whose, "message": message or "", "subject": subject, "mod": mod, "count": count,
+            "top": top[1] if top else (frames[0][1] if frames else ""), "mod_frame": mods, "layer_frame": layers}
+
+
+def driver_sightings(parsed):
+    out = []
+    for (mod, obj, step), (error, message, rest, count) in parsed["failures"].items():
+        frames = []
+        for i, part in enumerate(rest.split(", ")):
+            label, _, name = part.rpartition(" ")
+            if i == 0 or label in ("mod", "layer"):
+                plain = re.sub(r":-?\d+$", "", name)
+                owner = frame_owner(None, plain) if i == 0 else label
+                frames.append((owner, name))
+        subject = "%s %s" % (obj, step)
+        if mod == "-":
+            named = re.search(r"\b([a-z0-9_]+):[a-z0-9_]", subject)
+            mod = named[1] if named else None
+        out.append(sighting("driver", error, message, frames, subject, mod, count))
+    return out
+
+
+def log_sightings(text, crash=False):
+    """The errors of a log (ERROR and FATAL traces, and what the layer reports in one line) or of a crash report."""
+    out, lines = [], text.splitlines()
+    level, header, logger, i = "", "", "", 0
+    while i < len(lines):
+        line = lines[i]
+        head = LINE.match(line)
+        if head:
+            level, header, logger = head["level"], head["text"], head["logger"]
+            said = head["text"]
+            if "LegacyConnector/" in head["logger"] and "LegacyConnector/Drive" not in head["logger"] and level in ("WARN", "ERROR", "FATAL"):
+                named = re.search(r"\bmod '?([a-z0-9_]+)'? (?:cannot|threw)|\bentry ([a-z0-9_]+):", said)
+                mod = named and (named[1] or named[2])
+                missing = re.search(r"cannot run here: missing class ([\w.$]+)", said)
+                found = INLINE.search(said)
+                if missing:
+                    out.append(sighting("not loaded", "ClassNotFoundException", missing[1], [], "while loading", mod))
+                elif found and not (i + 1 < len(lines) and (FRAME.match(lines[i + 1]) or EXCEPTION.match(lines[i + 1]))):
+                    one = sighting("log", found[1], found[2], [], said[:100], mod)
+                    if one["key"][0] != "MissingClass":
+                        # the log cuts such a line anywhere, class names included: what the layer was doing tells one fault from another
+                        report = said[:found.start()].rstrip(" :.(")
+                        report = re.sub(r"\b([Mm]od) '?[a-z0-9_]+'? ", r"\1 * ", report)
+                        report = re.sub(r"its [\w ]+ handler", "its * handler", normalized(report))
+                        one["key"] = (one["key"][0], re.sub(r"^java\.lang\.$|: java\.lang$", "", report))
+                        one["whose"] = "layer" if "could not be written" in report else one["whose"]
+                    out.append(one)
+            i += 1
+            continue
+        start = EXCEPTION.match(line)
+        if not start or not (crash or level in ("ERROR", "FATAL") and not any(n in logger for n in NOISE)):
+            i += 1
+            continue
+        chain = []
+        while i < len(lines):
+            cause_line = EXCEPTION.match(lines[i])
+            if cause_line:
+                chain.append((cause_line["type"], cause_line["message"], []))
+            elif chain and (frame := FRAME.match(lines[i])):
+                at = frame["method"] + (":" + frame["line"] if frame["line"] else "")
+                chain[-1][2].append((frame_owner(frame["module"], frame["method"]), at, frame["module"]))
+            elif not re.match(r"^\s+(\.\.\. \d+ more|at )|^Stacktrace:", lines[i]):
+                break
+            i += 1
+        chain = [c for c in chain if c[2]]
+        if chain:
+            error, message, frames = chain[-1]
+            module = next((m.split("/")[-1].split("@")[0] for o, _, m in frames if o == "mod" and m), None)
+            out.append(sighting("crash" if crash else "log", error, message, [(o, f) for o, f, _ in frames], "" if crash else header[:100], module))
+        if crash:
+            break  # what follows repeats the trace
+    return out
+
+
+def slurp(path):
+    with open(path, encoding="utf-8", errors="replace") as f:
+        return f.read()
+
+
+def run_sightings(folder):
+    """Everything wrong that one run folder says."""
+    files = {os.path.basename(p): p for p in log_in(folder)}
+    log = files.get("latest.log") or files.get("log.txt")
+    drive = files.get("legacyconnector-drive.txt") or log
+    out, crashed = [], False
+    for d in ("crash", "crash-reports", os.path.join("logs", "crash-reports")):
+        d = os.path.join(folder, d)
+        for name in sorted(os.listdir(d)) if os.path.isdir(d) else []:
+            crashed = True
+            out += log_sightings(slurp(os.path.join(d, name)), crash=True)
+    if drive:
+        parsed = parse(slurp(drive))
+        out += driver_sightings(parsed)
+        why = parsed["unfinished"]
+        if why:
+            missing = re.search(r"mod (\S+) did not load: .*?(ClassNotFoundException|NoClassDefFoundError): ([\w./$]+)", why)
+            if missing:
+                out.append(sighting("not loaded", missing[2], missing[3], [], "the driven mod", missing[1]))
+            else:
+                out.append(sighting("not loaded", "DriveUnfinished", re.sub(r"; .*", "", why), [], why[:100]))
+    if log:
+        out += log_sightings(slurp(log))
+    report = os.path.join(folder, "report.md")
+    if os.path.isfile(report):
+        for what in re.findall(r"^- FAILED: (.*)$", slurp(report), re.M):
+            if not (crashed and ("crash" in what or "got no matching answer" in what)):
+                out.append(sighting("scene", "SceneFailed", what[:200], [], "report.md"))
+    return out
+
+
+def faults(specs):
+    """[(fault, ...)] ranked, of the run folders named (a folder of downloaded artifacts stands for the runs in it)."""
+    found = {}
+    for spec in specs:
+        for folder in expand(spec):
+            hits = re.findall(r"drive-(?:client-)?[a-z0-9]+", os.path.abspath(folder).replace("\\", "/"))
+            run = hits[-1] if hits else os.path.basename(os.path.normpath(folder))
+            here = {}
+            for s in run_sightings(folder):
+                f = here.setdefault(s["key"], dict(s, mods=set(), runs={run}, counts={}))
+                f["counts"][s["kind"]] = f["counts"].get(s["kind"], 0) + s["count"]
+                if KINDS.index(s["kind"]) < KINDS.index(f["kind"]):
+                    f["kind"] = s["kind"]
+                if s["mod"]:
+                    f["mods"].add(s["mod"])
+                for part in ("mod_frame", "layer_frame", "top", "subject"):
+                    f[part] = f[part] or s[part]
+                if f["whose"] == "unclear":
+                    f["whose"] = s["whose"]
+            for key, f in here.items():
+                # one occurrence often stands both in the log and in the driver's list
+                f["count"] = max(f.pop("counts").values())
+                into = found.setdefault(key, f)
+                if into is not f:
+                    into["mods"] |= f["mods"]
+                    into["runs"] |= f["runs"]
+                    into["count"] += f["count"]
+                    into["kind"] = min(into["kind"], f["kind"], key=KINDS.index)
+    return sorted(found.values(), key=lambda f: (f["whose"] == "data", KINDS.index(f["kind"]), -len(f["mods"]), -f["count"], f["key"]))
+
+
+def render_faults(found, known=None, limit=30):
+    """known: the faults of older runs; one is "had before" when a run of the same set had it."""
+    older = {(run, f["key"]) for f in known or () for run in f["runs"]}
+    sets = {run for f in known or () for run in f["runs"]}
+    out = ["%d distinct faults" % len(found)]
+    if known is not None:
+        new = [f for f in found if not any((r, f["key"]) in older for r in f["runs"])]
+        now = {(r, f["key"]) for f in found for r in f["runs"]}
+        ran = {r for r, _ in now}
+        out[0] += ", %d not in the older runs, %d of theirs not seen now" % (len(new), len({k for r, k in older - now if r in ran}))
+        found = new + [f for f in found if f not in new]
+    for n, f in enumerate(found[:limit], 1):
+        mark = ""
+        if known is not None:
+            if any((r, f["key"]) in older for r in f["runs"]):
+                mark = " [had before]"
+            else:
+                mark = " [NEW]" if f["runs"] & sets else " [no older run of this set]"
+        mods = sorted(f["mods"])
+        who = "" if not mods else ", %d mod(s): %s%s" % (len(mods), ", ".join(mods[:4]), ", ..." if len(mods) > 4 else "")
+        error, detail = f["key"]
+        out.append("%2d.%s %s, %s: %s %s" % (n, mark, f["kind"], "whose unclear" if f["whose"] == "unclear" else f["whose"], error, detail))
+        out.append("    x%d%s (%s)" % (f["count"], who, ", ".join(sorted(f["runs"]))))
+        example = f["subject"]
+        if f["message"] and f["message"] not in detail:
+            example = (example + " :: " if example else "") + f["message"][:140]
+        if example:
+            out.append("    e.g. %s" % example)
+        frames = [("mod", f["mod_frame"]), ("layer", f["layer_frame"])]
+        if f["top"] and f["top"] not in (f["mod_frame"], f["layer_frame"]):
+            frames.insert(0, ("top", f["top"]))
+        if any(v for _, v in frames):
+            out.append("    " + "  ".join("%s %s" % (k, v) for k, v in frames if v))
+    if len(found) > limit:
+        out.append("and %d more (--limit)" % (len(found) - limit))
+    return "\n".join(out)
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("runs", nargs="*")
-    parser.add_argument("--limit", type=int, default=50, help="entries per section (50)")
+    parser.add_argument("--limit", type=int, help="entries per section (50); with --faults, faults listed (30)")
+    parser.add_argument("--faults", action="store_true", help="the distinct faults of run folders")
+    parser.add_argument("--known", action="append", default=[], help="with --faults: an older run folder (may be given more than once)")
     parser.add_argument("--expect", default="", help="names of runs that must be there, separated by spaces")
     parser.add_argument("--state-in", help="what an earlier report wrote with --state-out; a file that is not there is no earlier report")
     parser.add_argument("--state-out")
     args = parser.parse_args(argv)
+    if args.faults:
+        print(render_faults(faults(args.runs), faults(args.known) if args.known else None, args.limit or 30))
+        return
+    args.limit = args.limit or 50
     found = [(name, text) for name, text in (read(r) for spec in args.runs for r in expand(spec)) if text is not None]
     runs = [(name, parse(text)) for name, text in found]
     missing = sorted(set(args.expect.split()) - {name for name, _ in runs})

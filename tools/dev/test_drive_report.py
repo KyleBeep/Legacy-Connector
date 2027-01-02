@@ -31,6 +31,38 @@ class DriveReportTest(unittest.TestCase):
         self.assertIn("a (1.20.1): a:apple", text)
         self.assertEqual({}, drive_report.parse(lines)["failures"])
 
+    def test_faults_are_distinct_over_mods_and_subjects_and_say_what_an_older_run_had(self):
+        cast = ("java.lang.ClassCastException (class net.minecraft.world.Enchantment cannot be cast to class "
+                "org.kylebeep.legacyconnector.LegacyEnchantment (net.mine...)")
+        drive = ("DRIVE FAILED a a:pick wear it out: %s, at net.minecraft.world.ItemStack.hurt:1, mod a.Item.hurt:2\n"
+                 "DRIVE FAILED b b:axe wear it out: %s, at b.Axe.use:3, mod b.Axe.use:3\n"
+                 "DRIVE FAILED b b:axe use on a block: java.lang.ClassNotFoundException (other.lib.api.Thing), at b.Axe.on:9\n") % (cast, cast)
+        log = ("[12:00:00] [Server thread/ERROR] [x.Y/]: Exception in a handler\n"
+               "java.lang.RuntimeException: wrapped\n"
+               "\tat TRANSFORMER/minecraft@1.21.1/net.minecraft.A.a(A.java:1)\n"
+               "Caused by: java.lang.NullPointerException: x is null\n"
+               "\tat TRANSFORMER/legacyconnector@1/org.kylebeep.legacyconnector.Bridge.call(Bridge.java:40) ~[%1]\n"
+               "\tat TRANSFORMER/b@1/b.Axe.tick(Axe.java:5)\n"
+               "[12:00:01] [Server thread/INFO] [x.Y/]: done\n")
+        with tempfile.TemporaryDirectory() as folder:
+            def run(name, drive_text, log_text=""):
+                path = os.path.join(folder, name, "drive-mc1201")
+                os.makedirs(path)
+                for file, text in (("legacyconnector-drive.txt", drive_text), ("log.txt", log_text)):
+                    with open(os.path.join(path, file), "w", encoding="utf-8") as f:
+                        f.write(text)
+                return path
+
+            found = drive_report.faults([run("new", drive, log)])
+            older = drive_report.faults([run("old", drive.splitlines()[0] + "\n")])
+        self.assertEqual([("ClassCastException", "layer", ["a", "b"]), ("MissingClass", "library", ["b"]), ("NullPointerException", "layer", ["b"])],
+                         [(f["key"][0], f["whose"], sorted(f["mods"])) for f in found])
+        self.assertEqual("org.kylebeep.legacyconnector.Bridge.call", found[2]["key"][1])
+        text = drive_report.render_faults(found, older)
+        self.assertIn("3 distinct faults, 2 not in the older runs", text)
+        self.assertIn("[had before] driver, layer: ClassCastException", text)
+        self.assertIn("[NEW] driver, library: MissingClass other.lib.api", text)
+
     def test_a_client_scenes_report_keeps_its_name_and_version(self):
         with tempfile.TemporaryDirectory() as folder:
             run = os.path.join(folder, "drive-client-mc1122")
