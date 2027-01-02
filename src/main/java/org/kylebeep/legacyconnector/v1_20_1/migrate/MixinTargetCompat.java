@@ -442,6 +442,16 @@ public final class MixinTargetCompat {
     }
 
     /** 1.20.1's {@code onDisconnect(Component reason)}: the reason of 1.21.1's {@code DisconnectionDetails}. */
+    /** 1.20.1's {@code createStructures(..., long seed)}: the level's seed, which 1.21.1's structure state holds. */
+    public static long levelSeed(net.minecraft.world.level.chunk.ChunkGeneratorStructureState state) {
+        return state.getLevelSeed();
+    }
+
+    /** 1.19.2's {@code createStructures(registries, randomState, ...)}: the random state, which 1.21.1's structure state holds. */
+    public static net.minecraft.world.level.levelgen.RandomState randomStateOf(net.minecraft.world.level.chunk.ChunkGeneratorStructureState state) {
+        return state.randomState();
+    }
+
     public static net.minecraft.network.chat.Component disconnectReason(net.minecraft.network.DisconnectionDetails details) {
         return details.reason();
     }
