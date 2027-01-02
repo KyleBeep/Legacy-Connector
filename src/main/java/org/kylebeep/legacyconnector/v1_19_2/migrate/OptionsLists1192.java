@@ -23,6 +23,18 @@ public final class OptionsLists1192 {
         return look(list, width, height);
     }
 
+    /** 1.20.3 and 1.20.4 {@code OptionsList(minecraft, width, height, top, itemHeight)}. */
+    public static OptionsList createAt(Minecraft minecraft, int width, int height, int top, int itemHeight) {
+        OptionsList list = new OptionsList(minecraft, width, new Host(minecraft, width, top + height));
+        list.updateSizeAndPosition(width, height, top);
+        return look(list, width, top + height);
+    }
+
+    /** 1.20.5 and 1.20.6 {@code OptionsList(minecraft, width, height, screen)}: 1.21's takes the height from the screen's layout, which places it. */
+    public static OptionsList createFor(Minecraft minecraft, int width, int height, OptionsSubScreen screen) {
+        return new OptionsList(minecraft, width, screen);
+    }
+
     /** Drawn as in the version of the mod that builds it now. */
     public static OptionsList look(OptionsList list, int width, int height) {
         LegacyListLook look = (LegacyListLook) list;

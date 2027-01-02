@@ -1,7 +1,7 @@
 # Chocolate Quest Repoured 2.8.0B: a dungeon on the ground of a superflat world (y -60). Its support hill searches the ground downward with a position kept
 # in a static field and stopped at y 0, where 1.12.2's world ended: the columns the structure leaves empty counted as higher than the ground and walls of
 # dirt rose around the castle. cqr1122-dungeon builds the same above y 0.
-# judge: cqr-dungeon-low: a castle standing on the grass, no walls of dirt rising around it.
+# judge: cqr-dungeon-low: a castle seen from outside, standing on the grass, no walls of dirt rising around it.
 failures: all
 mods: 1.12.2 Chocolate_Quest_Repoured-1.12.2-2.8.0B
 mods: 1.12.2 geckolib-forge-1.12.2-3.0.31
@@ -15,9 +15,12 @@ cmd /tp @s 0 20 0
 wait 100
 expect ^STARTED$ :: C.generate('Castle', 0, -60, 60)
 wait 900
-expect ^BLOCKS\s[0-9]{4,}\sBADDOORS\s0\s :: C.count(0, -60, 60)
-js C.dirtAbove(0, -60, 60)
-cmd /tp @s 0 0 -60 0 20
+expect ^BLOCKS\s[0-9]{4,}\sBADDOORS\s0(\s|$) :: C.count(0, -60, 60)
+# the building holds some 1500 of these itself; the walls of a hill computed from columns "without ground" added some 37000
+expect ^DIRTABOVE\s([0-9]{1,3}|[12][0-9]{3}|3000)\s :: C.dirtAbove(0, -60, 60)
+# from outside, above a corner; spectator, so that the camera stays where it is put
+cmd /gamemode spectator @s
+cmd /tp @s 56 -4 4 45 25
 wait 100
 shot cqr-dungeon-low
 logabsent NullPointerException

@@ -79,6 +79,23 @@ class DrawnByNeighboursTest {
         assertTrue(level.getBlockState(AT).getValue(BlockStateProperties.WEST), "" + level.getBlockState(AT));
     }
 
+    /** A wall beside a stair that becomes a corner: its full face is there only once the stair is joined. */
+    @Test
+    void stairsAreJoinedBeforeTheWallBesideThem() throws Exception {
+        var stair = Blocks.STONE_BRICK_STAIRS.defaultBlockState().setValue(BlockStateProperties.HALF, net.minecraft.world.level.block.state.properties.Half.TOP);
+        var blocks = new HashMap<BlockPos, BlockState>();
+        blocks.put(AT, Blocks.COBBLESTONE_WALL.defaultBlockState());
+        blocks.put(AT.east(), stair.setValue(BlockStateProperties.HORIZONTAL_FACING, net.minecraft.core.Direction.SOUTH));
+        blocks.put(AT.east().north(), stair.setValue(BlockStateProperties.HORIZONTAL_FACING, net.minecraft.core.Direction.WEST));
+        var level = BlocksLevel.withTiles(blocks, false).withServer();
+        var all = new it.unimi.dsi.fastutil.longs.LongOpenHashSet();
+        for (var p : blocks.keySet()) all.add(p.asLong());
+        NeighbourUpdates.joinWritten(all, level, level::put);
+        var wall = level.getBlockState(AT);
+        assertTrue(wall.getValue(BlockStateProperties.EAST_WALL) != net.minecraft.world.level.block.state.properties.WallSide.NONE,
+                wall + " beside " + level.getBlockState(AT.east()));
+    }
+
     private static it.unimi.dsi.fastutil.longs.LongSet written(BlockPos pos) {
         return it.unimi.dsi.fastutil.longs.LongSet.of(pos.asLong());
     }

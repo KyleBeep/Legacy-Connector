@@ -102,7 +102,7 @@ public final class BlockFlattening1710 {
         // which subtype each metadata value is: its own if an item places it, else the subtype it drops as, else the base
         // with raised limits (above 15 only where an item places one) the values a subtype drops from are looked for in all 16 bits: GregTech's natural
         // ore 8012 drops as 12
-        int limit = java.util.Collections.max(itemsByMeta.keySet()) > 15 ? org.kylebeep.legacyconnector.v1_7_10.compat.ids.WideIds1710.METADATA + 1 : 16;
+        int limit = java.util.Collections.max(itemsByMeta.keySet()) > 15 ? org.kylebeep.legacyconnector.v1_7_10.compat.ids.WideIds1710.metadataMask() + 1 : 16;
         int[] owner = owners(itemsByMeta.keySet(), limit, m -> placedMeta(ib, block.damageDropped(m)));
         ResourceLocation baseId = BuiltInRegistries.BLOCK.getKey(base.block());
         Map<Integer, List<Integer>> metasOf = new java.util.HashMap<>();

@@ -1284,7 +1284,8 @@ install it (`native`, not in `probe.json`). `--all-builds` probes everything in 
   - `soft` (1.20.1, shown as status `loads` with a note): every unresolved reference sits where nothing runs. `tools/compat/soft_links.py` reads the class files of the translated jar
     (`-Pgap.translated.dir`, the names the report uses), walks class references from the entry points (`@Mod` classes, event subscriber classes, service providers and mixin
     classes, which always count as reachable) and calls a symbol hard when a reachable class that is not an integration class holds it; another mod's API is soft only when `mods.toml`
-    declares that mod as not mandatory. A Minecraft/Forge member no class holds is hard (cannot be shown to sit in dead code). `probe.py --detail <file>` also writes `<file>.soft.tsv`: per
+    declares that mod as not mandatory. For another mod's API, a class reached only through an integration class (a `compat`/`integration` package, a class name ending
+    `Compat`/`Integration`) does not count as running either. A Minecraft/Forge member no class holds is hard (cannot be shown to sit in dead code). `probe.py --detail <file>` also writes `<file>.soft.tsv`: per
     unresolved reference its holder class and verdict. The layer's `SoftLink1201` stand-ins only throw when executed, which is why such a jar can start.
   The soft verdict was checked on a server with 10 jars (8 loaded; the two failures were not unresolved-reference failures, see [Legacy-1.20.1-Failure-Classes](Legacy-1.20.1-Failure-Classes.md)).
   `python tools/compat/test_rating.py` tests the rules, `python tools/compat/card_numbers.py` prints the numbers of the site's version cards from `mods.json`.

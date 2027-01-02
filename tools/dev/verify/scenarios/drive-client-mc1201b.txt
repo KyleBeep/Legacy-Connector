@@ -1,0 +1,16 @@
+# The automatic driver in a client (docs/wiki/Diagnostics.md, "The driver"), second 1.20.1 set: mods with screens and workstations that have no
+# official 1.21.1 build (Paper Kite Manor, No Tree Punching, LatiaoCraft 2, Dungeon Now Loading, Tarot Cards). "screens": every window their things
+# open is drawn, hovered and clicked. The server part is in suites drive-mc1201c and drive-mc1201d. Findings are lines "DRIVE ..." in the log and in
+# logs/legacyconnector-drive.txt; a picture (drive-*.png) is kept only of what is flagged.
+mods: 1.20.1 Paper_Kite_Manor-1.0.2-bugfix
+mods: 1.20.1 notreepunching-forge-1.20-7.1.0
+mods: 1.20.1 latiaocraft2-forge-1.20.1-1.5.1
+mods: 1.20.1 Dungeon Now Loading-forge-1.20.1-2.2
+mods: 1.20.1 tarotcards-1.20-1.7.0
+wait 100
+drive papercraft_magic_decoration,notreepunching,ltc2,dungeonnowloading,tarotcards 11 screens
+wait 20
+shot drive-client-mc1201b-end
+# the driver put the player back, and ran to its end
+expect ^false$ :: String(mc.player.isSpectator())
+logabsent DRIVE FAILED: the

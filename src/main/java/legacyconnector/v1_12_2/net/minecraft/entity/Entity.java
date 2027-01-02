@@ -868,7 +868,7 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
 
     public static int mcc$get$dimension(Entity e) {
         var m = e.mcc$entity;
-        return m != null ? org.kylebeep.legacyconnector.core.WrittenDimension.read(e.mcc$writtenDimension, m, EntityBridge1122.dimensionId(m.level())) : e.mcc$local_dimension;
+        return m != null ? org.kylebeep.legacyconnector.core.WrittenDimension.read(e.mcc$writtenDimension, m, EntityBridge1122.dimensionId(org.kylebeep.legacyconnector.core.WrittenDimension.levelOf(m))) : e.mcc$local_dimension;
     }
 
     public static void mcc$set$dimension(Entity e, int v) {
@@ -1450,6 +1450,7 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
             if (modernTag.contains("attributes")) modernTag.remove("Attributes");
             if (!mcc$hosted()) modernTag = org.kylebeep.legacyconnector.core.OldStackTags.present(mcc$entity, modernTag, Entity::mcc$readStack,
                     old -> new legacyconnector.v1_12_2.net.minecraft.village.MerchantRecipeList(new NBTTagCompound(old)).mcc$toModern());
+            if (!mcc$hosted()) modernTag = org.kylebeep.legacyconnector.v1_12_2.bridge.OldHangingTags1122.present(mcc$entity.getType(), modernTag);
             boolean emptyName = tag.hasKey("CustomName", 8) && tag.getString("CustomName").isEmpty();
             if (emptyName) {
                 modernTag.remove("CustomName");

@@ -371,6 +371,15 @@ public final class BlocksLevel extends ServerLevel implements org.kylebeep.legac
         return this;
     }
 
+    /** Knows one picture, which a painting asks for when it is made. */
+    public BlocksLevel withPaintingVariant() {
+        var pictures = new net.minecraft.core.MappedRegistry<>(net.minecraft.core.registries.Registries.PAINTING_VARIANT, com.mojang.serialization.Lifecycle.stable());
+        net.minecraft.core.Registry.register(pictures, net.minecraft.resources.ResourceLocation.withDefaultNamespace("kebab"),
+                new net.minecraft.world.entity.decoration.PaintingVariant(1, 1, net.minecraft.resources.ResourceLocation.withDefaultNamespace("kebab")));
+        registries = new net.minecraft.core.RegistryAccess.ImmutableRegistryAccess(java.util.List.of(pictures.freeze()));
+        return this;
+    }
+
     /** Also answers the time, the seed, the enabled features and the wolves' variants, which some of the game's mobs ask for when they are made. */
     public BlocksLevel withWorldData() throws ReflectiveOperationException {
         var data = (net.minecraft.world.level.storage.WritableLevelData) java.lang.reflect.Proxy.newProxyInstance(BlocksLevel.class.getClassLoader(),

@@ -335,7 +335,15 @@ public abstract class EntityHanging extends Entity {
         mcc$local_field_146063_b = tag.getInteger("TileX");
         mcc$local_field_146064_c = tag.getInteger("TileY");
         mcc$local_field_146062_d = tag.getInteger("TileZ");
-        setDirection(dir);
+        if (mcc$attached() == null) {
+            setDirection(dir);
+            return;
+        }
+        // A painting or frame of the game: the tag's block is the wall, which today's load took for the block the picture is in. Not through setDirection,
+        // which starts from where the entity stands now. A tag of today names neither key and has been read already.
+        if (!tag.hasKey("Direction", 99) && !tag.hasKey("Dir", 99)) return;
+        mcc$local_hangingDirection = dir & 3;
+        mcc$pushToModern();
     }
 
     /** Width in pixels (16 per block). */

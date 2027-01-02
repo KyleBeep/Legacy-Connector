@@ -98,6 +98,7 @@ the PR as merged. Read the diff first: a green check is not a review.
 | Version number | The next PATCH. The middle number goes up only when the maintainer says so (2026-12-25) |
 | 1.7.2 | Part of 1.7.10 in README, store pages and site; named only in the wiki |
 | World generation of old biomes | `worldgen.oldBiomeGround` = `new`: only worlds created from now on |
+| Priority versions | 1.7.10, 1.12.2, 1.16.5 and 1.20.1 come first for gap work (2027-01-02); reports for other versions are still worked on |
 | 1.20.1 mods | Those without an official 1.21.1 build come first |
 | Mixed versions of a mod family (an old add-on on the native 1.21.1 main mod) | Not supported unless there is a bridge (#898) |
 | Fabric mods | Translated, then handed to Sinytra Connector, which the player installs; 1.20.1 first |
@@ -108,7 +109,7 @@ the PR as merged. Read the diff first: a green check is not a review.
 
 Roadmap and order of versions: `CLAUDE.md`, "Roadmap and rules". Diagnostics plan: reference dumps from the real Forge, compared with the layer's (`docs/wiki/Diagnostics.md`).
 
-## 6. Where things stand (2027-01-02, about 15:30 UTC; update this section)
+## 6. Where things stand (2027-01-02, about 17:15 UTC; update this section)
 
 Stable 0.6.5 (2027-01-01), built from master `8ac6d937b6`; 0.6.4 came out a few hours before it and had the fault with worlds of 0.6.3. maxgamer134 works daily through pull requests, mostly with Claude Code too; agree on who takes what on the issue itself.
 
@@ -118,11 +119,15 @@ the cause is unknown without it, and let the reporter confirm the rest.
 `reika1710`, `chromaticraft1710` and the client scenarios of the same names with `-start`). No further work planned.
 **SwiftBoot:** works beside the layer in three starts; replacing a translated jar that SwiftBoot holds open still needs a try on Windows.
 
+**1.20.x is beta since 2027-01-02** (maintainer); 1.20.2 to 1.20.6 stay alpha. README, store pages and the website show 1.20 to 1.20.6 as one entry (data key `1.20.1`). The CurseForge page has to be pasted by hand
+from `.github/description/curseforge.md`. Next candidates: 1.16.x (a big pack in a real client first), then 1.10.x and 1.11.x (more client scenes).
+**Pull requests and forks:** #950, #952 and #953 are merged. The maintainer asked for all forks to be looked through; `w0102s-forks1710` and `w0102s-forksnew` take over what fits.
+
 **Rotation:** agents go through all open issues until none is left; their rules are in `.claude/lead-scripts/coding-only-0101.md` of the main checkout. Most issues wait for their reporters.
 
 **0.6.5** holds rounds 8 to 17. **Known fault in 0.6.4 and 0.6.5:** a mod for 1.6.4 or older that reads a decimal number from its settings as a whole number stopped at the start. Repaired on master in round 19.
 
-**On master since 0.6.5** (the next release would be 0.6.6; the maintainer has been asked and has not answered). The list in plain words is `.github/release-highlights.md`; rounds 18 to 118 are in. In short:
+**On master since 0.6.5** (the next release would be 0.6.6; the maintainer has been asked and has not answered). The list in plain words is `.github/release-highlights.md`; rounds 18 to 121 are in. In short:
 - the settings fault above; the maintainer's own FTB Infinity pack (EnderCore's mod list, cursor, tooltips, AE2's meteors, village walls); RedPower floor and Assembler buttons (#312); Mending on Tinkers' tools (#935, closed);
 - recipe pages of 1.13.2 to 1.18.2 mods in JEI, recipe results named by tag, The Midnight (#853, waiting for its reporter), render hooks of a mod that failed to set up are left out instead of ending the game;
 - 1.20.2 to 1.20.6: data packs, networking; Fabric: all 17 sets pass, Trinkets keeps its items. Create for 1.19.2 is drawn in a client too (scene `fabric1192-armor`).
@@ -139,10 +144,15 @@ the cause is unknown without it, and let the reporter confirm the rest.
 - rounds 99 to 106: #941 (swinging at the air, spawner items by kind, structures on a superflat world, animated ores), #942 (1.12.2 mixin files are applied only where the mod's own code asks for them; classes no installed
   jar holds are left out), #937 (pictures jar mods drew into empty places of the game's sheets), moving parts of Create for Fabric 1.19.2, 1.20.2 to 1.20.6 (jars without a stated version), calls of the layer that came back
   to themselves, saved data: one file that cannot be read no longer blocks the others, and one failing task no longer ends all saving for the session (`IOUtilitiesGuardMixin`; the gate found it by a race).
-- rounds 107 to 118: #938 (an extra pass meant for ores also ran the dungeon generator; its fences and bars still do not join and a few items drop, scene `cqr1122-dungeon`, `w0102s-belowzero2`), #542 (a leaping old mob slows down as in 1.7.10), #787 (a
+- rounds 107 to 118: #938 (an extra pass meant for ores also ran the dungeon generator; scene `cqr1122-dungeon`), #542 (a leaping old mob slows down as in 1.7.10), #787 (a
   standing craft suffocated: the host never asked the mod's own test), #891 (a mod that moves its mobs from its save code ended the server), #940 (a cast of the player to `EntityLiving`), #941 (the server's reach no longer
   goes to the client), #946 (Dynamic Surroundings 1.16.5: a listener on the wrong mod's bus, a fastutil load factor of 1), #947 (height compared with 0), The Bumblezone 1.18.2 (its dimension generates, Forge and Fabric),
   the sets for 1.20.2 and 1.20.3 start, a 1.16.5 window with an empty fluid gauge ended the client (`TextureAtlasNullNameMixin`).
+- rounds 119 to 121: Animania's manual and add-on advancements (#378: `Property.isBooleanList` answered yes for a single value, `Loader.activeModContainer` is found on the stack outside loading, also for 1.7.10), the view
+  through Portal Gun portals (`SecondViewClips`), thin blocks that answer `renderAsNormalBlock` (#949), Dynamic Surroundings beside Animania and after the world opens (#946), turtles below zero (scene `cc147-turtle-below-zero`
+  passes), 1.4.7 inventory pictures and GregTech's recipes (#945, #948, not testable on GitHub), block metadata above 15 for jar mods that widen it (#937), weapons of 1.7.10 mobs (#891), null arguments of translatable texts,
+  own methods of a mod that clash with a renamed game method (Forge and Fabric), Aether's altar and the click events of 1.20.5.
+- A table row and the mixin it names must be merged together: round 119 held a row of `w0102s-bumble` without its mixin and failed the gate.
 - The server driver told subjects apart by the layer's host class until round 116: per mod only the first item and block got the full script. Driver results from before are weaker than they look.
 - `tools/dev/shim-members.txt.gz`: write it only from an index of Gradle's own build. One written from a hand-made compile failed the gate twice (52 static arrays that build alone had).
 
@@ -157,12 +167,12 @@ the cause is unknown without it, and let the reporter confirm the rest.
 - `docs/wiki/Behaviour-Changes.md` with `tools/dev/agent-tasks/behaviour-changes-open.tsv`: what the game changed from Beta 1.8 to 1.21.1 and what the layer does about it.
 
 **In work** (agents' branches `w0101s-*` and `w0102s-*`, notes in their commit messages):
-- #891 Better Dungeons (1.7.10): mobs without weapons, `w0102s-i891b`; #937 Evil Minecraft (1.2.5): walls and missing textures, `w0102s-i937b`;
-- #945 GregTech and #948 Modular ForceField System (1.4.7): inventory icons, GregTech's recipes, `w0102s-ftb147`; #378 and #315: portal guns, the mammoth in the Dinopedia, `w0102s-i378`;
+- priority versions by ranked lists: 1.7.10 `w0102s-gaps1710`, Forge 1.16.5 `w0102s-forge1165`, Forge 1.20.1 `w0102s-120x9`, dropped mixins of 1.16.5 and 1.20.1 `w0102s-bumble`, Fabric 1.16.5 and 1.20.1 `w0102s-fabric12`;
+- #938: paintings of a new dungeon fall off the wall, `w0102s-belowzero2` (its fences and bars join now); #378 and #315: Animania's other items, the mammoth in the Dinopedia, `w0102s-i378`; Galacticraft 1.12.2 space glass
+  (comment on #946), `w0102s-spaceglass`; mobs made during world generation share the level's random with the server thread (The Bumblezone froze), `w0102s-drivefix-h`;
 - #787: the jump every 3 seconds is unexplained. A parked craft does not move in our scene, with or without a rider; the scene's forward key did not drive the craft, so a driven one is untested. #848: maxgamer134;
 - #940: the mod's blink key makes the screen black for good (its countdown sits in an edit of the player class that we do not carry over);
-- the driver in a real client: six scenes `drive-client-*` (workflow "Client scenarios", up to three in a job); 1.20.2 to 1.20.6: `w0102s-120x9`; Fabric: `w0102s-fabric12`; ranked mixin targets of 1.18.2 and 1.19.2:
-  `w0102s-bumble`; 1.14.4 models: `w0102s-oldforge4`; lookups that no longer take null: `w0102s-drivefix-h`;
+- the driver in a real client: six scenes `drive-client-*` (workflow "Client scenarios", up to three in a job);
 - Techguns 1.12.2: the maintainer misses the gore effects; in the scenes `techguns1122-gore*` every kill that should show them does. Nothing to repair without a log of that game;
 - large jars (Pixelmon 1.16.5) need more than 2 GB to translate, because all their files are held in memory;
 - Fabric: chunk spawn rules for 1.16.5 and 1.18.2, armour textures, probe failures of 1.16.5 and 1.18.2;

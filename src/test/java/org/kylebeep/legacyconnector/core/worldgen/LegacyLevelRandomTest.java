@@ -66,4 +66,42 @@ class LegacyLevelRandomTest {
         LegacyFeatureGuard.exit(); // an unmatched exit does not go below zero
         org.junit.jupiter.api.Assertions.assertFalse(LegacyFeatureGuard.inLegacyFeature());
     }
+    /** The draw of a mob's constructor while a generation thread makes it and the server thread draws: two threads on one vanilla random. */
+    @Test
+    void twoThreadsOnlyTheLegacyOneGetsItsOwnRandom() throws Exception {
+        Checked own = new Checked();
+        Thread server = Thread.currentThread();
+        LegacyLevelRandom r = new LegacyLevelRandom(own, () -> Thread.currentThread() == server);
+        var failure = new java.util.concurrent.atomic.AtomicReference<Throwable>();
+        Thread worker = new Thread(() -> {
+            own.offThread = true;
+            try {
+                // the biome is the mod's, the code is all vanilla's
+                LegacyFeatureGuard.forData("a_mod", java.util.Set.of("a_mod"), () -> r.nextInt(10));
+                assertThrows(java.util.ConcurrentModificationException.class,
+                        () -> LegacyFeatureGuard.forData("modern", java.util.Set.of("a_mod"), () -> r.nextInt(10)));
+            } catch (Throwable t) {
+                failure.set(t);
+            } finally {
+                own.offThread = false;
+            }
+        });
+        worker.start();
+        worker.join();
+        r.nextInt(10);
+        org.junit.jupiter.api.Assertions.assertNull(failure.get());
+        org.junit.jupiter.api.Assertions.assertFalse(LegacyFeatureGuard.inLegacyFeature());
+    }
+
+    @Test
+    void aModsCodeAnywhereBelowTheDrawCounts() {
+        org.junit.jupiter.api.Assertions.assertTrue(LegacyFeatureGuard.onStack(type -> type == LegacyLevelRandomTest.class));
+        org.junit.jupiter.api.Assertions.assertFalse(LegacyFeatureGuard.onStack(type -> type == String.class));
+    }
+    /** A Fabric mod counts as a Forge one does, under its module's name. */
+    @Test
+    void aFabricIdIsAlsoItsModulesName() {
+        var names = LegacyFeatureGuard.moduleNames(java.util.Set.of("a-mod", "the_other"));
+        org.junit.jupiter.api.Assertions.assertTrue(names.contains("a_mod") && names.contains("a-mod") && names.contains("the_other"));
+    }
 }

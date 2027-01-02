@@ -61,6 +61,9 @@ shot animania1122-addons-manual
 js mc.executeBlocking(function(){anG.pageIndex=1;anG.initComponents();anG.updateButtons();});"turned"
 wait 20
 shot animania1122-addons-manual-2
+# the book is built in postInit, before the game loads its languages: the add-ons' words, which only their own resource packs serve, are on the pages
+js var anRaw=function(){var bad=[],seen=0,L=Java.type('java.util.List').class;anTopics().forEach(function(x){if(x[0].indexOf('animania:manual/catsdogs/')!=0)return;var ps=x[1].getPages();for(var i=0;i<ps.size();i++){var p=ps.get(i);Java.from(p.getClass().getDeclaredFields()).forEach(function(f){if(!L.isAssignableFrom(f.getType()))return;f.setAccessible(true);var l=f.get(p);for(var j=0;j<l.size();j++){var c=l.get(j);try{var t=c.getClass().getDeclaredField('text');t.setAccessible(true);var s=String(t.get(c));seen++;if(/(manual|advancements)\.[a-z_]/.test(s))bad.push(s);}catch(e){}}});}});return 'raw keys: '+(bad.join(' ')||'none')+' of '+seen;};"raw"
+expect ^raw keys: none of [1-9] :: (function(){try{return anRaw();}catch(e){return 'ERR '+e;}})()
 logabsent Error while building the book|Failed to get addon (path|file)
 logabsent Error rendering entity|Rendering entity in world
 logabsent com[/.]animania[/.].*(NoSuchMethodError|NoClassDefFoundError|AbstractMethodError|NoSuchFieldError)|(NoSuchMethodError|NoClassDefFoundError|AbstractMethodError|NoSuchFieldError).*com[/.]animania

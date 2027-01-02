@@ -11,6 +11,10 @@ import java.util.Random;
 
 /** 1.17's {@code ColumnPlacer}: a column of {@code size} blocks upwards (cactus, sugar cane). */
 public class ColumnPlacer1171 extends BlockPlacer1171 {
+    static final com.mojang.serialization.MapCodec<ColumnPlacer1171> TYPE_CODEC =
+            com.mojang.serialization.codecs.RecordCodecBuilder.mapCodec(i -> i.group(IntProvider.NON_NEGATIVE_CODEC.fieldOf("size").forGetter(p -> p.size))
+                    .apply(i, ColumnPlacer1171::new));
+
     final IntProvider size;
 
     /** 1.16's {@code ColumnPlacer(minSize, extraSize)}: {@code minSize + nextInt(nextInt(extraSize + 1) + 1)}, which is a bottom-biased int. */

@@ -36,6 +36,10 @@ class WideIds1710Test {
         assertEquals(256, BiomeGenBase.getBiomeGenArray().length);
         assertEquals(256, Enchantment.enchantmentsList.length);
         assertEquals(31, WideIds1710.LAST_WATCHED);
+        // a jar mod that keeps block metadata as a byte raises that limit alone
+        assertEquals(15, WideIds1710.metadata(false, false));
+        assertEquals(255, WideIds1710.metadata(false, true));
+        assertEquals(0xFFFF, WideIds1710.metadata(true, true));
         assertEquals(65536, WideIds1710.biomes(true));
         assertEquals(32768, WideIds1710.enchantments(true));
         assertEquals(65535, WideIds1710.lastWatched(true));

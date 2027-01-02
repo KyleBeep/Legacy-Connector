@@ -6,6 +6,7 @@ import legacyconnector.v1_7_10.net.minecraftforge.client.event.GuiScreenEvent;
 import legacyconnector.v1_7_10.net.minecraftforge.common.MinecraftForge;
 import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.common.NeoForge;
+import org.kylebeep.legacyconnector.core.client.LoadingStandIn;
 
 /**
  * Feeds screen events to the legacy Forge bus: GuiOpenEvent for every screen but those that wait for the game (a modern one as the 1.7.10 screen it was,
@@ -120,9 +121,12 @@ public final class ScreenEvents1710 {
         return MinecraftForge.EVENT_BUS.mcc$hasListeners(type);
     }
 
-    /** Screens that wait for the game and close themselves when it is ready: with another in their place nothing would. A mod's own picture for them is not shown. */
+    /**
+     * Screens that wait for the game and close themselves when it is ready: with another in their place nothing would. A mod's own picture for them is not
+     * shown, except for "Downloading terrain", which {@code LoadingStandIn} closes.
+     */
     private static boolean waits(net.minecraft.client.gui.screens.Screen screen) {
-        return screen instanceof net.minecraft.client.gui.screens.ReceivingLevelScreen || screen instanceof net.minecraft.client.gui.screens.ConnectScreen
+        return screen instanceof net.minecraft.client.gui.screens.ConnectScreen
                 || screen instanceof net.minecraft.client.gui.screens.LevelLoadingScreen || screen instanceof net.minecraft.client.gui.screens.ProgressScreen
                 || screen instanceof net.minecraft.client.gui.screens.GenericMessageScreen
                 || screen instanceof net.minecraft.client.gui.screens.GenericWaitingScreen || screen instanceof net.minecraft.client.gui.screens.multiplayer.ServerReconfigScreen;
@@ -132,6 +136,7 @@ public final class ScreenEvents1710 {
     static void onOpening(ScreenEvent.Opening e) {
         // a replaced screen coming back after the replacement failed is not offered to be replaced again
         if (ScreenGuard.REPLACED.restoring(e.getNewScreen()) || !wants(GuiOpenEvent.class) || waits(e.getNewScreen())) return;
+        if (e.getNewScreen() instanceof net.minecraft.client.gui.screens.ReceivingLevelScreen && !LoadingStandIn.arrives()) return;
         GuiScreen original = hosted(e.getNewScreen());
         if (original == null) original = ModernViews1710.opening(e.getNewScreen());
         GuiOpenEvent legacy = new GuiOpenEvent(original);
@@ -145,12 +150,13 @@ public final class ScreenEvents1710 {
         }
         if (cancelled) {
             // the mod cancelled to show a screen that failed before, and nothing took its place: the game's opens
-            if (!(announcement.refused() && net.minecraft.client.Minecraft.getInstance().screen == e.getCurrentScreen())) e.setCanceled(true);
+            if (!(announcement.refused() && net.minecraft.client.Minecraft.getInstance().screen == e.getCurrentScreen()) && !LoadingStandIn.withheld(e)) e.setCanceled(true);
         } else if (legacy.gui != original && !ScreenGuard.broken(legacy.gui)
                 && (legacy.gui == null || !ModernViews1710.dresses(legacy.gui, original, e.getNewScreen()))) {
             net.minecraft.client.gui.screens.Screen shown = legacy.gui == null ? null : ClientGui.inPlaceOf(meant, legacy.gui);
             ScreenGuard.REPLACED.replaces(shown, () -> meant);
             e.setNewScreen(shown);
+            LoadingStandIn.answered(e, shown);
         }
     }
 }

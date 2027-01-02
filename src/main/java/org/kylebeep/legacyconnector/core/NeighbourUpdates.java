@@ -394,7 +394,8 @@ public final class NeighbourUpdates {
     /**
      * {@link #drawn} for blocks that stand in the world already, because chunk storage was written, which joins nothing. {@code written} are the changed
      * positions, whatever stands there now: each block that keeps such a shape at one, beside one or under one (a wall asks the block above) is joined.
-     * Highest first, since a wall asks how the one above it is joined. Redstone that was not written itself is left as it is. {@code write} takes the
+     * Stairs first, since walls, fences and panes ask which faces a stair's corner shape fills; then highest first, since a wall asks how the one above it
+     * is joined. Redstone that was not written itself is left as it is. {@code write} takes the
      * changed states only.
      */
     public static void joinWritten(it.unimi.dsi.fastutil.longs.LongSet written, LevelAccessor level, java.util.function.BiConsumer<BlockPos, BlockState> write) {
@@ -412,7 +413,8 @@ public final class NeighbourUpdates {
                     shaped.add(at.immutable());
             }
         }
-        shaped.sort((a, b) -> Integer.compare(b.getY(), a.getY()));
+        shaped.sort(java.util.Comparator.<BlockPos>comparingInt(p -> level.getBlockState(p).getBlock() instanceof net.minecraft.world.level.block.StairBlock ? 0 : 1)
+                .thenComparingInt(p -> -p.getY()));
         for (BlockPos pos : shaped) {
             BlockState state = level.getBlockState(pos);
             BlockState joined = join(state, level, pos, false);

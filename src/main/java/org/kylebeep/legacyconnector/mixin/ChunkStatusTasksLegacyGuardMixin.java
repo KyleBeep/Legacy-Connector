@@ -97,6 +97,11 @@ public abstract class ChunkStatusTasksLegacyGuardMixin {
             target = "Lnet/minecraft/world/level/chunk/ChunkGenerator;spawnOriginalMobs(Lnet/minecraft/server/level/WorldGenRegion;)V"))
     private static void legacyconnector$spawn(ChunkGenerator generator, WorldGenRegion region, Operation<Void> original) {
         if (org.kylebeep.legacyconnector.core.worldgen.RefusedAnimals.take(region.getChunk(region.getCenter().x, region.getCenter().z))) return;
-        LegacyGeneratorSteps.run(generator, "spawnOriginalMobs", () -> original.call(generator, region));
+        // the biome the game takes the first mobs from (NaturalSpawner): a mod's biome in vanilla's generator lists mobs whose making draws
+        var center = region.getCenter();
+        String biome = region.getBiome(center.getWorldPosition().atY(region.getMaxBuildHeight() - 1)).unwrapKey()
+                .map(key -> key.location().getNamespace()).orElse(null);
+        LegacyGeneratorSteps.run(generator, "spawnOriginalMobs",
+                () -> org.kylebeep.legacyconnector.core.worldgen.LegacyFeatureGuard.forData(biome, () -> original.call(generator, region)));
     }
 }

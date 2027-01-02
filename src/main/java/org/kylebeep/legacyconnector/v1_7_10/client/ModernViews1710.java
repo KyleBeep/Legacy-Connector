@@ -596,6 +596,21 @@ public final class ModernViews1710 {
         }
     }
 
+    /** "Downloading terrain". */
+    public static final class Terrain extends legacyconnector.v1_7_10.net.minecraft.client.gui.GuiDownloadTerrain implements View {
+        private final Screen modern;
+
+        Terrain(Screen modern) {
+            super(Minecraft.getMinecraft().getNetHandler());
+            this.modern = modern;
+        }
+
+        @Override
+        public Screen modern() {
+            return modern;
+        }
+    }
+
     public static final class Sounds extends GuiScreenOptionsSounds implements View {
         private final Screen modern;
 
@@ -648,6 +663,7 @@ public final class ModernViews1710 {
             else if (s instanceof net.minecraft.client.gui.screens.worldselection.SelectWorldScreen) named = new legacyconnector.v1_7_10.net.minecraft.client.gui.GuiSelectWorld(null);
             else if (s instanceof net.minecraft.client.gui.screens.inventory.SignEditScreen editor) named = signEditor(editor);
             else if (s instanceof net.neoforged.neoforge.client.gui.ModListScreen list) named = new legacyconnector.v1_7_10.cpw.mods.fml.client.GuiModList(parentOf(list));
+            else if (s instanceof net.minecraft.client.gui.screens.ReceivingLevelScreen) named = new legacyconnector.v1_7_10.net.minecraft.client.gui.GuiDownloadTerrain(running ? Minecraft.getMinecraft().getNetHandler() : null);
             else if (s instanceof net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen) named = new legacyconnector.v1_7_10.net.minecraft.client.gui.GuiMultiplayer(null);
         } catch (RuntimeException | LinkageError e) {
             LoggerFactory.getLogger("LegacyConnector/Gui").debug("No 1.7.10 screen for {}: {}", s.getClass().getName(), e.toString());
@@ -697,9 +713,10 @@ public final class ModernViews1710 {
      * game's ({@link #drawDressed}). One that never calls it drew nothing of the game's in 1.7.10 either and is a screen of its own.
      */
     static boolean dresses(GuiScreen screen, GuiScreen original, Screen modern) {
-        // FML's list of mods draws itself: a mod's subclass of it is a screen of its own
+        // FML's list of mods and "Downloading terrain" draw themselves: a mod's subclass of them is a screen of its own
         if (original instanceof View || original instanceof GuiMainMenu || original instanceof legacyconnector.v1_7_10.cpw.mods.fml.client.GuiModList || original instanceof legacyconnector.v1_7_10.net.minecraft.client.gui.GuiChat
-                || original instanceof legacyconnector.v1_7_10.net.minecraft.client.gui.inventory.GuiEditSign || !original.getClass().isInstance(screen)) return false;
+                || original instanceof legacyconnector.v1_7_10.net.minecraft.client.gui.inventory.GuiEditSign
+                || original instanceof legacyconnector.v1_7_10.net.minecraft.client.gui.GuiDownloadTerrain || !original.getClass().isInstance(screen)) return false;
         boolean container = original instanceof legacyconnector.v1_7_10.net.minecraft.client.gui.inventory.GuiContainer;
         if (container ? ClientGui.overrides(screen, "drawGuiContainerBackgroundLayer", float.class, int.class, int.class)
                 : !SuperCalls.made(screen.getClass(), "drawScreen", "(IIF)V")) return false;
@@ -875,6 +892,7 @@ public final class ModernViews1710 {
             if (s instanceof net.minecraft.client.gui.screens.options.controls.ControlsScreen) return new Controls(s);
             if (s instanceof net.minecraft.client.gui.screens.options.SoundOptionsScreen) return new Sounds(s);
             if (s instanceof net.neoforged.neoforge.client.gui.ModListScreen list) return new ModList(list);
+            if (s instanceof net.minecraft.client.gui.screens.ReceivingLevelScreen) return new Terrain(s);
             if (s instanceof AbstractContainerScreen<?> window && inventory() != null) return windowOf(window);
         } catch (RuntimeException | LinkageError e) {
             LoggerFactory.getLogger("LegacyConnector/Gui").debug("No typed legacy view of {}: {}", s.getClass().getName(), e.toString());

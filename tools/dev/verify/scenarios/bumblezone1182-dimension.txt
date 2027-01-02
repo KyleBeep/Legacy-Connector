@@ -18,6 +18,19 @@ expect within 120 ^terrain ok :: (function(){ return server.submit(new (Java.typ
 expect within 60 ^biomes ([2-9]) :: (function(){ return server.submit(new (Java.type('java.util.function.Supplier'))({ get: function(){ var RL=Java.type('net.minecraft.resources.ResourceLocation'); var RK=Java.type('net.minecraft.resources.ResourceKey'); var R=Java.type('net.minecraft.core.registries.Registries'); var lvl=server.getLevel(RK.create(R.DIMENSION, RL.parse('the_bumblezone:the_bumblezone'))); var seen={}; var names=[]; for (var x=-2000;x<=2000;x+=160) for (var z=-2000;z<=2000;z+=160) { var n=String(lvl.getUncachedNoiseBiome(x>>2, 30, z>>2).unwrapKey().get().location()); if (!seen[n]) { seen[n]=true; names.push(n); } } return 'biomes ' + names.length + ' ' + names.join(' '); } })).get(); })()
 wait 100
 shot bumblezone1182-inside
+# many new chunks, made while the bees of the ones around tick: a mob the generator lists is made on a generation thread, and its goals draw from the
+# level's random, which the server thread draws from too (two at once stopped the chunk and the server waited for it for ever)
+cmd /gamerule doMobSpawning true
+cmd /execute in the_bumblezone:the_bumblezone run tp @s 3000 120 3000 0 20
+wait 300
+cmd /execute in the_bumblezone:the_bumblezone run tp @s -3000 120 3000 0 20
+wait 300
+cmd /execute in the_bumblezone:the_bumblezone run tp @s -3000 120 -3000 0 20
+wait 300
+cmd /execute in the_bumblezone:the_bumblezone run tp @s 3000 120 -3000 0 20
+wait 300
+expect within 90 ^server answers :: (function(){ return server.submit(new (Java.type('java.util.function.Supplier'))({ get: function(){ return 'server answers'; } })).get(); })()
+logabsent from multiple threads
 logabsent Exception generating new chunk
 logabsent Failed to generate chunk
 logabsent ReportedException
