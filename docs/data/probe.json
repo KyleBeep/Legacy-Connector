@@ -1684,6 +1684,255 @@
    }
   },
   {
+   "mc": "1.1",
+   "date": "2027-01-02",
+   "version": "0.6.4-nightly.65.c12663e",
+   "counts": {
+    "links": 26,
+    "soft": 0,
+    "stubs": 0,
+    "gap_shim": 0,
+    "gap_mod": 1,
+    "gap_lib": 0,
+    "gap_version": 0,
+    "engine": 0
+   },
+   "env": {
+    "layer": "0.6.4-nightly.65.c12663e",
+    "jars": 43,
+    "minecraft": "1.21.1",
+    "neoforge": "21.1.268",
+    "shim": "86d632177b67"
+   },
+   "mods": [
+    [
+     "Block Helper",
+     "1.0.0",
+     "gap_mod",
+     "needs mod_BuildCraftZFP in another version; none found"
+    ],
+    [
+     "mod_Allocator",
+     "0.0.0-legacy",
+     "links",
+     ""
+    ],
+    [
+     "mod_BuildCraftZFP",
+     "0.0.0-legacy",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "mod_CCTurtle",
+     "0.0.0-legacy",
+     "links",
+     ""
+    ],
+    [
+     "mod_Chimney",
+     "0.0.0-legacy",
+     "links",
+     ""
+    ],
+    [
+     "mod_CraftableMobSpawners",
+     "0.0.0-legacy",
+     "links",
+     ""
+    ],
+    [
+     "mod_Crossbows",
+     "0.0.0-legacy",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "mod_CustomRecipes",
+     "0.0.0-legacy",
+     "links",
+     ""
+    ],
+    [
+     "mod_HeroesGuild",
+     "0.0.0-legacy",
+     "links",
+     ""
+    ],
+    [
+     "mod_IC2",
+     "0.0.0-legacy",
+     "links",
+     "2 synthesized stub(s)"
+    ],
+    [
+     "mod_InvTweaks",
+     "0.0.0-legacy",
+     "links",
+     ""
+    ],
+    [
+     "mod_LogisticsPipes",
+     "0.0.0-legacy",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "mod_MagicWands",
+     "0.0.0-legacy",
+     "links",
+     ""
+    ],
+    [
+     "mod_NotEnoughItems",
+     "0.0.0-legacy",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "mod_PlasticCraft",
+     "0.0.0-legacy",
+     "links",
+     ""
+    ],
+    [
+     "mod_RailcraftAutomation",
+     "0.0.0-legacy",
+     "links",
+     ""
+    ],
+    [
+     "mod_RailcraftBuildcraft",
+     "0.0.0-legacy",
+     "links",
+     ""
+    ],
+    [
+     "mod_RailcraftExtras",
+     "0.0.0-legacy",
+     "links",
+     ""
+    ],
+    [
+     "mod_RailcraftFactory",
+     "0.0.0-legacy",
+     "links",
+     ""
+    ],
+    [
+     "mod_RailcraftInfrastructure",
+     "0.0.0-legacy",
+     "links",
+     ""
+    ],
+    [
+     "mod_RailcraftRails",
+     "0.0.0-legacy",
+     "links",
+     ""
+    ],
+    [
+     "mod_SAPI",
+     "0.0.0-legacy",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "mod_SdkFps",
+     "0.0.0-legacy",
+     "links",
+     ""
+    ],
+    [
+     "mod_SmartMovingMp",
+     "0.0.0-legacy",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "mod_SneakyPipes",
+     "0.0.0-legacy",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "mod_Timber",
+     "0.0.0-legacy",
+     "links",
+     ""
+    ],
+    [
+     "mod_TooManyItems",
+     "0.0.0-legacy",
+     "links",
+     ""
+    ]
+   ],
+   "stubCounts": {
+    "Block Helper": 1,
+    "mod_Crossbows": 1,
+    "mod_LogisticsPipes": 1,
+    "mod_SmartMovingMp": 1,
+    "mod_NotEnoughItems": 1,
+    "mod_SAPI": 1,
+    "mod_SneakyPipes": 1,
+    "mod_BuildCraftZFP": 1,
+    "mod_IC2": 2
+   },
+   "stubMembers": 10,
+   "stubDistinct": 8,
+   "stubTop": [
+    [
+     "legacyconnector.v1_6_4.net.minecraft.src.Packet230ModLoader.r:Z",
+     2
+    ],
+    [
+     "legacyconnector.v1_7_10.net.minecraft.client.gui.inventory.GuiContainer.mcc125$was$b$d()V",
+     2
+    ],
+    [
+     "legacyconnector.v1_7_10.net.minecraft.client.gui.FontRenderer.FIXER_VERSION:Ljava.lang.String;",
+     1
+    ],
+    [
+     "legacyconnector.v1_7_10.net.minecraft.client.renderer.entity.RenderPlayer.a()V",
+     1
+    ],
+    [
+     "legacyconnector.v1_7_10.net.minecraft.entity.projectile.EntityArrow.mcc125$extraDamage:Z",
+     1
+    ],
+    [
+     "legacyconnector.v1_7_10.net.minecraft.world.World.mcc125$coordinateMask:I",
+     1
+    ],
+    [
+     "legacyconnector.v1_7_10.net.minecraft.world.gen.ChunkProviderServer.<init>(Llegacyconnector.v1_7_10.net.minecraft.world.World;Llegacyconnector.v1_7_10.net.minecraft.world.chunk.storage.IChunkLoader;Llegacyconnector.v1_7_10.net.minecraft.world.chunk.IChunkProvider;)V -> (Llegacyconnector.v1_7_10.net.minecraft.world.WorldServer;Llegacyconnector.v1_7_10.net.minecraft.world.chunk.storage.IChunkLoader;Llegacyconnector.v1_7_10.net.minecraft.world.chunk.IChunkProvider;)V",
+     1
+    ],
+    [
+     "legacyconnector_synth.v1_4_7.net.minecraft.network.packet.Packet0KeepAlive.<init>()V",
+     1
+    ]
+   ],
+   "assets": {
+    "checked": 27,
+    "modsWithLayerProblems": 0,
+    "layerRefs": 0,
+    "modsWithOwnProblems": 0,
+    "ownRefs": 0
+   },
+   "source": "mcarchive",
+   "vs": {
+    "date": "2026-12-28",
+    "version": "0.6.3-nightly.61.47c93f0",
+    "regressed": [],
+    "fixed": [],
+    "regressedCount": 0,
+    "fixedCount": 0
+   }
+  },
+  {
    "mc": "1.10.2",
    "date": "2026-12-21",
    "version": "0.6.0-nightly.48.76ba1d8",
