@@ -226,6 +226,11 @@ public final class Drive {
     private static void end(MinecraftServer server) {
         over = true;
         try {
+            if (engine != null) stage.leave(); // before the report: the handlers of saving and logging out are tried by it
+        } catch (RuntimeException | LinkageError e) {
+            LOG.error("DRIVE: saving and logging out failed", e);
+        }
+        try {
             if (engine != null) write(server);
         } catch (RuntimeException | LinkageError e) {
             LOG.error("DRIVE: the report failed", e);

@@ -1092,6 +1092,7 @@ class FabricTranslatorTest {
         assertEquals(List.of(), lane.notLoaded);
         assertEquals(1, lane.loaded.size(), lane.loaded.toString());
         assertTrue(lane.olderSources.contains("my-mod=1.19.2"), lane.olderSources.toString());
+        assertTrue(org.kylebeep.legacyconnector.loader.LoaderFlags.FORGE1201_SOURCES.get("").contains("my-mod=1.19.2"), "the run time's list, also with no Forge mod");
     }
 
     @Test

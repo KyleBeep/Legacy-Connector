@@ -40,6 +40,7 @@ import org.kylebeep.legacyconnector.loader.transform.LegacyJarTransformer;
 import org.kylebeep.legacyconnector.loader.transform.Mc1201Tables;
 import org.kylebeep.legacyconnector.loader.transform.SideOnlyStripper;
 import org.kylebeep.legacyconnector.loader.transform.NativeClasses1201;
+import org.kylebeep.legacyconnector.loader.transform.RuntimeProviders1201;
 import org.kylebeep.legacyconnector.loader.transform.TranslationDeps;
 import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.ClassWriter;
@@ -65,6 +66,7 @@ public final class FabricTranslator {
     private static final class Unit {
         String file;
         FabricSource source;
+        List<String> providerFacts;
         Path named;
         FabricMetadata meta;
         /** Bytes of a nested jar that has nothing of Minecraft in it and stays as it is; null otherwise. */
@@ -99,6 +101,7 @@ public final class FabricTranslator {
     private final FabricNameTable table;
     private final List<Unit> units = new ArrayList<>();
     private final Map<Path, Unit> tops = new LinkedHashMap<>();
+    private RuntimeProviders1201.Index providers;
     private Map<String, ClassInfo> platform = Map.of();
     private GameCode game = GameCode.NONE;
     private String side;
@@ -269,6 +272,7 @@ public final class FabricTranslator {
         Unit top = tops.get(jar);
         Result r = new Result(top.file, outputDir.resolve(top.file));
         Set<String> before = useOwnLibraries();
+        var providersBefore = RuntimeProviders1201.swapIndex(this::providers);
         try {
             byte[] data = deps == null ? translate(top, r, null) : deps.during(() -> translate(top, r, answers));
             Path tmp = r.output.resolveSibling(r.output.getFileName() + ".tmp");
@@ -278,6 +282,7 @@ public final class FabricTranslator {
             r.failure = e;
         } finally {
             Mc1201Tables.setFallbackRoots(before);
+            RuntimeProviders1201.swapIndex(providersBefore);
         }
         return r;
     }
@@ -335,7 +340,35 @@ public final class FabricTranslator {
         scan();
         List<ClassInfo> all = new ArrayList<>();
         collect(tops.get(jar), all);
-        return FabricFacts.of(all, stamp);
+        FabricFacts facts = FabricFacts.of(all, stamp);
+        collectProviders(tops.get(jar), facts.providers);
+        return facts;
+    }
+
+    /** The data generation classes of the set, and those another jar's run-time code needs. */
+    private synchronized RuntimeProviders1201.Index providers() {
+        if (providers == null) {
+            List<List<String>> all = new ArrayList<>();
+            for (Unit u : units) all.add(providerFacts(u));
+            providers = RuntimeProviders1201.index(all);
+        }
+        return providers;
+    }
+
+    private void collectProviders(Unit u, Set<String> into) {
+        into.addAll(providerFacts(u));
+        for (Unit n : u.nested.values()) collectProviders(n, into);
+    }
+
+    private List<String> providerFacts(Unit u) {
+        if (u.providerFacts == null) {
+            try {
+                u.providerFacts = u.classes.isEmpty() ? List.of() : transformer(u).runtimeProviderFacts(legacyJar(u));
+            } catch (IOException | RuntimeException e) {
+                u.providerFacts = List.of();   // reported when the jar is translated
+            }
+        }
+        return u.providerFacts;
     }
 
     private static void collect(Unit u, List<ClassInfo> into) {

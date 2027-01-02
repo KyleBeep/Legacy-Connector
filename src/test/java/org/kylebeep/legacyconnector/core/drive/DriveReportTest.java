@@ -107,4 +107,14 @@ class DriveReportTest {
         assertNotNull(report.ticked("-", "level", "tick event", new IllegalStateException("other")));
         assertEquals(1, report.failureCount());
     }
+
+    @Test
+    void aCommandsOwnCompletionGivesItsSubCommands() {
+        java.util.Map<String, java.util.List<String>> offered = java.util.Map.of("c ", java.util.List.of("show", "reload", "list", "two words"),
+                "c list ", java.util.List.of("all"));
+        org.junit.jupiter.api.Assertions.assertEquals(java.util.List.of("c list", "c show", "c list all"),
+                DriveReport.completionLines("c", line -> offered.getOrDefault(line, java.util.List.of()), 8));
+        org.junit.jupiter.api.Assertions.assertEquals(java.util.List.of("c list"),
+                DriveReport.completionLines("c", line -> offered.getOrDefault(line, java.util.List.of()), 1));
+    }
 }

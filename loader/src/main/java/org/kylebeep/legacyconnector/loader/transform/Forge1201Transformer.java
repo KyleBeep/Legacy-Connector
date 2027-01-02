@@ -1837,6 +1837,8 @@ public final class Forge1201Transformer {
                 if (ForwardStage.chainFrom(source).contains(ForwardStage.A2_1171)) viaCalls += PosHeightChecks.apply(node, PosHeightChecks.MODERN);
                 // the same for an entity's own void check (getY() < 0 ends it)
                 if (ForwardStage.chainFrom(source).contains(ForwardStage.A2_1171)) viaCalls += BuildHeightRewriter.voidHeightsModern(node);
+                // and its loop from the top down to the ground, which ended at 0 above the ground of a flat world
+                if (ForwardStage.chainFrom(source).contains(ForwardStage.A2_1171)) viaCalls += BuildHeightRewriter.scanModern(node, PosHeightChecks.MODERN.levels()::contains);
                 // 1.17.1 and older: the text of a biome's name in the spelling the mod knows (1.18 renamed twelve vanilla biomes)
                 if (ForwardStage.chainFrom(source).contains(ForwardStage.A2_1171)) viaCalls += OldBiomeNames1171Pass.apply(node, ForwardStage.chainFrom(source).contains(ForwardStage.A0_1152));
                 // 1.16.5 / 1.17.1: @CapabilityInject fields and methods (Forge 38 removed the annotation)
@@ -2221,6 +2223,8 @@ public final class Forge1201Transformer {
         if (modConfigSubclasses > 0) result.notes.add("Subclass of ModConfig (final in NeoForge 1.21.1): " + modConfigSubclasses + " class(es) moved to LegacyModConfig; a getHandler override has no effect");
         int strictSubclasses = StrictIngredientSubclass1201.apply(nodes);
         if (strictSubclasses > 0) result.notes.add("Subclass of Forge's StrictNBTIngredient (no such class in 1.21.1): " + strictSubclasses + " class(es) moved to LegacyStrictNBTIngredient, which has its 1.20.1 constructor and matching");
+        int superArguments = HostSuperRebase1201.dropSuperArguments(nodes);
+        if (superArguments > 0) result.notes.add("Subclass of Advancement.Builder: " + superArguments + " super(sendsTelemetryEvent) call(s) became super(), 1.21.1's only constructor");
         int rebased = HostSuperRebase1201.apply(nodes);
         if (rebased > 0) result.notes.add("Subclass of a NeoForge class whose constructor mods cannot call, used only as a base: " + rebased + " class(es) moved onto its ancestor");
         byte[] forgeToml = other.containsKey("META-INF/mods.toml") ? other.get("META-INF/mods.toml") : other.get("META-INF/neoforge.mods.toml");

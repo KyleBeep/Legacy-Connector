@@ -3197,14 +3197,35 @@ public abstract class Entity implements ICommandSender, org.kylebeep.legacyconne
     }
 
     /**
-     * Whether the entity's head is inside an opaque block (it suffocates): the modern {@code isInWall} tests the same eye-level
-     * box. Mods unstick their mobs with it (Thaumcraft's golems teleport back to their home when they are stuck in a wall).
+     * Whether the entity's head is inside an opaque block (it suffocates). A hosted entity answers by the old rule, and its host's {@code isInWall} asks
+     * here, so a mod's override decides. Mods also unstick their mobs with it (Thaumcraft's golems teleport back to their home when they are stuck in a wall).
      */
     public boolean isEntityInsideOpaqueBlock() {
         if (mcc$entity == null) return false;
+        if (mcc$hosted()) {
+            var world = mcc$get$worldObj(this);
+            var level = world == null ? null : world.mcc$level();
+            return mcc$oldInWall(level == null ? mcc$entity.level() : level, mcc$get$posX(this), mcc$get$posY(this), mcc$get$posZ(this),
+                    mcc$get$width(this), getEyeHeight());
+        }
         try (var scope = org.kylebeep.legacyconnector.core.swap.SwapGuard.forward(mcc$entity, org.kylebeep.legacyconnector.core.swap.SwapSlot.IN_WALL)) {
             return mcc$entity.isInWall();
         }
+    }
+
+    /**
+     * 1.7.10's suffocation test: eight points around the eye, 0.8 of the width apart and 0.1 high. The modern flat box at the eye also touches the
+     * ground under a mob whose eyes are at its feet, and knows nothing of the entity's override.
+     */
+    static boolean mcc$oldInWall(net.minecraft.world.level.BlockGetter level, double x, double y, double z, float width, float eyeHeight) {
+        var at = new net.minecraft.core.BlockPos.MutableBlockPos();
+        for (int i = 0; i < 8; i++) {
+            at.set(net.minecraft.util.Mth.floor(x + (((i >> 0) % 2) - 0.5F) * width * 0.8F),
+                    net.minecraft.util.Mth.floor(y + eyeHeight + (((i >> 1) % 2) - 0.5F) * 0.1F),
+                    net.minecraft.util.Mth.floor(z + (((i >> 2) % 2) - 0.5F) * width * 0.8F));
+            if (level.getBlockState(at).isSuffocating(level, at)) return true;
+        }
+        return false;
     }
 
     // ------------------------------------------------------------------ Forge drop capture

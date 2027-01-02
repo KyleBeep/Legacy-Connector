@@ -351,6 +351,17 @@ public class MobHost1122 extends PathfinderMob implements LivingHost1122, org.ky
         }
     }
 
+    /** Suffocation is the legacy {@code isEntityInsideOpaqueBlock}: a mod's override, else the old rule (not the modern flat box at the eye). */
+    @Override
+    public boolean isInWall() {
+        if (legacy == null) return super.isInWall();
+        try {
+            return legacy.isEntityInsideOpaqueBlock();
+        } catch (RuntimeException | LinkageError e) {
+            return org.kylebeep.legacyconnector.core.degraded.LegacyCall.failed("isEntityInsideOpaqueBlock", legacy, e, false);
+        }
+    }
+
     @Override
     public void baseTick() {
         if (legacy == null) super.baseTick();

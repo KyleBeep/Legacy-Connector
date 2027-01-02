@@ -44,7 +44,10 @@ public abstract class GlobalLootModifierSerializer1182<T extends IGlobalLootModi
 
     public abstract T read(ResourceLocation location, JsonObject object, LootItemCondition[] conditions);
 
-    public abstract JsonObject write(T instance);
+    /** 1.16 and older had no {@code write}: such a serializer's modifier is written as an empty object. */
+    public JsonObject write(T instance) {
+        return new JsonObject();
+    }
 
     /** Forge 40's helper for {@link #write}: an object holding the {@code conditions} array. */
     public JsonObject makeConditions(LootItemCondition[] conditions) {

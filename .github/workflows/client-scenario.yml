@@ -181,6 +181,7 @@ jobs:
             build/ci-client/log.txt
             build/ci-client/heap-*.txt
             build/ci-client/*/legacyconnector-drive.txt
+            build/ci-client/crash/*.txt
           if-no-files-found: ignore
           retention-days: 30
 
