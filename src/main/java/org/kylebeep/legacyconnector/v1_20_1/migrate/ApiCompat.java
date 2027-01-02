@@ -865,6 +865,11 @@ public final class ApiCompat {
         return legacyParticleMapCodec((net.minecraft.core.particles.ParticleType) type, PARTICLE_DESERIALIZERS.get(type), MigrateContext::registries);
     }
 
+    /** Forge up to 1.16.5: whether the entity is on a ladder. Later versions answer the ladder's position, if there is one. */
+    public static boolean isLivingOnLadder(BlockState state, Level level, BlockPos pos, LivingEntity entity) {
+        return CommonHooks.isLivingOnLadder(state, level, pos, entity).isPresent();
+    }
+
     /** {@code streamCodec()} of such a type. */
     public static net.minecraft.network.codec.StreamCodec deserializerStreamCodec(Object type) {
         return legacyParticleStreamCodec((net.minecraft.core.particles.ParticleType) type, null, PARTICLE_DESERIALIZERS.get(type));

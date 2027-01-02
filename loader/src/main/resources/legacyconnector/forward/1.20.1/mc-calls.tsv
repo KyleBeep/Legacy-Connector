@@ -320,6 +320,8 @@ net/neoforged/neoforge/common/CommonHooks	isCorrectToolForDrops	(Lnet/minecraft/
 net/neoforged/neoforge/common/CommonHooks	getCriticalHit	(Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/entity/Entity;ZF)Lnet/neoforged/neoforge/event/entity/player/CriticalHitEvent;	ApiCompat	getCriticalHit	-
 net/neoforged/neoforge/common/CommonHooks	onLeftClickBlock	(Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/Direction;)Lnet/neoforged/neoforge/event/entity/player/PlayerInteractEvent$LeftClickBlock;	ApiCompat	onLeftClickBlock	-
 net/neoforged/neoforge/common/CommonHooks	onLivingDrops	(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/damagesource/DamageSource;Ljava/util/Collection;IZ)Z	ApiCompat	onLivingDrops	-
+# Forge up to 1.16.5 answered whether the entity is on a ladder; since 1.17 (and on NeoForge) the answer is the ladder's position, if any
+net/neoforged/neoforge/common/CommonHooks	isLivingOnLadder	(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/entity/LivingEntity;)Z	ApiCompat	isLivingOnLadder	-
 net/neoforged/neoforge/client/event/ModelEvent$RegisterGeometryLoaders	register	(Ljava/lang/String;Lnet/neoforged/neoforge/client/model/geometry/IGeometryLoader;)V	ApiCompatClient	registerGeometryLoader	-
 net/neoforged/neoforge/client/event/ModelEvent$RegisterAdditional	register	(Lnet/minecraft/resources/ResourceLocation;)V	ApiCompatClient	registerAdditionalModel	-
 net/neoforged/neoforge/client/event/RenderLevelStageEvent	getPartialTick	()F	ApiCompatClient	partialTick	-
