@@ -1,0 +1,29 @@
+# The automatic driver in a client (docs/wiki/Diagnostics.md, "The driver"), over what a server cannot see, with Fabric 1.20.1 mods with machines and altars (Bewitchment, Amethyst Imbuement):
+# tooltips, item and block models, every block, item and entity drawn before the player, every mod key, and every window the mods' things open,
+# drawn, hovered and clicked. "screens": the server part is suite drive-fabric1201's. Findings are lines "DRIVE ..." in the log and in
+# logs/legacyconnector-drive.txt; a picture (drive-*.png) is kept only of what is flagged.
+mods: fabric-1.20.1 bewitchment-1.20-10.jar
+mods: fabric-1.20.1 fzzy_core-0.5.1+1.20.1.jar
+mods: fabric-1.20.1 gear_core-0.3.8+1.20.1.jar
+mods: fabric-1.20.1 amethyst_core-1.5.0+1.20.1.jar
+mods: fabric-1.20.1 amethyst_imbuement-1.20.1-19.8.jar
+mods: . connector-2.0.0-beta.17+1.21.1-full.jar
+mods: . forgified-fabric-api-0.116.15+2.3.6+1.21.1.jar
+mods: . fabric-language-kotlin-1.13.14+kotlin.2.4.20.jar
+mods: . cardinal-components-api-6.1.3.jar
+mods: . trinkets-3.10.0.jar
+mods: . fzzy_config-0.7.7+1.21.jar
+mods: . cloth-config-15.0.166-neoforge.jar
+mods: . geckolib-neoforge-1.21.1-4.9.6.jar
+mods: . Patchouli-1.21.1-93-NEOFORGE.jar
+mods: . Necronomicon-NeoForge-1.6.0+1.21.jar
+mods: . voicechat-neoforge-1.21.1-2.6.28.jar
+mods: . Pehkui-3.8.3+1.21-neoforge.jar
+prop: legacyconnector.fabric1201=true
+wait 100
+drive bewitchment,amethyst_imbuement 7 screens
+wait 20
+shot drive-client-fabric1201-end
+# the driver put the player back, and ran to its end
+expect ^false$ :: String(mc.player.isSpectator())
+logabsent DRIVE FAILED: the
