@@ -149,13 +149,9 @@ soft-link	net/minecraft/world/entity/Entity.func_174821_h(Z)V  [no-op]	1	1	Futur
 soft-link	net/minecraft/world/entity/Entity.func_174832_aS()Z  [throws]	1	1	Futurepack	futurepack/common/spaceships/AABBWorldCash.getCollisionBoxes
 soft-link	net/minecraft/world/entity/EntityType.func_208049_a(Lnet/minecraft/world/level/Level;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/core/BlockPos;ZZ)Lnet/minecraft/world/entity/Entity;  [throws]	1	1	Combustive Fishing	top/theillusivec4/combustivefishing/common/item/ItemBucketLavaFish.placeFish
 soft-link	net/minecraft/world/entity/LivingEntity.func_70110_aj()V  [no-op]	1	1	Futurepack	futurepack/common/entity/throwable/EntityGrenadeBase$Slime.slowDown
-soft-link	net/minecraft/world/entity/animal/Chicken  [throws]	1	1	Futurepack	futurepack/world/WorldGenTecDungeon.handleTeleporterClick
-soft-link	net/minecraft/world/entity/animal/Chicken.<init>(Lnet/minecraft/world/level/Level;)V  [throws]	1	1	Futurepack	futurepack/world/WorldGenTecDungeon.handleTeleporterClick
 soft-link	net/minecraft/world/entity/animal/Ocelot.func_70912_b(I)V  [no-op]	1	1	Combustive Fishing	top/theillusivec4/combustivefishing/common/item/ItemBoneFish.interactEnemy
 soft-link	net/minecraft/world/entity/animal/Ocelot.getSitGoal()Lorg/kylebeep/legacyconnector/v1_15_2/migrate/LegacySitGoal1152;  [default]	1	1	Combustive Fishing	top/theillusivec4/combustivefishing/common/item/ItemBoneFish.interactEnemy
 soft-link	net/minecraft/world/entity/animal/Ocelot.tame(Lnet/minecraft/world/entity/player/Player;)V  [no-op]	1	1	Combustive Fishing	top/theillusivec4/combustivefishing/common/item/ItemBoneFish.interactEnemy
-soft-link	net/minecraft/world/entity/animal/Pig  [throws]	1	1	Futurepack	futurepack/common/dim/structures/enemys/EnemyEntry.create
-soft-link	net/minecraft/world/entity/animal/Pig.<init>(Lnet/minecraft/world/level/Level;)V  [throws]	1	1	Futurepack	futurepack/common/dim/structures/enemys/EnemyEntry.create
 soft-link	net/minecraft/world/entity/animal/WaterAnimal.func_184610_a(ZILnet/minecraft/world/damagesource/DamageSource;)V  [no-op]	1	1	Combustive Fishing	top/theillusivec4/combustivefishing/common/entity/EntityLavaMob.func_184610_a
 soft-link	net/minecraft/world/entity/player/Player.getDefaultEyeHeight()F  [default]	1	1	Hammer Lib	com/dragonforge/hammerlib/client/utils/RenderUtil$PlayerRenderUtil.translateToHeadLevel
 soft-link	net/minecraft/world/item/crafting/RecipeManager.getRemainingItems(Lnet/minecraft/world/Container;Lnet/minecraft/world/level/Level;Lnet/minecraft/world/item/crafting/RecipeType;)Lnet/minecraft/core/NonNullList;  [throws]	1	1	Futurepack	futurepack/common/gui/SlotTechtableCrafting.onTake
