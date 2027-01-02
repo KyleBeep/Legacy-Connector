@@ -15,6 +15,12 @@ class ZeroAxisRotationTest {
         assertEquals(-1.0F, ZeroAxisRotation.scale(180), 1.0E-6F);
     }
 
+    @Test
+    void aCosineThatWouldFlattenTheModelChangesNothing() {
+        for (double degrees : new double[] {90, -90, 270, 450, 89.5}) assertEquals(1.0F, ZeroAxisRotation.scale(degrees), 0.0F, "at " + degrees);
+        assertEquals((float) Math.cos(Math.toRadians(89)), ZeroAxisRotation.scale(89), 1.0E-6F);
+    }
+
     /** The calls a 1.12.2 book makes to draw a living animal on a page (screen y grows downwards, z towards the reader). */
     private static Matrix4f page(float zeroAxisScale) {
         float rad = (float) (Math.PI / 180.0D);
