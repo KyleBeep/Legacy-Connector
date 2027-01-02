@@ -103,8 +103,8 @@ public final class ClientDrive {
     private final DriveReport report = new DriveReport();
     private final Set<String> screens = new HashSet<>();
     private final List<List<Item>> batches = new ArrayList<>();
-    /** The subjects in the order of their worth: where windows are, what else opens one, the rest. */
-    private DrivePlan containers, openers, rest;
+    /** The subjects in the order of their worth: where windows are (one per class), what else opens one, more of those classes, the rest. */
+    private DrivePlan containers, openers, repeats, rest;
     private Script keys;
     private final Map<String, BlockState> variants = new HashMap<>();
     private final Set<String> opening = new HashSet<>();
@@ -187,6 +187,7 @@ public final class ClientDrive {
         }
         for (int i = 0; i < items.size(); i += BATCH) batches.add(items.subList(i, Math.min(items.size(), i + BATCH)));
         List<ResourceLocation> blocks = new ArrayList<>();
+        List<Subject> windows = new ArrayList<>();
         for (ResourceLocation id : BuiltInRegistries.BLOCK.keySet().stream().sorted().toList()) {
             if (!mods.contains(id.getNamespace())) continue;
             blocks.add(id);
@@ -196,7 +197,7 @@ public final class ClientDrive {
             if (entities.isEmpty()) {
                 variants.put(id.toString(), b.defaultBlockState());
                 if (uses) opening.add(id.toString());
-                (uses ? first : last).add(new Subject(id.getNamespace(), Kind.BLOCK, id.toString(), b.getClass().getName(), uses ? 1 : 0));
+                (uses ? windows : last).add(new Subject(id.getNamespace(), Kind.BLOCK, id.toString(), b.getClass().getName(), uses ? 1 : 0));
                 continue;
             }
             // one modern block may be many of the mod's machines: each state with an entity of its own is a subject
@@ -204,7 +205,7 @@ public final class ClientDrive {
                 String name = i == 0 ? id.toString() : id + "#" + i;
                 variants.put(name, entities.get(i));
                 opening.add(name);
-                first.add(new Subject(id.getNamespace(), Kind.BLOCK, name, name, uses ? 2 : 1));
+                windows.add(new Subject(id.getNamespace(), Kind.BLOCK, name, name, uses ? 2 : 1));
             }
         }
         for (ResourceLocation id : BuiltInRegistries.ENTITY_TYPE.keySet()) {
@@ -212,8 +213,13 @@ public final class ClientDrive {
             opening.add(id.toString());
             second.add(new Subject(id.getNamespace(), Kind.ENTITY, id.toString(), id.toString(), 0));
         }
+        // a machine's tiers, colours and states are one window: one of each class first
+        Map<String, String> classes = server.submit(() -> classes(windows)).join();
+        for (Subject s : windows) first.add(new Subject(s.mod(), s.kind(), s.id(), classes.get(s.id()), s.untried()));
+        List<Subject> again = DrivePlan.takeRepeats(first);
         containers = new DrivePlan(first);
         openers = new DrivePlan(second);
+        repeats = new DrivePlan(again);
         rest = new DrivePlan(last);
         failedBefore.addAll(TranslatedRenderGuard.failures().keySet());
         for (int i = 0; i < blocks.size(); i += 4 * BATCH) early.add(models(i, blocks.subList(i, Math.min(blocks.size(), i + 4 * BATCH))));
@@ -224,8 +230,8 @@ public final class ClientDrive {
                     String line = report.failed(script.subject.mod(), script.subject.id(), "screen: " + step, t);
                     if (line != null) Drive.LOG.warn(line, t);
                 });
-        Drive.LOG.info("DRIVE CLIENT START {}: {} items, {} blocks, {} with a window to be expected, {} others with a use, {} ticks", mod, items.size(),
-                blocks.size(), first.size(), second.size(), budget);
+        Drive.LOG.info("DRIVE CLIENT START {}: {} items, {} blocks, {} classes with a window to be expected and {} more of them, {} others with a use, {} ticks",
+                mod, items.size(), blocks.size(), first.size(), again.size(), second.size(), budget);
     }
 
     private Script script() {
@@ -237,7 +243,42 @@ public final class ClientDrive {
             keys = null;
         }
         if (script == null && batch < batches.size()) script = tooltips(batch++);
+        if (script == null) script = next(repeats);
         return script != null ? script : next(rest);
+    }
+
+    /**
+     * On the server's thread: what tells the windows of these blocks apart, the class of the mod's block entity where one comes up, else the
+     * block's class. Each is placed and taken away again.
+     */
+    private Map<String, String> classes(List<Subject> subjects) {
+        ServerLevel level = server.overworld();
+        BlockPos at = new BlockPos(SCREEN_X + 2, SCREEN_Y, SCREEN_Z);
+        int flags = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS;
+        Map<String, String> out = new HashMap<>();
+        for (Subject s : subjects) {
+            BlockState state = variants.get(s.id());
+            String key = "block " + GapSubject.classOf(state.getBlock()).getName();
+            try {
+                level.setBlock(at, state, flags);
+                var entity = level.getBlockEntity(at);
+                if (entity != null) {
+                    // saving it makes a hosted block entity create the mod's own
+                    entity.saveWithoutMetadata(level.registryAccess());
+                    key = GapSubject.classOf(entity).getName();
+                }
+            } catch (RuntimeException | LinkageError e) {
+                Drive.LOG.debug("{} could not be told apart", s.id(), e);
+            }
+            try {
+                level.removeBlockEntity(at);
+                level.setBlock(at, Blocks.AIR.defaultBlockState(), flags);
+            } catch (RuntimeException | LinkageError e) {
+                Drive.LOG.debug("{} could not be taken away", s.id(), e);
+            }
+            out.put(s.id(), key);
+        }
+        return out;
     }
 
     /** The states of a block that have a block entity, one for each legacy meta. */
@@ -658,7 +699,7 @@ public final class ClientDrive {
         Gaps.Result after = GapEvents.result();
         List<String> out = new ArrayList<>();
         renderers(mods.iterator().next(), "unknown");
-        int left = containers.left() + openers.left() + rest.left();
+        int left = containers.left() + openers.left() + repeats.left() + rest.left();
         out.add("DRIVE CLIENT DONE " + mod + ": " + screens.size() + " screens, " + left + " subjects and " + (batches.size() - batch)
                 + " inventories not reached, "
                 + report.failureCount() + " different failures, " + engine.ticks() + " ticks");
@@ -666,7 +707,8 @@ public final class ClientDrive {
         out.addAll(report.failureLines());
         out.addAll(report.setAsideLines());
         out.addAll(report.noEffectLines());
-        out.add("where windows are expected: " + containers.left() + " not reached; other things with a use: " + openers.left() + "; the rest: " + rest.left());
+        out.add("where windows are expected: " + containers.left() + " classes not reached; other things with a use: " + openers.left() + "; more of the same classes: "
+                + repeats.left() + "; the rest: " + rest.left());
         out.addAll(containers.notReached());
         out.addAll(DriveReport.tried(new java.util.TreeMap<>(Gaps.markedPerMod()), before, after));
         out.forEach(l -> Drive.LOG.info("{}", l));

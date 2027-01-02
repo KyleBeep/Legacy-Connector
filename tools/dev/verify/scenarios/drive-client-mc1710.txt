@@ -11,7 +11,7 @@ mods: 1.7.10 EnderStorage-1.7.10-1.4.7.37
 mods: 1.7.10 Mekanism-1.7.10-9.1.1.1031.jar
 mods: 1.7.10 BaublesExpanded-2.1.4.jar
 wait 100
-drive mekanism,ironchest,enderstorage 7 screens
+drive mekanism,ironchest,enderstorage 11 screens
 wait 20
 shot drive-client-mc1710-end
 # the driver put the player back, and ran to its end
