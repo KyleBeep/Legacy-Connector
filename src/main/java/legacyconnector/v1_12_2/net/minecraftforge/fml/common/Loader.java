@@ -393,8 +393,10 @@ public class Loader {
         return MCC$MINECRAFT;
     }
 
+    /** FML's: the mod the code runs for; with none set (a world event's handler), the mod whose package is nearest on the stack. */
     public ModContainer activeModContainer() {
-        return LegacyModContainer1122.active();
+        ModContainer active = LegacyModContainer1122.active();
+        return active != null ? active : modController.mcc$fromStack();
     }
 
     /** Makes a container the one registrations are attributed to (null clears it); only the layer's own containers can be active. */
