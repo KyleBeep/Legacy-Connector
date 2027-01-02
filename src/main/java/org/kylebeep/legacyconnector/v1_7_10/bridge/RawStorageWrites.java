@@ -34,14 +34,31 @@ public final class RawStorageWrites {
     private static final java.util.Set<LevelChunk> SKY = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
     private static final int PER_BLOCK_SKY = 64;
 
+    /** Writes of blocks whose shape 1.7.10 and 1.12.2 drew from their neighbours; joined at the end of the tick, when the neighbours are written too. */
+    private static final java.util.Map<ServerLevel, java.util.List<BlockPos>> JOINS = new java.util.IdentityHashMap<>();
+
     private static void listen() {
         if (listening) return;
         listening = true;
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.tick.ServerTickEvent.Post e) -> {
+            flushJoins();
             flushLight();
             flushBlockEntities(); // before the chunks: a chunk's packet carries the data of its block entities
             flushChunks();
         });
+    }
+
+    private static void flushJoins() {
+        if (JOINS.isEmpty()) return;
+        var batches = new java.util.ArrayList<>(JOINS.entrySet());
+        JOINS.clear();
+        for (var batch : batches) {
+            ServerLevel level = batch.getKey();
+            org.kylebeep.legacyconnector.core.NeighbourUpdates.joinWritten(batch.getValue(), level, (pos, state) -> {
+                LevelChunk chunk = level.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4);
+                if (chunk != null) store(level, chunk, chunk.getSection(chunk.getSectionIndex(pos.getY())), pos, chunk.getBlockState(pos), state);
+            });
+        }
     }
 
     /** Chunks that took more raw writes this tick than are sent block by block go to their watchers whole (blocks; light follows by itself). */
@@ -185,6 +202,7 @@ public final class RawStorageWrites {
     /** Writes the block, and puts the two halves of a door or a double plant together ({@link DoorHalves#paired}). */
     private static void put(ServerLevel sl, LevelChunk chunk, LevelChunkSection section, BlockPos pos, BlockState old, BlockState state) {
         store(sl, chunk, section, pos, old, state);
+        if (org.kylebeep.legacyconnector.core.NeighbourUpdates.joins(state)) JOINS.computeIfAbsent(sl, k -> new java.util.ArrayList<>()).add(pos.immutable());
         if (!DoorHalves.halved(state)) return;
         BlockState made = DoorHalves.paired(pos, state, q -> sl.isOutsideBuildHeight(q) ? null : chunk.getBlockState(q),
                 (q, half) -> store(sl, chunk, chunk.getSection(chunk.getSectionIndex(q.getY())), q, chunk.getBlockState(q), half));
