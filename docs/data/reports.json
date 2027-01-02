@@ -4462,6 +4462,20 @@
    "link": "https://www.curseforge.com/minecraft/mc-mods/tinkers-with-enchants",
    "date": "2027-01-01",
    "open": true
+  },
+  {
+   "issue": 936,
+   "mod": "Scape and Run Parasites",
+   "reported_as": "Scape and Run: Parasites 1.10.11 (1.12.2)",
+   "mc": "1.12.2",
+   "status": "partial",
+   "basis": "label",
+   "details": "Main issue is that the world settings aren't there. <img width=\"1919\" height=\"1079\" alt=\"What it looks like\" src=\"https://github.com/user-attachments/assets/a07197df-fe5d-429a-a129-06b6be50f6a4\" /> <img width=\"1919\" height=\"1079\" alt=\"What it should look like\" src=\"https://github.com/user-attachments/assets/845dffa3-4a85-4008-98cc-0375f3005778\" />",
+   "lc": "",
+   "neoforge": "21.1.269",
+   "link": "",
+   "date": "2027-01-02",
+   "open": true
   }
  ]
 }
