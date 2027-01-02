@@ -124,6 +124,12 @@ public final class Round16Compat {
         return java.util.List.of();
     }
 
+    /** {@code JigsawStructure.getPoolAliases()} of 20.3 to 20.6. */
+    public static java.util.List<net.minecraft.world.level.levelgen.structure.pools.alias.PoolAliasBinding> poolAliasesOf(
+            net.minecraft.world.level.levelgen.structure.structures.JigsawStructure structure) {
+        return structure.poolAliases;
+    }
+
     /** The dimension padding of a jigsaw structure built through the 1.20.1 constructor (none). */
     public static net.minecraft.world.level.levelgen.structure.pools.DimensionPadding dimensionPadding(
             net.minecraft.world.level.levelgen.structure.Structure.StructureSettings settings) {

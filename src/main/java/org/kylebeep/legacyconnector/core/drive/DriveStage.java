@@ -268,7 +268,10 @@ final class DriveStage {
 
     void failed(String mod, String object, String step, Throwable t) {
         String line = report.failed(mod, object, step, t);
-        if (line != null) Drive.LOG.warn(line, t);
+        if (line != null) {
+            Drive.LOG.warn(line, t);
+            logHeld(object, step);
+        }
     }
 
     /**
@@ -394,7 +397,22 @@ final class DriveStage {
     void hold(ItemStack stack) {
         // a window of what is in the hand is closed before the hand changes: its mod reads the item it was opened from
         if (player.containerMenu != player.inventoryMenu) player.closeContainer();
+        lastHeld = stack.copy();
         player.setItemInHand(InteractionHand.MAIN_HAND, stack);
+    }
+
+    /** The stack last taken in hand, logged with a failure on it: what a mod reads from a stack decides what it does. */
+    private ItemStack lastHeld = ItemStack.EMPTY;
+
+    private void logHeld(String object, String step) {
+        if (lastHeld.isEmpty() || !object.startsWith(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(lastHeld.getItem()).toString())) return;
+        String saved;
+        try {
+            saved = lastHeld.save(level.registryAccess()).toString();
+        } catch (RuntimeException e) {
+            saved = "cannot be saved: " + e;
+        }
+        Drive.LOG.warn("DRIVE STACK {} {}: {}", object, step, saved.length() > 1500 ? saved.substring(0, 1500) + "..." : saved);
     }
 
     /** A right click on a face of a block, as the server handles it: the block, then the item on it, then the item in the air. */

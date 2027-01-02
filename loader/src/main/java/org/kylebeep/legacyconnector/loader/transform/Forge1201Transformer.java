@@ -1835,6 +1835,8 @@ public final class Forge1201Transformer {
                 if (ForwardStage.chainFrom(source).contains(ForwardStage.A1_1165)) viaCalls += LevelHeight1165Pass.apply(node);
                 // 1.17.1 and older: a position's hard-coded 0..255 check (pos.getY() >= 0) asks the level the calling method holds for its real range
                 if (ForwardStage.chainFrom(source).contains(ForwardStage.A2_1171)) viaCalls += PosHeightChecks.apply(node, PosHeightChecks.MODERN);
+                // a boat's search for its water level starts below every height, and a mod's box cut to 0..255 asks for the running world's limits
+                if (ForwardStage.chainFrom(source).contains(ForwardStage.A2_1171)) viaCalls += WaterLevelStart.apply(node) + WorldCutBoxes1171.apply(node);
                 // the same for an entity's own void check (getY() < 0 ends it)
                 if (ForwardStage.chainFrom(source).contains(ForwardStage.A2_1171)) viaCalls += BuildHeightRewriter.voidHeightsModern(node);
                 // and its loop from the top down to the ground, which ended at 0 above the ground of a flat world

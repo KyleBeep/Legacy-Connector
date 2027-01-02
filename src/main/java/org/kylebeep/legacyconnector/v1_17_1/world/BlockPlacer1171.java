@@ -2,9 +2,7 @@ package org.kylebeep.legacyconnector.v1_17_1.world;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.BlockPos;
-import net.minecraft.util.valueproviders.IntProvider;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -35,8 +33,7 @@ public abstract class BlockPlacer1171 {
         return switch (type.startsWith("minecraft:") ? type.substring("minecraft:".length()) : type) {
             case "simple_block_placer" -> MapCodec.unit(() -> SimpleBlockPlacer1171.INSTANCE);
             case "double_plant_placer" -> MapCodec.unit(() -> DoublePlantPlacer1171.INSTANCE);
-            case "column_placer" -> RecordCodecBuilder.<ColumnPlacer1171>mapCodec(i -> i.group(IntProvider.NON_NEGATIVE_CODEC.fieldOf("size").forGetter(p -> p.size))
-                    .apply(i, ColumnPlacer1171::new));
+            case "column_placer" -> ColumnPlacer1171.TYPE_CODEC;
             default -> {
                 BlockPlacerType1171<?> registered = BlockPlacerType1171.byName(type);
                 if (registered != null) yield MapCodec.assumeMapUnsafe(registered.codec());

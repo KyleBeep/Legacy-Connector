@@ -1661,4 +1661,17 @@ class PalladiumResourceCompat1201Test {
         assertEquals(0, PalladiumResourceCompat1201.apply(resources));
         assertFalse(resources.containsKey(PalladiumResourceCompat1201.ALIEN_EVO_QUICK_CHANGE));
     }
+
+    @Test
+    void otherModsResourcesAreNotCopied() {
+        Map<String, byte[]> resources = new HashMap<>() {
+            @Override
+            public void forEach(java.util.function.BiConsumer<? super String, ? super byte[]> action) {
+                throw new AssertionError("a jar without these namespaces must not be snapshotted");
+            }
+        };
+        put(resources, "assets/example/textures/block/stone.png", "x");
+
+        assertEquals(0, PalladiumResourceCompat1201.apply(resources));
+    }
 }

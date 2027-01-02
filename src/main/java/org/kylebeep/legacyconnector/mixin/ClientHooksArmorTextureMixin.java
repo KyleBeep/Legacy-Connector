@@ -25,7 +25,7 @@ public abstract class ClientHooksArmorTextureMixin {
     @Inject(method = "getArmorTexture", at = @At("HEAD"), cancellable = true, require = 0)
     private static void legacyconnector$legacyArmorTexture(Entity entity, ItemStack armor, ArmorMaterial.Layer layer, boolean innerModel, EquipmentSlot slot,
             CallbackInfoReturnable<ResourceLocation> cir) {
-        ArmorPieceDrawn.note(armor.getItem(), innerModel);
+        ArmorPieceDrawn.note(armor, innerModel);
         String type = null;
         if (armor.getItem() instanceof ArmorItem a && ArmorCompat.isOverlay(a.getMaterial().value(), layer)) type = "overlay";
         String custom = Round7ClientCompat.legacyArmorTexture(armor.getItem(), armor, entity, slot, type);

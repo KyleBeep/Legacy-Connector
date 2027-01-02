@@ -52,6 +52,7 @@ public class RefusedAnimalsTest {
         step.setAccessible(true);
         try (var kept = keep()) {
             var region = GenRegionForTests.empty();
+            region.biome = net.minecraft.core.Holder.direct(null); // the step asks whose biome it is
             int[] ran = new int[1];
             com.llamalad7.mixinextras.injector.wrapoperation.Operation<Void> games = args -> {
                 ran[0]++;

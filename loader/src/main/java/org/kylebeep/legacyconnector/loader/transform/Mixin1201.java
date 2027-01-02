@@ -1274,7 +1274,9 @@ final class Mixin1201 {
         // a split copy, or a mixin of a layer stand-in (a loot manager mixin that extends the 1.19.2 manager's JSON reload listener parent only to
         // compile): the stand-in extends Object, and a mixin that uses nothing of its parent but the constructor extends Object too
         // (or a mixin moved by a C row to the very class it extended for the constructor: MobRenderer's leash hooks to EntityRenderer)
-        if (lostParent != null && (st.splitCopies.contains(node.name) || targets.stream().allMatch(Mixin1201::takesMixins) || targets.equals(List.of(node.superName)))) {
+        if (lostParent != null && (st.splitCopies.contains(node.name) || targets.stream().allMatch(Mixin1201::takesMixins) || targets.equals(List.of(node.superName))
+                // the layer's class in place of a vanilla class that became an interface (1.16.5's TileEntityRenderer): no 1.21.1 class extends it
+                || node.superName.startsWith("org/kylebeep/legacyconnector/"))) {
             String was = node.superName;
             if (reparentSplitCopy(node)) {
                 st.repair.notes.add("Mixin " + node.name + ": extended " + was + " (not a parent of " + lostParent + " in 1.21.1) and used none of it; it extends Object now");
