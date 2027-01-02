@@ -4101,8 +4101,7 @@
    "neoforge": "21.1.269",
    "link": "https://www.curseforge.com/minecraft/mc-mods/better-dungeons/files/2254978",
    "date": "2026-12-30",
-   "open": true,
-   "awaiting_retest": true
+   "open": true
   },
   {
    "issue": 898,
@@ -4278,8 +4277,7 @@
    "neoforge": "21.1.269",
    "link": "https://web.archive.org/web/20120605014147/http://dl.evil-minecraft.net/get.php?v=latest",
    "date": "2027-01-02",
-   "open": true,
-   "awaiting_retest": true
+   "open": true
   },
   {
    "issue": 938,
