@@ -5,7 +5,7 @@
   "compatibilityLevel": "JAVA_21",
   "plugin": "org.kylebeep.legacyconnector.mixinplugin.LegacyMixinPlugin",
   "mixins": [
-    "IOUtilitiesGuardMixin",
+    "IOUtilitiesGuardMixin", "EntitySaveWalkMixin", "EntitySaveWalkMoveMixin",
     "ServerLevelTellsMixin", "ServerLevelKnownStartsMixin", "HoverItemOldFormsMixin",
     "EntityOwnSoundMixin", "PlayerOwnSoundMixin",
     "ServerItemRefusedMixin", "ServerToolRefusedMixin",
@@ -90,6 +90,7 @@
     "ServerLevelOwnTime1152Mixin",
     "TagLoaderLegacyTags1165Mixin",
     "BlocksReplacedRegistrationMixin",
+    "BlocksStateMapColorMixin",
     "MappedRegistryUnregisteredReportMixin",
     "CrashReportTrimMixin",
     "CommandsValidateDeferMixin",
@@ -432,6 +433,7 @@
     "LevelLegacyOffThreadRandomMixin",
     "TargetingCandidatesHookMixin",
     "PlayerEntityReachHookMixin",
+    "PlayerServerReachMixin",
     "CrossCollisionHookMixin",
     "LiquidCollisionHookMixin",
     "LargeCollisionShapeHookMixin", "BlockLightBlockAccess", "BlockStatePlacedOpacityMixin",
@@ -790,7 +792,7 @@
   "client": [
     "HumanoidPoseLeftoversMixin",
     "MinecraftModCursorMixin", "MouseHandlerModCursorMixin",
-    "ClientLevelTellsMixin", "ClientSentSoundsMixin", "NullSoundClientMixin",
+    "ClientLevelTellsMixin", "ClientSentSoundsMixin", "TextureAtlasNullNameMixin", "NullSoundClientMixin",
     "ClientLevelOldRemove1165Mixin",
     "TextureAtlasParticleNamesMixin", "ExtendedButtonShortLabelMixin", "MaterialUnknownAtlasMixin",
     "ClientItemMinedMixin", "BlockFaceAsked1122Mixin",

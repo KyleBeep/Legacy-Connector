@@ -42,7 +42,7 @@ class RendererParts1144Test {
                 seen++;
             }
         }
-        assertEquals(14, seen);
+        assertEquals(15, seen);
     }
 
     @Test

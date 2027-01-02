@@ -108,7 +108,7 @@ the PR as merged. Read the diff first: a green check is not a review.
 
 Roadmap and order of versions: `CLAUDE.md`, "Roadmap and rules". Diagnostics plan: reference dumps from the real Forge, compared with the layer's (`docs/wiki/Diagnostics.md`).
 
-## 6. Where things stand (2027-01-02, about 14:00 UTC; update this section)
+## 6. Where things stand (2027-01-02, about 15:30 UTC; update this section)
 
 Stable 0.6.5 (2027-01-01), built from master `8ac6d937b6`; 0.6.4 came out a few hours before it and had the fault with worlds of 0.6.3. maxgamer134 works daily through pull requests, mostly with Claude Code too; agree on who takes what on the issue itself.
 
@@ -122,7 +122,7 @@ the cause is unknown without it, and let the reporter confirm the rest.
 
 **0.6.5** holds rounds 8 to 17. **Known fault in 0.6.4 and 0.6.5:** a mod for 1.6.4 or older that reads a decimal number from its settings as a whole number stopped at the start. Repaired on master in round 19.
 
-**On master since 0.6.5** (the next release would be 0.6.6; the maintainer has been asked and has not answered). The list in plain words is `.github/release-highlights.md`; rounds 18 to 106 are in; 107 and later are in test. In short:
+**On master since 0.6.5** (the next release would be 0.6.6; the maintainer has been asked and has not answered). The list in plain words is `.github/release-highlights.md`; rounds 18 to 118 are in. In short:
 - the settings fault above; the maintainer's own FTB Infinity pack (EnderCore's mod list, cursor, tooltips, AE2's meteors, village walls); RedPower floor and Assembler buttons (#312); Mending on Tinkers' tools (#935, closed);
 - recipe pages of 1.13.2 to 1.18.2 mods in JEI, recipe results named by tag, The Midnight (#853, waiting for its reporter), render hooks of a mod that failed to set up are left out instead of ending the game;
 - 1.20.2 to 1.20.6: data packs, networking; Fabric: all 17 sets pass, Trinkets keeps its items. Create for 1.19.2 is drawn in a client too (scene `fabric1192-armor`).
@@ -139,6 +139,11 @@ the cause is unknown without it, and let the reporter confirm the rest.
 - rounds 99 to 106: #941 (swinging at the air, spawner items by kind, structures on a superflat world, animated ores), #942 (1.12.2 mixin files are applied only where the mod's own code asks for them; classes no installed
   jar holds are left out), #937 (pictures jar mods drew into empty places of the game's sheets), moving parts of Create for Fabric 1.19.2, 1.20.2 to 1.20.6 (jars without a stated version), calls of the layer that came back
   to themselves, saved data: one file that cannot be read no longer blocks the others, and one failing task no longer ends all saving for the session (`IOUtilitiesGuardMixin`; the gate found it by a race).
+- rounds 107 to 118: #938 (an extra pass meant for ores also ran the dungeon generator; fences and bars written straight into a chunk's storage are joined), #542 (a leaping old mob slows down as in 1.7.10), #787 (a
+  standing craft suffocated: the host never asked the mod's own test), #891 (a mod that moves its mobs from its save code ended the server), #940 (a cast of the player to `EntityLiving`), #941 (the server's reach no longer
+  goes to the client), #946 (Dynamic Surroundings 1.16.5: a listener on the wrong mod's bus, a fastutil load factor of 1), #947 (height compared with 0), The Bumblezone 1.18.2 (its dimension generates, Forge and Fabric),
+  the sets for 1.20.2 and 1.20.3 start, a 1.16.5 window with an empty fluid gauge ended the client (`TextureAtlasNullNameMixin`).
+- The server driver told subjects apart by the layer's host class until round 116: per mod only the first item and block got the full script. Driver results from before are weaker than they look.
 - `tools/dev/shim-members.txt.gz`: write it only from an index of Gradle's own build. One written from a hand-made compile failed the gate twice (52 static arrays that build alone had).
 
 **Decision (maintainer, 2027-01-02):** a brewing stand filled by a machine of a mod from before 1.9 brews without blaze powder (`brewing.legacyMachines`); by hand, by vanilla hoppers and by newer mods it keeps the game's rule.
@@ -152,12 +157,12 @@ the cause is unknown without it, and let the reporter confirm the rest.
 - `docs/wiki/Behaviour-Changes.md` with `tools/dev/agent-tasks/behaviour-changes-open.tsv`: what the game changed from Beta 1.8 to 1.21.1 and what the layer does about it.
 
 **In work** (agents' branches `w0101s-*` and `w0102s-*`, notes in their commit messages):
-- #938 Chocolate Quest Repoured (1.12.2): only a generator seen placing ores gets the second pass for the deep layer (`OreWriters`); the dungeons were made twice. Round 109, scene `cqr1122-natural`;
-- #941: the reach of weapons stays too long after a pike was held: `w0102s-i941reach`; #378 Animania Cats & Dogs: `w0102s-i378`; #848: maxgamer134 has a branch `fix-shipped-chests`;
-- #542: a leaping old mob steps back less, because the client finds out itself whether it stands. Round 109, scene `invasion542-spider-leap`, before telling the reporter;
-- #787: energy, vanishing and name tags are confirmed; for the jump every 3 to 4 seconds a box width that was put back twice is repaired. Round 109, scenes `seatpart1710-craft`, `jointblock1710-place`;
-- ground searches of old generators that stopped at y 0: `BuildHeightRewriter`, rounds 107 and 110, `w0102s-belowzero2` for 1.16.5 and older;
-- the driver in a real client: scene `drive-client-mc1122`, four more planned (`w0102s-driver8`); mods made for 1.20.2 to 1.20.6: `w0102s-120x9`; Fabric: `w0102s-fabric12`; 1.18.2 generators and mixins: `w0102s-bumble`;
+- #891 Better Dungeons (1.7.10): mobs without weapons, `w0102s-i891b`; #937 Evil Minecraft (1.2.5): walls and missing textures, `w0102s-i937b`;
+- #945 GregTech and #948 Modular ForceField System (1.4.7): inventory icons, GregTech's recipes, `w0102s-ftb147`; #378 and #315: portal guns, the mammoth in the Dinopedia, `w0102s-i378`;
+- #787: the jump every 3 seconds is unexplained. A parked craft does not move in our scene, with or without a rider; the scene's forward key did not drive the craft, so a driven one is untested. #848: maxgamer134;
+- #940: the mod's blink key makes the screen black for good (its countdown sits in an edit of the player class that we do not carry over);
+- the driver in a real client: six scenes `drive-client-*` (workflow "Client scenarios", up to three in a job); 1.20.2 to 1.20.6: `w0102s-120x9`; Fabric: `w0102s-fabric12`; ranked mixin targets of 1.18.2 and 1.19.2:
+  `w0102s-bumble`; 1.14.4 models: `w0102s-oldforge4`; lookups that no longer take null: `w0102s-drivefix-h`;
 - Techguns 1.12.2: the maintainer misses the gore effects; in the scenes `techguns1122-gore*` every kill that should show them does. Nothing to repair without a log of that game;
 - large jars (Pixelmon 1.16.5) need more than 2 GB to translate, because all their files are held in memory;
 - Fabric: chunk spawn rules for 1.16.5 and 1.18.2, armour textures, probe failures of 1.16.5 and 1.18.2;

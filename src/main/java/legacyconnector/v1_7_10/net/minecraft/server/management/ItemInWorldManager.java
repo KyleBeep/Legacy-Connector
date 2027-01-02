@@ -51,18 +51,19 @@ public class ItemInWorldManager {
 
     /** What was set, without the modifiers of other mods: Forge 1.7.10 kept a plain field, and a mod that adds to it takes the same away again. */
     public double getBlockReachDistance() {
-        var attribute = mcc$player() == null ? null : mcc$player().getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.BLOCK_INTERACTION_RANGE);
+        if (mcc$player() == null) return 5.0D;
+        Double set = org.kylebeep.legacyconnector.core.host.ServerReach.of(mcc$player());
+        if (set != null) return set;
+        var attribute = mcc$player().getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.BLOCK_INTERACTION_RANGE);
         return attribute != null ? attribute.getBaseValue() + MCC_REACH_AHEAD : 5.0D;
     }
 
     /** 1.7.10's server began at 5.0 for every player, the game's attribute at 4.5 (and a modifier of 0.5 for a creative one, which is not a mod's to see). */
     private static final double MCC_REACH_AHEAD = 0.5D;
 
-    /** The player's block reach: the base of the host's block-interaction-range attribute, which also bounds what the server accepts. */
+    /** The server's block reach, as far as it accepts the player's clicks; the client's own reach does not change ({@code core/host/ServerReach}). */
     public void setBlockReachDistance(double distance) {
-        if (mcc$player() == null) return;
-        var attribute = mcc$player().getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.BLOCK_INTERACTION_RANGE);
-        if (attribute != null) attribute.setBaseValue(Math.max(0.0D, Math.min(distance - MCC_REACH_AHEAD, 1024.0D)));
+        if (mcc$player() != null) org.kylebeep.legacyconnector.core.host.ServerReach.set(mcc$player(), distance);
     }
 
     /** Phantom: redirected to {@link #mcc$get$blockReachDistance} / {@link #mcc$set$blockReachDistance} (Forge made the field public). */

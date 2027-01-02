@@ -229,11 +229,12 @@ part for that mod while the player watches the area from above in spectator, so 
 
 1. every item's tooltip and tooltip picture are asked for, and item and block models looked at (cheap, no frames);
 2. each block with a block entity (one subject per legacy `meta` state that has one, 16 at most) or with a use method of its own is placed in front of
-   the player, looked at with its block entity's data, and right clicked;
+   the player, looked at with its block entity's data, and right clicked; first one per block entity class (without one: block class), found by placing
+   each once on the server, so that tiers, colours and states do not crowd out the other machines;
 3. items with a use method of their own are held and used, entities spawned and right clicked, and every key binding that is not the game's own is
    pressed once (one without a key gets F13 for that press);
 4. every item is put in the inventory, 36 at a time: each slot is looked at while nothing covers it, then hovered;
-5. the other blocks and items are placed or held, so that they are drawn.
+5. the further blocks of the classes of step 2, then the other blocks and items are placed or held, so that they are drawn.
 
 Each window is gone through once per hosted screen class (the layer's host classes are told apart by the mod's class): drawn, slots hovered, widgets
 and a few points of a container window clicked and a key typed, through the client's mouse and keyboard handlers. Buttons that look like links, quit or
@@ -250,7 +251,7 @@ model), `item-texture`, `block-texture` (a face with the missing texture, block 
 picture `drive-*.png` kept, 24 at most). A window that opens and draws nothing is not looked for. The report is also appended to
 `logs/legacyconnector-drive.txt`, which the client workflow uploads and `drive_report.py` reads.
 
-Scenes (`screens`, 7 minutes each): `drive-client-mc1710`, `drive-client-mc1122`, `drive-client-mc1122b`, `drive-client-mc1165`, `drive-client-mc1201`,
+Scenes (`screens`, 11 minutes each; a job of the client workflow plays up to three): `drive-client-mc1710`, `drive-client-mc1122`, `drive-client-mc1122b`, `drive-client-mc1165`, `drive-client-mc1201`,
 `drive-client-fabric1201`; the older `drive1201-farmersdelight`.
 
 ## Runtime audits

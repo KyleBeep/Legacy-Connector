@@ -5,3 +5,8 @@ net/minecraft/server/network/ServerConfigurationPacketListenerImpl	isConnected	(
 net/minecraft/client/multiplayer/ClientPacketListener	isConnected	(Lnet/minecraft/resources/ResourceLocation;)Z	hasChannel
 net/minecraft/client/multiplayer/ClientCommonPacketListenerImpl	isConnected	(Lnet/minecraft/resources/ResourceLocation;)Z	hasChannel
 net/neoforged/neoforge/common/extensions/ICommonPacketListener	isConnected	(Lnet/minecraft/resources/ResourceLocation;)Z	hasChannel
+# FML's annotation enum values became records
+net/neoforged/fml/loading/moddiscovery/ModAnnotation$EnumHolder	getValue	()Ljava/lang/String;	value
+net/neoforged/fml/loading/moddiscovery/ModAnnotation$EnumHolder	getDesc	()Ljava/lang/String;	desc
+net/neoforged/fml/loading/modscan/ModAnnotation$EnumHolder	getValue	()Ljava/lang/String;	value
+net/neoforged/fml/loading/modscan/ModAnnotation$EnumHolder	getDesc	()Ljava/lang/String;	desc

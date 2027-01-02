@@ -4872,26 +4872,6 @@ final class Mixin1201 {
         return descs == null ? null : descs.contains(key.substring(paren));
     }
 
-    /** Whether a library class, or one above it, declares the field {@code name:descriptor}; null when the loader cannot see the class. */
-    static Boolean libraryHasField(String owner, String key) {
-        Class<?> k = libraryClass(owner);
-        if (k == null) return null;
-        try {
-            java.util.ArrayDeque<Class<?>> todo = new java.util.ArrayDeque<>(java.util.List.of(k));
-            while (!todo.isEmpty()) {
-                Class<?> c = todo.pop();
-                for (java.lang.reflect.Field f : c.getDeclaredFields()) {
-                    if (key.equals(f.getName() + ":" + Type.getDescriptor(f.getType()))) return true;
-                }
-                if (c.getSuperclass() != null) todo.add(c.getSuperclass());
-                todo.addAll(java.util.List.of(c.getInterfaces()));
-            }
-            return false;
-        } catch (LinkageError e) {
-            return null;
-        }
-    }
-
     private static Class<?> libraryClass(String owner) {
         for (ClassLoader loader : new ClassLoader[] {Mixin1201.class.getClassLoader(), Thread.currentThread().getContextClassLoader()}) {
             if (loader == null) continue;
@@ -4952,8 +4932,11 @@ final class Mixin1201 {
             if (method && owner.startsWith("java/")) return jdkHasMethod(owner, key);
             // a library class above the target (FriendlyByteBuf extends netty's ByteBuf): known by reflection when the loader sees the library
             if (method) return libraryHasMethod(owner, key);
-            // an interface of brigadier above the target (SlotArgument is an ArgumentType) made a gone field "unknown", and its accessor failed the apply
-            return libraryHasField(owner, key);
+            // A library's type above a game class (SlotArgument is brigadier's ArgumentType) holds no field a mixin of the game class can reach, and counting
+            // it as "unknown" left the accessor of a gone field in place, which failed the apply. Not by reflection: whether the loader sees brigadier
+            // differs between a launch, a tool and the tests
+            boolean aboveAGameClass = seen.stream().anyMatch(n -> ofTheGame(n) || n.startsWith("net/neoforged/"));
+            return aboveAGameClass && !ofTheGame(owner) && !owner.startsWith("net/neoforged/") ? Boolean.FALSE : null;
         }
         if ((method ? mm.methods() : mm.fields()).contains(key)) return true;
         if (!method && PUT_BACK_FIELDS.contains(owner + "." + key)) return true;

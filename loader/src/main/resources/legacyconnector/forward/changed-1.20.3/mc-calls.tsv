@@ -9,3 +9,16 @@ legacyconnector/v1_20_1/net/minecraftforge/network/simple/SimpleChannel$MessageB
 net/minecraft/world/item/crafting/ShapedRecipe	<init>	(Ljava/lang/String;Lnet/minecraft/world/item/crafting/CraftingBookCategory;IILnet/minecraft/core/NonNullList;Lnet/minecraft/world/item/ItemStack;)V	=args	0,1,RemovedAfter1204.pattern@2+3+4,5	(Ljava/lang/String;Lnet/minecraft/world/item/crafting/CraftingBookCategory;Lnet/minecraft/world/item/crafting/ShapedRecipePattern;Lnet/minecraft/world/item/ItemStack;)V
 # 20.2 read the predicate into an Optional
 net/minecraft/advancements/critereon/ItemPredicate	fromJson	(Lcom/google/gson/JsonElement;)Ljava/util/Optional;	RemovedAfter1204	itemPredicate	-
+# 20.2 predicate readers answered an Optional, and its predicates wrote themselves without a serialization context
+net/minecraft/advancements/critereon/DamagePredicate	fromJson	(Lcom/google/gson/JsonElement;)Ljava/util/Optional;	OptionalReaders202	damage	-
+net/minecraft/advancements/critereon/DamageSourcePredicate	fromJson	(Lcom/google/gson/JsonElement;)Ljava/util/Optional;	OptionalReaders202	damageSource	-
+net/minecraft/advancements/critereon/DistancePredicate	fromJson	(Lcom/google/gson/JsonElement;)Ljava/util/Optional;	OptionalReaders202	distance	-
+net/minecraft/advancements/critereon/EntityPredicate	fromJson	(Lcom/google/gson/JsonElement;)Ljava/util/Optional;	OptionalReaders202	entity	-
+net/minecraft/advancements/critereon/LocationPredicate	fromJson	(Lcom/google/gson/JsonElement;)Ljava/util/Optional;	OptionalReaders202	location	-
+net/minecraft/advancements/critereon/MobEffectsPredicate	fromJson	(Lcom/google/gson/JsonElement;)Ljava/util/Optional;	OptionalReaders202	mobEffects	-
+net/minecraft/advancements/critereon/StatePropertiesPredicate	fromJson	(Lcom/google/gson/JsonElement;)Ljava/util/Optional;	OptionalReaders202	stateProperties	-
+net/minecraft/advancements/critereon/EntityPredicate	fromJson	(Lcom/google/gson/JsonObject;Ljava/lang/String;Lorg/kylebeep/legacyconnector/v1_20_1/migrate/LegacyDeserializationContext;)Ljava/util/Optional;	OptionalReaders202	entityContext	-
+net/minecraft/advancements/critereon/EntityPredicate	fromElement	(Ljava/lang/String;Lorg/kylebeep/legacyconnector/v1_20_1/migrate/LegacyDeserializationContext;Lcom/google/gson/JsonElement;)Ljava/util/Optional;	OptionalReaders202	entityElement	-
+net/minecraft/advancements/critereon/ContextAwarePredicate	fromElement	(Ljava/lang/String;Lorg/kylebeep/legacyconnector/v1_20_1/migrate/LegacyDeserializationContext;Lcom/google/gson/JsonElement;Lnet/minecraft/world/level/storage/loot/parameters/LootContextParamSet;)Ljava/util/Optional;	OptionalReaders202	context	-
+net/minecraft/advancements/critereon/ContextAwarePredicate	toJson	()Lcom/google/gson/JsonElement;	OptionalReaders202	write	-
+net/minecraft/advancements/critereon/ContextAwarePredicate	toJson	(Ljava/util/List;)Lcom/google/gson/JsonElement;	OptionalReaders202	writeAll	-

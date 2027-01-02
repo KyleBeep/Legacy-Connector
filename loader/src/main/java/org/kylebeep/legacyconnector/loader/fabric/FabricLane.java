@@ -446,6 +446,9 @@ public final class FabricLane {
                     LoaderFlags.FABRIC1201_MODS.set(String.join(",", ids));
                     if (sources.get(e.jar) != FabricSource.MC_1_20_1) {
                         for (String id : new java.util.LinkedHashSet<>(List.of(meta.id(), key(meta.id())))) olderSources.add(id + "=" + sources.get(e.jar).mc);
+                        // set here too: a pack of Fabric mods alone leaves the locator before it writes the Forge mods' sources, and every older Fabric mod then
+                        // counted as a 1.20.1 one at run time (its biomes shared the game's features: "Feature order cycle"; no placed features)
+                        LoaderFlags.FORGE1201_SOURCES.set(String.join(",", olderSources));
                     }
                 }
                 loaded.add(e.jar.getFileName() + ": translated for Minecraft 1.21.1, loaded by Sinytra Connector (experimental)");

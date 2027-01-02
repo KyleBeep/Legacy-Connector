@@ -53,6 +53,19 @@ public final class GeneratedPack implements PackResources {
     /** The blockstate files ({@code namespace:blockstates/name.json}) of the resource pack built last. */
     private static volatile Set<String> blockstates = Set.of();
 
+    /** The pack built last under each id, for code that opens a pack only to read from it ({@link #built}). */
+    private static final Map<String, java.lang.ref.SoftReference<GeneratedPack>> LAST_BUILT = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /**
+     * The pack of that id the game opened last, or null. A legacy mod's {@code Pack.open()} was cheap (Forge's packs were folders and jars), and mods call
+     * it for every namespace and every list of files they look up; here each open built the generated files again, 15 s a time with a large pack, minutes in
+     * all. The game's own opens still build anew.
+     */
+    public static PackResources built(String id) {
+        var ref = LAST_BUILT.get(id);
+        return ref == null ? null : ref.get();
+    }
+
     private static Set<String> blockstateNames(Set<String> paths) {
         String dir = PackType.CLIENT_RESOURCES.getDirectory() + "/";
         Set<String> out = new java.util.HashSet<>();
@@ -121,6 +134,7 @@ public final class GeneratedPack implements PackResources {
         }
         LoggerFactory.getLogger("LegacyConnector/Pack").info("Generated {} {} file(s) for legacy mods (opened by {})", files.size(),
                 type == PackType.SERVER_DATA ? "data" : "asset", openedBy());
+        LAST_BUILT.put(location.id(), new java.lang.ref.SoftReference<>(this));
     }
 
     /** A contributor's class, or for a lambda the class that declared it (its name up to "$$Lambda"). */

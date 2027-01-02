@@ -26,13 +26,19 @@
 - **More 1.13.2 to 1.16.5 mods have what they need:** among them Ice and Fire, Rats, Advent of Ascension, CodeChicken Lib and Kingdom Keys.
 - **Mobs of 1.6.4 and 1.7.10 mods walk at their old speed:** those that name no speed of their own were seven times too fast, for example the Clay Soldiers.
 - **Sounds that follow a player** (1.7.10, 1.12.2) play anywhere in the world, for example the medi gun of TF2 Stuff. They were only heard near the world's center.
-- **Vehicles and other special entities of 1.7.10 and 1.12.2 mods** no longer vanish when you go far away, and JointBlock's crafts get their energy back.
+- **Vehicles and other special entities of 1.7.10 and 1.12.2 mods** no longer vanish when you go far away, and JointBlock's crafts get their energy back and no longer suffocate where they stand.
 - **Machines of 1.8.9 to 1.10.2 mods with their own storage** take items from hoppers and pipes, and their windows open, for example Storage Drawers, RFTools and Ender Utilities.
 - **SCPCraft** (1.4.6) and other mods that change Minecraft's own classes: more of their changes work, with smoke, armor pictures and sounds.
 - **The Lord of the Rings Mod** (1.7.10) no longer stutters in Middle-earth: looking up biomes and the fog color took most of each frame.
-- **Chocolate Quest Repoured** (1.12.2): mobs walk again, and its structures keep their blocks and doors.
+- **Chocolate Quest Repoured** (1.12.2): mobs walk again, its structures keep their blocks and doors, dungeons are no longer built twice, and their fences and iron bars connect.
 - **Evil Minecraft** (1.2.5) and other mods with numbered texture sheets show all their item and block pictures.
 - **Worlds are saved reliably:** one failing task could stop the game from saving the data of mods for the rest of the session. That is caught now, and one damaged file no longer keeps the others from loading.
 - **Optional parts of 1.12.2 mods** that change another mod are applied only where the mod itself asks for them. They were applied always and could end the game at the start.
-- **The Lord of the Rings Mod** (1.7.10): weapons swing at the air, spawner items know their kind, ores are animated, and its structures also appear in flat worlds.
+- **The Lord of the Rings Mod** (1.7.10): weapons swing at the air, spawner items know their kind, ores are animated, and its structures also appear in flat worlds. Holding a pike no longer gives your hand and every other item its long reach.
 - **Create for Fabric 1.19.2:** armor and moving parts are drawn.
+- **The Bumblezone** (1.18.2, Forge and Fabric): its dimension generates.
+- **Saving the world** no longer ends the game when an old mod moves its mobs while they are saved, for example Better Dungeons (1.7.10).
+- **Dynamic Surroundings** (1.16.5): its parts find each other again, so footsteps and background sounds have what they need, and the game starts minutes faster with it.
+- **Mekanism** (1.16.5): opening the window of an empty fluid tank no longer ends the game. The same goes for other 1.13.2 to 1.20.1 mods with empty fluid gauges.
+- **Mods for 1.20.2 and 1.20.3:** more of them start, and they can look up recipes again.
+- **ComputerCraft turtles** (1.4.7) and other old machines that check the height work below zero.

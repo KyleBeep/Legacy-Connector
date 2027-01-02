@@ -1,0 +1,48 @@
+# #940 SCPCraft 1.2 (1.4.6, a jar mod). SCP-173 moves only while the player does not look at it: it turns the player with faceEntity to ask, which threw a cast
+# error on 1.4.7. It takes the player for a target only after the player has looked at it (findPlayerToAttack asks the same question), so the player looks first.
+# The smoke is a client particle that blinds: the effect has to go when its time is over, and sprinting has to work again.
+# judge: SCP-173 stands while watched, comes closer while the player looks away; the blindness is gone from the client and the player sprints.
+# No jars/client file: the mod is only on MediaFire (and a copy on archive.org), none of the sources suite_jars.py pins from. Needs the mod's JAR.zip as
+# SCPCraft.zip in the jar folder.
+mods: 1.4.7 SCPCraft
+world: minecraft:flat
+cmd /difficulty easy
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set 6000
+cmd /fill -6 148 -6 6 148 24 minecraft:stone
+cmd /fill -6 149 -6 6 152 24 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 0
+wait 40
+cmd /gamemode survival @s
+cmd /effect give @s minecraft:resistance infinite 4 true
+wait 10
+js lcT=Java.type; lcW=lcT("legacyconnector.v1_7_10.net.minecraft.world.World"); lcNB=lcT("org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge"); lcBlind=lcT("net.minecraft.world.effect.MobEffects").BLINDNESS; lcOn=function(f){var o="";server.executeBlocking(function(){try{o=String(f(server.getPlayerList().getPlayers().get(0)));}catch(x){o="failed "+x;}});return o;}; lcM=null; lcD=0; lcDist=function(p){var dx=lcM.getX()-p.getX(),dz=lcM.getZ()-p.getZ();return Math.sqrt(dx*dx+dz*dz);}; "ready"
+expect ^SPAWN spawned$ :: "SPAWN "+lcOn(function(p){var l=server.overworld(),w=lcW.mcc$wrap(l),s=new (lcT("SCPCraft.entities.SCPEntity173"))(w);s.setPosition(0.5,149,10.5);w.spawnEntityInWorld(s);var it=l.getAllEntities().iterator();while(it.hasNext()){var e=it.next();if(e!=p&&e.isAlive()&&String(lcNB.wrap(e).getClass().getSimpleName())=="SCPEntity173")lcM=e;}return lcM==null?"none":"spawned";})
+wait 40
+js lcOn(function(p){lcD=lcDist(p);return "at "+lcD;})
+wait 40
+expect ^WATCHED stands .*$ :: "WATCHED "+lcOn(function(p){var d=lcDist(p);return (lcM.isAlive()&&Math.abs(d-lcD)<0.5?"stands ":"moved ")+lcD+" to "+d;})
+shot scp147-173-watched
+cmd /tp @s 0.5 149 0.5 180 0
+wait 5
+js lcOn(function(p){lcD=lcDist(p);return "at "+lcD;})
+wait 30
+expect ^AWAY closer .*$ :: "AWAY "+lcOn(function(p){var d=lcDist(p);return (lcD-d>2?"closer ":"not ")+lcD+" to "+d;})
+cmd /tp @s 0.5 149 0.5 0 0
+wait 10
+js lcOn(function(p){lcD=lcDist(p);return "at "+lcD;})
+wait 40
+expect ^BACK stands .*$ :: "BACK "+lcOn(function(p){var d=lcDist(p);return (lcM.isAlive()&&Math.abs(d-lcD)<0.5?"stands ":"moved ")+lcD+" to "+d;})
+shot scp147-173-back
+cmd /kill @e[type=!minecraft:player]
+wait 20
+expect ^SMOKE added$ :: "SMOKE "+(function(){var o="";mc.executeBlocking(function(){try{var p=mc.player,w=lcW.mcc$wrap(mc.level),F=lcT("SCPCraft.particles.SCPSmokeFX"),fx=lcT("legacyconnector.v1_7_10.net.minecraft.client.Minecraft").getMinecraft().effectRenderer;for(var h=0;h<3;h++)fx.addEffect(new F(w,p.getX(),p.getY()+h*0.8,p.getZ(),0,0,0));o="added";}catch(x){o="failed "+x;}});return o;})()
+wait 10
+expect ^BLIND client true server false$ :: "BLIND client "+mc.player.hasEffect(lcBlind)+" "+lcOn(function(p){return "server "+p.hasEffect(lcBlind);})
+wait 300
+expect ^AFTER blind false$ :: "AFTER blind "+mc.player.hasEffect(lcBlind)
+walk forward 40 sprint
+wait 15
+expect ^SPRINT true$ :: "SPRINT "+mc.player.isSprinting()
+shot scp147-173-sprint

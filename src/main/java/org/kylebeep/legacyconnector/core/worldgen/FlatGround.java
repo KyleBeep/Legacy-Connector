@@ -21,6 +21,14 @@ public final class FlatGround {
                 && server.getLevel().getChunkSource().getGenerator() instanceof FlatLevelSource;
     }
 
+    /**
+     * A height drawn between 0 and the top of a column ({@code rand.nextInt(chunk.getTopFilledSegment() + 15)}): on a flat world that goes below 0
+     * counted from its bottom, so the draw stands on the ground as often as it did on the old flat world (bottom 0, ground y 3); else unchanged.
+     */
+    public static int liftDraw(int y, LevelAccessor level) {
+        return belowZero(level) ? level.getMinBuildHeight() + y : y;
+    }
+
     /** The modern y of the first free block of a flat world ({@code level} may be null: the old answer, 4). */
     public static int spawnHeight(LevelAccessor level) {
         if (level == null || level.getMinBuildHeight() >= 0) return 4;

@@ -38,6 +38,7 @@ import org.objectweb.asm.tree.VarInsnNode;
  * <p>A structure generator's own offset height ({@code getY(j) >= 0}, {@link #offsetY}) is a y as well.</p>
  * <p>Two more y sources: a tile entity's local derived from {@code yCoord} ({@link #tileLocals}), and the {@code double y} of an
  * instance method {@code (double x, double y, double z, ...)} of a class holding one world field (rays, {@link #doubleY}).</p>
+ * <p>A value the method compares with {@code world.getHeight()} is a y too, wherever it comes from ({@link HeightTested}).</p>
  * <p>{@code (int)} of an entity's {@code posY} and of that ray {@code y} becomes floor (see {@link #floorPosY}).</p>
  * <p>{@code y == 0} tests and comparisons against other constants are left alone. Every rewrite keeps the stack empty at the
  * branch, so the existing stack map frames stay valid; the method's max stack grows by one. The runtime answers 0..256 for
@@ -46,6 +47,8 @@ import org.objectweb.asm.tree.VarInsnNode;
  */
 public final class BuildHeightRewriter {
     private static final String HELPER = "org/kylebeep/legacyconnector/v1_7_10/bridge/BuildHeight";
+
+    private static final java.util.Set<String> HEIGHTS = java.util.Set.of("getHeight", "getActualHeight");
 
     private BuildHeightRewriter() {}
 
@@ -68,7 +71,8 @@ public final class BuildHeightRewriter {
                 if (m.instructions != null) entityHeights += floorPosY(m) + voidPosY(m, BuildHeightRewriter::readsEntityY, PosHeightChecks.HELPER_1122, "java/lang/Object")
                         + blockOfEntityY(m, BuildHeightRewriter::readsEntityY, PosHeightChecks.HELPER_1122, "java/lang/Object");
             }
-            return entityHeights;
+            entityHeights += HeightTested.apply(node, isWorld, HEIGHTS, PosHeightChecks.HELPER_1122, "(Ljava/lang/Object;)I");
+            return entityHeights + FlatSpawnDraw.apply(node, PosHeightChecks.HELPER_1122, false);
         }
         if (version.family() != LegacyVersion.V1_7_10) return 0;
         String world = version.linkPrefix() + "net/minecraft/world/World";
@@ -146,7 +150,9 @@ public final class BuildHeightRewriter {
                 rewritten += n;
             }
         }
-        return rewritten;
+        // after the rules by a y's place: a value the method itself compares with the world's height
+        rewritten += HeightTested.apply(node, t -> worldLike.computeIfAbsent(t, n -> isWorldLike(n, world, access, hierarchy, 0)), HEIGHTS, HELPER, helperArg);
+        return rewritten + FlatSpawnDraw.apply(node, HELPER, false);
     }
 
     /** Whether the method counts some local down. */
@@ -191,8 +197,7 @@ public final class BuildHeightRewriter {
             int x = args.length > 0 && args[0].getSort() == Type.OBJECT && isWorld.test(args[0].getInternalName()) ? 1 : 0;
             boolean ints = args.length >= x + 3 && args[x].getSort() == Type.INT && args[x + 1].getSort() == Type.INT && args[x + 2].getSort() == Type.INT;
             if (!ints) continue;
-            boolean position = call.name.equals("<init>") && call.owner.endsWith("/math/BlockPos")
-                    || (call.owner.endsWith("BlockPos$MutableBlockPos") || call.owner.endsWith("BlockPos$PooledMutableBlockPos"));
+            boolean position = isPositionOfInts(call);
             boolean onWorld = call.getOpcode() != Opcodes.INVOKESTATIC && isWorld.test(call.owner);
             if (x == 0 && !position && !onWorld) continue;
             int top = frames[i].getStackSize();
@@ -269,6 +274,29 @@ public final class BuildHeightRewriter {
     }
 
     /** The counted local a stack value is: the local itself, or it plus or minus a constant; -1 otherwise. */
+    /** A call that places a position at three ints: the constructor, or a setter of a mutable one ({@code move} shifts it: offsets). */
+    private static boolean isPositionOfInts(MethodInsnNode call) {
+        if (call.name.equals("<init>")) return call.owner.endsWith("/math/BlockPos") || call.owner.endsWith("/core/BlockPos");
+        return (call.owner.endsWith("BlockPos$MutableBlockPos") || call.owner.endsWith("BlockPos$PooledMutableBlockPos") || call.owner.endsWith("/math/BlockPos$Mutable"))
+                && !call.name.equals("move") && !call.name.equals("func_196234_d");
+    }
+
+    /**
+     * The ground search for a mod for Minecraft 1.17.1 or older on the in-place pipeline ({@code for (y = 255; y > 0; --y) pos.set(x, y, z)}),
+     * by the host's names.
+     */
+    static int scanModern(ClassNode node, java.util.function.Predicate<String> isWorld) {
+        int n = FlatSpawnDraw.apply(node, PosHeightChecks.HELPER_1165, true);
+        n += HeightTested.apply(node, isWorld, java.util.Set.of("getMaxBuildHeight", "getHeight"), PosHeightChecks.HELPER_1165, "(Ljava/lang/Object;)I");
+        String field = null;
+        for (MethodNode m : node.methods) {
+            if (m.instructions == null || !scansDown(m)) continue;
+            if (field == null) field = worldField(node, isWorld);
+            n += scanFloor(node.name, m, isWorld, field, PosHeightChecks.HELPER_1165, "(Ljava/lang/Object;)I");
+        }
+        return n;
+    }
+
     private static int heightLocal(org.objectweb.asm.tree.analysis.SourceValue value, java.util.Set<Integer> counted) {
         if (value.insns.size() != 1) return -1;
         AbstractInsnNode from = value.insns.iterator().next();

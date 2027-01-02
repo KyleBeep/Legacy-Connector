@@ -14,3 +14,38 @@ net/minecraft/world/entity/ai/goal/MeleeAttackGoal	org/kylebeep/legacyconnector/
 net/minecraft/world/entity/monster/Spider$SpiderAttackGoal	org/kylebeep/legacyconnector/v1_20_1/migrate/LegacySpiderAttackGoal
 # 20.2 split the supplier in two methods, which Later120Packs and the mc-bridges rows of changed-1.20.5 carry to 1.21.1
 net/minecraft/server/packs/repository/Pack$ResourcesSupplier	org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyResourcesSupplier
+# 20.2 recipes are already RecipeHolders: the rows that unwrap or wrap them are for 1.20.1 jars (the calls are 1.21.1's own, or in changed-1.21)
+net/minecraft/world/item/crafting/RecipeManager	getRecipeFor	(Lnet/minecraft/world/item/crafting/RecipeType;Lnet/minecraft/world/Container;Lnet/minecraft/world/level/Level;)Ljava/util/Optional;
+net/minecraft/world/item/crafting/RecipeManager	getRecipesFor	(Lnet/minecraft/world/item/crafting/RecipeType;Lnet/minecraft/world/Container;Lnet/minecraft/world/level/Level;)Ljava/util/List;
+net/minecraft/world/item/crafting/RecipeManager	byType	(Lnet/minecraft/world/item/crafting/RecipeType;)Ljava/util/Map;
+net/minecraft/world/item/crafting/RecipeManager$CachedCheck	getRecipeFor	(Lnet/minecraft/world/Container;Lnet/minecraft/world/level/Level;)Ljava/util/Optional;
+net/minecraft/world/item/crafting/RecipeManager	getAllRecipesFor	(Lnet/minecraft/world/item/crafting/RecipeType;)Ljava/util/List;
+net/minecraft/world/item/crafting/RecipeManager	getRecipes	()Ljava/util/Collection;
+net/minecraft/world/item/crafting/RecipeManager	byKey	(Lnet/minecraft/resources/ResourceLocation;)Ljava/util/Optional;
+net/minecraft/world/item/crafting/RecipeManager	replaceRecipes	(Ljava/lang/Iterable;)V
+net/minecraft/world/item/crafting/RecipeManager	$get$recipes	()Ljava/util/Map;
+net/minecraft/world/item/crafting/RecipeManager	$set$recipes	(Ljava/util/Map;)V
+net/minecraft/world/item/crafting/RecipeManager	$get$byName	()Ljava/util/Map;
+net/minecraft/world/item/crafting/RecipeManager	$set$byName	(Ljava/util/Map;)V
+net/minecraft/world/item/crafting/RecipeManager	getRecipeFor	(Lnet/minecraft/world/item/crafting/RecipeType;Lnet/minecraft/world/Container;Lnet/minecraft/world/level/Level;Lnet/minecraft/resources/ResourceLocation;)Ljava/util/Optional;
+net/minecraft/world/entity/player/Player	awardRecipes	(Ljava/util/Collection;)I
+net/minecraft/world/entity/player/Player	resetRecipes	(Ljava/util/Collection;)I
+net/minecraft/server/level/ServerPlayer	awardRecipes	(Ljava/util/Collection;)I
+net/minecraft/server/level/ServerPlayer	resetRecipes	(Ljava/util/Collection;)I
+net/minecraft/network/protocol/game/ClientboundUpdateRecipesPacket	<init>	(Ljava/util/Collection;)V
+net/minecraft/network/protocol/game/ClientboundUpdateRecipesPacket	getRecipes	()Ljava/util/List;
+net/minecraft/world/level/block/entity/AbstractFurnaceBlockEntity	getRecipesToAwardAndPopExperience	(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/phys/Vec3;)Ljava/util/List;
+net/minecraft/client/gui/screens/recipebook/RecipeCollection	getRecipes	()Ljava/util/List;
+net/minecraft/client/gui/screens/recipebook/RecipeCollection	getRecipes	(Z)Ljava/util/List;
+net/minecraft/client/gui/screens/recipebook/RecipeCollection	getDisplayRecipes	(Z)Ljava/util/List;
+net/minecraft/client/gui/screens/recipebook/RecipeCollection	<init>	(Lnet/minecraft/core/RegistryAccess;Ljava/util/List;)V
+net/minecraft/client/gui/screens/recipebook/RecipeCollection	$get$recipes	()Ljava/util/List;
+net/minecraft/client/gui/screens/recipebook/RecipeCollection	$get$craftable	()Ljava/util/Set;
+net/minecraft/client/gui/screens/recipebook/RecipeCollection	$get$fitsDimensions	()Ljava/util/Set;
+net/minecraft/client/gui/screens/recipebook/RecipeCollection	$get$known	()Ljava/util/Set;
+net/minecraft/client/ClientRecipeBook	setupCollections	(Ljava/lang/Iterable;Lnet/minecraft/core/RegistryAccess;)V
+net/minecraft/stats/ServerRecipeBook	addRecipes	(Ljava/util/Collection;Lnet/minecraft/server/level/ServerPlayer;)I
+net/minecraft/stats/ServerRecipeBook	removeRecipes	(Ljava/util/Collection;Lnet/minecraft/server/level/ServerPlayer;)I
+net/minecraft/world/inventory/StonecutterMenu	getRecipes	()Ljava/util/List;
+net/minecraft/world/level/block/entity/CampfireBlockEntity	getCookableRecipe	(Lnet/minecraft/world/item/ItemStack;)Ljava/util/Optional;
+net/minecraft/world/item/crafting/RecipeManager$CachedCheck	getRecipeFor	(Lnet/minecraft/world/Container;Lnet/minecraft/world/level/Level;)Ljava/util/Optional;

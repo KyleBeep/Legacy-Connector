@@ -11,6 +11,7 @@ import net.minecraft.server.packs.PackResources;
 import net.minecraft.server.packs.PackSelectionConfig;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.PathPackResources;
+import net.minecraft.server.packs.metadata.pack.PackMetadataSection;
 import net.minecraft.server.packs.repository.Pack;
 import net.minecraft.server.packs.repository.PackCompatibility;
 import net.minecraft.server.packs.repository.PackSource;
@@ -67,6 +68,17 @@ public final class Later120Packs {
     public static Pack.Metadata metadata(Component description, PackCompatibility compatibility, FeatureFlagSet features, List<String> overlays,
             boolean hidden) {
         return new Pack.Metadata(description, compatibility, features, overlays);
+    }
+
+    /** 20.2's {@code Pack.Info} constructor also named the two pack formats, which the compatibility already says. */
+    public static Pack.Metadata metadata(Component description, int dataFormat, int resourceFormat, PackCompatibility compatibility,
+            FeatureFlagSet features, List<String> overlays, boolean hidden) {
+        return metadata(description, compatibility, features, overlays, hidden);
+    }
+
+    /** NeoForge's {@code PackMetadataSection.packFormat(type)}; 1.21.1 holds one format. */
+    public static int packFormat(PackMetadataSection section, PackType type) {
+        return section.packFormat();
     }
 
     public static PathPackResources.PathResourcesSupplier pathSupplier(Path path, boolean builtin) {

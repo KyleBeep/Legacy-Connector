@@ -1379,6 +1379,8 @@ public final class LegacyJarTransformer {
         if (version == LegacyVersion.V1_12_2) {
             for (ClassNode node : nodes.values()) org.kylebeep.legacyconnector.loader.transform.compat.CraftTweakerSidecar1122.apply(node);
         }
+        // fastutil's hash containers with a load factor of 1 (1.12.2's fastutil took it, the host's refuses it)
+        for (ClassNode node : nodes.values()) FastutilLoadFactor.apply(node);
         for (ClassNode node : nodes.values()) CustomMainMenuVersionFix.apply(node);
         if (LegacyMixinConfigs.handles(version)) for (ClassNode node : nodes.values()) LegacyMixinConfigs.relaxInjectors(node);
         for (ClassNode node : nodes.values()) {
