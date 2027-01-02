@@ -1,7 +1,9 @@
 # Fossils and Archeology 8.0.6 (1.12.2, #315): the mammoth's trunk hangs swaying, and swings up when it trumpets.
 # Read in the mod: ModelMammoth waves nose2..nose4 with the age of the animal; EntityPrehistoric.playLivingSound sets SPEAK_ANIMATION on the server
 # and LLibrary tells the clients, whose ModelAnimator turns head, jaw and trunk.
-# judge: a brown mammoth with tusks and a trunk stands on the stone, whole, not dark, not in pieces.
+# judge: a brown mammoth with tusks and a trunk stands on the stone, whole, not dark, not in pieces. The last picture records the Dinopedia's left
+# page. Upside down there is what the mod's matrix calls give where a rotation about the axis (0, 0, 0) does nothing (measured on an AMD driver;
+# Mesa's source says the same), which is how it is drawn here: note it, do not fail the scene for it.
 mods: 1.12.2 fossilsarcheology-8.0.6
 mods: 1.12.2 llibrary-1.7.20-1.12.2
 world: minecraft:flat
@@ -30,3 +32,12 @@ js lcB=lcRec(4000); lcSrv(function(w){var l=lcE.wrap(lcS(w));l.setAnimation(Java
 wait 110
 expect ^call samples=[1-9][0-9]+ speaks=true further=true$ :: "call samples="+lcB.n+" speaks="+(lcB.speak>3)+" further="+((lcB.max-lcB.min)>(lcA.max-lcA.min)+0.1)+lcB.err
 logabsent NETWORK_WRAPPER.*null|Could not.*render.*mammoth
+cmd /tp @s 0.5 149 5.5 0 -5
+cmd /clear @s
+cmd /give @s fossil:dinopedia
+slot 0
+wait 20
+use
+wait 30
+expect ^screen .*GuiPedia :: (function(){var s=mc.screen;return 'screen '+(s==null?'none':s.getClass().getName()+' '+(s.legacy?s.legacy().getClass().getSimpleName():''));})()
+shot fossils1122-dinopedia

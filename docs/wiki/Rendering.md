@@ -654,6 +654,12 @@ smaller or beside the cell, or nothing for an empty box (`LegacyBlockCore.traced
   `-Dlegacyconnector.nestedLevel=false` does too. Mods that draw a whole frame after the game's (`GameRenderer.renderLevel`: SecurityCraft's feeds,
   a photo) go through `NestedLevelRender.wholeFrame`, which has Sodium search for that camera. Scenarios `portalmod1165-view` and
   `portalmod1165-view-sodium`; not seen in a client yet.
+- **Terrain passes of a mod's own renderer.** A mod that draws the far end of a portal inside a stencil calls the chunk passes of a world renderer
+  of its own (`client/SecondWorldView.drawLayer`, 1.7.10 and 1.12.2). Each pass draws the game's compiled sections in the frustum of the legacy
+  camera (not the frame's visible ones: a portal looks where the player does not). iChunUtil's portals keep the wall behind the exit portal out of
+  their own chunk meshes; the game's meshes hold it, so the same cut is an oblique near plane (`compat/SecondViewClips`), with the depth emptied
+  after the translucent pass. Entities inside such a view can be hidden behind its terrain. Scenario `portalgun1122-see-through`; not seen in a
+  client yet.
 - **Second world views.** `EntityRenderer.renderWorld` called by a mod (camera monitors, SecurityCraft's frame feed) draws a whole frame from
   the render view entity into the framebuffer bound last (`client/SecondWorldView.renderWorld`, version-neutral). It uses the game's field
   of view and render distance and the compiled sections in that view's frustum, nearest first. Sections in the view that changed since they

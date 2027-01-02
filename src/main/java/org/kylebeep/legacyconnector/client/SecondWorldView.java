@@ -32,6 +32,14 @@ public final class SecondWorldView {
      * legacy matrices. Returns the number of layers drawn (0 when there is nothing to draw with: no level, another world, no legacy frame).
      */
     public static int drawLayer(int layer, Entity camera, double partialTicks) {
+        return drawLayer(layer, camera, partialTicks, null);
+    }
+
+    /**
+     * {@link #drawLayer(int, Entity, double)}, drawing only what lies on the kept side of {@code keep} ({@code {nx, ny, nz, d}} in world
+     * coordinates, kept where {@code n . p + d >= 0}; null: everything): the plane of an exit portal, behind which the camera stands.
+     */
+    public static int drawLayer(int layer, Entity camera, double partialTicks, float[] keep) {
         if (!RenderSystem.isOnRenderThread() || drawing || camera == null) return 0;
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null || mc.levelRenderer == null || camera.level() != mc.level) return 0;
@@ -50,10 +58,32 @@ public final class SecondWorldView {
         double x = Mth.lerp(partialTicks, camera.xOld, camera.getX());
         double y = Mth.lerp(partialTicks, camera.yOld, camera.getY());
         double z = Mth.lerp(partialTicks, camera.zOld, camera.getZ());
+        var lr = mc.levelRenderer;
+        var position = new net.minecraft.world.phys.Vec3(x, y, z);
+        // the sections this camera sees, not the frame's: a portal's view looks where the player's does not
+        var frustum = new net.minecraft.client.renderer.culling.Frustum(modelView, projection);
+        frustum.prepare(x, y, z);
+        Matrix4f drawn = keep == null ? projection : NestedLevelRender.clipped(projection, eyePlane(modelView, keep, x, y, z));
         drawing = true;
+        var savedSections = new java.util.ArrayList<>(lr.visibleSections);
+        double tx = lr.xTransparentOld, ty = lr.yTransparentOld, tz = lr.zTransparentOld;
+        Runnable sodiumRestore = null;
         try {
+            if (org.kylebeep.legacyconnector.compat.SodiumSecondView.renders()) {
+                var view = new LegacyViewCamera(camera, (float) partialTicks, x, y + camera.getEyeHeight(), z);
+                sodiumRestore = org.kylebeep.legacyconnector.compat.SodiumSecondView.begin(view, frustum);
+            } else if (lr.viewArea != null) {
+                visibleFrom(lr, frustum, position, mc.options.getEffectiveRenderDistance() * 16.0);
+            }
+            // the frame's translucent sections keep their order
+            lr.xTransparentOld = x;
+            lr.yTransparentOld = y;
+            lr.zTransparentOld = z;
             // the chunks have the fog the legacy code set up for its view, as GL gave it to every draw
-            org.kylebeep.legacyconnector.v1_7_10.client.LegacyFog.under(() -> mc.levelRenderer.renderSectionLayer(type, x, y, z, modelView, projection));
+            org.kylebeep.legacyconnector.v1_7_10.client.LegacyFog.under(() -> lr.renderSectionLayer(type, x, y, z, modelView, drawn));
+            // the clipped projection spreads depth anew: emptied after the last layer (inside the mod's stencil), so that what the mod
+            // draws on the opening next passes its depth test, as for a nested level view
+            if (drawn != projection && layer == TRANSLUCENT) NestedLevelRender.farDepth();
             return 1;
         } catch (RuntimeException e) {
             if (!failureLogged) {
@@ -62,8 +92,21 @@ public final class SecondWorldView {
             }
             return 0;
         } finally {
+            if (sodiumRestore != null) sodiumRestore.run();
+            lr.visibleSections.clear();
+            lr.visibleSections.addAll(savedSections);
+            lr.xTransparentOld = tx;
+            lr.yTransparentOld = ty;
+            lr.zTransparentOld = tz;
             drawing = false;
         }
+    }
+
+    /** The world plane {@code keep} in the eye space of {@code modelView}, which takes places relative to {@code (x, y, z)}. */
+    static float[] eyePlane(Matrix4f modelView, float[] keep, double x, double y, double z) {
+        float d = (float) (keep[3] + keep[0] * x + keep[1] * y + keep[2] * z);
+        var plane = new Matrix4f(modelView).invert().transformTranspose(new org.joml.Vector4f(keep[0], keep[1], keep[2], d));
+        return new float[] {plane.x, plane.y, plane.z, plane.w};
     }
 
     private static java.lang.reflect.Method weather;
