@@ -1883,6 +1883,8 @@ public final class Forge1201Transformer {
                     name -> ownSupers.values().stream().anyMatch(up -> java.util.Arrays.asList(up).contains(name)));
             // FluidStack.equals and hashCode, which NeoForge's class does not have
             viaCalls += FluidEquality1201.apply(node);
+            // fastutil's hash containers with a load factor of 1, which the host's fastutil refuses
+            viaCalls += FastutilLoadFactor.apply(node);
             // addGenericListener(filter, lambda): the lambda's event type, which Forge read with typetools (not in NeoForge 1.21.1)
             viaCalls += GenericListenerType1201.apply(node);
             // Forge's EventAccessTransformer: non-private @SubscribeEvent methods (and their class) were public at load, so its bus registered them
@@ -4132,7 +4134,8 @@ public final class Forge1201Transformer {
         String owner = mapClass(m.group(2).replace('.', '/'));
         String name = m.group(4);
         String desc = m.group(5);
-        String renamed = tables().renamedMember(owner, name, desc == null ? ":*" : desc);
+        // a field line names no type: "*" takes the field's row of any descriptor (Library.device is currentDevice, its row says :J)
+        String renamed = tables().renamedMember(owner, name, desc == null ? "*" : desc);
         return redescribedAtMember(m, hostClass(owner), renamed, hostDesc(desc));
     }
 

@@ -134,7 +134,7 @@ shot pike-far-block
 attack 10
 wait 30
 expect ^DUG pike air=true$ :: 'DUG pike air='+server.getPlayerList().getPlayers().get(0).level().getBlockState(new (Java.type('net.minecraft.core.BlockPos'))(100,151,108)).isAir()
-expect ^RANGE after-pike-click c=4\.5 s=10\.0$ :: 'RANGE after-pike-click c='+mc.player.blockInteractionRange()+' s='+server.getPlayerList().getPlayers().get(0).blockInteractionRange()
+expect ^RANGE after-pike-click c=4\.5 s=10(\.0)?$ :: 'RANGE after-pike-click c='+mc.player.blockInteractionRange()+' s='+server.getPlayerList().getPlayers().get(0).blockInteractionRange()
 # the bare hand again: the client is back to its own reach at once, the server follows with the next click
 slot 0
 wait 10
@@ -156,7 +156,7 @@ wait 12
 attack 10
 wait 30
 expect ^DUG hand air=true$ :: 'DUG hand air='+server.getPlayerList().getPlayers().get(0).level().getBlockState(new (Java.type('net.minecraft.core.BlockPos'))(100,151,104)).isAir()
-expect ^RANGE after-hand-click c=4\.5 s=5\.0$ :: 'RANGE after-hand-click c='+mc.player.blockInteractionRange()+' s='+server.getPlayerList().getPlayers().get(0).blockInteractionRange()
+expect ^RANGE after-hand-click c=4\.5 s=5(\.0)?$ :: 'RANGE after-hand-click c='+mc.player.blockInteractionRange()+' s='+server.getPlayerList().getPlayers().get(0).blockInteractionRange()
 # creative: 5 blocks and 6 to an entity by hand, 10 and 9 with the pike
 cmd /gamemode creative @s
 cmd /tp @s 100.5 150 100.5 0 0
@@ -165,7 +165,7 @@ slot 0
 wait 10
 look 0 0
 wait 5
-expect ^RANGE creative-hand c=5\.0$ :: 'RANGE creative-hand c='+mc.player.blockInteractionRange()
+expect ^RANGE creative-hand c=5(\.0)?$ :: 'RANGE creative-hand c='+mc.player.blockInteractionRange()
 cmd /setblock 100 151 105 stone
 wait 12
 expect ^BLOCK creative-hand-near BLOCK$ :: 'BLOCK creative-hand-near '+mc.hitResult.getType()
@@ -190,7 +190,7 @@ slot 3
 wait 10
 look 0 0
 wait 5
-expect ^RANGE creative-pike c=5\.0$ :: 'RANGE creative-pike c='+mc.player.blockInteractionRange()
+expect ^RANGE creative-pike c=5(\.0)?$ :: 'RANGE creative-pike c='+mc.player.blockInteractionRange()
 cmd /setblock 100 151 110 stone
 wait 12
 expect ^BLOCK creative-pike-near BLOCK$ :: 'BLOCK creative-pike-near '+mc.hitResult.getType()

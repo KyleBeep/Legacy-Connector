@@ -1,0 +1,13 @@
+# ComputerCraft 1.5 (1.4.7, #947): a turtle moves to y=0 and on below it. Its own test was "y > 0 && y < world height", so turtle.down() at y=1 failed and
+# excavate stood there. Five "down" commands from y=2 have to end at y=-3.
+mods: 1.4.7 ComputerCraft1.5
+world: minecraft:flat
+cmd /gamemode creative
+cmd /tp @s 3.5 3 3.5
+cmd /fill -2 -8 -2 2 4 2 minecraft:air
+wait 40
+expect ^PLACED turtle :: (function(){var r="PLACED none";server.executeBlocking(function(){var R=Java.type("net.minecraft.core.registries.BuiltInRegistries");var BP=Java.type("net.minecraft.core.BlockPos");var found=null;R.BLOCK.keySet().forEach(function(k){var s=String(k);if(found===null&&s.indexOf("minecraft:")!==0&&s.indexOf("turtle")>=0&&s.indexOf("upgrade")<0&&s.indexOf("expanded")<0)found=k;});var l=server.overworld();l.setBlockAndUpdate(new BP(0,2,0),R.BLOCK.get(found).defaultBlockState());var be=l.getBlockEntity(new BP(0,2,0));r="PLACED turtle "+found+" "+be;});return r;})()
+wait 20
+expect ^SENT 5 :: (function(){var r="SENT 0";server.executeBlocking(function(){var BP=Java.type("net.minecraft.core.BlockPos");var t=server.overworld().getBlockEntity(new BP(0,2,0)).legacy();t.setFuelLevel(100);var n=0;for(var i=0;i<5;i++)if(t.issueCommand(4,null)>0)n++;r="SENT "+n;});return r;})()
+wait 200
+expect ^TURTLE y=-3$ :: (function(){var r="TURTLE nowhere";server.executeBlocking(function(){var BP=Java.type("net.minecraft.core.BlockPos");var l=server.overworld();for(var y=4;y>=-8;y--)if(l.getBlockEntity(new BP(0,y,0))!==null)r="TURTLE y="+y;});return r;})()

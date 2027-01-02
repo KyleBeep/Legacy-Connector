@@ -21,7 +21,7 @@ mods: . voicechat-neoforge-1.21.1-2.6.28.jar
 mods: . Pehkui-3.8.3+1.21-neoforge.jar
 prop: legacyconnector.fabric1201=true
 wait 100
-drive bewitchment,amethyst_imbuement 7 screens
+drive bewitchment,amethyst_imbuement 11 screens
 wait 20
 shot drive-client-fabric1201-end
 # the driver put the player back, and ran to its end

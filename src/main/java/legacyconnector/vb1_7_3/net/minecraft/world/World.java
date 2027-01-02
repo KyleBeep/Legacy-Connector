@@ -532,6 +532,8 @@ public class World implements BlockView {
         boolean chestChange=previous.is(net.minecraft.world.level.block.Blocks.CHEST)||next.is(net.minecraft.world.level.block.Blocks.CHEST);
         if(org.kylebeep.legacyconnector.vb1_7_3.WorldGenWritesB173.defer(this,p,next,fromWalls)){if(chestChange)chestChanged(p);return true;}
         var access=mcc$access();if(!org.kylebeep.legacyconnector.core.worldgen.InPlaceStructureGuard.allowWrite(access,p,next))return false;
+        // Beta's renderer drew a fence's arms and redstone's lines from the neighbours; today's block keeps them in its state
+        next=org.kylebeep.legacyconnector.core.NeighbourUpdates.drawn(next,access,p);
         // Chunk.setBlockIDWithMetadata: the same block with other metadata was removed and added again, which made a tile entity for the new metadata
         var again=!mcc$level.isClientSide&&!(access instanceof net.minecraft.server.level.WorldGenRegion)
                 ?org.kylebeep.legacyconnector.vb1_7_3.LegacyB173Block.placedAgain(previous,next):null;
