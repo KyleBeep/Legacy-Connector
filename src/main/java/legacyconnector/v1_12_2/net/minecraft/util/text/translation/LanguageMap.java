@@ -113,17 +113,21 @@ public class LanguageMap {
     private static final class Early {
         static volatile Map<String, String> table;
         static volatile int mods = -1;
+        static volatile int packs = -1;
     }
 
     /**
      * Mods translate while loading (an enum constant's constructor calling {@code I18n.translateToLocal}), before the game has loaded their
      * language files: 1.12's table already held them (Forge injected every mod's lang file). The converted {@code en_us.json} files of the
-     * 1.12 mods' jars are read directly; the table is rebuilt only when more legacy mods have appeared since.
+     * 1.12 mods' jars are read directly, and on a client those of the packs mods added; the table is rebuilt only when more legacy mods or
+     * packs have appeared since.
      */
     private static String earlyEntry(String key) {
         var mods = org.kylebeep.legacyconnector.core.LegacyMods.all();
         Map<String, String> table = Early.table;
-        if (table == null || Early.mods != mods.size()) {
+        boolean client = net.neoforged.fml.loading.FMLEnvironment.dist.isClient();
+        int packs = client ? org.kylebeep.legacyconnector.v1_12_2.client.RuntimeWords1122.stamp() : 0;
+        if (table == null || Early.mods != mods.size() || Early.packs != packs) {
             final Map<String, String> built = new java.util.HashMap<>();
             for (var rec : mods) {
                 if (!"1.12.2".equals(rec.version)) continue;
@@ -149,6 +153,8 @@ public class LanguageMap {
                     // a mod whose files cannot be read adds nothing
                 }
             }
+            if (client) org.kylebeep.legacyconnector.v1_12_2.client.RuntimeWords1122.into(built);
+            Early.packs = packs;
             table = built;
             Early.table = built;
             Early.mods = mods.size();
