@@ -37,12 +37,14 @@ cmd /give @s fossil:dinopedia
 slot 0
 js lcSrv(function(w){var e=lcS(w);e.setNoAi(true);e.moveTo(0.5,149,9,180,0);return "placed";})
 wait 20
+# the box a click finds on the client is the one the server has
+expect ^box true :: "box "+(function(){var c=lcC(),o=lcSrv(function(w){var e=lcS(w);return e.getBbWidth()+" "+e.getBbHeight();}).split(" ");return (Math.abs(c.getBbWidth()-o[0])<0.01&&Math.abs(c.getBbHeight()-o[1])<0.01)+" client "+c.getBbWidth()+"x"+c.getBbHeight()+" server "+o[0]+"x"+o[1];})()
 js lcSrv(function(w){var b=lcS(w).getBoundingBox();var c=b.getCenter();var p=server.getPlayerList().getPlayers().get(0);p.teleportTo(c.x,149,b.minZ-1.5);p.lookAt(Java.type("net.minecraft.commands.arguments.EntityAnchorArgument$Anchor").EYES,c);return "aimed";})
 wait 20
 cmd /tick freeze
 wait 5
 # a right click with the book, as a player's: it opens on the client's side of the click
-expect ^aim true$ :: "aim "+(mc.hitResult!=null&&String(mc.hitResult.getType())=="ENTITY"&&lcIs(mc.hitResult.getEntity()))
+expect ^aim true :: "aim "+(mc.hitResult!=null&&String(mc.hitResult.getType())=="ENTITY"&&lcIs(mc.hitResult.getEntity()))+(mc.hitResult==null?" none":" "+mc.hitResult.getType()+" at "+mc.hitResult.getLocation()+" eye "+mc.player.getEyePosition()+" box "+lcC().getBoundingBox())
 holduse 1
 wait 30
 expect ^screen .*GuiPedia :: (function(){var s=mc.screen;return 'screen '+(s==null?'none':s.getClass().getName()+' '+(s.legacy?s.legacy().getClass().getSimpleName():''));})()
@@ -55,12 +57,14 @@ expect ^spawned .*tyrannosaurus :: lcName="tyrannosaurus"; lcSrv(function(w){var
 wait 40
 js lcSrv(function(w){var e=lcS(w);e.setNoAi(true);e.moveTo(0.5,149,9,180,0);return "placed";})
 wait 20
+# the box a click finds on the client is the one the server has
+expect ^box true :: "box "+(function(){var c=lcC(),o=lcSrv(function(w){var e=lcS(w);return e.getBbWidth()+" "+e.getBbHeight();}).split(" ");return (Math.abs(c.getBbWidth()-o[0])<0.01&&Math.abs(c.getBbHeight()-o[1])<0.01)+" client "+c.getBbWidth()+"x"+c.getBbHeight()+" server "+o[0]+"x"+o[1];})()
 js lcSrv(function(w){var b=lcS(w).getBoundingBox();var c=b.getCenter();var p=server.getPlayerList().getPlayers().get(0);p.teleportTo(c.x,149,b.minZ-1.5);p.lookAt(Java.type("net.minecraft.commands.arguments.EntityAnchorArgument$Anchor").EYES,c);return "aimed";})
 wait 20
 cmd /tick freeze
 wait 5
 # a right click with the book, as a player's: it opens on the client's side of the click
-expect ^aim true$ :: "aim "+(mc.hitResult!=null&&String(mc.hitResult.getType())=="ENTITY"&&lcIs(mc.hitResult.getEntity()))
+expect ^aim true :: "aim "+(mc.hitResult!=null&&String(mc.hitResult.getType())=="ENTITY"&&lcIs(mc.hitResult.getEntity()))+(mc.hitResult==null?" none":" "+mc.hitResult.getType()+" at "+mc.hitResult.getLocation()+" eye "+mc.player.getEyePosition()+" box "+lcC().getBoundingBox())
 holduse 1
 wait 30
 expect ^screen .*GuiPedia :: (function(){var s=mc.screen;return 'screen '+(s==null?'none':s.getClass().getName()+' '+(s.legacy?s.legacy().getClass().getSimpleName():''));})()
