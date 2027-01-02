@@ -372,6 +372,9 @@ public final class CommandBridge1710 {
             var view = EntityBridge.wrap(source.getEntity());
             if (view instanceof ICommandSender s) return s;
         }
+        // mods tell the remote console from the server console by its class
+        if (source.getEntity() == null && source.hasPermission(4) && "Rcon".equals(source.getTextName()))
+            return new legacyconnector.v1_7_10.net.minecraft.network.rcon.RConConsoleSource(source);
         // the console; a command block or a function has less
         if (source.hasPermission(4)) return MinecraftServer.mcc$wrap(source.getServer());
         return new SourceSender(source);
