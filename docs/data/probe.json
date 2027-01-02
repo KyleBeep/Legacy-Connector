@@ -211891,272 +211891,7 @@
     "neoforge": "21.1.258",
     "shim": "0aa19927e436"
    },
-   "mods": [
-    [
-     "Applied Energistics",
-     "rv14.dev2",
-     "gap_mod",
-     "ic2.api.item.ElectricItem.manager:Lic2.api.item.IElectricItemManager;"
-    ],
-    [
-     "BackportCraft",
-     "1.3.0",
-     "stubs",
-     "14 synthesized stub(s)"
-    ],
-    [
-     "BC Builders",
-     "3.7.4.1",
-     "links",
-     ""
-    ],
-    [
-     "Binnie Core",
-     "1.7.3b",
-     "links",
-     ""
-    ],
-    [
-     "ChickenChunks",
-     "1.3.2.14",
-     "links",
-     ""
-    ],
-    [
-     "Classic Utilities",
-     "2.2.1",
-     "links",
-     "2 synthesized stub(s)"
-    ],
-    [
-     "ComputerCraft Turtles",
-     "1.53",
-     "links",
-     "1 synthesized stub(s)"
-    ],
-    [
-     "CraftPresence",
-     "2.7.1",
-     "links",
-     ""
-    ],
-    [
-     "Customizable Player Models",
-     "0.6.27a",
-     "links",
-     "4 synthesized stub(s)"
-    ],
-    [
-     "Dimensional Anchors",
-     "55.0.3",
-     "links",
-     ""
-    ],
-    [
-     "Dirt Tools and Armor",
-     "24.07.19",
-     "links",
-     ""
-    ],
-    [
-     "DonutAntiESP",
-     "2.0.0",
-     "links",
-     ""
-    ],
-    [
-     "Dragon Mounts Forge (WIP)",
-     "0.99.2",
-     "links",
-     ""
-    ],
-    [
-     "Enchanting Plus",
-     "1.15.6",
-     "links",
-     "1 synthesized stub(s)"
-    ],
-    [
-     "EnderStorage",
-     "1.4.2.16",
-     "links",
-     ""
-    ],
-    [
-     "Exploder Various Things Pack",
-     "0.1.0",
-     "links",
-     ""
-    ],
-    [
-     "ExtraButtons",
-     "1.5.2.0",
-     "links",
-     ""
-    ],
-    [
-     "Forestry for Minecraft",
-     "2.2.8.4",
-     "links",
-     ""
-    ],
-    [
-     "Forge Microblocks",
-     "1.0.0.149",
-     "links",
-     ""
-    ],
-    [
-     "Grimoire of Gaia 2",
-     "1.2.0",
-     "links",
-     "1 synthesized stub(s)"
-    ],
-    [
-     "Immibis Core",
-     "55.1.6",
-     "links",
-     ""
-    ],
-    [
-     "Immibis's Microblocks (Checks for incorrect installation, ignore this)",
-     "55.0.7",
-     "links",
-     ""
-    ],
-    [
-     "Immibis's Peripherals",
-     "55.0.4",
-     "links",
-     "1 synthesized stub(s)"
-    ],
-    [
-     "InfiniTubes",
-     "55.0.6",
-     "links",
-     ""
-    ],
-    [
-     "Kingdom keys",
-     "0.3.0.1.5.2 Alpha",
-     "links",
-     ""
-    ],
-    [
-     "Legendary Item",
-     "24.10.09",
-     "links",
-     ""
-    ],
-    [
-     "Liquid XP",
-     "55.1.6",
-     "links",
-     ""
-    ],
-    [
-     "MiscPeripherals",
-     "3.3",
-     "links",
-     "2 synthesized stub(s)"
-    ],
-    [
-     "More Swords Mod",
-     "2.4.2",
-     "links",
-     ""
-    ],
-    [
-     "Multishot",
-     "3.1.0-a1",
-     "links",
-     ""
-    ],
-    [
-     "Mystcraft",
-     "0.10.5.00",
-     "links",
-     ""
-    ],
-    [
-     "Ninja's Cash",
-     "v1.1",
-     "links",
-     ""
-    ],
-    [
-     "PonySocks",
-     "0.3",
-     "links",
-     ""
-    ],
-    [
-     "RawInput Mod",
-     "1.0",
-     "links",
-     "3 synthesized stub(s)"
-    ],
-    [
-     "RedLogic",
-     "55.4.1",
-     "links",
-     ""
-    ],
-    [
-     "Resource Engineering",
-     "0.5.17",
-     "links",
-     ""
-    ],
-    [
-     "Sprintable",
-     "1.0.0",
-     "links",
-     ""
-    ],
-    [
-     "The Rings of Power",
-     "24.07.19",
-     "links",
-     ""
-    ],
-    [
-     "TNTimer",
-     "3.0.0",
-     "links",
-     ""
-    ],
-    [
-     "Toggle Sneak&Sprint",
-     "1.1.0",
-     "links",
-     ""
-    ],
-    [
-     "Translocator",
-     "1.1.0.5",
-     "links",
-     ""
-    ],
-    [
-     "Tubestuff",
-     "55.0.5",
-     "links",
-     "1 synthesized stub(s)"
-    ],
-    [
-     "UniLib",
-     "1.2.1",
-     "links",
-     "1 synthesized stub(s)"
-    ],
-    [
-     "xCraft",
-     "2.1.0",
-     "links",
-     ""
-    ]
-   ],
+   "mods": [],
    "assets": {
     "checked": 44,
     "modsWithLayerProblems": 0,
@@ -214912,6 +214647,564 @@
     "fixed": [],
     "regressedCount": 0,
     "fixedCount": 0
+   }
+  },
+  {
+   "mc": "1.5.2",
+   "date": "2027-01-02",
+   "version": "0.6.4-nightly.65.c12663e",
+   "counts": {
+    "links": 43,
+    "soft": 0,
+    "stubs": 2,
+    "gap_shim": 0,
+    "gap_mod": 0,
+    "gap_lib": 0,
+    "gap_version": 0,
+    "engine": 0
+   },
+   "env": {
+    "layer": "0.6.4-nightly.65.c12663e",
+    "jars": 79,
+    "minecraft": "1.21.1",
+    "neoforge": "21.1.268",
+    "shim": "539c8e872ba5"
+   },
+   "mods": [
+    [
+     "Applied Energistics",
+     "rv14.dev2",
+     "links",
+     "3 synthesized stub(s)"
+    ],
+    [
+     "BackportCraft",
+     "1.3.0",
+     "stubs",
+     "12 synthesized stub(s)"
+    ],
+    [
+     "BC Builders",
+     "3.7.4.1",
+     "links",
+     ""
+    ],
+    [
+     "Binnie Core",
+     "1.7.3b",
+     "stubs",
+     "42 synthesized stub(s)"
+    ],
+    [
+     "ChickenChunks",
+     "1.3.2.14",
+     "links",
+     ""
+    ],
+    [
+     "Classic Utilities",
+     "2.2.1",
+     "links",
+     "1 synthesized stub(s)"
+    ],
+    [
+     "CodeChicken Core",
+     "0.0.0-legacy",
+     "links",
+     "3 synthesized stub(s)"
+    ],
+    [
+     "ComputerCraft Turtles",
+     "1.53",
+     "links",
+     ""
+    ],
+    [
+     "CraftPresence",
+     "2.7.1",
+     "links",
+     ""
+    ],
+    [
+     "Customizable Player Models",
+     "0.6.28a",
+     "links",
+     "3 synthesized stub(s)"
+    ],
+    [
+     "Dimensional Anchors",
+     "55.0.3",
+     "links",
+     ""
+    ],
+    [
+     "Dirt Tools and Armor",
+     "24.07.19",
+     "links",
+     ""
+    ],
+    [
+     "DonutAntiESP",
+     "2.0.0",
+     "links",
+     ""
+    ],
+    [
+     "Dragon Mounts Forge (WIP)",
+     "0.99.2",
+     "links",
+     ""
+    ],
+    [
+     "Enchanting Plus",
+     "1.15.6",
+     "links",
+     ""
+    ],
+    [
+     "EnderStorage",
+     "1.4.2.16",
+     "links",
+     ""
+    ],
+    [
+     "Exploder Various Things Pack",
+     "0.1.0",
+     "links",
+     ""
+    ],
+    [
+     "ExtraButtons",
+     "1.5.2.0",
+     "links",
+     ""
+    ],
+    [
+     "Forge Microblocks",
+     "1.0.0.149",
+     "links",
+     ""
+    ],
+    [
+     "Grimoire of Gaia 2",
+     "1.2.0",
+     "links",
+     ""
+    ],
+    [
+     "Immibis Core",
+     "55.1.6",
+     "links",
+     ""
+    ],
+    [
+     "Immibis's Microblocks (Checks for incorrect installation, ignore this)",
+     "55.0.7",
+     "links",
+     ""
+    ],
+    [
+     "Immibis's Peripherals",
+     "55.0.4",
+     "links",
+     ""
+    ],
+    [
+     "InfiniTubes",
+     "55.0.6",
+     "links",
+     ""
+    ],
+    [
+     "Kingdom keys",
+     "0.3.0.1.5.2 Alpha",
+     "links",
+     ""
+    ],
+    [
+     "Legendary Item",
+     "24.10.09",
+     "links",
+     ""
+    ],
+    [
+     "Liquid XP",
+     "55.1.6",
+     "links",
+     ""
+    ],
+    [
+     "MiscPeripherals",
+     "3.3",
+     "links",
+     "2 synthesized stub(s)"
+    ],
+    [
+     "More Swords Mod",
+     "2.4.2",
+     "links",
+     ""
+    ],
+    [
+     "Multishot",
+     "3.1.0-a1",
+     "links",
+     ""
+    ],
+    [
+     "Mystcraft",
+     "0.10.5.00",
+     "links",
+     ""
+    ],
+    [
+     "Ninja's Cash",
+     "v1.1",
+     "links",
+     ""
+    ],
+    [
+     "PonySocks",
+     "0.3",
+     "links",
+     ""
+    ],
+    [
+     "RawInput Mod",
+     "1.0",
+     "links",
+     "2 synthesized stub(s)"
+    ],
+    [
+     "RedLogic",
+     "55.4.1",
+     "links",
+     ""
+    ],
+    [
+     "Resource Engineering",
+     "0.5.17",
+     "links",
+     ""
+    ],
+    [
+     "Sprintable",
+     "1.0.0",
+     "links",
+     ""
+    ],
+    [
+     "The Rings of Power",
+     "24.07.19",
+     "links",
+     ""
+    ],
+    [
+     "Tiny Items Resizer",
+     "1.1.1",
+     "links",
+     ""
+    ],
+    [
+     "TNTimer",
+     "3.0.0",
+     "links",
+     ""
+    ],
+    [
+     "Toggle Sneak&Sprint",
+     "1.1.0",
+     "links",
+     ""
+    ],
+    [
+     "Translocator",
+     "1.1.0.5",
+     "links",
+     ""
+    ],
+    [
+     "Tubestuff",
+     "55.0.5",
+     "links",
+     ""
+    ],
+    [
+     "UniLib",
+     "1.2.1",
+     "links",
+     ""
+    ],
+    [
+     "xCraft",
+     "2.1.0",
+     "links",
+     ""
+    ]
+   ],
+   "stubTop": [
+    [
+     "legacyconnector.v1_7_10.cpw.mods.fml.common.registry.IEntityAdditionalSpawnData.readSpawnData(Lcom.google.common.io.ByteArrayDataInput;)V",
+     1
+    ],
+    [
+     "legacyconnector.v1_7_10.cpw.mods.fml.common.registry.IEntityAdditionalSpawnData.writeSpawnData(Lcom.google.common.io.ByteArrayDataOutput;)V",
+     1
+    ],
+    [
+     "legacyconnector.v1_7_10.forestry.api.apiculture.IAlleleBeeSpecies.getProducts()Ljava.util.Map;",
+     1
+    ],
+    [
+     "legacyconnector.v1_7_10.forestry.api.apiculture.IAlleleBeeSpecies.getSpecialty()Ljava.util.Map;",
+     1
+    ],
+    [
+     "legacyconnector.v1_7_10.forestry.api.apiculture.IBee.getSuitableBiomeIds()Ljava.util.ArrayList;",
+     1
+    ],
+    [
+     "legacyconnector.v1_7_10.forestry.api.apiculture.IBeeHousing.getBiomeId()I",
+     1
+    ],
+    [
+     "legacyconnector.v1_7_10.forestry.api.apiculture.IBeeHousing.getMutationModifier(Llegacyconnector.v1_7_10.forestry.api.apiculture.IBeeGenome;Llegacyconnector.v1_7_10.forestry.api.apiculture.IBeeGenome;F)F",
+     1
+    ],
+    [
+     "legacyconnector.v1_7_10.forestry.api.apiculture.IBeeHousing.getOwnerName()Ljava.lang.String;",
+     1
+    ],
+    [
+     "legacyconnector.v1_7_10.forestry.api.apiculture.IBeeHousing.getTerritoryModifier(Llegacyconnector.v1_7_10.forestry.api.apiculture.IBeeGenome;F)F",
+     1
+    ],
+    [
+     "legacyconnector.v1_7_10.forestry.api.apiculture.IBeeHousing.getXCoord()I",
+     1
+    ],
+    [
+     "legacyconnector.v1_7_10.forestry.api.apiculture.IBeeHousing.getYCoord()I",
+     1
+    ],
+    [
+     "legacyconnector.v1_7_10.forestry.api.apiculture.IBeeHousing.getZCoord()I",
+     1
+    ],
+    [
+     "legacyconnector.v1_7_10.forestry.api.apiculture.IBeeListener.onPostQueenDeath(Llegacyconnector.v1_7_10.forestry.api.apiculture.IBee;)V",
+     1
+    ],
+    [
+     "legacyconnector.v1_7_10.forestry.api.apiculture.IBeeListener.onQueenChange(Llegacyconnector.v1_7_10.net.minecraft.item.ItemStack;)V",
+     1
+    ],
+    [
+     "legacyconnector.v1_7_10.forestry.api.apiculture.IBeeListener.onQueenDeath(Llegacyconnector.v1_7_10.forestry.api.apiculture.IBee;)V",
+     1
+    ],
+    [
+     "legacyconnector.v1_7_10.forestry.api.apiculture.IBeeMutation.getChance(Llegacyconnector.v1_7_10.forestry.api.apiculture.IBeeHousing;Llegacyconnector.v1_7_10.forestry.api.genetics.IAllele;Llegacyconnector.v1_7_10.forestry.api.genetics.IAllele;Llegacyconnector.v1_7_10.forestry.api.genetics.IGenome;Llegacyconnector.v1_7_10.forestry.api.genetics.IGenome;)F",
+     1
+    ],
+    [
+     "legacyconnector.v1_7_10.forestry.api.apiculture.IBeeRoot.createAlvearyStructureLogic(Llegacyconnector_synth.v1_5_2.forestry.api.apiculture.IAlvearyComponent;)Llegacyconnector_synth.v1_5_2.forestry.api.core.IStructureLogic;",
+     1
+    ],
+    [
+     "legacyconnector.v1_7_10.forestry.api.apiculture.IBeeRoot.getPaths(Llegacyconnector.v1_7_10.forestry.api.genetics.IAllele;I)Ljava.util.Collection;",
+     1
+    ],
+    [
+     "legacyconnector.v1_7_10.forestry.api.apiculture.IBeekeepingMode.getMutationModifier(Llegacyconnector.v1_7_10.forestry.api.apiculture.IBeeGenome;Llegacyconnector.v1_7_10.forestry.api.apiculture.IBeeGenome;F)F",
+     1
+    ],
+    [
+     "legacyconnector.v1_7_10.forestry.api.apiculture.IBeekeepingMode.getProductionModifier(Llegacyconnector.v1_7_10.forestry.api.apiculture.IBeeGenome;F)F",
+     1
+    ],
+    [
+     "legacyconnector.v1_7_10.forestry.api.apiculture.IHiveFrame.getFloweringModifier(Llegacyconnector.v1_7_10.forestry.api.apiculture.IBeeGenome;F)F",
+     1
+    ],
+    [
+     "legacyconnector.v1_7_10.forestry.api.apiculture.IHiveFrame.getLifespanModifier(Llegacyconnector.v1_7_10.forestry.api.apiculture.IBeeGenome;Llegacyconnector.v1_7_10.forestry.api.apiculture.IBeeGenome;F)F",
+     1
+    ],
+    [
+     "legacyconnector.v1_7_10.forestry.api.apiculture.IHiveFrame.getMutationModifier(Llegacyconnector.v1_7_10.forestry.api.apiculture.IBeeGenome;Llegacyconnector.v1_7_10.forestry.api.apiculture.IBeeGenome;F)F",
+     1
+    ],
+    [
+     "legacyconnector.v1_7_10.forestry.api.apiculture.IHiveFrame.getProductionModifier(Llegacyconnector.v1_7_10.forestry.api.apiculture.IBeeGenome;F)F",
+     1
+    ],
+    [
+     "legacyconnector.v1_7_10.forestry.api.apiculture.IHiveFrame.getTerritoryModifier(Llegacyconnector.v1_7_10.forestry.api.apiculture.IBeeGenome;F)F",
+     1
+    ],
+    [
+     "legacyconnector.v1_7_10.forestry.api.arboriculture.IAlleleTreeSpecies.getGeneratorClasses()[Ljava.lang.Class;",
+     1
+    ],
+    [
+     "legacyconnector.v1_7_10.forestry.api.arboriculture.ITreeMutation.getChance(Llegacyconnector.v1_7_10.net.minecraft.world.World;IIILlegacyconnector.v1_7_10.forestry.api.genetics.IAllele;Llegacyconnector.v1_7_10.forestry.api.genetics.IAllele;Llegacyconnector.v1_7_10.forestry.api.genetics.IGenome;Llegacyconnector.v1_7_10.forestry.api.genetics.IGenome;)F",
+     1
+    ],
+    [
+     "legacyconnector.v1_7_10.forestry.api.arboriculture.ITreeRoot.getPaths(Llegacyconnector.v1_7_10.forestry.api.genetics.IAllele;I)Ljava.util.Collection;",
+     1
+    ],
+    [
+     "legacyconnector.v1_7_10.forestry.api.core.ForestryEvent$SpeciesDiscovered.username:Ljava.lang.String;",
+     1
+    ],
+    [
+     "legacyconnector.v1_7_10.forestry.api.fuels.EngineBronzeFuel.<init>(Llegacyconnector.v1_7_10.net.minecraft.item.ItemStack;III)V -> (Llegacyconnector.v1_7_10.net.minecraftforge.fluids.Fluid;III)V",
+     1
+    ],
+    [
+     "legacyconnector.v1_7_10.forestry.api.genetics.IAlleleRegistry.getMutationNoteStack(Ljava.lang.String;Llegacyconnector.v1_7_10.forestry.api.genetics.IMutation;)Llegacyconnector.v1_7_10.net.minecraft.item.ItemStack;",
+     1
+    ],
+    [
+     "legacyconnector.v1_7_10.forestry.api.genetics.IFlowerProvider.getItemStacks()[Llegacyconnector.v1_7_10.net.minecraft.item.ItemStack;",
+     1
+    ],
+    [
+     "legacyconnector.v1_7_10.forestry.api.genetics.ISpeciesRoot.getBreedingTracker(Llegacyconnector.v1_7_10.net.minecraft.world.World;Ljava.lang.String;)Llegacyconnector.v1_7_10.forestry.api.genetics.IBreedingTracker;",
+     1
+    ],
+    [
+     "legacyconnector.v1_7_10.forestry.api.lepidopterology.IButterflyNursery.getOwnerName()Ljava.lang.String;",
+     1
+    ],
+    [
+     "legacyconnector.v1_7_10.forestry.api.recipes.IFabricatorManager.addRecipe(Llegacyconnector.v1_7_10.net.minecraft.item.ItemStack;Llegacyconnector.v1_6_4.net.minecraftforge.liquids.LiquidStack;Llegacyconnector.v1_7_10.net.minecraft.item.ItemStack;[Ljava.lang.Object;)V",
+     1
+    ],
+    [
+     "legacyconnector.v1_7_10.forestry.api.recipes.IFabricatorManager.addSmelting(Llegacyconnector.v1_7_10.net.minecraft.item.ItemStack;Llegacyconnector.v1_6_4.net.minecraftforge.liquids.LiquidStack;I)V",
+     1
+    ],
+    [
+     "legacyconnector.v1_7_10.forestry.api.world.ITreeGenData.setLeaves(Llegacyconnector.v1_7_10.net.minecraft.world.World;Ljava.lang.String;III)V",
+     1
+    ],
+    [
+     "legacyconnector.v1_7_10.net.minecraft.client.Minecraft.mcCanvas:Ljava.awt.Canvas;",
+     1
+    ],
+    [
+     "legacyconnector.v1_7_10.net.minecraft.client.gui.GuiLanguage.<init>(Llegacyconnector.v1_7_10.net.minecraft.client.gui.GuiScreen;Llegacyconnector.v1_7_10.net.minecraft.client.settings.GameSettings;)V -> (Llegacyconnector.v1_7_10.net.minecraft.client.gui.GuiScreen;Llegacyconnector.v1_7_10.net.minecraft.client.settings.GameSettings;Llegacyconnector.v1_7_10.net.minecraft.client.resources.LanguageManager;)V",
+     1
+    ],
+    [
+     "legacyconnector.v1_7_10.net.minecraft.client.gui.GuiOptions.screenTitle:Ljava.lang.String;",
+     1
+    ],
+    [
+     "legacyconnector.v1_7_10.net.minecraft.client.gui.GuiTextField.xPos:I",
+     1
+    ],
+    [
+     "legacyconnector.v1_7_10.net.minecraft.client.gui.GuiTextField.yPos:I",
+     1
+    ],
+    [
+     "legacyconnector.v1_7_10.net.minecraft.client.gui.inventory.GuiContainer.refresh()V",
+     1
+    ],
+    [
+     "legacyconnector.v1_7_10.net.minecraft.client.renderer.texture.TextureManager.releaseImageData(Ljava.lang.String;)V",
+     1
+    ],
+    [
+     "legacyconnector.v1_7_10.net.minecraft.entity.EntityLivingBase.getArmorPosition(Llegacyconnector.v1_7_10.net.minecraft.item.ItemStack;)I",
+     1
+    ],
+    [
+     "legacyconnector.v1_7_10.net.minecraft.item.Item.encode(II)I",
+     1
+    ],
+    [
+     "legacyconnector.v1_7_10.net.minecraft.item.Item.getBlockId(I)I",
+     1
+    ],
+    [
+     "legacyconnector.v1_7_10.net.minecraft.item.Item.getMetaData(I)I",
+     1
+    ],
+    [
+     "legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntityCommandBlock.func_96102_a(I)V",
+     1
+    ],
+    [
+     "legacyconnector.v1_7_10.net.minecraft.util.MouseHelper.<init>(Ljava.awt.Component;Llegacyconnector.v1_7_10.net.minecraft.client.settings.GameSettings;)V -> ()V",
+     1
+    ],
+    [
+     "legacyconnector.v1_7_10.net.minecraft.util.Session.sessionId:Ljava.lang.String;",
+     1
+    ],
+    [
+     "legacyconnector.v1_7_10.net.minecraft.world.biome.BiomeEndDecorator.<init>(Llegacyconnector.v1_7_10.net.minecraft.world.biome.BiomeGenBase;)V -> ()V",
+     1
+    ],
+    [
+     "legacyconnector_synth.v1_5_2.cpw.mods.fml.relauncher.IClassTransformer.transform(Ljava.lang.String;Ljava.lang.String;[B)[B",
+     1
+    ],
+    [
+     "legacyconnector_synth.v1_5_2.cpw.mods.fml.relauncher.RelaunchLibraryManager.getLibraries()Ljava.util.List;",
+     1
+    ],
+    [
+     "legacyconnector_synth.v1_5_2.forestry.api.apiculture.IAlvearyComponent.registerBeeListener(Llegacyconnector.v1_7_10.forestry.api.apiculture.IBeeListener;)V",
+     1
+    ],
+    [
+     "legacyconnector_synth.v1_5_2.forestry.api.apiculture.IAlvearyComponent.registerBeeModifier(Llegacyconnector.v1_7_10.forestry.api.apiculture.IBeeModifier;)V",
+     1
+    ],
+    [
+     "legacyconnector_synth.v1_5_2.forestry.api.core.IStructureLogic.getTypeUID()Ljava.lang.String;",
+     1
+    ],
+    [
+     "legacyconnector_synth.v1_5_2.forestry.api.core.IStructureLogic.readFromNBT(Llegacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound;)V",
+     1
+    ],
+    [
+     "legacyconnector_synth.v1_5_2.forestry.api.core.IStructureLogic.validateStructure()V",
+     1
+    ],
+    [
+     "legacyconnector_synth.v1_5_2.forestry.api.core.IStructureLogic.writeToNBT(Llegacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound;)V",
+     1
+    ]
+   ],
+   "assets": {
+    "checked": 45,
+    "modsWithLayerProblems": 0,
+    "layerRefs": 0,
+    "modsWithOwnProblems": 0,
+    "ownRefs": 0
+   },
+   "source": "modrinth",
+   "vs": {
+    "date": "2027-01-01",
+    "version": "0.6.4-nightly.64.56796f7",
+    "regressed": [],
+    "fixed": [
+     [
+      "Applied Energistics",
+      "gap_mod",
+      "links"
+     ]
+    ],
+    "regressedCount": 0,
+    "fixedCount": 1
    }
   },
   {
