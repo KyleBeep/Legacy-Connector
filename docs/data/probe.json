@@ -288019,56 +288019,7 @@
     "neoforge": "21.1.268",
     "shim": "1d03effead97"
    },
-   "mods": [
-    [
-     "betamoon",
-     "0.0.0-legacy",
-     "gap_mod",
-     "argo.jdom.JsonNodeFactories.aJsonString(Ljava.lang.String;)Largo.jdom.JsonStringNode;"
-    ],
-    [
-     "Better Coal Client+Patch+SRC",
-     "0.0.0-legacy",
-     "stubs",
-     "27 synthesized stub(s)"
-    ],
-    [
-     "BookAndQuill-2.4-RML",
-     "0.0.0-legacy",
-     "links",
-     "8 synthesized stub(s)"
-    ],
-    [
-     "EE",
-     "0.0.0-legacy",
-     "stubs",
-     "175 synthesized stub(s)"
-    ],
-    [
-     "FCBetterThanWolves",
-     "0.0.0-legacy",
-     "stubs",
-     "183 synthesized stub(s)"
-    ],
-    [
-     "FlopperMod [v1.0]",
-     "0.0.0-legacy",
-     "links",
-     "8 synthesized stub(s)"
-    ],
-    [
-     "mod RespectiveEffectiveness Server+Patch+SRC",
-     "0.0.0-legacy",
-     "stubs",
-     "71 synthesized stub(s)"
-    ],
-    [
-     "NetherStorage",
-     "0.0.0-legacy",
-     "stubs",
-     "12 synthesized stub(s)"
-    ]
-   ],
+   "mods": [],
    "assets": {
     "checked": 8,
     "modsWithLayerProblems": 0,
@@ -288878,6 +288829,336 @@
    "vs": {
     "date": "2027-01-01",
     "version": "0.6.3-nightly.62.ac08b41",
+    "regressed": [],
+    "fixed": [],
+    "regressedCount": 0,
+    "fixedCount": 0
+   }
+  },
+  {
+   "mc": "b1.7.3",
+   "date": "2027-01-02",
+   "version": "0.6.4-nightly.65.c12663e",
+   "counts": {
+    "links": 2,
+    "soft": 0,
+    "stubs": 6,
+    "gap_shim": 0,
+    "gap_mod": 0,
+    "gap_lib": 0,
+    "gap_version": 0,
+    "engine": 0
+   },
+   "env": {
+    "layer": "0.6.4-nightly.65.c12663e",
+    "jars": 27,
+    "minecraft": "1.21.1",
+    "neoforge": "21.1.268",
+    "shim": "539c8e872ba5"
+   },
+   "mods": [
+    [
+     "betamoon",
+     "0.0.0-legacy",
+     "stubs",
+     "166 synthesized stub(s)"
+    ],
+    [
+     "Better Coal Client+Patch+SRC",
+     "0.0.0-legacy",
+     "stubs",
+     "26 synthesized stub(s)"
+    ],
+    [
+     "BookAndQuill-2.4-RML",
+     "0.0.0-legacy",
+     "links",
+     "7 synthesized stub(s)"
+    ],
+    [
+     "EE",
+     "0.0.0-legacy",
+     "stubs",
+     "168 synthesized stub(s)"
+    ],
+    [
+     "FCBetterThanWolves",
+     "0.0.0-legacy",
+     "stubs",
+     "178 synthesized stub(s)"
+    ],
+    [
+     "FlopperMod [v1.0]",
+     "0.0.0-legacy",
+     "links",
+     "6 synthesized stub(s)"
+    ],
+    [
+     "mod RespectiveEffectiveness Server+Patch+SRC",
+     "0.0.0-legacy",
+     "stubs",
+     "71 synthesized stub(s)"
+    ],
+    [
+     "NetherStorage",
+     "0.0.0-legacy",
+     "stubs",
+     "12 synthesized stub(s)"
+    ]
+   ],
+   "stubTop": [
+    [
+     "legacyconnector.vb1_7_3.net.minecraft.block.Block.COBBLESTONE:Llegacyconnector.vb1_7_3.net.minecraft.block.Block;",
+     6
+    ],
+    [
+     "legacyconnector.vb1_7_3.net.minecraft.block.Block.CACTUS:Llegacyconnector.vb1_7_3.net.minecraft.block.Block;",
+     5
+    ],
+    [
+     "legacyconnector.vb1_7_3.net.minecraft.block.Block.NETHERRACK:Llegacyconnector.vb1_7_3.net.minecraft.block.Block;",
+     5
+    ],
+    [
+     "legacyconnector.vb1_7_3.net.minecraft.block.Block.OBSIDIAN:Llegacyconnector.vb1_7_3.net.minecraft.block.Block;",
+     5
+    ],
+    [
+     "legacyconnector.vb1_7_3.net.minecraft.block.Block.CHEST:Llegacyconnector.vb1_7_3.net.minecraft.block.Block;",
+     4
+    ],
+    [
+     "legacyconnector.vb1_7_3.net.minecraft.block.Block.COAL_ORE:Llegacyconnector.vb1_7_3.net.minecraft.block.Block;",
+     4
+    ],
+    [
+     "legacyconnector.vb1_7_3.net.minecraft.block.Block.DIAMOND_BLOCK:Llegacyconnector.vb1_7_3.net.minecraft.block.Block;",
+     4
+    ],
+    [
+     "legacyconnector.vb1_7_3.net.minecraft.block.Block.DIRT:Llegacyconnector.vb1_7_3.net.minecraft.block.Block;",
+     4
+    ],
+    [
+     "legacyconnector.vb1_7_3.net.minecraft.block.Block.FENCE:Llegacyconnector.vb1_7_3.net.minecraft.block.Block;",
+     4
+    ],
+    [
+     "legacyconnector.vb1_7_3.net.minecraft.block.Block.GLASS:Llegacyconnector.vb1_7_3.net.minecraft.block.Block;",
+     4
+    ],
+    [
+     "legacyconnector.vb1_7_3.net.minecraft.block.Block.GRASS_BLOCK:Llegacyconnector_synth.vb1_7_3.net.minecraft.block.GrassBlock;",
+     4
+    ],
+    [
+     "legacyconnector.vb1_7_3.net.minecraft.block.Block.GRAVEL:Llegacyconnector.vb1_7_3.net.minecraft.block.Block;",
+     4
+    ],
+    [
+     "legacyconnector.vb1_7_3.net.minecraft.block.Block.ICE:Llegacyconnector.vb1_7_3.net.minecraft.block.Block;",
+     4
+    ],
+    [
+     "legacyconnector.vb1_7_3.net.minecraft.block.Block.LADDER:Llegacyconnector.vb1_7_3.net.minecraft.block.Block;",
+     4
+    ],
+    [
+     "legacyconnector.vb1_7_3.net.minecraft.block.Block.LAPIS_ORE:Llegacyconnector.vb1_7_3.net.minecraft.block.Block;",
+     4
+    ],
+    [
+     "legacyconnector.vb1_7_3.net.minecraft.block.Block.LEAVES:Llegacyconnector.vb1_7_3.net.minecraft.block.LeavesBlock;",
+     4
+    ],
+    [
+     "legacyconnector.vb1_7_3.net.minecraft.block.Block.LOG:Llegacyconnector.vb1_7_3.net.minecraft.block.Block;",
+     4
+    ],
+    [
+     "legacyconnector.vb1_7_3.net.minecraft.block.Block.MOSSY_COBBLESTONE:Llegacyconnector.vb1_7_3.net.minecraft.block.Block;",
+     4
+    ],
+    [
+     "legacyconnector.vb1_7_3.net.minecraft.block.Block.PUMPKIN:Llegacyconnector.vb1_7_3.net.minecraft.block.Block;",
+     4
+    ],
+    [
+     "legacyconnector.vb1_7_3.net.minecraft.block.Block.SAND:Llegacyconnector.vb1_7_3.net.minecraft.block.Block;",
+     4
+    ],
+    [
+     "legacyconnector.vb1_7_3.net.minecraft.block.Block.SAPLING:Llegacyconnector.vb1_7_3.net.minecraft.block.Block;",
+     4
+    ],
+    [
+     "legacyconnector.vb1_7_3.net.minecraft.block.Block.STONE:Llegacyconnector.vb1_7_3.net.minecraft.block.Block;",
+     4
+    ],
+    [
+     "legacyconnector.vb1_7_3.net.minecraft.block.Block.SUGAR_CANE:Llegacyconnector.vb1_7_3.net.minecraft.block.Block;",
+     4
+    ],
+    [
+     "legacyconnector.vb1_7_3.net.minecraft.item.Item.COAL:Llegacyconnector.vb1_7_3.net.minecraft.item.Item;",
+     4
+    ],
+    [
+     "legacyconnector.vb1_7_3.net.minecraft.item.Item.DIAMOND:Llegacyconnector.vb1_7_3.net.minecraft.item.Item;",
+     4
+    ],
+    [
+     "legacyconnector.vb1_7_3.net.minecraft.item.Item.DYE:Llegacyconnector.vb1_7_3.net.minecraft.item.Item;",
+     4
+    ],
+    [
+     "legacyconnector.vb1_7_3.net.minecraft.item.Item.STICK:Llegacyconnector.vb1_7_3.net.minecraft.item.Item;",
+     4
+    ],
+    [
+     "legacyconnector.vb1_7_3.net.minecraft.block.Block.BOOKSHELF:Llegacyconnector.vb1_7_3.net.minecraft.block.Block;",
+     3
+    ],
+    [
+     "legacyconnector.vb1_7_3.net.minecraft.block.Block.BROWN_MUSHROOM:Llegacyconnector.vb1_7_3.net.minecraft.block.PlantBlock;",
+     3
+    ],
+    [
+     "legacyconnector.vb1_7_3.net.minecraft.block.Block.BUTTON:Llegacyconnector.vb1_7_3.net.minecraft.block.Block;",
+     3
+    ],
+    [
+     "legacyconnector.vb1_7_3.net.minecraft.block.Block.CLAY:Llegacyconnector.vb1_7_3.net.minecraft.block.Block;",
+     3
+    ],
+    [
+     "legacyconnector.vb1_7_3.net.minecraft.block.Block.COBWEB:Llegacyconnector.vb1_7_3.net.minecraft.block.Block;",
+     3
+    ],
+    [
+     "legacyconnector.vb1_7_3.net.minecraft.block.Block.DANDELION:Llegacyconnector.vb1_7_3.net.minecraft.block.PlantBlock;",
+     3
+    ],
+    [
+     "legacyconnector.vb1_7_3.net.minecraft.block.Block.DETECTOR_RAIL:Llegacyconnector.vb1_7_3.net.minecraft.block.Block;",
+     3
+    ],
+    [
+     "legacyconnector.vb1_7_3.net.minecraft.block.Block.DIAMOND_ORE:Llegacyconnector.vb1_7_3.net.minecraft.block.Block;",
+     3
+    ],
+    [
+     "legacyconnector.vb1_7_3.net.minecraft.block.Block.DISPENSER:Llegacyconnector.vb1_7_3.net.minecraft.block.Block;",
+     3
+    ],
+    [
+     "legacyconnector.vb1_7_3.net.minecraft.block.Block.DOOR:Llegacyconnector.vb1_7_3.net.minecraft.block.Block;",
+     3
+    ],
+    [
+     "legacyconnector.vb1_7_3.net.minecraft.block.Block.DOUBLE_SLAB:Llegacyconnector.vb1_7_3.net.minecraft.block.Block;",
+     3
+    ],
+    [
+     "legacyconnector.vb1_7_3.net.minecraft.block.Block.FARMLAND:Llegacyconnector.vb1_7_3.net.minecraft.block.Block;",
+     3
+    ],
+    [
+     "legacyconnector.vb1_7_3.net.minecraft.block.Block.FIRE:Llegacyconnector.vb1_7_3.net.minecraft.block.FireBlock;",
+     3
+    ],
+    [
+     "legacyconnector.vb1_7_3.net.minecraft.block.Block.FURNACE:Llegacyconnector.vb1_7_3.net.minecraft.block.Block;",
+     3
+    ],
+    [
+     "legacyconnector.vb1_7_3.net.minecraft.block.Block.GLOWSTONE:Llegacyconnector.vb1_7_3.net.minecraft.block.Block;",
+     3
+    ],
+    [
+     "legacyconnector.vb1_7_3.net.minecraft.block.Block.GOLD_BLOCK:Llegacyconnector.vb1_7_3.net.minecraft.block.Block;",
+     3
+    ],
+    [
+     "legacyconnector.vb1_7_3.net.minecraft.block.Block.GOLD_ORE:Llegacyconnector.vb1_7_3.net.minecraft.block.Block;",
+     3
+    ],
+    [
+     "legacyconnector.vb1_7_3.net.minecraft.block.Block.GRASS:Llegacyconnector_synth.vb1_7_3.net.minecraft.block.TallPlantBlock;",
+     3
+    ],
+    [
+     "legacyconnector.vb1_7_3.net.minecraft.block.Block.IRON_BLOCK:Llegacyconnector.vb1_7_3.net.minecraft.block.Block;",
+     3
+    ],
+    [
+     "legacyconnector.vb1_7_3.net.minecraft.block.Block.IRON_DOOR:Llegacyconnector.vb1_7_3.net.minecraft.block.Block;",
+     3
+    ],
+    [
+     "legacyconnector.vb1_7_3.net.minecraft.block.Block.IRON_ORE:Llegacyconnector.vb1_7_3.net.minecraft.block.Block;",
+     3
+    ],
+    [
+     "legacyconnector.vb1_7_3.net.minecraft.block.Block.JACK_O_LANTERN:Llegacyconnector.vb1_7_3.net.minecraft.block.Block;",
+     3
+    ],
+    [
+     "legacyconnector.vb1_7_3.net.minecraft.block.Block.LAPIS_BLOCK:Llegacyconnector.vb1_7_3.net.minecraft.block.Block;",
+     3
+    ],
+    [
+     "legacyconnector.vb1_7_3.net.minecraft.block.Block.LEVER:Llegacyconnector.vb1_7_3.net.minecraft.block.Block;",
+     3
+    ],
+    [
+     "legacyconnector.vb1_7_3.net.minecraft.block.Block.LIT_REDSTONE_ORE:Llegacyconnector.vb1_7_3.net.minecraft.block.Block;",
+     3
+    ],
+    [
+     "legacyconnector.vb1_7_3.net.minecraft.block.Block.PLANKS:Llegacyconnector.vb1_7_3.net.minecraft.block.Block;",
+     3
+    ],
+    [
+     "legacyconnector.vb1_7_3.net.minecraft.block.Block.POWERED_RAIL:Llegacyconnector.vb1_7_3.net.minecraft.block.Block;",
+     3
+    ],
+    [
+     "legacyconnector.vb1_7_3.net.minecraft.block.Block.RAIL:Llegacyconnector.vb1_7_3.net.minecraft.block.Block;",
+     3
+    ],
+    [
+     "legacyconnector.vb1_7_3.net.minecraft.block.Block.REDSTONE_ORE:Llegacyconnector.vb1_7_3.net.minecraft.block.Block;",
+     3
+    ],
+    [
+     "legacyconnector.vb1_7_3.net.minecraft.block.Block.RED_MUSHROOM:Llegacyconnector.vb1_7_3.net.minecraft.block.PlantBlock;",
+     3
+    ],
+    [
+     "legacyconnector.vb1_7_3.net.minecraft.block.Block.ROSE:Llegacyconnector.vb1_7_3.net.minecraft.block.PlantBlock;",
+     3
+    ],
+    [
+     "legacyconnector.vb1_7_3.net.minecraft.block.Block.SANDSTONE:Llegacyconnector.vb1_7_3.net.minecraft.block.Block;",
+     3
+    ],
+    [
+     "legacyconnector.vb1_7_3.net.minecraft.block.Block.SIGN:Llegacyconnector.vb1_7_3.net.minecraft.block.Block;",
+     3
+    ]
+   ],
+   "assets": {
+    "checked": 8,
+    "modsWithLayerProblems": 0,
+    "layerRefs": 0,
+    "modsWithOwnProblems": 0,
+    "ownRefs": 0
+   },
+   "source": "modrinth",
+   "vs": {
+    "date": "2027-01-01",
+    "version": "0.6.4-nightly.64.56796f7",
     "regressed": [],
     "fixed": [],
     "regressedCount": 0,
