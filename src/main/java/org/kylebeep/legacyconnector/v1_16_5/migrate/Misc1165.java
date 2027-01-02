@@ -1299,4 +1299,11 @@ public final class Misc1165 {
     /** Forge's {@code block.beginLeaveDecay(state, level, pos)}: nothing but for leaves, which 1.13 and later tell by their neighbours. */
     public static void beginLeaveDecay(net.minecraft.world.level.block.Block block, net.minecraft.world.level.block.state.BlockState state,
             net.minecraft.world.level.LevelReader level, net.minecraft.core.BlockPos pos) {}
+
+    /** 1.16 {@code MapItemSavedData.getUpdatePacket(stack, world, player)}: the map is named by its stack's id now; null for a stack that is no map. */
+    public static net.minecraft.network.protocol.Packet<?> mapUpdatePacket(net.minecraft.world.level.saveddata.maps.MapItemSavedData data,
+            net.minecraft.world.item.ItemStack stack, net.minecraft.world.level.BlockGetter level, net.minecraft.world.entity.player.Player player) {
+        var id = stack.get(net.minecraft.core.component.DataComponents.MAP_ID);
+        return id == null ? null : data.getUpdatePacket(id, player);
+    }
 }
