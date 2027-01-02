@@ -102,7 +102,7 @@ public class ExtendedBlockStorage implements legacyconnector.v1_7_10.com.falsepa
     }
 
     public int getExtBlockMetadata(int x, int y, int z) {
-        if (ownBlocks != null) return ownMeta[(y & 15) << 8 | (z & 15) << 4 | (x & 15)] & org.kylebeep.legacyconnector.v1_7_10.compat.ids.WideIds1710.METADATA;
+        if (ownBlocks != null) return ownMeta[(y & 15) << 8 | (z & 15) << 4 | (x & 15)] & org.kylebeep.legacyconnector.v1_7_10.compat.ids.WideIds1710.metadataMask();
         return chunk == null ? 0 : chunk.getBlockMetadata(x, yBase + y, z);
     }
 

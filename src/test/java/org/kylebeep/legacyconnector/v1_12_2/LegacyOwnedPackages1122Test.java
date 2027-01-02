@@ -27,12 +27,12 @@ class LegacyOwnedPackages1122Test {
     @Test
     void classEntriesYieldPackagesInDiscoveryOrder() {
         var packages = new ArrayList<String>();
-        LegacyModContainer1122.addPackage(packages, "com/example/mod/Command.class");
-        LegacyModContainer1122.addPackage(packages, "com/example/mod/Command$Inner.class");
-        LegacyModContainer1122.addPackage(packages, "com/example/other/Command.class");
-        LegacyModContainer1122.addPackage(packages, "META-INF/versions/9/com/example/Foo.class");
-        LegacyModContainer1122.addPackage(packages, "com/example/mod/data.json");
-        LegacyModContainer1122.addPackage(packages, "NoPackage.class");
+        org.kylebeep.legacyconnector.core.OwnedPackages.addPackage(packages, "com/example/mod/Command.class");
+        org.kylebeep.legacyconnector.core.OwnedPackages.addPackage(packages, "com/example/mod/Command$Inner.class");
+        org.kylebeep.legacyconnector.core.OwnedPackages.addPackage(packages, "com/example/other/Command.class");
+        org.kylebeep.legacyconnector.core.OwnedPackages.addPackage(packages, "META-INF/versions/9/com/example/Foo.class");
+        org.kylebeep.legacyconnector.core.OwnedPackages.addPackage(packages, "com/example/mod/data.json");
+        org.kylebeep.legacyconnector.core.OwnedPackages.addPackage(packages, "NoPackage.class");
         assertEquals(List.of("com.example.mod", "com.example.mod", "com.example.other"), List.copyOf(packages));
     }
 }

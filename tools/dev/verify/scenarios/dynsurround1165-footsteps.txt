@@ -12,11 +12,21 @@ cmd /tp @s 0.5 201 0.5 0 0
 cmd /gamemode survival @s
 wait 200
 expect ^on the ground true, flying false$ :: 'on the ground ' + mc.player.onGround() + ', flying ' + mc.player.getAbilities().flying
-expect ^listening :: (function(){ var System=Java.type('java.lang.System'); System.setProperty('lc.steps','0'); mc.getSoundManager().addListener(new (Java.type('net.minecraft.client.sounds.SoundEventListener'))({ onPlaySound: function(s,e,r){ if (/step|foot/.test(''+s.getLocation())) System.setProperty('lc.stepnames', System.getProperty('lc.stepnames','')+' '+s.getLocation()); if (s.getLocation().getNamespace()=='mobeffects') System.setProperty('lc.steps', ''+(parseInt(System.getProperty('lc.steps'))+1)); } })); return 'listening'; })()
+# The mod hands no sound to the game while the master volume is zero (its own check), and it turns the game's step sounds off, so a silent run
+# with volume zero hears nothing. Only with the silent sound backend: refused on a desktop in use.
+expect ^volume set$ :: (function(){try{if(String(Java.type('java.lang.System').getenv('ALSOFT_DRIVERS'))!='null')return 'refused: not the silent sound backend';var S=Java.type('net.minecraft.sounds.SoundSource'),D=Java.type('java.lang.Double');mc.options.getSoundSourceOptionInstance(S.MASTER).set(D.valueOf(0.01));return 'volume set';}catch(e){return 'failed '+e;}})()
+expect ^listening :: (function(){ var System=Java.type('java.lang.System'); System.setProperty('lc.steps','0'); mc.getSoundManager().addListener(new (Java.type('net.minecraft.client.sounds.SoundEventListener'))({ onPlaySound: function(s,e,r){ if (/step|foot|^mobeffects:/.test(''+s.getLocation())) System.setProperty('lc.stepnames', System.getProperty('lc.stepnames','')+' '+s.getLocation()); if (s.getLocation().getNamespace()=='mobeffects') System.setProperty('lc.steps', ''+(parseInt(System.getProperty('lc.steps'))+1)); } })); return 'listening'; })()
+# the mod plays nothing while its own limit of playing sounds is 0, as it is when its hook in the sound engine's start did not run (informational)
+js (function(){try{return 'mod max sounds: '+Java.type('org.orecruncher.sndctrl.audio.SoundUtils').getMaxSounds();}catch(e){return 'mod class unreadable: '+e;}})()
 walk forward 120
 wait 40
 js 'step sounds:' + Java.type('java.lang.System').getProperty('lc.stepnames','') + ' at z ' + mc.player.getZ()
 expect ^steps [1-9] :: 'steps ' + Java.type('java.lang.System').getProperty('lc.steps')
+# footprints are drawn by one particle per texture: its render type is named after the texture (informational)
+js (function(){try{var e=mc.particleEngine,f=e.getClass().getDeclaredField('particles');f.setAccessible(true);var out=[];f.get(e).forEach(function(k,q){out.push(''+k+' x'+q.size());});return 'particles: '+out.join(', ');}catch(x){return 'particles unreadable: '+x;}})()
+# look back down the way walked
+cmd /tp @s ~ ~ ~ 180 50
+wait 5
 shot footprints
 logabsent Unknown sound category
 logabsent Load factor must be
