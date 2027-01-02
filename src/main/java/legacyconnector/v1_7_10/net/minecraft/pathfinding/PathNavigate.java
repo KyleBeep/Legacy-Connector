@@ -69,8 +69,13 @@ public class PathNavigate {
         return m == null ? 16.0F : (float) m.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.FOLLOW_RANGE);
     }
 
+    /** 1.7.10 asked {@link #canNavigate} before it looked for a path; a mod's navigator says no there. */
+    private boolean mcc$refused() {
+        return getClass() != PathNavigate.class && !canNavigate();
+    }
+
     public PathEntity getPathToXYZ(double x, double y, double z) {
-        PathNavigation n = nav();
+        PathNavigation n = mcc$refused() ? null : nav();
         // the middle of the block, as the finder's own entry for a block took it
         var p = n == null ? null : org.kylebeep.legacyconnector.core.entity.OldPaths.orNone(n.createPath(PathFinder.mcc$target(theEntity, Math.floor(x) + 0.5D, (int) y, Math.floor(z) + 0.5D), 0));
         return p == null ? null : new PathEntity(p);
@@ -86,7 +91,7 @@ public class PathNavigate {
     }
 
     public PathEntity getPathToEntityLiving(Entity target) {
-        PathNavigation n = nav();
+        PathNavigation n = mcc$refused() ? null : nav();
         if (n == null || target == null || target.mcc$entity == null) return null;
         var to = target.mcc$entity;
         var p = org.kylebeep.legacyconnector.core.entity.OldPaths.orNone(n.createPath(PathFinder.mcc$target(theEntity, to.getX(), to.getBoundingBox().minY, to.getZ()), 0));

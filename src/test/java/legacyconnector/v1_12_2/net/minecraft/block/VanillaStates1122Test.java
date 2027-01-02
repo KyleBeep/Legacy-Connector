@@ -85,6 +85,8 @@ class VanillaStates1122Test {
                         continue;
                     }
                     IBlockState state = block.getDefaultState().withProperty(property, (Comparable) parsed.get());
+                    // 1.12.2 wrote the observer's powered bit and did not read it back (the original game check compares both directions)
+                    if (parts[0].equals("observer") && key.equals("powered")) continue;
                     int meta = block.getMetaFromState(state);
                     // 1.12.2 wrote these two bits and did not read them back (the observer's powered, the moving piston's sticky)
                     if (key.equals("powered") && parts[0].equals("observer") || key.equals("type") && parts[0].equals("piston_extension")) continue;
@@ -105,7 +107,7 @@ class VanillaStates1122Test {
             for (int k = 3; k < p.length; k++) {
                 if (!p[k].startsWith("canon=")) continue;
                 Block block = Block.getBlockFromName(p[1]);
-                // the moving piston, a technical block: the oracle and the class disagree on its sticky bit, not looked into
+                // the moving piston: the table has no sticky bit for it, the original game itself reads one (tools/dev original check)
                 if (block == null || p[1].equals("minecraft:piston_extension")) continue;
                 String[] canon = p[k].substring("canon=".length()).split(",");
                 var got = new ArrayList<String>();

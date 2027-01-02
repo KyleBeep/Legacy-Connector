@@ -321,6 +321,9 @@ public final class CommandBridge1122 {
             Entity view = EntityBridge1122.wrap(source.getEntity());
             if (view != null) return view;
         }
+        // mods tell the remote console from the server console by its class
+        if (source.getEntity() == null && source.hasPermission(4) && "Rcon".equals(source.getTextName()))
+            return new legacyconnector.v1_12_2.net.minecraft.network.rcon.RConConsoleSource(source);
         return new SourceSender(source);
     }
 

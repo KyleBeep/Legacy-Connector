@@ -174,13 +174,16 @@ public abstract class EntityAgeable extends EntityCreature {
         setScale(child ? 0.5F : 1.0F);
     }
 
+    /**
+     * As in 1.12.2: the first size is applied, a later one only by the next {@link #setScale}. A mod sets its full-grown size as often as it
+     * likes and scales it by the age; applying it at once gave the server a box the client did not have.
+     */
     @Override
     public void setSize(float width, float height) {
-        boolean first = ageWidth > 0.0F;
+        boolean sized = ageWidth > 0.0F && ageHeight > 0.0F;
         ageWidth = width;
         ageHeight = height;
-        if (!first) setScale(1.0F);
-        super.setSize(width, height);
+        if (!sized) setScale(1.0F);
     }
 
     protected final void setScale(float scale) {

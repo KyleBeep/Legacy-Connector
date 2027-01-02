@@ -1,0 +1,27 @@
+# The automatic driver (docs/wiki/Diagnostics.md, "The driver") over 1.20.1, third set: weapons, mobs, dungeons and gear.
+# Popular mods without an official 1.21.1 build, and the libraries they require.
+# It uses everything they register and writes the log lines "DRIVE ..." (tools/dev/drive_report.py ranks them over several runs).
+# Jars pinned in jars/drive-mc1201c.json, never committed.
+# property: legacyconnector.drive=true
+# expect-log: DRIVE DONE
+# reject-log: DRIVE FAILED: the
+1.20.1 stalwart-dungeons-1.20.1-1.2.8
+1.20.1 Dungeon Now Loading-forge-1.20.1-2.2
+1.20.1 endofherobrine-1.20.1-1.0.8.2
+1.20.1 mutantmore-1.20.1-early_access-2.0.0
+1.20.1 tarotcards-1.20-1.7.0
+1.20.1 anomaly-2.1.0-forge-1.20.1
+1.20.1 the_wonderland-3.0.3-1.20.1-forge
+1.20.1 latiaocraft2-forge-1.20.1-1.5.1
+1.20.1 immersive_weathering-1.20.1-2.0.5-forge
+1.20.1 graveyard-FORGE-4.0.1+mc1.20.1
+1.20.1 dungeons_plus-1.20.1-1.5.0
+1.20.1 enigmaticaddons-1.2.7
+1.20.1 EnigmaticLegacy-2.30.1
+1.20.1 moonlight-1.20-2.16.39-forge
+1.20.1 structure_gel-1.20.1-2.16.2
+1.20.1 villagertradingplus-forge-mc1.20.1-1.1.1
+lib geckolib-neoforge-1.21.1-4.9.6
+lib curios-neoforge-9.5.1+1.21.1
+lib caelus-neoforge-7.0.1+1.21.1
+lib Patchouli-1.21.1-93-NEOFORGE
