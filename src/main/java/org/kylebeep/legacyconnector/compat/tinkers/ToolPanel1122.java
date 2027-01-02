@@ -97,7 +97,9 @@ public final class ToolPanel1122 {
         for (Object line : (List<?>) display.getMethod("getInformation", stackClass).invoke(item, view)) information.add(String.valueOf(line));
 
         List<String> traits = new ArrayList<>();
-        Method readTag = Class.forName(API + "library.modifiers.ModifierNBT", true, loader).getMethod("readTag", NBTTagCompound.class);
+        Class<?> saved = Class.forName(API + "library.modifiers.ModifierNBT", true, loader);
+        Method readTag = saved.getMethod("readTag", NBTTagCompound.class), colour = saved.getMethod("getColorString");
+        java.lang.reflect.Field identifier = saved.getField("identifier");
         Method modifier = Class.forName(API + "library.TinkerRegistry", true, loader).getMethod("getModifier", String.class);
         Class<?> api = Class.forName(API + "library.modifiers.IModifier", true, loader);
         Method hidden = api.getMethod("isHidden"), tooltip = api.getMethod("getTooltip", NBTTagCompound.class, boolean.class);
@@ -105,9 +107,9 @@ public final class ToolPanel1122 {
         for (int i = 0; i < list.tagCount(); i++) {
             NBTTagCompound tag = list.getCompoundTagAt(i);
             Object data = readTag.invoke(null, tag);
-            Object found = modifier.invoke(null, (String) data.getClass().getField("identifier").get(data));
+            Object found = modifier.invoke(null, (String) identifier.get(data));
             if (found == null || (boolean) hidden.invoke(found)) continue;
-            traits.add((String) data.getClass().getMethod("getColorString").invoke(data) + tooltip.invoke(found, tag, true));
+            traits.add((String) colour.invoke(data) + tooltip.invoke(found, tag, true));
         }
         if (traits.isEmpty()) traits.add(I18n.translateToLocal("gui.toolstation.noTraits"));
         return new Content(title, information, I18n.translateToLocal("gui.toolstation.traits"), traits);
