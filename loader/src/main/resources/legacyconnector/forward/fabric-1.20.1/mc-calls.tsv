@@ -181,3 +181,16 @@ net/minecraft/core/Registry	forEach	(Ljava/util/function/Consumer;)V	org/kylebee
 # --- the particle maps Fabric API's accessor no longer has (client)
 net/fabricmc/fabric/mixin/client/particle/ParticleManagerAccessor	getSpriteAwareFactories	()Ljava/util/Map;	FabricParticles	spriteSets	(Ljava/lang/Object;)Ljava/util/Map;
 net/fabricmc/fabric/mixin/client/particle/ParticleManagerAccessor	getFactories	()Lit/unimi/dsi/fastutil/ints/Int2ObjectMap;	FabricParticles	factories	(Ljava/lang/Object;)Lit/unimi/dsi/fastutil/ints/Int2ObjectMap;
+# owo-lib added these to item stacks and compound tags up to 0.11 (NbtCarrier)
+net/minecraft/world/item/ItemStack	get	(Lorg/kylebeep/legacyconnector/fabric/v1_20_1/LegacyOwoNbtKey;)Ljava/lang/Object;	org/kylebeep/legacyconnector/fabric/v1_20_1/OwoNbtCarrier	get	-
+net/minecraft/world/item/ItemStack	getOr	(Lorg/kylebeep/legacyconnector/fabric/v1_20_1/LegacyOwoNbtKey;Ljava/lang/Object;)Ljava/lang/Object;	org/kylebeep/legacyconnector/fabric/v1_20_1/OwoNbtCarrier	getOr	-
+net/minecraft/world/item/ItemStack	put	(Lorg/kylebeep/legacyconnector/fabric/v1_20_1/LegacyOwoNbtKey;Ljava/lang/Object;)V	org/kylebeep/legacyconnector/fabric/v1_20_1/OwoNbtCarrier	put	-
+net/minecraft/world/item/ItemStack	has	(Lorg/kylebeep/legacyconnector/fabric/v1_20_1/LegacyOwoNbtKey;)Z	org/kylebeep/legacyconnector/fabric/v1_20_1/OwoNbtCarrier	has	-
+net/minecraft/world/item/ItemStack	delete	(Lorg/kylebeep/legacyconnector/fabric/v1_20_1/LegacyOwoNbtKey;)V	org/kylebeep/legacyconnector/fabric/v1_20_1/OwoNbtCarrier	delete	-
+net/minecraft/world/item/ItemStack	mutate	(Lorg/kylebeep/legacyconnector/fabric/v1_20_1/LegacyOwoNbtKey;Ljava/util/function/Function;)V	org/kylebeep/legacyconnector/fabric/v1_20_1/OwoNbtCarrier	mutate	-
+net/minecraft/nbt/CompoundTag	get	(Lorg/kylebeep/legacyconnector/fabric/v1_20_1/LegacyOwoNbtKey;)Ljava/lang/Object;	org/kylebeep/legacyconnector/fabric/v1_20_1/OwoNbtCarrier	get	-
+net/minecraft/nbt/CompoundTag	getOr	(Lorg/kylebeep/legacyconnector/fabric/v1_20_1/LegacyOwoNbtKey;Ljava/lang/Object;)Ljava/lang/Object;	org/kylebeep/legacyconnector/fabric/v1_20_1/OwoNbtCarrier	getOr	-
+net/minecraft/nbt/CompoundTag	put	(Lorg/kylebeep/legacyconnector/fabric/v1_20_1/LegacyOwoNbtKey;Ljava/lang/Object;)V	org/kylebeep/legacyconnector/fabric/v1_20_1/OwoNbtCarrier	put	-
+net/minecraft/nbt/CompoundTag	has	(Lorg/kylebeep/legacyconnector/fabric/v1_20_1/LegacyOwoNbtKey;)Z	org/kylebeep/legacyconnector/fabric/v1_20_1/OwoNbtCarrier	has	-
+net/minecraft/nbt/CompoundTag	delete	(Lorg/kylebeep/legacyconnector/fabric/v1_20_1/LegacyOwoNbtKey;)V	org/kylebeep/legacyconnector/fabric/v1_20_1/OwoNbtCarrier	delete	-
+net/minecraft/nbt/CompoundTag	mutate	(Lorg/kylebeep/legacyconnector/fabric/v1_20_1/LegacyOwoNbtKey;Ljava/util/function/Function;)V	org/kylebeep/legacyconnector/fabric/v1_20_1/OwoNbtCarrier	mutate	-

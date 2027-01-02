@@ -846,4 +846,13 @@ public final class ClientCompat {
                 profile, telemetry, registries, features, null, server, screen, java.util.Map.of(), null, false, java.util.Map.of(),
                 net.minecraft.server.ServerLinks.EMPTY));
     }
+
+    /** {@code EditWorldScreen.makeBackupAndShowToast(source, world)}: a data fixer's backup before it changes a world; the screen takes the opened world now. */
+    public static void backupWorld(net.minecraft.world.level.storage.LevelStorageSource source, String world) {
+        try (var access = source.createAccess(world)) {
+            net.minecraft.client.gui.screens.worldselection.EditWorldScreen.makeBackupAndShowToast(access);
+        } catch (java.io.IOException e) {
+            com.mojang.logging.LogUtils.getLogger().warn("Legacy Connector: could not back up the world {}", world, e);
+        }
+    }
 }

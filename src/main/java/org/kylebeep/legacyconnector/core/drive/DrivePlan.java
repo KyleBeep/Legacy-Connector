@@ -64,6 +64,14 @@ public final class DrivePlan {
         });
     }
 
+    /** Moves every subject but the first of its class key from {@code subjects} to the list returned. */
+    static List<Subject> takeRepeats(List<Subject> subjects) {
+        Set<String> seen = new HashSet<>();
+        List<Subject> repeats = new ArrayList<>();
+        subjects.removeIf(s -> !seen.add(s.classKey()) && repeats.add(s));
+        return repeats;
+    }
+
     /** The next subject, or null when nothing is left. */
     public Subject next() {
         String best = null;

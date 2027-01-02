@@ -93,6 +93,7 @@ import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.items.IItemHandler;
 import org.kylebeep.legacyconnector.core.CommandOwners;
 import org.kylebeep.legacyconnector.core.degraded.GapEvents;
+import org.kylebeep.legacyconnector.core.degraded.GapSubject;
 import org.kylebeep.legacyconnector.core.degraded.Gaps;
 import org.kylebeep.legacyconnector.core.drive.DriveEngine.Script;
 import org.kylebeep.legacyconnector.core.drive.DriveEngine.Step;
@@ -104,6 +105,7 @@ final class DriveScripts {
     private static final long SEED = 20270102L;
     private static final int MENU_SLOTS = 100;
     private static final int COMMANDS_PER_ROOT = 6;
+    private static final int COMPLETED_PER_ROOT = 16;
 
     private final DriveStage stage;
     private final Set<String> mods;
@@ -138,17 +140,23 @@ final class DriveScripts {
             if (!mods.contains(id.getNamespace())) continue;
             Block b = BuiltInRegistries.BLOCK.get(id);
             note(b.getClass(), id.getNamespace());
-            int n = untried(b.getClass());
+            // the legacy classes: one host class stands for thousands of them, and their marked methods are under their own names
+            Class<?> own = GapSubject.classOf(b);
+            note(own, id.getNamespace());
+            int n = untried(own);
             BlockEntity be = blockEntityOf(b);
-            if (be != null) n += untried(be.getClass());
-            out.add(new Subject(id.getNamespace(), Kind.BLOCK, id.toString(), b.getClass().getName() + (be == null ? "" : " " + be.getClass().getName()), n));
+            Class<?> ownEntity = be == null ? null : GapSubject.classOf(be);
+            if (ownEntity != null) n += untried(ownEntity);
+            out.add(new Subject(id.getNamespace(), Kind.BLOCK, id.toString(), own.getName() + (ownEntity == null ? "" : " " + ownEntity.getName()), n));
         }
         for (ResourceLocation id : BuiltInRegistries.ITEM.keySet()) {
             if (!mods.contains(id.getNamespace())) continue;
             Item item = BuiltInRegistries.ITEM.get(id);
             note(item.getClass(), id.getNamespace());
             if (item.getClass() == BlockItem.class) continue; // placing the block uses it
-            out.add(new Subject(id.getNamespace(), Kind.ITEM, id.toString(), item.getClass().getName(), untried(item.getClass())));
+            Class<?> own = GapSubject.classOf(item);
+            note(own, id.getNamespace());
+            out.add(new Subject(id.getNamespace(), Kind.ITEM, id.toString(), own.getName(), untried(own)));
         }
         variants(out);
         for (ResourceLocation id : BuiltInRegistries.ENTITY_TYPE.keySet()) {
@@ -157,7 +165,9 @@ final class DriveScripts {
                 Entity made = BuiltInRegistries.ENTITY_TYPE.get(id).create(stage.level);
                 if (made == null) continue;
                 note(made.getClass(), id.getNamespace());
-                out.add(new Subject(id.getNamespace(), Kind.ENTITY, id.toString(), made.getClass().getName(), untried(made.getClass())));
+                Class<?> own = GapSubject.classOf(made);
+                note(own, id.getNamespace());
+                out.add(new Subject(id.getNamespace(), Kind.ENTITY, id.toString(), own.getName(), untried(own)));
             } catch (RuntimeException | LinkageError e) {
                 stage.failed(id.getNamespace(), id.toString(), "constructed", e);
             }
@@ -226,7 +236,7 @@ final class DriveScripts {
             ResourceLocation id = BuiltInRegistries.ITEM.getKey(item);
             Kind kind = item instanceof BlockItem ? Kind.BLOCK : Kind.ITEM;
             ResourceLocation plain = item instanceof BlockItem block ? BuiltInRegistries.BLOCK.getKey(block.getBlock()) : id;
-            String cls = classes.getOrDefault(kind + " " + plain, item.getClass().getName());
+            String cls = classes.getOrDefault(kind + " " + plain, GapSubject.classOf(item).getName());
             // no player ever holds the bare item: mods read data of it that only their listed stacks have
             int untriedOfPlain = 0;
             if (!bare.contains(item)) neverBare.put(item, stacks.get(0));
@@ -355,6 +365,9 @@ final class DriveScripts {
             if (ground == 2) stage.fill(at.offset(-6, 0, -6), at.offset(6, 5, 6), under);
             try {
                 feature.place(level, level.getChunkSource().getGenerator(), random, at);
+            } catch (IllegalStateException e) {
+                // a feature whose nested placements ask for the biome can only generate out of a biome: the game's own /place feature fails the same way
+                if (e.getMessage() == null || !e.getMessage().startsWith("Tried to biome check an unregistered feature")) throw e;
             } finally {
                 stage.emptyGarden();
             }
@@ -820,7 +833,8 @@ final class DriveScripts {
         }
         int slots = Math.min(menu.slots.size(), MENU_SLOTS);
         boolean empty = ownSlots(menu, slots).stream().noneMatch(i -> menu.slots.get(i).hasItem());
-        java.util.function.IntPredicate ofHand = i -> menu.slots.get(i).container == player.getInventory() && menu.slots.get(i).getContainerSlot() == held;
+        java.util.Set<Integer> shown = showingHand(menu, slots);
+        java.util.function.IntPredicate ofHand = shown::contains;
         for (int i = 0; i < slots && player.containerMenu == menu; i++) if (!ofHand.test(i)) menu.clicked(i, 0, ClickType.QUICK_MOVE, player);
         // a slot that was filled by a shift click says so now, before the clicks below take it out again
         if (empty && ownSlots(menu, slots).stream().anyMatch(i -> menu.slots.get(i).hasItem())) took.add(menu);
@@ -833,7 +847,9 @@ final class DriveScripts {
         if (player.containerMenu == menu) {
             menu.setCarried(new ItemStack(Items.COBBLESTONE, 16));
             menu.clicked(-999, AbstractContainerMenu.getQuickcraftMask(0, 0), ClickType.QUICK_CRAFT, player);
-            for (int i = 0; i < Math.min(slots, 4); i++) menu.clicked(i, AbstractContainerMenu.getQuickcraftMask(1, 0), ClickType.QUICK_CRAFT, player);
+            for (int i = 0; i < Math.min(slots, 4); i++) {
+                if (!ofHand.test(i)) menu.clicked(i, AbstractContainerMenu.getQuickcraftMask(1, 0), ClickType.QUICK_CRAFT, player);
+            }
             menu.clicked(-999, AbstractContainerMenu.getQuickcraftMask(2, 0), ClickType.QUICK_CRAFT, player);
             menu.setCarried(ItemStack.EMPTY);
         }
@@ -846,6 +862,28 @@ final class DriveScripts {
                 break; // the numbers are made up: a menu with three buttons has no seventh
             }
         }
+    }
+
+    /**
+     * The slots that are the hand: those of the player's inventory at the held place, and those that show what is put there. A legacy window holds the
+     * player's inventory behind its own wrapper, so only what a slot shows says that it is the hand's; a click there takes away the item the window was
+     * opened from, which its mod reads without a check.
+     */
+    private java.util.Set<Integer> showingHand(AbstractContainerMenu menu, int slots) {
+        net.minecraft.world.entity.player.Inventory inventory = stage.player.getInventory();
+        int held = inventory.selected;
+        ItemStack real = inventory.getItem(held);
+        java.util.Set<Integer> out = new java.util.HashSet<>();
+        inventory.setItem(held, new ItemStack(Items.BARRIER));
+        try {
+            for (int i = 0; i < slots; i++) {
+                var slot = menu.slots.get(i);
+                if (slot.container == inventory ? slot.getContainerSlot() == held : slot.getItem().is(Items.BARRIER)) out.add(i);
+            }
+        } finally {
+            inventory.setItem(held, real);
+        }
+        return out;
     }
 
     /** The first slots of a window that are the window's own, not the player's. */
@@ -1314,11 +1352,25 @@ final class DriveScripts {
         }
     }
 
+    private List<String> completions(String typed) {
+        try {
+            var source = stage.player.createCommandSourceStack().withPermission(4);
+            var offered = dispatcher().getCompletionSuggestions(dispatcher().parse(typed, source)).getNow(null);
+            return offered == null ? List.of() : offered.getList().stream().map(s -> s.getText()).toList();
+        } catch (RuntimeException | LinkageError e) {
+            return List.of(); // a command that completes nothing
+        }
+    }
+
     private void command(Script script, int place, String name) {
         CommandNode<CommandSourceStack> root = dispatcher().getRoot().getChild(name);
         if (root == null) return;
         Map<String, Boolean> lines = new java.util.LinkedHashMap<>();
         lines(root, name, 0, lines);
+        // the sub-commands of a command that takes its arguments as one: what it completes
+        if (root.getChild("args") != null) {
+            for (String line : DriveReport.completionLines(name, typed -> completions(typed), COMPLETED_PER_ROOT)) lines.put(line, true);
+        }
         for (String line : lines.keySet()) {
             script.add(player(place, "/" + line, 1, () -> {
                 try {

@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import legacyconnector.v1_12_2.net.minecraftforge.fml.common.discovery.ASMDataTable;
 import org.kylebeep.legacyconnector.util.Declared;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -51,6 +52,20 @@ public final class ConfigManager {
         if (c == null) return;
         mcc$declare(c.modid());
         MOD_CONFIG_CLASSES.computeIfAbsent(c.modid(), k -> java.util.Collections.synchronizedSet(new java.util.LinkedHashSet<>())).add(cls);
+    }
+
+    /**
+     * Registers the {@link Config} classes of the whole annotation index. Forge read them from every jar, also from one without a mod of its
+     * own (an add-on whose config names its host's id); a scan of the mods' own files misses those.
+     */
+    public static void mcc$registerAll(Iterable<ASMDataTable.ASMData> configs, ClassLoader loader) {
+        for (var config : configs) {
+            try {
+                mcc$register(Class.forName(config.getClassName(), false, loader));
+            } catch (ClassNotFoundException | LinkageError | RuntimeException e) {
+                LOG.warn("Cannot read the config class {}: {}", config.getClassName(), e.toString());
+            }
+        }
     }
 
     public static void sync(String modid, Config.Type type) {

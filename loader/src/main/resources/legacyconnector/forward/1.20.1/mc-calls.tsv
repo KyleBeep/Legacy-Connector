@@ -28,6 +28,8 @@ net/minecraft/world/item/ItemStack	getEnchantmentLevel	(Lorg/kylebeep/legacyconn
 net/minecraft/world/item/Item	getMaxDamage	()I	MiscCompat	getMaxDamage	-
 net/minecraft/world/item/Item	isEdible	()Z	MiscCompat	isEdible	-
 net/minecraft/world/item/Item	getFoodProperties	()Lnet/minecraft/world/food/FoodProperties;	MiscCompat	getFoodProperties	-
+# up to 1.20.1 an atlas's sprites were a HashMap a mod put its own into (procedural textures after the stitch); 1.21.1 holds an immutable copy
+net/minecraft/client/renderer/texture/TextureAtlas	$get$texturesByName	()Ljava/util/Map;	org/kylebeep/legacyconnector/v1_20_1/migrate/AtlasSprites1201	texturesByName	-
 net/minecraft/world/item/Item	$get$foodProperties	()Lnet/minecraft/world/food/FoodProperties;	MiscCompat	getFoodProperties	-
 # TemptGoal.items was an Ingredient, a Predicate<ItemStack> now: read as an Ingredient (both descriptors: the field reference may already be retyped)
 net/minecraft/world/entity/ai/goal/TemptGoal	$get$items	()Lnet/minecraft/world/item/crafting/Ingredient;	MiscCompat	temptItems	(Lnet/minecraft/world/entity/ai/goal/TemptGoal;)Lnet/minecraft/world/item/crafting/Ingredient;
@@ -318,6 +320,8 @@ net/neoforged/neoforge/common/CommonHooks	isCorrectToolForDrops	(Lnet/minecraft/
 net/neoforged/neoforge/common/CommonHooks	getCriticalHit	(Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/entity/Entity;ZF)Lnet/neoforged/neoforge/event/entity/player/CriticalHitEvent;	ApiCompat	getCriticalHit	-
 net/neoforged/neoforge/common/CommonHooks	onLeftClickBlock	(Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/Direction;)Lnet/neoforged/neoforge/event/entity/player/PlayerInteractEvent$LeftClickBlock;	ApiCompat	onLeftClickBlock	-
 net/neoforged/neoforge/common/CommonHooks	onLivingDrops	(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/damagesource/DamageSource;Ljava/util/Collection;IZ)Z	ApiCompat	onLivingDrops	-
+# Forge up to 1.16.5 answered whether the entity is on a ladder; since 1.17 (and on NeoForge) the answer is the ladder's position, if any
+net/neoforged/neoforge/common/CommonHooks	isLivingOnLadder	(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/entity/LivingEntity;)Z	ApiCompat	isLivingOnLadder	-
 net/neoforged/neoforge/client/event/ModelEvent$RegisterGeometryLoaders	register	(Ljava/lang/String;Lnet/neoforged/neoforge/client/model/geometry/IGeometryLoader;)V	ApiCompatClient	registerGeometryLoader	-
 net/neoforged/neoforge/client/event/ModelEvent$RegisterAdditional	register	(Lnet/minecraft/resources/ResourceLocation;)V	ApiCompatClient	registerAdditionalModel	-
 net/neoforged/neoforge/client/event/RenderLevelStageEvent	getPartialTick	()F	ApiCompatClient	partialTick	-
@@ -3753,3 +3757,17 @@ net/minecraft/client/particle/FireworkParticles$Starter	createParticleShape	(D[[
 net/minecraft/client/particle/FireworkParticles$Starter	createParticleBall	(DI[I[IZZ)V	=args	0,1,RemovedAfter1204.intList@2,RemovedAfter1204.intList@3,4,5	(DILit/unimi/dsi/fastutil/ints/IntList;Lit/unimi/dsi/fastutil/ints/IntList;ZZ)V
 net/minecraft/client/particle/FireworkParticles$Starter	createParticleBurst	([I[IZZ)V	=args	RemovedAfter1204.intList@0,RemovedAfter1204.intList@1,2,3	(Lit/unimi/dsi/fastutil/ints/IntList;Lit/unimi/dsi/fastutil/ints/IntList;ZZ)V
 net/minecraft/nbt/CompoundTag	builder	()Llegacyconnector/v1_20_1/net/minecraftforge/common/util/INBTBuilder$Builder;	RemovedAfter1204	nbtBuilder	-
+# members a mod opens with an access widener, which 1.21.1 reshaped or dropped
+net/minecraft/world/level/storage/loot/LootPool	<init>	([Lnet/minecraft/world/level/storage/loot/entries/LootPoolEntryContainer;[Lnet/minecraft/world/level/storage/loot/predicates/LootItemCondition;[Lnet/minecraft/world/level/storage/loot/functions/LootItemFunction;Lnet/minecraft/world/level/storage/loot/providers/number/NumberProvider;Lnet/minecraft/world/level/storage/loot/providers/number/NumberProvider;)V	Round11Compat	newPool	-
+net/minecraft/advancements/Advancement$Builder	<init>	(Z)V	AdvancementCompat	newBuilder	-
+net/minecraft/world/level/levelgen/structure/StructureType	codec	()Lcom/mojang/serialization/Codec;	MiscCompat	structureCodec	(Lnet/minecraft/world/level/levelgen/structure/StructureType;)Lcom/mojang/serialization/Codec;
+net/minecraft/data/recipes/RecipeProvider	has	(Lnet/minecraft/world/level/ItemLike;)Lnet/minecraft/advancements/critereon/InventoryChangeTrigger$TriggerInstance;	MiscCompat	hasItem	-
+net/minecraft/data/recipes/RecipeProvider	has	(Lnet/minecraft/tags/TagKey;)Lnet/minecraft/advancements/critereon/InventoryChangeTrigger$TriggerInstance;	MiscCompat	hasTag	-
+net/minecraft/client/gui/screens/worldselection/EditWorldScreen	makeBackupAndShowToast	(Lnet/minecraft/world/level/storage/LevelStorageSource;Ljava/lang/String;)V	ClientCompat	backupWorld	-
+# IOWorker(Path, sync, name): a library makes its own region storage through a constructor invoker
+net/minecraft/world/level/chunk/storage/IOWorker	<init>	(Ljava/nio/file/Path;ZLjava/lang/String;)V	MiscCompat	newIOWorker	-
+# ExtraCodecs members 1.21.1 dropped
+net/minecraft/util/ExtraCodecs	adaptJsonSerializer	(Ljava/util/function/Function;Ljava/util/function/Function;)Lcom/mojang/serialization/Codec;	RemovedLoading204	adaptJsonSerializer	-
+net/minecraft/util/ExtraCodecs	either	(Lcom/mojang/serialization/Codec;Lcom/mojang/serialization/Codec;)Lcom/mojang/serialization/codecs/EitherCodec;	RemovedLoading204	either	-
+net/minecraft/util/ExtraCodecs	recursive	(Ljava/util/function/Function;)Lcom/mojang/serialization/Codec;	RemovedLoading204	recursive	-
+net/minecraft/util/ExtraCodecs	sizeLimitedString	(II)Lcom/mojang/serialization/Codec;	RemovedLoading204	sizeLimitedString	-

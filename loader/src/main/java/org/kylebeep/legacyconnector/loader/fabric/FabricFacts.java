@@ -16,6 +16,7 @@ import java.util.TreeMap;
 import java.util.TreeSet;
 import org.kylebeep.legacyconnector.loader.shim.ClassInfo;
 import org.kylebeep.legacyconnector.loader.transform.PeerMixins;
+import org.kylebeep.legacyconnector.loader.transform.RuntimeProviders1201;
 import org.kylebeep.legacyconnector.loader.transform.TranslationDeps;
 
 /**
@@ -24,10 +25,12 @@ import org.kylebeep.legacyconnector.loader.transform.TranslationDeps;
  * same answers, which this gives without opening the jars.
  */
 final class FabricFacts {
-    private static final String HEADER = "legacyconnector fabric facts 3";
+    private static final String HEADER = "legacyconnector fabric facts 4";
     final Map<String, String> classes = new TreeMap<>();
     /** Per target class: {@code mixin=method,method...}, what each mixin class adds. */
     final Map<String, TreeSet<String>> added = new TreeMap<>();
+    /** What the jar says about data generation classes used at run time ({@link RuntimeProviders1201}). */
+    final TreeSet<String> providers = new TreeSet<>();
 
     /** @param stamp what stands for the content of every class (the jar's digest), or null: each class stands for itself */
     static FabricFacts of(Collection<ClassInfo> infos, String stamp) {
@@ -56,6 +59,7 @@ final class FabricFacts {
                 String[] p = l.split("\t");
                 if (p.length != 3) return null;
                 if (p[0].equals("c")) f.classes.put(p[1], p[2]);
+                else if (p[0].equals("p")) f.providers.add(p[1]);
                 else f.added.computeIfAbsent(p[1], k -> new TreeSet<>()).add(p[2]);
             }
             return f;
@@ -68,11 +72,17 @@ final class FabricFacts {
         List<String> lines = new ArrayList<>(List.of(HEADER));
         classes.forEach((k, v) -> lines.add("c\t" + k + "\t" + v));
         added.forEach((k, v) -> v.forEach(m -> lines.add("a\t" + k + "\t" + m)));
+        providers.forEach(p -> lines.add("p\t" + p + "\t-"));
         lines.add("end");
         Files.write(file, lines, StandardCharsets.UTF_8);
     }
 
-    /** {@code peer} and {@code mixin-adds} answers of a whole set; null for another kind of question. */
+    /** The data generation classes of a whole set and those it keeps. */
+    static RuntimeProviders1201.Index providers(Collection<FabricFacts> set) {
+        return RuntimeProviders1201.index(set.stream().map(f -> List.copyOf(f.providers)).toList());
+    }
+
+    /** {@code peer}, {@code mixin-adds} and {@code runtime-*} answers of a whole set; null for another kind of question. */
     static String answer(Collection<FabricFacts> set, String kind, String question) {
         // in the order of the set: it decides which copy of a class counts
         Set<String> out = new java.util.LinkedHashSet<>();
@@ -91,6 +101,13 @@ final class FabricFacts {
                         out.add(mixin + org.kylebeep.legacyconnector.loader.SetAnswers1201.choice(answer(set, "peer", mixin)));
                     }
                 }
+            }
+            case "runtime-provider" -> {
+                return String.valueOf(providers(set).kept().contains(question));
+            }
+            case "runtime-shell" -> {
+                RuntimeProviders1201.Index index = providers(set);
+                return String.valueOf(index.candidates().contains(question) && !index.kept().contains(question));
             }
             default -> {
                 return null;

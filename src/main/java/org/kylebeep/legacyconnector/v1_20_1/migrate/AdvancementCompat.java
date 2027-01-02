@@ -213,6 +213,11 @@ public final class AdvancementCompat {
         return AdvancementFields1201.criteria(builder);
     }
 
+    /** {@code new Advancement.Builder(sendsTelemetryEvent)}: private until a mod widens it; recipe advancements pass false. */
+    public static Advancement.Builder newBuilder(boolean sendsTelemetryEvent) {
+        return sendsTelemetryEvent ? Advancement.Builder.advancement() : Advancement.Builder.recipeAdvancement();
+    }
+
     /** {@code Builder.addCriterion(key, triggerInstance)}: 1.21.1 takes the criterion record, which also names the trigger ({@link Round6Compat#newCriterion}). */
     public static Advancement.Builder addCriterion(Advancement.Builder builder, String key, net.minecraft.advancements.CriterionTriggerInstance instance) {
         return builder.addCriterion(key, Round6Compat.newCriterion(instance));

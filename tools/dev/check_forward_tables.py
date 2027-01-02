@@ -13,7 +13,10 @@ Reports two kinds of problems:
   client   what two tests of the gate fail on, found from the sources alone. An mc-calls helper that takes another client class than the owner of
            the instance call it stands for (Mc1201TablesAuditTest.clientReceiverHelpersTakeTheCallOwner: a common class holding the call fails to
            link on a server). A forge-call-rewrites row of a config spec method whose helper class names a net.minecraft class
-           (ConfigSpecs1201NoMinecraftClassesTest: configs load before mixins are prepared; put the helper in a class that names none). Never baselined.
+           (ConfigSpecs1201NoMinecraftClassesTest: configs load before mixins are prepared; put the helper in a class that names none). The helper
+           (and its super classes) of a row on a method every class calls (EVERYWHERE, string concatenation) or on mod metadata and FML loading
+           classes, which mixin config plugins ask, names no net.minecraft or net.neoforged.neoforge class (JavaRowHelpersNoGameClassesTest,
+           which also follows static initializers; this check does not). Never baselined.
   missing  a helper of this repository (org/kylebeep/..., legacyconnector/...) a row names whose class has no source file under
            src/main/java, or whose method name occurs nowhere in that file:
            the stand-in classes of mc-classes, lib-classes and forge-classes, the result helpers and marker interfaces of mc-bridges,
@@ -163,7 +166,10 @@ def hook_wrong(f):
     return f"{helper}({', '.join(wanted)})"
 
 
-NEVER_BASELINED = ("unproven", "clientreceiver", "clientnamed")
+NEVER_BASELINED = ("unproven", "clientreceiver", "clientnamed", "earlynamed")
+EVERYWHERE = {"toString", "valueOf", "hashCode", "equals", "concat", "append", "format"}
+CONCAT_HELPER = "org/kylebeep/legacyconnector/v1_20_1/migrate/ObjectNames1201"   # Mc1201Migration.ITEM_CONCAT
+METADATA_KEYS = ("net/neoforged/neoforgespi/", "net/neoforged/fml/ModList.", "net/neoforged/fml/loading/")
 CONFIG_KEYS = ("net/neoforged/neoforge/common/ModConfigSpec", "net/neoforged/fml/config/")
 NOT_CODE = re.compile(r'''"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|//[^\n]*|/\*.*?\*/''', re.S)
 
@@ -183,17 +189,42 @@ def other_client_receiver(f):
     return receiver if receiver != f[0] and receiver.startswith("net/minecraft/client/") else None
 
 
-def game_class_named(cls):
-    """A net.minecraft class the source of a class of the layer names outside comments, strings and type arguments, or None. A little stricter than
-    the gate's test, which reads the constant pool (a parameter that is only declared is not in it)."""
+def game_class_named(cls, packages="net\\.minecraft"):
+    """A class of those packages that the class file of a class of the layer will name in its constant pool, read from the source, or None:
+    comments, strings, type arguments, unused imports and declared parameters that are never dereferenced are left out. An approximation of what
+    the gate's tests read from the class."""
     text = source(cls)
     if text is None:
         return None
     text, n = NOT_CODE.sub(" ", text), 1
     while n:   # inner type arguments first; they are erased, so the class file does not name them
         text, n = TYPE_ARGUMENTS.subn(" ", text)
-    m = re.search(r"\bnet\.minecraft\.(?:\w+\.)*(?:[A-Z]\w*|\*)", text)
+    fqn = r"\b(?:" + packages + r")\.(?:\w+\.)*(?:[A-Z]\w*|\*)"
+    imports = re.findall(r"(?m)^import\s+(" + fqn + r")\s*;", text)
+    text = re.sub(r"(?m)^import\s[^\n]*", "", text)
+    for name in imports:
+        if name.endswith("*"):
+            return name
+        text = re.sub(r"(?<![\w.])" + name.rsplit(".", 1)[1] + r"\b", name, text)
+
+    def unused(m):
+        return m.group(0) if re.search(r"(?<![\w.])" + m.group(1) + r"\s*(?:\.|::)\s*\w", text) else " "
+
+    text = re.sub(fqn + r"(?:\.[A-Z]\w*)*(?:\s*\[\s*\]|\s*\.\.\.)?\s+(\w+)(?=\s*[,)])", unused, text)
+    m = re.search(fqn, text)
     return m.group(0) if m else None
+
+
+def early_game_class(cls):
+    """(class, game class) for the first of a helper and its super classes that names a game class, or None."""
+    seen = set()
+    while cls not in seen and cls.startswith(("org/kylebeep/", "legacyconnector/")) and source(cls) is not None:
+        seen.add(cls)
+        game = game_class_named(cls, r"net\.minecraft|net\.neoforged\.neoforge")
+        if game:
+            return cls, game
+        cls = super_class(cls) or ""
+    return None
 
 
 def forge_helper(helper):
@@ -310,6 +341,22 @@ def scan():
             continue
 
         stage_package = OWN_PACKAGES.get(version) or f"org/kylebeep/legacyconnector/{STAGE_PACKAGES[version]}/migrate/"
+
+        def check_early(table, line, cls, why):
+            found = early_game_class(cls)
+            if found:
+                report(f"earlynamed\t{table}\t{found[0]}", f"{table}:{line}; a helper of {why}, and {found[0]} names {found[1]}")
+
+        for line, f in rows(version_dir / "mc-calls.tsv"):
+            if len(f) < 5 or f[3].startswith("="):
+                continue
+            everywhere = f[0].startswith("java/") and f[1] in EVERYWHERE
+            if everywhere or f[0].startswith(METADATA_KEYS[0]):
+                check_early(f"{version}/mc-calls.tsv", line, f[3] if "/" in f[3] else stage_package + f[3],
+                            "a method every class calls" if everywhere else "mod metadata")
+        for line, f in rows(version_dir / "forge-call-rewrites.tsv"):
+            if len(f) == 2 and not f[1].startswith("@") and (f[0].startswith(METADATA_KEYS) or "/MavenVersionStringHelper." in f[0]):
+                check_early(f"{version}/forge-call-rewrites.tsv", line, forge_helper(f[1])[0], "mod metadata")
         for name in ("mc-calls.tsv", "lib-calls.tsv"):
             table = f"{version}/{name}"
             for line, f in rows(version_dir / name):
@@ -365,6 +412,9 @@ def scan():
             wrong = hook_wrong(f)
             if wrong:
                 report(f"hook\t{version}/mc-calls.tsv\t{wrong}", f"{version}/mc-calls.tsv:{line}")
+    concat = early_game_class(CONCAT_HELPER)
+    if concat:
+        report(f"earlynamed\tstring concatenation\t{concat[0]}", f"Mc1201Migration.ITEM_CONCAT; {concat[0]} names {concat[1]}")
     for table in sorted(FWD.glob("*/mc-calls.tsv")):
         for line, f in rows(table):
             receiver = other_client_receiver(f)

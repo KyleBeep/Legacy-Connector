@@ -23,7 +23,8 @@ import org.objectweb.asm.tree.VarInsnNode;
  * ({@code extends}, {@code super.} calls) are kept by {@link LegacyRemapper}. What is left are the uses of members that only the 1.7.10
  * {@code EntityLiving} declares (the navigator, the attack target, the look helper, the 1.5.2 fields {@code entityToAttack}, ...), called on a
  * value typed {@code EntityLivingBase} now. For each, this pass casts the value to the real {@code EntityLiving} (a ClassCastException for a
- * player is the 1.7.10 behaviour of such code anyway) and calls the member on it. Likewise for shim methods that take an
+ * player) and calls the member on it. A method the version's facade answers for any living entity is left for {@link ShimLinker} to send there: the
+ * old game had it on the player too ({@code faceEntity}), and the cast would throw. Likewise for shim methods that take an
  * {@code EntityLiving} parameter ({@code new EntityAILookIdle(entityLiving)}): the argument is cast and the descriptor keeps 1.7.10's type.</p>
  *
  * <p>Runs after relocation and the forward call rewrites, before {@link ShimLinker} (so the member is looked up on the right class).</p>
@@ -60,6 +61,7 @@ public final class LivingCasts152 {
         boolean ownerBase = m.owner.equals(base) && m.getOpcode() != Opcodes.INVOKESTATIC && m.getOpcode() != Opcodes.INVOKESPECIAL;
         if (!hasBaseArg && !ownerBase) return false;
         if (h.resolveMethod(m.owner, m.name, m.desc) != Hierarchy.Lookup.MISSING_MEMBER) return false;
+        if (ownerBase && h.findFacadeMethod(m.owner, m.name, m.desc, false) != null) return false;
         Type[] args = Type.getArgumentTypes(m.desc);
         List<Integer> baseArgs = new ArrayList<>();
         for (int i = 0; i < args.length; i++) if (args[i].getDescriptor().equals("L" + base + ";")) baseArgs.add(i);

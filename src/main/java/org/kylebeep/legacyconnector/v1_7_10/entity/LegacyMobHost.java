@@ -286,6 +286,17 @@ public class LegacyMobHost extends PathfinderMob implements LegacyLivingHost, or
         equipmentReports.look(this, net.minecraft.world.entity.EquipmentSlot.MAINHAND);
     }
 
+    /** Suffocation is the legacy {@code isEntityInsideOpaqueBlock}: a mod's override, else the old rule (not the modern flat box at the eye). */
+    @Override
+    public boolean isInWall() {
+        if (legacy == null) return super.isInWall();
+        try {
+            return legacy.isEntityInsideOpaqueBlock();
+        } catch (RuntimeException | LinkageError e) {
+            return org.kylebeep.legacyconnector.core.degraded.LegacyCall.failed("isEntityInsideOpaqueBlock", legacy, e, false);
+        }
+    }
+
     @Override
     public void baseTick() {
         if (legacy == null) super.baseTick();
@@ -446,6 +457,58 @@ public class LegacyMobHost extends PathfinderMob implements LegacyLivingHost, or
             heldLookup = false;
         }
     }
+
+    /**
+     * What is really in the slot, as 1.7.10's {@code getEquipmentInSlot} read its array: never what {@code getHeldItem} answers above. Chocolate
+     * Quest's mobs keep their hands in objects of their own, which {@code setCurrentItemOrArmor} rebuilds from that slot, and answer
+     * {@code getHeldItem} from them: a read that went through the override found the old empty hand, and every mob stood without its weapon.
+     */
+    public net.minecraft.world.item.ItemStack mcc$storedItem(net.minecraft.world.entity.EquipmentSlot slot) {
+        return super.getItemBySlot(slot);
+    }
+
+    /** {@code super.setCurrentItemOrArmor} of a legacy mob: the host's own slot, without asking the mod's override a second time. */
+    public void mcc$storeItem(net.minecraft.world.entity.EquipmentSlot slot, net.minecraft.world.item.ItemStack stack) {
+        boolean was = settingSlot;
+        settingSlot = true;
+        try {
+            setItemSlot(slot, stack);
+        } finally {
+            settingSlot = was;
+        }
+    }
+
+    /**
+     * Equipment the game sets (above all the client's equipment packet) goes to a legacy {@code setCurrentItemOrArmor} override, as 1.7.10's packet
+     * handler called it: a mod's own picture of the hands is rebuilt there.
+     */
+    @Override
+    public void setItemSlot(net.minecraft.world.entity.EquipmentSlot slot, net.minecraft.world.item.ItemStack stack) {
+        int legacySlot = switch (slot) {
+            case MAINHAND -> 0;
+            case FEET -> 1;
+            case LEGS -> 2;
+            case CHEST -> 3;
+            case HEAD -> 4;
+            default -> -1;
+        };
+        if (legacySlot >= 0 && !settingSlot && legacy instanceof EntityLivingBase l
+                && LegacyHosts.overrides(legacy.getClass(), "setCurrentItemOrArmor", int.class, legacyconnector.v1_7_10.net.minecraft.item.ItemStack.class)) {
+            settingSlot = true;
+            try {
+                l.setCurrentItemOrArmor(legacySlot, legacyconnector.v1_7_10.net.minecraft.item.ItemStack.mcc$wrap(stack));
+                return;
+            } catch (RuntimeException | LinkageError e) {
+                org.kylebeep.legacyconnector.core.degraded.LegacyCall.failed("setCurrentItemOrArmor", legacy, e, null);
+            } finally {
+                settingSlot = false;
+            }
+        }
+        super.setItemSlot(slot, stack);
+    }
+
+    /** Set while a legacy {@code setCurrentItemOrArmor} runs: its super call reaches the host's own slot. */
+    private boolean settingSlot;
 
     @Override
     public void mcc$superSwing() {

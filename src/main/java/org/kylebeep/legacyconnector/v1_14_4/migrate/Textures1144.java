@@ -89,6 +89,11 @@ public final class Textures1144 {
         return model.getGuiLight().lightLikeBlock();
     }
 
+    /** 1.13's {@code initSprite(atlasWidth, atlasHeight, x, y, rotated)}: 1.14 packs no sprite turned. */
+    public static void init(net.minecraft.client.renderer.texture.TextureAtlasSprite sprite, int atlasWidth, int atlasHeight, int x, int y, boolean rotated) {
+        init(sprite, atlasWidth, atlasHeight, x, y);
+    }
+
     /** {@code sprite.init(atlasWidth, atlasHeight, x, y)}: where on the texture the sprite lies. */
     public static void init(net.minecraft.client.renderer.texture.TextureAtlasSprite sprite, int atlasWidth, int atlasHeight, int x, int y) {
         sprite.u0 = x / (float) atlasWidth;

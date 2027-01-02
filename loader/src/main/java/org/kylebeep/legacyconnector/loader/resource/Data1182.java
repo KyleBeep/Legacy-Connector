@@ -23,6 +23,8 @@ import java.util.Map;
  *   out (counted): one structure file the registry cannot read fails the whole world generation data load. Tags of the folder move with it, their
  *   entries optional: 1.18.2 loaded worldgen tags apart from the registries and only logged a missing entry, 1.19.3+ loads them with the registry and
  *   one unbound entry (a structure the mod registered in code) stops the whole load.</li>
+ *   <li><b>Density functions</b> in files of their own lose {@code slide} and take the noise sampling of the settings that name them
+ *   ({@link NoiseSettings1182#applyToFunctions}).</li>
  *   <li><b>Structure sets</b>: a {@code concentric_rings} placement has {@code preferred_biomes} since 1.19 (empty: any biome).</li>
  * </ul>
  */
@@ -39,6 +41,7 @@ public final class Data1182 {
     /** Converts a 1.18.2 jar's entries (others are kept as they are). */
     public static Map<String, byte[]> convertAll(Map<String, byte[]> entries, DataConverter1201.Stats stats) {
         entries = OldStarts1171.apply(entries, stats);
+        entries = NoiseSettings1182.applyToFunctions(entries, stats);
         Map<String, byte[]> out = new LinkedHashMap<>();
         for (var e : entries.entrySet()) {
             String name = e.getKey();

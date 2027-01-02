@@ -16,6 +16,8 @@ virtual	=net/minecraft/item/crafting/CraftingManager	addRecipe	(L{S}net/minecraf
 # --- fishing enchantments: asked of the angler until 1.11.2 (all of 1.8.9 to 1.11.2), of the rod in 1.12
 static	net/minecraft/enchantment/EnchantmentHelper	getLuckOfSeaModifier	(L{S}net/minecraft/entity/EntityLivingBase;)I	org/kylebeep/legacyconnector/v1_11_2/bridge/Redirects1112	getLuckOfSeaModifier
 static	net/minecraft/enchantment/EnchantmentHelper	getLureModifier	(L{S}net/minecraft/entity/EntityLivingBase;)I	org/kylebeep/legacyconnector/v1_11_2/bridge/Redirects1112	getLureModifier
+# --- block reach: a field of the server until 1.11.2, the synced attribute from 1.12.2 on (also for 1.8.9 to 1.10.2, which take this table)
+virtual	=net/minecraft/server/management/PlayerInteractionManager	setBlockReachDistance	(D)V	org/kylebeep/legacyconnector/v1_11_2/bridge/Redirects1112	setBlockReachDistance
 # --- super calls of the overridden 1.11 hooks (the bridge methods call the mod's override, so the shim's default must not call back)
 special	*	getSubItems	(L{S}net/minecraft/item/Item;L{S}net/minecraft/creativetab/CreativeTabs;L{S}net/minecraft/util/NonNullList;)V	org/kylebeep/legacyconnector/v1_11_2/bridge/Redirects1112	superSubItems
 special	*	getSubBlocks	(L{S}net/minecraft/item/Item;L{S}net/minecraft/creativetab/CreativeTabs;L{S}net/minecraft/util/NonNullList;)V	org/kylebeep/legacyconnector/v1_11_2/bridge/Redirects1112	superSubBlocks

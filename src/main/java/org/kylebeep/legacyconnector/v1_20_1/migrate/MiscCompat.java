@@ -1378,6 +1378,28 @@ public final class MiscCompat {
 
     /** {@code StructureType.register(name, codec)} (private in vanilla; mods open it with an access transformer): the codec becomes the type's MapCodec. */
     @SuppressWarnings({"unchecked", "rawtypes"})
+    /** 1.20.1 {@code new IOWorker(folder, sync, name)}: 1.21.1 names a storage by a {@code RegionStorageInfo} (GraphLib's graphs of a level). */
+    public static net.minecraft.world.level.chunk.storage.IOWorker newIOWorker(java.nio.file.Path folder, boolean sync, String name) {
+        return new net.minecraft.world.level.chunk.storage.IOWorker(
+                new net.minecraft.world.level.chunk.storage.RegionStorageInfo("legacy", net.minecraft.world.level.Level.OVERWORLD, name), folder, sync);
+    }
+
+    /** {@code StructureType.codec()} answered the codec itself, which is a map codec's today. */
+    public static com.mojang.serialization.Codec<?> structureCodec(net.minecraft.world.level.levelgen.structure.StructureType<?> type) {
+        return type.codec().codec();
+    }
+
+    /** {@code RecipeProvider.has(item)}: a recipe advancement's "has this in the inventory" trigger, which recipe builders of libraries call at run time. */
+    public static net.minecraft.advancements.critereon.InventoryChangeTrigger.TriggerInstance hasItem(net.minecraft.world.level.ItemLike item) {
+        return Round6Compat.hasItems(new net.minecraft.world.level.ItemLike[] {item});
+    }
+
+    /** {@code RecipeProvider.has(tag)}, as {@link #hasItem}. */
+    public static net.minecraft.advancements.critereon.InventoryChangeTrigger.TriggerInstance hasTag(net.minecraft.tags.TagKey<net.minecraft.world.item.Item> tag) {
+        return Round6Compat.hasItems(new net.minecraft.advancements.critereon.ItemPredicate[] {
+                net.minecraft.advancements.critereon.ItemPredicate.Builder.item().of(tag).build()});
+    }
+
     public static net.minecraft.world.level.levelgen.structure.StructureType registerStructureType(String name, com.mojang.serialization.Codec codec) {
         net.minecraft.world.level.levelgen.structure.StructureType type = () -> EntityCompat.toMapCodec(codec);
         return registerLate((net.minecraft.core.Registry) net.minecraft.core.registries.BuiltInRegistries.STRUCTURE_TYPE, name, type);
@@ -2098,15 +2120,7 @@ public final class MiscCompat {
     }
 
     static Object[] sendableArgs(Object[] args) {
-        if (args == null) return new Object[0];
-        Object[] out = null;
-        for (int i = 0; i < args.length; i++) {
-            Object a = args[i];
-            if (a instanceof net.minecraft.network.chat.Component || a instanceof Number || a instanceof Boolean || a instanceof String) continue;
-            if (out == null) out = java.util.Arrays.copyOf(args, args.length, Object[].class); // not the array's own type: a String goes in
-            out[i] = String.valueOf(a);
-        }
-        return out == null ? args : out;
+        return args == null ? new Object[0] : org.kylebeep.legacyconnector.core.TranslationArgs.sendable(args);
     }
 
     /**

@@ -95,6 +95,16 @@ public class PlayerInteractionManager {
         else mcc$reach = distance;
     }
 
+    /**
+     * Forge 1.8.9 to 1.11.2's {@code setBlockReachDistance} (redirected here from those jars): a field of the server. 1.12.2's Forge made it the
+     * player's reach attribute, which the client reads too.
+     */
+    public void mcc$setServerReachDistance(double distance) {
+        var sp = mcc$player();
+        if (sp != null) org.kylebeep.legacyconnector.core.host.ServerReach.set(sp, distance);
+        else mcc$reach = distance;
+    }
+
     /** Breaks the block as the player would (events, tool damage, drops); false when it could not. */
     public boolean tryHarvestBlock(BlockPos pos) {
         var sp = mcc$player();

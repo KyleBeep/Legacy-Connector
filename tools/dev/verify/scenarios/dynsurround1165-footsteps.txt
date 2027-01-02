@@ -1,0 +1,20 @@
+# Four mods of one jar (#946): footsteps, footprints and environment sounds went missing together, because the inter-mod messages that register them never
+# arrived (the class that listens was loaded by another mod of the jar) and the biome sound handler's table threw (load factor 1). The player walks on sand
+# and the mod's own step sounds are counted. Run quiet and off the system drive, e.g.
+#   NOPERF=1 SEARCH_EXTRA=<test jars> VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh dynsurround1165-footsteps
+mods: 1.16.5 DynamicSurroundings-1.16.5
+cmd /gamemode creative @s
+cmd /tp @s 0.5 201 0.5 0 0
+cmd /fill -4 200 -4 4 200 40 minecraft:sand
+cmd /fill -4 199 -4 4 199 40 minecraft:stone
+cmd /tp @s 0.5 201 0.5 0 0
+wait 200
+expect ^listening :: (function(){ var System=Java.type('java.lang.System'); System.setProperty('lc.steps','0'); mc.getSoundManager().addListener(new (Java.type('net.minecraft.client.sounds.SoundEventListener'))({ onPlaySound: function(s,e,r){ if (s.getLocation().getNamespace()=='mobeffects') System.setProperty('lc.steps', ''+(parseInt(System.getProperty('lc.steps'))+1)); } })); return 'listening'; })()
+walk forward 100
+wait 40
+expect ^steps [1-9] :: 'steps ' + Java.type('java.lang.System').getProperty('lc.steps')
+shot footprints
+logabsent Unknown sound category
+logabsent Load factor must be
+logabsent Could not initialize class org.orecruncher
+logabsent tried to access private field
