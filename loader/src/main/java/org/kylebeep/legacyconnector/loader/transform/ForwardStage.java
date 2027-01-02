@@ -146,7 +146,7 @@ public record ForwardStage(String source, String target, String dir, String help
         for (String folder : shared.split(",")) {
             InputStream base = ForwardStage.class.getClassLoader().getResourceAsStream("legacyconnector/forward/" + folder + "/" + file);
             if (base == null) continue;
-            base = without(base, excludes());
+            base = without(base, excludes(folder));
             all = all == null ? base : append(all, base);
         }
         // the shared rows first, this stage's own after them: where both have a row for one key, its own wins
@@ -159,12 +159,12 @@ public record ForwardStage(String source, String target, String dir, String help
 
     /**
      * The rows of the shared tables that do not apply to this stage's jars, each line the first columns of the rows (a class, or a class and a member): they
-     * changed shape before its release. Lines of the stage's {@code shared-excludes.txt}; for the stages of 1.20.2 and later also those of stage D's
-     * {@code changed-in-<release>.txt} files up to their own release.
+     * changed shape before its release. Lines of the stage's {@code shared-excludes.txt}; for the stages of 1.20.2 and later also, on stage D's own tables
+     * only, those of its {@code changed-in-<release>.txt} files up to their own release (a folder of later changes may answer the same key anew).
      */
-    private Set<String> excludes() {
+    private Set<String> excludes(String folder) {
         Set<String> out = new java.util.HashSet<>(lines(resource("shared-excludes.txt")));
-        if (org.kylebeep.legacyconnector.loader.Mc120xJars.isRelease(source)) {
+        if (folder.equals(D_1201.dir) && org.kylebeep.legacyconnector.loader.Mc120xJars.isRelease(source)) {
             for (String release : org.kylebeep.legacyconnector.loader.Mc120xJars.RELEASES) {
                 if (release.compareTo(source) <= 0) out.addAll(lines("legacyconnector/forward/" + D_1201.dir + "/changed-in-" + release + ".txt"));
             }

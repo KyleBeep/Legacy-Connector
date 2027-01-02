@@ -9,3 +9,5 @@ net/minecraft/world/level/CollisionGetter	getEntityCollisions	(Lnet/minecraft/wo
 net/minecraft/world/item/trading/Merchant	isClientSide	()Z	org/kylebeep/legacyconnector/v1_17_1/migrate/Merchants1171.isClientSide	-
 # --- a mod's own goal: ticked every tick, as up to 1.17.1 (since 1.18 the goal says so itself)
 net/minecraft/world/entity/ai/goal/Goal	requiresUpdateEveryTick	()Z	org/kylebeep/legacyconnector/v1_17_1/migrate/Goals1171.everyTick	-
+# --- a mod's own shader object (up to 1.16 the game attached its two programs itself; 1.17 asks the shader)
+com/mojang/blaze3d/shaders/Shader	attachToProgram	()V	org/kylebeep/legacyconnector/v1_17_1/migrate/Shaders1171.attachToProgram	-

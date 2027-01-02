@@ -433,3 +433,5 @@ com/google/common/collect/ImmutableBiMap$Builder.buildOrThrow()Lcom/google/commo
 net/minecraft/world/entity/EntityType.customClientSpawn(Llegacyconnector/v1_20_1/net/minecraftforge/network/PlayMessages$SpawnEntity;Lnet/minecraft/world/level/Level;)Lnet/minecraft/world/entity/Entity;	Tail.customClientSpawn
 # Java 21 has no Thread.stop(Throwable) (CodeChickenLib's watchdog over a long operation)
 java/lang/Thread.stop(Ljava/lang/Throwable;)V	org/kylebeep/legacyconnector/compat/jdk/ThreadCompat.stop
+# FML 1.21.1 dropped the lookup of a class's jar version
+net/neoforged/fml/loading/JarVersionLookupHandler.getImplementationVersion(Ljava/lang/Class;)Ljava/util/Optional;	org/kylebeep/legacyconnector/v1_20_1/migrate/JarVersion1201.getImplementationVersion

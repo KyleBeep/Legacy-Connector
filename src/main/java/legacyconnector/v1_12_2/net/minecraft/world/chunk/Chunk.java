@@ -298,6 +298,10 @@ public class Chunk implements legacyconnector.v1_12_2.net.minecraftforge.common.
         return low;
     }
 
+    public int mcc$liftDraw(int y) {
+        return world == null ? y : world.mcc$liftDraw(y);
+    }
+
     /** The y of the bottom of the highest section holding blocks (-1 for an empty chunk, as 1.12 answered 0 for its lowest). */
     public int getTopFilledSegment() {
         if (access == null) {

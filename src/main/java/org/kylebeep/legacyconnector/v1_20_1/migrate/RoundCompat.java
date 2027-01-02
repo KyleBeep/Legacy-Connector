@@ -315,7 +315,7 @@ public final class RoundCompat {
     private static final java.util.Map<Class<?>, java.util.Optional<java.lang.reflect.Field>> CHECK_TYPE = new java.util.concurrent.ConcurrentHashMap<>();
 
     /** The recipe type a cached check was made for ({@code createCheck(type)} keeps it in a field of the check), or null when it holds none. */
-    private static net.minecraft.world.item.crafting.RecipeType<?> checkType(Object check) {
+    static net.minecraft.world.item.crafting.RecipeType<?> checkType(Object check) {
         java.util.Optional<java.lang.reflect.Field> f = CHECK_TYPE.computeIfAbsent(check.getClass(), c -> {
             for (java.lang.reflect.Field field : Declared.fields(c)) {
                 if (!net.minecraft.world.item.crafting.RecipeType.class.isAssignableFrom(field.getType())) continue;

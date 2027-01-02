@@ -1817,6 +1817,7 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
         mcc$loadForWrite(genLevel, x, z);
         BlockState asked = BlockBridge.toModern(block, meta);
         BlockPos p = pos(x, y, z);
+        if (mcc$pastTheRegion(genLevel, p)) return false;
         // an addon's replacement of this block's placement (LegacyBlocks.onLegacyPlace); null placed nothing
         BlockState state = org.kylebeep.legacyconnector.api.internal.LegacyPlacements.placed(genLevel, p, asked);
         if (state == null) return false;
@@ -2311,6 +2312,14 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
      */
     private static boolean mcc$pastTheEdge(LevelAccessor level, int x, int y, int z) {
         return level instanceof Level && (x < -30000000 || z < -30000000 || x >= 30000000 || z >= 30000000 || level.isOutsideBuildHeight(y));
+    }
+
+    /**
+     * The same above and below a chunk being generated. The game's generation region takes such a write: its chunk drops the block but still notes
+     * a block entity for it, which was then made and warned about twice when the chunk was finished (a mod's skulls at y=256, thousands of lines, #941).
+     */
+    static boolean mcc$pastTheRegion(LevelAccessor level, BlockPos modern) {
+        return level instanceof net.minecraft.server.level.WorldGenRegion && level.isOutsideBuildHeight(modern);
     }
 
     /** {@code func_147480_a}: break a block, optionally dropping its items. */
@@ -2822,6 +2831,11 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
         LevelAccessor level = lvl();
         if (level == null || inDeepPass()) return 0;
         return level instanceof Level || org.kylebeep.legacyconnector.core.worldgen.FlatGround.belowZero(level) ? level.getMinBuildHeight() : 0;
+    }
+
+    /** A spawner's drawn height in this world (see {@code FlatGround.liftDraw}). */
+    public int mcc$liftDraw(int y) {
+        return org.kylebeep.legacyconnector.core.worldgen.FlatGround.liftDraw(y, lvl());
     }
 
     /** {@code WorldType.FLAT.getMinimumSpawnHeight}: the first free block of this flat world, as the legacy code of this thread counts y. */

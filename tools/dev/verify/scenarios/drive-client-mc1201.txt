@@ -6,7 +6,7 @@ mods: 1.20.1 Mekanism-1.20.1-10
 mods: 1.20.1 ImmersiveEngineering-1.20.1-10.2.0
 mods: 1.20.1 ironfurnaces-1.20.1-4.1.6
 wait 100
-drive mekanism,immersiveengineering,ironfurnaces 7 screens
+drive mekanism,immersiveengineering,ironfurnaces 11 screens
 wait 20
 shot drive-client-mc1201-end
 # the driver put the player back, and ran to its end

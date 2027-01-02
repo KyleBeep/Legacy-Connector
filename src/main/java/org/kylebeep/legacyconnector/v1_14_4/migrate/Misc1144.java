@@ -169,4 +169,9 @@ public final class Misc1144 {
     public static String[] emptyArmorSlots() {
         return new String[] {"item/empty_armor_slot_boots", "item/empty_armor_slot_leggings", "item/empty_armor_slot_chestplate", "item/empty_armor_slot_helmet"};
     }
+
+    /** 1.14's {@code Iterable} of a sprite holder as the {@code Stream} 1.15 asks for ({@code forward/1.14.4/mc-bridges.tsv}). */
+    public static <T> java.util.stream.Stream<T> stream(Iterable<T> all) {
+        return java.util.stream.StreamSupport.stream(all.spliterator(), false);
+    }
 }

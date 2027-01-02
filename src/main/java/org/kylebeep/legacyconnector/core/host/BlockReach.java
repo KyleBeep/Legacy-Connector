@@ -50,6 +50,9 @@ public final class BlockReach {
     }
 
     public static double of(LivingEntity player) {
+        // what an old mod told the server ({@link ServerReach}) is the server's reach
+        Double set = player instanceof net.minecraft.server.level.ServerPlayer server ? ServerReach.of(server) : null;
+        if (set != null) return set;
         var modern = player.getAttribute(Attributes.BLOCK_INTERACTION_RANGE);
         return modern == null ? 5.0D : value(modern);
     }

@@ -559,6 +559,10 @@ public final class Platform1122 implements LegacyPlatform {
      * up content in such a class and read it in a NewRegistry handler. Here it waits for the vanilla registries, which such a class may read.
      */
     private static void syncConfigs() {
+        legacyconnector.v1_12_2.net.minecraftforge.common.config.ConfigManager.mcc$registerAll(
+                legacyconnector.v1_12_2.net.minecraftforge.fml.common.discovery.ASMDataTable.mcc$get()
+                        .getAll(legacyconnector.v1_12_2.net.minecraftforge.common.config.Config.class.getName()),
+                Thread.currentThread().getContextClassLoader());
         for (LegacyModRecord mod : LegacyMods.ordered()) {
             if (!"1.12.2".equals(mod.version) || org.kylebeep.legacyconnector.core.LegacyLifecycle.hasFailed(mod)
                     || !(mod.platformData instanceof LegacyModContainer1122 container)) continue;

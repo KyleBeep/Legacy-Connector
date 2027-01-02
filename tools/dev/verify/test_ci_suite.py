@@ -227,6 +227,15 @@ class Manifests(unittest.TestCase):
             self.assertIn("    needs: [plan, %s]\n    if: always() && needs.plan.outputs.left_out != ''\n" % job, last)
             self.assertTrue(last.rstrip().endswith("exit 1"))
 
+    def test_a_release_of_a_named_maven_repository_is_a_source(self):
+        name, artifact = "mod-1.jar", "com/example/mod/1"
+        url = "https://maven.blamejared.com/com/example/mod/1/mod-1.jar"
+        entry = {"project": "maven", "version": artifact, "file": name, "url": url}
+        self.assertTrue(suite_jars.known_source(entry))
+        for field, bad in (("url", url.replace("blamejared.com", "blamejared.com.example.org")), ("url", url + "?x"),
+                           ("version", "com/example"), ("version", "../example/mod/1"), ("file", "other.jar")):
+            self.assertFalse(suite_jars.known_source(dict(entry, **{field: bad})), bad)
+
     def test_a_github_release_asset_is_a_source(self):
         name = "a mod-1+2.jar"
         url = "https://github.com/o/r/releases/download/0.1/a%20mod-1%2B2.jar"
