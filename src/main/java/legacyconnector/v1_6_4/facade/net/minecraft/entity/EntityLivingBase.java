@@ -47,7 +47,30 @@ public final class EntityLivingBase {
      * The player's was cleared only by the mob AI it does not run, so its first answer stayed for good there; here each question is asked anew.
      */
     public static legacyconnector.v1_7_10.net.minecraft.entity.ai.EntitySenses getEntitySenses(legacyconnector.v1_7_10.net.minecraft.entity.EntityLivingBase self) {
+        if (self instanceof legacyconnector.v1_7_10.net.minecraft.entity.EntityLiving mob) return mob.getEntitySenses();
         return new legacyconnector.v1_7_10.net.minecraft.entity.ai.EntitySenses(self);
+    }
+
+    /** {@code faceEntity} of a living entity, the player too: a mod turns the player for a moment to ask what it would see. */
+    public static void faceEntity(legacyconnector.v1_7_10.net.minecraft.entity.EntityLivingBase self, legacyconnector.v1_7_10.net.minecraft.entity.Entity target,
+            float maxYawChange, float maxPitchChange) {
+        if (self instanceof legacyconnector.v1_7_10.net.minecraft.entity.EntityLiving mob) mob.faceEntity(target, maxYawChange, maxPitchChange);
+        else legacyconnector.v1_7_10.net.minecraft.entity.EntityLiving.mcc$face(self, target, maxYawChange, maxPitchChange);
+    }
+
+    /** The attack targets set on living entities that are no mobs: before 1.6 the player had the field, which nothing of the game read. */
+    private static final java.util.Map<legacyconnector.v1_7_10.net.minecraft.entity.EntityLivingBase,
+            java.lang.ref.WeakReference<legacyconnector.v1_7_10.net.minecraft.entity.EntityLivingBase>> TARGETS = java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
+
+    public static legacyconnector.v1_7_10.net.minecraft.entity.EntityLivingBase getAttackTarget(legacyconnector.v1_7_10.net.minecraft.entity.EntityLivingBase self) {
+        if (self instanceof legacyconnector.v1_7_10.net.minecraft.entity.EntityLiving mob) return mob.getAttackTarget();
+        var target = TARGETS.get(self);
+        return target == null ? null : target.get();
+    }
+
+    public static void setAttackTarget(legacyconnector.v1_7_10.net.minecraft.entity.EntityLivingBase self, legacyconnector.v1_7_10.net.minecraft.entity.EntityLivingBase target) {
+        if (self instanceof legacyconnector.v1_7_10.net.minecraft.entity.EntityLiving mob) mob.setAttackTarget(target);
+        else TARGETS.put(self, new java.lang.ref.WeakReference<>(target));
     }
 
     /** 1.5.2 {@code getHomePosition()} of a living entity: the home of a mob; a player never gets one, so its home stays at 0, 0, 0 (never null). */
