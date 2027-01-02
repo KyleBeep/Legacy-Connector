@@ -44,6 +44,12 @@ class Mixin1201Targets1165Test implements Opcodes {
     }
 
     @Test
+    void aHookOfAnArrowsEffectsFromItsItemStays() {
+        String stack = "Lnet/minecraft/world/item/ItemStack;";
+        kept("net/minecraft/world/entity/projectile/Arrow", "setEffectsFromItem(" + stack + ")V", "(" + stack + CI + ")V", false);
+    }
+
+    @Test
     void aHookOfTheHitboxDrawStays() {
         String args = "Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/mojang/blaze3d/vertex/VertexConsumer;Lnet/minecraft/world/entity/Entity;F";
         kept("net/minecraft/client/renderer/entity/EntityRenderDispatcher", "renderHitbox(" + args + ")V", "(" + args + CI + ")V", true);

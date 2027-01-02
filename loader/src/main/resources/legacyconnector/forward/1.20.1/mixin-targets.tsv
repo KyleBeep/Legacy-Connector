@@ -2021,3 +2021,5 @@ M	net/minecraft/client/renderer/entity/EntityRenderDispatcher	renderHitbox	(Lcom
 A	net/minecraft/client/renderer/entity/EntityRenderDispatcher	renderHitbox	(Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/mojang/blaze3d/vertex/VertexConsumer;Lnet/minecraft/world/entity/Entity;F)V	renderHitbox	(Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/mojang/blaze3d/vertex/VertexConsumer;Lnet/minecraft/world/entity/Entity;FFFF)V
 # MultiPlayerGameMode.getPickRange(), the crosshair's reach: put back by MultiPlayerGameModePickRangeLegacy1201Mixin, asked when the crosshair aims
 E	net/minecraft/client/multiplayer/MultiPlayerGameMode	getPickRange	()F	public
+# Arrow.setEffectsFromItem(stack): put back by ArrowEffectsLegacy1201Mixin, called for a shot arrow (ArrowItemEffectsLegacy1201Mixin)
+E	net/minecraft/world/entity/projectile/Arrow	setEffectsFromItem	(Lnet/minecraft/world/item/ItemStack;)V	public
