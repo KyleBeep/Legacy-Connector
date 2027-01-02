@@ -549,7 +549,7 @@
      "Aether Villages"
     ],
     "firstSeen": "2027-01-02",
-    "tried": 1
+    "tried": 2
    },
    {
     "id": "baguettelib",
@@ -557,7 +557,7 @@
      "corpsecurioscompat"
     ],
     "firstSeen": "2027-01-02",
-    "tried": 1
+    "tried": 2
    },
    {
     "id": "sereneseasons",
@@ -565,7 +565,7 @@
      "SeasonHUD"
     ],
     "firstSeen": "2027-01-02",
-    "tried": 1
+    "tried": 2
    },
    {
     "id": "yungsapi",
@@ -573,7 +573,7 @@
      "Better Archeology"
     ],
     "firstSeen": "2027-01-02",
-    "tried": 1
+    "tried": 2
    }
   ],
   "1.20.5": [
