@@ -13,6 +13,18 @@ import net.minecraft.world.entity.Entity;
 public final class Probed1144 {
     private Probed1144() {}
 
+    /** 1.13's {@code new Framebuffer(width, height, useDepth)}. */
+    public static com.mojang.blaze3d.pipeline.RenderTarget newRenderTarget(int width, int height, boolean useDepth) {
+        return new com.mojang.blaze3d.pipeline.TextureTarget(width, height, useDepth, net.minecraft.client.Minecraft.ON_OSX);
+    }
+
+    /** 1.13's {@code createBindFramebuffer(width, height)}: buffers of that size, bound. */
+    public static void createBindFramebuffer(com.mojang.blaze3d.pipeline.RenderTarget target, int width, int height) {
+        target.resize(width, height, net.minecraft.client.Minecraft.ON_OSX);
+        target.bindWrite(true);
+    }
+
+
     /** 1.14's {@code EntityRenderer.renderFlame}: the game draws a burning entity's fire itself since 1.15. */
     public static void renderFlame(EntityRenderer<?> renderer, Entity entity, double x, double y, double z, float partialTicks) {}
 
