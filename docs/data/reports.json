@@ -4270,6 +4270,20 @@
    "link": "https://www.curseforge.com/minecraft/mc-mods/tinkers-with-enchants",
    "date": "2027-01-02",
    "open": false
+  },
+  {
+   "issue": 937,
+   "mod": "Evil",
+   "reported_as": "Evil Minecraft 0.666 (1.2.5)",
+   "mc": "1.2.5",
+   "status": "partial",
+   "basis": "label",
+   "details": "Works: - Mobs and structures Problems: - All items use completely random textures - Player position in lava boat is broken, makes you sit extremely high",
+   "lc": "",
+   "neoforge": "21.1.269",
+   "link": "https://web.archive.org/web/20120605014147/http://dl.evil-minecraft.net/get.php?v=latest",
+   "date": "2027-01-02",
+   "open": true
   }
  ]
 }
