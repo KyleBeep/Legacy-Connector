@@ -34,8 +34,11 @@ public final class RawStorageWrites {
     private static final java.util.Set<LevelChunk> SKY = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
     private static final int PER_BLOCK_SKY = 64;
 
-    /** Writes of blocks whose shape 1.7.10 and 1.12.2 drew from their neighbours; joined at the end of the tick, when the neighbours are written too. */
-    private static final java.util.Map<ServerLevel, java.util.List<BlockPos>> JOINS = new java.util.IdentityHashMap<>();
+    /**
+     * Every position written this tick. The blocks there and beside them whose shape 1.7.10 and 1.12.2 drew from their neighbours are joined at its end: a
+     * structure writes the wall a fence leans on, or the block above a wall, ticks after the fence.
+     */
+    private static final java.util.Map<ServerLevel, it.unimi.dsi.fastutil.longs.LongOpenHashSet> JOINS = new java.util.IdentityHashMap<>();
 
     private static void listen() {
         if (listening) return;
@@ -202,7 +205,7 @@ public final class RawStorageWrites {
     /** Writes the block, and puts the two halves of a door or a double plant together ({@link DoorHalves#paired}). */
     private static void put(ServerLevel sl, LevelChunk chunk, LevelChunkSection section, BlockPos pos, BlockState old, BlockState state) {
         store(sl, chunk, section, pos, old, state);
-        if (org.kylebeep.legacyconnector.core.NeighbourUpdates.joins(state)) JOINS.computeIfAbsent(sl, k -> new java.util.ArrayList<>()).add(pos.immutable());
+        JOINS.computeIfAbsent(sl, k -> new it.unimi.dsi.fastutil.longs.LongOpenHashSet()).add(pos.asLong());
         if (!DoorHalves.halved(state)) return;
         BlockState made = DoorHalves.paired(pos, state, q -> sl.isOutsideBuildHeight(q) ? null : chunk.getBlockState(q),
                 (q, half) -> store(sl, chunk, chunk.getSection(chunk.getSectionIndex(q.getY())), q, chunk.getBlockState(q), half));
