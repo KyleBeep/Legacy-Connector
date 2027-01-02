@@ -42,6 +42,7 @@ jobs:
         run: |
           bash tools/compat/site_data.sh pull
           python3 tools/compat/clean_site_data.py --write   # no local pack runs, no skipped jars: see the tool
+          python3 tools/compat/migrate_engine_status.py   # rows no probe run rewrites (client results of jars the probe never downloads) get their engine entry
           echo "PROBE_OTHER_BUILDS_UNTIL=$(( $(date +%s) + 240 * 60 ))" >> "$GITHUB_ENV"   # no new group for other builds after 4 h (other_builds.py)
 
       - uses: actions/setup-java@v6
@@ -149,6 +150,7 @@ jobs:
         run: |
           bash tools/compat/site_data.sh pull
           python3 tools/compat/clean_site_data.py --write   # no local pack runs, no skipped jars: see the tool
+          python3 tools/compat/migrate_engine_status.py   # rows no probe run rewrites (client results of jars the probe never downloads) get their engine entry
           echo "PROBE_OTHER_BUILDS_UNTIL=$(( $(date +%s) + 240 * 60 ))" >> "$GITHUB_ENV"   # no new group for other builds after 4 h (other_builds.py)
 
       - uses: actions/setup-java@v6
@@ -213,6 +215,7 @@ jobs:
         run: |
           bash tools/compat/site_data.sh pull
           python3 tools/compat/clean_site_data.py --write   # no local pack runs, no skipped jars: see the tool
+          python3 tools/compat/migrate_engine_status.py   # rows no probe run rewrites (client results of jars the probe never downloads) get their engine entry
           echo "PROBE_OTHER_BUILDS_UNTIL=$(( $(date +%s) + 240 * 60 ))" >> "$GITHUB_ENV"   # no new group for other builds after 4 h (other_builds.py)
 
       - uses: actions/setup-java@v6

@@ -41,6 +41,9 @@ DEPS = [
 DEPS.sort(key=lambda d: -len(d[0]))
 MCPFX = ("net/minecraft/", "com/mojang/", "net/minecraftforge/", "net/neoforged/", "cpw/mods/", "legacyconnector/", "org/kylebeep/legacyconnector/")
 INTEGRATION = re.compile(r"(integration|compat|jei|rei|emi|plugin|waila|jade|probe|top/|kubejs|crafttweaker|curios|patchouli|\bjeresources)", re.I)
+# the door to an optional integration: a mod asks whether the other mod is loaded before it touches such a class, so what is only reached through one
+# runs only with that mod there. Stricter than INTEGRATION (a package or a class-name ending), as everything behind the door is excused with it.
+GUARD = re.compile(r"(^|/)(compat|compatibility|integrations?)/|(Compat|Compatibility|Integration)(\$[^/]*)?$")
 
 
 def area(owner, fabric=False):
@@ -302,6 +305,22 @@ def analyse(jar_path, symbols, fabric=False):
     return cl, holders, seen, roots
 
 
+def reached_directly(cl, roots):
+    """The classes of `cl` a walk from `roots` reaches without going on from a GUARD class (a root that is one is walked)."""
+    seen, stack = set(roots), list(roots)
+    top = set(roots)
+    while stack:
+        c = stack.pop()
+        if c not in top and GUARD.search(c):
+            continue
+        d = cl[c]
+        for r in set(d["refs"]) | ({d["sup"]} if d["sup"] else set()) | set(d["ifs"]):
+            if r in cl and r not in seen:
+                seen.add(r)
+                stack.append(r)
+    return seen
+
+
 
 # what only the data generator runs: a class below one of these is constructed from GatherDataEvent alone, never in a game
 DATAGEN = re.compile(r"^net/(minecraft/data|minecraftforge/common/data|minecraftforge/client/model/generators|neoforged/neoforge/common/data|"
@@ -353,6 +372,7 @@ def scan_entry(jar_path, syms, fabric=False):
     except Exception:
         dead_private = set()
     datagen = datagen_classes(cl)
+    direct = reached_directly(cl, roots)
     per = []
     for k, s in syms:
         owner = s if k == "class" else s.split(".", 1)[0]
@@ -360,12 +380,14 @@ def scan_entry(jar_path, syms, fabric=False):
         if owner in own or ("/".join(owner.split("$")[0].split("/")) in own):
             ar = ("own", "the mod's own classes", None)
         hs = sorted(holders.get((k, s), ()))
+        # another mod's API is also out of the way behind an integration class (an adapter in another package that only that class uses)
+        live = direct if ar[0] in ("dep", "other") else reach
         sup = lambda c: k == "class" and (cl[c]["sup"] in alt_names(s) or any(i in alt_names(s) for i in cl[c]["ifs"]))
         per.append({"k": k, "s": s, "area": ar[0], "dep": ar[1], "depid": ar[2], "holders": len(hs),
                     "reach": sum(1 for c in hs if c in reach), "integ": sum(1 for c in hs if INTEGRATION.search(c)),
                     "mixin": sum(1 for c in hs if cl[c]["mixin"]),
                     "super": sum(1 for c in hs if sup(c)), "reachsuper": sum(1 for c in hs if c in reach and sup(c)),
-                    "reachnoninteg": sum(1 for c in hs if c in reach and not INTEGRATION.search(c) and c not in datagen),
+                    "reachnoninteg": sum(1 for c in hs if c in live and not INTEGRATION.search(c) and c not in datagen),
                     "dead": (k, s) in dead, "deadPrivate": (k, s) in dead_private,
                     "holderClass": hs[0] if hs else ""})
     return {"classes": len(cl), "roots": len(roots), "syms": per, "deps": fabric_deps(jar_path) if fabric else mods_toml_deps(jar_path)}
