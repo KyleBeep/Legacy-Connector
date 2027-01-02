@@ -41,6 +41,11 @@ public final class BuildHeight {
     }
 
     /** The block coordinate of a position: the loader's replacement for {@code (int) posY}, which is wrong below y=0. */
+    /** The height a spawner drew in {@code chunk} (the loader's {@code FlatSpawnDraw}). */
+    public static int lift(int y, Object chunk) {
+        return chunk instanceof legacyconnector.v1_7_10.net.minecraft.world.chunk.Chunk c && c.worldObj != null ? c.worldObj.mcc$liftDraw(y) : y;
+    }
+
     public static int floor(double y) {
         return (int) Math.floor(y);
     }
