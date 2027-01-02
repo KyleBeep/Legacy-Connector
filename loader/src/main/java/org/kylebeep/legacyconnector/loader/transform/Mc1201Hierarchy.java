@@ -1266,6 +1266,12 @@ public final class Mc1201Hierarchy {
     }
 
     /** The owner itself and its Minecraft ancestors, nearest first (rule lookup for calls through a subclass of the declaring class). */
+    /** A class of an installed library or another mod (not of this jar) that is known and does not declare the method {@code sig} (name and descriptor). */
+    public boolean peerLacks(String owner, String sig) {
+        var info = mod.containsKey(owner) ? null : peers.get(owner);
+        return info != null && !info.methods.containsKey(sig);
+    }
+
     public List<String> minecraftAncestors(String owner) {
         List<String> out = new ArrayList<>();
         Set<String> seen = new HashSet<>();

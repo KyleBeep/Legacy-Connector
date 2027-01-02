@@ -2411,6 +2411,9 @@ public final class Mc1201Migration {
             }
             if (rule != null) break;
         }
+        // a row on a library's class for a method the installed build of it no longer declares (Fabric API's mixin accessors, which the set's natives
+        // make known): its classes are no Minecraft ancestors, so the walk above did not ask for the row
+        if (rule == null && !special && h.peerLacks(call.owner, call.name + call.desc)) rule = t.calls.get(call.owner + "." + call.name + call.desc);
         if (rule == null && special && h.reachesUnknown(call.owner)) {
             // super.appendHoverText(...) through a class of a library that is not in the set (its native 1.21.1 build replaces the 1.20.1 copy): the class is not
             // known, and the old signature does not exist in it either way, so the rule of the Minecraft method with that name and descriptor applies
