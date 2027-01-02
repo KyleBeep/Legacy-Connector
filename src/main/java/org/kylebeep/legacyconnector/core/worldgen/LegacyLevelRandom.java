@@ -11,9 +11,10 @@ import org.slf4j.LoggerFactory;
  * A server level's random as legacy features saw it. Up to 1.18.2 {@code Level.random} was a {@code java.util.Random}, safe to draw from any thread,
  * and legacy features drew from it while chunks generated off the server thread, often through vanilla code they ran there: Productive Bees creates
  * the bee of a solitary nest with the real level, and vanilla's bee goals draw from {@code level.random} in their constructors. Since 1.19 the level's
- * random belongs to the server thread (C2ME checks it and throws; without C2ME the draws race). While a hosted legacy mod's feature places on a
- * generation thread ({@link LegacyFeatureGuard#inLegacyFeature}), draws from the level's random go to a random of that thread; every other draw,
- * vanilla's and every modern mod's included, goes to the level's own random unchanged, so C2ME still reports their off-thread draws.
+ * random belongs to the server thread (C2ME checks it and throws; without C2ME the draws race, and two at once throw). Off that thread, a draw with a
+ * hosted legacy mod's code below it (a generator, feature, structure piece or processor of the mod, calling vanilla or not), or made for the mod's data
+ * (the mobs of its biomes and structures, {@link LegacyFeatureGuard#forData}), goes to a random of that thread; every other draw, vanilla's and every
+ * modern mod's included, goes to the level's own random unchanged, so C2ME still reports their off-thread draws.
  */
 public final class LegacyLevelRandom implements RandomSource {
     private static final Logger LOG = LoggerFactory.getLogger("LegacyConnector/LevelRandom");
@@ -23,10 +24,17 @@ public final class LegacyLevelRandom implements RandomSource {
     final RandomSource level;
     /** whether the calling thread is the level's own (the server thread) */
     private final java.util.function.BooleanSupplier onOwnThread;
+    /** whether the draw is a legacy mod's: asked only off the level's own thread */
+    private final java.util.function.BooleanSupplier legacy;
 
     LegacyLevelRandom(RandomSource level, java.util.function.BooleanSupplier onOwnThread) {
+        this(level, onOwnThread, LegacyFeatureGuard::legacyHere);
+    }
+
+    LegacyLevelRandom(RandomSource level, java.util.function.BooleanSupplier onOwnThread, java.util.function.BooleanSupplier legacy) {
         this.level = level;
         this.onOwnThread = onOwnThread;
+        this.legacy = legacy;
     }
 
     private static volatile boolean installed;
@@ -62,7 +70,7 @@ public final class LegacyLevelRandom implements RandomSource {
 
     /** The random a draw goes to on this thread. */
     RandomSource current() {
-        if (onOwnThread.getAsBoolean() || !LegacyFeatureGuard.inLegacyFeature()) return level;
+        if (onOwnThread.getAsBoolean() || !legacy.getAsBoolean()) return level;
         return THREAD_RANDOM.get();
     }
 
