@@ -1837,6 +1837,8 @@ public final class Forge1201Transformer {
                 if (ForwardStage.chainFrom(source).contains(ForwardStage.A2_1171)) viaCalls += PosHeightChecks.apply(node, PosHeightChecks.MODERN);
                 // the same for an entity's own void check (getY() < 0 ends it)
                 if (ForwardStage.chainFrom(source).contains(ForwardStage.A2_1171)) viaCalls += BuildHeightRewriter.voidHeightsModern(node);
+                // and its loop from the top down to the ground, which ended at 0 above the ground of a flat world
+                if (ForwardStage.chainFrom(source).contains(ForwardStage.A2_1171)) viaCalls += BuildHeightRewriter.scanModern(node, PosHeightChecks.MODERN.levels()::contains);
                 // 1.17.1 and older: the text of a biome's name in the spelling the mod knows (1.18 renamed twelve vanilla biomes)
                 if (ForwardStage.chainFrom(source).contains(ForwardStage.A2_1171)) viaCalls += OldBiomeNames1171Pass.apply(node, ForwardStage.chainFrom(source).contains(ForwardStage.A0_1152));
                 // 1.16.5 / 1.17.1: @CapabilityInject fields and methods (Forge 38 removed the annotation)

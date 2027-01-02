@@ -2833,6 +2833,11 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
         return level instanceof Level || org.kylebeep.legacyconnector.core.worldgen.FlatGround.belowZero(level) ? level.getMinBuildHeight() : 0;
     }
 
+    /** A spawner's drawn height in this world (see {@code FlatGround.liftDraw}). */
+    public int mcc$liftDraw(int y) {
+        return org.kylebeep.legacyconnector.core.worldgen.FlatGround.liftDraw(y, lvl());
+    }
+
     /** {@code WorldType.FLAT.getMinimumSpawnHeight}: the first free block of this flat world, as the legacy code of this thread counts y. */
     public int mcc$flatSpawnHeight() {
         LevelAccessor level = lvl();
