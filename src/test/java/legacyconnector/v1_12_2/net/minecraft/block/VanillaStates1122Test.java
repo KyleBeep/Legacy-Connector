@@ -88,8 +88,6 @@ class VanillaStates1122Test {
                     // 1.12.2 wrote the observer's powered bit and did not read it back (the original game check compares both directions)
                     if (parts[0].equals("observer") && key.equals("powered")) continue;
                     int meta = block.getMetaFromState(state);
-                    // 1.12.2 wrote these two bits and did not read them back (the observer's powered, the moving piston's sticky)
-                    if (key.equals("powered") && parts[0].equals("observer") || key.equals("type") && parts[0].equals("piston_extension")) continue;
                     if (block.getMetaFromState(block.getStateFromMeta(meta)) != meta) wrong.add(parts[0] + ": " + key + "=" + value + " changes its metadata " + meta);
                 }
             }
