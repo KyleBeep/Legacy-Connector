@@ -1040,6 +1040,44 @@ public final class Assets1710 implements GeneratedPack.Contributor {
         }
     }
 
+    /**
+     * Up to 1.7.10 a block item in a slot or a hand was {@code renderBlockAsItem(block, damage)}: the stack's damage, not the metadata its
+     * {@code ItemBlock.getMetadata} places with. A mod that keeps a machine's kind in the tile entity places every kind as metadata 0 (GregTech,
+     * #945), and the block's faces for the damage are the only thing that tells them apart in the inventory. The six faces for the damage, or null
+     * when the block is no box, has no face for the damage, or draws it like the placed metadata.
+     */
+    private static String[] damageFaces(Block block, int damage, int blockMeta) {
+        int type = block.getRenderType();
+        if (!org.kylebeep.legacyconnector.v1_7_10.client.ItemBlockShapes.cube(type)) return null;
+        int asked = legacyconnector.v1_7_10.net.minecraft.client.renderer.RenderBlocks.mcc$itemMeta(type, damage);
+        if (asked == blockMeta) return null;
+        String[] faces = new String[6];
+        boolean other = false;
+        for (int side = 0; side < 6; side++) {
+            try {
+                IIcon icon = block.getIcon(side, asked);
+                if (icon == null) return null;
+                faces[side] = nameOf(icon);
+            } catch (RuntimeException | LinkageError e) {
+                return null; // a block that has no answer for this value
+            }
+            if (placeholder(faces[side])) return null;
+            other |= !faces[side].equals(iconName(block, side, blockMeta));
+        }
+        return other ? faces : null;
+    }
+
+    /** The item's own box with {@link #damageFaces}, in the bounds the block gives its item. */
+    private static JsonObject damageModel(Block block, String[] faces) {
+        double[] was = bounds(block);
+        try {
+            block.setBlockBoundsForItemRender();
+            return model(block, faces, true);
+        } finally {
+            setBounds(block, was);
+        }
+    }
+
     /** The box the block's class sets for its item, or null when it sets none or the one the block's model has. The block keeps its bounds. */
     static double[] itemBox(Block b, int meta) {
         if (!org.kylebeep.legacyconnector.v1_7_10.client.ItemBlockShapes.cube(b.getRenderType()) || !setsItemBounds(b.getClass())) return null;
@@ -1348,7 +1386,8 @@ public final class Assets1710 implements GeneratedPack.Contributor {
                 Block block = ib.mcc$block();
                 ResourceLocation bid = BuiltInRegistries.BLOCK.getKey(block.mcc$modern);
                 int blockMeta = legacyconnector.v1_7_10.net.minecraft.client.renderer.RenderBlocks.mcc$itemMeta(block.getRenderType(), item.getMetadata(meta) & 15);
-                JsonObject own = itemShape(block, blockMeta);
+                String[] drawn = damageFaces(block, meta, blockMeta);
+                JsonObject own = drawn != null ? damageModel(block, drawn) : itemShape(block, blockMeta);
                 if (own != null) model = own;
                 else model.addProperty("parent", blockModel(bid.getNamespace() + ":block/" + bid.getPath() + "_m" + blockMeta));
                 if (own != null || slotTurned(block.getRenderType()) || sidesDiffer(block, blockMeta)) model.add("display", slotDisplay());

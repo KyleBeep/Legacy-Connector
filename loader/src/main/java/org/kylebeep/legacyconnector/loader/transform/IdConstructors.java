@@ -218,6 +218,18 @@ public final class IdConstructors {
                 fluidTexture = true;
             }
         }
+        // 1.4.7: Block(int id, Material) and BlockContainer(int id, Material) left the tile index at 0 (#948). Only those two: other vanilla block classes
+        // without an index in their constructor set a tile of their own
+        boolean defaultTexture = false;
+        if (textureOwner == null && claimOwner != null && isBlock && h.version().flatNames() && args.length == 2 && args[1].getSort() == Type.OBJECT
+                && args[1].getInternalName().equals(matCls)
+                && (m.owner.equals(blockCls) || m.owner.equals(link + "net/minecraft/block/BlockContainer"))) {
+            String facade = h.facadeOf(blockCls);
+            if (facade != null && h.find(facade).hasMethod("mcc$claimDefaultTexture", "(L" + blockCls + ";)V")) {
+                textureOwner = facade;
+                defaultTexture = true;
+            }
+        }
         // 1.4.7: an item that never calls setIconIndex shows tile 0 of its sheet (Item.iconIndex defaulted to 0); the shim keeps -1 for items that register icons
         String itemTextureOwner = null;
         if (claimOwner != null && isItem && h.version().flatNames()) {
@@ -253,7 +265,9 @@ public final class IdConstructors {
         method.instructions.insertBefore(m, pre);
         if (claimOwner != null) {
             InsnList post = new InsnList();
-            if (textureOwner != null && fluidTexture) {
+            if (textureOwner != null && defaultTexture) {
+                post.add(new MethodInsnNode(Opcodes.INVOKESTATIC, textureOwner, "mcc$claimDefaultTexture", "(L" + blockCls + ";)V", false));
+            } else if (textureOwner != null && fluidTexture) {
                 post.add(new VarInsnNode(Opcodes.ALOAD, slots[1]));
                 post.add(new MethodInsnNode(Opcodes.INVOKESTATIC, textureOwner, "mcc$claimFluidTexture", "(L" + blockCls + ";L" + matCls + ";)V", false));
             } else if (textureOwner != null) {
