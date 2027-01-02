@@ -1,6 +1,90 @@
 {
  "_comment": "Mods and libraries the automated check found missing: the next probe downloads them first (tools/compat/gap_origin.py).",
  "versions": {
+  "1.11.2": [
+   {
+    "id": "autoreglib",
+    "neededBy": [
+     "Quark"
+    ],
+    "firstSeen": "2027-01-02",
+    "tried": 1
+   },
+   {
+    "id": "creativecore",
+    "neededBy": [
+     "Revive Through Grass!"
+    ],
+    "firstSeen": "2027-01-02",
+    "tried": 1
+   },
+   {
+    "id": "eleccore",
+    "neededBy": [
+     "DeepResonance",
+     "Elemental Dimensions"
+    ],
+    "firstSeen": "2027-01-02",
+    "tried": 1
+   },
+   {
+    "id": "galacticraftcore",
+    "neededBy": [
+     "Extra Planets"
+    ],
+    "firstSeen": "2027-01-02",
+    "tried": 1
+   },
+   {
+    "id": "galacticraftplanets",
+    "neededBy": [
+     "Extra Planets"
+    ],
+    "firstSeen": "2027-01-02",
+    "tried": 1
+   },
+   {
+    "id": "llibrary",
+    "neededBy": [
+     "Dragon Mounts",
+     "Ice and Fire"
+    ],
+    "firstSeen": "2027-01-02",
+    "tried": 1
+   },
+   {
+    "id": "playerrevive",
+    "neededBy": [
+     "Revive Through Grass!"
+    ],
+    "firstSeen": "2027-01-02",
+    "tried": 1
+   },
+   {
+    "id": "probedataprovider",
+    "neededBy": [
+     "Fruit Phone"
+    ],
+    "firstSeen": "2027-01-02",
+    "tried": 1
+   },
+   {
+    "id": "tconstruct",
+    "neededBy": [
+     "Tinkers' Addons"
+    ],
+    "firstSeen": "2027-01-02",
+    "tried": 1
+   },
+   {
+    "id": "teslacorelib",
+    "neededBy": [
+     "Industrial Foregoing"
+    ],
+    "firstSeen": "2027-01-02",
+    "tried": 1
+   }
+  ],
   "1.2.5": [
    {
     "package": "legacyconnector_extra.mod_buildcraftbuilders",
