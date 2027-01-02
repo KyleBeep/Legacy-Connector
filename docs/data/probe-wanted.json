@@ -1081,7 +1081,7 @@
      "DeepResonance"
     ],
     "firstSeen": "2027-01-02",
-    "tried": 1
+    "tried": 2
    },
    {
     "id": "mantle",
@@ -1089,7 +1089,7 @@
      "Tinkers' Addons"
     ],
     "firstSeen": "2027-01-02",
-    "tried": 1
+    "tried": 2
    },
    {
     "id": "tconstruct",
@@ -1097,7 +1097,7 @@
      "Tinkers' Addons"
     ],
     "firstSeen": "2027-01-02",
-    "tried": 1
+    "tried": 2
    }
   ]
  }
