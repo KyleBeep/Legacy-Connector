@@ -404,7 +404,7 @@
      "'Slight' GUI Modifications"
     ],
     "firstSeen": "2027-01-02",
-    "tried": 2
+    "tried": 1
    },
    {
     "id": "extrakeybinds",
@@ -412,7 +412,7 @@
      "Aspects"
     ],
     "firstSeen": "2027-01-02",
-    "tried": 2
+    "tried": 1
    },
    {
     "id": "fabricshieldlib",
@@ -420,7 +420,7 @@
      "Basic Shields [Fabric]"
     ],
     "firstSeen": "2027-01-02",
-    "tried": 2
+    "tried": 1
    },
    {
     "id": "mtr",
@@ -428,7 +428,7 @@
      "Metropolis"
     ],
     "firstSeen": "2027-01-02",
-    "tried": 2
+    "tried": 1
    },
    {
     "id": "wthit",
@@ -436,7 +436,7 @@
      "megane"
     ],
     "firstSeen": "2027-01-02",
-    "tried": 2
+    "tried": 1
    },
    {
     "package": "com.github.crimsondawn45.fabricshieldlib",
@@ -444,7 +444,7 @@
      "Basic Shields [Fabric]"
     ],
     "firstSeen": "2027-01-02",
-    "tried": 2,
+    "tried": 1,
     "members": [
      "com.github.crimsondawn45.fabricshieldlib.initializers.FabricShieldLibClient",
      "com.github.crimsondawn45.fabricshieldlib.lib.event.ShieldBlockCallback",
