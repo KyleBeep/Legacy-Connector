@@ -1,0 +1,3 @@
+# Release files of a mod's own public Maven repository that suites and client scenarios use and that neither Modrinth, MCArchive nor a known
+# CurseForge number has: <SHA-1> <group/artifact/version> <file name there>. Only the repositories of suite_jars.py (MAVEN).
+c46afd59a2dba6941f2d313ed0d47ea5f00a5cc9 com/animania/animania-1.12.2-catsdogs/1.0.0.28 animania-1.12.2-catsdogs-1.0.0.28.jar
