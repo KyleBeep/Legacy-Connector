@@ -196,6 +196,13 @@ public final class Round11Compat {
                 java.util.Optional.ofNullable(name));
     }
 
+    /** Vanilla's own constructor (a mod opens it with an access widener): the pool without Forge's name. */
+    public static LootPool newPool(LootPoolEntryContainer[] entries, LootItemCondition[] conditions, LootItemFunction[] functions,
+            net.minecraft.world.level.storage.loot.providers.number.NumberProvider rolls,
+            net.minecraft.world.level.storage.loot.providers.number.NumberProvider bonusRolls) {
+        return newPool(entries, conditions, functions, rolls, bonusRolls, null);
+    }
+
     /** {@code LootPoolEntryContainer.conditions} (read through any entry class) was an array. */
     public static LootItemCondition[] entryConditions(LootPoolEntryContainer entry) {
         return entry.conditions.toArray(new LootItemCondition[0]);

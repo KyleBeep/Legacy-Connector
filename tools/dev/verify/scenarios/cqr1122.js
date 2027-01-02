@@ -31,6 +31,36 @@ var C = (function () {
             return "BLOCKS " + blocks + " BADDOORS " + bad + " ";
         });
     }
+    /** Dirt and grass from 20 above the ground up in the same square: a support hill that stands as walls around the building shows here. */
+    function dirtAbove(x0, y0, z0) {
+        return R.onServer(function (p) {
+            var l = p.serverLevel(), at = new BP.MutableBlockPos(), n = 0;
+            for (var x = x0 - 80; x < x0 + 80; x++) for (var z = z0 - 80; z < z0 + 80; z++) for (var y = y0 + 20; y < y0 + 150; y++) {
+                var s = String(l.getBlockState(at.set(x | 0, y | 0, z | 0)).getBlock());
+                if (s === "Block{minecraft:dirt}" || s === "Block{minecraft:grass_block}") n++;
+            }
+            return "DIRTABOVE " + n + " ";
+        });
+    }
+    /**
+     * What lies loose in the same square (a chest spilled by a second write, a hanging thing that fell), and the fences, panes, bars and walls whose
+     * arms do not agree with what stands beside them.
+     */
+    function loose(x0, y0, z0) {
+        return R.onServer(function (p) {
+            var l = p.serverLevel(), at = new BP.MutableBlockPos(), unjoined = 0;
+            var Block = Java.type("net.minecraft.world.level.block.Block");
+            var Cross = Java.type("net.minecraft.world.level.block.CrossCollisionBlock"), Wall = Java.type("net.minecraft.world.level.block.WallBlock");
+            for (var x = x0 - 80; x < x0 + 80; x++) for (var z = z0 - 80; z < z0 + 80; z++) for (var y = y0; y < y0 + 150; y++) {
+                var s = l.getBlockState(at.set(x | 0, y | 0, z | 0));
+                if (!(s.getBlock() instanceof Cross) && !(s.getBlock() instanceof Wall)) continue;
+                if (Block.updateFromNeighbourShapes(s, l, at.immutable()) !== s) unjoined++;
+            }
+            var box = new (Java.type("net.minecraft.world.phys.AABB"))(x0 - 80, y0, z0 - 80, x0 + 80, y0 + 150, z0 + 80);
+            var items = l.getEntitiesOfClass(Java.type("net.minecraft.world.entity.item.ItemEntity").class, box).size();
+            return "ITEMS " + items + " UNJOINED " + unjoined + " ";
+        });
+    }
     /** Whether the two counts are of the same building: within 2 in 100 (what grows, falls or flows differs). */
     function same(near, far) {
         var a = Number(String(near).split(" ")[1]), b = Number(String(far).split(" ")[1]);
@@ -96,5 +126,24 @@ var C = (function () {
                 + " lastDamage " + (source === null ? "none" : source.getMsgId() + " by " + (by === null ? "nobody" : String(by.getType())));
         });
     }
-    return { generate: generate, count: count, same: same, trace: trace, health: health };
+    /** The dungeons the mod has noted down, and how many of them share their place (x, z) with another. */
+    function noted() {
+        return R.onServer(function (p) {
+            var data = R.type("team.cqr.cqrepoured.world.structure.generation.DungeonDataManager");
+            var registry = R.type("team.cqr.cqrepoured.world.structure.generation.DungeonRegistry").getInstance();
+            var world = R.type("org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122").wrap(p.serverLevel());
+            var places = {}, all = 0, twice = [], names = data.getSpawnedDungeonNames(world).iterator();
+            while (names.hasNext()) {
+                var name = names.next(), at = data.getLocationsOfDungeon(world, registry.getDungeon(name)).iterator();
+                while (at.hasNext()) {
+                    var pos = R.field(at.next(), "pos"), key = pos.getX() + "/" + pos.getZ();
+                    all++;
+                    if (places[key] !== undefined) twice.push(name + "@" + key + " y " + places[key] + " and " + pos.getY());
+                    places[key] = pos.getY();
+                }
+            }
+            return "DUNGEONS " + all + " DOUBLE " + twice.length + " " + twice.slice(0, 5).join("; ");
+        });
+    }
+    return { generate: generate, count: count, loose: loose, dirtAbove: dirtAbove, same: same, trace: trace, health: health, noted: noted };
 })();

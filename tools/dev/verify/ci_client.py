@@ -13,7 +13,7 @@ usage: xvfb-run ... python3 tools/dev/verify/ci_client.py <scenario> ...    exit
                                                                        and left_out=<each word or scenario that cannot run, and why>; exit 2 for too many
 
 SKIP, a timeout, no result, a crash report, a missing game log or an expect line without an answer is a failure. No performance mods (NOPERF=1),
-no sound (quick-shots.sh sets OpenAL's null driver). Published in build/ci-client/: result.json, report.md, a trimmed log, and in shots/ the
+no sound (quick-shots.sh sets OpenAL's null driver). Published in build/ci-client/: result.json, report.md, a trimmed log (a crash report's exception and stack at its top), whole crash reports in crash/, and in shots/ the
 scenarios' screenshots, heap-<scenario>.txt (who holds the old instances after a failed heap count; the dump itself is deleted here) (PNG files only; the workflow uploads them, for 3 days, only when its input 'screenshots' is ticked). Never a jar, a translated class or a full log.
 """
 import glob
@@ -214,6 +214,54 @@ def report(name, bad, rows, notes):
     lines += ["", "| line | expected | answer |", "|---|---|---|"]
     lines += ["| %d | %s | %s |" % (no, cell(getattr(p, "pattern", p)), cell(a if a is not None else "none")) for no, p, a in rows]
     return "\n".join(lines) + "\n"
+
+
+def publish_drive(name, game, out):
+    """The gameplay driver's report of a scenario that ran it, as <out>/<scenario>/legacyconnector-drive.txt (tools/dev/drive_report.py reads it)."""
+    report = os.path.join(game, "logs", "legacyconnector-drive.txt")
+    if os.path.isfile(report):
+        folder = os.path.join(out, name)
+        os.makedirs(folder, exist_ok=True)
+        shutil.copyfile(report, os.path.join(folder, "legacyconnector-drive.txt"))
+
+
+CRASH_FRAMES = 40
+
+
+def crash_text(report):
+    """What says why a game crashed: the report's description, the exception and its causes, each with its first CRASH_FRAMES frames. The trimmed
+    log keeps only a few frames of anything."""
+    lines = report.splitlines()
+    start = next((i for i, l in enumerate(lines) if l.startswith("Description:")), None)
+    if start is None:
+        return "\n".join(l[:ci_suite.LINE_CHARS] for l in lines[:2 * CRASH_FRAMES]) + "\n"
+    out, frames = [], 0
+    for line in lines[start:]:
+        if line.startswith("A detailed walkthrough"):
+            break
+        if line.lstrip().startswith("at "):
+            frames += 1
+            if frames > CRASH_FRAMES:
+                continue
+        elif line.strip():
+            frames = 0
+        else:
+            continue
+        out.append(line[:ci_suite.LINE_CHARS])
+    return "\n".join(out) + "\n"
+
+
+def publish_crashes(crashes, out):
+    """The whole crash reports as <out>/crash/<game folder>-<file>; the text of the first three for the top of log.txt."""
+    said = ""
+    for i, path in enumerate(crashes):
+        game = os.path.basename(os.path.dirname(os.path.dirname(path)))
+        folder = os.path.join(out, "crash")
+        os.makedirs(folder, exist_ok=True)
+        shutil.copyfile(path, os.path.join(folder, "%s-%s" % (game, os.path.basename(path))))
+        if i < 3:
+            said += "crash report of %s (whole: crash/%s-%s):\n%s\n" % (game, game, os.path.basename(path), crash_text(ci_suite.read(path)))
+    return said
 
 
 def publish_shots(name, folder, dest):
@@ -473,16 +521,17 @@ def run(names, scs, limit=RUN_TIMEOUT):
         notes += [m.group(0) for m in re.finditer(r"=== \d+ legacy mod\(s\) failed to load[^\n]*", log)][:1]
         notes += [note for note in [heap_paths(n, scs[n], os.path.join(work, n), OUT)] if note]
         notes += [note for note in [client.fabric_note(scs[n].mods, log)] if note]
+        publish_drive(n, g, OUT)
         summary += report(n, bad, rows, notes) + "\n"
         rows_out.append({"scenario": n, "status": "FAIL" if bad else "PASS", "problems": bad, "expects": [[no, a] for no, _, a in rows]})
     general = client_problems(code, [r["problems"] for r in rows_out], [client.crash_summary(c) or os.path.basename(c) for c in crashes])
     summary += "".join("- FAILED: the client: %s\n" % ci_suite.cell(p) for p in general)
     start = "" if any(logs) else read(os.path.join(work, "launch", "gradle.log"))[-10000:] + read(os.path.join(work, names[0], "gradle.log"))[-10000:]
     with open(os.path.join(OUT, "log.txt"), "a", encoding="utf-8") as f:
-        f.write("client.py:\n" + "\n".join(l[:ci_suite.LINE_CHARS] for l in output.splitlines()[-600:]) + "\n")
+        f.write(publish_crashes(crashes, OUT) + "client.py:\n" + "\n".join(l[:ci_suite.LINE_CHARS] for l in output.splitlines()[-600:]) + "\n")
         f.write("".join("\ngame (%s):\n%s" % (", ".join(of), ci_suite.trim(log)) for log, of in logs.items()))
         f.write("".join(ci_suite.script_logs(g) + ci_suite.gameplay(g) for g in games + servers))
-        f.write("".join("\ncrash report:\n" + ci_suite.trim(read(c)) for c in crashes[:3]) + start)
+        f.write(start)
     publish(summary)
     return general, rows_out
 

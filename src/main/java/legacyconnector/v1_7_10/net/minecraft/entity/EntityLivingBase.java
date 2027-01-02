@@ -562,6 +562,19 @@ public abstract class EntityLivingBase extends Entity {
                 legacyconnector.v1_7_10.net.minecraft.util.Vec3.createVectorHelper(eye.x + look.x * distance, eye.y + look.y * distance, eye.z + look.z * distance));
     }
 
+    /**
+     * What a 1.7.10 jar's {@code rayTrace} call gets (loader RayMiss1710): 1.7.10 answered a ray that hit nothing with its end, as a position of type
+     * {@code MISS}, and null only up to 1.6.4. A mod's override of {@code rayTrace} is the one asked.
+     */
+    public legacyconnector.v1_7_10.net.minecraft.util.MovingObjectPosition mcc$rayTraceOrMiss(double distance, float partialTicks) {
+        var hit = rayTrace(distance, partialTicks);
+        if (hit != null || mcc$entity == null) return hit;
+        var eye = mcc$entity.getEyePosition(partialTicks);
+        var look = mcc$entity.getViewVector(partialTicks);
+        return legacyconnector.v1_7_10.net.minecraft.util.MovingObjectPosition.mcc$miss(
+                eye.x + look.x * distance, eye.y + look.y * distance, eye.z + look.z * distance);
+    }
+
     public ItemStack getHeldItem() {
         return mcc$entity == null ? null : ItemStack.mcc$wrap(mcc$living().getMainHandItem());
     }
@@ -592,7 +605,10 @@ public abstract class EntityLivingBase extends Entity {
 
     public ItemStack getEquipmentInSlot(int slot) {
         if (mcc$entity == null) return null;
-        return org.kylebeep.legacyconnector.v1_7_10.bridge.ModelHookArmor.seen(ItemStack.mcc$wrap(mcc$living().getItemBySlot(mcc$slot(slot))), slot - 1);
+        var living = mcc$living();
+        var stored = living instanceof org.kylebeep.legacyconnector.v1_7_10.entity.LegacyMobHost host
+                ? host.mcc$storedItem(mcc$slot(slot)) : living.getItemBySlot(mcc$slot(slot));
+        return org.kylebeep.legacyconnector.v1_7_10.bridge.ModelHookArmor.seen(ItemStack.mcc$wrap(stored), slot - 1);
     }
 
     /** {@code getCurrentArmor(slot)}, 0 the boots: 1.7.10 has it on EntityLiving, up to 1.5.2 every living thing had it. */
@@ -601,7 +617,9 @@ public abstract class EntityLivingBase extends Entity {
     }
 
     public void setCurrentItemOrArmor(int slot, ItemStack stack) {
-        if (mcc$entity != null) mcc$living().setItemSlot(mcc$slot(slot), ItemStack.mcc$toModern(stack));
+        if (mcc$entity == null) return;
+        if (mcc$living() instanceof org.kylebeep.legacyconnector.v1_7_10.entity.LegacyMobHost host) host.mcc$storeItem(mcc$slot(slot), ItemStack.mcc$toModern(stack));
+        else mcc$living().setItemSlot(mcc$slot(slot), ItemStack.mcc$toModern(stack));
     }
 
     /** A loaded stack: into the slot itself, as the original's reader did, past a mod's {@link #setCurrentItemOrArmor}. */
@@ -796,7 +814,9 @@ public abstract class EntityLivingBase extends Entity {
         // a mod's own class behind one of the game's entities (a machine's player) may refuse it; a host asks its mob by itself
         if (!mcc$hosted() && org.kylebeep.legacyconnector.v1_7_10.entity.LegacyHosts.overrides(getClass(), "isPotionApplicable",
                 legacyconnector.v1_7_10.net.minecraft.potion.PotionEffect.class) && !isPotionApplicable(effect)) return;
-        mcc$living().addEffect(effect.mcc$modern());
+        var modern = effect.mcc$modern();
+        mcc$living().addEffect(modern);
+        org.kylebeep.legacyconnector.core.ClientOnlyEffects.added(mcc$living(), modern.getEffect());
     }
 
     public boolean attackEntityAsMob(Entity target) {

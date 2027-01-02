@@ -442,6 +442,16 @@ public final class MixinTargetCompat {
     }
 
     /** 1.20.1's {@code onDisconnect(Component reason)}: the reason of 1.21.1's {@code DisconnectionDetails}. */
+    /** 1.20.1's {@code createStructures(..., long seed)}: the level's seed, which 1.21.1's structure state holds. */
+    public static long levelSeed(net.minecraft.world.level.chunk.ChunkGeneratorStructureState state) {
+        return state.getLevelSeed();
+    }
+
+    /** 1.19.2's {@code createStructures(registries, randomState, ...)}: the random state, which 1.21.1's structure state holds. */
+    public static net.minecraft.world.level.levelgen.RandomState randomStateOf(net.minecraft.world.level.chunk.ChunkGeneratorStructureState state) {
+        return state.randomState();
+    }
+
     public static net.minecraft.network.chat.Component disconnectReason(net.minecraft.network.DisconnectionDetails details) {
         return details.reason();
     }
@@ -1821,5 +1831,15 @@ public final class MixinTargetCompat {
                     (Integer) args[3], (Integer) args[4], argb);
             return null;
         };
+    }
+
+    /** A position 1.21.1 passes as a float, as the double an older call took. */
+    public static double wide(float value) {
+        return value;
+    }
+
+    /** What an older handler left in a double position, as the float 1.21.1's call takes ({@code passed} is replaced). */
+    public static float narrow(float passed, double left) {
+        return (float) left;
     }
 }

@@ -18,7 +18,11 @@ public final class BuildHeight1165 {
     /** The lowest y (0 up to 1.17.1). */
     public static int bottom(Object context) {
         LevelHeightAccessor h = running(context);
-        if (h == null) return 0;
+        if (h == null) {
+            // a view of a flat world: its ground is below 0, so a search that ends at 0 would never reach it
+            return Misc1165.heightOf(context) instanceof LevelAccessor view && org.kylebeep.legacyconnector.core.worldgen.FlatGround.belowZero(view)
+                    ? view.getMinBuildHeight() : 0;
+        }
         try {
             return h.getMinBuildHeight();
         } catch (AbstractMethodError e) {
@@ -40,6 +44,20 @@ public final class BuildHeight1165 {
         } catch (AbstractMethodError e) {
             return 256;
         }
+    }
+
+    /**
+     * {@code chunk.getHighestSectionPosition()} as the bound of a spawner's draw (the loader's {@code FlatSpawnDraw}): below 0 on a flat world,
+     * where {@code nextInt(bound + 15)} would throw; counted from the bottom there, and never below 0.
+     */
+    public static int segment(int y, Object chunk) {
+        if (chunk instanceof LevelChunk c && org.kylebeep.legacyconnector.core.worldgen.FlatGround.belowZero(c.getLevel())) return y - c.getMinBuildHeight();
+        return Math.max(0, y);
+    }
+
+    /** The height drawn under that bound. */
+    public static int lift(int y, Object chunk) {
+        return chunk instanceof LevelChunk c ? org.kylebeep.legacyconnector.core.worldgen.FlatGround.liftDraw(y, c.getLevel()) : y;
     }
 
     /** The highest y (255 up to 1.17.1). */

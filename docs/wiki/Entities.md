@@ -88,6 +88,12 @@ A mod's entity is told that it fell out of the world (`outOfWorld`, `kill`) belo
 A player who starts to see a mob is told its active effects while a mod for 1.19.4 or older is loaded (`core/SeenEffects`): those versions sent them with the
 mob, 1.21.1 does not. Effects a watched mob gets or loses later are not told, as in the originals.
 
+## Effects only the client has
+
+A 1.7.10 or 1.12.2 family mod's client code may give the player an effect by itself (SCPCraft's smoke is a particle that blinds). The server never removes what it
+does not have and a client ends no effect, so the old game kept the entry at 0:00, and blindness at 0:00 still kept the player from sprinting, until death or a new
+join. The layer removes such an entry when its time is over (`core/ClientOnlyEffects`), on purpose unlike the original.
+
 ## Mod enchantments in a fight
 
 A legacy mod's enchantment is a generated data-driven entry without combat effects; the layer asks the mod's class where 1.21.1 reads an enchantment's data
@@ -175,6 +181,9 @@ touched: their `moveSpeed` was 0.7 and drove the old AI as it is.
   (`LegacyEntitySpawns.presentWeight`); animals, the Nether and the End kept their numbers.
 - **Melee damage.** 1.0 to 1.2.5 had the field `EntityMob.attackStrength`, 1.3.2 to 1.5.2 the method `getAttackStrength(Entity)`. The shim's `EntityMob` asks both before a hit
   and puts the answer into the attack damage attribute; a mob that states neither keeps its attribute.
+- **Members the player had too.** Up to 1.5.2 `EntityLiving` was the player's class as well. A call of a member only the 1.7.10 `EntityLiving` has is cast
+  to it (`LivingCasts152`), which throws for a player. What the facade answers for every living entity is not cast: `faceEntity` (a mod turns the player for a
+  moment to ask what it sees), the attack target, the move helper, the senses and the home position. Add a member there when a mod calls it on a player.
 
 ## Fake players of old mods
 

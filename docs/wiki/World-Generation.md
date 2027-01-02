@@ -305,6 +305,8 @@ bedrock ore, HBM's ore with its depth rock cap, #380) is an ore write of the dee
 veins are never cut at y=0 (nothing is chosen per cell), a generator keyed to bedrock-relative heights fills the real bottom, and the
 ore count per chunk is the mod's own.
 
+**Which generators get a deep pass.** Only one that has placed an ore (`core/worldgen/OreWriters`, both modes): in a run at its own heights it wrote a tagged ore into natural stone, or any solid block into natural stone in a run that made no room (opened no air over something solid, set no block with a tile entity). Dungeon, tree and flower generators are never called a second time: a second call draws their random numbers again, notes a structure down twice, and what a mod prepares on its own thread or for a later tick is placed after the pass, where nothing refuses it (#938: every dungeon of Chocolate Quest Repoured twice). The deep features of a chunk come before the generator's own run, so a pass asked for while it is not known is kept back and made right after that run. Kept per session. In the chunk that first shows the ore the normal pass has not refused it yet, so that one chunk has the generator's ores at both heights. A generator whose ore blocks are untagged and that also builds in every chunk it has ores for gets no deep pass. Work a shifted 1.12.2 pass queues with `addScheduledTask` is dropped; a mod's own threads and tick handlers cannot be seen. The log tells per generator when it is first seen placing ores, and its runs of both kinds (at 16, 256, 4096, ... runs).
+
 **The rule for legacy heights (`deepLayer.spread`, default on; `deepLayer.spreadSteps`, default 5).** A legacy world had 0 at the bedrock and sea level at 62-63; a modern
 overworld has the same sea level but the bedrock 64 blocks lower. A generator with ores runs several times per chunk with the same random sequence (`core/worldgen/OreSpread`):
 the normal pass (the mod's own heights) and `spreadSteps - 1` deep passes with legacy y=0 at modern -64, -48, -32, -16 (5 steps; 3 steps: -64, -32; 2 steps: -64 only), each a
@@ -398,6 +400,8 @@ the world's bottom, and a `Math.abs` that is the last operation of the y argumen
 (`EntityHeightAbsRewriter`: Traincraft's slope code did `setPosition(x, Math.abs(y), z)`, which threw a train below y=0 into the sky, #105).
 An entity's own void check, `posY < 0.0` or a constant down to -64, counts from the bottom of its level (1.7.10, 1.8.9 to 1.12.2, 1.13.2 to 1.17.1: a
 Galacticraft rocket on a flat world at y -60 removed itself in its first tick, #336).
+A value that a method itself compares with `world.getHeight()` is a height wherever it comes from, so its `< 0`, `<= 0` and `< 1` tests count
+from the world's bottom (`HeightTested`: ComputerCraft's turtle, `y > 0 && y < worldObj.getHeight() - 1`, could not move to y=0, #947).
 Versions that take positions as `BlockPos` have the same rule on `pos.getY()` (`PosHeightChecks`: 1.8.9 to 1.12.2 and 1.13.2 to 1.17.1; a multi-block's
 placement check `pos.getY() >= 0` refused every place on a flat world at y -60, #727): a comparison with 0, 255 or 256 asks the level the method holds,
 only where the method shows that the position is a place in a level (it reads a block there, or a use context or entity gave it), so an offset's sign

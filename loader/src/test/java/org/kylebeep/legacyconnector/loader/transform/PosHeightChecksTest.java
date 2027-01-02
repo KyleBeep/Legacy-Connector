@@ -126,6 +126,24 @@ class PosHeightChecksTest implements Opcodes {
         verify(node);
     }
 
+    /** {@code isGround(level, CURSOR); ... CURSOR.getY() >= 0}: a search with a position kept in a static field (a dungeon's support hill, #938). */
+    @Test
+    void aCursorInAStaticFieldAsksTheLevelHandedToTheSameCall() throws Exception {
+        String mutable = "net/minecraft/core/BlockPos$MutableBlockPos";
+        Consumer<MethodVisitor> cursor = mv -> mv.visitFieldInsn(GETSTATIC, "test/Placer", "CURSOR", "L" + mutable + ";");
+        ClassNode node = mod("(L" + LEVEL + ";)Z", ACC_PUBLIC | ACC_STATIC, mv -> {
+            mv.visitVarInsn(ALOAD, 0);
+            cursor.accept(mv);
+            mv.visitMethodInsn(INVOKESTATIC, "test/Placer", "isGround", "(L" + LEVEL + ";L" + POS + ";)V", false);
+        }, 0, cursor, 0);
+        assertEquals(1, PosHeightChecks.apply(node, PosHeightChecks.MODERN));
+        assertTrue(helper(node, "bottom").getPrevious() instanceof VarInsnNode v && v.var == 0, "the level of the call");
+        verify(node);
+
+        ClassNode alone = mod("(L" + LEVEL + ";)Z", ACC_PUBLIC | ACC_STATIC, null, 0, cursor, 0);
+        assertEquals(0, PosHeightChecks.apply(alone, PosHeightChecks.MODERN), "no call shows that the cursor is a place in that level");
+    }
+
     @Test
     void aPositionTheContextGivesIsAPlace() throws Exception {
         ClassNode node = mod("(L" + CONTEXT + ";)Z", ACC_PUBLIC | ACC_STATIC, null, 0, mv -> {

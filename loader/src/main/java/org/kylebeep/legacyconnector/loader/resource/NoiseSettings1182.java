@@ -3,8 +3,17 @@ package org.kylebeep.legacyconnector.loader.resource;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import com.google.gson.JsonPrimitive;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayDeque;
+import java.util.Deque;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * A 1.18.2 {@code noise_settings} as 1.21.1 reads it. 1.18.2 already had the noise router, but kept part of the terrain in the {@code noise} object
@@ -16,7 +25,9 @@ import java.util.Map;
  *       (runtime {@code Noise1182.slide} for the settings built in code).</li>
  *   <li>{@code old_blended_noise} without parameters: the file's sampling, scaled per cell as 1.18.2's {@code BlendedNoise} sampled it.</li>
  * </ul>
- * Not converted (counted, {@code noise_settings_1182_spline}): {@code terrain_shaper_spline}, which read the file's terrain shaper.
+ * Density functions in files of their own get the same values ({@link #applyToFunctions}).
+ * {@code terrain_shaper_spline} becomes {@code minecraft:spline} over the file's terrain shaper; counted ({@code noise_settings_1182_spline}) and
+ * left as it was where the file has no such spline. 1.18.2's other density function types have the same form in 1.21.1.
  */
 final class NoiseSettings1182 {
     private NoiseSettings1182() {}
@@ -44,11 +55,66 @@ final class NoiseSettings1182 {
         return spline[0];
     }
 
-    private record Cells(int minY, int height, int cellWidth, int cellHeight, JsonObject sampling, JsonObject top, JsonObject bottom) {
+    private static final Pattern FUNCTION_FILE = Pattern.compile("data/([^/]+)/worldgen/density_function/(.+)\\.json");
+    private static final Pattern SETTINGS_FILE = Pattern.compile("data/[^/]+/worldgen/noise_settings/.+\\.json");
+
+    /**
+     * Density functions of their own files that use {@code slide} or {@code old_blended_noise}: 1.18.2 evaluated them with the settings of the generator
+     * that used them, so each takes the values of the settings of this jar that name it (directly or through other functions). A function none of them
+     * names has no slides to apply. Runs on the jar's files before its noise settings are converted (they still hold those values).
+     */
+    static Map<String, byte[]> applyToFunctions(Map<String, byte[]> entries, DataConverter1201.Stats stats) {
+        Map<String, String> files = new LinkedHashMap<>();
+        for (String name : entries.keySet()) {
+            Matcher m = FUNCTION_FILE.matcher(name);
+            if (m.matches()) files.put(m.group(1) + ":" + m.group(2), name);
+        }
+        if (files.isEmpty()) return entries;
+        Map<String, Cells> used = new HashMap<>();
+        for (var e : entries.entrySet()) {
+            if (!SETTINGS_FILE.matcher(e.getKey()).matches() || !(parse(e.getValue()) instanceof JsonObject o) || !is1182(o)) continue;
+            Cells cells = new Cells(o.getAsJsonObject("noise"));
+            Deque<JsonElement> open = new ArrayDeque<>(List.of(o.get("noise_router")));
+            while (!open.isEmpty()) {
+                JsonElement x = open.pop();
+                if (x instanceof JsonArray a) a.forEach(open::push);
+                else if (x instanceof JsonObject obj) obj.entrySet().forEach(v -> open.push(v.getValue()));
+                else if (x instanceof JsonPrimitive p && p.isString()) {
+                    String id = p.getAsString().indexOf(':') < 0 ? "minecraft:" + p.getAsString() : p.getAsString();
+                    String file = files.get(id);
+                    if (file != null && used.putIfAbsent(id, cells) == null && parse(entries.get(file)) instanceof JsonElement inner) open.push(inner);
+                }
+            }
+        }
+        Map<String, byte[]> out = new LinkedHashMap<>(entries);
+        for (var f : files.entrySet()) {
+            String text = new String(entries.get(f.getValue()), StandardCharsets.UTF_8);
+            if (!text.contains("slide") && !text.contains("old_blended_noise") && !text.contains("terrain_shaper_spline")) continue;
+            JsonElement root = parse(entries.get(f.getValue()));
+            if (root == null) continue;
+            JsonElement converted = rewrite(root, used.getOrDefault(f.getKey(), new Cells(new JsonObject())), new boolean[] {false});
+            if (converted.equals(root)) continue;
+            out.put(f.getValue(), converted.toString().getBytes(StandardCharsets.UTF_8));
+            stats.add("1182_density_function");
+        }
+        return out;
+    }
+
+    private static JsonElement parse(byte[] data) {
+        try {
+            return JsonParser.parseString(new String(data, StandardCharsets.UTF_8));
+        } catch (RuntimeException e) {
+            return null;
+        }
+    }
+
+    private record Cells(int minY, int height, int cellWidth, int cellHeight, JsonObject sampling, JsonObject top, JsonObject bottom,
+            JsonObject shaper) {
         Cells(JsonObject noise) {
             this(intOf(noise, "min_y", 0), intOf(noise, "height", 256), 4 * intOf(noise, "size_horizontal", 1), 4 * intOf(noise, "size_vertical", 2),
                     noise.get("sampling") instanceof JsonObject s ? s : new JsonObject(),
-                    noise.get("top_slide") instanceof JsonObject t ? t : null, noise.get("bottom_slide") instanceof JsonObject b ? b : null);
+                    noise.get("top_slide") instanceof JsonObject t ? t : null, noise.get("bottom_slide") instanceof JsonObject b ? b : null,
+                    noise.get("terrain_shaper") instanceof JsonObject s ? s : null);
         }
     }
 
@@ -73,8 +139,67 @@ final class NoiseSettings1182 {
             copy.addProperty("smear_scale_multiplier", (double) Math.min(8, cells.cellHeight));
             return copy;
         }
-        if (type.equals("minecraft:terrain_shaper_spline") || type.equals("terrain_shaper_spline")) spline[0] = true;
+        if (type.equals("minecraft:terrain_shaper_spline") || type.equals("terrain_shaper_spline")) {
+            JsonElement made = terrainSpline(cells, copy);
+            if (made != null) return made;
+            spline[0] = true;
+        }
         return copy;
+    }
+
+    /**
+     * {@code terrain_shaper_spline} (1.18.2 {@code TerrainShaper}): the file's spline of that name over the continents, erosion, weirdness and ridges
+     * of the function's three inputs, the offset moved by the shaper's -0.50375, clamped. Null when the settings hold no such spline.
+     */
+    private static JsonElement terrainSpline(Cells cells, JsonObject function) {
+        if (cells.shaper == null || !(function.get("spline") instanceof JsonPrimitive which)) return null;
+        JsonElement tree = cells.shaper.get(which.getAsString());
+        JsonElement continents = function.get("continentalness");
+        JsonElement erosion = function.get("erosion");
+        JsonElement weirdness = function.get("weirdness");
+        if (tree == null || continents == null || erosion == null || weirdness == null) return null;
+        // ridges: -3 * (abs(abs(weirdness) - 2/3) - 1/3)
+        JsonElement ridges = binary("minecraft:mul", new JsonPrimitive(-3.0), binary("minecraft:add", new JsonPrimitive(-1.0 / 3.0),
+                unary("minecraft:abs", binary("minecraft:add", new JsonPrimitive(-2.0 / 3.0), unary("minecraft:abs", weirdness)))));
+        JsonElement points = splinePoints(tree, Map.of("continents", continents, "erosion", erosion, "weirdness", weirdness, "ridges", ridges));
+        if (points == null) return null;
+        JsonObject value = new JsonObject();
+        value.addProperty("type", "minecraft:spline");
+        value.add("spline", points);
+        JsonElement shaped = which.getAsString().equals("offset") ? binary("minecraft:add", new JsonPrimitive(-0.50375), value) : value;
+        JsonObject clamp = new JsonObject();
+        clamp.addProperty("type", "minecraft:clamp");
+        clamp.add("input", shaped);
+        clamp.addProperty("min", doubleOf(function, "min_value", -1000000.0));
+        clamp.addProperty("max", doubleOf(function, "max_value", 1000000.0));
+        return clamp;
+    }
+
+    /** A 1.18.2 cubic spline with its coordinate names replaced by the density functions they stand for; null for a name it did not have. */
+    private static JsonElement splinePoints(JsonElement spline, Map<String, JsonElement> coordinates) {
+        if (!(spline instanceof JsonObject o)) return spline;
+        if (!(o.get("coordinate") instanceof JsonPrimitive name) || !(o.get("points") instanceof JsonArray points)) return null;
+        JsonElement coordinate = coordinates.get(name.getAsString());
+        if (coordinate == null) return null;
+        JsonArray out = new JsonArray();
+        for (JsonElement p : points) {
+            JsonObject point = p.getAsJsonObject().deepCopy();
+            JsonElement value = splinePoints(point.get("value"), coordinates);
+            if (value == null) return null;
+            point.add("value", value);
+            out.add(point);
+        }
+        JsonObject made = new JsonObject();
+        made.add("coordinate", coordinate);
+        made.add("points", out);
+        return made;
+    }
+
+    private static JsonObject unary(String type, JsonElement argument) {
+        JsonObject o = new JsonObject();
+        o.addProperty("type", type);
+        o.add("argument", argument);
+        return o;
     }
 
     /** {@code slide(argument)} with the file's slides (1.18.2 {@code NoiseChunk}): towards the target over size cells, offset cells from the top or bottom. */

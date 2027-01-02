@@ -1,0 +1,11 @@
+# The automatic driver (docs/wiki/Diagnostics.md, "The driver") over 1.20.3: content mods with blocks, windows and creatures (no suite of their own registers them).
+# It uses everything they register and writes the log lines "DRIVE ..." (tools/dev/drive_report.py ranks them over several runs).
+# Jars from Modrinth (jars/drive-mc1203.json), never committed.
+# property: legacyconnector.drive=true
+# expect-log: DRIVE DONE
+# reject-log: DRIVE FAILED: the
+1.20.3 friendsandfoes-neoforge-mc1.20.4-3.0.9.jar
+1.20.3 mcw-furniture-3.4.1-mc1.20.3forge.jar
+1.20.3 corpse-neoforge-1.20.3-1.0.9.jar
+1.20.3 easy-villagers-neoforge-1.20.3-1.0.16.jar
+1.20.3 mcw-doors-1.1.5-mc1.20.3forge.jar

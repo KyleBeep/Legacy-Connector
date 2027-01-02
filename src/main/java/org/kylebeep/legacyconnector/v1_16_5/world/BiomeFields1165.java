@@ -69,7 +69,7 @@ public final class BiomeFields1165 {
     /** 1.16 {@code settings.flowerFeatures}: the biome's flower features (a mutable copy). */
     public static List<Supplier<?>> flowerFeatures(BiomeGenerationSettings settings) {
         List<Supplier<?>> out = new ArrayList<>();
-        for (var f : settings.getFlowerFeatures()) out.add(() -> f);
+        for (var f : org.kylebeep.legacyconnector.v1_15_2.migrate.Biomes1152.flowerFeatures1165(settings)) out.add(() -> f);
         return out;
     }
 

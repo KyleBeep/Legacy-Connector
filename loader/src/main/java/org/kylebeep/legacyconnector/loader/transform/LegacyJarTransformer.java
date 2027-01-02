@@ -1379,6 +1379,8 @@ public final class LegacyJarTransformer {
         if (version == LegacyVersion.V1_12_2) {
             for (ClassNode node : nodes.values()) org.kylebeep.legacyconnector.loader.transform.compat.CraftTweakerSidecar1122.apply(node);
         }
+        // fastutil's hash containers with a load factor of 1 (1.12.2's fastutil took it, the host's refuses it)
+        for (ClassNode node : nodes.values()) FastutilLoadFactor.apply(node);
         for (ClassNode node : nodes.values()) CustomMainMenuVersionFix.apply(node);
         if (LegacyMixinConfigs.handles(version)) for (ClassNode node : nodes.values()) LegacyMixinConfigs.relaxInjectors(node);
         for (ClassNode node : nodes.values()) {
@@ -1491,6 +1493,7 @@ public final class LegacyJarTransformer {
             if (jar.sourceVersion != null && jar.sourceVersion.isNotchSource()) result.compatRedirects += DrawnBounds132.apply(node, hierarchy, version);
             buildHeightChecks += BuildHeightRewriter.apply(node, hierarchy, version);
             buildHeightChecks += PosHeightChecks.apply1122(node, version);
+            RayMiss1710.apply(node, hierarchy, version);
             floorReads += WorldFloorReadRewriter.apply(node, hierarchy, version);
             dropsMeta += DropsMetaParameter.apply(node, version);
             slotless += SlotlessInventories.apply(node, hierarchy, version);

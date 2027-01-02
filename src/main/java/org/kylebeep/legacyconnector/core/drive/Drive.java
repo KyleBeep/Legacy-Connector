@@ -166,6 +166,9 @@ public final class Drive {
             }
             return;
         }
+        String one = only != null ? only : Flags.DRIVE_MOD.get("");
+        notLoaded = NotLoaded.lines(one.isEmpty() || one.equals("unset") ? Set.of() : Set.of(one.split(",")));
+        notLoaded.forEach(l -> LOG.error("{}", l));
         report(); // it may hold what threw before the drive
         before = GapEvents.result();
         Set<String> mods = mods();
@@ -183,9 +186,14 @@ public final class Drive {
             if (s == null) return null;
             LOG.info("DRIVE {} {} ({} left)", s.kind().name().toLowerCase(java.util.Locale.ROOT), s.id(), plan.left());
             return scripts.script(s, place, !plan.firstOfItsClass(s));
-        }, (script, step, t) -> stage.failed(script.subject.mod(), script.subject.id(), step, t));
+        }, (script, step, t) -> {
+            if (scripts.unlisted.contains(script.subject.id())) stage.failedMadeUp(script.subject.mod(), script.subject.id(), step, t);
+            else stage.failed(script.subject.mod(), script.subject.id(), step, t);
+        });
         LOG.info("DRIVE START: {} subjects of {} mods ({}), {} ticks", subjects.size(), mods.size(), String.join(", ", mods), budget);
     }
+
+    private static List<String> notLoaded = List.of();
 
     private static void run(MinecraftServer server) {
         // a server that sprints does not wait between ticks
@@ -223,6 +231,11 @@ public final class Drive {
     private static void end(MinecraftServer server) {
         over = true;
         try {
+            if (engine != null) stage.leave(); // before the report: the handlers of saving and logging out are tried by it
+        } catch (RuntimeException | LinkageError e) {
+            LOG.error("DRIVE: saving and logging out failed", e);
+        }
+        try {
             if (engine != null) write(server);
         } catch (RuntimeException | LinkageError e) {
             LOG.error("DRIVE: the report failed", e);
@@ -250,10 +263,11 @@ public final class Drive {
         List<String> out = new ArrayList<>();
         out.add("DRIVE DONE: " + engine.started() + " subjects driven, " + plan.left() + " not reached, " + engine.abandoned() + " cut off, "
                 + report.failureCount() + " different failures, " + engine.ticks() + " ticks");
+        out.addAll(notLoaded);
         out.addAll(report.failureLines());
         out.addAll(report.setAsideLines());
         if (report.setAside() > 0) {
-            out.add("DRIVE set aside: " + report.setAside() + " exceptions that say they are meant, or that a stack without data causes in the original too");
+            out.add("DRIVE set aside: " + report.setAside() + " exceptions that say they are meant, or that a stack without data or a stack no tab lists causes in the original too");
         }
         out.addAll(report.noEffectLines());
         out.addAll(plan.notReached());

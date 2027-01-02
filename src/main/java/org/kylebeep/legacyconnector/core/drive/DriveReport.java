@@ -97,6 +97,25 @@ public final class DriveReport {
         return setAsideTicks.putIfAbsent(root.getMessage() + frame, line) == null ? line : null;
     }
 
+    /**
+     * Notes an exception from a step with an item no creative tab lists, held bare: a {@code NullPointerException} there is set aside (no player holds
+     * such a stack; a mod's tool made of parts reads parts it does not have), anything else is a failure as ever.
+     */
+    public String madeUpStack(String mod, String object, String step, Throwable t) {
+        Throwable root = root(t);
+        if (!(root instanceof NullPointerException)) return failed(mod, object, step, t);
+        setAside++;
+        String line = "DRIVE set aside " + mod + " " + object + " " + step + ": a stack no creative tab lists (" + root.getMessage() + ")";
+        return setAsideTicks.putIfAbsent(object + root.getMessage(), line) == null ? line : null;
+    }
+
+    /** Notes something that is the mod's own as in its game. The line to log, or null when the same one was noted before. */
+    public String setAside(String mod, String object, String step, String why) {
+        setAside++;
+        String line = "DRIVE set aside " + mod + " " + object + " " + step + ": " + why;
+        return setAsideTicks.putIfAbsent(object + why, line) == null ? line : null;
+    }
+
     public List<String> setAsideLines() {
         return new ArrayList<>(setAsideTicks.values());
     }
@@ -109,6 +128,26 @@ public final class DriveReport {
 
     static boolean harmfulWord(String word) {
         return HARMFUL.matcher(word).matches();
+    }
+
+    /**
+     * The command lines a command's own completion offers: each word after the name, and after each word the words that follow it. A legacy command
+     * takes all it is given as one argument, so only its completion says which sub-commands it has.
+     *
+     * @param complete what is offered for the last word of a typed line that ends in a space
+     */
+    static List<String> completionLines(String name, java.util.function.Function<String, List<String>> complete, int max) {
+        List<String> firsts = new ArrayList<>(), seconds = new ArrayList<>();
+        for (String first : words(complete.apply(name + " "), max)) {
+            firsts.add(name + " " + first);
+            for (String second : words(complete.apply(name + " " + first + " "), 2)) seconds.add(name + " " + first + " " + second);
+        }
+        firsts.addAll(seconds); // every sub-command once before any is gone into
+        return firsts.subList(0, Math.min(firsts.size(), max));
+    }
+
+    private static List<String> words(List<String> offered, int max) {
+        return offered.stream().filter(w -> !w.isBlank() && w.indexOf(' ') < 0 && !harmfulWord(w)).distinct().sorted().limit(max).toList();
     }
 
     public int setAside() {

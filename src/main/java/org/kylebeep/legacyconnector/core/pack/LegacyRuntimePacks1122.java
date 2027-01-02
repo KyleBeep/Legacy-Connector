@@ -78,7 +78,22 @@ public final class LegacyRuntimePacks1122 extends AbstractPackResources {
             if (in == null) throw new java.io.FileNotFoundException(location.toString());
             return in;
         };
+        if (location.getPath().equals("sounds.json")) return sounds(location, raw);
         return location.getPath().startsWith("blockstates/") ? blockstate(location, raw) : raw;
+    }
+
+    /**
+     * A sounds.json such a pack serves, with the names the sound registry has for it. The mod jars' own files are converted by the loader, but a mod's
+     * pack may serve one from anywhere in its jar (an addon system reading {@code assets/<addon>/<namespace>/sounds.json}); 1.12.2 took capitals in its
+     * names, the game does not, and code that reads every namespace's sounds.json and makes locations of the names threw at the game's start. A sound
+     * named without a namespace stays vanilla's, as it was in 1.12.2.
+     */
+    static IoSupplier<InputStream> sounds(ResourceLocation location, IoSupplier<InputStream> raw) {
+        return () -> {
+            try (InputStream in = raw.get()) {
+                return new ByteArrayInputStream(org.kylebeep.legacyconnector.v1_7_10.LegacyModPacks.convertSounds(in.readAllBytes(), "minecraft"));
+            }
+        };
     }
 
     /**

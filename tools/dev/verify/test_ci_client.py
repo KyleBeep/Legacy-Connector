@@ -124,6 +124,29 @@ class Plan(unittest.TestCase):
             self.assertEqual(["s-a_b.png"], os.listdir(os.path.join(d, "out")))
 
 
+class Crash(unittest.TestCase):
+    def test_the_report_keeps_the_causes_and_their_frames_and_the_file_goes_along(self):
+        report = ("---- Minecraft Crash Report ----\n// a joke\n\nDescription: Rendering screen\n\njava.lang.RuntimeException: outer\n"
+                  + "".join("\tat a.B.c%d(B.java:1)\n" % i for i in range(60))
+                  + "Caused by: java.lang.NullPointerException: pk\n\tat d.E.f(E.java:2)\n\nA detailed walkthrough of the error\n\tat not.Wanted\n")
+        with tempfile.TemporaryDirectory() as folder:
+            game = os.path.join(folder, "drive-x", "crash-reports")
+            os.makedirs(game)
+            path = os.path.join(game, "crash-1-client.txt")
+            with open(path, "w", encoding="utf-8") as f:
+                f.write(report)
+            out = os.path.join(folder, "out")
+            said = ci_client.publish_crashes([path], out)
+            with open(os.path.join(out, "crash", "drive-x-crash-1-client.txt"), encoding="utf-8") as f:
+                self.assertEqual(report, f.read())
+        self.assertIn("Description: Rendering screen\njava.lang.RuntimeException: outer\n", said)
+        self.assertIn("a.B.c39(B.java:1)", said)
+        self.assertNotIn("a.B.c40(", said)
+        self.assertIn("Caused by: java.lang.NullPointerException: pk\n\tat d.E.f(E.java:2)\n", said)
+        self.assertNotIn("not.Wanted", said)
+        self.assertEqual("", ci_client.publish_crashes([], "unused"))
+
+
 class Heap(unittest.TestCase):
     def test_a_dump_becomes_text_and_is_deleted(self):
         sc = client.parse_scenario("a", "heap: x.Server x.Level\nexpect ^HELD 1$ :: gcClassHistogram")
@@ -211,7 +234,7 @@ class Pins(unittest.TestCase):
     def test_the_workflow_uploads_text_and_pictures_only_and_pastes_no_input(self):
         with open(os.path.join(ci_client.ROOT, ".github", "workflows", "client-scenario.yml"), encoding="utf-8") as f:
             text = f.read()
-        self.assertEqual(["result.json", "report.md", "log.txt", "heap-*.txt", "shots/*.png"], re.findall(r"^ +(?:path: )?build/ci-client/(\S+)$", text, re.M))
+        self.assertEqual(["result.json", "report.md", "log.txt", "heap-*.txt", "*/legacyconnector-drive.txt", "crash/*.txt", "shots/*.png"], re.findall(r"^ +(?:path: )?build/ci-client/(\S+)$", text, re.M))
         self.assertRegex(text, r"shots/\*\.png\n.*\n +retention-days: 3\n")
         # the one cache: the original servers as installed, saved before any mod jar is downloaded into the job
         self.assertEqual(["/restore@v4", "/save@v4"], re.findall(r"actions/cache(\S*)", text))

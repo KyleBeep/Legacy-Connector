@@ -131,6 +131,7 @@ The game notes what was done to which content (block used, item used, entity hur
 
 * `GAP` (sure): the occasion came, the game calls that method every time, it never ran; or a stale method of that name.
 * `suspect`: the game calls it in most cases (`useOn`, `setPlacedBy`, `hurtEnemy`, ...), a listener whose event was posted, a block entity ticker.
+  A `@SubscribeEvent` method on NeoForge's bus counts only when its class (static methods) or an object of it (instance methods) was put on a bus.
 * `not tried`: the occasion never came (never a gap). Stale methods are named there.
 
 The same file is rewritten whenever the ledgers are written; a server stop logs the first lines, `/legacyconnector gaps [mod]` shows it in game,
@@ -222,18 +223,36 @@ puts `drive_report.py`'s list in the run's summary and its `drive-report` artifa
 
 ### The driver in a client
 
-The control command `drive <modid> [minutes] [screens]` (with `screens` the server part is left out, for a mod a `drive-*` suite covers) (a step of a client scenario; no property needed, and only test clients read commands) runs the server
+The control command `drive <modid,...> [minutes] [screens]` (with `screens` the server part is left out, for a mod a `drive-*` suite covers) (a step of a client scenario; no property needed, and only test clients read commands) runs the server
 part for that mod while the player watches the area from above in spectator, so that its entities and blocks are drawn. Then, for the real player
-(`core/drive/ClientDrive`):
+(`core/drive/ClientDrive`, `ClientLooks`), windows first:
 
-* every item of the mod is put in the inventory, 36 at a time, and hovered in the inventory screen (tooltips);
-* every block (those with a block entity first), item that is not a block item, and entity is right clicked; each screen class that opens is drawn,
-  its slots hovered, its widgets and a few points of a container window clicked and a key typed, all through the client's mouse and keyboard
-  handlers. Buttons that look like links, quit or report are left alone.
+1. every item's tooltip and tooltip picture are asked for, and item and block models looked at (cheap, no frames);
+2. each block with a block entity (one subject per legacy `meta` state that has one, 16 at most) or with a use method of its own is placed in front of
+   the player, looked at with its block entity's data, and right clicked; first one per block entity class (without one: block class), found by placing
+   each once on the server, so that tiers, colours and states do not crowd out the other machines;
+3. items with a use method of their own are held and used, entities spawned and right clicked, and every key binding that is not the game's own is
+   pressed once (one without a key gets F13 for that press);
+4. every item is put in the inventory, 36 at a time: each slot is looked at while nothing covers it, then hovered;
+5. the further blocks of the classes of step 2, then the other blocks and items are placed or held, so that they are drawn.
 
-Half of the minutes goes to each part (all of them to the screens with `screens`). The log has `DRIVE screen <id> <class>` before a screen (a crash while drawing ends the game: the last one names
-it), `DRIVE FAILED <mod> <id> screen: <step>` for what threw on a click or key, and `DRIVE CLIENT DONE` with the tried shares and the gap report.
-Scene: `drive1201-farmersdelight`.
+Each window is gone through once per hosted screen class (the layer's host classes are told apart by the mod's class): drawn, slots hovered, widgets
+and a few points of a container window clicked and a key typed, through the client's mouse and keyboard handlers. Buttons that look like links, quit or
+report are left alone. Whatever is waited for (a block, a window, a tooltip) is waited for by drawn frames and a round trip to the server, not by a
+fixed number of ticks. Toasts and chat are cleared every tick.
+
+Half of the minutes goes to the server part (all of them to the client with `screens`); what is not reached is listed, windows first. The log has
+`DRIVE <kind> <id> (N left)` per subject and `DRIVE screen <id> <class>` before a window (a crash while drawing ends the game: the last one names it),
+`DRIVE FAILED <mod> <id> screen: <step>` for what threw, and `DRIVE CLIENT DONE`.
+
+Beside `DRIVE FAILED` for what threw (also a renderer the render guard left out), these are `DRIVE NOEFFECT` suspects: `item-model`, `block-model` (no
+model), `item-texture`, `block-texture` (a face with the missing texture, block faces asked with the placed block's data), `world-texture`,
+`window-texture`, `drawn-in-inventory` (solid squares of the missing texture's magenta on the picture, which purple text does not have; only then is a
+picture `drive-*.png` kept, 24 at most). A window that opens and draws nothing is not looked for. The report is also appended to
+`logs/legacyconnector-drive.txt`, which the client workflow uploads and `drive_report.py` reads.
+
+Scenes (`screens`, 11 minutes each; a job of the client workflow plays up to three): `drive-client-mc1710`, `drive-client-mc1122`, `drive-client-mc1122b`, `drive-client-mc1165`, `drive-client-mc1201`,
+`drive-client-fabric1201`; the older `drive1201-farmersdelight`.
 
 ## Runtime audits
 

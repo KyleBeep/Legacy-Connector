@@ -1,0 +1,7 @@
+{"suite": "drive-client-mc1201",
+ "jars": [
+  {"line": ["1.20.1", "Mekanism-1.20.1-10"], "file": "Mekanism-1.20.1-10.4.9.61.jar", "project": "Ce6I4WUE", "version": "CteEUDph", "size": 12553470, "sha1": "b2b72fa03a0a4b476fbfd6126da6fed4434aca55", "sha512": "088b7be38f3eac5ab99c4afab75ba32f2fef0bd0fa19d74ba82e53dfc3549f480f338658a37ef4728d5a659529094b0359571d90dfcda6a22674da3c17b5b6d8", "url": "https://cdn.modrinth.com/data/Ce6I4WUE/versions/CteEUDph/Mekanism-1.20.1-10.4.9.61.jar"},
+  {"line": ["1.20.1", "ImmersiveEngineering-1.20.1-10.2.0"], "file": "ImmersiveEngineering-1.20.1-10.2.0-183.jar", "project": "tIm2nV03", "version": "WUzj4tgJ", "size": 12129396, "sha1": "b6e403e0e5be1802268be366ad1a7791f07fb793", "sha512": "fdb52fb1faf5522c97820480e436216114c931672d3b0ff1c26c64a5bfd350d3599df31dcb14a5dba49236d8fac3d99b4bb96b0a84d55443e282754d687536f7", "url": "https://cdn.modrinth.com/data/tIm2nV03/versions/WUzj4tgJ/ImmersiveEngineering-1.20.1-10.2.0-183.jar"},
+  {"line": ["1.20.1", "ironfurnaces-1.20.1-4.1.6"], "file": "ironfurnaces-1.20.1-4.1.6.jar", "project": "yPlaLxD1", "version": "fGEswUMR", "size": 609038, "sha1": "ce28ca1679c9c353b8e4391b45499f16b19b6648", "sha512": "1ccccbc2b81f6580424e63e910df53c68bd5ef1fa952a57536b73b88a45466e5105585e0db1e1fa9ad2e764da092341bad1deb474d781edcff83f54e3c432402", "url": "https://cdn.modrinth.com/data/yPlaLxD1/versions/fGEswUMR/ironfurnaces-1.20.1-4.1.6.jar"}
+ ],
+ "missing": []}

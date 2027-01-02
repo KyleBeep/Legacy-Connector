@@ -94,13 +94,22 @@ public final class LegacyEntityData {
         if (id < 0 || value == null) return false;
         synchronized (data) {
             SynchedEntityData.DataItem<?>[] items = data.itemsById;
-            if (id < items.length && items[id] != null) return false;
+            if (id < items.length && items[id] != null && !(items[id] instanceof Placeholder)) return false;
             SynchedEntityData.DataItem<?>[] grown = id < items.length ? items : java.util.Arrays.copyOf(items, id + 1);
+            // the ids between the entity's own and this one (reserved by another class): the game walks every slot when it starts tracking the entity
+            for (int i = items.length; i < id; i++) grown[i] = new Placeholder(i);
             grown[id] = new SynchedEntityData.DataItem(accessor, value);
             if (grown != items) ((org.kylebeep.legacyconnector.mixin.SynchedEntityDataItemsAccess) data).legacyconnector$setItemsById(grown);
         }
         if (DIAG) org.slf4j.LoggerFactory.getLogger("LegacyConnector/EntityData").info("defined id {} late", id);
         return true;
+    }
+
+    /** An id of a grown range that holds nothing (1.20.1 kept a map): never set, never sent, and replaced when the id is defined after all. */
+    static final class Placeholder extends SynchedEntityData.DataItem<Byte> {
+        Placeholder(int id) {
+            super(new EntityDataAccessor<>(id, EntityDataSerializers.BYTE), (byte) 0);
+        }
     }
 
     private static Object defaultOf(EntityDataSerializer<?> s) {
