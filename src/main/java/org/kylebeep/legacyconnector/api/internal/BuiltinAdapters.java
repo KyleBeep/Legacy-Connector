@@ -70,6 +70,34 @@ public final class BuiltinAdapters {
                 : new legacyconnector.v1_12_2.net.minecraftforge.items.wrapper.InvWrapper(inv));
     }
 
+    /**
+     * Why an index error on the items of {@code tile} is the mod's own, or null: a sided inventory whose side names a slot it does not have. The old
+     * game's hopper read every slot a side names, so it failed there too.
+     */
+    public static String missingSidedSlot(Object tile) {
+        if (tile instanceof legacyconnector.v1_12_2.net.minecraft.inventory.ISidedInventory sided) {
+            for (EnumFacing side : EnumFacing.values()) {
+                String why = beyond(side.getName(), sided.getSlotsForFace(side), sided.getSizeInventory());
+                if (why != null) return why;
+            }
+        }
+        if (tile instanceof legacyconnector.v1_7_10.net.minecraft.inventory.ISidedInventory sided) {
+            for (Direction side : Direction.values()) {
+                String why = beyond(side.getName(), sided.getAccessibleSlotsFromSide(side.get3DDataValue()), sided.getSizeInventory());
+                if (why != null) return why;
+            }
+        }
+        return null;
+    }
+
+    private static String beyond(String side, int[] slots, int size) {
+        if (slots == null) return null;
+        for (int slot : slots) {
+            if (slot < 0 || slot >= size) return "its " + side + " side names slot " + slot + " of " + size + " slots, which the old game's hopper read too";
+        }
+        return null;
+    }
+
     public static IFluidHandler fluids1122(Object tile, Direction side, BlockEntity host) {
         return org.kylebeep.legacyconnector.v1_12_2.bridge.FluidBridge1122.forTile(tile, side);
     }
