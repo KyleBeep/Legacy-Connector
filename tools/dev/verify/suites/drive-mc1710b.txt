@@ -16,7 +16,6 @@
 1.7.10 EnchantingPlus-1.7.10-3.0.2-d
 1.7.10 SpiceOfLife-2.2.13-carrot
 1.7.10 AppleCore-3.4.0
-1.7.10 curvy_pipes-1.7.10-1.15.12
 1.7.10 notenoughwands-1.2.3
 1.7.10 Infinity-Water-Bucket-1.7.10-2.0.0
 1.7.10 MekanismGenerators-1.7.10-9.1.1.1031

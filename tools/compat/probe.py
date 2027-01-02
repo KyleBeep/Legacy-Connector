@@ -709,6 +709,8 @@ def kind(rec):
         return "gap_shim" if origin and origin.get("shim") and not rec.get("soft") and not rec.get("linksWithoutDependency") else "gap_dep"
     if rec["result"] == "other-version":
         return "gap_version"
+    if rec["result"] == "native-code":   # its own native code needs the old game's classes: the layer does not load it
+        return "gap_shim"
     if rec["result"] == "unresolved":
         if rec.get("failed"):
             return "gap_shim"
@@ -827,6 +829,8 @@ def note_links(rec, layer):
             ids = ", ".join(sorted({m.split(" requires ", 1)[-1].split(",", 1)[0].split(" (", 1)[0] for m in rec.get("missingDependencies", [])}))
             return f"{base}declares a mod that was not installed: {ids}. Everything else it uses links; the mod may still work without it."
         return f"{base}{'; '.join(rec.get('missingDependencies', [])[:3])}."
+    if rec.get("result") == "native-code":
+        return f"{base}{rec.get('reason')}."
     if k == "gap_version":
         return f"{base}{rec.get('reason') or GAP_TEXT['gap_version']}."
     if rec.get("failed"):
